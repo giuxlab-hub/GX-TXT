@@ -1,0 +1,225 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+  "source_sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecPublicationSpec",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecPublicationSpec",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 131,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecPublicationSpec",
+        "body_sha256": "a46c4fcc0cbaba6fdeb201002452b988ea91446d70f3100dea0954ca492d19d3",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 131,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecPublicationSpec",
+          "body_sha256": "a46c4fcc0cbaba6fdeb201002452b988ea91446d70f3100dea0954ca492d19d3"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecSource",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecSource",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 4,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecSource",
+        "body_sha256": "0456b6b1185aedb2780ef1ec2fe1b222e0ecd5a0a777e29e5b8e2ee7565bd8f3",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 4,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecSource",
+          "body_sha256": "0456b6b1185aedb2780ef1ec2fe1b222e0ecd5a0a777e29e5b8e2ee7565bd8f3"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecExportCommand",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecExportCommand",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 23,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecExportCommand",
+        "body_sha256": "5af353e4ad17209652c607c5772e60eeaa6c777d0760be094ad125d464e59735",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 23,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecExportCommand",
+          "body_sha256": "5af353e4ad17209652c607c5772e60eeaa6c777d0760be094ad125d464e59735"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecScene",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecScene",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 37,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecScene",
+        "body_sha256": "214752ada4fb45b4c9d1cee2e2ed65abf44687502938714331a58f4e860d4a39",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 37,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecScene",
+          "body_sha256": "214752ada4fb45b4c9d1cee2e2ed65abf44687502938714331a58f4e860d4a39"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecAcquire",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecAcquire",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 67,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecAcquire",
+        "body_sha256": "4e3b4a0808c46ae64d016bdc6c066f58335a21de34ecf07426c1493aad0dab30",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 67,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecAcquire",
+          "body_sha256": "4e3b4a0808c46ae64d016bdc6c066f58335a21de34ecf07426c1493aad0dab30"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecReceipt",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecReceipt",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 76,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecReceipt",
+        "body_sha256": "7c0dbbbc3353391ba6377d794f4406b1c6e20614a1cf6aad469fb7bdc10f95f4",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 76,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecReceipt",
+          "body_sha256": "7c0dbbbc3353391ba6377d794f4406b1c6e20614a1cf6aad469fb7bdc10f95f4"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecCamera",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecCamera",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 89,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecCamera",
+        "body_sha256": "0a247a75e38c639bbabcd932bb5ee367eb50694a8256ca032193c0b509637561",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 89,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecCamera",
+          "body_sha256": "0a247a75e38c639bbabcd932bb5ee367eb50694a8256ca032193c0b509637561"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecControls",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecControls",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 88,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecControls",
+        "body_sha256": "00b7c080154c072ce542176e0077d5b4b3ec31d5d97686dc2829f49d584e1a6b",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 88,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecControls",
+          "body_sha256": "00b7c080154c072ce542176e0077d5b4b3ec31d5d97686dc2829f49d584e1a6b"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "previewSpecRelease",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecRelease",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+        "line": 94,
+        "sha256": "c8e4d65202d93da704b257ee7cefe330a99e32ace3dda64485be1fef739ce406",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecRelease",
+        "body_sha256": "d6e43ce3410d587e9a827cb7968a817f26bba51090eb3533807bf6e409ac1572",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_draft_preview.tcl",
+          "line": 94,
+          "sha256": "28fb87127528682eb64994a861f26616bc1e1bd3e8f670a5795d0498b0ac09ae",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewSpecRelease",
+          "body_sha256": "d6e43ce3410d587e9a827cb7968a817f26bba51090eb3533807bf6e409ac1572"
+        }
+      },
+      "reason": "Trusted owning Tcl GUI host, actual current Session/canonical source lifetime. No Script Bridge registration or arbitrary callback/executable grant.",
+      "independent_acceptance": false
+    }
+  ],
+  "runtime_qualification": "Documentation is not admission or runtime acceptance. Exact independent tests are separate."
+}

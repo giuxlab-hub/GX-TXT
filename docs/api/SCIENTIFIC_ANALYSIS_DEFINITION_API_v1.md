@@ -1110,3 +1110,62 @@ than estimating a variance that can underflow. A full-rank linear solve uses
 Numeric column scaling; extremely small coordinate units therefore retain their
 independent slope when representable. Numerical rank/availability still comes
 from the public owner and captured CORE result.
+
+ 
+## Canonical-source alignment adapter v1 (P012 local extension)
+
+Standard Octave modules may call the public CORE function
+`A = gxtxt_analysis_align_sources_v1(runtime_cfg, request)`. It reads
+prepared source roles by canonical Variable IDs through Table Stream v3;
+no source path or temporary CSV is accepted. It uses the existing alignment
+kernel, with an opt-in strict policy. Existing INI Analysis Definition
+align/resample clients keep their historical eight-argument behavior.
+
+Required request fields: left_role, right_role, left_x, right_x, right_y,
+method (exact/nearest/linear), extrapolation (forbid/nearest/linear),
+nonfinite (error/omit), coordinate_mode (coordinate/elapsed_time),
+time_origin_policy (require_common_origin/confirm_shared_zero). Optional:
+left_group and right_group (both or neither), tolerance (empty or finite
+nonnegative, in working X units). Two distinct canonical Dataset IDs,
+known positive row counts <= 1000000, and prepared source revisions are
+required. Work guard left_rows*right_rows <= 50000000, with a separate
+group enumeration guard. These are conservative current-kernel admission
+limits, not a claim about optimized performance.
+
+Coordinates and response must be real float32/64 with declared units.
+Ordinary coordinate mode converts the right coordinate into the left unit
+using the public Unit Registry. Elapsed-time mode works in seconds:
+value_kind=elapsed_time already has canonical numeric seconds; ordinary
+numeric time values are converted from their declared units. Both origins
+must be the same nonempty declared origin, or both absent with explicit
+confirm_shared_zero. Absolute or unequal origins require prior explicit
+normalization. A group is a nonempty string or finite numeric identity;
+left/right group dtype, value kind and unit must match exactly. Grouped
+matching never crosses group boundaries.
+
+Strict matching: exact accepts equality (or one unique match within an
+explicit tolerance); nearest rejects tied minimum distances and duplicate
+nearest keys; linear rejects ambiguous duplicate knots at either bracket.
+For linear, an explicit tolerance bounds distance to both bracket points.
+Nearest with forbid rejects outside-domain queries, nearest with nearest
+allows a warning. Linear extrapolation is allowed only with an explicit
+nearest or linear policy and applies the same tolerance/ambiguity checks.
+Exact uses forbid; tolerance still means a matching interval, not
+extrapolation. Nonfinite source pairs with error reject the request; omit
+excludes them while retaining original row indices, and marks nonfinite
+target coordinates unavailable. Omit can bridge gaps. The source is sorted
+inside the existing kernel; the target order is never changed.
+
+A returns x, y, status, reason, target_row_ordinal (uint64 zero-based),
+source_row_a/source_row_b (int64 zero-based, -1 absent), optional original
+group column, working x_unit/y_unit, source_dataset_ids, decoded
+expected_source_revisions (two-column cell matrix), and a receipt with
+bindings, units, origin policy, revision digests and counts. Valid exact
+and nearest matches have one index; linear between distinct knots has two.
+Unavailable rows have NaN Y and absent indices; warnings flag extrapolation.
+The adapter performs no publication. Use guarded Publication v2, carrying
+the returned source tokens and receipt; the new aligned response is derived,
+not a new independent measurement or uncertainty propagation. No old
+statistical bindings should be blindly copied. Time origin is recorded in
+the receipt; consumers must not silently label ordinary output coordinates
+as absolute timestamps.

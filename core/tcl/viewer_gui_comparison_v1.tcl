@@ -27,10 +27,20 @@ proc ::GX::_viewerGuiComparisonRefresh {window form {message {}}} {
     return [dict create source_count [llength $sources] sources $sources]
 }
 proc ::GX::_viewerGuiComparisonCapture {window} {
-    if {![dict exists $::GX::ViewerGui::instances $window comparison_sources]} return
+    set sourcesByForm [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] comparison_sources {}]
+    set state [viewerGuiDesignContextGet $window]
+    if {$sourcesByForm eq {}} {
+        # An empty restore is also used by Viewers that have no Comparison
+        # form or codec. Omit the unowned domain from their next capture.
+        if {[dict exists $state comparison_forms] && [dict get $state comparison_forms] eq {}} {
+            dict unset state comparison_forms
+            viewerGuiDesignContextSet $window $state
+        }
+        return
+    }
     set forms {}
-    dict for {form sources} [dict get $::GX::ViewerGui::instances $window comparison_sources] {dict set forms $form [dict create sources $sources]}
-    set state [viewerGuiDesignContextGet $window];dict set state comparison_forms $forms
+    dict for {form sources} $sourcesByForm {dict set forms $form [dict create sources $sources]}
+    dict set state comparison_forms $forms
     viewerGuiDesignContextSet $window $state
 }
 proc ::GX::_viewerGuiComparisonRestoreCheck {window state} {

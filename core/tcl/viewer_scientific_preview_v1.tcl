@@ -51,6 +51,16 @@ proc ::GX::_previewScientificSourceRows {id metadata} {
     }
     return $rows
 }
+proc ::GX::_previewScientificReadPage {handle variable starts counts capabilities} {
+    if {[dict get $capabilities hyperslab_read]} {
+        return [datasetAccessReadHyperslab $handle $variable $starts $counts]
+    }
+    # A vector page is also an exact row range for providers with no array API.
+    if {[llength $starts]==1 && [dict get $capabilities row_range_read]} {
+        return [dict get [datasetAccessReadRange $handle [list $variable] [lindex $starts 0] [lindex $counts 0]] $variable]
+    }
+    error {The Dataset storage provider cannot read this variable as a paged selection.}
+}
 proc ::GX::_previewScientificDatasetOperation {id operation request} {
     if {[catch {dict size $request}]} {error {Scientific Preview request must be an inert dictionary}}
     set before [_previewScientificIdentity $id];set result [dict create source $before]
@@ -74,7 +84,8 @@ proc ::GX::_previewScientificDatasetOperation {id operation request} {
             }
             set handle [datasetAccessOpen $::GX::currentSession $id]
             try {
-                set page [datasetAccessReadHyperslab $handle [dict get $selected variable_id] $starts $counts]
+                set capabilities [datasetAccessCapabilities $handle]
+                set page [_previewScientificReadPage $handle [dict get $selected variable_id] $starts $counts $capabilities]
                 set coordinates {}
                 foreach coordinateId [dict get $selected coordinate_variable_ids] {
                     set coordinate {};foreach variable $variables {if {[dict get $variable variable_id] eq $coordinateId} {set coordinate $variable;break}}
@@ -86,7 +97,7 @@ proc ::GX::_previewScientificDatasetOperation {id operation request} {
                         lappend coordinateStarts [lindex $starts $axis];lappend coordinateCounts [lindex $counts $axis]
                         set coordinateCells [expr {$coordinateCells*[lindex $counts $axis]}]
                     }
-                    set chunk [datasetAccessReadHyperslab $handle $coordinateId $coordinateStarts $coordinateCounts]
+                    set chunk [_previewScientificReadPage $handle $coordinateId $coordinateStarts $coordinateCounts $capabilities]
                     if {[llength [dict get $chunk values]]!=$coordinateCells} {error {Canonical coordinate page length differs}}
                     lappend coordinates [dict create variable_id $coordinateId dtype [dict get $coordinate dtype] unit [dict get $coordinate unit] rank [dict get $coordinate rank] dimension_id [expr {[dict get $coordinate rank]==1?[lindex [dict get $coordinate dimension_ids] 0]:{}}] dimension_ids [dict get $coordinate dimension_ids] starts $coordinateStarts counts $coordinateCounts values [dict get $chunk values]]
                 }

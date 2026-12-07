@@ -1,0 +1,774 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "open",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Requires Tk and creates/raises the actual Interactive Curve Builder with current Session controls, native/Plot previews and callbacks. Those window/form lifetimes are distinct from its data-only curve evaluation helpers.",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 671,
+        "end_line": 810,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+        "body_sha256": "54457d9c86bd216e35a557ffec5c072691fbab1d5c858cb123a12b6db8fb16bd"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+          "line": 17,
+          "end_line": 19,
+          "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+          "body_sha256": "14daa6c59151b7375c769f34c2da77e9baf6cdfabdcd89baca5d27194c376c83",
+          "symbol": "::GX::InteractiveCurveBuilder::_session"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "openPlot",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Creates a persistent Plot for the canonical source then opens its actual Plot editor/interactive view. The exact desktop launch and widget lifetime are host-only even though the scientific Plot specification is a separate provider contract.",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::openPlot",
+      "owner_signature": "datasetId {sourceRows {}} {scope full}",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 430,
+        "end_line": 452,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+        "body_sha256": "6d6913a7ca52942c89b93a2add22d993a5b29963a8cc842b7c186988ffee1812"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+          "line": 17,
+          "end_line": 19,
+          "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+          "body_sha256": "14daa6c59151b7375c769f34c2da77e9baf6cdfabdcd89baca5d27194c376c83",
+          "symbol": "::GX::InteractiveCurveBuilder::_session"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "renderPreview",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Accepts a caller-selected destinationDir and asks the Plot owner to materialize transient preview artifacts there. That raw host filesystem destination is not an admitted managed Resource output selector; the underlying curve data/evaluation remains independently script-safe.",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::renderPreview",
+      "owner_signature": "preview destinationDir {scope full}",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 407,
+        "end_line": 428,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+        "body_sha256": "644ef19dbbca576533eb7e9c15c5f7d3193e95f1e3e200851f225443cf8f3942"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "renderPreview3D",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Accepts a caller-selected destinationDir and asks the Plot owner to render a transient 3D artifact into it. Its raw host destination-path authority is absent from an ordinary worker grant; the curve preview data is not itself host-only.",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::renderPreview3D",
+      "owner_signature": "preview destinationDir",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 584,
+        "end_line": 591,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+        "body_sha256": "f538f5db0ff7fc3ec23132371a4330d55b90490926307c29d13bd6a0a53e51c3"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "viewerDispatch",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Routes only open/rerender to the actual Interactive Curve Builder GUI owner with host scene context. It owns a Tk top-level and form callbacks rather than a portable curve-evaluation request.",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 811,
+        "end_line": 815,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+        "body_sha256": "3faf4bdacb75a87717a844d6b7e507627e97ed9f8978f14d13f9d06849501d79"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+          "line": 671,
+          "end_line": 810,
+          "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66",
+          "body_sha256": "54457d9c86bd216e35a557ffec5c072691fbab1d5c858cb123a12b6db8fb16bd",
+          "symbol": "::GX::InteractiveCurveBuilder::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "datasetIds",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::datasetIds",
+      "owner_signature": "",
+      "reason": "Existing owner lists canonical eligible Dataset IDs; no live Builder window is created or consulted.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 32,
+        "end_line": 43,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "1a3091214087955af795f4dc5f7991a814d06f7cfe250f6c3dad70aacc5eda4f",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "datasetIds",
+        "arguments": [],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "datasetIds",
+          "arguments": [],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "1a3091214087955af795f4dc5f7991a814d06f7cfe250f6c3dad70aacc5eda4f",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "variables",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::variables",
+      "owner_signature": "datasetId",
+      "reason": "Existing owner returns canonical numeric/family Variable IDs; typed list transport does not change scientific schema eligibility.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 44,
+        "end_line": 54,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "0b00e1453aa3657da9962f11dc76b2b6fca31d583677e8c3c231484251b688b7",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "variables",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical Dataset ID",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "variables",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical Dataset ID",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "0b00e1453aa3657da9962f11dc76b2b6fca31d583677e8c3c231484251b688b7",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "familyValues",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::familyValues",
+      "owner_signature": "datasetId familyId",
+      "reason": "Existing owner reads exact canonical family values; literal values remain data and no callback or UI controller is accepted.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 139,
+        "end_line": 150,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "22b211a942f316c22e572bcbc07adc5b89425c36327dfcd48dd2aef0caae7dad",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "familyValues",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "familyId",
+            "kind": "canonical Variable ID",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "familyValues",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "familyId",
+              "kind": "canonical Variable ID",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "22b211a942f316c22e572bcbc07adc5b89425c36327dfcd48dd2aef0caae7dad",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "sourceRows",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::sourceRows",
+      "owner_signature": "datasetId xId yId {zId \"\"} {tId \"\"} {familyId \"\"} {familyValue \"\"} {selectionId \"\"} {options {}}",
+      "reason": "Existing canonical source-row owner receives explicit finite variable/family/selection inputs with no progress callback/path. Adapter retains exact source rows with actual payload/schema/Session fingerprints under an opaque execution source_id and rechecks after reads.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 58,
+        "end_line": 138,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "2926d10e2688f8b686d30bc417502b47dec225d3e80bbbd42f1c0a710756ef9c",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "sourceRows",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "xId",
+            "kind": "canonical Variable ID",
+            "required": true
+          },
+          {
+            "name": "yId",
+            "kind": "canonical Variable ID",
+            "required": true
+          },
+          {
+            "name": "zId",
+            "kind": "optional Variable ID",
+            "required": false
+          },
+          {
+            "name": "tId",
+            "kind": "optional Variable ID",
+            "required": false
+          },
+          {
+            "name": "familyId",
+            "kind": "optional Variable ID",
+            "required": false
+          },
+          {
+            "name": "familyValue",
+            "kind": "literal family key",
+            "required": false
+          },
+          {
+            "name": "selectionId",
+            "kind": "canonical Selection ID",
+            "required": false
+          },
+          {
+            "name": "options",
+            "kind": "exact member/family filter values; no callback",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "sourceRows",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "xId",
+              "kind": "canonical Variable ID",
+              "required": true
+            },
+            {
+              "name": "yId",
+              "kind": "canonical Variable ID",
+              "required": true
+            },
+            {
+              "name": "zId",
+              "kind": "optional Variable ID",
+              "required": false
+            },
+            {
+              "name": "tId",
+              "kind": "optional Variable ID",
+              "required": false
+            },
+            {
+              "name": "familyId",
+              "kind": "optional Variable ID",
+              "required": false
+            },
+            {
+              "name": "familyValue",
+              "kind": "literal family key",
+              "required": false
+            },
+            {
+              "name": "selectionId",
+              "kind": "canonical Selection ID",
+              "required": false
+            },
+            {
+              "name": "options",
+              "kind": "exact member/family filter values; no callback",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "d32a43de5dc4a2bb3d5b71e0dee71eaaee6764931fdc307410485823ff932ef7",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "evaluate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::evaluate",
+      "owner_signature": "rows mode method {degree 2} {samples 101} {parameterMode variable} {options {}}",
+      "reason": "Takes only execution-owned source_id values, delegates existing Numeric interpolation/fit and retains original immutable owner preview. Source payload/schema/Session are rechecked after underlying calls; typed result arrays do not permit caller scientific rows or forged previews.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 216,
+        "end_line": 284,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "ff1be3d2f31bc3935b7f7e299b5fb4a5ee19c8d10ac54e54ab6971a85a1ef604",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "evaluate",
+        "arguments": [
+          {
+            "name": "rows",
+            "kind": "execution-owned canonical source token or token cell",
+            "required": true
+          },
+          {
+            "name": "mode",
+            "kind": "2d or 3d",
+            "required": true
+          },
+          {
+            "name": "method",
+            "kind": "existing Numeric interpolation/fit method",
+            "required": true
+          },
+          {
+            "name": "degree",
+            "kind": "integer polynomial degree",
+            "required": false
+          },
+          {
+            "name": "samples",
+            "kind": "integer requested sample count",
+            "required": false
+          },
+          {
+            "name": "parameterMode",
+            "kind": "variable or arc_length",
+            "required": false
+          },
+          {
+            "name": "options",
+            "kind": "auto_order/reviewed booleans; no caller scientific arrays",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "evaluate",
+          "arguments": [
+            {
+              "name": "rows",
+              "kind": "execution-owned canonical source token or token cell",
+              "required": true
+            },
+            {
+              "name": "mode",
+              "kind": "2d or 3d",
+              "required": true
+            },
+            {
+              "name": "method",
+              "kind": "existing Numeric interpolation/fit method",
+              "required": true
+            },
+            {
+              "name": "degree",
+              "kind": "integer polynomial degree",
+              "required": false
+            },
+            {
+              "name": "samples",
+              "kind": "integer requested sample count",
+              "required": false
+            },
+            {
+              "name": "parameterMode",
+              "kind": "variable or arc_length",
+              "required": false
+            },
+            {
+              "name": "options",
+              "kind": "auto_order/reviewed booleans; no caller scientific arrays",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "ff1be3d2f31bc3935b7f7e299b5fb4a5ee19c8d10ac54e54ab6971a85a1ef604",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interactive_curve_builder",
+      "operation": "publish",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::InteractiveCurveBuilder::publish",
+      "owner_signature": "preview datasetId {displayName \"\"}",
+      "reason": "Takes only immutable execution-owned preview_id from actual evaluate, rechecks original canonical source fingerprints and delegates unchanged canonical publisher. No caller scientific output arrays or forged source identity can authorize publication.",
+      "source": {
+        "path": "plugins/modules/viewer.interactive_curve_builder/api/interactive_curve_builder_api_v1.tcl",
+        "line": 309,
+        "end_line": 402,
+        "sha256": "9633c0eea6bb11fe92158b12e54ccd90665f09b115864413f287254de8b60a66"
+      },
+      "body_sha256": "04819e314ecade0f006728ef1c62d906b287942ca55b6c9ae90391282bcd69b7",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.interactive_curve_builder",
+        "operation": "publish",
+        "arguments": [
+          {
+            "name": "preview",
+            "kind": "execution-owned immutable preview token",
+            "required": true
+          },
+          {
+            "name": "datasetId",
+            "kind": "new canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "displayName",
+            "kind": "optional display name",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 178,
+          "symbol": "invoke",
+          "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+          "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.interactive_curve_builder",
+          "operation": "publish",
+          "arguments": [
+            {
+              "name": "preview",
+              "kind": "execution-owned immutable preview token",
+              "required": true
+            },
+            {
+              "name": "datasetId",
+              "kind": "new canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "displayName",
+              "kind": "optional display name",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical IDs/values; sourceRows returns an execution-owned source_id and typed rows; evaluate returns an immutable preview_id and typed numerical arrays; publish returns canonical ID and source provenance. No host path or Tcl callback.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+            "line": 107,
+            "end_line": 178,
+            "symbol": "invoke",
+            "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+            "body_sha256": "527db66d1dde59db0f16ebc4776dd31709d5cf4ee63253567e586a000c746053"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_builder/repaired05/RESULT.json",
+        "receipt_sha256": "6465c28229f6960929f9cb0671887eb4b5e05bd03e8f4511078acc43d88e4811",
+        "tested_owner_sha256": "d0816fc91d958f2d38138e9fb16e75605bee38832307f79999a2f781f6fed209",
+        "tested_owner_body_sha256": "04819e314ecade0f006728ef1c62d906b287942ca55b6c9ae90391282bcd69b7",
+        "tested_binding_sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    }
+  ],
+  "guarded_script_transport": {
+    "api_id": "INTERACTIVE_CURVE_BUILDER_API_v1",
+    "api_version": 1,
+    "provider_id": "viewer.interactive_curve_builder",
+    "binding_source": {
+      "path": "plugins/modules/viewer.interactive_curve_builder/api/script_bridge_binding.py",
+      "sha256": "f58a6a70614a9864f40df708ba06c6ee2f8fd179546bebee5149ec64d4434453"
+    },
+    "operations": [
+      "datasetIds",
+      "variables",
+      "familyValues",
+      "sourceRows",
+      "evaluate",
+      "publish"
+    ],
+    "sourceRows": "The existing raw Tcl option progress is a host callback and is rejected by the Script Bridge adapter. The unchanged owner captures exact canonical rows, source payload/schema identities and Session lifetime; only execution-owned source handles can feed evaluate.",
+    "evaluate": "Caller scientific row dictionaries are not trusted evidence. The adapter accepts only same-execution canonical source handles, delegates unchanged Numeric evaluation and retains its immutable owner preview; returned numerical arrays are inspection values, not publication authority.",
+    "publish": "Caller preview dictionaries or scientific arrays are rejected. Only an immutable preview handle from the same execution and unchanged source/Session can be passed to the existing publication owner. Canonical source identities are rechecked before and after source/evaluation/publication calls; raw host storage paths are omitted from the typed receipt.",
+    "authority": "Execution-scoped host.handles transport only; no new registry, scientific algorithm or durable ownership store. Underlying source/UI interfaces and their precise host exclusions remain distinct."
+  }
+}

@@ -2,7 +2,39 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 function out=gxtxt_numeric_expression_v1(operation,varargin)
   root=fullfile(fileparts(mfilename('fullpath')),'..','..','..','..','..');
-  addpath(fullfile(root,'core/octave/analysis'));addpath(fullfile(root,'core/octave/units'));addpath(fullfile(root,'core/octave/io'));
+  % Match the existing IO, units, analysis prepend order against the live path.
+  required_paths={fullfile(root,'core/octave/io'),fullfile(root,'core/octave/units'),...
+                  fullfile(root,'core/octave/analysis')};
+  canonical=cellfun(@canonicalize_file_name,required_paths,'UniformOutput',false);
+  separator=pathsep();
+  prefix=['.' separator strjoin(canonical,separator) separator];
+  if(any(cellfun(@isempty,canonical))||!strncmp([path() separator],prefix,numel(prefix)))
+    addpath(required_paths{:});
+  endif
+  if(strcmp(operation,'program'))
+    expression=varargin{1};units=varargin{2};target=varargin{3};
+    if(!ischar(expression)||numel(expression)>8192||!isstruct(units)||numel(units)!=1||numel(fieldnames(units))>64||!ischar(target)||isempty(strtrim(target)))
+      fail('An expression program requires bounded source text, explicit symbol units and an output unit');
+    endif
+    [dimensions,tokens]=gxtxt_unit_expression_dimensions_v1(expression,units,target,{});
+    if(numel(tokens)>1024),fail('Expression exceeds 1024 shared grammar tokens');endif
+    program=cell(numel(tokens),1);constants=struct();
+    for k=1:numel(tokens)
+      token=tokens{k};arity=0;
+      if(strcmp(token.kind,'id')&&strcmp(token.text,'pi')),constants.pi=pi;endif
+      if(strcmp(token.kind,'id')&&strcmp(token.text,'e')),constants.e=exp(1);endif
+      if(strcmp(token.kind,'op'))
+        arity=2;if(any(strcmp(token.text,{'u+','u-'}))),arity=1;endif
+      elseif(strcmp(token.kind,'func'))
+        entry=gxtxt_numeric_v1('operation_by_expression_name',token.text);
+        if(!strcmp(entry.category,'elementwise')),fail('Only registered pointwise functions can enter a mathematical expression');endif
+        arity=token.argc;
+      endif
+      program{k}=struct('kind',token.kind,'text',token.text,'arity',arity);
+    endfor
+    out=struct('schema','gxtxt.numeric.expression-program.v1','dimensions',dimensions,'postfix',{program},'constant_values',constants);
+    return;
+  endif
   if(strcmp(operation,'dataset'))
     out=dataset_evaluate(varargin{:});return;
   endif

@@ -1,3 +1,5 @@
+# Script Bridge operation policy: curve_workbench_source_v2.script_bridge_policy.json (exact operation contracts).
+# Source evidence only; runtime admission remains with the shared provider registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Dataset authority is the shared Source/Transform API. Large exact geometry
 # lives in Native2D and owned document resources, never in a Tcl point list.

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: dataset_preview_source_request_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Data-only requests to the existing Preview/Curve Source preparation owner.
 proc ::GX::_datasetPreviewSourceRequestNormalize {id request} {

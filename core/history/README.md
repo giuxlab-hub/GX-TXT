@@ -14,6 +14,8 @@ calls no Tcl API from a worker. All Tcl objects belong exclusively to the owning
 interpreter thread; a worker receives independently owned byte strings and scalar
 metadata.
 
+Draft discovery ranks verified families by the latest modification time of the journal or checkpoint, measured under the native recovery lock. Both recovery and retirement recheck the exact reviewed record and revision under an exclusive lock.
+
 ## Internal service commands
 
 These are CORE implementation commands; Viewers use the public scientific History
@@ -22,6 +24,9 @@ APIs. A record retains the existing `gxtxt.scientific_recipe.v1` data contract.
 | Command | Result / purpose |
 | --- | --- |
 | `open OWNER RECORD PATH IDENTITY ?INITIAL_AUXILIARY?` | Opaque handle; empty PATH creates RAM-only History. Nonempty PATH requires an existing parent directory and an inert Session/Document generation identity. |
+| `open_reviewed OWNER RECORD PATH IDENTITY AUXILIARY REVISION` | Acquire the existing draft under the exclusive native lock if its reviewed identity, complete record, auxiliary state and revision still match. |
+| `archive_reviewed OWNER RECORD PATH IDENTITY AUXILIARY REVISION` | Copy the reviewed Document journal and checkpoint to a durable archive and retain the exclusive writer for replacement by the saved Document. |
+| `retire_reviewed OWNER RECORD PATH IDENTITY AUXILIARY REVISION` | Archive the reviewed journal and checkpoint under the same exclusive lock. The original bytes are retained. |
 | `append HANDLE SNAPSHOT DESCRIPTION ?SEMANTIC?` | Compare the current snapshot, construct only the new top-level patch, accept it in RAM and enqueue owned bytes. |
 | `appendPatch HANDLE PATCH DESCRIPTION ?SEMANTIC?` | Accept an already prepared incremental patch. The existing `@gxtxt.recipe.delete` sentinel removes a key. |
 | `entry HANDLE INDEX` | Complete stored semantic step, one-based bounds, immutable Tcl object reference; no record export or accumulated serialization. |
@@ -37,7 +42,7 @@ APIs. A record retains the existing `gxtxt.scientific_recipe.v1` data contract.
 | `checkpoint HANDLE` | Queue an atomic checkpoint; worker builds it from its independent byte model. |
 | `flush HANDLE ?TIMEOUT_MS?` | Explicit durability barrier (default 30 s, maximum 600 s); errors on failure/timeout. |
 | `close HANDLE` | Flush up to 30 s, then drain/join/release the writer. Failure retains the handle and RAM for export/retry. |
-| `recover PATH IDENTITY` | With no active writer: return `{record ... revision ... durable_revision ... torn_tail ... status recovered}`. |
+| `recover PATH IDENTITY` | With no active writer: return `{record ... revision ... durable_revision ... modified_ns ... torn_tail ... status recovered}`. |
 | `queueLimit HANDLE BYTES` | Tune outstanding byte ceiling between 1 KiB and 32 MiB; cannot reduce below already outstanding bytes. |
 
 Submission returns a status dictionary with `count`, `cursor`, `revision`,

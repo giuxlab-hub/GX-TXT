@@ -1,0 +1,43 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_workbook_v2.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "recalculate",
+      "source_surface_id": "dd90a833996dec632bbeafb0a8230c1e267e77fa0e84afdb8dfcde86d25dcd11",
+      "owner_symbol": "::GX::ScientificWorksheet::recalculate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original upgrades/validates Book, applies original all=0 default and cache/dirty/spill logic; returns address-to-original typed item/error dictionary, not a mutated Book. Values remain opaque Tcl, preserving dtype/units/nonfinite/complex metadata as owned.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_workbook_v2.tcl",
+        "line": 258,
+        "sha256": "e0171d59405167f28b510fd182732afe6c4cd3a778a469b7d74d55e993b404b8",
+        "match": "proc ::GX::ScientificWorksheet::recalculate "
+      },
+      "body_sha256": "191782c560e74de7ecbd6ed6779f27e0691a185582a040f833929df1a0ea16ca",
+      "raw_signature": "book {all 0}",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original upgrades/validates Book, applies original all=0 default and cache/dirty/spill logic; returns address-to-original typed item/error dictionary, not a mutated Book. Values remain opaque Tcl, preserving dtype/units/nonfinite/complex metadata as owned.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "recalculate",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original upgrades/validates Book, applies original all=0 default and cache/dirty/spill logic; returns address-to-original typed item/error dictionary, not a mutated Book. Values remain opaque Tcl, preserving dtype/units/nonfinite/complex metadata as owned."
+      }
+    }
+  ]
+}

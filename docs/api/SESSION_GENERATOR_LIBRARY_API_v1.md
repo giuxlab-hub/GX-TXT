@@ -232,7 +232,14 @@ create transient Session
 → open through normal openSessionPath
 ```
 
-On failure the transient Session is removed and the requested completed target is not left behind.
+Session creation reports failures through its existing recovery owner. If that owner preserves staging output, the error identifies its location.
+
+A template may contain an unused Dataset transaction directory with an empty
+authority lock. The Dataset authority creates a fresh private journal when the
+generated Session needs it. If the template contains pending transaction files,
+generation refuses the template before reserving a destination. The copy also
+checks the journal again during staging. Recover the source Session through its
+original owner and create a new template from the recovered state.
 
 Provenance is stored in:
 

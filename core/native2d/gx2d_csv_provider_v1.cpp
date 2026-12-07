@@ -10,6 +10,7 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -50,18 +51,22 @@ bool blank(const Unicode &value) {
         return Tcl_UniCharIsSpace(c) != 0;
     });
 }
+bool physicalLine(Tcl_Interp *ip, Tcl_Channel channel, Tcl_Obj *line) {
+    Tcl_SetObjLength(line, 0);
+    if (Tcl_GetsObj(channel, line) >= 0) return true;
+    if (Tcl_Eof(channel)) return false;
+    throw std::runtime_error(std::string("Cannot read canonical CSV channel: ") + Tcl_PosixError(ip));
+}
 bool physical(Tcl_Interp *ip, Tcl_Channel channel, Unicode &out) {
     Object line(Tcl_NewObj());
-    if (Tcl_GetsObj(channel, line.get()) < 0) {
-        if (Tcl_Eof(channel)) return false;
-        throw std::runtime_error(std::string("Cannot read canonical CSV channel: ") + Tcl_PosixError(ip));
-    }
-    out = unicode(line.get()); return true;
+    if (!physicalLine(ip, channel, line.get())) return false;
+    out = unicode(line.get());
+    return true;
 }
 // Same quote admission/continuation policy as datasetSchemaCsvSplit. In
 // particular, a quote following whitespace is scientific text, not syntax.
-std::vector<Unicode> record(Tcl_Interp *ip, Tcl_Channel channel,
-                            Unicode line, Tcl_UniChar separator) {
+template <typename ReadLine>
+std::vector<Unicode> record(Unicode line, Tcl_UniChar separator, ReadLine &&readLine) {
     std::vector<Unicode> out; Unicode buffer; bool quoted = false;
     for (std::size_t i = 0; i < line.size(); ++i) {
         const auto c = line[i];
@@ -75,7 +80,7 @@ std::vector<Unicode> record(Tcl_Interp *ip, Tcl_Channel channel,
         else buffer.push_back(c);
         if (i == line.size() - 1 && quoted) {
             Unicode continuation;
-            if (!physical(ip, channel, continuation))
+            if (!readLine(continuation))
                 throw std::runtime_error("Unterminated quoted CSV field");
             line.assign(1, '\n'); line += continuation;
             // Unsigned wrap is defined; the loop increment resumes at zero.
@@ -85,6 +90,84 @@ std::vector<Unicode> record(Tcl_Interp *ip, Tcl_Channel channel,
     if (quoted) throw std::runtime_error("Unterminated quoted CSV field");
     out.push_back(std::move(buffer)); return out;
 }
+std::vector<Unicode> record(Tcl_Interp *ip, Tcl_Channel channel,
+                            Unicode line, Tcl_UniChar separator) {
+    return record(std::move(line), separator, [&](Unicode &next) {
+        return physical(ip, channel, next);
+    });
+}
+
+// A terminal count owns the rest of the open channel. Read translated Tcl
+// blocks and borrow complete physical lines, copying only split lines.
+class TerminalLines {
+public:
+    TerminalLines(Tcl_Interp *ip, Tcl_Channel channel) : ip(ip), channel(channel), data(Tcl_NewObj()) {}
+    bool next(std::string_view &line) {
+        split.clear();
+        while (true) {
+            const auto newline = unread.find('\n');
+            if (newline != std::string_view::npos) {
+                line = unread.substr(0, newline);
+                unread.remove_prefix(newline + 1);
+                if (!split.empty()) {
+                    split.append(line);
+                    line = split;
+                }
+                return true;
+            }
+            if (!unread.empty()) split.append(unread);
+            const auto n = Tcl_ReadChars(channel, data.get(), 32768, 0);
+            if (n < 0 || (n == 0 && !Tcl_Eof(channel)))
+                throw std::runtime_error(std::string("Cannot read canonical CSV channel: ") + Tcl_PosixError(ip));
+            if (n == 0) {
+                unread = {};
+                line = split;
+                return !split.empty();
+            }
+            int bytes = 0;
+            const auto *start = Tcl_GetStringFromObj(data.get(), &bytes);
+            unread = std::string_view(start, static_cast<std::size_t>(bytes));
+        }
+    }
+
+    bool nextUnicode(Unicode &line) {
+        std::string_view bytes;
+        if (!next(bytes)) return false;
+        line = decode(bytes);
+        return true;
+    }
+
+    static Unicode decode(std::string_view bytes) {
+        if (bytes.size() > static_cast<std::size_t>(std::numeric_limits<int>::max()))
+            throw std::runtime_error("CSV line exceeds the Tcl string capacity");
+        Object value(Tcl_NewStringObj(bytes.data(), static_cast<int>(bytes.size())));
+        return unicode(value.get());
+    }
+
+private:
+    Tcl_Interp *ip;
+    Tcl_Channel channel;
+    Object data;
+    std::string_view unread;
+    std::string split;
+};
+
+// Most unquoted rows have a visible ASCII first field. Their remaining
+// characters cannot affect blank-line or record-boundary decisions.
+bool countedRecord(TerminalLines &lines, std::string_view line, Tcl_UniChar separator) {
+    const auto visible = line.find_first_not_of(" \t");
+    if (visible == std::string_view::npos) return false;
+    const auto first = static_cast<unsigned char>(line[visible]);
+    if (first >= '!' && first <= '~' && line.find('"') == std::string_view::npos)
+        return true;
+    auto wide = TerminalLines::decode(line);
+    if (blank(wide)) return false;
+    record(std::move(wide), separator, [&](Unicode &next) {
+        return lines.nextUnicode(next);
+    });
+    return true;
+}
+
 struct Projection {
     std::string id, dtype, kind, format, decimal;
     std::size_t column;
@@ -138,7 +221,10 @@ bool hmsParts(const Unicode &raw, Unicode &hours, Unicode &minutes, Unicode &sec
     std::replace(seconds.begin(), seconds.end(), static_cast<Tcl_UniChar>(','), static_cast<Tcl_UniChar>('.'));
     return true;
 }
-double number(Tcl_Interp *ip, const Unicode &value) {
+double hmsNumber(Tcl_Interp *ip, Unicode value) {
+    // HMS components are decimal. Tcl treats an integer with a leading zero
+    // as octal, while a decimal point selects its floating-point grammar.
+    if (value.find('.') == Unicode::npos) value.push_back('.');
     Object operand(unicodeObject(value)); double result;
     if (Tcl_GetDoubleFromObj(ip, operand.get(), &result) != TCL_OK)
         throw std::runtime_error(Tcl_GetStringResult(ip));
@@ -151,7 +237,7 @@ Tcl_Obj *typedValue(Tcl_Interp *ip, const Projection &p, const Unicode &source) 
     if (p.kind == "elapsed_time" && p.format == "hms") {
         Unicode hours, minutes, seconds;
         if (!hmsParts(raw, hours, minutes, seconds)) return text("NaN");
-        const auto h = number(ip, hours), m = number(ip, minutes), s = number(ip, seconds);
+        const auto h = hmsNumber(ip, hours), m = hmsNumber(ip, minutes), s = hmsNumber(ip, seconds);
         return Tcl_NewDoubleObj(h * 3600.0 + m * 60.0 + s);
     }
     if (p.decimal == ",")
@@ -168,6 +254,68 @@ Tcl_Obj *typedValue(Tcl_Interp *ip, const Projection &p, const Unicode &source) 
     if (Tcl_GetDoubleFromObj(nullptr, candidate.get(), &ignored) == TCL_OK) return unicodeObject(raw);
     return text("NaN");
 }
+// Use views into the channel's existing Tcl string for ordinary ASCII CSV.
+// Admit no quoted or non-ASCII records here. The Unicode parser still owns
+// escapes, continuation lines, and all non-ASCII whitespace behavior.
+bool asciiFields(Tcl_Obj *line, Tcl_UniChar separator, std::vector<std::string_view> &fields) {
+    if (separator > '~' || (separator < ' ' && separator != '\t') || separator == '"') return false;
+    int length = 0;
+    const auto *data = Tcl_GetStringFromObj(line, &length);
+    const std::string_view bytes(data, static_cast<std::size_t>(length));
+    fields.clear();
+    std::size_t start = 0;
+    bool visible = false;
+    for (std::size_t i = 0; i < bytes.size(); ++i) {
+        const auto c = static_cast<unsigned char>(bytes[i]);
+        if (c > '~' || (c < ' ' && c != '\t') || c == '"') return false;
+        visible |= c != ' ' && c != '\t';
+        if (c == separator) {
+            fields.push_back(bytes.substr(start, i - start));
+            start = i + 1;
+        }
+    }
+    if (visible) fields.push_back(bytes.substr(start));
+    else fields.clear();
+    return true;
+}
+
+// The bounded decimal grammar is a subset of Tcl's floating grammar. Leave
+// leading-zero integers, other bases, long exponents and special values to Tcl.
+bool ordinaryDecimal(std::string_view token) {
+    if (token.empty() || token.size() > 24) return false;
+    const auto digit = [](char c) { return c >= '0' && c <= '9'; };
+    if (token.front() == '+' || token.front() == '-') token.remove_prefix(1);
+    const auto integer = token;
+    std::size_t whole = 0;
+    while (whole < token.size() && digit(token[whole])) ++whole;
+    token.remove_prefix(whole);
+    if (token.empty()) return whole && (whole == 1 || integer.front() != '0');
+    std::size_t fraction = 0;
+    if (token.front() == '.') {
+        token.remove_prefix(1);
+        while (fraction < token.size() && digit(token[fraction])) ++fraction;
+        token.remove_prefix(fraction);
+    }
+    if (whole + fraction == 0) return false;
+    if (token.empty()) return true;
+    if (token.front() != 'e' && token.front() != 'E') return false;
+    token.remove_prefix(1);
+    if (!token.empty() && (token.front() == '+' || token.front() == '-')) token.remove_prefix(1);
+    return !token.empty() && token.size() <= 2 && std::all_of(token.begin(), token.end(), digit);
+}
+
+Tcl_Obj *typedAsciiValue(Tcl_Interp *ip, const Projection &p, std::string_view field) {
+    if (field.empty()) return Tcl_NewObj();
+    if (p.dtype == "string" || p.kind == "text")
+        return Tcl_NewStringObj(field.data(), static_cast<int>(field.size()));
+    while (!field.empty() && (field.front() == ' ' || field.front() == '\t')) field.remove_prefix(1);
+    while (!field.empty() && (field.back() == ' ' || field.back() == '\t')) field.remove_suffix(1);
+    if (field.empty()) return Tcl_NewObj();
+    if (!(p.kind == "elapsed_time" && p.format == "hms") && ordinaryDecimal(field))
+        return Tcl_NewStringObj(field.data(), static_cast<int>(field.size()));
+    return typedValue(ip, p, Unicode(field.begin(), field.end()));
+}
+
 Tcl_Channel readable(Tcl_Interp *ip, Tcl_Obj *name) {
     int mode = 0; const auto channel = Tcl_GetChannel(ip, Tcl_GetString(name), &mode);
     if (!channel || !(mode & TCL_READABLE)) throw std::runtime_error("Canonical CSV channel is not readable");
@@ -185,13 +333,37 @@ int command(ClientData, Tcl_Interp *ip, int argc, Tcl_Obj *const argv[]) {
         if (operation == "api_info" && argc == 2) {
             Object result(Tcl_NewDictObj());
             put(ip, result.get(), "abi_version", Tcl_NewIntObj(1));
-            put(ip, result.get(), "operations", text("header read"));
+            put(ip, result.get(), "operations", text("header read count_tail"));
             put(ip, result.get(), "transport", text("canonical_values"));
             Tcl_SetObjResult(ip, result.get()); return TCL_OK;
         }
         if (operation == "header" && argc == 4) {
             const auto channel = readable(ip, argv[2]); const auto sep = delimiter(argv[3]);
             Unicode line; if (physical(ip, channel, line)) record(ip, channel, std::move(line), sep);
+            return TCL_OK;
+        }
+        if (operation == "count_tail" && argc == 7) {
+            const auto channel = readable(ip, argv[2]); const auto sep = delimiter(argv[3]);
+            Tcl_WideInt row, start, count;
+            if (Tcl_GetWideIntFromObj(ip, argv[4], &row) != TCL_OK || row < 0 ||
+                Tcl_GetWideIntFromObj(ip, argv[5], &start) != TCL_OK || start < row ||
+                Tcl_GetWideIntFromObj(ip, argv[6], &count) != TCL_OK || count < -1)
+                throw std::runtime_error("Invalid canonical CSV native range");
+            TerminalLines lines(ip, channel);
+            std::string_view line;
+            Tcl_WideInt taken = 0;
+            while ((row < start || count < 0 || taken < count) && lines.next(line)) {
+                if (!countedRecord(lines, line, sep)) continue;
+                if (row < start) {
+                    ++row;
+                    continue;
+                }
+                if (row == std::numeric_limits<Tcl_WideInt>::max())
+                    throw std::runtime_error("CSV row identity exceeds supported range");
+                ++row;
+                ++taken;
+            }
+            Tcl_SetObjResult(ip, Tcl_NewWideIntObj(taken));
             return TCL_OK;
         }
         if (operation != "read" || argc != 8)
@@ -203,19 +375,37 @@ int command(ClientData, Tcl_Interp *ip, int argc, Tcl_Obj *const argv[]) {
             Tcl_GetWideIntFromObj(ip, argv[6], &start) != TCL_OK || start < row ||
             Tcl_GetWideIntFromObj(ip, argv[7], &count) != TCL_OK || count < -1)
             throw std::runtime_error("Invalid canonical CSV native range");
-        Tcl_WideInt skipped = 0, taken = 0; Unicode line;
-        while (row < start && physical(ip, channel, line)) {
-            if (blank(line)) continue;
-            record(ip, channel, std::move(line), sep); ++row; ++skipped;
+        Tcl_WideInt skipped = 0, taken = 0;
+        Object line(Tcl_NewObj());
+        std::vector<std::string_view> slices;
+        while (row < start && physicalLine(ip, channel, line.get())) {
+            if (asciiFields(line.get(), sep, slices)) {
+                if (slices.empty()) continue;
+            } else {
+                auto wide = unicode(line.get());
+                if (blank(wide)) continue;
+                record(ip, channel, std::move(wide), sep);
+            }
+            ++row; ++skipped;
         }
         while (count < 0 || taken < count) {
-            if (!physical(ip, channel, line)) break;
-            if (blank(line)) continue;
-            const auto fields = record(ip, channel, std::move(line), sep);
-            for (auto &p : projected) {
-                const Unicode empty;
-                if (Tcl_ListObjAppendElement(ip, p.values->get(), typedValue(ip, p, p.column < fields.size() ? fields[p.column] : empty)) != TCL_OK)
-                    throw std::runtime_error(Tcl_GetStringResult(ip));
+            if (!physicalLine(ip, channel, line.get())) break;
+            if (asciiFields(line.get(), sep, slices)) {
+                if (slices.empty()) continue;
+                for (auto &p : projected) {
+                    const auto value = p.column < slices.size() ? slices[p.column] : std::string_view();
+                    if (Tcl_ListObjAppendElement(ip, p.values->get(), typedAsciiValue(ip, p, value)) != TCL_OK)
+                        throw std::runtime_error(Tcl_GetStringResult(ip));
+                }
+            } else {
+                auto wide = unicode(line.get());
+                if (blank(wide)) continue;
+                const auto fields = record(ip, channel, std::move(wide), sep);
+                for (auto &p : projected) {
+                    const Unicode empty;
+                    if (Tcl_ListObjAppendElement(ip, p.values->get(), typedValue(ip, p, p.column < fields.size() ? fields[p.column] : empty)) != TCL_OK)
+                        throw std::runtime_error(Tcl_GetStringResult(ip));
+                }
             }
             if (row == std::numeric_limits<Tcl_WideInt>::max()) throw std::runtime_error("CSV row identity exceeds supported range");
             ++row; ++taken;

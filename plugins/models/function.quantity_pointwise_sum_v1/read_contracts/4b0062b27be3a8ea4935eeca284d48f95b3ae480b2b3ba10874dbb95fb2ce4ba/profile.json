@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.installed.quantity-pointwise-sum.v1",
+  "version": "1.0.0",
+  "provider_id": "function.quantity_pointwise_sum_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.quantity-pointwise-sum.v1",
+  "rule_source_sha256": "5420bc290ee5d5ad480bbae6dab45e5367725034d825c2808ff4e44b224b3f6c",
+  "backend_manifest": {
+    "path": "plugins/models/function.quantity_pointwise_sum_v1/backend.json",
+    "sha256": "b2140b57857321c886de574482c5a3a15d55062c441df55198ba2edb0a976b5b"
+  }
+}

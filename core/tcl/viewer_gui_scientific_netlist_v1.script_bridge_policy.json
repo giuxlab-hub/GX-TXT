@@ -1,0 +1,49 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_scientific_netlist_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificNetlist",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Captures the live form diagram/source/provider guard, inspects that exact circuit and writes the netlist into its declared read-only source widget. The host binding/widget presentation cannot be supplied as portable worker arguments.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificNetlist",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_netlist_v1.tcl",
+        "line": 56,
+        "end_line": 77,
+        "sha256": "9433b33699e2ad552a4869d26d9437fec0397f7fd1613b8572ba20049572d3ad",
+        "body_sha256": "4a19d96464f574f5cac32c508e0c4f6da63a901d2def1e8db8237d26591a2259"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_netlist_v1.tcl",
+          "line": 56,
+          "end_line": 77,
+          "sha256": "9433b33699e2ad552a4869d26d9437fec0397f7fd1613b8572ba20049572d3ad",
+          "body_sha256": "4a19d96464f574f5cac32c508e0c4f6da63a901d2def1e8db8237d26591a2259",
+          "symbol": "::GX::viewerGuiDesignScientificNetlist"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_netlist_v1.tcl",
+          "line": 31,
+          "sha256": "9433b33699e2ad552a4869d26d9437fec0397f7fd1613b8572ba20049572d3ad",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings [dict get $p scientific_netlist_diagram]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

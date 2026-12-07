@@ -1,0 +1,255 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_diagrams_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDiagramSet",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Creates or reads a canonical diagram for the Viewer owner, then stores its payload/bindings and mounts its live viewport. The exact interface combines scientific ownership with the host window/component viewport lifetime.",
+      "owner_symbol": "::GX::viewerGuiDesignDiagramSet",
+      "owner_signature": "window component {document {}} {snapshot {}} {viewState {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+        "line": 31,
+        "end_line": 59,
+        "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+        "body_sha256": "32579f0da969ee7154043d06d97f4b61d58fef7f824381e643d9361745b6c53e"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 31,
+          "end_line": 59,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "body_sha256": "32579f0da969ee7154043d06d97f4b61d58fef7f824381e643d9361745b6c53e",
+          "symbol": "::GX::viewerGuiDesignDiagramSet"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 36,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "set instance [dict get $::GX::ViewerGui::instances $window]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 55,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "dict set ::GX::ViewerGui::instances $window bindings $component [dict create kind diagram document_id $document document_receipt [dict remove $owner payload] payload [dict get $owner payload]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 48,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "foreach child [winfo children $widget] {destroy $child}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 49,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "native2DGeometryDiagramViewportCreate $widget.diagram $document [list ::GX::_viewerGuiDiagramEvent $window $component]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDiagramCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the actual declared diagram widget from ViewerGui::instances and dispatches native2DGeometryDiagramViewportCommand. The raw widget and interactive viewport command lifetime are GUI-owned resources.",
+      "owner_symbol": "::GX::viewerGuiDesignDiagramCommand",
+      "owner_signature": "window component operation args",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+        "line": 60,
+        "end_line": 66,
+        "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+        "body_sha256": "60c90a21ed8e6e0a3ad0d3ce4cf658edea10e1f9f753bc3747419e56e97303ee"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 60,
+          "end_line": 66,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "body_sha256": "60c90a21ed8e6e0a3ad0d3ce4cf658edea10e1f9f753bc3747419e56e97303ee",
+          "symbol": "::GX::viewerGuiDesignDiagramCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 62,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $component]} {viewerGuiDesignDiagramSet $window $component}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 63,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "if {[dict get $::GX::ViewerGui::instances $window bindings $component kind] ne {diagram}} {error {Component is bound to another scientific source}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 64,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component].diagram",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDiagramToolChecked",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Checks the live diagram viewport widget and reads its current interactive tool. This host presentation state cannot be addressed by an independent worker-supplied window string.",
+      "owner_symbol": "::GX::viewerGuiDesignDiagramToolChecked",
+      "owner_signature": "window component tool",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+        "line": 25,
+        "end_line": 30,
+        "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+        "body_sha256": "3c490511623a1c544914fce0151a296fa941ea8c093eb718770fa6bc8f92a571"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 25,
+          "end_line": 30,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "body_sha256": "3c490511623a1c544914fce0151a296fa941ea8c093eb718770fa6bc8f92a571",
+          "symbol": "::GX::viewerGuiDesignDiagramToolChecked"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 26,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "if {![viewerGuiDesignGuard $window] || ![dict exists $::GX::ViewerGui::instances $window widgets $component]} {return 0}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 27,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "set viewport [dict get $::GX::ViewerGui::instances $window widgets $component].diagram",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+          "line": 28,
+          "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491",
+          "source_text": "if {![winfo exists $viewport]} {return 0}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDiagramToolBindings",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiDesignDiagramToolBindings",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/diagram_tool_bindings dispatches to ::GX::viewerGuiDesignDiagramToolBindings through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagrams_v1.tcl",
+        "line": 5,
+        "sha256": "74d9d0fe05c55a977f559bf28b39704b88c48d450d7dd6d30c31edfc8635e491"
+      },
+      "body_sha256": "f998a9bfcacae531a981bdfdd4c7af883c357bf4794600b5a9c6250d43a1fe01",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "diagram_tool_bindings",
+        "arguments": [
+          {
+            "name": "design",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "diagram_tool_bindings",
+          "arguments": [
+            {
+              "name": "design",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

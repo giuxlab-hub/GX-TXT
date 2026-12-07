@@ -1,0 +1,131 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_provided_api_v1.tcl",
+  "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+  "documentation_only": true,
+  "source_preimage_sha256": "c81de05bff585bdc6a0ee17e93b31d13d01b260efc1c928b3bab79924fd06f86",
+  "proposed_comment_source_sha256": "844dc909455dd0e0c7542330f9a70985529ada5a917b026a743e956b3dd9016e",
+  "operations": [
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProvidedApiInventory",
+      "task_id": "MAIN-EXPOSURE-0729",
+      "owner_symbol": "::GX::scriptRegistryProvidedApiInventory",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The shared Script Execution adapter invokes this exact unchanged Registry/Project inventory owner for ONLY its current owner-prepared registered source snapshot and actual runtime Analysis module. Frozen source SHA/revision and internally resolved record/root context are checked before and after the original static parser. Typed declaration/default conversion follows each owner-declared kind, retaining nested strings/arrays/objects, bool/null, signed zero and int64. Only normalized logical source filenames are returned; raw storage paths and owner context are omitted. Declared APIs remain metadata with execution_authority none; no provider/parser/scientific owner is created.",
+      "source": {
+        "path": "core/tcl/script_provided_api_v1.tcl",
+        "line": 5,
+        "sha256": "844dc909455dd0e0c7542330f9a70985529ada5a917b026a743e956b3dd9016e"
+      },
+      "body_sha256": "a09cf1ce0679eb8b154a8dffa9922dbeff9ca9805a0e23f119aa7a21cccf0f94",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "provided_api_inventory",
+        "arguments": [],
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "line": 71,
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "raw_contract_boundary": "Raw caller-selected reference, explicit Session/root/namespace, draft_sources/draft_entrypoint, callback/path or expected_owner_context fields are not accepted by the zero-argument adapter. The trusted host raw signature remains distinct; no complete raw-interface equivalence is asserted.",
+      "runtime_evidence": {
+        "baseline": {
+          "path": "safe/provided_inventory_main03b/baseline02/RESULT.json",
+          "sha256": "e4f9f039675278e013db4c02dc2bb96db74737dc62ca0dc552f1771b8dd01ca6"
+        },
+        "repaired": {
+          "path": "safe/provided_inventory_main03b/combined01/RESULT.json",
+          "sha256": "b83de8cecfd6f50746de4d44b472dc252b0b1a24335200f866a552c17fb9517c"
+        },
+        "inventory_only_repaired": {
+          "path": "safe/provided_inventory_main03b/repaired04/RESULT.json",
+          "sha256": "94d148bbeb15e027a74efea5c41a7a12b2c3a8979da85edba5b959bd55605e75"
+        }
+      },
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "combined_guard_continuity": {
+        "path": "safe/provided_inventory_main03b/handoff_combined/CONTINUITY_AND_GUARD_PROOF.json",
+        "sha256": "cd566636f0f4f022a4ec17d557d2bf1cfd921361a3e080ee21eceb8924a9a12e",
+        "scope": "Same whole inventory module AST after only the separate wait guard is removed; actual combined inventory runtime replay passed; owner metadata unchanged."
+      },
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_provided_api_v1.tcl",
+        "line": 4,
+        "sha256": "c81de05bff585bdc6a0ee17e93b31d13d01b260efc1c928b3bab79924fd06f86",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "function_sha256": "f80bf7e9722d20c37f556c6c14c04581822cde0cdc1c5510d48525715856a6b0",
+      "signature": "proc ::GX::scriptRegistryProvidedApiInventory {reference {options {}} {session {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_provided_api_v1.tcl",
+          "line": 44,
+          "sha256": "844dc909455dd0e0c7542330f9a70985529ada5a917b026a743e956b3dd9016e",
+          "source_text": "    dict set result execution_authority none",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "source_preimage": {
+            "path": "core/tcl/script_provided_api_v1.tcl",
+            "line": 43,
+            "sha256": "c81de05bff585bdc6a0ee17e93b31d13d01b260efc1c928b3bab79924fd06f86",
+            "source_text": "    dict set result execution_authority none",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        },
+        {
+          "path": "core/python/script_api_exports.py",
+          "line": 400,
+          "sha256": "8e44db93fd9b0e752be71f215b8a2a1d1aa52c994a79bcc302aaede540dce2ce",
+          "source_text": "    bytes. This function never reads those paths from the filesystem.",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "decision_transition": {
+        "previous": "SAFE_CLOSED_ADAPTER_REQUIRED",
+        "current": "REGISTERED_TYPED_ADAPTER",
+        "justification": "Actual MAIN5c47 integrated combined5939 registered owner projection, not metadata-only proposed equivalence. Exact original raw owner unchanged; before/after both-language receipt pins retained."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "provided_api_inventory",
+          "arguments": [],
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "line": 71,
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "source_preimage": {
+        "path": "core/tcl/script_provided_api_v1.tcl",
+        "line": 4,
+        "sha256": "c81de05bff585bdc6a0ee17e93b31d13d01b260efc1c928b3bab79924fd06f86",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    }
+  ],
+  "qualification": "UNAPPLIED author proposal. Current preimage and proposed comment hashes distinct; primary bodies unchanged. Historical runtime qualifications explicit; independent review/final merged source freeze pending."
+}

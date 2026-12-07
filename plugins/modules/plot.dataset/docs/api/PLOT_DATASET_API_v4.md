@@ -129,6 +129,33 @@ The native adapter reads rank-one XYZ/C/family tables through bounded public Tab
 
 Native3D uses VTK polydata, triangulation and contours through the existing scientific Viewer Scene/Layer owner. Raster and SVG/PDF exports use the same native scene and camera. Mathematical colormap intake obtains at most256 RGB triples from the existing Octave colormap functions; it creates no figure, axes, graphics toolkit or Gnuplot process and calls no legacy Plot Dataset renderer.
 
+Native 3D PDF export uses the original GPU-transformed model primitives and
+GL2PS vector output when every visible scientific prop fits the supported
+profile. This is a hybrid PDF: original annotations may remain raster or stock
+vector text. Colours retain the original base colours; fragment lighting is
+not claimed to be identical. Unsupported scenes retain the complete native
+raster frame. For example, perspective rendering with varying interpolated
+point colours retains raster output to preserve its original colour meaning.
+SVG retains the complete native frame. A supported capture failure refuses the
+export rather than silently substituting a raster result.
+
+Saved native Graph exports carry bounded native receipts under
+`renderer_extensions.native_exports.<format>` in the original render-settings
+snapshot. Each entry binds the filename, byte count, SHA-256, source fingerprint
+and original native receipt to the producing Graph through the existing atomic
+PNG/settings/sidecar publication. Source fingerprints are checked across PNG
+and sidecar preparation. Missing or stale export evidence remains unknown.
+`Graph info...` verifies the actual PDF and its current Graph source fingerprint
+on demand before showing its outcome; a changed source keeps the outcome
+unavailable. Loading layout controls resolves missing defaults without adding
+them to the Graph specification. Explicit layout edits retain their original
+Apply/Reset behavior.
+The source fingerprint is checked again after consulting the saved artifact;
+ordinary selection and preview refresh do not hash the PDF. The report refers
+to the last successful render, not a claim about subsequent scientific edits.
+Legacy snapshots remain readable. The public `export3D` operation still returns
+the destination path; a detached export is not a saved Graph bundle.
+
 `buildScene` creates an independently identified Interactive Document with format `gxtxt.plot_dataset.native_v4_scene`. It retains registered native geometry, scene and scientific figure. Explicit v4 owner checks prevent a historical v3 document from being silently rebound. The existing Native3D Viewer graph and representation controls dispatch by actual owner. A retained representation can be opened after its source Variant or Dataset becomes unavailable; synchronization still requires the original source and reports its actual status.
 
 ## Detached scientific capture
@@ -199,3 +226,55 @@ when the retained line style has no general markers. This keeps isolated finite
 observations visible between missing-data gaps without connecting those gaps,
 changing point/row identity or adding interpolated samples. Ordinary multi-point
 line runs retain their configured style.
+
+`widgetLegendGesture path operation ?args?` is a trusted host-only adapter for
+an already admitted native 2D widget. `begin x y` requires the original painter's
+actual series-legend hit; cell scalar captions and points do not qualify.
+`move x y` previews with one temporary token of the existing native renderer and
+the retained prepared model, current view/visibility and original source guards.
+Motion performs no source preparation or persistent edit. `finish` restores the
+accepted frame and returns the manual legend setting for one ordinary validated
+host commit; `cancel` restores it without a scientific write. Destruction,
+reconfiguration and source notifications retire the temporary token.
+
+Coordinates are device pixels for the gesture. Stored `manual_x/manual_y` are
+fractions of the full native canvas, with Y increasing upward. The original
+native painter clamps the complete measured legend. The one existing legend
+setting is shared by panels and clamped separately per panel; this operation
+adds no independent per-panel store and provides no 3D picking capability.
+
+`widgetReceipt.series_presentation` provides read-only stable identities and
+resolved styles from the original retained admitted model. It performs no new
+source preparation. Numeric opacity is effective at admission; automatic RGB
+remains `auto`, since palette allocation belongs to the native painter.
+
+The existing native widget sends `<<PlotLegendGestureCancelled>>` when its
+transient gesture token is retired, so its owner can promptly release a drag
+grab/cursor after a source change. No persisted edit is implied by the event.
+
+## Scientific services and optional Viewer launchers
+
+The installed Plot v4 scientific service reuses CORE Native2D/Native3D geometry,
+rendering, canonical Graph/Variant persistence and native scientific
+representations independently of the optional `viewer.engine_3d/engine_3d` and
+`viewer.native_3d/native_3d` launcher settings. Turning a launcher off does not
+remove the installed scientific descriptor or its primitive, format, camera,
+clipping and attribute checks. Service use does not enable either launcher.
+
+Use the existing registered Script Bridge creation, inspection, rendering,
+representation and export operations in Python and Octave. Native scientific
+representation presentation uses the existing CORE Interactive Document/Plot
+Workspace owner. No new renderer, Graph store or public allow-disabled parameter
+is introduced. Ordinary Viewer Open/Rerender continues to respect Configuration;
+legacy historical consultation and animation-specific policies retain their
+existing restrictions. Source, Unit, scientific identity, revision and CAS
+validation remain required for all scientific operations.
+
+
+### Asynchronous draw status
+
+The native widget emits `<<NativePlotDrawStatusChanged>>` on transitions of
+the asynchronous draw error. Tk event data (%d) contains the original error
+message, or an empty string after recovery. Hosts can display this status
+without redrawing or querying the scientific source. The event does not
+change source admission, chart data or the retained presentation.

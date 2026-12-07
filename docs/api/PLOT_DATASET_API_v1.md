@@ -550,3 +550,7 @@ proc ::MyAnalysis::renderResult {} {
 ```
 
 The consumer does not know the Octave entrypoint, runtime file format, cache layout, PNG path, Graph Series manifest format, or private implementation of `plot.dataset`.
+
+## Shared Script Bridge artifact metadata
+
+`PLOT_DATASET_API_v1@1` for provider `plot.dataset` exposes `artifacts(plotRef)` through the existing shared Python/Octave adapter. Pass the canonical Plot reference from `openPlot` or `createPlot`. The result preserves all five original fields: `output_dir`, `graph_artifact`, `render_cache`, and `summary` are strings; `existing` is a string list, including an empty list when nothing has been produced. The unchanged owner validates the fixed module, declared Graph and existing Variant, requires the current admitted Session, and preserves its original errors. These are inert metadata values; the operation accepts no path or foreign Session and does not read artifact contents, render, decode, or invoke a callback. `readPlot` keeps its existing canonical-state projection; use the explicit `artifacts` operation for these five fields.

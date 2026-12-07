@@ -4,6 +4,7 @@
 #include "gx2d_grid_presenter_v1.h"
 #include "gx2d_sprite_scene_v1.h"
 #include "gx2d_cad_controller_v1.h"
+#include "gx2d_canvas_v1.h"
 #include "gx2d_presentation_batch.h"
 #include "gx2d_csv_provider_v1.h"
 #include "gx2d_preview_categories_v1.h"
@@ -18,6 +19,7 @@
 #include <stdint.h>
 #include <math.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <string.h>
 
 typedef struct scene_node {
@@ -353,10 +355,49 @@ static int style_read(Tcl_Interp *ip,Tcl_Obj *arg,gx2d_style *s) {
     Tcl_DictObjDone(&search);return code;
 }
 #include "gx2d_tcl_columns.h"
+/* Exact unsigned row identity decoding for value-only packing. The older
+ * Dataset-column adapter intentionally uses signed logical row identities. */
+static int uint64_value_arg(Tcl_Interp *ip,Tcl_Obj *arg,uint64_t *out){
+    int length;const char *text=Tcl_GetStringFromObj(arg,&length);uint64_t value=0;
+    if(length<1||length>20)return fail(ip,"Source-row identity requires an unsigned64 decimal integer");
+    for(int i=0;i<length;++i){unsigned digit=(unsigned)(text[i]-'0');
+        if(digit>9||value>(UINT64_MAX-digit)/10)return fail(ip,"Source-row identity exceeds unsigned64 range");
+        value=value*10+digit;
+    }
+    *out=value;return TCL_OK;
+}
+static int numeric_pack_values_command(Tcl_Interp *ip,int argc,Tcl_Obj *const argv[]){
+    Tcl_Obj **input,**row_items;int n,row_count;uint64_t base,*rows=NULL;
+    gx2d_point *points=NULL;unsigned char *xy=NULL,*packed_rows=NULL;size_t finite=0;gx2d_status code;
+    if(argc!=6||Tcl_ListObjGetElements(ip,argv[3],&n,&input)!=TCL_OK||n>65536||
+       Tcl_ListObjGetElements(ip,argv[4],&row_count,&row_items)!=TCL_OK||
+       (row_count&&row_count!=n)||uint64_value_arg(ip,argv[5],&base)!=TCL_OK)
+        return fail(ip,"Packing requires0..65536 XY pairs, matching unsigned64 rows or empty, and unsigned64 row base");
+    points=calloc(n?n:1,sizeof(*points));xy=malloc(n?(size_t)n*16:1);packed_rows=malloc(n?(size_t)n*8:1);
+    if(row_count)rows=malloc((size_t)row_count*sizeof(*rows));
+    if(!points||!xy||!packed_rows||(row_count&&!rows)){free(points);free(xy);free(packed_rows);free(rows);return fail(ip,"Out of memory");}
+    for(int i=0;i<n;++i){numeric_column pair;int columns;
+        memset(&pair,0,sizeof(pair));
+        if(Tcl_ListObjGetElements(ip,input[i],&columns,&pair.values)!=TCL_OK||columns!=2){
+            free(points);free(xy);free(packed_rows);free(rows);return fail(ip,"Every packed XY row requires exactly two values");}
+        pair.count=2;
+        if(numeric_column_value(ip,&pair,0,&points[i].x)!=TCL_OK||numeric_column_value(ip,&pair,1,&points[i].y)!=TCL_OK||
+           (rows&&uint64_value_arg(ip,row_items[i],&rows[i])!=TCL_OK)){
+            free(points);free(xy);free(packed_rows);free(rows);return TCL_ERROR;}
+    }
+    code=gx2d_numeric_pack(points,rows,base,(size_t)n,xy,(size_t)n*16,packed_rows,(size_t)n*8,&finite);
+    free(points);free(rows);
+    if(code!=GX2D_OK){free(xy);free(packed_rows);return status(ip,code);}
+    Tcl_Obj *result=Tcl_NewDictObj();
+    Tcl_DictObjPut(ip,result,Tcl_NewStringObj("row_count",-1),Tcl_NewWideIntObj((Tcl_WideInt)finite));
+    Tcl_DictObjPut(ip,result,Tcl_NewStringObj("xy",-1),Tcl_NewByteArrayObj(xy,(int)(finite*16)));
+    Tcl_DictObjPut(ip,result,Tcl_NewStringObj("source_rows",-1),Tcl_NewByteArrayObj(packed_rows,(int)(finite*8)));
+    free(xy);free(packed_rows);Tcl_SetObjResult(ip,result);return TCL_OK;
+}
 static int read_object_ids(Tcl_Interp *ip,Tcl_Obj *value,gx2d_id **ids,size_t *count) {
     Tcl_Obj **items;int n,i;
-    if(Tcl_ListObjGetElements(ip,value,&n,&items)!=TCL_OK||n<1||n>65536)
-        return fail(ip,"Object list must contain 1..65536 IDs");
+    if(Tcl_ListObjGetElements(ip,value,&n,&items)!=TCL_OK||n<1||(size_t)n>PTRDIFF_MAX/sizeof(gx2d_id))
+        return fail(ip,"Object list must contain at least one ID and fit native storage");
     *ids=(gx2d_id *)malloc((size_t)n*sizeof(**ids));if(!*ids)return fail(ip,"Out of memory");
     for(i=0;i<n;++i)if(object_id(ip,items[i],&(*ids)[i])!=TCL_OK){free(*ids);*ids=NULL;return TCL_ERROR;}
     *count=(size_t)n;return TCL_OK;
@@ -366,6 +407,13 @@ static int read_affine(Tcl_Interp *ip,Tcl_Obj *value,double m[6]) {
     if(Tcl_ListObjGetElements(ip,value,&n,&items)!=TCL_OK||n!=6)return fail(ip,"Affine matrix needs six values {a b c d tx ty}");
     for(i=0;i<6;++i)if(Tcl_GetDoubleFromObj(ip,items[i],&m[i])!=TCL_OK)return TCL_ERROR;
     return TCL_OK;
+}
+static int series_option(Tcl_Interp *ip,Tcl_Obj *options,const char *name,Tcl_Obj **value) {
+    Tcl_Obj *key=Tcl_NewStringObj(name,-1);
+    Tcl_IncrRefCount(key);
+    const int code=Tcl_DictObjGet(ip,options,key,value);
+    Tcl_DecrRefCount(key);
+    return code;
 }
 static Tcl_Obj *id_list_obj(Tcl_Interp *ip,const gx2d_id *ids,size_t count) {
     size_t i;Tcl_Obj *result=Tcl_NewListObj(0,NULL);
@@ -397,7 +445,7 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
     op = Tcl_GetString(argv[1]);
     if (strcmp(op, "api_info") == 0) {
         if(argc!=2)return fail(ip,"Usage: core api_info");
-        Tcl_SetObjResult(ip,Tcl_NewStringObj("api_id NATIVE2D_API_v1 api_version 1 engine gx2d capabilities {cad_controller direct_scientific_sprites retained_cairo_sprites retained_cairo_grid coordinate_batch grid_presentation_batch canvas_clip_batch path_validate image_local_roi native_cell_field native_virtual_grid native_cairo_surface native_cairo_export axis_presentation stable_constituent_identity independent_part_direction truthful_composition_traversal compound_subentities retained_network_nodes network_subentity_constraints atomic_dimension_batch multi_object_semantic_selection polygon_region_selection retained_straight_path ordered_path_vertices retained_path_join_split retained_spline_tangents calibrated_reference_images scene_preview_views atomic_symmetric_construction atomic_attached_construction semantic_point_connectivity retained_component_solver graphical_dimensions driven_dimensions local_sketch_rank relationship_hit_regions retained_control_descriptors epoch_checked_references canvas_construction selection_constraint_compatibility atomic_constraint_driving native_viewport_clip defining_control_snap atomic_presentation_snapshots native_selection_sets native_layer_lifecycle native_identity_attributes parent_linked_fragments topology_epoch structured_scientific_measurements exact_supported_projection extended_constraint_lifecycle constraint_diagnostics native_constraint_enforcement rectangular_circular_series retained_sketch exact_sketch_evaluation paged_sketch_sampling coordinate_rescale exact_vertex_snap gizmo_snap_translation gizmo rotation_transaction pivot flat_group_lifecycle affine_objects copy_reflect endpoint_frame point_frame point_distance bridge_c0_c1 bounded_spline_range native_spline_object selection_replace selection_state selection_paged device_point_hit bounded_compare drag_active aspect requested_view direction_marker grid background polar display_sample numeric_pack numeric_companions numeric_row_audit numeric_gaps binary_points bounded_points object_sample render_lod curve_render object_style fit_selected}",-1));
+        Tcl_SetObjResult(ip,Tcl_NewStringObj("api_id NATIVE2D_API_v1 api_version 1 engine gx2d capabilities {cad_controller direct_scientific_sprites retained_cairo_sprites source_cropped_display_assets retained_cairo_grid coordinate_batch grid_presentation_batch canvas_clip_batch path_validate image_local_roi native_cell_field native_virtual_grid native_cairo_surface native_cairo_export axis_presentation stable_constituent_identity independent_part_direction truthful_composition_traversal compound_subentities retained_network_nodes network_subentity_constraints atomic_dimension_batch multi_object_semantic_selection polygon_region_selection retained_straight_path ordered_path_vertices retained_path_join_split retained_spline_tangents calibrated_reference_images scene_preview_views atomic_symmetric_construction atomic_attached_construction semantic_point_connectivity retained_component_solver graphical_dimensions driven_dimensions local_sketch_rank relationship_hit_regions retained_control_descriptors epoch_checked_references canvas_construction selection_constraint_compatibility atomic_constraint_driving native_viewport_clip defining_control_snap atomic_presentation_snapshots native_selection_sets native_layer_lifecycle native_identity_attributes parent_linked_fragments topology_epoch structured_scientific_measurements exact_supported_projection extended_constraint_lifecycle constraint_diagnostics native_constraint_enforcement rectangular_circular_series retained_sketch exact_sketch_evaluation paged_sketch_sampling coordinate_rescale exact_vertex_snap gizmo_snap_translation gizmo rotation_transaction pivot flat_group_lifecycle affine_objects copy_reflect endpoint_frame point_frame point_distance bridge_c0_c1 bounded_spline_range native_spline_object selection_replace selection_state selection_paged device_point_hit bounded_compare drag_active aspect requested_view direction_marker grid background polar display_sample numeric_pack numeric_companions numeric_row_audit numeric_gaps binary_points bounded_points object_sample render_lod curve_render object_style fit_selected}",-1));
         return TCL_OK;
     }
     if (strcmp(op, "scene") == 0) {
@@ -441,6 +489,7 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         reply=Tcl_NewDictObj();Tcl_DictObjPut(ip,reply,Tcl_NewStringObj("theta_r",-1),Tcl_NewByteArrayObj(packed,(int)(count*16)));Tcl_DictObjPut(ip,reply,Tcl_NewStringObj("angle_defined",-1),Tcl_NewByteArrayObj(defined,(int)count));Tcl_SetObjResult(ip,reply);
         free(polar);free(packed);free(defined);return TCL_OK;
     }
+    if(strcmp(op,"numeric_pack_values")==0)return numeric_pack_values_command(ip,argc,argv);
     if(strcmp(op,"numeric_pack")==0||strcmp(op,"numeric_pack_columns")==0){numeric_column x,y,mapping,parameter,companions[8];Tcl_Obj *companion_names[8],*companion_result=NULL;int companion_mode=strcmp(op,"numeric_pack_columns")==0,companion_count=0,has_parameter=(!companion_mode&&argc==8);gx2d_point *points;uint64_t *rows=NULL;size_t base,finite=0;unsigned char *xy,*packed_rows,*packed_parameter=NULL;gx2d_status code;
         if((companion_mode?argc!=8:(argc!=7&&argc!=8))||index_arg(ip,argv[6],&base)!=TCL_OK)return fail(ip,"Usage: core numeric_pack scene x_column y_column source_rows_or_empty row_base ?parameter_column?; numeric_pack_columns requires a companion dictionary");
         if(numeric_column_read(ip,argv[3],&x)!=TCL_OK||numeric_column_read(ip,argv[4],&y)!=TCL_OK)return TCL_ERROR;
@@ -516,7 +565,7 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         if(argc!=5&&argc!=6)return fail(ip,"Usage: core sample_begin scene logical_rows budget ?source_row_base?");
         if(node->display)return fail(ip,"A Native2D display sample is already open");
         if(index_arg(ip,argv[3],&total)!=TCL_OK||index_arg(ip,argv[4],&budget)!=TCL_OK||(argc==6&&index_arg(ip,argv[5],&base)!=TCL_OK))return TCL_ERROR;
-        if(!total||budget<6||budget>65536)return fail(ip,"Native2D display sample needs positive rows and budget 6..65536");
+        if(!total||budget<6||budget>INT_MAX)return fail(ip,"Native2D display sample needs positive rows and a representable budget of at least six");
         if(total>(size_t)INT64_MAX||base>(size_t)INT64_MAX-total)return fail(ip,"Source-row mapping exceeds the signed 64-bit nonnegative range");
         node->display=gx2d_display_begin(total,budget,(uint64_t)base);
         if(!node->display)return fail(ip,"Cannot allocate Native2D display sample");return TCL_OK;
@@ -540,6 +589,7 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
     }
     if(strcmp(op,"sample_finish")==0){gx2d_point *points;uint64_t *rows;size_t finite,ncuts,*cuts=NULL;gx2d_rect bounds;gx2d_status code;Tcl_Obj *mapped,*breaks;
         if(argc!=3||!node->display)return fail(ip,"No Native2D display sample is open");
+        code=gx2d_display_prepare(node->display);if(status(ip,code)!=TCL_OK)return TCL_ERROR;
         code=gx2d_display_result(node->display,NULL,NULL,0,&count,&finite,&bounds);if(status(ip,code)!=TCL_OK)return TCL_ERROR;
         if(count<2)return fail(ip,"A display curve needs at least two finite source rows");
         code=gx2d_display_breaks(node->display,NULL,0,&ncuts);if(status(ip,code)!=TCL_OK)return TCL_ERROR;
@@ -635,6 +685,11 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
             if(status(ip,gx2d_grid_set(node->scene,&grid))!=TCL_OK)return TCL_ERROR;}
         Tcl_SetObjResult(ip,grid_obj(grid));return TCL_OK;
     }
+    if(strcmp(op,"canvas_create")==0){
+        if(argc!=3)return fail(ip,"Usage: core canvas_create scene");
+        if(!node->presentation_source){node->presentation_source=gx2d_sprite_source_v1_create(node->scene);if(!node->presentation_source)return fail(ip,"Native Canvas source allocation failed");}
+        return gx2d_canvas_v1_create(ip,node->presentation_source,node->serial,command,data);
+    }
     if(strcmp(op,"cad_controller")==0){
         Tcl_WideInt selection=0;if((argc!=3&&argc!=4)||(argc==4&&(Tcl_GetWideIntFromObj(ip,argv[3],&selection)!=TCL_OK||selection<0)))return fail(ip,"Usage: core cad_controller scene ?native_selection_set?");
         if(!node->presentation_source){node->presentation_source=gx2d_sprite_source_v1_create(node->scene);if(!node->presentation_source)return fail(ip,"Native source allocation failed");}
@@ -657,6 +712,15 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         if(argc!=5)return fail(ip,"Usage: core grid_presenter_update scene presenter data");
         return gx2d_grid_presenter_v1_update(ip,node->scene,argv[3],argv[4]);
     }
+    if(strcmp(op,"grid_resources")==0) {
+        gx2d_grid_limits limits;
+        if(argc!=7)return fail(ip,"Usage: core grid_resources scene cartesian_lines_per_axis polar_rings polar_radials polar_ring_segments");
+        if(index_arg(ip,argv[3],&limits.cartesian_lines_per_axis)!=TCL_OK||
+           index_arg(ip,argv[4],&limits.polar_rings)!=TCL_OK||
+           index_arg(ip,argv[5],&limits.polar_radials)!=TCL_OK||
+           index_arg(ip,argv[6],&limits.polar_ring_segments)!=TCL_OK)return TCL_ERROR;
+        return status(ip,gx2d_grid_limits_set(node->scene,&limits));
+    }
     if(strcmp(op,"render_grid_presentation")==0) {
         double spacing;
         if(argc!=4||Tcl_GetDoubleFromObj(ip,argv[3],&spacing)!=TCL_OK)return fail(ip,"Usage: core render_grid_presentation scene minimum_spacing_px");
@@ -668,17 +732,8 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         return gx2d_canvas_clip(ip,node->scene,argv[3],argv[4],argv[5],argc==7?argv[6]:NULL);
     }
     if(strcmp(op,"render_grid")==0) {
-        gx2d_grid_segment *lines;size_t count,j;
         if(argc!=3)return fail(ip,"Usage: core render_grid scene");
-        lines=(gx2d_grid_segment *)calloc(2048,sizeof(*lines));if(!lines)return fail(ip,"Out of memory");
-        if(status(ip,gx2d_grid_render(node->scene,lines,2048,&count))!=TCL_OK){free(lines);return TCL_ERROR;}
-        result=Tcl_NewListObj(0,NULL);
-        for(j=0;j<count;++j){Tcl_Obj *line=Tcl_NewDictObj();
-            Tcl_DictObjPut(ip,line,Tcl_NewStringObj("a",-1),point_obj(lines[j].a));
-            Tcl_DictObjPut(ip,line,Tcl_NewStringObj("b",-1),point_obj(lines[j].b));
-            Tcl_DictObjPut(ip,line,Tcl_NewStringObj("classification",-1),Tcl_NewIntObj(lines[j].classification));
-            Tcl_ListObjAppendElement(ip,result,line);}
-        free(lines);Tcl_SetObjResult(ip,result);return TCL_OK;
+        return gx2d_grid_geometry(ip,node->scene);
     }
     if(strcmp(op,"grid_snap")==0||strcmp(op,"grid_snap_delta")==0) {
         gx2d_point point,delta,snapped;int axes;gx2d_status code;
@@ -785,6 +840,17 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
             indices[i]=(size_t)index;
         }
         code=patch?gx2d_selection_patch_points(node->scene,id,start,page,indices,(size_t)n):gx2d_selection_replace_points(node->scene,id,indices,(size_t)n);free(indices);
+        return status(ip,code);
+    }
+    if(strcmp(op,"delete_objects")==0){
+        gx2d_id *ids=NULL;
+        int ignore_missing=0;
+        if((argc!=4&&argc!=5)||
+           (argc==5&&Tcl_GetBooleanFromObj(ip,argv[4],&ignore_missing)!=TCL_OK))
+            return fail(ip,"Usage: core delete_objects scene object_ids ?ignore_missing?");
+        if(read_object_ids(ip,argv[3],&ids,&count)!=TCL_OK)return TCL_ERROR;
+        const gx2d_status code=gx2d_delete_objects(node->scene,ids,count,ignore_missing);
+        free(ids);
         return status(ip,code);
     }
     if (strcmp(op, "ids") == 0) {
@@ -925,7 +991,7 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
     if(strcmp(op,"compare")==0||strcmp(op,"compare_lod")==0){gx2d_id reference,derived;gx2d_compare_method method;gx2d_residual *rows;int bounded=strcmp(op,"compare_lod")==0;
         gx2d_residual_summary summary;gx2d_status code;Tcl_Obj *data,*record,*rowIds;uint64_t *indices=NULL;size_t budget=4096,returned,max_display=0;
         if(argc!=(bounded?7:6)||object_id(ip,argv[3],&reference)!=TCL_OK||object_id(ip,argv[4],&derived)!=TCL_OK)return fail(ip,"Usage: core compare scene reference derived x|path | compare_lod scene reference derived x|path budget");
-        if(bounded&&(index_arg(ip,argv[6],&budget)!=TCL_OK||budget<6||budget>65536))return fail(ip,"Comparison display budget must be between 6 and 65536");
+        if(bounded&&(index_arg(ip,argv[6],&budget)!=TCL_OK||budget<6||budget>INT_MAX))return fail(ip,"Comparison display budget must be at least six and fit a Tcl list");
         if(strcmp(Tcl_GetString(argv[5]),"x")==0)method=GX2D_COMPARE_X;
         else if(strcmp(Tcl_GetString(argv[5]),"path")==0)method=GX2D_COMPARE_PATH;
         else return fail(ip,"Comparison method must be x or path");
@@ -1034,19 +1100,21 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         if(!expand&&(read_affine(ip,argv[4],m)!=TCL_OK||(argc==6&&Tcl_GetBooleanFromObj(ip,argv[5],&copy)!=TCL_OK))){free(input);return TCL_ERROR;}
         code=gx2d_expand_objects(node->scene,input,n,NULL,0,&total);
         if(code!=GX2D_OK){free(input);return status(ip,code);}
-        source=(gx2d_id *)malloc(total*sizeof(*source));output=(gx2d_id *)malloc(total*sizeof(*output));
-        if(!source||!output){free(source);free(output);free(input);return fail(ip,"Out of memory");}
+        source=(gx2d_id *)malloc(total*sizeof(*source));
+        if(copy)output=(gx2d_id *)malloc(total*sizeof(*output));
+        if(!source||(copy&&!output)){free(source);free(output);free(input);return fail(ip,"Out of memory");}
         code=gx2d_expand_objects(node->scene,input,n,source,total,&total);
         if(code==GX2D_OK&&!expand) {
             if(copy)code=gx2d_copy_affine_objects(node->scene,input,n,m,output,total,&total);
-            else {code=gx2d_affine_objects(node->scene,input,n,m);memcpy(output,source,total*sizeof(*output));}
+            else code=gx2d_affine_objects(node->scene,input,n,m);
         }
         free(input);
         if(code!=GX2D_OK){free(source);free(output);return status(ip,code);}
-        if(expand)result=id_list_obj(ip,source,total);
+        Tcl_Obj *sources=id_list_obj(ip,source,total);
+        if(expand)result=sources;
         else {
-            result=Tcl_NewDictObj();Tcl_DictObjPut(ip,result,Tcl_NewStringObj("source_ids",-1),id_list_obj(ip,source,total));
-            Tcl_DictObjPut(ip,result,Tcl_NewStringObj("object_ids",-1),id_list_obj(ip,output,total));
+            result=Tcl_NewDictObj();Tcl_DictObjPut(ip,result,Tcl_NewStringObj("source_ids",-1),sources);
+            Tcl_DictObjPut(ip,result,Tcl_NewStringObj("object_ids",-1),copy?id_list_obj(ip,output,total):sources);
             Tcl_DictObjPut(ip,result,Tcl_NewStringObj("copy",-1),Tcl_NewBooleanObj(copy));
         }
         free(source);free(output);Tcl_SetObjResult(ip,result);return TCL_OK;
@@ -1147,26 +1215,60 @@ static int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const arg
         if(status(ip,gx2d_bridge_create(node->scene,&spec,&id,&receipt))!=TCL_OK)return TCL_ERROR;
         Tcl_SetObjResult(ip,bridge_result_obj(ip,id,kind,spec,receipt));return TCL_OK;
     }
-    if(strcmp(op,"series")==0){gx2d_series_spec spec;gx2d_id *input=NULL,*objects=NULL,*sources=NULL;size_t n,total;gx2d_status code;Tcl_Obj *field=NULL;int value;
+    if(strcmp(op,"series")==0){gx2d_series_spec spec;gx2d_id *input=NULL,*objects=NULL,*sources=NULL;size_t n,total,object_budget=0,point_budget=0;gx2d_status code;Tcl_Obj *field=NULL;int value;
+        Tcl_Obj *step_u=NULL,*step_v=NULL,*series_frame=NULL,*translation_list=NULL;
+        gx2d_lattice_spec lattice={.frame={1,0,0,1,0,0}};
+        gx2d_point *translations=NULL;
         memset(&spec,0,sizeof(spec));spec.rows=spec.columns=2;spec.positions=4;spec.spacing_x=spec.spacing_y=1;spec.angle_step=acos(-1.0)/2;spec.rotate_geometry=1;
         if(argc!=5||read_object_ids(ip,argv[3],&input,&n)!=TCL_OK)return fail(ip,"Usage: core series scene object_ids parameters");
-#define SERIES_BOOL(key,member) if(Tcl_DictObjGet(ip,argv[4],Tcl_NewStringObj(key,-1),&field)!=TCL_OK)goto series_invalid; if(field){if(Tcl_GetBooleanFromObj(ip,field,&value)!=TCL_OK)goto series_invalid;spec.member=value;}
-#define SERIES_SIZE(key,member) if(Tcl_DictObjGet(ip,argv[4],Tcl_NewStringObj(key,-1),&field)!=TCL_OK)goto series_invalid; if(field&&index_arg(ip,field,&spec.member)!=TCL_OK)goto series_invalid
-#define SERIES_DOUBLE(key,member) if(Tcl_DictObjGet(ip,argv[4],Tcl_NewStringObj(key,-1),&field)!=TCL_OK)goto series_invalid; if(field&&Tcl_GetDoubleFromObj(ip,field,&spec.member)!=TCL_OK)goto series_invalid
+#define SERIES_BOOL(key,member) if(series_option(ip,argv[4],key,&field)!=TCL_OK)goto series_invalid; if(field){if(Tcl_GetBooleanFromObj(ip,field,&value)!=TCL_OK)goto series_invalid;spec.member=value;}
+#define SERIES_SIZE(key,member) if(series_option(ip,argv[4],key,&field)!=TCL_OK)goto series_invalid; if(field&&index_arg(ip,field,&spec.member)!=TCL_OK)goto series_invalid
+#define SERIES_DOUBLE(key,member) if(series_option(ip,argv[4],key,&field)!=TCL_OK)goto series_invalid; if(field&&Tcl_GetDoubleFromObj(ip,field,&spec.member)!=TCL_OK)goto series_invalid
         SERIES_BOOL("circular",circular);SERIES_BOOL("include_origin",include_origin);SERIES_BOOL("rotate_geometry",rotate_geometry);
         SERIES_SIZE("rows",rows);SERIES_SIZE("columns",columns);SERIES_SIZE("positions",positions);
+        if(series_option(ip,argv[4],"object_budget",&field)!=TCL_OK||
+           (field&&index_arg(ip,field,&object_budget)!=TCL_OK))goto series_invalid;
+        if(series_option(ip,argv[4],"point_budget",&field)!=TCL_OK||
+           (field&&index_arg(ip,field,&point_budget)!=TCL_OK))goto series_invalid;
         SERIES_DOUBLE("spacing_x",spacing_x);SERIES_DOUBLE("spacing_y",spacing_y);SERIES_DOUBLE("angle_step",angle_step);
 #undef SERIES_BOOL
 #undef SERIES_SIZE
 #undef SERIES_DOUBLE
-        if(Tcl_DictObjGet(ip,argv[4],Tcl_NewStringObj("pivot",-1),&field)!=TCL_OK)goto series_invalid;if(field&&read_point(ip,field,&spec.pivot)!=TCL_OK)goto series_invalid;
-        code=gx2d_series_create(node->scene,input,n,&spec,NULL,NULL,0,&total);if(status(ip,code)!=TCL_OK)goto series_invalid;
+        if(series_option(ip,argv[4],"pivot",&field)!=TCL_OK)goto series_invalid;if(field&&read_point(ip,field,&spec.pivot)!=TCL_OK)goto series_invalid;
+        if(series_option(ip,argv[4],"step_u",&step_u)!=TCL_OK||
+           series_option(ip,argv[4],"step_v",&step_v)!=TCL_OK||
+           series_option(ip,argv[4],"frame",&series_frame)!=TCL_OK||
+           series_option(ip,argv[4],"translations",&translation_list)!=TCL_OK)goto series_invalid;
+        if((step_u||step_v||series_frame||translation_list)&&(!step_u||!step_v||spec.circular)){
+            fail(ip,"Rectangular lattice requires step_u and step_v");goto series_invalid;
+        }
+        if((step_u&&(read_point(ip,step_u,lattice.basis)!=TCL_OK||read_point(ip,step_v,lattice.basis+1)!=TCL_OK))||
+           (series_frame&&read_affine(ip,series_frame,lattice.frame)!=TCL_OK))goto series_invalid;
+        if(translation_list){
+            Tcl_Obj **items;
+            int length;
+            if(Tcl_ListObjGetElements(ip,translation_list,&length,&items)!=TCL_OK)goto series_invalid;
+            if(length<1||(size_t)length>PTRDIFF_MAX/sizeof(*translations)){
+                fail(ip,"Series needs a representable translation list");goto series_invalid;
+            }
+            translations=malloc((size_t)length*sizeof(*translations));
+            if(!translations){fail(ip,"Out of memory");goto series_invalid;}
+            for(int j=0;j<length;++j)if(read_point(ip,items[j],translations+j)!=TCL_OK)goto series_invalid;
+            lattice.translations=translations;
+            lattice.translation_count=(size_t)length;
+        }
+        if(!object_budget||object_budget>INT_MAX)object_budget=INT_MAX; /* Tcl list index range. */
+        code=step_u?gx2d_lattice_series_create(node->scene,input,n,&spec,&lattice,object_budget,point_budget,NULL,NULL,0,&total):
+                    gx2d_series_create_bounded(node->scene,input,n,&spec,object_budget,point_budget,NULL,NULL,0,&total);
+        if(status(ip,code)!=TCL_OK)goto series_invalid;
         objects=(gx2d_id *)calloc(total,sizeof(*objects));sources=(gx2d_id *)calloc(total,sizeof(*sources));if(!objects||!sources){fail(ip,"Out of memory");goto series_invalid;}
-        code=gx2d_series_create(node->scene,input,n,&spec,objects,sources,total,&total);free(input);input=NULL;
+        code=step_u?gx2d_lattice_series_create(node->scene,input,n,&spec,&lattice,object_budget,point_budget,objects,sources,total,&total):
+                    gx2d_series_create_bounded(node->scene,input,n,&spec,object_budget,point_budget,objects,sources,total,&total);
+        free(input);input=NULL;
         if(status(ip,code)!=TCL_OK)goto series_invalid;
         result=Tcl_NewDictObj();Tcl_DictObjPut(ip,result,Tcl_NewStringObj("object_ids",-1),id_list_obj(ip,objects,total));Tcl_DictObjPut(ip,result,Tcl_NewStringObj("source_ids",-1),id_list_obj(ip,sources,total));
-        free(objects);free(sources);Tcl_SetObjResult(ip,result);return TCL_OK;
-series_invalid:free(input);free(objects);free(sources);return TCL_ERROR;
+        free(translations);free(objects);free(sources);Tcl_SetObjResult(ip,result);return TCL_OK;
+series_invalid:free(translations);free(input);free(objects);free(sources);return TCL_ERROR;
     }
     if(strcmp(op,"axis_presentation")==0)return axis_presentation_command(node,ip,argc,argv);
     if(strcmp(op,"view_state")==0||strcmp(op,"view_state_rescale")==0)return view_state_command(node,ip,op,argc,argv);
@@ -1234,6 +1336,7 @@ series_invalid:free(input);free(objects);free(sources);return TCL_ERROR;
             Tcl_DictObjPut(ip,plan,Tcl_NewStringObj("definition",-1),result);Tcl_DictObjPut(ip,plan,Tcl_NewStringObj("control_map",-1),map);Tcl_DictObjPut(ip,plan,Tcl_NewStringObj("split_part",-1),Tcl_NewWideIntObj(part));Tcl_DictObjPut(ip,plan,Tcl_NewStringObj("span_count",-1),Tcl_NewWideIntObj(spans));result=plan;}
         gx2d_control_definition_release(d);Tcl_SetObjResult(ip,result);return TCL_OK;
     }
+    if(strncmp(op,"definition_",11)==0)return sketch_definition_command(ip,op,argc,argv);
     if(strncmp(op,"sketch_",7)==0&&strcmp(op,"sketch_create")&&strcmp(op,"sketch_update")&&strcmp(op,"sketch_explode")&&strcmp(op,"sketch_definition")&&strcmp(op,"sketch_evaluate")&&strcmp(op,"sketch_bounds")&&strcmp(op,"sketch_sample")&&strcmp(op,"sketch_materialize")&&strcmp(op,"sketch_validate"))return sketch_solver_command(node->scene,ip,op,argc,argv);
     if(strncmp(op,"interaction_",12)==0)return interaction_command(node->scene,ip,op,argc,argv);
     if(strncmp(op,"construction_",13)==0)return construction_command(node->scene,ip,op,argc,argv);
@@ -1407,7 +1510,7 @@ series_invalid:free(input);free(objects);free(sources);return TCL_ERROR;
     }
     if(strcmp(op,"render_lod")==0||strcmp(op,"render_curve_lod")==0||strcmp(op,"object_sample")==0){gx2d_point *points;uint64_t *indices;size_t budget,ncuts,*cuts;gx2d_status code;Tcl_Obj *mapped,*breaks,*coords;
         if(argc!=5||index_arg(ip,argv[4],&budget)!=TCL_OK)return fail(ip,"Usage: core render_lod scene object point_budget");
-        if(budget<6||budget>65536)return fail(ip,"Display budget must be between 6 and 65536");
+        if(budget<6||budget>INT_MAX)return fail(ip,"Display budget must be at least six and fit a Tcl list");
         count=budget;ncuts=budget;
         uint64_t diagnostic_start=gx2d_sprite_diagnostic_clock(ip);
         /* Interpolation can produce more display vertices than controls. */

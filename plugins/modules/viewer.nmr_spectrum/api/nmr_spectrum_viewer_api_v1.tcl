@@ -1,10 +1,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: nmr_spectrum_viewer_api_v1.script_bridge_policy.json
+# Exact operation policies below are source evidence; runtime admission remains with the shared registry.
 # NMR-specific controls with graph rendering delegated to PLOT_DATASET_API_v3.
 namespace eval ::GX::NmrViewer {
     variable selected ""
     variable overlay ""
     variable direction reverse
     variable window .nmr_spectrum_viewer
+    variable viewSession {}
 }
 
 proc ::GX::NmrViewer::_session {} {
@@ -214,12 +217,53 @@ proc ::GX::NmrViewer::_refresh {} {
     $window.overlay configure -values [linsert [compatibleOverlays $selected] 0 ""]
     if {$overlay ne "" && $overlay ni [compatibleOverlays $selected]} {set overlay ""}
 }
+proc ::GX::NmrViewer::_sessionChanged {args} {
+    variable window
+    variable viewSession
+    if {![winfo exists $window]} {return}
+    if {$viewSession ne {} && ![catch {::GX::interactiveDocumentSessionToken} current] && $current eq $viewSession} {return}
+    set viewSession {}
+    variable selected
+    variable overlay
+    variable direction
+    set selected {}
+    set overlay {}
+    set direction reverse
+    _refresh
+    $window.details configure -text {Session changed. Reopen NMR Spectrum to select a source in the current Session.}
+}
+proc ::GX::NmrViewer::_windowClosed {widget} {
+    variable window
+    variable viewSession
+    if {$widget ne $window} {return}
+    trace remove variable ::GX::currentSession {write unset} ::GX::NmrViewer::_sessionChanged
+    set viewSession {}
+}
+proc ::GX::NmrViewer::_openViewGraph {owner} {
+    variable viewSession
+    variable selected
+    variable overlay
+    variable direction
+    if {$owner eq {} || $owner ne $viewSession} {return}
+    if {[catch {::GX::interactiveDocumentSessionToken} current] || $current ne $owner} {
+        _sessionChanged
+        return
+    }
+    if {[catch {openGraph $selected $overlay $direction} problem]} {
+        tk_messageBox -icon error -title {NMR graph} -message $problem
+    }
+}
 proc ::GX::NmrViewer::open {context} {
     variable selected
     variable overlay
     variable direction
     variable window
+    variable viewSession
     package require Tk
+    set owner {}
+    if {[info exists ::GX::currentSession] && $::GX::currentSession ne {}} {
+        set owner [::GX::interactiveDocumentSessionToken]
+    }
     set ids [datasets]
     set saved [loadState]
     set selected [lindex $ids 0]
@@ -239,6 +283,8 @@ proc ::GX::NmrViewer::open {context} {
     }
     catch {destroy $window}
     toplevel $window
+    set viewSession $owner
+    bind $window <Destroy> [list ::GX::NmrViewer::_windowClosed %W]
     wm title $window {NMR Spectrum Viewer}
     wm geometry $window 760x620+40+40
     ttk::label $window.title -text {NMR Spectrum Viewer — chemical shift (ppm)}
@@ -249,11 +295,7 @@ proc ::GX::NmrViewer::open {context} {
     ttk::label $window.direction_label -text {ppm direction}
     ttk::combobox $window.direction -textvariable ::GX::NmrViewer::direction -values {reverse normal} -state readonly -width 12
     ttk::label $window.details -justify left -anchor w -wraplength 700
-    ttk::button $window.plot -text {Open persistent NMR graph} -command {
-        if {[catch {::GX::NmrViewer::openGraph $::GX::NmrViewer::selected $::GX::NmrViewer::overlay $::GX::NmrViewer::direction} problem]} {
-            tk_messageBox -icon error -title {NMR graph} -message $problem
-        }
-    }
+    ttk::button $window.plot -text {Open persistent NMR graph} -command [list ::GX::NmrViewer::_openViewGraph $owner]
     ttk::label $window.peak_title -text {Detected peaks (analysis output)}
     ttk::treeview $window.peaks -columns {ppm intensity prominence} -show headings -height 10
     foreach {column label} {ppm {Shift [ppm]} intensity {Intensity} prominence {Prominence}} {
@@ -279,6 +321,8 @@ proc ::GX::NmrViewer::open {context} {
     grid rowconfigure $window 7 -weight 1
     bind $window.source <<ComboboxSelected>> {::GX::NmrViewer::_refresh}
     _refresh
+    trace add variable ::GX::currentSession {write unset} ::GX::NmrViewer::_sessionChanged
+    if {$owner ne {}} {_sessionChanged}
     return $window
 }
 proc ::GX::NmrViewer::viewerDispatch {action scene} {

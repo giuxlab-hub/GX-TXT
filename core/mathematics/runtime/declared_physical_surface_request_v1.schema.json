@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:declared-physical-surface-request:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["numeric_recipe", "bounds_xy", "title", "allow_sampling"],
+  "properties": {
+    "numeric_recipe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression", "predictor_ids", "predictor_units", "response_unit", "parameters"],
+      "properties": {
+        "expression": {"const": "x*(1+a*y)"},
+        "predictor_ids": {"const": ["x", "y"]},
+        "predictor_units": {"const": ["V", "1"]},
+        "response_unit": {"const": "V"},
+        "parameters": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "unit", "initial", "lower", "upper", "fixed"],
+            "properties": {
+              "id": {"const": "a"},
+              "unit": {"const": "1"},
+              "fixed": {"const": {"kind": "binary64", "bits": "3ff0000000000000"}},
+              "initial": {"$ref": "#/$defs/binary64"},
+              "lower": {"$ref": "#/$defs/binary64"},
+              "upper": {"$ref": "#/$defs/binary64"}
+            }
+          }
+        }
+      }
+    },
+    "bounds_xy": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {"$ref": "#/$defs/binary64"}
+      }
+    },
+    "title": {"type": "string", "minLength": 1, "maxLength": 256},
+    "allow_sampling": {"type": "boolean"}
+  },
+  "$defs": {
+    "binary64": {
+      "allOf": [
+        {"$ref": "urn:gxtxt:p012:scalar-value:v1"},
+        {"properties": {"kind": {"const": "binary64"}}}
+      ]
+    }
+  }
+}

@@ -10,7 +10,7 @@ proc ::GX::DatasetCurveFit::_widget {w logical} {
 proc ::GX::DatasetCurveFit::_layoutPrepare {w} {
     ttk::frame $w.footer
     ttk::panedwindow $w.main -orient horizontal
-    ttk::frame $w.left -width 370;ttk::frame $w.right
+    ttk::frame $w.left -width 330;ttk::notebook $w.right
     $w.main add $w.left -weight 0;$w.main add $w.right -weight 1
     canvas $w.left.viewport -width 350 -highlightthickness 0 -yscrollcommand [list $w.left.scroll set]
     ttk::scrollbar $w.left.scroll -command [list $w.left.viewport yview]
@@ -24,14 +24,47 @@ proc ::GX::DatasetCurveFit::_layoutPrepare {w} {
         ttk::labelframe $panel -padding 4
         ttk::button $panel.heading -text [dict get $field label] -command [list ::GX::DatasetCurveFit::_panelToggle $w $group]
         $panel configure -labelwidget $panel.heading
+        # Keep one managed child when collapsed. An empty pack container keeps
+        # its last requested size, leaving the expanded panel's blank space.
+        # The themed labelframe still computes its own heading and padding.
+        ttk::frame $panel.collapsed -width 1 -height 1
     }
     foreach {id label} {data {Data and selection} models {Models and fitting} results {Results and publication} view {Samples and presentation}} {
         ttk::label $w.left.viewport.content.category_$id -text $label -font TkHeadingFont -anchor w
     }
     ttk::frame $w.right.plot;ttk::frame $w.right.residuals;canvas $w.right.report -height 200 -width 1 -highlightthickness 0
+    ttk::frame $w.right.details -padding 8
+    foreach {page title} {plot {Fit & Plot} residuals Residuals report {Parameters & Statistics} details {Technical Details}} {
+        $w.right add $w.right.$page -text $title
+    }
+    ttk::notebook::enableTraversal $w.right
+    bind $w.right <<NotebookTabChanged>> [list ::GX::DatasetCurveFit::_resultsTabChanged $w]
     _reportViewportCreate $w
-    pack $w.right.residuals -side bottom -fill x
-    pack $w.right.plot -fill both -expand 1
+    bind $w.right <Configure> +[list ::GX::DatasetCurveFit::_resultsTabsLayout $w %w]
+}
+proc ::GX::DatasetCurveFit::_resultsTabsLayout {w width} {
+    if {![winfo exists $w.right]} return
+    set font [ttk::style lookup TNotebook.Tab -font]
+    if {$font eq {}} {set font TkDefaultFont}
+    set required 0
+    foreach text {{Fit & Plot} Residuals {Parameters & Statistics} {Technical Details}} {incr required [expr {[font measure $font $text]+32}]}
+    set compact [expr {$required>$width}]
+    foreach page {plot residuals report details} full {{Fit & Plot} Residuals {Parameters & Statistics} {Technical Details}} narrow [list {Fit & Plot} Residuals "Parameters &\nStatistics" "Technical\nDetails"] {
+        set title [expr {$compact ? $narrow : $full}]
+        if {[$w.right tab $w.right.$page -text] ne $title} {$w.right tab $w.right.$page -text $title}
+    }
+}
+proc ::GX::DatasetCurveFit::_resultsTabChanged {w} {
+    variable state
+    if {![winfo exists $w.right] || ![info exists state($w,scene)]} return
+    set state($w,resultTab) [winfo name [$w.right select]]
+    _savePresentation $w
+    if {$state($w,resultTab) eq {details}} {_technicalDetailsRender $w}
+    if {$state($w,resultTab) eq {residuals}} {_residualRedraw $w}
+}
+proc ::GX::DatasetCurveFit::_resultsSelect {w page} {
+    $w.right select $w.right.$page
+    focus $w.right
 }
 proc ::GX::DatasetCurveFit::_menuStates {w menu widgets} {
     set i 0
@@ -40,6 +73,39 @@ proc ::GX::DatasetCurveFit::_menuStates {w menu widgets} {
         $menu entryconfigure $i -state [expr {$enabled ? "normal" : "disabled"}];incr i
     }
     ::GX::viewerCommandMenusRefresh $w
+}
+proc ::GX::DatasetCurveFit::_sourceTableHeight {body pixels} {
+    grid rowconfigure $body 0 -minsize [expr {max([winfo reqheight $body.sources], $pixels)}]
+}
+proc ::GX::DatasetCurveFit::_sourceResizeStart {body y} {
+    focus $body.resize
+    set height [winfo height $body.sources]
+    bind $body.resize <B1-Motion> [list ::GX::DatasetCurveFit::_sourceResizeDrag $body $height $y %Y]
+}
+proc ::GX::DatasetCurveFit::_sourceResizeDrag {body height start current} {
+    _sourceTableHeight $body [expr {$height + $current - $start}]
+}
+proc ::GX::DatasetCurveFit::_sourceResizeStep {body direction} {
+    set step [font metrics TkDefaultFont -linespace]
+    _sourceTableHeight $body [expr {[winfo height $body.sources] + $direction * $step}]
+}
+proc ::GX::DatasetCurveFit::_sourceTableLayout {body} {
+    pack forget $body.sources $body.scroll
+    ttk::scrollbar $body.yscroll -orient vertical -command [list $body.sources yview]
+    $body.sources configure -yscrollcommand [list $body.yscroll set]
+    grid $body.sources -row 0 -column 0 -sticky nsew
+    grid $body.yscroll -row 0 -column 1 -sticky ns
+    grid $body.scroll -row 1 -column 0 -sticky ew
+    grid columnconfigure $body 0 -weight 1
+
+    ttk::label $body.resize -text {↕  Resize source list} -anchor center -takefocus 1 -cursor sb_v_double_arrow
+    grid $body.resize -row 2 -column 0 -columnspan 2 -sticky ew
+    bind $body.resize <ButtonPress-1> [list ::GX::DatasetCurveFit::_sourceResizeStart $body %Y]
+    bind $body.resize <ButtonRelease-1> [list bind $body.resize <B1-Motion> {}]
+    bind $body.resize <Up> [list ::GX::DatasetCurveFit::_sourceResizeStep $body -1]
+    bind $body.resize <Down> [list ::GX::DatasetCurveFit::_sourceResizeStep $body 1]
+    bind $body.resize <FocusIn> [list $body.resize configure -relief groove]
+    bind $body.resize <FocusOut> [list $body.resize configure -relief flat]
 }
 proc ::GX::DatasetCurveFit::_layout {w} {
     variable state
@@ -69,21 +135,25 @@ proc ::GX::DatasetCurveFit::_layout {w} {
         fit advanced {Advanced methods and preprocessing} {smoothing_settings baseline_settings smooth_source log_settings}
         results inference {Measurement and uncertainty results} {parameter_correlation solver_details prediction_details smoothing_details covariance_details measurement_details bootstrap_details profile_details log_details}
         results comparison {Model comparison and diagnostics} {model_comparison residual_source residual_predicted residual_sequence influence_details retained_query physical_plausibility derived_properties}
-        results publication {Results and publication} {scientific_report parameter_dataset global_family_results log_publish model_workbench model_export recipe_python recipe_octave template_save}
+        results publication {Results and publication} {scientific_report parameter_dataset global_family_results log_publish model_workbench model_export function_publish recipe_python recipe_octave template_save}
     } {
         set menu $w.menus.$parent.menu.$id
         menu $menu -tearoff 0 -postcommand [list ::GX::viewerCommandMenusRefresh $w]
         foreach command $commands {::GX::viewerCommandMenuAdd $w $menu $command}
         $w.menus.$parent.menu add cascade -label $label -menu $menu
     }
+    ::GX::viewerCommandMenuAdd $w $w.menus.fit.menu recompute_preview
     $w.menus.view.menu add separator
     ::GX::viewerCommandMenuAdd $w $w.menus.view.menu configuration
     ::GX::viewerCommandMenuAdd $w $w.menus.view.menu panels_reset
     ::GX::viewerCommandMenuAdd $w $w.menus.view.menu strip
     ::GX::viewerCommandMenuAdd $w $w.menus.view.menu history_details
     ttk::menubutton $w.menus.history -text History -menu $w.menus.history.menu
-    menu $w.menus.history.menu -tearoff 0 -postcommand [list ::GX::viewerCommandMenusRefresh $w]
+    menu $w.menus.history.menu -tearoff 0 -postcommand [list ::GX::DatasetCurveFit::_historyMenuRefresh $w]
     foreach id {undo redo previous next latest branch timeline} {::GX::viewerCommandMenuAdd $w $w.menus.history.menu $id}
+    $w.menus.history.menu add separator
+    ::GX::viewerCommandMenuAdd $w $w.menus.history.menu workspace_clear_history
+    $w.menus.history.menu add command -label {Clear History status} -state disabled
     pack $w.menus.history -side left -padx 3
     ttk::menubutton $w.menus.workspace -text Workspace -menu $w.menus.workspace.menu
     menu $w.menus.workspace.menu -tearoff 0
@@ -104,6 +174,7 @@ proc ::GX::DatasetCurveFit::_layout {w} {
     set p $w.left.viewport.content
     foreach {column width} {id 90 kind 90 identity 160 variables 150 rows 95 visible 120} {$p.sources.body.sources column $column -width $width -stretch 0}
     pack forget $p.sources.body.actions $p.accepted.actions
+    _sourceTableLayout $p.sources.body
     foreach widget {add remove load title} {pack forget $p.filters.controls.$widget}
     pack $p.filters.controls.load -side bottom -fill x
     pack $p.filters.controls.add $p.filters.controls.remove -side bottom -fill x
@@ -125,6 +196,7 @@ proc ::GX::DatasetCurveFit::_layout {w} {
     _reportScrollBindings $w
     _residualPanelLayout $w
     foreach child [::GX::_viewerCommandsDescendants $w.left] {
+        if {$child in [list $p.sources.body.sources $p.sources.body.yscroll]} continue
         bind $child <Button-4> +[list $w.left.viewport yview scroll -3 units]
         bind $child <Button-5> +[list $w.left.viewport yview scroll 3 units]
     }
@@ -132,6 +204,26 @@ proc ::GX::DatasetCurveFit::_layout {w} {
     set state($w,configurationSubscription) [::GX::configurationSubscribe [list ::GX::DatasetCurveFit::_panelsChanged $w]]
     _panelsChanged $w {}
     after idle [list ::GX::DatasetCurveFit::_layoutSash $w]
+}
+proc ::GX::DatasetCurveFit::_historyMenuRefresh {w} {
+    ::GX::viewerCommandMenusRefresh $w
+    set reason {Available: clears the timeline and preserves the current scientific state}
+    if {![_historyGuard $w]} {
+        set reason {Finish or cancel the active operation before clearing}
+    } elseif {![dict exists $::GX::ScientificHistory::viewers $w]} {
+        set reason {History is not attached to this Workspace}
+    } else {
+        set adapter [dict get $::GX::ScientificHistory::viewers $w]
+        set record [::GX::scientificHistoryViewerSummary $w]
+        if {[dict get $adapter browsing] || [dict get $record cursor]!=[llength [dict get $record steps]]} {
+            set reason {Return to latest before clearing}
+        } elseif {![::GX::scientificHistoryViewerEditable $w]} {
+            set reason {Wait for History preparation or restoration to finish}
+        } elseif {[dict get $record steps] eq {}} {
+            set reason {The timeline is already empty}
+        }
+    }
+    $w.menus.history.menu entryconfigure end -label $reason
 }
 proc ::GX::DatasetCurveFit::_panelsChanged {w id} {
     if {![winfo exists $w] || $id ni {{} modules.dataset_curve_fit.panels}} return
@@ -156,9 +248,11 @@ proc ::GX::DatasetCurveFit::_panelsChanged {w id} {
             pack $p.$group -fill x -pady 4
             if {$mode eq "visible"} {
                 foreach child [winfo children $p.$group] {
-                    if {$child in [list $p.$group.heading $p.accepted.actions]} continue
+                    if {$child in [list $p.$group.heading $p.$group.collapsed $p.accepted.actions]} continue
                     pack $child -fill x
                 }
+            } else {
+                pack $p.$group.collapsed -fill x
             }
         }
     }
@@ -189,6 +283,10 @@ proc ::GX::DatasetCurveFit::_residualPanelLayout {w} {
     if {![winfo exists $w.right.residuals]} return
     if {$state($w,showResiduals)} {
         pack $w.right.residuals.pager -side bottom -fill x
-        pack $w.right.residuals.table -fill x
-    } else {pack forget $w.right.residuals.table $w.right.residuals.pager}
+        pack $w.right.residuals.scroll -side bottom -fill x
+        pack forget $w.right.residuals.rows.table
+        grid $w.right.residuals.rows.table -in $w.right.residuals.rows -row 0 -column 0 -sticky nsew
+        pack $w.right.residuals.rows -side bottom -fill x
+    } else {pack forget $w.right.residuals.rows $w.right.residuals.pager $w.right.residuals.scroll}
+    if {[winfo exists $w.right.residuals.plot]} {pack $w.right.residuals.plot -fill both -expand 1 -padx 8 -pady 5}
 }

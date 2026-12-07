@@ -1,0 +1,148 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "perfboard": {
+      "title": "Perfboard Workbench",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "svg",
+      "sha256": "e58a60c47c22aa62f45b734c12e4b1516d1e6d1a886ec7645b3a82a7aec8fd9e",
+      "png_sha256": "b33e45388ac8386ff01fc1ce0bd0987c30958c22823726102023a3224bbcfc97",
+      "width": "192",
+      "height": "192",
+      "alpha": "1"
+    },
+    "palette_r": {
+      "title": "Resistors",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "7af49a49dd53fd26fd7259d6d0f4f1ef5940ee0cc36691db895c100b21cec3af",
+      "png_sha256": "4017033467d7527ab29853dd65bc39a2d6723caad90c085bb85e5ffd81d37325",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_c": {
+      "title": "Capacitors",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "aabb989061a98d821df31aaf5e6227d1972e73646ad59449a24909ebeb764a44",
+      "png_sha256": "b4ecac38aae045b6bbbb2fbbc30d665693feb7d42c3f93ff00f50047f9bf5536",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_d": {
+      "title": "Diodes",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "9c4f808d96738025e6cacac8cff6420684f368a7a035fe4a29fb0b042b7b46c7",
+      "png_sha256": "3be6fa945e9a94db261cf4db32fcde0943eac9e5a874812fa2bd80e3549084f1",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_l": {
+      "title": "Inductors",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "755f286e92c47241966287bd34daa255892ea060a411c74b5a62cae70c597063",
+      "png_sha256": "ab683b2c035d965ac8c3e7d13f44af22f67031faf79eaaa352dcab7ea7e59de5",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_q": {
+      "title": "Semiconductors",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "facf15eac110151e188a5bfcd33e120863288e985608648043548a5a53af11bb",
+      "png_sha256": "d63e96c7bf3c52f381fa37d35938d743a7414bf3ada47c09e66a91e08365ea3c",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_ic": {
+      "title": "DIP ICs",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "bf919848a0f36f55865c8696d281f05aa4d262ba25c804944aa22fed80a16e10",
+      "png_sha256": "b625d361959617e9b3dba9bcea5b95b343a96654f3b37aa2eafeb0a8ef83be9a",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "palette_adapter": {
+      "title": "SMD adapters",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "png",
+      "sha256": "78d7649a555862f9794dabce23142e4e5d25179610335b6dd572f1cfc7308596",
+      "png_sha256": "7c820736add22ecbf1844ef00f50aed09fcdc9ff878eb2b0f4dbde9ae318a5c2",
+      "width": "96",
+      "height": "96",
+      "alpha": "1"
+    },
+    "perfboard_fit": {
+      "title": "Fit Board",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "1b2384650a036d1caf14ade759986b28564aae598d39abe800495db930beb644",
+      "png_sha256": "d8f928a04da36033de4a0aa35a88b928ece6c11fee294eda38ddfbf811482320",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "perfboard_top": {
+      "title": "Top View",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "99514ea991aaea194a1ffc65f69792f0c4b9b90b21c72e27472cf6b172f70988",
+      "png_sha256": "203619db25caea8649ca1e1ba44379c120bbd41fe8f0d605945b0dbe8492638c",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "perfboard_bottom": {
+      "title": "Bottom View",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "aae92ad59d36ea4982c006342292e206b0a38683ae5651665c1d837a3f3df7d1",
+      "png_sha256": "76cc14f4c80b41c3836a126b1a3511a3dc2559e478ee7acbdd38de74d84c99c8",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "perfboard_place": {
+      "title": "Placement Mode",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "a276671821a8aa725f53a494e884310955860c88eee08090f52d036425c163f7",
+      "png_sha256": "9be7d7d76b1ab0d7e92d42fa827fb4629838542385812c3e40abcb8f1e33a35f",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "perfboard_back_3d": {
+      "title": "Back to 3D",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "8736614125e0dc337cab3ade23e764f6a6e1da18bc5dc727cf31c2329ed77953",
+      "png_sha256": "26c9d651743988d9194d22444fa05ae9cf078aa58820143e8598b019da478475",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    }
+  }
+}

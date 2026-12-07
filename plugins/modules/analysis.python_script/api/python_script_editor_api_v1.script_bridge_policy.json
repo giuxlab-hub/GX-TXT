@@ -1,0 +1,70 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/analysis.python_script/api/python_script_editor_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PYTHON_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.python_script",
+      "operation": "viewerDispatch",
+      "provider_version": "1.6.3",
+      "decision": "HOST_ONLY",
+      "reason": "Loads the actual Python Script Editor UI and opens its desktop for host open/rerender actions. Its Tk widgets, source-editor callbacks and window lifetime are host resources, separate from script discovery/execution contracts.",
+      "owner_symbol": "::GX::PythonScriptEditor::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/analysis.python_script/api/python_script_editor_api_v1.tcl",
+        "line": 99,
+        "end_line": 107,
+        "sha256": "c700f53173d702a936c665ff8b2224564df74e5b74897e2cbaea8fcb891d7ffd",
+        "body_sha256": "95acd9445f4c0cc32da11c0b50db8c419acea85aabe64ba777f5d4a499bd549d"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PYTHON_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.python_script",
+      "operation": "workspaceDelete",
+      "provider_version": "1.6.3",
+      "decision": "HOST_ONLY",
+      "reason": "Deletes an executable Python Script Registry resource after exact language and expected source-SHA checks. Host user/Session script-author deletion authority cannot be inferred from a worker data-provider grant.",
+      "owner_symbol": "::GX::PythonScriptEditor::workspaceDelete",
+      "owner_signature": "reference expectedSha",
+      "source": {
+        "path": "plugins/modules/analysis.python_script/api/python_script_editor_api_v1.tcl",
+        "line": 63,
+        "end_line": 75,
+        "sha256": "c700f53173d702a936c665ff8b2224564df74e5b74897e2cbaea8fcb891d7ffd",
+        "body_sha256": "fb95c25bcc80fd63ee57876b4089c13c648b90cc7d909f0d523e2ec5a2ed7558"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PYTHON_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.python_script",
+      "operation": "workspaceSave",
+      "provider_version": "1.6.3",
+      "decision": "HOST_ONLY",
+      "reason": "Writes executable Python Script Registry code and capability/parameter metadata in explicit user or Session scope after expected source/revision checks. This is host script-authoring authority, not a permission implied by ordinary worker scientific-provider admission.",
+      "owner_symbol": "::GX::PythonScriptEditor::workspaceSave",
+      "owner_signature": "reference expectedSha scope scriptId name version description requiredApis parameters code {expectedRevision {}}",
+      "source": {
+        "path": "plugins/modules/analysis.python_script/api/python_script_editor_api_v1.tcl",
+        "line": 40,
+        "end_line": 61,
+        "sha256": "c700f53173d702a936c665ff8b2224564df74e5b74897e2cbaea8fcb891d7ffd",
+        "body_sha256": "9f1a2416e76372d4d3cd73e3d9209f6abe7f37bf84cded85008d899e8976a474"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

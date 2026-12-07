@@ -98,7 +98,8 @@ policy and intentionally omits scientific Workspaces/results.
 `sessionWorkspaceViewerMenu menu provider callbacks parent` attaches the shared
 New/Open/Save/Save As/Rename/Close/Delete/Notes/Preview/Import/Export manager.
 Required prefixes are `current`, `save`, `close`, `open`; optional prefixes are
-`dirty`, `prepare`, `discard`, `review`, `rename`, `metadata_advanced`, `new`.
+`dirty`, `prepare`, `discard`, `review`, `rename`, `metadata_advanced`, `new`, and
+`switch_workspace`.
 The host stores weak widgets and Session/window incarnation tokens only.
 Naming forms and selected rows retain generation/revision guards. New opens an
 unsaved provider draft; only its established Save path allocates a Workspace.
@@ -106,6 +107,16 @@ The optional `new` prefix presents provider-specific creation fields after commo
 Host admission, replacing the generic naming form. Its existing owner must retain
 dirty-state review and Cancel behavior before closing or replacing a live view.
 It owns presentation only; native identity and persistence stay with Save.
+
+For Open or named New, a provider with `switch_workspace` receives the Open
+context and the selected Workspace receipt (empty for New). It owns dirty
+review, checks the destination's generation and revision, and keeps the
+current editor alive until its replacement is ready. The callback returns
+a dictionary containing `accepted` and the live Tk `window`. Cancel returns
+`accepted 0` with the existing editor and keeps the naming form open.
+Successful named New closes the form and refreshes the Workspace views.
+Providers using the original `open` callback retain
+the host-managed review and close sequence.
 
 `sessionWorkspaceBuild`, `sessionWorkspaceDialog` and
 `sessionWorkspaceViewerAction` share that guarded host. `errorMode=propagate`

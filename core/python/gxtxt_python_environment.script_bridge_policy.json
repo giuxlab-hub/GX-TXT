@@ -1,0 +1,290 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_python_environment.py",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "inventory",
+      "owner_symbol": "inventory",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The exact configured-Python command and existing inventory owner discover literal package/module metadata without initializing discovered packages. The adapter admits only bounded integer limit/offset and returns names/distribution versions/classification/status plus runtime version/virtual flag/time. It omits executable/prefix/base_prefix/search_paths and per-module origin/locations; caller runtime paths/options and installation are unavailable.",
+      "source": {
+        "path": "core/python/gxtxt_python_environment.py",
+        "line": 47,
+        "sha256": "bf403f89d7af53e01b8068a9040fe1f2736ce1071c316358e530df7a041e3897"
+      },
+      "body_sha256": "87912821f42063b56107c03daaecd157978a74b17cd333ccff9ccd6186ce7140",
+      "guarded_public_alternative": {
+        "api_id": "PYTHON_ENVIRONMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "python_environment",
+        "operation": "inventory",
+        "arguments": [
+          {
+            "name": "limit",
+            "kind": "integer",
+            "required": false
+          },
+          {
+            "name": "offset",
+            "kind": "integer",
+            "required": false
+          }
+        ],
+        "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+        "binding_source": {
+          "path": "core/script_bindings/python_environment.py",
+          "line": 49,
+          "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+          "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PYTHON_ENVIRONMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "python_environment",
+          "operation": "inventory",
+          "arguments": [
+            {
+              "name": "limit",
+              "kind": "integer",
+              "required": false
+            },
+            {
+              "name": "offset",
+              "kind": "integer",
+              "required": false
+            }
+          ],
+          "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+          "binding_source": {
+            "path": "core/script_bindings/python_environment.py",
+            "line": 49,
+            "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+            "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline17/RESULT.json",
+          "sha256": "7f41fe6f13c1641fe1477511fc21844387bbee2580c18e458f418ec108d752ac",
+          "qualification": "Actual before: API/threeoperations absent in both public languages",
+          "retained_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired27/RESULT.json",
+          "sha256": "29c30b06c2f567484a0c20bb20fda82f856316b1029e813dc320ab0f9ac62bac",
+          "qualification": "Actual Python+Octave original configured owner calls: closed metadata, exact UTF8/BOM/CRLF/SHA, duplicate/no-change, missing/syntax status, inert execution sentinel absent and typed/path/report/callback negatives",
+          "retained_checks_sha256": {
+            "python_checks.py": "70880d958c0667990d6a41e1f75869402e05ef2a9413857bf63a16ccc06c65fb",
+            "octave_checks.m": "1b5db02f4137ab8abc21efbdf2bcba02e5256944a79cd7e484c0379d1ecebdb2"
+          }
+        }
+      ],
+      "configured_owner_route": {
+        "path": "core/tcl/python_environment_api_v1.tcl",
+        "symbol": "::GX::pythonEnvironmentCommand",
+        "operation": "inventory",
+        "stdin_only_source": false,
+        "caller_source_or_report_path_admitted": false
+      },
+      "task_id": "MAIN-EXPOSURE-0529"
+    },
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "preflight",
+      "owner_symbol": "analyze",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The adapter selects fixed original pythonEnvironmentCommand preflight and sends exact bounded UTF8 source only on stdin. Existing analyze/resolve owner performs inert AST import discovery/status; it does not run source or initialize discovered parent packages. Closed output preserves source hashes, module/status/line/column/intent and explicit syntax status while omitting filesystem origins/locations/raw resolver errors. This is not raw sourcePath/reportPath wrapper equivalence.",
+      "source": {
+        "path": "core/python/gxtxt_python_environment.py",
+        "line": 59,
+        "sha256": "bf403f89d7af53e01b8068a9040fe1f2736ce1071c316358e530df7a041e3897"
+      },
+      "body_sha256": "7495eb2eb20f95af029ac95d4e087f0e043c89cab9697f3e0d4e154f0b21974d",
+      "guarded_public_alternative": {
+        "api_id": "PYTHON_ENVIRONMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "python_environment",
+        "operation": "preflight",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+        "binding_source": {
+          "path": "core/script_bindings/python_environment.py",
+          "line": 49,
+          "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+          "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PYTHON_ENVIRONMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "python_environment",
+          "operation": "preflight",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+          "binding_source": {
+            "path": "core/script_bindings/python_environment.py",
+            "line": 49,
+            "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+            "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline17/RESULT.json",
+          "sha256": "7f41fe6f13c1641fe1477511fc21844387bbee2580c18e458f418ec108d752ac",
+          "qualification": "Actual before: API/threeoperations absent in both public languages",
+          "retained_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired27/RESULT.json",
+          "sha256": "29c30b06c2f567484a0c20bb20fda82f856316b1029e813dc320ab0f9ac62bac",
+          "qualification": "Actual Python+Octave original configured owner calls: closed metadata, exact UTF8/BOM/CRLF/SHA, duplicate/no-change, missing/syntax status, inert execution sentinel absent and typed/path/report/callback negatives",
+          "retained_checks_sha256": {
+            "python_checks.py": "70880d958c0667990d6a41e1f75869402e05ef2a9413857bf63a16ccc06c65fb",
+            "octave_checks.m": "1b5db02f4137ab8abc21efbdf2bcba02e5256944a79cd7e484c0379d1ecebdb2"
+          }
+        }
+      ],
+      "configured_owner_route": {
+        "path": "core/tcl/python_environment_api_v1.tcl",
+        "symbol": "::GX::pythonEnvironmentCommand",
+        "operation": "preflight",
+        "stdin_only_source": true,
+        "caller_source_or_report_path_admitted": false
+      },
+      "task_id": "MAIN-EXPOSURE-0531"
+    },
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "organize",
+      "owner_symbol": "organize",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The adapter invokes the fixed configured-Python organize helper with exact inert UTF8 source on stdin and bounded explicit --statement=value arguments. The original organizer alone validates explicit non-wildcard import syntax, inserts imports, preserves BOM/newlines/Unicode and reports exact source/SHA/duplicate/changed data. It executes neither submitted source nor import statements, accepts no caller source/report/runtime/callback paths, and copies no AST algorithm.",
+      "source": {
+        "path": "core/python/gxtxt_python_environment.py",
+        "line": 167,
+        "sha256": "bf403f89d7af53e01b8068a9040fe1f2736ce1071c316358e530df7a041e3897"
+      },
+      "body_sha256": "6a57551b5e971fe58c97c33f4bf3238723121884958ab3fa23dbffd241ff244d",
+      "guarded_public_alternative": {
+        "api_id": "PYTHON_ENVIRONMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "python_environment",
+        "operation": "organize",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "statements",
+            "kind": "list of strings",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+        "binding_source": {
+          "path": "core/script_bindings/python_environment.py",
+          "line": 49,
+          "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+          "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PYTHON_ENVIRONMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "python_environment",
+          "operation": "organize",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "statements",
+              "kind": "list of strings",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+          "binding_source": {
+            "path": "core/script_bindings/python_environment.py",
+            "line": 49,
+            "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+            "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline17/RESULT.json",
+          "sha256": "7f41fe6f13c1641fe1477511fc21844387bbee2580c18e458f418ec108d752ac",
+          "qualification": "Actual before: API/threeoperations absent in both public languages",
+          "retained_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired27/RESULT.json",
+          "sha256": "29c30b06c2f567484a0c20bb20fda82f856316b1029e813dc320ab0f9ac62bac",
+          "qualification": "Actual Python+Octave original configured owner calls: closed metadata, exact UTF8/BOM/CRLF/SHA, duplicate/no-change, missing/syntax status, inert execution sentinel absent and typed/path/report/callback negatives",
+          "retained_checks_sha256": {
+            "python_checks.py": "70880d958c0667990d6a41e1f75869402e05ef2a9413857bf63a16ccc06c65fb",
+            "octave_checks.m": "1b5db02f4137ab8abc21efbdf2bcba02e5256944a79cd7e484c0379d1ecebdb2"
+          }
+        }
+      ],
+      "configured_owner_route": {
+        "path": "core/tcl/python_environment_api_v1.tcl",
+        "symbol": "::GX::pythonEnvironmentCommand",
+        "operation": "organize",
+        "stdin_only_source": true,
+        "caller_source_or_report_path_admitted": false
+      },
+      "task_id": "MAIN-EXPOSURE-0530"
+    }
+  ],
+  "owner_parser_continuity": {
+    "path": "safe/evidence/PYTHON_ENVIRONMENT_BODY_CONTINUITY.json",
+    "sha256": "6ef679d5d11657b28889bd0b65f417e473c2448f1396914e75c595eb5d66d2d5"
+  },
+  "raw_options_scope": "Source helper CLI --source and --report remain trusted host paths; this registration never accepts them. Audit raw admitted path scopes remain separately constrained."
+}

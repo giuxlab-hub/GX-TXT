@@ -60,6 +60,11 @@ proc ::GX::viewerProviderDefinition {moduleId viewerId {includeDisabled 0}} {
     if {[dict get $out deprecated]} {dict append out availability_reason { · deprecated; retained for existing Workspaces}}
     return $out
 }
+# Installed scientific capabilities do not depend on optional launcher policy.
+# This host-only lookup never enables a Viewer or bypasses descriptor validation.
+proc ::GX::_viewerProviderInstalledDefinition {moduleId viewerId} {
+    return [viewerProviderDefinition $moduleId $viewerId 1]
+}
 proc ::GX::viewerProviderList {} {
     variable moduleOrder
     set out {}
@@ -99,10 +104,36 @@ proc ::GX::viewerSceneSet {moduleId viewerId fields} {
     set viewerScene($moduleId,$viewerId) $d
     return $d
 }
+# The original scene owner also admits camera-only presentation for Plot drafts.
+# Provider activation and scene mutation remain with their existing callers.
+proc ::GX::viewerCameraValidate {fields} {
+    set keys {camera_position camera_target camera_up projection orthographic_height near_clip far_clip vertical_fov_degrees}
+    set defaults [viewerSceneDefaults];set result {}
+    foreach key $keys {if {[dict exists $defaults $key]} {dict set result $key [dict get $defaults $key]}}
+    dict for {key value} $fields {
+        if {$key ni $keys} {error "Unknown camera presentation field $key"}
+        dict set result $key $value
+    }
+    foreach f {orthographic_height near_clip far_clip} {
+        set value [dict get $result $f]
+        if {![string is double -strict $value]||![expr {abs(double($value))<Inf}]||$value<0} {error "Invalid physical camera extent $f"}
+    }
+    if {([dict get $result near_clip]!=0||[dict get $result far_clip]!=0)&&([dict get $result near_clip]<=0||[dict get $result far_clip]<=[dict get $result near_clip])} {error {Invalid camera clipping interval}}
+    foreach f {camera_position camera_target camera_up} {viewerTriple [dict get $result $f] $f}
+    if {[dict get $result camera_position] eq [dict get $result camera_target]} {error {Camera position and target must differ}}
+    set up [split [dict get $result camera_up] {;}]
+    if {[expr {double([lindex $up 0])**2+double([lindex $up 1])**2+double([lindex $up 2])**2}] == 0} {error {Camera up vector cannot be zero}}
+    if {[dict get $result projection] ni {orthographic perspective}} {error {Invalid projection}}
+    if {[dict exists $result vertical_fov_degrees]} {
+        ::GX::uiFieldNormalize {type number min 0.01 max 179.99} [dict get $result vertical_fov_degrees]
+    }
+    return $result
+}
 proc ::GX::viewerSceneValidate {moduleId viewerId fields} {
     viewerRequireProvider $moduleId $viewerId
     set d [dict merge [viewerSceneDefaults] $fields]
-    foreach k [dict keys $d] {if {$k ni {camera_position camera_target camera_up projection navigation_cube_visible orthographic_height near_clip far_clip clipping_planes clip_box marker_definitions measurement_definitions curve_definitions timeline_definitions active_timeline_id field_definitions axes_world axes_local_layer axes_reference_marker axes_size_pixels orientation_indicator_visible scene_mode background_rgb background_bottom_rgb background_gradient lighting lighting_ambient lighting_diffuse lighting_specular lighting_direction lighting_color lighting_intensity lighting_lights working_plane_origin working_plane_normal working_plane_u_axis working_plane_visible}} {error "Unknown scene field $k"}}
+    foreach k [dict keys $d] {if {$k ni {camera_position camera_target camera_up projection navigation_cube_visible orthographic_height near_clip far_clip vertical_fov_degrees clipping_planes clip_box marker_definitions measurement_definitions curve_definitions timeline_definitions active_timeline_id field_definitions axes_world axes_local_layer axes_reference_marker axes_size_pixels orientation_indicator_visible scene_mode background_rgb background_bottom_rgb background_gradient lighting lighting_ambient lighting_diffuse lighting_specular lighting_direction lighting_color lighting_intensity lighting_lights working_plane_origin working_plane_normal working_plane_u_axis working_plane_visible}} {error "Unknown scene field $k"}}
+    if {[dict exists $d vertical_fov_degrees]} {::GX::uiFieldNormalize {type number min 0.01 max 179.99} [dict get $d vertical_fov_degrees]}
     set timelineIds {}
     if {[llength [dict get $d timeline_definitions]] > 16} {error "Too many timelines"}
     foreach timeline [dict get $d timeline_definitions] {
@@ -175,12 +206,8 @@ proc ::GX::viewerSceneValidate {moduleId viewerId fields} {
         if {[dict get $definition kind] ni {lines pathlines slice isosurface}} {error "Unknown field definition kind"}
     }
     if {[dict get $d scene_mode] ni {automatic scientific}} {error "Invalid scene_mode"}
-    foreach f {orthographic_height near_clip far_clip} {
-        set value [dict get $d $f]
-        if {![string is double -strict $value]||![expr {abs(double($value))<Inf}]||$value<0} {error "Invalid physical camera extent $f"}
-    }
-    if {([dict get $d near_clip]!=0||[dict get $d far_clip]!=0)&&([dict get $d near_clip]<=0||[dict get $d far_clip]<=[dict get $d near_clip])} {error "Invalid camera clipping interval"}
-    foreach f {camera_position camera_target camera_up} {viewerTriple [dict get $d $f] $f}
+    set camera {};foreach f {camera_position camera_target camera_up projection orthographic_height near_clip far_clip} {dict set camera $f [dict get $d $f]}
+    viewerCameraValidate $camera
     foreach f {working_plane_origin working_plane_normal working_plane_u_axis} {viewerTriple [dict get $d $f] $f}
     if {[dict get $d navigation_cube_visible] ni {0 1}} {error "Navigation cube visibility must be 0 or 1"}
     if {[dict get $d working_plane_visible] ni {0 1}} {error "Working plane visibility must be 0 or 1"}
@@ -198,10 +225,6 @@ proc ::GX::viewerSceneValidate {moduleId viewerId fields} {
     set cy [expr {$nz*$ux-$nx*$uz}]
     set cz [expr {$nx*$uy-$ny*$ux}]
     if {[expr {$cx*$cx+$cy*$cy+$cz*$cz}] < 1e-20} {error "Working plane U axis must not be parallel to its normal"}
-    if {[dict get $d camera_position] eq [dict get $d camera_target]} {error "Camera position and target must differ"}
-    set up [split [dict get $d camera_up] {;}]
-    if {[expr {double([lindex $up 0])**2+double([lindex $up 1])**2+double([lindex $up 2])**2}] == 0} {error "Camera up vector cannot be zero"}
-    if {[dict get $d projection] ni {orthographic perspective}} {error "Invalid projection"}
     foreach field {lighting background_gradient} {if {[dict get $d $field] ni {0 1}} {error "$field must be 0 or 1"}}
     foreach field {background_rgb background_bottom_rgb lighting_color} {
         viewerTriple [dict get $d $field] $field
@@ -297,7 +320,7 @@ proc ::GX::viewerSceneValidate {moduleId viewerId fields} {
         if {[dict get $curve line_width] <= 0 || [dict get $curve opacity] < 0 || [dict get $curve opacity] > 1 || [dict get $curve join_tolerance] <= 0} {error "Curve style/tolerance is out of range"}
     }
     set clips [dict get $d clipping_planes]
-    set provider [viewerProviderDefinition $moduleId $viewerId]
+    set provider [_viewerProviderInstalledDefinition $moduleId $viewerId]
     if {$provider eq ""} {error "Viewer Provider module is disabled"}
     set capabilities [splitList [dict get $provider capabilities]]
     if {[llength $capabilities] && "camera" ni $capabilities} {
@@ -378,7 +401,7 @@ proc ::GX::viewerLayerPrepare {moduleId viewerId layerId fields {resourceContext
     if {[dict get $d texture] ne {}} {native3DLayerTextureValidate [dict get $d texture] $d}
     set kind [dict get $d kind]
     if {$kind ni {points surface triangle_mesh trajectory geometry isosurface volume}} {error "Unknown viewer layer kind $kind"}
-    set declared [viewerProviderDefinition $moduleId $viewerId]
+    set declared [_viewerProviderInstalledDefinition $moduleId $viewerId]
     if {$declared eq ""} {error "Viewer Provider module is disabled"}
     set supported [splitList [dict get $declared supported_primitives]]
     if {[llength $supported] && $kind ni $supported} {error "Provider does not support $kind"}
@@ -534,13 +557,18 @@ proc ::GX::viewerLayerRemove {moduleId viewerId layerId} {
 proc ::GX::viewerAttributeSet {moduleId viewerId layerId attributeId fields} {
     variable viewerAttribute
     set layer [viewerLayerGet $moduleId $viewerId $layerId]
+    set d [_viewerAttributePrepare $moduleId $viewerId $layer $attributeId $fields]
+    set viewerAttribute($moduleId,$viewerId,$layerId,$attributeId) $d
+    return $d
+}
+proc ::GX::_viewerAttributePrepare {moduleId viewerId layer attributeId fields} {
     if {![viewerIdValid $attributeId]} {error "Invalid viewer attribute ID"}
     set defaults [dict create kind "" variable_ids "" unit "" semantic_role "" resource_path "" sha256 "" format "" format_version ""]
     set d [dict merge $defaults $fields]
     foreach k [dict keys $d] {if {![dict exists $defaults $k]} {error "Unknown viewer attribute field $k"}}
     set kind [dict get $d kind]
     if {$kind ni {scalar vector}} {error "Attribute kind must be scalar or vector"}
-    set provider [viewerProviderDefinition $moduleId $viewerId]
+    set provider [_viewerProviderInstalledDefinition $moduleId $viewerId]
     if {$provider eq ""} {error "Viewer Provider module is disabled"}
     set capabilities [splitList [dict get $provider capabilities]]
     if {[llength $capabilities] && $kind ni $capabilities} {error "Viewer backend does not declare $kind attributes"}
@@ -557,7 +585,6 @@ proc ::GX::viewerAttributeSet {moduleId viewerId layerId attributeId fields} {
     if {[regexp {[
 ]} [dict values $d]]} {error "Viewer attribute fields must be single-line"}
     # semantic_role is a registry key, not a CFD-specific CORE enum.
-    set viewerAttribute($moduleId,$viewerId,$layerId,$attributeId) $d
     return $d
 }
 proc ::GX::viewerAttributeRemove {moduleId viewerId layerId attributeId} {
@@ -570,9 +597,51 @@ proc ::GX::viewerAttributeIds {moduleId viewerId layerId} {
     foreach key [array names viewerAttribute "$moduleId,$viewerId,$layerId,*"] {lappend out [string range $key [string length "$moduleId,$viewerId,$layerId,"] end]}
     return [lsort $out]
 }
+# Preserve registered bindings, excluding resolved paths, backend handles and
+# derived semantic labels. The Session continues to own the scientific data.
+proc ::GX::_viewerProviderLayerRecords {moduleId viewerId} {
+    variable viewerAttribute
+    set records {}
+    foreach id [viewerLayerIds $moduleId $viewerId] {
+        set layer [viewerLayerGet $moduleId $viewerId $id]
+        set attributes {}
+        foreach key [viewerAttributeIds $moduleId $viewerId $id] {
+            dict set attributes $key $viewerAttribute($moduleId,$viewerId,$id,$key)
+        }
+        dict set layer attributes $attributes
+        dict set records $id $layer
+    }
+    return $records
+}
+proc ::GX::_viewerProviderPrepareLayerRecords {moduleId viewerId records} {
+    set prepared {}
+    dict for {id record} $records {
+        set layer [viewerLayerPrepare $moduleId $viewerId $id [dict remove $record attributes]]
+        set attributes {}
+        dict for {key fields} [dict get $record attributes] {
+            dict set attributes $key [_viewerAttributePrepare $moduleId $viewerId $layer $key $fields]
+        }
+        dict set layer attributes $attributes
+        dict set prepared $id $layer
+    }
+    return $prepared
+}
+# Install a fully admitted set or restore its original in-memory preimage.
+# All resource and Dataset reads happen before changing the first binding.
+proc ::GX::_viewerProviderInstallLayerRecords {moduleId viewerId records} {
+    variable viewerLayer
+    variable viewerAttribute
+    foreach id [viewerLayerIds $moduleId $viewerId] {viewerLayerRemove $moduleId $viewerId $id}
+    dict for {id record} $records {
+        set viewerLayer($moduleId,$viewerId,$id) [dict remove $record attributes]
+        dict for {key fields} [dict get $record attributes] {
+            set viewerAttribute($moduleId,$viewerId,$id,$key) $fields
+        }
+    }
+}
 proc ::GX::viewerSceneResolve {moduleId viewerId {context {}}} {
     variable viewerAttribute
-    set provider [viewerProviderDefinition $moduleId $viewerId]
+    set provider [_viewerProviderInstalledDefinition $moduleId $viewerId]
     if {$provider eq ""} {error "Viewer Provider module is disabled"}
     if {[catch {dict size $context}]} {error "Viewer presentation context must be a dictionary"}
     set layerIds [viewerLayerIds $moduleId $viewerId]
@@ -644,10 +713,16 @@ proc ::GX::viewerBackendScriptPath {moduleId relative} {
     return $path
 }
 proc ::GX::viewerBackendEnsure {moduleId viewerId} {
-    variable viewerBackend
     pluginRuntimeTryPending $moduleId
     set provider [viewerProviderDefinition $moduleId $viewerId]
     if {$provider eq ""} { error "Viewer Provider module is disabled" }
+    return [_viewerBackendActivateDefinition $moduleId $provider]
+}
+# Admission remains with the original caller. The shared loader retains the
+# existing pending-update, cached registration and contained activation owners.
+proc ::GX::_viewerBackendActivateDefinition {moduleId provider} {
+    variable viewerBackend
+    set viewerId [dict get $provider viewer_id]
     set backend [dict get $provider backend]
     if {[info exists viewerBackend($backend)]} {pluginRuntimeNoteLoaded $moduleId; return $viewerBackend($backend) }
     pluginRuntimeGuardNewLoad $moduleId
@@ -683,7 +758,14 @@ proc ::GX::viewerOpen {moduleId viewerId {context {}}} {
     if {![viewerProviderEnabled $moduleId $viewerId]} {error {This Viewer is disabled in Configuration → Modules → Viewers. Existing Workspaces and scientific services are preserved.}}
     if {[catch {dict size $context}]} { error "Viewer open context must be a dictionary" }
     set command [viewerBackendEnsure $moduleId $viewerId]
-    set scene [viewerSceneResolve $moduleId $viewerId $context]
+    set initialContext $context
+    set provider [viewerProviderDefinition $moduleId $viewerId]
+    if {{workspace_scene_owner} in [splitList [dict get $provider capabilities]]} {
+        # This provider resolves its own Workspace sources during open. Rows
+        # left by the previous Workspace must not gate the requested owner.
+        dict set initialContext presentation_layer_ids {}
+    }
+    set scene [viewerSceneResolve $moduleId $viewerId $initialContext]
     dict set scene open_context $context
     dict set scene dataset_private_context [_datasetPrivateModuleContext $moduleId]
     set result [_datasetPrivateWithModule $moduleId $command open $scene]

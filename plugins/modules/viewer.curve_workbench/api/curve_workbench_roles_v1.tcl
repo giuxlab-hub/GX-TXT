@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: curve_workbench_roles_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Native owns the single geometry role; workflows consume its output policy.
 proc ::GX::CurveWorkbench::_geometryRoleOpen {w} {
     variable st

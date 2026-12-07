@@ -207,7 +207,7 @@ proc ::GX::pythonEnvironmentAuditOverlayFinished {token response} {
     set ::GX::PythonAuditUI::interpreter "[dict get $identity executable] — Python [dict get $identity version]\nPrefix: [dict get $identity prefix]; base: [dict get $identity base_prefix]; scanned [dict get $identity scanned_at]"
     set summary [dict get $report summary]
     set completeness [expr {[dict get $report complete]?{Complete admitted scope}:{Incomplete: review errors or choose a smaller scope}}]
-    set ::GX::PythonAuditUI::status "[dict get $report file_count] files; present [dict get $summary AVAILABLE], missing [dict get $summary MISSING], optional [dict get $summary OPTIONAL], unknown [dict get $summary UNKNOWN], errors [dict get $summary ERROR]. $completeness."
+    set ::GX::PythonAuditUI::status "[dict get $report file_count] files; static present [dict get $summary AVAILABLE], missing [dict get $summary MISSING], optional [dict get $summary OPTIONAL], unknown [dict get $summary UNKNOWN], source errors [dict get $summary ERROR]. $completeness. UNKNOWN means conditional/dynamic or unresolved static analysis; it is not a runtime failure. Initialization is not tested. Windows-only imports are identified in the explanation; an unguarded import can still fail here."
     if {[dict get $summary MISSING]>0} {set ::GX::PythonAuditUI::availability MISSING}
     pythonEnvironmentAuditOverlayFilter
 }
@@ -226,7 +226,9 @@ proc ::GX::pythonEnvironmentAuditOverlayFilter {} {
         set versions {};dict for {name version} [dict get $row distributions] {lappend versions "$name $version"}
         if {$versions eq {}} {set versions [list {No distribution mapping}]}
         set relative [datasetPublicationV2DictDefault $row relative_file [file tail [dict get $row source_file]]]
-        $tree insert {} end -id $id -text [dict get $row module] -values [list [dict get $row status] [dict get $row classification] [join $versions {; }] [datasetPublicationV2DictDefault $row origin {}] "$relative:[dict get $row line]" [dict get $row reason]] -tags [list [dict get $row status]]
+        set title [dict get $row module]
+        if {[dict exists $row platform_applicability] && [dict get $row platform_applicability] eq {windows_only}} {append title { (Windows only)}}
+        $tree insert {} end -id $id -text $title -values [list [dict get $row status] [dict get $row classification] [join $versions {; }] [datasetPublicationV2DictDefault $row origin {}] "$relative:[dict get $row line]" [dict get $row reason]] -tags [list [dict get $row status]]
     }
     if {[$tree children {}] eq {}} {
         set ::GX::PythonAuditUI::selection [expr {[dict get $report imports] eq {}?{No imports were found in the admitted source scope.}:{No rows match these filters. Clear the filters to see all results.}}]

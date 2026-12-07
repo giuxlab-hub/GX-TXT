@@ -28,16 +28,50 @@ proc ::GX::ScientificWorksheet::UI::historyCommit {w record} {
 }
 proc ::GX::ScientificWorksheet::UI::historyRestore {w state} {
  variable st
- set history [::GX::datasetPublicationV2DictDefault [book $w] history {}]
- set ::GX::ScientificWorksheet::ui($w,book) [model restoreBookIdentity $state [book $w]]
- dict set ::GX::ScientificWorksheet::ui($w,book) history $history
+ set current [book $w]
+ set restored [model restoreBookIdentity $state $current]
+ # Moving around the grid and retaining a Job ticket are independent of cell edits.
+ foreach path {{presentation navigation_extent} managed_operation_tickets} {
+  if {[dict exists $current {*}$path]} {dict set restored {*}$path [dict get $current {*}$path]}
+ }
+ dict set restored history [::GX::datasetPublicationV2DictDefault $current history {}]
+ set ::GX::ScientificWorksheet::ui($w,book) $restored
  set st($w,historySnapshot) [capture $w]
  refresh $w {} 0
+}
+# CORE invokes this only after explicit acceptance and exclusive admission of
+# a verified anonymous journal. Registered restoration and normal Undo/Redo
+# continue to require the live Workbook identity.
+proc ::GX::ScientificWorksheet::UI::recoverDraft {w record} {
+ variable st
+ set current [book $w]
+ model validateBook $current
+ if {[dict get $current document_id] ne {}} {error {Draft recovery requires an unregistered Worksheet}}
+ set base [dict get $record base]
+ model workspaceValidate $base
+ set uuid [dict get $base workbook_uuid]
+ if {$uuid eq {} || [dict get $base document_id] ne {} || [dict exists $base _runtime] || [dict exists $base history_resource]} {
+  error {Worksheet draft does not contain an unregistered Workbook checkpoint}
+ }
+ foreach step [dict get $record steps] {
+  set patch [dict get $step patch]
+  foreach {field expected} [list workbook_uuid $uuid document_id {} format [dict get $base format]] {
+   if {[dict exists $patch $field] && [dict get $patch $field] ne $expected} {error {Worksheet draft contains a change of Workbook identity}}
+  }
+  if {[dict exists $patch _runtime] || [dict exists $patch history_resource]} {error {Worksheet draft contains a foreign runtime or managed snapshot}}
+ }
+ set state [::GX::scientificHistoryState $record]
+ model workspaceValidate $state
+ dict set current workbook_uuid $uuid
+ set restored [model restoreBookIdentity $state $current]
+ dict set restored history $record
+ set ::GX::ScientificWorksheet::ui($w,book) $restored
+ set st($w,historySnapshot) [capture $w]
 }
 proc ::GX::ScientificWorksheet::UI::attachHistory {w} {
  variable st
  set history [::GX::datasetPublicationV2DictDefault [book $w] history {}]
- ::GX::scientificHistoryViewerAttach $w viewer.scientific_worksheet [dict create document_id [dict get [book $w] document_id] accepted [list [namespace current]::historyAccepted $w] capture [list [namespace current]::capture $w] restore [list [namespace current]::historyRestore $w] commit [list [namespace current]::historyCommit $w] guard [list [namespace current]::historyGuard $w]] $history
+ ::GX::scientificHistoryViewerAttach $w viewer.scientific_worksheet [dict create document_id [dict get [book $w] document_id] accepted [list [namespace current]::historyAccepted $w] capture [list [namespace current]::capture $w] recover_draft [list [namespace current]::recoverDraft $w] restore [list [namespace current]::historyRestore $w] commit [list [namespace current]::historyCommit $w] guard [list [namespace current]::historyGuard $w] protected_backup [list [namespace current]::protectedBackup $w]] $history
  set st($w,historySnapshot) [capture $w]
 }
 proc ::GX::ScientificWorksheet::UI::historyGuard {w} {guard $w;return 1}
@@ -127,12 +161,14 @@ proc ::GX::ScientificWorksheet::UI::selected {w widget receipt} {
  if {[dict get $receipt action] eq {resize_row}} {set r [dict get $receipt row];applyBook $w [model setSizes [book $w] row $r $r [dict get $receipt height]] {Resize row};return}
  set r [dict get $receipt row];set c [dict get $receipt column];set br [dict get $receipt anchor_row];set bc [dict get $receipt anchor_column]
  set address "[model _columnName $c]$r";set anchor "[model _columnName $bc]$br"
+ lassign [model rectangle $anchor $address] c1 r1 c2 r2
+ set first "[model _columnName $c1]$r1";set last "[model _columnName $c2]$r2"
  if {[dict get $receipt action] eq {fill}} {if {[catch {applyBook $w [model fillRange [book $w] "[model _columnName [dict get $receipt source_first_column]][dict get $receipt source_first_row]" $address "[model _columnName [dict get $receipt source_last_column]][dict get $receipt source_last_row]"] "Fill $anchor:$address"} e]} {status $w $e};return}
  if {[info exists st($w,picking)] && $st($w,picking)} {
   set editor $w.body.inspector.tabs.cell.scroller.content.formula
   set phase [::GX::datasetPublicationV2DictDefault $receipt phase press]
   if {$phase in {press key} || ![info exists st($w,pickMark)]} {$editor mark set gxPickStart insert;$editor mark gravity gxPickStart left;$editor mark set gxPickEnd insert;$editor mark gravity gxPickEnd right;set st($w,pickMark) 1}
-  if {$address eq $anchor} {set ref $address} else {set ref "$anchor:$address"}
+  if {$address eq $anchor} {set ref $address} else {set ref "$first:$last"}
   $editor delete gxPickStart gxPickEnd;$editor insert gxPickStart $ref
   set ::GX::ScientificWorksheet::ui($w,formula) [string trimright [$editor get 1.0 end] \n]
   [grid $w] reference $br $bc $r $c
@@ -141,9 +177,11 @@ proc ::GX::ScientificWorksheet::UI::selected {w widget receipt} {
  }
  if {$address ne $::GX::ScientificWorksheet::ui($w,active) && ($st($w,edit) || [dirtyEditor $w])} {if {![commit $w]} {lassign [model _parts $::GX::ScientificWorksheet::ui($w,active)] oldC oldR;$widget select $oldR $oldC;$widget see $oldR $oldC;return}}
  set ::GX::ScientificWorksheet::ui($w,active) $address
- set ::GX::ScientificWorksheet::ui($w,selections) [list [list $anchor $address]]
- if {[dict get $receipt action] eq {row}} {set ::GX::ScientificWorksheet::ui($w,selections) [list [list A$r ZZ$r]]}
- if {[dict get $receipt action] eq {column}} {set ::GX::ScientificWorksheet::ui($w,selections) [list [list [model _columnName $c]1 [model _columnName $c]1000000]]}
+ switch -- [dict get $receipt action] {
+  row {set first A$r1;set last ZZ$r2}
+  column {set first "[model _columnName $c1]1";set last "[model _columnName $c2]1000000"}
+ }
+ set ::GX::ScientificWorksheet::ui($w,selections) [list [list $first $last]]
  if {[info exists ::GX::ScientificWorksheet::Charts::state($w,selected)]} {set ::GX::ScientificWorksheet::Charts::state($w,selected) {}}
  inspect $w
  ::GX::viewerCommandToolbarRefresh $w
@@ -201,7 +239,17 @@ proc ::GX::ScientificWorksheet::UI::goto {w address} {
  [grid $w] select $r $c;[grid $w] see $r $c;inspect $w;focus [grid $w]
 }
 proc ::GX::ScientificWorksheet::UI::clear {w} {lassign [selection $w] a b;applyBook $w [model clearRange [book $w] $a $b] "Clear $a:$b"}
-proc ::GX::ScientificWorksheet::UI::fill {w direction} {lassign [selection $w] a b;applyBook $w [model fillRange [book $w] $a $b] "Fill $direction $a:$b"}
+proc ::GX::ScientificWorksheet::UI::fill {w direction} {
+ lassign [selection $w] a b
+ lassign [model rectangle $a $b] c1 r1 c2 r2
+ set first "[model _columnName $c1]$r1";set last "[model _columnName $c2]$r2"
+ switch -- $direction {
+  down {if {$r1==$r2} return;set sourceEnd "[model _columnName $c2]$r1"}
+  right {if {$c1==$c2} return;set sourceEnd "[model _columnName $c1]$r2"}
+  default {error {Choose Fill down or Fill right}}
+ }
+ applyBook $w [model fillRange [book $w] $first $last $sourceEnd copy] "Fill $direction $first:$last"
+}
 proc ::GX::ScientificWorksheet::UI::copy {w {cut 0}} {
  variable clip
  guard $w;lassign [selection $w] a b
@@ -260,17 +308,96 @@ proc ::GX::ScientificWorksheet::UI::current {w} {return [dict get [book $w] docu
 proc ::GX::ScientificWorksheet::UI::draftName {w} {return [dict get [book $w] name]}
 proc ::GX::ScientificWorksheet::UI::dirty {w} {variable st;return [expr {[model scientificComparison [book $w]] ne $st($w,saved) || [dirtyEditor $w]}]}
 proc ::GX::ScientificWorksheet::UI::prepare {w action} {guard $w;if {$action ne {query} && $action eq {save}} {commit $w};return 1}
-proc ::GX::ScientificWorksheet::UI::save {w} {
+
+# Exceptional storage migration, only after the original Save has refused
+# the expanded History graph. The native journal remains the durable owner.
+proc ::GX::ScientificWorksheet::UI::_compactHistoryOnSave {w} {
+    guard $w
+    set adapter [::GX::_scientificHistoryGuard $w]
+    if {[dict get $adapter browsing] || [dict get $adapter restoring] || [dict exists $adapter hook_pending]} {
+        error {Finish History navigation before compacting retained History}
+    }
+    set h [dict get $adapter handle]
+    set status [::GX::scientificHistoryViewerFlush $w]
+    if {[dict get $status failed] || [dict get $status pending] || [dict get $status revision]!=[dict get $status durable_revision]} {
+        error {History must be durable before compacting retained History}
+    }
+    set original [::GX::historyNative record $h]
+    set b [model prepareSave [book $w]]
+    set candidate [model _historyCompactRecord $b $original]
+    if {$candidate eq $original} {error {No eligible retained History snapshots can be compacted}}
+    # Validate the complete candidate using the existing native provider and
+    # graph/transport bounds BEFORE replacing the journal. Nothing is cleared.
+    set payload [dict remove [model snapshot $b] workspace_metadata]
+    dict set payload history $candidate
+    set typed [::GX::WorksheetWorkspace::encode $payload]
+    ::GX::_viewerWorkspaceHistoryGraphMeasure $typed
+    ::GX::_nativeWorkspaceLibraryRequire
+    ::GX::workspaceNative typed_equivalent $typed $typed
+    # Re-check the held document, journal revision and original record.
+    guard $w
+    if {[::GX::historyNative record $h] ne $original ||
+        [dict get [::GX::historyNative status $h] revision]!=[dict get $status revision]} {
+        error {History changed during compaction; review and save again}
+    }
+    set auxiliary [::GX::historyNative auxiliary $h]
+    set receipt [::GX::historyNative replace $h $candidate $auxiliary [dict get $status revision]]
+    # The journal replacement is representation-only and durable before
+    # the normal Workspace CAS Save. If that later Save fails, normal journal
+    # recovery still retains the complete equivalent timeline.
+    dict set ::GX::ScientificHistory::viewers $w record [::GX::historyNative summary $h]
+    dict set receipt transition compact
+    ::GX::_historyAccepted $w $receipt
+    ::GX::scientificHistoryViewerFlush $w
+}
+
+proc ::GX::ScientificWorksheet::UI::save {w {protectedCheckpoint {}}} {
  variable st
  guard $w;if {![commit $w]} {error {Correct or cancel the active cell edit before saving}}
+ # Save reloads this Workspace with a new runtime identity. Only a current
+ # guided Preview can follow that change, using its original scientific ticket.
+ set preview {}
+ if {[info exists st($w,job)] && [info exists st($w,jobKey)] &&
+     [info exists ::GX::ScientificWorksheet::ui($w,apply_token)] &&
+     $::GX::ScientificWorksheet::ui($w,apply_token) eq $st($w,token)} {
+  set ticket $st($w,job)
+  set arguments [list [dict get $ticket inputs] [dict get $ticket options] [dict get $ticket model]]
+  if {[model _uiOperationKey $w {*}$arguments] eq $st($w,jobKey)} {set preview $ticket}
+ }
  ::GX::scientificHistoryViewerFlush $w
  set b [model prepareSave [book $w]];set name [dict get $b name]
+ set properties {}
+ if {$protectedCheckpoint ne {}} {
+  set properties [expr {[dict get $b document_id] eq {} ? {object {}} : [::GX::nativeWorkspaceProperties [dict get $b document_id]]}]
+  lassign $properties kind fields
+  dict set fields worksheet_history_checkpoint $protectedCheckpoint
+  set properties [list $kind $fields]
+ }
  if {[dict get $b document_id] eq {}} {
-  set item [::GX::sessionWorkspaceCreate scientific_worksheet $name [model snapshot $b]]
+  if {$properties eq {}} {set properties {object {}}}
+  set item [::GX::sessionWorkspaceCreate scientific_worksheet $name [model snapshot $b] 0 $properties]
   set b [model load [dict get $item workspace_id]]
  } else {
   set expected [dict create id [dict get $b document_id] generation [dict get $b _runtime owner_generation] revision [dict get $b _runtime document_revision]]
-  set item [::GX::sessionWorkspaceUpdate [dict get $b document_id] [dict remove [model snapshot $b] workspace_metadata] $expected]
+  try {
+   set item [::GX::sessionWorkspaceUpdate [dict get $b document_id] [dict remove [model snapshot $b] workspace_metadata] $expected 0 $properties]
+  } on error {message options} {
+   # Both the typed History encoder and the complete native transport can
+   # refuse an otherwise valid retained timeline before commit. Only these
+   # two exact limit cases may use the existing lossless recovery.
+   set code [dict get $options -errorcode]
+   if {$code ne {GX WORKSPACE HISTORY_GRAPH LIMIT} &&
+       !($code eq {GX WORKSPACE LIMIT} && $message eq {Workspace transport graph exceeds bound})} {
+    return -options $options $message
+   }
+   if {$protectedCheckpoint ne {}} {return -options $options $message}
+   # Confirm the held Document revision has not changed before retrying.
+   model validateBook [book $w]
+   _compactHistoryOnSave $w
+   set b [model prepareSave [book $w]]
+   set expected [dict create id [dict get $b document_id] generation [dict get $b _runtime owner_generation] revision [dict get $b _runtime document_revision]]
+   set item [::GX::sessionWorkspaceUpdate [dict get $b document_id] [dict remove [model snapshot $b] workspace_metadata] $expected 0 $properties]
+  }
   set b [model load [dict get $item workspace_id]]
  }
  set ::GX::ScientificWorksheet::ui($w,book) $b;set st($w,saved) [model scientificComparison [book $w]]
@@ -278,6 +405,14 @@ proc ::GX::ScientificWorksheet::UI::save {w} {
  ::GX::scientificHistoryViewerBindDocument $w [dict get $b document_id]
  ::GX::scientificHistoryViewerFlush $w 30000 0
  ::GX::sessionWorkspaceViewsChanged
+ if {$preview ne {}} {
+  if {[catch {model operationJobRecover $b $preview} recovered]} {
+   status $w "Workspace saved. The guided Preview requires recovery: $recovered"
+  } else {
+   set st($w,job) $recovered
+   set st($w,jobKey) [model _uiOperationKey $w {*}$arguments]
+  }
+ }
  return [dict get $b document_id]
 }
 proc ::GX::ScientificWorksheet::UI::close {w} {set callbacks [callbacks $w];::GX::sessionWorkspaceViewerAction scientific_worksheet $callbacks $w close}
@@ -349,10 +484,14 @@ proc ::GX::ScientificWorksheet::UI::open {{context {}}} {
  bind [grid $w] <Double-1> [list [namespace current]::autoFitHeader $w %x %y];bind [grid $w] <KeyPress> [list [namespace current]::typed $w %A %K %s]
  foreach {event method args} {<Control-c> copy {} <Control-x> copy 1 <Control-v> paste {} <Delete> clear {}} {bind [grid $w] $event "[list [namespace current]::safe $w $method {*}$args];break"}
  bind [grid $w] <Control-a> "[list [namespace current]::selectUsed $w];break"
- menu $w.context -tearoff 0;foreach {label method} {Copy copy Paste paste Clear clear {Fill down} fill} {$w.context add command -label $label -command [list [namespace current]::safe $w $method {*}[expr {$method eq {fill}?{down}:{}}]]};bind [grid $w] <Button-3> [list [namespace current]::context $w %x %y %X %Y]
+ menu $w.context -tearoff 0;foreach {label method} {Copy copy Paste paste Clear clear {Fill down} fill} {$w.context add command -label $label -command [list [namespace current]::safe $w $method {*}[expr {$method eq {fill}?{down}:{}}]]};$w.context add separator;$w.context add command -label {Publish Dataset…} -command [list [namespace current]::safe $w tablePublishDialog];bind [grid $w] <Button-3> [list [namespace current]::context $w %x %y %X %Y]
  ttk::frame $w.sheets -padding 2;pack $w.sheets -before $w.body -side bottom -fill x
  ttk::label $w.status -textvariable ::GX::ScientificWorksheet::ui($w,status) -wraplength 850 -anchor w;pack $w.status -fill x -padx 6 -pady 3
- attachHistory $w
+ bind $w <Destroy> +[list [namespace current]::destroyed $w %W]
+ if {[catch {attachHistory $w} message options]} {
+  destroy $w
+  return -options $options $message
+ }
  ttk::frame $w.description;pack $w.description -before $w.body -side bottom -fill x
  ::GX::scientificHistoryViewerStrip $w $w.description $w.status module.viewer.scientific_worksheet.configuration.history_strip {-fill x}
  ::GX::sessionWorkspaceViewerMenu $w.menu.workspace scientific_worksheet [callbacks $w] $w
@@ -371,7 +510,6 @@ proc ::GX::ScientificWorksheet::UI::open {{context {}}} {
  ::GX::viewerGuiActionsMount $w $w.toolbar.context {format_cells merge_cells unmerge_cells row_size column_size autofit filters scripts chart_edit chart_publish chart_remove}
  foreach id {format_cells merge_cells unmerge_cells row_size column_size autofit filters scripts} {::GX::viewerCommandMenuAdd $w $w.menu.edit $id;::GX::viewerCommandMenuAdd $w $w.context $id}
  wm protocol $w WM_DELETE_WINDOW [list [namespace current]::close $w]
- bind $w <Destroy> +[list [namespace current]::destroyed $w %W]
  set st($w,configurationSubscription) [::GX::configurationSubscribe [list [namespace current]::configurationChanged $w]]
  refresh $w {} 0;layout $w;tick $w
  return $w
@@ -397,7 +535,7 @@ proc ::GX::ScientificWorksheet::UI::dockFocus {w} {
  set st($w,edit) 0;place forget $w.edit
 }
 proc ::GX::ScientificWorksheet::UI::commandGuard {w} {if {[catch {guard $w}]} {return 0};return 1}
-proc ::GX::ScientificWorksheet::UI::recalculate {w} {guard $w;model recalculateWorkbook [book $w];refresh $w {Recalculate Workbook};status $w {Workbook recalculated through its scientific model}}
+proc ::GX::ScientificWorksheet::UI::recalculate {w} {guard $w;model recalculateWorkbook [book $w];if {[llength [info commands ::GX::ScientificWorksheet::Charts::invalidate]]} {::GX::ScientificWorksheet::Charts::invalidate $w};refresh $w {Recalculate Workbook};status $w {Workbook recalculated through its scientific model}}
 proc ::GX::ScientificWorksheet::UI::gotoEntry {w} {if {[catch {goto $w [$w.toolbar.goto get]} e]} {status $w $e}}
 proc ::GX::ScientificWorksheet::UI::selectUsed {w} {
  set c 1;set r 1;foreach address [dict keys [dict get [book $w] cells]] {lassign [model _parts $address] cc rr;set c [expr {max($c,$cc)}];set r [expr {max($r,$rr)}]}
@@ -405,8 +543,96 @@ proc ::GX::ScientificWorksheet::UI::selectUsed {w} {
  status $w "Selected populated extent A1:[model _columnName $c]$r; bounded operations enforce their documented limits"
 }
 proc ::GX::ScientificWorksheet::UI::context {w x y rootX rootY} {
- set cell [[grid $w] hit $x $y];if {[llength $cell]==2} {lassign $cell r c;goto $w "[model _columnName $c]$r"}
+ set cell [[grid $w] hit $x $y];if {[llength $cell]==2} {
+  lassign $cell r c;lassign [selection $w] first last;lassign [model rectangle $first $last] c1 r1 c2 r2
+  if {$r<$r1 || $r>$r2 || $c<$c1 || $c>$c2} {goto $w "[model _columnName $c]$r"}
+ }
  tk_popup $w.context $rootX $rootY
+}
+# The selected rectangle is frozen while this dialog is open. The model owns
+# validation, names, numeric conversion, publication and provenance.
+proc ::GX::ScientificWorksheet::UI::tablePublishDialog {w} {
+ variable st
+ guard $w
+ if {[dirtyEditor $w]} {error {Apply or cancel the current cell edit before publishing.}}
+ set d $w.tablePublish
+ if {[winfo exists $d]} {raise $d;return}
+ lassign [selection $w] first last
+ set b [book $w]
+ set st($w,tableFirst) $first;set st($w,tableLast) $last
+ set st($w,tableIdentity) [model bookIdentity $b]
+ set st($w,tableScience) [model scientificComparison $b]
+ set st($w,tableSheet) [model activeSheet $b]
+ set st($w,tableHeader) 0;set st($w,tableId) {};set st($w,tableTitle) {};set st($w,tableError) {}
+ toplevel $d;wm title $d {Publish Worksheet Dataset};wm transient $d $w;wm geometry $d 560x510;wm minsize $d 420 350
+ ttk::frame $d.body -padding 10;pack $d.body -fill both -expand 1
+ ttk::label $d.body.range -text "Selected rectangle: $first:$last · Sheet: $st($w,tableSheet)" -wraplength 500;pack $d.body.range -anchor w -fill x
+ ttk::label $d.body.idLabel -text {New Dataset ID};ttk::entry $d.body.id -textvariable [namespace current]::st($w,tableId);pack $d.body.idLabel $d.body.id -anchor w -fill x
+ ttk::label $d.body.titleLabel -text {Dataset display name (optional)};ttk::entry $d.body.title -textvariable [namespace current]::st($w,tableTitle);pack $d.body.titleLabel $d.body.title -anchor w -fill x
+ ttk::checkbutton $d.body.header -text {Use first selected row as column headings} -variable [namespace current]::st($w,tableHeader) -command [list [namespace current]::tablePublishColumns $w];pack $d.body.header -anchor w -pady 6
+ ttk::label $d.body.note -text {Edit column names below. Variable IDs are assigned from Worksheet columns.} -wraplength 500;pack $d.body.note -anchor w
+ ttk::frame $d.body.list;pack $d.body.list -fill both -expand 1
+ canvas $d.body.list.canvas -highlightthickness 0 -yscrollcommand [list $d.body.list.scroll set];ttk::scrollbar $d.body.list.scroll -orient vertical -command [list $d.body.list.canvas yview]
+ pack $d.body.list.scroll -side right -fill y;pack $d.body.list.canvas -side left -fill both -expand 1
+ ttk::frame $d.body.list.canvas.rows;set st($w,tableWindow) [$d.body.list.canvas create window 0 0 -anchor nw -window $d.body.list.canvas.rows]
+ bind $d.body.list.canvas.rows <Configure> [list [namespace current]::tableRowsResize $w]
+ bind $d.body.list.canvas <Configure> [list [namespace current]::tableCanvasResize $w %w]
+ ttk::label $d.body.error -textvariable [namespace current]::st($w,tableError) -foreground red -wraplength 500;pack $d.body.error -before $d.body.list -side bottom -fill x
+ ttk::frame $d.body.actions;pack $d.body.actions -before $d.body.error -side bottom -fill x -pady {6 0}
+ ttk::button $d.body.actions.cancel -text Cancel -command [list destroy $d];ttk::button $d.body.actions.publish -text {Publish Dataset} -command [list [namespace current]::tablePublish $w]
+ pack $d.body.actions.cancel -side right;pack $d.body.actions.publish -side right -padx 6
+ bind $d <Escape> [list destroy $d]
+ bind $d <Destroy> [list [namespace current]::tablePublishClosed $w $d %W]
+ tablePublishColumns $w
+ focus $d.body.id
+}
+proc ::GX::ScientificWorksheet::UI::tablePublishClosed {w dialog widget} {
+ variable st
+ if {$widget eq $dialog} {unset -nocomplain st($w,tableScience) st($w,tableIdentity)}
+}
+proc ::GX::ScientificWorksheet::UI::tableRowsResize {w} {
+ set c $w.tablePublish.body.list.canvas
+ if {[winfo exists $c]} {$c configure -scrollregion [$c bbox all]}
+}
+proc ::GX::ScientificWorksheet::UI::tableCanvasResize {w width} {
+ variable st
+ set c $w.tablePublish.body.list.canvas
+ if {[winfo exists $c] && [info exists st($w,tableWindow)]} {$c itemconfigure $st($w,tableWindow) -width $width}
+}
+proc ::GX::ScientificWorksheet::UI::tablePublishColumns {w} {
+ variable st
+ set d $w.tablePublish;set rows $d.body.list.canvas.rows
+ if {[catch {guard $w;set columns [model tablePublicationColumns [book $w] $st($w,tableFirst) $st($w,tableLast) $st($w,tableHeader)]} message]} {set st($w,tableError) $message;$d.body.actions.publish configure -state disabled;return}
+ set st($w,tableColumns) $columns;set st($w,tableError) {}
+ foreach child [winfo children $rows] {destroy $child}
+ set row 0
+ foreach col $columns {
+  set letter [dict get $col column];set st($w,tableName,$letter) [dict get $col name]
+  ttk::label $rows.l$row -text "$letter · [dict get $col variable_id]";ttk::entry $rows.e$row -textvariable [namespace current]::st($w,tableName,$letter)
+  ::grid $rows.l$row -row $row -column 0 -sticky w -padx {0 8} -pady 2;::grid $rows.e$row -row $row -column 1 -sticky ew -pady 2
+  incr row
+ }
+ ::grid columnconfigure $rows 1 -weight 1
+ $d.body.actions.publish configure -state normal
+}
+proc ::GX::ScientificWorksheet::UI::tablePublish {w} {
+ variable st
+ set d $w.tablePublish
+ if {[catch {
+  guard $w
+  if {[dirtyEditor $w]} {error {Apply or cancel the current cell edit before publishing.}}
+  set b [book $w]
+  if {[model bookIdentity $b] ne $st($w,tableIdentity) || [model scientificComparison $b] ne $st($w,tableScience)} {error {The Worksheet changed. Close this dialog and select the range again.}}
+  if {[dict get $b document_id] eq {}} {error {Save this Worksheet as a Workspace before publishing a Dataset.}}
+  set names {};foreach col $st($w,tableColumns) {set letter [dict get $col column];dict set names $letter $st($w,tableName,$letter)}
+  set id [string trim $st($w,tableId)]
+  set options [dict create column_names $names header_row $st($w,tableHeader)]
+  if {[string trim $st($w,tableTitle)] ne {}} {dict set options display_name [string trim $st($w,tableTitle)]}
+  $d.body.actions.publish configure -state disabled
+  model publishTableRange $b $st($w,tableFirst) $st($w,tableLast) $id $options
+ } message]} {set st($w,tableError) $message;if {[winfo exists $d]} {$d.body.actions.publish configure -state normal};return}
+ destroy $d
+ status $w "Published Worksheet Dataset $id from $st($w,tableFirst):$st($w,tableLast)."
 }
 proc ::GX::ScientificWorksheet::UI::structural {w method} {
  lassign [model _parts $::GX::ScientificWorksheet::ui($w,active)] col row
@@ -419,8 +645,8 @@ proc ::GX::ScientificWorksheet::UI::menus {w} {
  foreach {label method} {{Insert row} insertRows {Delete row} deleteRows {Insert column} insertColumns {Delete column} deleteColumns} {$w.menu.insert add command -label $label -command [list [namespace current]::structural $w $method]}
  foreach {label action} {{New sheet…} create {Rename sheet…} rename {Duplicate sheet…} duplicate {Delete sheet} delete} {$w.menu.insert add command -label $label -command [list [namespace current]::sheetAction $w $action]}
  foreach {label method} {{Bind Dataset…} _uiImportDialog {Columns / Ranges…} _uiNamesDialog {Sort / Filter…} _uiSortFilter {Convert Unit…} _uiConvertDialog} {$w.menu.data add command -label $label -command [list [namespace current]::legacy $w $method]}
- $w.menu.data add command -label {Publish Dataset…} -command [list [namespace current]::legacy $w _uiPlotDialog dataset]
- $w.menu.data add command -label {Charts / Publish…} -command [list [namespace current]::showCharts $w]
+ $w.menu.data add command -label {Publish Dataset…} -command [list [namespace current]::safe $w tablePublishDialog]
+ $w.menu.data add command -label {Publish Plot / Charts…} -command [list [namespace current]::showCharts $w]
  $w.menu.formulas add command -label {Functions and guided operations} -command [list [namespace current]::showFunctions $w]
  $w.menu.formulas add command -label {Recalculate Workbook} -command [list [namespace current]::recalculate $w]
  $w.menu.formulas add command -label {Automatic / manual mode} -command [list [namespace current]::calculationMode $w]
@@ -433,7 +659,52 @@ proc ::GX::ScientificWorksheet::UI::menus {w} {
  $w.menu.history add command -label {Clear History…} -command [list [namespace current]::clearHistory $w]
 }
 proc ::GX::ScientificWorksheet::UI::workspaceManager {w} {::GX::sessionWorkspaceDialog $w scientific_worksheet [callbacks $w]}
-proc ::GX::ScientificWorksheet::UI::clearHistory {w} {if {[current $w] eq {}} {status $w {Save the Workspace before clearing its History};return};::GX::scientificHistoryViewerClear $w [current $w]}
+proc ::GX::ScientificWorksheet::UI::protectedBackup {w} {
+ guard $w
+ if {[dirtyEditor $w]} {error {Apply or cancel the current cell edit, then review Clear History again.}}
+ ::GX::scientificHistoryViewerFlush $w
+ set history [::GX::scientificHistoryViewerRecord $w]
+ set journal [::GX::scientificHistoryViewerStatus $w]
+ if {[dict get $journal failed] || [dict get $journal pending] || [dict get $journal revision] != [dict get $journal durable_revision]} {
+  error {Worksheet History must be durable before making a protected backup}
+ }
+ set b [model prepareSave [book $w]]
+ set expected [dict remove [model snapshot $b] workspace_metadata]
+ dict set expected history $history
+ set expected [::GX::WorksheetWorkspace::encode $expected]
+ set checkpoint [::GX::nativeWorkspaceEncode {record {workbook_uuid text source_document text source_generation text journal_revision int cursor int steps int}} \
+     [dict create workbook_uuid [dict get $b workbook_uuid] source_document [dict get $b document_id] source_generation [dict get $b _runtime owner_generation] \
+         journal_revision [dict get $journal durable_revision] cursor [dict get $history cursor] steps [llength [dict get $history steps]]]]
+ set id [save $w $checkpoint]
+ set saved [::GX::nativeWorkspaceGet $id]
+ if {![::GX::workspaceNative typed_equal $expected [dict get $saved state]]} {error {Saved Worksheet differs from the live Workbook or History. History was retained.}}
+ set package [::GX::sessionWorkspaceExport $id]
+ set archive [::GX::_documentResourceIdentity $package]
+ set stage [file join [file dirname $archive] .worksheet-backup-[pid]-[clock clicks]]
+ try {
+  ::GX::_nativeWorkspacePortableRun extract $archive $stage
+  set fields [lindex [::GX::workspaceNative capsule_inspect [file join $stage workspace.native]] 1]
+  if {[dict get $fields id] ne [list text $id] || [dict get $fields generation] ne [list text [dict get $saved generation]] ||
+      [dict get $fields revision] ne [list int [dict get $saved revision]] ||
+      ![::GX::workspaceNative typed_equal [dict get $fields state] $expected] ||
+      ![::GX::workspaceNative typed_equal [dict get $fields properties] [dict get $saved properties]]} {
+   error {Protected ZIP does not contain the reviewed Worksheet and its History. History was retained.}
+  }
+  set refs {}
+  ::GX::_nativeWorkspaceTypedReferences [list object $fields] refs
+  dict for {key ref} $refs {
+   set blob [file join $stage resources [dict get $ref document_id] [dict get $ref sha256].blob]
+   if {![file isfile $blob] || [file size $blob] != [dict get $ref size_bytes]} {error {Protected ZIP is missing a referenced Worksheet resource. History was retained.}}
+  }
+ } finally {file delete -force -- $stage}
+ set now [::GX::nativeWorkspaceMetadata $id]
+ if {[current $w] ne $id || [dict get $now generation] ne [dict get $saved generation] ||
+     [dict get $now revision] ne [dict get $saved revision] || $history ne [::GX::scientificHistoryViewerRecord $w]} {
+  error {Worksheet or History changed during protected backup. Review the current state before clearing.}
+ }
+ return $package
+}
+proc ::GX::ScientificWorksheet::UI::clearHistory {w} {::GX::scientificHistoryViewerClear $w [current $w]}
 proc ::GX::ScientificWorksheet::UI::calculationMode {w} {set b [book $w];dict set b options calculation_mode [expr {[dict get $b options calculation_mode] eq {automatic}?{manual}:{automatic}}];dict incr b revision;applyBook $w $b {Change calculation mode}}
 proc ::GX::ScientificWorksheet::UI::resetLayout {w} {foreach {key value} {inspector 1 inspector_width 300 font_size 13 row_height 25 column_width 110} {setSetting $key $value};layout $w}
 proc ::GX::ScientificWorksheet::UI::showCharts {w} {
@@ -473,28 +744,49 @@ proc ::GX::ScientificWorksheet::UI::insertFunction {w} {
  variable st;if {![info exists st($w,function)]} return
  set editor $w.body.inspector.tabs.cell.scroller.content.formula;$w.body.inspector.tabs select $w.body.inspector.tabs.cell
  if {[string trim [$editor get 1.0 end]] eq {}} {$editor insert 1.0 =}
- $editor insert insert "$st($w,function)(";focus $editor
+ set meta [dict get $st($w,catalog) $st($w,function)]
+ if {[dict exists $meta worksheet_local_formula]&&[dict get $meta worksheet_local_formula]} {
+  $editor insert insert [dict get $meta worksheet_template]
+ } else {$editor insert insert "$st($w,function)("}
+ focus $editor
 }
-proc ::GX::ScientificWorksheet::UI::guidedPane {w name meta} {
+proc ::GX::ScientificWorksheet::UI::guidedPane {w name meta {retainedOptions {}}} {
+ variable st
+ unset -nocomplain st($w,explicitModel) st($w,positionalOptions)
  set p $w.body.inspector.tabs.functions.scroller.content.operation
  catch {destroy $w.body.inspector.tabs.functions.scroller.content.operation.editor};ttk::frame $w.body.inspector.tabs.functions.scroller.content.operation.editor;set d $w.body.inspector.tabs.functions.scroller.content.operation.editor
  pack $d -fill both -expand 1
  set u ::GX::ScientificWorksheet::ui
  set ${u}($w,apply_token) [::GX::interactiveDocumentSessionToken];unset -nocomplain ${u}($w,apply_preview)
  set ${u}($w,apply_name) $name;set ${u}($w,apply_count) 0
+ if {[dict exists $meta worksheet_local_formula]&&[dict get $meta worksheet_local_formula]} {
+  ttk::label $d.local -text {Use Insert formula to insert the example into Cell & Formula. Edit the operands and press Apply. No scientific Job is needed. Symbolic expressions use quoted text; the transformation result is text.} -wraplength 245
+  pack $d.local -fill x -pady 4
+  return
+ }
  if {[::GX::datasetPublicationV2DictDefault $meta worksheet_category formula] eq {unavailable}} {ttk::label $d.unavailable -text [dict get $meta worksheet_reason] -wraplength 240;pack $d.unavailable;return}
  set args [::GX::datasetPublicationV2DictDefault $meta arguments {}]
  if {$args eq {} && [dict exists $meta operands]} {set args [split [dict get $meta operands] ,]}
+ set declarative [dict exists $meta model_kinds]
+ set numericModel [expr {!$declarative && "model" in $args && [dict get $meta provider_id] eq {math.numeric} && ![dict exists $meta parent_operation]}]
+ if {$declarative && [dict exists $meta parent_operation]} {set args [lrange $args 1 end]}
  foreach arg $args {
-  if {$arg in {{} options model callback}} continue
+  if {$arg in {{} callback} || ($arg eq {model} && $declarative) || ($arg eq {options} && !$numericModel)} continue
   set n [set ${u}($w,apply_count)];incr ${u}($w,apply_count)
+  if {$arg eq {model}} {set st($w,explicitModel) $n}
+  if {$arg eq {options}} {set st($w,positionalOptions) $n}
   set ${u}($w,apply_$n) [expr {$arg eq {session}?{@session}:{}}]
   ttk::label $d.l$n -text $arg;ttk::entry $d.e$n -textvariable ${u}($w,apply_$n);pack $d.l$n $d.e$n -fill x
+  if {$arg eq {unused} && [dict get $meta provider_id] eq {math.signal}} {$d.e$n configure -state disabled}
  }
  foreach {key default} {apply_options {} apply_field {} apply_model_kind {} apply_model_fields {} apply_first_row 1 apply_row_count {}} {set ${u}($w,$key) $default}
  set ${u}($w,apply_destination) [set ${u}($w,active)]
  if {[dict exists $meta model_kinds]} {set ${u}($w,apply_model_kind) [lindex [dict get $meta model_kinds] 0];ttk::combobox $d.modelkind -state readonly -values [dict get $meta model_kinds] -textvariable ${u}($w,apply_model_kind);ttk::entry $d.modelfields -textvariable ${u}($w,apply_model_fields);pack $d.modelkind $d.modelfields -fill x}
  foreach {field label variable} {options Options apply_options field {Result field} apply_field firstrow {First result row} apply_first_row rowcount {Result row count} apply_row_count dest {Output cell} apply_destination} {
+  if {$field eq {options} && [info exists st($w,positionalOptions)]} {
+   if {$retainedOptions eq {}} continue
+   set label {Provider options retained by this Job}
+  }
   ttk::label $d.l_$field -text $label
   if {$field eq {field}} {ttk::combobox $d.$field -textvariable ${u}($w,$variable)} else {ttk::entry $d.$field -textvariable ${u}($w,$variable)}
   pack $d.l_$field $d.$field -fill x
@@ -542,6 +834,20 @@ proc ::GX::ScientificWorksheet::UI::guidedPreview {w {apply 0}} {
  if {[catch {
   guard $w
   lassign [model _uiOperationInputs $w] inputs options declarative
+  if {[info exists st($w,positionalOptions)] && $options ne {} && [lindex $inputs $st($w,positionalOptions)] ne {}} {
+   error {Enter options once. This operation accepts a single options record.}
+  }
+  if {[info exists st($w,explicitModel)]} {
+   set expression [string trim [lindex $inputs $st($w,explicitModel)]]
+   if {$expression eq {}} {error {Enter the model operand before previewing this operation.}}
+   # Tokenize the expression locally. Scientific evaluation belongs to the Job.
+   if {![string match {@text:*} $expression]} {
+    set tokens [model _tokenize $expression]
+    if {[lindex $tokens 0 0] eq {number} || ([lindex $tokens 0 1] in {vector matrix empty} && [lindex $tokens 1 1] eq {(})} {
+     error {The model operand requires a model record or a model name supported by this operation.}
+    }
+   }
+  }
   set key [model _uiOperationKey $w $inputs $options $declarative]
   if {[info exists st($w,job)]} {set existing [model operationJobStatus $st($w,job)];if {[dict get $existing state] ni {COMPLETED CANCELLED FAILED ABORTED}} {error {A scientific Job is already active; cancel it before starting another}}}
   set st($w,job) [model operationJobSubmit [book $w] $::GX::ScientificWorksheet::ui($w,apply_name) $inputs $options $declarative]
@@ -617,7 +923,7 @@ proc ::GX::ScientificWorksheet::UI::recoverJob {w} {
   set ticket [dict get $tickets [lindex [dict keys $tickets] end]]
   set st($w,job) [model operationJobRecover [book $w] $ticket]
   set name [dict get $ticket operation];set catalog [model functionCatalog $name]
-  guidedPane $w $name [dict get $catalog $name]
+  guidedPane $w $name [dict get $catalog $name] [dict get $ticket options]
   set n 0;foreach value [dict get $ticket inputs] {set ::GX::ScientificWorksheet::ui($w,apply_$n) $value;incr n}
   set options {};dict for {key value} [dict get $ticket options] {lappend options "$key=$value"}
   set ::GX::ScientificWorksheet::ui($w,apply_options) [join $options { }]

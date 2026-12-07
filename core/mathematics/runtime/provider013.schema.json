@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:operator-node-builtins:v1",
+  "$comment": "Closed builtin structural router ONLY. No generic extension/AttributeValue branch. Production common admission must use authenticated installed schema dispatch for every builtin and extension.",
+  "oneOf": [
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:literal-scalar:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:literal-boolean:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:literal-enum:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:symbol-reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:constant-reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:parameter-reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:parameter-component:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:node-reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:source-function_reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:retained-reference:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:retained-apply:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-positive:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-negative:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-add:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-subtract:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-multiply:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-divide:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:arithmetic-power:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-sin:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-cos:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-tan:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-exp:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-log:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-log10:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-sqrt:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:function-abs:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:application:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-equal:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-not_equal:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-less:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-less_equal:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-greater:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:relation-greater_equal:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:condition-and:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:condition-or:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:condition-not:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:piecewise-branch:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:piecewise:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:binding-lambda:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:sum-finite:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:series-formal:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:calculus-integral:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:calculus-derivative:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:calculus-functional:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:series-partial_sum:v1"
+    },
+    {
+      "$ref": "urn:gxtxt:p012:proposal:operator:formal-qualify:v1"
+    }
+  ]
+}

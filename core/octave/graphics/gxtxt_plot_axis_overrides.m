@@ -8,6 +8,7 @@ function gxtxt_plot_axis_overrides(axs, graphKey, panelNames, p, runtimeCfg)
   if (nargin < 4), p = gxtxt_plot_config(); endif
   if (nargin < 5), runtimeCfg = struct(); endif
 
+  log_step_decades=strcmp(graphKey,'plot.dataset.xy')||strncmp(graphKey,'plot.dataset.xy.',16);
   useRuntime = cfg_has(runtimeCfg,['axis.' graphKey '.enabled']);
   headers = {}; rows = {}; grow = {};
   if (useRuntime)
@@ -78,12 +79,12 @@ function gxtxt_plot_axis_overrides(axs, graphKey, panelNames, p, runtimeCfg)
     y2minP(k)=NaN;y2maxP(k)=NaN;y2stepP(k)=NaN;py2fmtP{k}='';
     y2min=NaN;y2max=NaN;y2step=NaN;py2fmt='';
     ax=axs(k);
-    apply_axis_range(ax,'x',xmin,xmax,xstep,xfmt);apply_axis_range(ax,'y',yminG,ymaxG,ystepG,gyfmt);
+    apply_axis_range(ax,'x',xmin,xmax,xstep,xfmt,log_step_decades,xscale);apply_axis_range(ax,'y',yminG,ymaxG,ystepG,gyfmt,log_step_decades,yscale);
     apply_axis_scale(ax,'x',xscale);apply_axis_scale(ax,'y',yscale);
     apply_grid(ax,gxgrid,gygrid);apply_grid_color(ax,ggridcolor);
     effectiveYSource=gysource;effectiveGridColor=ggridcolor;
     if(gxtxt_plot_axis_is_3d(ax))
-      apply_axis_range(ax,'z',zmin,zmax,zstep,zfmt);
+      apply_axis_range(ax,'z',zmin,zmax,zstep,zfmt,log_step_decades,zscale);
       if(strcmp(zscale,'linear')||strcmp(zscale,'log')),try set(ax,'zscale',zscale);catch;end_try_catch;endif
       if(strcmp(zgrid,'on')||strcmp(zgrid,'off')),try set(ax,'zgrid',zgrid);catch;end_try_catch;endif
       if(!isempty(zlabeltxt)),try zlabel(ax,zlabeltxt);catch;end_try_catch;endif
@@ -103,7 +104,7 @@ function gxtxt_plot_axis_overrides(axs, graphKey, panelNames, p, runtimeCfg)
         y2min=cfg_num(runtimeCfg,[base 'y2_min']);y2max=cfg_num(runtimeCfg,[base 'y2_max']);y2step=cfg_num(runtimeCfg,[base 'y2_step']);py2fmt=cleanfmt(cfg_get(runtimeCfg,[base 'y2_format'],'inherit'));
         y2minP(k)=y2min;y2maxP(k)=y2max;y2stepP(k)=y2step;py2fmtP{k}=py2fmt;
         pxgrid=lower(strtrim(cfg_get(runtimeCfg,[base 'xgrid'],'inherit')));pygrid=lower(strtrim(cfg_get(runtimeCfg,[base 'ygrid'],'inherit')));pysource=lower(strtrim(cfg_get(runtimeCfg,[base 'ygrid_source'],'inherit')));pgridcolor=strtrim(cfg_get(runtimeCfg,[base 'grid_color'],''));pylabelx=cfg_num(runtimeCfg,[base 'ylabel_x']);
-        apply_axis_range(ax,'y',ymin,ymax,ystep,pyfmt);apply_grid(ax,pxgrid,pygrid);apply_grid_color(ax,pgridcolor);
+        apply_axis_range(ax,'y',ymin,ymax,ystep,pyfmt,log_step_decades,yscale);apply_grid(ax,pxgrid,pygrid);apply_grid_color(ax,pgridcolor);
         if(!strcmp(pysource,'inherit')),effectiveYSource=pysource;endif;if(!isempty(pgridcolor)),effectiveGridColor=pgridcolor;endif
       endif
     else
@@ -113,7 +114,7 @@ function gxtxt_plot_axis_overrides(axs, graphKey, panelNames, p, runtimeCfg)
         y2min=numval(headers,prow,'y2_min');y2max=numval(headers,prow,'y2_max');y2step=numval(headers,prow,'y2_step');py2fmt=cleanfmt(val(headers,prow,'y2_format','inherit'));
         y2minP(k)=y2min;y2maxP(k)=y2max;y2stepP(k)=y2step;py2fmtP{k}=py2fmt;
         pxgrid=lower(strtrim(val(headers,prow,'xgrid','inherit')));pygrid=lower(strtrim(val(headers,prow,'ygrid','inherit')));pysource=lower(strtrim(val(headers,prow,'ygrid_source','inherit')));pgridcolor=strtrim(val(headers,prow,'grid_color',''));pylabelx=numval(headers,prow,'ylabel_x');
-        apply_axis_range(ax,'y',ymin,ymax,ystep,pyfmt);apply_grid(ax,pxgrid,pygrid);apply_grid_color(ax,pgridcolor);
+        apply_axis_range(ax,'y',ymin,ymax,ystep,pyfmt,log_step_decades,yscale);apply_grid(ax,pxgrid,pygrid);apply_grid_color(ax,pgridcolor);
         if(!strcmp(pysource,'inherit')),effectiveYSource=pysource;endif;if(!isempty(pgridcolor)),effectiveGridColor=pgridcolor;endif
       endif
     endif
@@ -134,15 +135,15 @@ function gxtxt_plot_axis_overrides(axs, graphKey, panelNames, p, runtimeCfg)
         ax2=overlay_for_axis(fig,axs(k));
         if(isempty(ax2)),apply_y_grid_source(axs(k),[],ygridSources{k});continue;endif
         apply_axis_scale(ax2,'x',xscale);apply_axis_scale(ax2,'y',y2scale);
-        apply_axis_range(ax2,'y',y2minG,y2maxG,y2stepG,gy2fmt);
-        if(isfinite(y2minP(k))||isfinite(y2maxP(k))||isfinite(y2stepP(k))||!isempty(py2fmtP{k})),apply_axis_range(ax2,'y',y2minP(k),y2maxP(k),y2stepP(k),py2fmtP{k});endif
+        apply_axis_range(ax2,'y',y2minG,y2maxG,y2stepG,gy2fmt,log_step_decades,y2scale);
+        if(isfinite(y2minP(k))||isfinite(y2maxP(k))||isfinite(y2stepP(k))||!isempty(py2fmtP{k})),apply_axis_range(ax2,'y',y2minP(k),y2maxP(k),y2stepP(k),py2fmtP{k},log_step_decades,y2scale);endif
         apply_y_grid_source(axs(k),ax2,ygridSources{k});apply_grid_color(ax2,gridColors{k});
       endfor
     else
       ov=findall(fig,'type','axes','tag','gxtxt_overlay_yaxis');
       if(!isempty(ov))
-        ax2=ov(1);apply_axis_scale(ax2,'x',xscale);apply_axis_scale(ax2,'y',y2scale);apply_axis_range(ax2,'y',y2minG,y2maxG,y2stepG,gy2fmt);
-        if(n==1&&(isfinite(y2minP(1))||isfinite(y2maxP(1))||isfinite(y2stepP(1))||!isempty(py2fmtP{1}))),apply_axis_range(ax2,'y',y2minP(1),y2maxP(1),y2stepP(1),py2fmtP{1});endif
+        ax2=ov(1);apply_axis_scale(ax2,'x',xscale);apply_axis_scale(ax2,'y',y2scale);apply_axis_range(ax2,'y',y2minG,y2maxG,y2stepG,gy2fmt,log_step_decades,y2scale);
+        if(n==1&&(isfinite(y2minP(1))||isfinite(y2maxP(1))||isfinite(y2stepP(1))||!isempty(py2fmtP{1}))),apply_axis_range(ax2,'y',y2minP(1),y2maxP(1),y2stepP(1),py2fmtP{1},log_step_decades,y2scale);endif
         apply_y_grid_source(axs(1),ax2,ygridSources{1});apply_grid_color(ax2,gridColors{1});
       else
         for k=1:n,apply_y_grid_source(axs(k),[],ygridSources{k});endfor
@@ -219,15 +220,34 @@ function [headers,rows]=read_tsv(fn),headers={};rows={};fid=fopen(fn,'r');if(fid
 function row=find_row(headers,rows,key,panel),row={};if(isempty(panel)),return;endif;for i=1:numel(rows),r=rows{i};if(strcmp(val(headers,r,'key',''),key)&&strcmp(val(headers,r,'panel',''),panel)),row=r;return;endif;endfor;endfunction
 function v=val(headers,row,name,def),v=def;idx=find(strcmp(headers,name),1);if(isempty(idx)||idx>numel(row)),return;endif;q=strtrim(row{idx});if(!isempty(q)),v=q;endif;endfunction
 function x=numval(headers,row,name),q=val(headers,row,name,'');x=str2double(q);if(!isfinite(x)),x=NaN;endif;endfunction
-function fmt=cleanfmt(fmt),fmt=strtrim(fmt);if(isempty(fmt)||strcmpi(fmt,'inherit')||strcmpi(fmt,'auto')),fmt='';endif;endfunction
-function apply_axis_range(ax,which,vmin,vmax,step,fmt)
+function fmt=cleanfmt(fmt)
+  fmt=strtrim(fmt);
+  if(isempty(fmt)||strcmpi(fmt,'inherit')||strcmpi(fmt,'auto')),fmt='';return;endif
+  if(numel(fmt)>64||isempty(regexp(fmt,'^([^%\x00\r\n]|%%)*%[-+ #0]*([0-9]{1,2})?(\.[0-9]{1,2})?[eEfFgG]([^%\x00\r\n]|%%)*$','once')))
+    error('GXTXT:TickFormat','Numeric tick format requires one bounded floating-point conversion, for example %%.2f');
+  endif
+endfunction
+function apply_axis_range(ax,which,vmin,vmax,step,fmt,log_step_decades,requested_scale)
   try
     switch which,case 'x',lim=get(ax,'xlim');case 'y',lim=get(ax,'ylim');case 'z',lim=get(ax,'zlim');otherwise,error('axis');endswitch
     if(isfinite(vmin)),lim(1)=vmin;endif;if(isfinite(vmax)),lim(2)=vmax;endif
     if(lim(2)>lim(1)&&(isfinite(vmin)||isfinite(vmax))),switch which,case 'x',set(ax,'xlim',lim);case 'y',set(ax,'ylim',lim);case 'z',set(ax,'zlim',lim);endswitch;endif
-    if(isfinite(step)&&step>0&&lim(2)>lim(1)),first=ceil((lim(1)-step*1e-10)/step)*step;last=floor((lim(2)+step*1e-10)/step)*step;ticks=first:step:last;if(!isempty(ticks)),switch which,case 'x',set(ax,'xtick',ticks);case 'y',set(ax,'ytick',ticks);case 'z',set(ax,'ztick',ticks);endswitch;endif;endif
+    if(isfinite(step)&&step>0&&lim(2)>lim(1))
+      logarithmic=log_step_decades&&(strcmp(requested_scale,'log')||(!any(strcmp(requested_scale,{'linear','log'}))&&strcmp(get(ax,[which 'scale']),'log')));
+      interval=lim;if(logarithmic),interval=log10(interval);endif
+      first=ceil((interval(1)-step*1e-10)/step);last=floor((interval(2)+step*1e-10)/step);
+      if(log_step_decades&&(!all(isfinite([first last]))||last-first>1000))
+        error('GXTXT:AxisStep','Requested major tick spacing exceeds bounded display capacity');
+      endif
+      if(logarithmic),ticks=10.^((first:last)*step);
+      else ticks=(first*step):step:(last*step);endif
+      if(!isempty(ticks)),set(ax,[which 'tick'],ticks);endif
+    endif
     if(!isempty(fmt)),apply_tick_format(ax,which,fmt);endif
-  catch err,warning('GXTXT:AxisOverride','%s-axis override was not applied: %s',which,err.message);end_try_catch
+  catch err
+    if(any(strcmp(err.identifier,{'GXTXT:TickFormat','GXTXT:AxisStep'}))),rethrow(err);endif
+    warning('GXTXT:AxisOverride','%s-axis override was not applied: %s',which,err.message);
+  end_try_catch
 endfunction
 function apply_axis_scale(ax,which,mode)
   if(!any(strcmp(mode,{'linear','log'}))),return;endif
@@ -237,7 +257,21 @@ function apply_axis_scale(ax,which,mode)
   endif
   set(ax,[which 'scale'],mode);
 endfunction
-function apply_tick_format(ax,which,fmt),try switch which,case 'x',ticks=get(ax,'xtick');case 'y',ticks=get(ax,'ytick');case 'z',ticks=get(ax,'ztick');endswitch;labs=cell(size(ticks));for j=1:numel(ticks),labs{j}=sprintf(fmt,ticks(j));endfor;switch which,case 'x',set(ax,'xticklabel',labs);case 'y',set(ax,'yticklabel',labs);case 'z',set(ax,'zticklabel',labs);endswitch;gxtxt_plot_normalize_zero_ticks(ancestor(ax,'figure'));catch err,warning('GXTXT:TickFormat','Invalid %s-axis tick format (%s): %s',which,fmt,err.message);end_try_catch;endfunction
+function apply_tick_format(ax,which,fmt)
+  try
+    ticks=get(ax,[which 'tick']);labs=cell(size(ticks));
+    for j=1:numel(ticks),labs{j}=sprintf(fmt,ticks(j));endfor
+    set(ax,[which 'ticklabel'],labs);
+    gxtxt_plot_normalize_zero_ticks(ancestor(ax,'figure'));
+    if(strcmp(which,'z')||gxtxt_plot_axis_is_3d(ax))
+      % Identify only this owner's generated numeric text for print density.
+      % A later arbitrary label list or changed ticks no longer matches it.
+      setappdata(ax,['gxtxt_numeric_tick_labels_' which],struct('ticks',ticks,'labels',{get(ax,[which 'ticklabel'])}));
+    endif
+  catch err
+    warning('GXTXT:TickFormat','Invalid %s-axis tick format (%s): %s',which,fmt,err.message);
+  end_try_catch
+endfunction
 function apply_grid(ax,xmode,ymode),try if(strcmp(xmode,'on')),set(ax,'xgrid','on');elseif(strcmp(xmode,'off')),set(ax,'xgrid','off');endif;if(strcmp(ymode,'on')),set(ax,'ygrid','on');elseif(strcmp(ymode,'off')),set(ax,'ygrid','off');endif;catch;end_try_catch;endfunction
 function tf=has_panel_overlays(fig)
   % True only for figures that declare stacked per-panel right-Y overlays.

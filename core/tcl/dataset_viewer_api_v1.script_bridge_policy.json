@@ -1,0 +1,459 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_viewer_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetMediaViewerInspect",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetMediaViewerInspect executes the source path ::GX::datasetMediaViewerInspect -> ::GX::datasetViewerCheck -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetMediaViewerInspect",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 1270,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1273,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b48ade0398f20247ebf83a2d8fd9427ce61313a55d7d98a0dfddbec12c80ad3b",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1270,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetMediaViewerInspect",
+          "calls": "::GX::datasetViewerCheck",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 1273,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetMediaViewerInspect",
+            "calls": "::GX::datasetViewerCheck"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 151,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetViewerCheck",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 151,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetViewerCheck",
+            "calls": "winfo"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetMediaViewerOpenArtifact",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetMediaViewerOpenArtifact executes the source path ::GX::datasetMediaViewerOpenArtifact -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetMediaViewerOpenArtifact",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 1209,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1212,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d1569bec64669b85ac47aa8d9982a861de80374d0184536ecf213bf7edbb6e74",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1209,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetMediaViewerOpenArtifact",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 1212,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetMediaViewerOpenArtifact",
+            "calls": "winfo"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetMediaViewerOpenResource",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetMediaViewerOpenResource executes the source path ::GX::datasetMediaViewerOpenResource -> toplevel. The final toplevel command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetMediaViewerOpenResource",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 1152,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1155,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "f556dec4568187aa314c260db89af0f6053c191880741cbf1e8f0ac99a13b228",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 1152,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetMediaViewerOpenResource",
+          "calls": "toplevel",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 1155,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetMediaViewerOpenResource",
+            "calls": "toplevel"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetViewerClose",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetViewerClose executes the source path ::GX::datasetViewerClose -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetViewerClose",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 199,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 199,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "ae1165ef2ac66855edcc92f9cfce19ca5d65826950ca4f4ea930ddd6da299305",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 199,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetViewerClose",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 199,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetViewerClose",
+            "calls": "winfo"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetViewerOpen",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetViewerOpen executes the source path ::GX::datasetViewerOpen -> ::GX::datasetConsultationOpen -> ttk::scrollbar. The final ttk::scrollbar command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetViewerOpen",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 56,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 56,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "e0b22573c1112e0d3148d608b83788939551258cd4abc207f266af35d2d98c31",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 56,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetViewerOpen",
+          "calls": "::GX::datasetConsultationOpen",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 56,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetViewerOpen",
+            "calls": "::GX::datasetConsultationOpen"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 966,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetConsultationOpen",
+          "calls": "ttk::scrollbar",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 969,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetConsultationOpen",
+            "calls": "ttk::scrollbar"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetViewerOpenReference",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::datasetViewerOpenReference executes the source path ::GX::datasetViewerOpenReference -> ::GX::datasetViewerOpen -> ::GX::datasetConsultationOpen -> ttk::scrollbar. The final ttk::scrollbar command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::datasetViewerOpenReference",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 52,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 52,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "5b2ca7a37e160c78cf01f4a0f92973b3a9f7dcb49cc3e86d465bab743d00bb3c",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 52,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetViewerOpenReference",
+          "calls": "::GX::datasetViewerOpen",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 52,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetViewerOpenReference",
+            "calls": "::GX::datasetViewerOpen"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 56,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetViewerOpen",
+          "calls": "::GX::datasetConsultationOpen",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 56,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetViewerOpen",
+            "calls": "::GX::datasetConsultationOpen"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 966,
+          "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+          "symbol": "::GX::datasetConsultationOpen",
+          "calls": "ttk::scrollbar",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_viewer_api_v1.tcl",
+            "line": 969,
+            "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33",
+            "symbol": "::GX::datasetConsultationOpen",
+            "calls": "ttk::scrollbar"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetViewerDescribe",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetViewerDescribe",
+      "reason": "The existing shared Script Bridge registration dataset_viewer/describe dispatches to ::GX::datasetViewerDescribe through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 9,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 9,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "6b00955a78651a166eef511006b14b087980a76c8257558e839fc4a19aade9aa",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_viewer",
+        "operation": "describe",
+        "arguments": [
+          {
+            "name": "request",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "read-only dispatch descriptor",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_viewer.py",
+          "line": 21,
+          "sha256": "4733b4aa9256c9d92c9d4e17fa1381502a98f4a73d45e3e0118fcb046b6147b5"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_viewer",
+          "operation": "describe",
+          "arguments": [
+            {
+              "name": "request",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "read-only dispatch descriptor",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_viewer.py",
+            "line": 21,
+            "sha256": "4733b4aa9256c9d92c9d4e17fa1381502a98f4a73d45e3e0118fcb046b6147b5"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetViewerReference",
+      "reason": "The original canonical reference reads current Dataset revision/SHA/contract and also contains the current Session filesystem path. The fixed typed reference route accepts only Dataset ID in the existing execution Session and returns original kind, Dataset ID, revision, SHA and contract, omitting the Session path. It opens no Viewer/Session, creates no identity/store and claims no full raw path-bearing reference equivalence.",
+      "owner_symbol": "::GX::datasetViewerReference",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 26,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 26,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "1e8efa53cf16e26a53343972e958de7243a99a73a9d81d3fe5d49ac91b47aebf",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_viewer",
+        "operation": "reference",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_viewer.py",
+          "line": 21,
+          "sha256": "4733b4aa9256c9d92c9d4e17fa1381502a98f4a73d45e3e0118fcb046b6147b5"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/profile_diagnostics7/ROOT_ROUTE2_PROOF.json",
+          "sha256": "8d06c59511396a83ca6174f1df778e8393a585164ed98739270789cf6921ef59",
+          "qualification": "Actual baseline absence and repaired public Python/Octave; exact uint64 row, malformed/raw/callback refusals and pathless canonical Dataset identity; this binding pin exact."
+        }
+      ],
+      "owner_comment_continuity": "Actual tested owner bytes retained exactly; Curve owning file gains only one explicit policy-reference comment after proof. Procedure bodies and every original algorithm byte remain identical."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetViewerOpenMolecule",
+      "reason": "The exact procedure verifies canonical molecular.structure and the actual enabled viewer.molecule_3d/molecule_3d provider, then calls viewerOpen to create the existing live Viewer. Its result/lifetime belongs to that Tk/module/Document host owner; a detached Bridge worker cannot supply the desktop widget/event receiver by serializing a Dataset ID. It performs no molecular conversion or publication. Canonical molecular Dataset data and the closed describe/reference metadata routes remain separately available; this full opening operation is not a reason to hide safe source methods.",
+      "owner_symbol": "::GX::datasetViewerOpenMolecule",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "source": {
+        "path": "core/tcl/dataset_viewer_api_v1.tcl",
+        "line": 76,
+        "sha256": "5d360dd1806306a033107378f991634894927a4433526d5cc7a95d4ee1c2403c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_viewer_api_v1.tcl",
+          "line": 76,
+          "sha256": "114f0c8855ea703d2ae206a448d64a792ff8893e85296e63488ebc3889027d33"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "2cc058f474509a9ce52558c57d83e0634216557c13575f0c8b61d5b432150bce",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    }
+  ]
+}

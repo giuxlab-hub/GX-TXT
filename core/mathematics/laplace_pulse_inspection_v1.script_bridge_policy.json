@@ -1,0 +1,31 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/laplace_pulse_inspection_v1.py",
+  "source_sha256": "3dd95d7b2a02ba23ffc96413a94fa3c765a754267b1d6334c56ea71c09a11d22",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_pulse_inspection",
+      "owner_symbol": "inspection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the original authenticated mathematical Function host or native Viewer context.",
+      "source": {
+        "path": "core/mathematics/laplace_pulse_inspection_v1.py",
+        "sha256": "3dd95d7b2a02ba23ffc96413a94fa3c765a754267b1d6334c56ea71c09a11d22",
+        "owner_symbol": "inspection",
+        "source_version": "CURRENT_SOURCE",
+        "line": 12,
+        "end_line": 129,
+        "body_sha256": "2a1df6ac91071b0f7f0164406bc600fccbac00ed218ddfa5b355edff1c0b0d96",
+        "definition_sha256": "7053efa1bd73c65b736eee71328da6719a06c664d5c7d8f40373034fcfbf7473",
+        "function_sha256": "7053efa1bd73c65b736eee71328da6719a06c664d5c7d8f40373034fcfbf7473",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    }
+  ]
+}

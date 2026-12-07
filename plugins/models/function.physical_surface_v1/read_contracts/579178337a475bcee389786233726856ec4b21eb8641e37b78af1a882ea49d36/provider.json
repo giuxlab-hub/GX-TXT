@@ -1,0 +1,132 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.physical_surface_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.physical-scalar-field",
+  "implementation_sha256": "06c0a7fe678970dc40ef574d102d5cb6e1d51f0ecd2611a04a4b21d4bdc3e0bf",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "fitting"
+      ],
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "d9fed0c38a9c69dfcefc0caa5e113923977ecc838cdf2f953386224143e0a323"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "physical-surface.v1",
+        "content_sha256": "78ff3438d2611bac654448c6aa660cd6ab759c86df997bad97467e450dc773f7"
+      },
+      "provider_version": "1.67.0",
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:declared-physical-surface-request:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct the declared physical surface Function",
+      "description": "Project the original unfitted Numeric declaration and its finite closed X/Y support into a complete Function source.",
+      "input_kinds": [
+        "retained_numeric_model"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:declared-physical-surface-request:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Physical Numeric formula, ordered closed X/Y bounds, title and declared sampling intent."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.physical-surface-closed-cartesian.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.declared-physical-surface.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "06c0a7fe678970dc40ef574d102d5cb6e1d51f0ecd2611a04a4b21d4bdc3e0bf",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Construction grants no publication or numerical sampling.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 64,
+        "max_depth": 16,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.declared-physical-surface.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "06c0a7fe678970dc40ef574d102d5cb6e1d51f0ecd2611a04a4b21d4bdc3e0bf",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.declared-physical-surface.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 64,
+    "max_depth": 16,
+    "cancellation": "original_job_cancellable"
+  }
+}

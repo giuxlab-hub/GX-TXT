@@ -50,7 +50,8 @@ function value=decode_node(node,workspace)
       if(!isscalar(node.count)||node.count<1||node.count>67108864||node.count!=fix(node.count)||!isscalar(start)||!isscalar(step)||!isfinite(start)||!isfinite(step)||step<=0),error('GXTXT:ScientificTransport:Grid','invalid uniform grid');endif
       value=start+(0:node.count-1)'*step;
     case 'cell'
-      value=cell(numel(node.items),1);
+      dims=[numel(node.items),1];if(isfield(node,'shape')),dims=cell_dimensions(node.shape,numel(node.items),65536);endif
+      value=cell(dims);
       for j=1:numel(node.items)
         if(iscell(node.items)),item=node.items{j};else,item=node.items(j);endif
         value{j}=decode_node(item,workspace);
@@ -59,6 +60,12 @@ function value=decode_node(node,workspace)
       value=struct();keys=fieldnames(node.fields);for j=1:numel(keys),key=keys{j};value.(key)=decode_node(node.fields.(key),workspace);endfor
     otherwise,error('GXTXT:ScientificTransport:Kind','unknown typed input kind');
   endswitch
+endfunction
+function dims=cell_dimensions(shape,count,limit)
+  if(!isnumeric(shape)||!isreal(shape)||numel(shape)<2||numel(shape)>16),error('GXTXT:ScientificTransport:Shape','cell shape requires2..16 integer dimensions');endif
+  dims=double(shape(:).');
+  if(any(!isfinite(dims))||any(dims<0)||any(dims!=fix(dims))||prod(dims)!=count||count>limit),error('GXTXT:ScientificTransport:Shape','cell shape/item count mismatch or limit');endif
+  if(count==0&&(any(dims>limit)||prod(dims(dims!=0))>limit)),error('GXTXT:ScientificTransport:Shape','empty cell shape exceeds dimension/index limit');endif
 endfunction
 function values=number_values(node,raw)
   if(!isfield(node,'number_encoding')),values=double(raw(:));return;endif

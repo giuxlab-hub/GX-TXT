@@ -381,6 +381,7 @@ function dataset_curve_fit_numeric()
   % Carry bounded Numeric-owned facts; interpretation belongs to the public CORE
   % statistical result API. Never reorder covariance separately from parameters.
   statistical_fit=struct('operation',numerical_operation);
+  if(isfield(fit,'parameter_metadata')&&numel(fit.parameters)<=4096),statistical_fit.parameter_metadata=fit.parameter_metadata;endif
   for field={'n','p','rank','dof','edf','smoothing_lambda','gcv_score','gcv_available','smoothing_selection','trace_method','precision','workspace_bytes_bound','smoother_dof_convention','residual_mean_dof','smoother_trace_squared','residual_variance_dof','sse','rmse','residual_rmse','response_rmse','observation_signature','knot_summary','mae','max_abs_error','rational_summary','complex_summary','implicit_summary','regional_fit','response_variance','r_squared','adjusted_r_squared','reduced_chi_squared','covariance','standard_errors','condition_number','scaled_coefficients','scaled_covariance','x_center','x_scale','converged','solver','solver_receipt','fit_geometry','free_parameter_count','fixed_mask','active_bounds','response_count','loss','weight_semantics','has_intercept','covariance_scale','status'}
     if(isfield(fit,field{1})),statistical_fit.(field{1})=fit.(field{1});endif
   endfor
@@ -403,6 +404,16 @@ function dataset_curve_fit_numeric()
     raw=rational_evaluation;bounded=struct('operation','rational_residuals','parameter_values',fit.parameters(:));
     for field={'n','sse','rmse','mae','max_abs_error','r2','response_variance','weight_semantics','rational_summary'},if(isfield(raw,field{1})),bounded.(field{1})=raw.(field{1});endif;endfor
     facts.rational_evaluation=bounded;
+    % The statistics and Workspace contracts store one real/imaginary pair per row.
+    % A single Octave row would otherwise be transported as a flat vector.
+    for field = {'fit', 'rational_evaluation'}
+      name = field{1};
+      poles = facts.(name).rational_summary.domain_receipt.poles_real_imag;
+      if (!isnumeric(poles) || !isreal(poles) || !ismatrix(poles) || columns(poles) != 2)
+        error('GXTXT:CurveFit:RationalPoleShape', 'Rational roots require an N-by-2 real/imaginary matrix');
+      endif
+      facts.(name).rational_summary.domain_receipt.poles_real_imag = num2cell(poles, 2);
+    endfor
   endif
   if(is_complex)
     facts.training=struct('n',fit.n);facts.evaluation=struct('n',complex_result.evaluation.n);

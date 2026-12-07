@@ -1,6 +1,8 @@
+# Script Bridge exact pure value policy: scientific_worksheet_model_v2.script_bridge_policy.json; original owners unchanged.
 # Scientific Worksheet model v2. Stable facades; CORE owns science and persistence.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::ScientificWorksheet {variable nextBook 0}
+source [file join [file dirname [info script]] worksheet_physical_units.tcl]
 proc ::GX::ScientificWorksheet::_upgrade {book} {
     if {![dict exists $book sheets]} {
         dict set book sheets [dict create Sheet1 [_sheetData $book]]
@@ -30,6 +32,7 @@ proc ::GX::ScientificWorksheet::bookIdentity {book} {
     set identity {};foreach field {workbook_id session_token owner_generation document_revision} {dict set identity $field [dict get $book _runtime $field]}
     return [dict merge $identity [dict create document_id [dict get $book document_id] revision [dict get $book revision] active_sheet [dict get $book active_sheet]]]
 }
+# Script Bridge source profile validateBook: Original requires live _runtime SessionToken; optional documentCheck=1 checks live Document generation and revision; documentCheck=0 skips ONLY Document check, not Session check. Returns complete original Book identity. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::validateBook {book {documentCheck 1}} {
     if {![dict exists $book _runtime]} {error {Workbook has no live authority; load it through the public Worksheet API}}
     if {[dict get $book _runtime session_token] ne [::GX::interactiveDocumentSessionToken]} {error {Session changed; reopen this Worksheet before using it}}
@@ -41,6 +44,7 @@ proc ::GX::ScientificWorksheet::validateBook {book {documentCheck 1}} {
     }
     return [bookIdentity $book]
 }
+# Script Bridge source profile snapshot: Original _flush invokes _upgrade before stripping _runtime and omitting active-sheet cache. A missing runtime can acquire the current SessionToken during upgrade; original does not validate stale Books. Persisted output remains inert, not a newly granted live Book. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::snapshot {book} {
     set book [_flush $book];dict unset book _runtime
     # The sheets dictionary is canonical. Do not persist a second active copy.
@@ -48,6 +52,7 @@ proc ::GX::ScientificWorksheet::snapshot {book} {
     dict set book active_sheet_cache_omitted 1
     return $book
 }
+# Script Bridge source profile restoreBookIdentity: Original validates currentBook, expands only original managed history_resource if present, checks workbook_uuid, restores current document_id/_runtime, drops original cache and upgrades. Existing ResourceRemapReferences behavior/opaque limitations remain; adapter invents no parser/remapping. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::restoreBookIdentity {snapshot currentBook} {
     validateBook $currentBook
     if {[dict exists $snapshot history_resource]} {set snapshot [_historyExpand $snapshot]}
@@ -257,6 +262,7 @@ proc ::GX::ScientificWorksheet::setTypedCell {book address item} {
     dict incr book revision;set affected [_invalidate $book [list $address]]
     return [_staleOperations $book $affected $address]
 }
+# Script Bridge source profile viewportCells: Original positive indices/counts and 4096-cell/row bounds build contiguous rows then original viewportRows. Identity/limits/address tuple keys/per-cell errors/styles/merges/512-character presentation text remain unchanged; this is a bounded projection, not full cell equivalence. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::viewportCells {book firstRow firstColumn rowCount columnCount} {
     foreach n [list $firstRow $firstColumn $rowCount $columnCount] {if {![string is entier -strict $n] || $n<1} {error {Viewport indices and counts must be positive integers}}}
     if {$firstRow+$rowCount-1>1000000 || $rowCount*$columnCount>4096} {error {Viewport exceeds bounded Worksheet capacity}}
@@ -265,6 +271,7 @@ proc ::GX::ScientificWorksheet::viewportCells {book firstRow firstColumn rowCoun
 }
 proc ::GX::ScientificWorksheet::_binary {operator left right} {
     if {[dict get $left kind] ne "scalar" || [dict get $right kind] ne "scalar"} {error {Scalar arithmetic requires finite real scalar cells; use provider-owned typed operations for arrays/complex/missing/NaN}}
+    set left [_physicalUnitOperand $left];set right [_physicalUnitOperand $right]
     set a [dict get $left value];set b [dict get $right value]
     if {![string is double -strict $a] || ![string is double -strict $b]} {error {Arithmetic requires real numeric values}}
     set plan [::GX::unitRegistryArithmeticPlan $operator [dict get $left unit] [dict get $right unit] $b]
@@ -281,6 +288,7 @@ proc ::GX::ScientificWorksheet::_binary {operator left right} {
     set unit [dict get $plan output_unit];if {$unit eq "1"} {set unit {}}
     return [_carryStatistics [_value $result $unit] [list $left $right]]
 }
+# Script Bridge source profile convertUnit: Calls the original CORE Unit Registry for finite real scalar conversion, retains exact unit-conversion lineage and invalidates original caches/operations. No Python numeric conversion or substituted kernel. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::convertUnit {book first last targetUnit} {
     set book [_upgrade $book];validateBook $book;set pending {}
     foreach address [rangeCells $first $last] {
@@ -288,7 +296,11 @@ proc ::GX::ScientificWorksheet::convertUnit {book first last targetUnit} {
         if {[dict get $item kind] eq "blank"} continue
         if {[dict get $item kind] ne "scalar"} {error {Unit conversion requires finite real scalar cells}}
         set sourceUnit [dict get $item unit];if {$sourceUnit eq {}} {set sourceUnit 1}
-        set converted [lindex [::GX::unitRegistryConvertValues $sourceUnit $targetUnit [list [dict get $item value]]] 0]
+        # Apply the same explicit physical mappings as scalar arithmetic. Keep
+        # same-unit identity conversions and the original source declaration.
+        if {$sourceUnit ne $targetUnit} {set item [_physicalUnitOperand $item]}
+        set evaluatedUnit [dict get $item unit];if {$evaluatedUnit eq {}} {set evaluatedUnit 1}
+        set converted [lindex [::GX::unitRegistryConvertValues $evaluatedUnit $targetUnit [list [dict get $item value]]] 0]
         set lineage [dict create transform unit_conversion source_unit $sourceUnit target_unit $targetUnit source_lineage [_sourceLineage $item]]
         dict set pending $address [dict create source $converted kind manual unit $targetUnit lineage $lineage]
     }
@@ -315,6 +327,7 @@ proc ::GX::ScientificWorksheet::_registerSpill {book anchor result} {
     if {[dict exists $spill $key]} {dict for {address item} [dict get $spill $key] {if {[dict get $item anchor] eq $anchor} {dict unset spill $key $address}}}
     dict for {address item} $pending {dict set spill $key $address $item}
 }
+# Script Bridge source profile clipboardCapture: Validates the live Book, captures bounded original cells, effective styles and entire merge spans with source_identity. No OS clipboard/Tk access. Typed values and formula/statistical lineage remain original Tcl values. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::clipboardCapture {book first last} {
     validateBook $book;lassign [rectangle $first $last] c1 r1 c2 r2
     set first "[_columnName $c1]$r1";set last "[_columnName $c2]$r2"
@@ -335,6 +348,7 @@ proc ::GX::ScientificWorksheet::clipboardCapture {book first last} {
     }
     return [dict create styles $styles merges $merges format scientific_worksheet.clipboard.v2 source_identity [bookIdentity $book] first [_cell $first] last [_cell $last] cells $cells]
 }
+# Script Bridge source profile clipboardPaste: Validates the destination live Book, checks original typed clipboard format, shifts formulas through the unchanged owner, enforces spills/merges and carries original styles/typed metadata. Clipboard is a value, not host GUI authority. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::clipboardPaste {book clip destination} {
     validateBook $book
     if {[dict get $clip format] ne "scientific_worksheet.clipboard.v2"} {error {Unsupported typed clipboard}}
@@ -435,6 +449,7 @@ proc ::GX::ScientificWorksheet::_permuteRows {book first last sources} {
     dict for {destination operation} [dict get $book operations] {dict set book operations $destination status stale;dict set book operations $destination stale_reason {Rows reordered}}
     _dropBookCache $book;return $book
 }
+# Script Bridge source profile sortRows: Original validates upgraded Book and row bounds, exact matching sort columns/directions, evaluates through original cache and uses original comparator/permutation/reference rewrite/row identities. Full result Book retained, no copied sorting science. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::sortRows {book first last columns directions} {
     set book [_upgrade $book];validateBook $book;_rowBounds $first $last
     if {![llength $columns] || [llength $columns]!=[llength $directions]} {error {Choose matching sort columns and directions}}
@@ -451,6 +466,7 @@ proc ::GX::ScientificWorksheet::restoreRowOrder {book first last} {
     set rows {};for {set r $first} {$r<=$last} {incr r} {lappend rows [list $r [expr {[dict exists $book row_identity $r]?[dict get $book row_identity $r]:$r}]]}
     return [_permuteRows $book $first $last [lmap item [lsort -integer -index 1 $rows] {lindex $item 0}]]
 }
+# Script Bridge source profile operationStatus: Original validates live Book and exact destination; returns complete existing captured-operation definition, including stale state and all optional original fields. It neither executes a new operation nor reconstructs metadata. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationStatus {book destination} {
     validateBook $book;set destination [_cell $destination]
     if {![dict exists $book operations $destination]} {error {No captured operation at this destination}}
@@ -467,6 +483,7 @@ proc ::GX::ScientificWorksheet::unlinkOperation {book destination} {
     }
     dict unset book operations $destination;dict incr book revision;_dropBookCache $book;return $book
 }
+# Script Bridge source profile refreshOperation: Original validates live Book/destination definition, omitted or empty inputs reuse stored inputs, removes only still-owned captured cells and calls original applyOperation. Explicit edits remain collision guards; original ordered pair of updated Book and full captured result retained, provider algorithms unchanged. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::refreshOperation {book destination {inputs {}}} {
     validateBook $book;set definition [operationStatus $book $destination]
     if {$inputs eq {}} {set inputs [dict get $definition inputs]}
@@ -477,26 +494,74 @@ proc ::GX::ScientificWorksheet::refreshOperation {book destination {inputs {}}} 
     return [applyOperation $candidate [dict get $definition operation] $inputs [dict get $definition options] $destination [dict get $definition field] [dict get $definition model] [expr {[dict exists $definition field_window]?[dict get $definition field_window]:{}}]]
 }
 proc ::GX::ScientificWorksheet::columnValues {book column first last} {
+    return [_publicationColumn $book $column $first $last 0]
+}
+proc ::GX::ScientificWorksheet::_publicationColumn {book column first last table} {
     validateBook $book;_rowBounds $first $last;set column [string toupper $column];_columnNumber $column
     set values {};set sources {};set formulas {};set statistics {};set lineage {};set units {};set masks {};set kinds {}
     _ensureCalculationSnapshot $book
     for {set r $first} {$r<=$last} {incr r} {
         set address "$column$r";set item [_evalCell $book $address {}];set kind [dict get $item kind]
         if {[dict exists $item operation_status] && [dict get $item operation_status] eq "stale"} {error "Captured output at $address is stale; refresh or explicitly unlink it before publication"}
-        if {$kind ni {scalar missing nan blank}} {error "Publication requires real scalar, explicit missing or NaN at $address"}
+        # A spill anchor represents the first displayed component in a column,
+        # just as it does in a scalar cell reference. Preserve the full result
+        # in the workbook cache; only project the value consumed here.
+        if {$kind in {vector matrix}} {
+            set item [_scalarComponent $item 0]
+            set kind [dict get $item kind]
+        }
+        if {$table} {
+            switch -- $kind {
+                scalar - nan {set type numeric}
+                boolean {set type boolean}
+                text {
+                    set type text
+                    if {[regexp {[\r\x00]} [dict get $item value]]} {
+                        error "Text at $address contains a carriage return or NUL that canonical CSV cannot read back exactly. Use an LF line break or select another range."
+                    }
+                }
+                missing - blank {set type {}}
+                default {error "Cell $address contains a $kind value. A table cell must contain one number, text, boolean or missing value."}
+            }
+            if {$type ne {}} {
+                if {[info exists columnType] && $columnType ne $type} {
+                    error "Cell $address contains $type data in a $columnType column. Publish separate typed columns."
+                }
+                set columnType $type
+            }
+        } elseif {$kind ni {scalar missing nan blank}} {
+            error "Publication requires real scalar, explicit missing or NaN at $address"
+        }
         set unit [dict get $item unit];if {$kind ni {blank missing} && !($kind eq "nan" && $unit eq {})} {dict set units $unit 1}
         lappend kinds $kind;lappend masks [expr {$kind in {blank missing}}]
         if {$kind in {blank missing}} {lappend values NaN} else {lappend values [dict get $item value]}
         set references [_sourceLineage $item];foreach record $references {dict set sources $record 1}
         set source {};if {[dict exists $book cells $address source]} {set source [dict get $book cells $address source]}
-        lappend lineage [dict create output_row [expr {$r-$first}] sheet [dict get $book active_sheet] cell $address source_row_identity [expr {[dict exists $book row_identity $r]?[dict get $book row_identity $r]:$r}] sources $references expression $source]
-        if {[string index $source 0] eq "=" && $source ni $formulas} {lappend formulas $source}
+        set row [dict create output_row [expr {$r-$first}] sheet [dict get $book active_sheet] cell $address source_row_identity [expr {[dict exists $book row_identity $r]?[dict get $book row_identity $r]:$r}] sources $references]
+        if {$table && [regexp {[\r\n]} $source]} {
+            dict set row expression_utf8_base64 [::GX::datasetB64Encode $source]
+        } else {
+            dict set row expression $source
+        }
+        lappend lineage $row
+        if {[dict exists $book cells $address kind] && [dict get $book cells $address kind] eq "formula" && $source ni $formulas} {lappend formulas $source}
         set stats [_statisticalSources $item];if {$stats ne {}} {dict set statistics $address $stats}
     }
     if {[dict size $units]>1} {error {Column has mixed units; convert explicitly before publication}}
     set outputUnit [lindex [dict keys $units] 0];if {![dict size $units] && [dict exists $book column_metadata $column unit]} {set outputUnit [dict get $book column_metadata $column unit]}
+    if {$table && [info exists columnType] && $columnType in {text boolean} && 1 in $masks} {
+        # The companion mask records absence separately from genuine empty text or false.
+        set missingValue [expr {$columnType eq "text" ? "" : 0}]
+        set normalized {}
+        foreach value $values missing $masks {
+            if {$missing} {set value $missingValue}
+            lappend normalized $value
+        }
+        set values $normalized
+    }
     return [dict create values $values unit $outputUnit sources [dict keys $sources] formulas $formulas statistical_sources $statistics row_lineage $lineage missing_mask $masks cell_kinds $kinds]
 }
+# Script Bridge source profile historySnapshot: Original snapshot removes History/Workspace/ticket metadata. The <=524288-byte branch returns BEFORE validateBook; larger states require live Book and saved Document, original 64MiB managed resource writer/dependencies/cache. Adapter preserves this ordering without claiming all branches are inert. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::historySnapshot {book} {
     set state [dict remove [snapshot $book] history workspace_metadata managed_operation_tickets]
     if {[string bytelength $state]<=524288} {return $state}
@@ -522,6 +587,93 @@ proc ::GX::ScientificWorksheet::historySnapshot {book} {
     if {[dict size $historyResourceCache]>8} {dict unset historyResourceCache [lindex [dict keys $historyResourceCache] 0]}
     return $receipt
 }
+# Script Bridge source profile workspaceValidate: Inert scientific_worksheet.v2 persisted Tcl dictionary structural validator checks original required fields/order/styles/merges/sizes/cell source-kind-unit and returns1. It does not evaluate payload, grant runtime authority, read arbitrary paths or require Tk. Full original validation gaps remain truthful, not replaced by stricter schema. See scientific_worksheet_model_v2.script_bridge_policy.json.
+
+# Migrate only old, resource-free snapshots when a registered Worksheet's
+# retained History cannot be encoded within the existing native graph bounds.
+# Use the existing managed snapshot format; do not alter CORE bounds, the
+# current scientific state, or the semantic entries/cursor of the journal.
+proc ::GX::ScientificWorksheet::_historySameState {left right} {
+    if {[dict size $left]!=[dict size $right]} {return 0}
+    dict for {key value} $left {
+        if {![dict exists $right $key] || [dict get $right $key] ne $value} {return 0}
+    }
+    return 1
+}
+proc ::GX::ScientificWorksheet::_historySnapshotForCompaction {state document origin uuid budgetName} {
+    upvar 1 $budgetName budget
+    if {[dict exists $state history_resource] || [string bytelength $state]<65536} {return $state}
+    # The original opaque snapshot format cannot remap embedded Resources.
+    # Preserve such states inline instead of concealing their dependencies.
+    if {[llength [::GX::interactiveDocumentResourceReferences $state]]} {return $state}
+    if {[dict exists $state _runtime] || [dict get $state workbook_uuid] ne $uuid} {
+        error {History contains a foreign or live Worksheet snapshot}
+    }
+    workspaceValidate $state
+    set bytes [encoding convertto utf-8 $state]
+    set size [string length $bytes]
+    if {$size>67108864 || $size>$budget} {return $state}
+    incr budget -$size
+    set metadata [dict create format scientific_worksheet.snapshot.v2 origin $origin dependencies {} scientific_authority 1]
+    set writer [::GX::interactiveDocumentResourceOpenWriter $document $metadata]
+    try {
+        for {set offset 0} {$offset<$size} {incr offset 1048576} {
+            ::GX::interactiveDocumentResourceAppend $writer [string range $bytes $offset [expr {$offset+1048575}]]
+        }
+        set reference [::GX::interactiveDocumentResourceFinalize $writer];set writer {}
+    } finally {if {$writer ne {}} {::GX::interactiveDocumentResourceAbort $writer}}
+    set receipt {}
+    foreach field {format name workbook_uuid document_id revision active_sheet} {
+        dict set receipt $field [dict get $state $field]
+    }
+    dict set receipt history_resource $reference
+    if {[_historyExpand $receipt] ne $state} {error {Managed History snapshot round trip differs}}
+    return $receipt
+}
+proc ::GX::ScientificWorksheet::_historyCompactRecord {book record} {
+    validateBook $book
+    set document [dict get $book document_id]
+    if {$document eq {}} {error {Save the Worksheet before compacting retained History}}
+    ::GX::scientificHistoryValidate viewer.scientific_worksheet $record
+    set uuid [dict get $book workbook_uuid]
+    set origin [::GX::documentOriginRead $document]
+    set current [dict get $record cursor]
+    set budget 67108864
+    set original [dict get $record base]
+    set candidate $record
+    set previous $original
+    if {$current!=0} {set previous [_historySnapshotForCompaction $original $document $origin $uuid budget]}
+    dict set candidate base $previous
+    dict set candidate steps {}
+    set i 0
+    foreach step [dict get $record steps] {
+        incr i
+        set original [::GX::scientificRecipeApplyPatch $original [dict get $step patch]]
+        if {[dict get $original workbook_uuid] ne $uuid} {error {History snapshot belongs to another Worksheet}}
+        set next $original
+        if {$i!=$current} {set next [_historySnapshotForCompaction $original $document $origin $uuid budget]}
+        # Rebuild only the representation of the patch. Even a no-op step
+        # keeps its semantic entry, index, timestamps, targets and result IDs.
+        set patch {}
+        dict for {key value} $next {
+            if {![dict exists $previous $key] || [dict get $previous $key] ne $value} {dict set patch $key $value}
+        }
+        foreach key [dict keys $previous] {
+            if {![dict exists $next $key]} {dict set patch $key @gxtxt.recipe.delete}
+        }
+        set applied [::GX::scientificRecipeApplyPatch $previous $patch]
+        if {![_historySameState $applied $next]} {error {Compacted History patch differs from its retained state}}
+        dict set step patch $patch
+        dict lappend candidate steps $step
+        set previous $applied
+    }
+    ::GX::scientificHistoryValidate viewer.scientific_worksheet $candidate
+    if {![_historySameState [::GX::scientificHistoryState $record] [::GX::scientificHistoryState $candidate]]} {
+        error {Compacted History changed the current scientific state}
+    }
+    return $candidate
+}
+
 proc ::GX::ScientificWorksheet::workspaceValidate {payload} {
     foreach key {format name cells document_id revision sheets sheet_order active_sheet workbook_uuid} {if {![dict exists $payload $key]} {error "Worksheet Workspace requires $key"}}
     if {[dict get $payload format] ne "scientific_worksheet.v2" || [dict get $payload active_sheet] ni [dict get $payload sheet_order]} {error {Invalid Worksheet Workspace format or active sheet}}
@@ -547,6 +699,7 @@ proc ::GX::ScientificWorksheet::workspaceValidate {payload} {
     }
     return 1
 }
+# Script Bridge source profile workspaceOpen: Raw route activates module then calls open(document_id context); final UI::open constructs a Tk toplevel, widget state, event bindings, native window/close lifetime. Ordinary worker has no owner GUI event loop/widget lease; raw widget-returning protocol is HOST_ONLY_JUSTIFIED. Existing load(document_id) is a distinct safe data facet, not raw GUI equivalence. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::workspaceOpen {id} {::GX::modulePublicApiActivate viewer.scientific_worksheet SCIENTIFIC_WORKSHEET_API_v1;return [open [dict create document_id $id]]}
 proc ::GX::ScientificWorksheet::_structuralEdit {book axis position count deleting} {
     set book [_flush $book];validateBook $book
@@ -636,6 +789,7 @@ proc ::GX::ScientificWorksheet::insertRows {book position {count 1}} {return [_s
 proc ::GX::ScientificWorksheet::deleteRows {book position {count 1}} {return [_structuralEdit $book row $position $count 1]}
 proc ::GX::ScientificWorksheet::insertColumns {book position {count 1}} {return [_structuralEdit $book column $position $count 0]}
 proc ::GX::ScientificWorksheet::deleteColumns {book position {count 1}} {return [_structuralEdit $book column $position $count 1]}
+# Script Bridge source profile refreshBookAuthority: Original validateBook(book,0), live Document generation lookup and exact base_payload comparison allow only metadata revision adoption. It rejects scientific payload replacement and never merges outside scientific changes. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::refreshBookAuthority {book} {
     validateBook $book 0
     set id [dict get $book document_id];if {$id eq {}} {return $book}
@@ -668,6 +822,7 @@ proc ::GX::ScientificWorksheet::_reserveBeforeEdit {book first last} {
         if {$c<=$maxC && $r<=$maxR} {catch {_evalCell $book $address {}}}
     }
 }
+# Script Bridge source profile prepareSave: Original refreshBookAuthority(_upgrade(book)), validateBook, _formulaResourceReferences and _flush order retained. It may retain original scientific resources but does not itself save/update a Document. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::prepareSave {book} {
     set book [refreshBookAuthority [_upgrade $book]];validateBook $book
     return [_flush [_formulaResourceReferences $book]]
@@ -688,20 +843,32 @@ proc ::GX::ScientificWorksheet::captureOperationEncoded {encoded} {
     if {[string bytelength $raw]>8388608} {error {Captured result exceeds bounded 8 MiB control result; choose a bounded operation/result window}}
     return [binary encode base64 -maxlen 0 [encoding convertto utf-8 $raw]]
 }
+# Script Bridge source profile operationJobSubmit: Original validates live saved Book, snapshots original request bounded8MiB, scriptRegistrySave session registers fixed Python driver and scriptJobSubmit with empty options uses fixed local request preparer/Supervisor. Full original ticket fields/default empty model retained. No alternate registry/executor. This exact source cannot request remote destination; remote raw references are a distinct host protocol, not equivalent submissions. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobSubmit {book operation inputs options {model {}}} {
     validateBook $book
     if {[dict get $book document_id] eq {}} {error {Save the Worksheet before managed scientific operation submission}}
-    set request [dict create book [snapshot $book] operation $operation inputs $inputs options $options model $model]
+    # Prior Job tickets and the edit journal belong to the saved Workbook.
+    # Keep the same cells, bindings, operation definitions and scientific resource references.
+    set inputsBook [dict remove [snapshot $book] history workspace_metadata managed_operation_tickets]
+    set request [dict create book $inputsBook operation $operation inputs $inputs options $options model $model]
     if {[string bytelength $request]>8388608} {error {Worksheet operation exceeds bounded 8 MiB Job request}}
     set encoded [binary encode base64 -maxlen 0 [encoding convertto utf-8 $request]]
     set code "# Managed Worksheet adapter; CORE Script Jobs owns worker/progress/cancel/recovery.\nfrom gxtxt import gxtxt_api_call\nprint('GXTXT_WORKSHEET_RESULT:' + gxtxt_api_call('SCIENTIFIC_WORKSHEET_API_v1', 'capture_operation', \['$encoded'\]), flush=True)\n"
+    # The registered Python source contains ASCII framing and base64-encoded UTF-8.
+    set sourceBytes [string length $code]
+    if {$sourceBytes > 4 * 1024 * 1024} {
+        error "This Worksheet operation needs $sourceBytes bytes of registered script source. The Registry accepts 4 MiB per script. Bind the required source columns in a smaller Worksheet and submit the operation there."
+    }
     set scriptId "worksheet_operation_[clock clicks]"
     ::GX::scriptRegistrySave session $scriptId "Worksheet $operation" $code [dict create language Python required_apis SCIENTIFIC_WORKSHEET_API_v1]
     set job [::GX::scriptJobSubmit session:$scriptId {}]
     return [dict create format scientific_worksheet.operation_ticket.v1 job_id [dict get $job id] identity [bookIdentity $book] source_snapshot [historySnapshot $book] workbook_uuid [dict get $book workbook_uuid] operation $operation inputs $inputs options $options model $model]
 }
+# Script Bridge source profile operationJobStatus: Raw host route describes ticket.job_id alone, including remote owner delegation. Safe submission-flow facet verifies same Session real Supervisor/Python registry identity, frozen source SHA, fixed generated driver, original request/ticket scientific state before original describe is returned; original status/cancel survive Document retirement. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobStatus {ticket} {return [::GX::scriptJobDescribe [dict get $ticket job_id]]}
+# Script Bridge source profile operationJobCancel: Raw host route cancels ticket.job_id directly, including remote owner delegation. Safe submission-flow facet first verifies same Session genuine Supervisor record, retained frozen source SHA and exact original driver/request/ticket provenance, independent of Document retirement; then calls unchanged cancel. Caller ticket strings never grant global cancellation. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobCancel {ticket} {return [::GX::scriptJobCancel [dict get $ticket job_id]]}
+# Script Bridge source profile operationJobResult: Original validates current Book and exact ticket identity/UUID, requires actual COMPLETED Job, reads retained log in65536-byte chunks bounded12MiB and decodes GXTXT_WORKSHEET_RESULT into original values/types. Safe facet admits actual original submission provenance first. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobResult {book ticket} {
     validateBook $book
     if {[dict get $ticket identity] ne [bookIdentity $book] || [dict get $ticket workbook_uuid] ne [dict get $book workbook_uuid]} {error {Worksheet or Session changed; completed result is retained in Jobs and cannot overwrite this Workbook}}
@@ -720,6 +887,7 @@ proc ::GX::ScientificWorksheet::operationJobResult {book ticket} {
     if {[catch {dict get $raw values}] || ![dict exists $raw types]} {error {Job result is not a captured typed scientific result}}
     return $raw
 }
+# Script Bridge source profile operationJobCollect: Original operationJobResult enforces current Book identity and original typed stdout capture; original _applyCapturedOperation applies exact field/default empty outputWindow with collision/unit/statistical semantics. Safe facet additionally verifies actual submitted request provenance and retains the original ordered pair of updated Book and full captured result; no fabricated result or executor. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobCollect {book ticket destination field {outputWindow {}}} {
     set raw [operationJobResult $book $ticket]
     return [_applyCapturedOperation $book [dict get $ticket operation] [dict get $ticket inputs] [dict get $ticket options] $destination $field [dict get $ticket model] $raw $outputWindow]
@@ -741,6 +909,7 @@ proc ::GX::ScientificWorksheet::fillRange {book source targetEnd} {
     dict for {address cell} $pending {dict set book cells $address $cell}
     dict incr book revision;set affected [_invalidate $book [dict keys $pending]];set book [_staleOperations $book $affected];if {[dict get $book options calculation_mode] eq "automatic"} {_dropBookCache $book};return $book
 }
+# Script Bridge source profile viewportRows: Original validates Book, bounded ordered rowIds/columns/4096-cell limit; evaluates original cells/spills and returns full viewport receipt including styles/errors/merges. Empty rows allowed and original duplicate dictionary-key behavior retained. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::viewportRows {book rowIds firstColumn columnCount} {
     validateBook $book
     if {![string is entier -strict $firstColumn] || ![string is entier -strict $columnCount] || $firstColumn<1 || $columnCount<1 || $firstColumn+$columnCount-1>702 || [llength $rowIds]*$columnCount>4096} {error {Viewport exceeds Worksheet bounds or 4096-cell request limit}}
@@ -776,6 +945,7 @@ proc ::GX::ScientificWorksheet::viewportRows {book rowIds firstColumn columnCoun
     }}
     return [dict create identity [bookIdentity $book] row_limit 1000000 column_limit 702 cells $cells]
 }
+# Script Bridge source profile operationJobRecover: Original validates current Book, same real Job Session/Document generation and exact historySnapshot before replacing ticket identity. Safe facet checks retained original driver/request without comparing obsolete SessionToken/workbook_id, preserving genuine currentBook recovery. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::operationJobRecover {book ticket} {
     validateBook $book
     set job [operationJobStatus $ticket]
@@ -909,6 +1079,7 @@ proc ::GX::ScientificWorksheet::chartUpdate {book id descriptor} {
     dict set book charts $id $descriptor;dict incr book revision;return $book
 }
 proc ::GX::ScientificWorksheet::chartRemove {book id} {validateBook $book;if {![dict exists $book charts $id]} {error {Chart does not exist}};dict unset book charts $id;dict incr book revision;return $book}
+# Script Bridge source profile scientificComparison: Original snapshot/flush/upgrade then removes exactly history, workspace_metadata, managed_operation_tickets, active_sheet and presentation. Value-only comparison allocates no resource but retains original snapshot branch behavior; no unconditional validateBook added. See scientific_worksheet_model_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::scientificComparison {book} {
     # Value-only comparison, no resource write. View selection/viewport and
     # Workspace/History control metadata are not scientific semantic edits.

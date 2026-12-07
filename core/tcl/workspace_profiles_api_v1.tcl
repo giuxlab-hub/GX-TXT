@@ -7,7 +7,7 @@ namespace eval ::GX {
     variable workspaceProfileCatalog
     variable workspaceProfileCurrent ""
     variable workspaceDir
-    array set workspaceDir {acquisition_dir "" session_root "" session_open_dir "" manifest_dir "" export_dir ""}
+    array set workspaceDir {acquisition_dir "" project_root "" session_root "" session_open_dir "" manifest_dir "" export_dir ""}
 }
 
 proc ::GX::workspaceProfilesPath {} {
@@ -21,7 +21,20 @@ proc ::GX::workspaceProfilesPath {} {
     return [file join $root gxtxt_pipeline working_directory_profiles.ini]
 }
 
-proc ::GX::workspaceProfileFields {} { return {acquisition_dir session_root session_open_dir manifest_dir export_dir} }
+proc ::GX::workspaceProfileFields {{scope global}} {
+    if {$scope eq {private}} {return {acquisition_dir session_root session_open_dir manifest_dir export_dir}}
+    return {acquisition_dir project_root session_root session_open_dir manifest_dir export_dir}
+}
+
+proc ::GX::workspaceGlobalProjectRoot {} {
+    variable workspaceDir
+    # Older profiles used the global Session root for both kinds of storage.
+    foreach role {project_root session_root} {
+        set root [string trim $workspaceDir($role)]
+        if {$root ne {}} {return $root}
+    }
+    return [configurationGet storage.session_root]
+}
 
 proc ::GX::workspaceProfilesLoadCatalog {} {
     variable workspaceProfileCatalog
@@ -163,6 +176,10 @@ proc ::GX::workspaceInitialDir {role {fallback ""}} {
     variable workspaceDir
     variable cfg
     if {[info exists workspaceDir($role)] && [string trim $workspaceDir($role)] ne "" && [file isdirectory $workspaceDir($role)]} { return $workspaceDir($role) }
+    if {$role eq {project_root}} {
+        set root [workspaceGlobalProjectRoot]
+        if {$root ne {} && [file isdirectory $root]} {return $root}
+    }
     if {$role eq "session_root" && [string trim $cfg(output_root)] ne ""} { return $cfg(output_root) }
     if {$role eq "export_dir" && [string trim $cfg(export_dir)] ne ""} { return $cfg(export_dir) }
     if {$fallback ne "" && [file isdirectory $fallback]} { return $fallback }
@@ -179,8 +196,11 @@ proc ::GX::workspaceRememberDir {role path} {
 # Shared chooser policy for every CORE API loaded after this file.  Callers may
 # provide an explicit -initialdir (for example, the directory of a populated
 # module field); otherwise the selected Workspace role supplies it.
-proc ::GX::workspaceValidateRole {role} {
-    if {[lsearch -exact [workspaceProfileFields] $role] < 0} {
+proc ::GX::workspaceValidateRole {role {scope global}} {
+    if {$role eq {project_root} && $scope eq {private}} {
+        error {Project root is available only in global Storage Profiles.}
+    }
+    if {$role ni [workspaceProfileFields $scope]} {
         error "Unknown working-directory profile role '$role'."
     }
     return $role
@@ -197,7 +217,13 @@ proc ::GX::_workspaceChooserArgs {role options} {
 proc ::GX::workspaceOpenFile {role args} {
     set options [_workspaceChooserArgs $role $args]
     set selected [tk_getOpenFile {*}$options]
-    if {$selected ne ""} { workspaceRememberDir $role [lindex $selected 0] }
+    if {$selected ne ""} {
+        set path $selected
+        if {[dict exists $options -multiple] && [dict get $options -multiple]} {
+            set path [lindex $selected 0]
+        }
+        workspaceRememberDir $role $path
+    }
     return $selected
 }
 
@@ -228,7 +254,7 @@ proc ::GX::workspaceProfilesRefreshGui {} {
         $ui(workspaceProfileCombo) configure -values [workspaceProfileNames]
     }
     if {[llength [info commands storageProfilesRefresh]]} {
-        storageProfilesRefresh .top.nb.configuration.sections.storage.profiles global
+        storageProfilesRefresh .top.nb.configuration.sections.storage.viewport.body.profiles global
         storageProfilesRefresh .top.nb.sessionfiles.config.pages.storage private
     }
 }
@@ -258,14 +284,14 @@ proc ::GX::workspaceProfilesDialog {} {
     ttk::button $w.load -text "Load" -command ::GX::workspaceProfileLoadFromBar
     grid $w.lp -row 0 -column 0 -sticky e -padx 5 -pady 5; grid $w.profile -row 0 -column 1 -sticky ew -padx 5 -pady 5; grid $w.load -row 0 -column 2 -padx 5 -pady 5
     set r 1
-    foreach {role label} {acquisition_dir "Acquisition / source directory" session_root "Session root" session_open_dir "Open-session directory" manifest_dir "Manifest directory" export_dir "Export / PDF directory"} {
+    foreach {role label} {acquisition_dir "Acquisition / source directory" project_root "Project root" session_root "Session root" session_open_dir "Open-session directory" manifest_dir "Manifest directory" export_dir "Export / PDF directory"} {
         ttk::label $w.l$r -text $label
         ttk::entry $w.e$r -textvariable ::GX::workspaceDir($role)
         ttk::button $w.b$r -text "Browse..." -command [list ::GX::workspaceProfilesBrowseRole $role]
         grid $w.l$r -row $r -column 0 -sticky e -padx 5 -pady 3; grid $w.e$r -row $r -column 1 -sticky ew -padx 5 -pady 3; grid $w.b$r -row $r -column 2 -padx 5 -pady 3
         incr r
     }
-    ttk::label $w.note -text "Loading a profile changes dialog starting directories and Session root / Export directory. It never changes the currently open session." -wraplength 760 -justify left
+    ttk::label $w.note -text "Loading a global profile applies its Project root, Session root and dialog starting directories." -wraplength 760 -justify left
     grid $w.note -row $r -column 0 -columnspan 3 -sticky ew -padx 5 -pady 7; incr r
     ttk::frame $w.buttons
     ttk::button $w.buttons.apply -text "Apply current values" -command {set ::GX::cfg(output_root) $::GX::workspaceDir(session_root); set ::GX::cfg(export_dir) $::GX::workspaceDir(export_dir); ::GX::refreshManifestPreview}
@@ -298,8 +324,11 @@ proc ::GX::chooseOutput {} {
 proc ::GX::chooseSession_v092_before_note_files {} {
     set d [_workspaceChooseDirectory session_open_dir -title "Open GX-TXT session"]
     if {$d eq ""} return
-    if {[catch {openSessionPath $d} err]} {
-        tk_messageBox -icon error -title "GX-TXT" -message $err
+    if {[catch {openSessionPath $d} err options]} {
+        set eid [lindex [dict get $options -errorcode] 3]
+        if {![projectGuiOfferLinkRepair $eid open $options]} {
+            tk_messageBox -icon error -title "GX-TXT" -message $err
+        }
         return
     }
     workspaceRememberDir session_open_dir $d

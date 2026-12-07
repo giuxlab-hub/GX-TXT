@@ -1,0 +1,108 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/framework_maintenance_backup_v1.tcl",
+  "operations": [
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_inventory",
+      "reason": "Enumerates configured Project/Session roots, registered Project members, orphan Sessions and raw filesystem paths across unopened scientific owners. Current-Session execution does not authorize discovery of every host Project/Session root.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupInventory",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 4,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "60987a1690c2106eb15d7c9893fb47eb167f1186d8e785f049b0da0282948642",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_plan",
+      "reason": "Requires desktop-wide idle state, captures the full cross-Project/Session backup inventory and creates a process-local expiring preview including explicit orphan policy. A worker cannot grant backup access to unopened owners by naming their paths.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupPlan",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 53,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "b8024db60d19fe41ce74a048e4ee1cbc3f34bec60600596ab976734b64150ddb",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_export",
+      "reason": "Checkpoints multiple Project/Session owners, writes private host staging and a caller-selected external archive, and may invoke a trusted Tcl progress prefix. These cross-owner locks, filesystem publication and callback lifetimes require the desktop backup owner.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupExport",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 58,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "d6d011245e4925dfe010a7fa063cd7267de83e4f1b185ae92b7b30616c84913a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_validate",
+      "reason": "Opens and validates a caller-selected arbitrary archive pathname through the existing desktop backup helper. This raw-path interface has no worker-owned managed resource/Archive grant and is distinct from bounded inert package metadata.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupValidate",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 113,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "3ec1fd0b0620fef7bbf8b07e4f23381e483ef38252e7357ad929266608f899fa",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_restore_plan",
+      "reason": "Reads an arbitrary selected backup pathname, validates nested packages and retains an expiring host restore preview. A Script Job cannot turn archive path/token strings into write authority for configured Projects and Sessions.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupRestorePlan",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 119,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "e26bdf3931e998941001b75712e4b2e9e9db82346d05c62e53fed0ad2622c33d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "backup_restore",
+      "reason": "Consumes a host restore plan and imports multiple Projects/Sessions into configured desktop roots, mutating their registry membership. The current Script Job cannot authorize writes to these unrelated scientific owners.",
+      "owner_symbol": "::GX::frameworkMaintenanceBackupRestore",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_backup_v1.tcl",
+        "line": 123,
+        "sha256": "e6548b7e2030433dc3721b22902feffd73995cc8fb42e4186abab97cc475513d"
+      },
+      "body_sha256": "7bd494e2d9419ceea7d323df9fb4c19caf0005f9dbba45ba64489f34b05e1aad",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    }
+  ]
+}

@@ -16,6 +16,9 @@ proc ::GX::DatasetCurveFit::_modelExportRecord {record name reference} {
     } elseif {[dict get $p model] eq "implicit"} {
         set model [_implicitSavedNode $p]
     } elseif {[dict exists $p registered_model_state]} {
+        if {[dict exists $p registered_project_snapshot]} {
+            return -code error -errorcode {GX FITTER EXPORT SINGLE_FILE_REQUIRED} {Independent fitted-model export requires the single-file UTF-8 Numeric export contract; this accepted model is a multi-file Project. Script Library can export its complete original Project archive, which is source provenance rather than an independent fitted-model evaluation adapter.}
+        }
         set saved [dict get $p registered_model_state]
         set resource [dict get $p registered_source_resource]
         set size [dict get [::GX::interactiveDocumentResourceInfo $resource] size_bytes]
@@ -92,3 +95,5 @@ proc ::GX::DatasetCurveFit::_modelExport {w} {
     }
     return [::GX::filePublicationPublishBundle $bundle]
 }
+
+source [file join [file dirname [info script]] curve_fit_function_handoff_v1.tcl]

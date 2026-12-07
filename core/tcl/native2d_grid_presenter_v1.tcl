@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_grid_presenter_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Public host adapter: the native object owns all presentation resources.
 namespace eval ::GX::Native2DGridPresenter {variable hosts {}}
@@ -30,7 +31,9 @@ proc ::GX::native2DGridPresenterUpdate {canvas scene plans {options {}}} {
     dict set data font_signature [list [font actual $font] [font metrics $font]]
     dict set data text_rgba [uiFieldColorToRGBA [dict create rgb [dict get $data text_color] alpha 1]]
     dict set data adaptive_density [configurationGet ui.adaptive_grid_density]
+    dict set data framebuffer_bytes [expr {[configurationGet viewers.native2d.framebuffer_mib]*1048576}]
     dict set data plans $plans
+    ::GX::native2DApplyGridResources $scene
     ::GX::Native2D::core grid_presenter_update $scene $native $data
 }
 proc ::GX::native2DGridPresenterConfigure {canvas density} {
@@ -46,7 +49,8 @@ proc ::GX::native2DGridPresenterInvalidate {canvas} {
     if {$changed ne {} && [winfo exists $canvas]} {uplevel #0 $changed}
 }
 proc ::GX::_native2DGridConfiguration {canvas id} {
-    if {$id eq {ui.adaptive_grid_density}} {native2DGridPresenterInvalidate $canvas}
+    if {$id in {ui.adaptive_grid_density viewers.native2d.framebuffer_mib} ||
+        [string match {viewers.native2d.grid_*} $id]} {native2DGridPresenterInvalidate $canvas}
 }
 proc ::GX::native2DGridPresenterDescribe {canvas} {set native [native2DGridPresenterCreate $canvas];return [$native describe]}
 proc ::GX::native2DGridPresenterPosition {canvas updates} {set native [native2DGridPresenterCreate $canvas];$native position $updates}

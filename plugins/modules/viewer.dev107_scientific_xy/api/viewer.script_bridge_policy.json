@@ -1,0 +1,155 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "GENERATED_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dev107_scientific_xy",
+      "operation": "dispatch",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Delegates the host-resolved Viewer scene open_context to the generated open procedure. The resulting actual Tk top-level and Workspace adapter are host lifecycle resources, not worker scientific output.",
+      "owner_symbol": "::GX::Generated_viewer_dev107_scientific_xy::dispatch",
+      "owner_signature": "operation scene",
+      "source": {
+        "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+        "line": 32,
+        "end_line": 32,
+        "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 20,
+          "end_line": 30,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "2178ea7ed95dedaa9717749664246558c84ba92654781010f9c9a09b23bf1eb4",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "GENERATED_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dev107_scientific_xy",
+      "operation": "handlers",
+      "provider_version": "1.0.1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original generated handlers owner only constructs design handler IDs and exact command/enabled Tcl-prefix lists. These full values are reachable as inert UTF8 strings through the module-owned zero-argument handler_values typed adapter after normal GENERATED public-API activation. Reading names is not callback execution or a portable callable/Viewer grant. The restricted viewerDevelopmentInstalledBindings owner is deliberately not used.",
+      "owner_symbol": "::GX::Generated_viewer_dev107_scientific_xy::handlers",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+        "line": 15,
+        "end_line": 19,
+        "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+        "body_sha256": "3ec077044f3c2b87f5ac9ae094befb1363c8523624e71fc7d623b4a8c3c7da8f"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 14,
+          "end_line": 14,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "16a473dd6045892be96649298980f6fed88764707b04d22126c466df3280bd01",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::design"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "GENERATED_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dev107_scientific_xy",
+        "operation": "handler_values",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/script_bridge_binding.py",
+          "line": 1,
+          "sha256": "b9a505d9c0537f44bf1970e82f12ccde0183057f545381fa3b3fb3327f78410e"
+        },
+        "full_raw_equivalence": true,
+        "equivalence_scope": "Complete original handler ID/field dictionary as exact Tcl UTF8 text; no invocation semantics"
+      },
+      "runtime_qualification": "Independent normal Python/Octave Bridge proof pending; focused author check is reported separately, not global C/W06 acceptance."
+    },
+    {
+      "api_id": "GENERATED_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dev107_scientific_xy",
+      "operation": "open",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the generated scientific-XY Viewer top-level, performs host Workspace close review and composes its actual widgets with handler prefixes. Window/widget and callback ownership remain in the GUI event loop.",
+      "owner_symbol": "::GX::Generated_viewer_dev107_scientific_xy::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+        "line": 20,
+        "end_line": 30,
+        "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+        "body_sha256": "2178ea7ed95dedaa9717749664246558c84ba92654781010f9c9a09b23bf1eb4"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 14,
+          "end_line": 14,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "16a473dd6045892be96649298980f6fed88764707b04d22126c466df3280bd01",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::design"
+        },
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 15,
+          "end_line": 19,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "3ec077044f3c2b87f5ac9ae094befb1363c8523624e71fc7d623b4a8c3c7da8f",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "GENERATED_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dev107_scientific_xy",
+      "operation": "workspaceOpen",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Delegates canonical Workspace context to the generated Viewer open procedure, which creates/raises a host top-level and attaches actual callback widgets. The raw host window/Workspace adapter lifetime cannot be transported to a worker.",
+      "owner_symbol": "::GX::Generated_viewer_dev107_scientific_xy::workspaceOpen",
+      "owner_signature": "context",
+      "source": {
+        "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+        "line": 31,
+        "end_line": 31,
+        "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+        "body_sha256": "8e697e5c011e0a2a5d5bdfd1f0f651d3a292d7f31515134a6b9e01c670052f7b"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 14,
+          "end_line": 14,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "16a473dd6045892be96649298980f6fed88764707b04d22126c466df3280bd01",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::design"
+        },
+        {
+          "path": "plugins/modules/viewer.dev107_scientific_xy/api/viewer.tcl",
+          "line": 15,
+          "end_line": 19,
+          "sha256": "a4fe1718c289e92b35575223ca8d7ca6b0486a8f523f22f110dc091bbe967769",
+          "body_sha256": "3ec077044f3c2b87f5ac9ae094befb1363c8523624e71fc7d623b4a8c3c7da8f",
+          "symbol": "::GX::Generated_viewer_dev107_scientific_xy::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

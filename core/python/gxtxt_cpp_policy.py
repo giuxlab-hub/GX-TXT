@@ -66,8 +66,8 @@ def source_name(name):
         raise ValueError('Source path must be a normalized project-relative name')
     if any(part in {'','.', '..'} for part in name.split('/')):
         raise ValueError('Source path traversal and empty components are forbidden')
-    if name!='handlers.cpp' and not (name.startswith('src/') and name.endswith('.cpp') or name.startswith('include/') and name.endswith('.hpp')):
-        raise ValueError('Use handlers.cpp, src/*.cpp or include/*.hpp')
+    if name!='handlers.cpp' and not (name.startswith('src/') and name.endswith('.cpp') or name.startswith('include/') and name.endswith('.hpp') or name.startswith('scripts/') and name.endswith(('.py','.m')) or name.startswith('jobs/') and name.endswith(('.cpp','.hpp'))):
+        raise ValueError('Use handlers.cpp, src/*.cpp, include/*.hpp, scripts/*.py|m or jobs/*.cpp|hpp')
     return name
 
 def source_includes(files):
@@ -79,6 +79,7 @@ def source_includes(files):
     diagnostics=[]
     admitted=set(POLICY.get('admitted_headers',{}))
     for name,source in files.items():
+        if name.endswith(('.py','.m')):continue
         if len(source)>POLICY['source_limit_bytes'] or b'\0' in source:
             diagnostics.append(dict(file=name,line=1,column=1,code='CPP_SOURCE_BOUND',message='Source exceeds64KiB or contains NUL'));continue
         try:text=source.decode('utf-8')
@@ -114,23 +115,28 @@ def source_includes(files):
             header=re.fullmatch(r'([<"])([^>"\n]+)[>"]\s*',argument)
             if match[1]=='??=' or directive!='include' or not header:
                 error='Only literal admitted include directives are supported; source remapping is forbidden'
+            elif header[2]=='gxtxt_native_job_v1.hpp' and name.startswith('jobs/'):
+                pass  # Separate existing Supervisor task SDK, fixed builder include.
             elif header[2] not in admitted:
                 relative=header[2]
                 if header[1]!='"' or any(p in {'','.', '..'} for p in relative.split('/')) or '\\' in relative:
                     error='Header requires architectural review: '+relative
                 else:
                     candidates=[(Path(name).parent/relative).as_posix(),relative,'include/'+relative]
-                    if not any(candidate in files and candidate.startswith('include/') for candidate in candidates):
+                    if not any(candidate in files and candidate.startswith(('include/','jobs/')) for candidate in candidates):
                         error='Missing or undeclared project header: '+relative
             if error:
                 diagnostic(error,match.start(1))
     return diagnostics
 
 def validate_project_sources(files, directory):
+    # Computational task units have a different SDK and process budget. Their
+    # fixed native-task build admission is owned by the same project builder.
+    gui_files={name:source for name,source in files.items() if not name.startswith('jobs/')}
     report=None
-    for name,source in files.items():
-        if not name.endswith('.cpp'):continue
-        part=validate_source(source,directory,filename=name,source_files=files)
+    for name,source in gui_files.items():
+        if not name.endswith('.cpp') or name.startswith('jobs/'):continue
+        part=validate_source(source,directory,filename=name,source_files=gui_files)
         if report is None:report=part
         else:
             for key in ('diagnostics','functions','sdk_calls','workspace_hooks','author_ast_kinds'):
@@ -199,6 +205,22 @@ def validate_source(source: bytes, directory: Path, *, filename='handlers.cpp', 
         for root in trusted:
             if root.get('kind') == 'NamespaceDecl' and root.get('name') == 'gx':
                 sdk_members.update({n['id']: n for n in walk(root) if n['kind'] in {'FieldDecl', 'CXXMethodDecl', 'EnumConstantDecl'}})
+        # WorkspaceValue is inert owned client data, not a Host capability.
+        # Clang synthesizes its fieldwise copy/move operator= when an authored
+        # aggregate contains this value. Admit only those declaration IDs from
+        # the actual SDK record; never whitelist operator names or implicit
+        # methods generally (in particular, Host assignment stays forbidden).
+        value_assignments=set()
+        for root in trusted:
+            if root.get('kind')!='NamespaceDecl' or root.get('name')!='gx':continue
+            for record in root.get('inner',[]):
+                if record.get('kind')!='CXXRecordDecl' or record.get('name')!='WorkspaceValue' or not record.get('completeDefinition'):continue
+                for method in record.get('inner',[]):
+                    parameters=[item.get('type',{}).get('qualType') for item in method.get('inner',[]) if item.get('kind')=='ParmVarDecl']
+                    if (method.get('kind')=='CXXMethodDecl' and method.get('name')=='operator='
+                            and method.get('isImplicit') is True and method.get('explicitlyDefaulted')=='default'
+                            and parameters in (['const WorkspaceValue &'],['WorkspaceValue &&'])):
+                        value_assignments.add(method['id'])
         # Clang elides repeated filenames. Carry the top-level source location
         # forward, retaining project headers as authored rather than SDK trust.
         authored_nodes=[];authored_files={};location=None
@@ -229,6 +251,7 @@ def validate_source(source: bytes, directory: Path, *, filename='handlers.cpp', 
                 if kind == 'MemberExpr':
                     target = sdk_members.get(node.get('referencedMemberDecl'), {})
                     if target.get('kind') == 'CXXMethodDecl':
+                        if node.get('referencedMemberDecl') in value_assignments:continue
                         if target.get('name') not in POLICY['allowed_sdk_calls']:
                             reject('Method is outside the admitted public SDK', at,at_file=authored_files[id(root)])
                         else:

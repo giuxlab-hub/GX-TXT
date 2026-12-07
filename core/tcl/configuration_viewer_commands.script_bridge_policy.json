@@ -1,0 +1,174 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/configuration_viewer_commands.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "viewer_commands_attach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation binds supplied trusted command/guard predicates and Tcl key/lifecycle bindings to an existing Tk Viewer window. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::viewerCommandsAttach",
+      "source": {
+        "path": "core/tcl/configuration_viewer_commands.tcl",
+        "line": 105,
+        "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67"
+      },
+      "body_sha256": "5fbf97ef3a56d578a09261c76862c37a71a063acbe62fc835432f647594f4f45",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "viewer_commands_detach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes actual host widget bindtags/key callbacks and its configuration subscription. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::viewerCommandsDetach",
+      "source": {
+        "path": "core/tcl/configuration_viewer_commands.tcl",
+        "line": 149,
+        "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67"
+      },
+      "body_sha256": "f6f89e6fa6f421527fe207416495e6db019c69783b657cc1effffc761a441588",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewer_command_catalog",
+      "owner_symbol": "::GX::viewerCommandCatalog",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing owner purely reads a registered logical catalog commands map. The adapter returns actual command IDs/labels/scopes and declared default shortcut strings plus inert clipboard/toolbar labels, omitting arbitrary descriptor callbacks/context and all attached window handlers. It never resolves effective user/Session overrides or invokes actions. Positive proof uses installed viewer.dataset_curve_fit catalog, whose declared F5 remains F5 despite a real private persisted Ctrl+p preference; no invented catalog or GUI requirement.",
+      "source": {
+        "path": "core/tcl/configuration_viewer_commands.tcl",
+        "line": 64,
+        "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67"
+      },
+      "body_sha256": "19523481fc2c5623d384b02fd00b6805c854b5bc19b243e4b1d67108ffbbbe67",
+      "owner_script_body_sha256": "0a69bfade7ecd5aa2f6f69c48cdc7cd08752351d761b6ff520edc5259379d1d8",
+      "guarded_public_alternative": {
+        "api_id": "CONFIGURATION_API_v1",
+        "api_version": 1,
+        "provider_id": "configuration",
+        "operation": "viewer_command_catalog",
+        "arguments": [
+          {
+            "name": "catalog_id",
+            "kind": "stable declared identity",
+            "required": true
+          }
+        ],
+        "result_contract": "Declared action IDs/labels/scopes/default shortcut strings; no effective overrides, handlers or invocation.",
+        "binding_source": {
+          "path": "core/script_bindings/configuration_metadata.py",
+          "line": 21,
+          "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+          "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONFIGURATION_API_v1",
+          "api_version": 1,
+          "provider_id": "configuration",
+          "operation": "viewer_command_catalog",
+          "arguments": [
+            {
+              "name": "catalog_id",
+              "kind": "stable declared identity",
+              "required": true
+            }
+          ],
+          "result_contract": "Declared action IDs/labels/scopes/default shortcut strings; no effective overrides, handlers or invocation.",
+          "binding_source": {
+            "path": "core/script_bindings/configuration_metadata.py",
+            "line": 21,
+            "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+            "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 64,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "proc ::GX::viewerCommandCatalog {module} {"
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline18/RESULT.json",
+          "sha256": "eb0590b3f75389abc7140258980ecd1c6fb99e2537b8d7c296085609d7b780cd",
+          "qualification": "Actual before absence of three operations in Python and Octave",
+          "retained_client_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired29/RESULT.json",
+          "sha256": "b8275343e7bd6bbb5713ddab1a950d5a484f6c08248e94a48d3327bcf99964d3",
+          "qualification": "Actual Python/Octave real installed schemas/catalog; private current/default/path/callback omission, exact lexical bounds, persisted shortcut override distinct from declared F5, malformed/raw getter/invoke negatives and unchanged private Configuration file",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "1602041ed6442dbf86c2fd9e07a0cf92bdb140e8afbbf5b43ad060289090d2a2",
+            "octave_checks.m": "c3fe4331d196776b13977c62a789a885696d0339aa05fdcc43570b00f6ee8473"
+          }
+        }
+      ],
+      "task_id": "MAIN-EXPOSURE-0108"
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewer_command_invoke",
+      "owner_symbol": "::GX::viewerCommandInvoke",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Invokes a handler from the actual attached window adapter only after applicability/enabled predicates, real window existence and captured Session lifetime checks. Those predicates and handlers are executable trusted Tcl prefixes. Invocation runs under the adapter captured owner_module via _datasetPrivateWithModule (or trusted framework context), with optional observed-GUI trace lifetime. A caller-supplied window/action string or inert catalog entry cannot transfer that live handler/guard/producer authority. The pure catalog metadata route is distinct and does not authorize invocation.",
+      "source": {
+        "path": "core/tcl/configuration_viewer_commands.tcl",
+        "line": 267,
+        "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67"
+      },
+      "body_sha256": "d7ec4e1c975010378661ae6a773fb219a250a860b299c00cf3f3e8d536c68c18",
+      "owner_script_body_sha256": "1dcf285bc872d6da3cb145e2931eafd6b67d142366fcbd5e5c84ddd95917d802",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 268,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "    if {![viewerCommandApplicable $window $id] || ![viewerCommandEnabled $window $id]} {return 0}"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 273,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "        if {[dict get $adapter owner_module] eq {framework}} {set result [uplevel #0 [dict get $adapter handlers $id command]]} else {set result [_datasetPrivateWithModule [dict get $adapter owner_module] [list uplevel #0 [dict get $adapter handlers $id command]]]}"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 164,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "proc ::GX::viewerCommandEnabled {window id} {"
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0109"
+    }
+  ]
+}

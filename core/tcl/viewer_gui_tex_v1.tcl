@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_tex_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # TeX form composition within Viewer GUI Host. Document/Resource/Source Surface,
 # managed TeX execution, PDF and File Publication retain their existing owners.
 # Integration hooks and typed SDK admission are required before author use.
@@ -87,6 +89,11 @@ proc ::GX::_viewerGuiTeXInitialize {window context} {
         foreach child [winfo children $container] {destroy $child}
         set enabled [expr {[dict get $::GX::ViewerGui::instances $window token] ne {} && [dict get $::GX::ViewerGui::instances $window mode] ne {demo}}]
         set text [sourceSurfaceCreate $container.source [dict create mode [expr {$enabled ? {editable} : {read_only}}] language tex find_bar 1 change_command [list ::GX::_viewerGuiTeXChanged $window $form]]]
+        if {[::GX::TeXFormula::articleForm $window $form]} {
+            ttk::button $container.insertFormula -text {Insert Formula from Dataset…} \
+                -command [list ::GX::TeXFormula::choose $window $form] -state disabled
+            pack $container.insertFormula -anchor w -padx 4 -pady 3
+        }
         pack $container.source -fill both -expand 1
         viewerGuiSourceScopeAttach $window [dict get $p tex_source] $text
         dict set ::GX::ViewerGui::instances $window tex_forms $form [dict create source_widget $text provider $provider document_id {} session_token {} stamp {} saved_source {} diagnostics {} build_state idle build_identity {} pdf_saved_current 0]
@@ -128,6 +135,10 @@ proc ::GX::_viewerGuiTeXOpen {window form document} {
     dict set r lifecycle [interactiveDocumentLifecycleSubscribe [list ::GX::_viewerGuiTeXLifecycle $window $form [dict get $item generation]] $window $document]
     dict set ::GX::ViewerGui::instances $window tex_forms $form $r
     sourceSurfaceSet [dict get $r source_widget] $source
+    set container [winfo parent [sourceSurfaceParent [dict get $r source_widget]]]
+    if {[winfo exists $container.insertFormula] && [[dict get $r source_widget] cget -state] eq {normal}} {
+        $container.insertFormula state !disabled
+    }
     _viewerGuiTeXRemember $window $form $item
     _viewerGuiTeXRefresh $window $form
     viewerGuiDesignValueSet $window [dict get [_viewerGuiTeXForm $window $form] tex_projects] $document
@@ -337,6 +348,9 @@ proc ::GX::_viewerGuiTeXLifecycle {window form generation event} {
     viewerGuiDocumentRelease $window [dict get [_viewerGuiTeXFormUnchecked $window $form] tex_pdf]
     _viewerGuiTeXPDFReset $window $form
     sourceSurfaceConfigure [dict get $r source_widget] {mode read_only}
+    set container [winfo parent [sourceSurfaceParent [dict get $r source_widget]]]
+    if {[winfo exists $container.insertFormula]} {$container.insertFormula state disabled}
+    if {[winfo exists $window.texFormula]} {destroy $window.texFormula}
     set component [dict get [_viewerGuiTeXFormUnchecked $window $form] tex_status]
     viewerGuiDesignTextSet $window $component $message
 }
@@ -472,3 +486,5 @@ proc ::GX::viewerGuiDesignTeXCommand {window form operation} {
         default {error {TeX command must be new, open, save, build, rebuild, cancel, import_assets, remove_asset, export_tex, export_pdf, export_assets, refresh, preview, import_source or diagnostic_open}}
     }
 }
+
+source [file join [file dirname [info script]] viewer_gui_tex_formula_v1.tcl]

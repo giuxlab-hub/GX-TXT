@@ -1,0 +1,2180 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+  "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "cancelled",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "bool cancelled() const;: Checks admitted request cancellation through CORE scoped channel. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::cancelled",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 56,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "3c9bd0909b13ebc67e637ca39293d949bb0771ab995cd60aa2507cec0c324b7a",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 56,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "3c9bd0909b13ebc67e637ca39293d949bb0771ab995cd60aa2507cec0c324b7a",
+          "definition": "bool AcquisitionHost::cancelled() const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 50,
+          "signature": "bool cancelled() const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "helper_call",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "AcquisitionValue helper_call(const char* declared_helper_id,const AcquisitionValue& args) const;: Invokes a manifest-declared helper ID with bounded inert AcquisitionValue args through existing request owner; not arbitrary interpreter execution. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::helper_call",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 63,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "f01a5cef4b755b64137764d3e83ef7388be44881e06473c48998b70f3854d658",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 63,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "f01a5cef4b755b64137764d3e83ef7388be44881e06473c48998b70f3854d658",
+          "definition": "AcquisitionValue AcquisitionHost::helper_call(const char* id,const V& args) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 62,
+          "signature": "AcquisitionValue helper_call(const char* declared_helper_id,const AcquisitionValue& args) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "output_finish",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "PreparedReference output_finish(const PreparedOutput& output) const;: Requests existing CORE output owner to finish/seal the prepared output, returning opaque output ID rather than raw files. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::output_finish",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 62,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "e0baf4a5be455a344f2c1877a7d67f53c56e65c0a1a2e66279f309306963b4bd",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 62,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "e0baf4a5be455a344f2c1877a7d67f53c56e65c0a1a2e66279f309306963b4bd",
+          "definition": "PreparedReference AcquisitionHost::output_finish(const PreparedOutput& out) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 61,
+          "signature": "PreparedReference output_finish(const PreparedOutput& output) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "output_write",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "void output_write(const PreparedOutput& output,const char* variable_id,std::uint64_t offset,const void* bytes,unsigned byte_count) const;: Sends nonnull local raw byte buffer of1..65536 bytes with output/variable ID and offset; CORE validates each bounded sequential write. The C++ pointer is process-local, cannot be a remote script pointer. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::output_write",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 61,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "703a21c25f73d164b4886eebb48ddad88fc3a07215b83f8a311a5c10e4c5fda2",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 61,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "703a21c25f73d164b4886eebb48ddad88fc3a07215b83f8a311a5c10e4c5fda2",
+          "definition": "void AcquisitionHost::output_write(const PreparedOutput& out,const char* variable,std::uint64_t offset,const void* bytes,unsigned count) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 60,
+          "signature": "void output_write(const PreparedOutput& output,const char* variable_id,std::uint64_t offset,const void* bytes,unsigned byte_count) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "prepare_output",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "PreparedOutput prepare_output(const AcquisitionValue& definition,std::uint64_t row_count,const AcquisitionValue& variables) const;: Prepares request-owned output ID and variable byte-count receipts; overloads accept row count or nD dimensions, preserving existing publication owner and typed variable metadata. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. PreparedOutput prepare_output(const AcquisitionValue& definition,const AcquisitionValue& dimensions,const AcquisitionValue& variables) const;: Prepares request-owned output ID and variable byte-count receipts; overloads accept row count or nD dimensions, preserving existing publication owner and typed variable metadata. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::prepare_output",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 59,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "a55f1a79e40e1baeca86b6b41eb799e5cb193274cdc9736120491e669369a579",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 59,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "a55f1a79e40e1baeca86b6b41eb799e5cb193274cdc9736120491e669369a579",
+          "definition": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,std::uint64_t rows,const V& variables) const"
+        },
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 60,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "675f988d3b79d3e1351c4a8bd75e7b83d649b7823dc0e5fa083e32782788ef72",
+          "definition": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,const V& dimensions,const V& variables) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 53,
+          "signature": "PreparedOutput prepare_output(const AcquisitionValue& definition,std::uint64_t row_count,const AcquisitionValue& variables) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        },
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 57,
+          "signature": "PreparedOutput prepare_output(const AcquisitionValue& definition,const AcquisitionValue& dimensions,const AcquisitionValue& variables) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "progress",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "void progress(const char* phase,const char* message) const;: Sends request-local phase/message, optionally exact current/total counts, to CORE progress sink. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. void progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const;: Sends request-local phase/message, optionally exact current/total counts, to CORE progress sink. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::progress",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 57,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "ec28204128333809206e4b9e4ea6f59bdc21e84f3ccca67e9319b5540ef052f7",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 57,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "ec28204128333809206e4b9e4ea6f59bdc21e84f3ccca67e9319b5540ef052f7",
+          "definition": "void AcquisitionHost::progress(const char* phase,const char* message) const"
+        },
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 58,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "9e6eb7913d5252ea2d53eb7bc7467fb5dea52d3ef4c0f128e8f5f6e99d19824c",
+          "definition": "void AcquisitionHost::progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 51,
+          "signature": "void progress(const char* phase,const char* message) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        },
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 52,
+          "signature": "void progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "scientific_spectrum_parse",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "AcquisitionValue scientific_spectrum_parse(unsigned source_index,const char* format,const AcquisitionValue& options) const;: Parses only an already granted source index with fixed common CORE parser and format/options; returns request-local parse token/source metadata, not path or Library authority. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::scientific_spectrum_parse",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 64,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "04348f3a4790f19f7ab7b6eeed3e9490e8aee9a6a6eff5cecd10596ecf5da50b",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 64,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "04348f3a4790f19f7ab7b6eeed3e9490e8aee9a6a6eff5cecd10596ecf5da50b",
+          "definition": "AcquisitionValue AcquisitionHost::scientific_spectrum_parse(unsigned index,const char* format,const V& options) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 65,
+          "signature": "AcquisitionValue scientific_spectrum_parse(unsigned source_index,const char* format,const AcquisitionValue& options) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "scientific_spectrum_read",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "AcquisitionValue scientific_spectrum_read(const char* parse_token,std::uint64_t offset,unsigned count) const;: Reads1..2048 source-data rows from request-local parse token, preserving granted source/parse authority; not unrestricted publication/Library access. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::scientific_spectrum_read",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 65,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "5f83547e9e01bffb04d92e7708a523ce29022ce462d1e0cf79d0a9f2d33c08bf",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 65,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "5f83547e9e01bffb04d92e7708a523ce29022ce462d1e0cf79d0a9f2d33c08bf",
+          "definition": "AcquisitionValue AcquisitionHost::scientific_spectrum_read(const char* token,std::uint64_t offset,unsigned count) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 67,
+          "signature": "AcquisitionValue scientific_spectrum_read(const char* parse_token,std::uint64_t offset,unsigned count) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "source_info",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "SourceDescriptor source_info(unsigned source_index) const;: Returns a granted source index descriptor (logical name, size, reviewed SHA); never an author filesystem path. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::source_info",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 54,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "39c878dabd421eb9abe453514dbbf136b3a15b4d5a2744a1b59940cff6d23ae6",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 54,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "39c878dabd421eb9abe453514dbbf136b3a15b4d5a2744a1b59940cff6d23ae6",
+          "definition": "SourceDescriptor AcquisitionHost::source_info(unsigned index) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 48,
+          "signature": "SourceDescriptor source_info(unsigned source_index) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "source_read",
+      "decision": "HOST_ONLY_RAW_CPP_FACADE",
+      "reason": "SourceChunk source_read(unsigned source_index,std::uint64_t offset,unsigned count) const;: Reads1..65536 bytes from already granted source index, exact offset/count/EOF receipt, decodes local byte vector and verifies count/offset; not unrestricted file I/O. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker. The raw C++ dispatch/function context belongs to the already admitted Acquisition request and cannot be manufactured by serializing a pointer or selecting a foreign request ID. This exact native request interface is distinct from ordinary Dataset/Resource publication capabilities.",
+      "owner_symbol": "gx::AcquisitionHost::source_read",
+      "source": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 55,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3"
+      },
+      "body_sha256": "c647650a41fbb6f7655d1e5242d29b1468ece899448ff73858325ce9890659a6",
+      "implementation_overloads": [
+        {
+          "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+          "line": 55,
+          "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+          "body_sha256": "c647650a41fbb6f7655d1e5242d29b1468ece899448ff73858325ce9890659a6",
+          "definition": "SourceChunk AcquisitionHost::source_read(unsigned index,std::uint64_t offset,unsigned count) const"
+        }
+      ],
+      "declarations": [
+        {
+          "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+          "line": 49,
+          "signature": "SourceChunk source_read(unsigned source_index,std::uint64_t offset,unsigned count) const;",
+          "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "frontend_eligibility": "No restriction is added to the authoritative shared Script Bridge operation set or its generic C++ frontend.",
+      "source_context_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "qualification": "Author source proposal only; final merged source/current hashes and independent review required."
+    }
+  ],
+  "frontend_surfaces": [],
+  "cpp_signature_surfaces": [
+    {
+      "signature_key": "gx::acquisition_text|AcquisitionValue (std::string)",
+      "symbol": "gx::acquisition_text",
+      "receiver": "gx",
+      "name": "acquisition_text",
+      "signature_type": "AcquisitionValue (std::string)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 20,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 748,
+        "source_excerpt": "AcquisitionValue acquisition_text(std::string)",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 11,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "04a1df1e221a4ca5a9586f1322d3dacb0d977484785c448bee52424b08eb03bb",
+        "text": "AcquisitionValue acquisition_text(std::string s){AcquisitionValue v;v.kind=AcquisitionValue::Kind::text;v.text=std::move(s);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_text moves/copies caller text into a process-local C++ std::string. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "04a1df1e221a4ca5a9586f1322d3dacb0d977484785c448bee52424b08eb03bb",
+        "current_body_sha256": "b255b48df418139ea63607f601afc2beff3d0a62b60893bbbf3abe676c962684",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::acquisition_integer|AcquisitionValue (std::int64_t)",
+      "symbol": "gx::acquisition_integer",
+      "receiver": "gx",
+      "name": "acquisition_integer",
+      "signature_type": "AcquisitionValue (std::int64_t)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 21,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 796,
+        "source_excerpt": "AcquisitionValue acquisition_integer(std::int64_t)",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 12,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "cf7d7245df4ac78dda256e543dd77f9c5c236f5536aca3ab6a070c258b67d378",
+        "text": "AcquisitionValue acquisition_integer(std::int64_t n){AcquisitionValue v;v.kind=AcquisitionValue::Kind::integer;v.integer=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_integer stores caller signed int64 in a process-local tagged value. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "cf7d7245df4ac78dda256e543dd77f9c5c236f5536aca3ab6a070c258b67d378",
+        "current_body_sha256": "1205b014d43ccc18a165b0b99aa40acd2dc003ab11d23c96cbff8876e968874e",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::acquisition_number|AcquisitionValue (double)",
+      "symbol": "gx::acquisition_number",
+      "receiver": "gx",
+      "name": "acquisition_number",
+      "signature_type": "AcquisitionValue (double)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 22,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 848,
+        "source_excerpt": "AcquisitionValue acquisition_number(double)",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 13,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "436a6fb1cc612583a99e808bc2d16391eb31888974a07c70cef380f1feca67ab",
+        "text": "AcquisitionValue acquisition_number(double n){if(!std::isfinite(n))throw std::runtime_error(\"Metadata must be finite\");AcquisitionValue v;v.kind=AcquisitionValue::Kind::real;v.real=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_number stores caller double in a process-local tagged value. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "436a6fb1cc612583a99e808bc2d16391eb31888974a07c70cef380f1feca67ab",
+        "current_body_sha256": "2634e75b29652b29db370501bb6b8a791a776b91ac3a15804a37a427d576e731",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::acquisition_flag|AcquisitionValue (bool)",
+      "symbol": "gx::acquisition_flag",
+      "receiver": "gx",
+      "name": "acquisition_flag",
+      "signature_type": "AcquisitionValue (bool)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 23,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 893,
+        "source_excerpt": "AcquisitionValue acquisition_flag(bool)",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 14,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "0f9a99520cc86fb9ff7ff7ede7e04c0ef2dc61819dde73a52d58d323ebb5a356",
+        "text": "AcquisitionValue acquisition_flag(bool n){AcquisitionValue v;v.kind=AcquisitionValue::Kind::boolean;v.integer=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_flag stores caller Boolean in a process-local tagged value. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "0f9a99520cc86fb9ff7ff7ede7e04c0ef2dc61819dde73a52d58d323ebb5a356",
+        "current_body_sha256": "404632b3c59722d9a869e10f020e06caf6413e14f03261f02fd50e9f601dab81",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::acquisition_object|AcquisitionValue (std::map<std::string, AcquisitionValue>)",
+      "symbol": "gx::acquisition_object",
+      "receiver": "gx",
+      "name": "acquisition_object",
+      "signature_type": "AcquisitionValue (std::map<std::string, AcquisitionValue>)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 24,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 934,
+        "source_excerpt": "AcquisitionValue acquisition_object(std::map<std::string,AcquisitionValue> = {})",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 15,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "18be4f4ff38d52691a0f1619145a1fc86e793403f09dcec237a1465ff0f6f905",
+        "text": "AcquisitionValue acquisition_object(std::map<std::string,AcquisitionValue> m){AcquisitionValue v;v.kind=AcquisitionValue::Kind::object;v.fields=std::move(m);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_object moves caller std::map fields into a process-local tagged value. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "18be4f4ff38d52691a0f1619145a1fc86e793403f09dcec237a1465ff0f6f905",
+        "current_body_sha256": "0258a39c0f9f894ccb2ee4a0fbcd763b1e0d0923561eced7b1b5a4e9f735124b",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::acquisition_array|AcquisitionValue (std::vector<AcquisitionValue>)",
+      "symbol": "gx::acquisition_array",
+      "receiver": "gx",
+      "name": "acquisition_array",
+      "signature_type": "AcquisitionValue (std::vector<AcquisitionValue>)",
+      "kind": "FunctionDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "PROCESS_LOCAL_TYPED_VALUE_CONSTRUCTOR",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 25,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1016,
+        "source_excerpt": "AcquisitionValue acquisition_array(std::vector<AcquisitionValue> = {})",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 16,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "654ec6fd54729d57bc460e4ff96c36fedb5b71048a4ed088b4aeb760bbfe7a29",
+        "text": "AcquisitionValue acquisition_array(std::vector<AcquisitionValue> a){AcquisitionValue v;v.kind=AcquisitionValue::Kind::array;v.elements=std::move(a);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "acquisition_array moves caller std::vector elements into a process-local tagged value. It neither dispatches to CORE nor grants capability or mutates canonical data. Python/Octave construct their own typed transport values; invoking a C++ ABI constructor remotely would not return its local object/storage identity.",
+      "lifetime_and_control": "Returns an owning value containing copied/moved text, exact signed int64, bool, real, map or vector. Construction calls no host dispatch and grants no Dataset/Resource/source/publication authority. Workspace resource is only a tagged local descriptor; downstream owners still validate authority. Acquisition real construction rejects nonfinite values; Workspace real is validated when serialized. Python/Octave construct their existing typed transport values locally.",
+      "existing_policy_row_indices": [],
+      "shared_facets": [],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx",
+        "current_excerpt_sha256": "654ec6fd54729d57bc460e4ff96c36fedb5b71048a4ed088b4aeb760bbfe7a29",
+        "current_body_sha256": "98331286f2c53c1a4ee8810f8a1ed72fbfd0e22807371afa6ba624d85b124f9f",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::source_info|SourceDescriptor (unsigned int) const",
+      "symbol": "gx::AcquisitionHost::source_info",
+      "receiver": "gx::AcquisitionHost",
+      "name": "source_info",
+      "signature_type": "SourceDescriptor (unsigned int) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 48,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1827,
+        "source_excerpt": "SourceDescriptor source_info(unsigned source_index) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 54,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "39c878dabd421eb9abe453514dbbf136b3a15b4d5a2744a1b59940cff6d23ae6",
+        "text": "SourceDescriptor AcquisitionHost::source_info(unsigned index) const{return descriptor(call(1,acquisition_object({{\"source_index\",number(index)}})));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Returns a granted source index descriptor (logical name, size, reviewed SHA); never an author filesystem path. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        8
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "source_info",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "39c878dabd421eb9abe453514dbbf136b3a15b4d5a2744a1b59940cff6d23ae6",
+        "current_body_sha256": "b2e470ddebd92b9f8531867d1aa7291eb5b42160f64167b489a30cc66eabf028",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::source_read|SourceChunk (unsigned int, std::uint64_t, unsigned int) const",
+      "symbol": "gx::AcquisitionHost::source_read",
+      "receiver": "gx::AcquisitionHost",
+      "name": "source_read",
+      "signature_type": "SourceChunk (unsigned int, std::uint64_t, unsigned int) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 49,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1885,
+        "source_excerpt": "SourceChunk source_read(unsigned source_index,std::uint64_t offset,unsigned count) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 55,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "c647650a41fbb6f7655d1e5242d29b1468ece899448ff73858325ce9890659a6",
+        "text": "SourceChunk AcquisitionHost::source_read(unsigned index,std::uint64_t offset,unsigned count) const{if(!count||count>65536)throw std::runtime_error(\"Source chunk requires 1..65536 bytes\");auto v=call(2,acquisition_object({{\"source_index\",number(index)},{\"offset\",number(offset)},{\"count\",number(count)}}));SourceChunk c;c.offset=integer(field(v,\"offset\"));c.total_size=integer(field(v,\"total_size\"));c.eof=flag(field(v,\"eof\"));c.bytes=unbase64(text(field(v,\"bytes_base64\")));if(c.offset!=offset||c.bytes.size()!=integer(field(v,\"byte_count\"))||c.bytes.size()>count)throw std::runtime_error(\"Source chunk receipt differs\");return c;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Reads1..65536 bytes from already granted source index, exact offset/count/EOF receipt, decodes local byte vector and verifies count/offset; not unrestricted file I/O. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        9
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "source_read",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "c647650a41fbb6f7655d1e5242d29b1468ece899448ff73858325ce9890659a6",
+        "current_body_sha256": "d88d49ae7e7e9a107e44dee2dd7a65ccae5190dfd49003889cdb6d39dacb836d",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::cancelled|bool () const",
+      "symbol": "gx::AcquisitionHost::cancelled",
+      "receiver": "gx::AcquisitionHost",
+      "name": "cancelled",
+      "signature_type": "bool () const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 50,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1972,
+        "source_excerpt": "bool cancelled() const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 56,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "3c9bd0909b13ebc67e637ca39293d949bb0771ab995cd60aa2507cec0c324b7a",
+        "text": "bool AcquisitionHost::cancelled() const{return flag(field(call(4,acquisition_object()),\"cancelled\"));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Checks admitted request cancellation through CORE scoped channel. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        0
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "cancelled",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "3c9bd0909b13ebc67e637ca39293d949bb0771ab995cd60aa2507cec0c324b7a",
+        "current_body_sha256": "1d1194f459e0e8c2d6259a903a624416200e2848939dfc2e372bc9b810525f57",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::progress|void (const char *, const char *) const",
+      "symbol": "gx::AcquisitionHost::progress",
+      "receiver": "gx::AcquisitionHost",
+      "name": "progress",
+      "signature_type": "void (const char *, const char *) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 51,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2000,
+        "source_excerpt": "void progress(const char* phase,const char* message) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 57,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "ec28204128333809206e4b9e4ea6f59bdc21e84f3ccca67e9319b5540ef052f7",
+        "text": "void AcquisitionHost::progress(const char* phase,const char* message) const{call(3,acquisition_object({{\"phase\",acquisition_text(phase?phase:\"\")},{\"message\",acquisition_text(message?message:\"\")}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Sends request-local phase/message, optionally exact current/total counts, to CORE progress sink. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        5
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "progress",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "ec28204128333809206e4b9e4ea6f59bdc21e84f3ccca67e9319b5540ef052f7",
+        "current_body_sha256": "a51a5191a05a6e5326c7e5744f7cd1d789bfc6e4bcb342de0c5134d2c8e01e44",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::progress|void (const char *, const char *, std::uint64_t, std::uint64_t) const",
+      "symbol": "gx::AcquisitionHost::progress",
+      "receiver": "gx::AcquisitionHost",
+      "name": "progress",
+      "signature_type": "void (const char *, const char *, std::uint64_t, std::uint64_t) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 52,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2064,
+        "source_excerpt": "void progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 58,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "9e6eb7913d5252ea2d53eb7bc7467fb5dea52d3ef4c0f128e8f5f6e99d19824c",
+        "text": "void AcquisitionHost::progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const{call(3,acquisition_object({{\"phase\",acquisition_text(phase?phase:\"\")},{\"message\",acquisition_text(message?message:\"\")},{\"current\",number(current)},{\"total\",number(total)}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Sends request-local phase/message, optionally exact current/total counts, to CORE progress sink. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        5
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "progress",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "9e6eb7913d5252ea2d53eb7bc7467fb5dea52d3ef4c0f128e8f5f6e99d19824c",
+        "current_body_sha256": "06b5b538d63744ddac2e8cf6222edcb24aa11c41bf1c962363be7d5777ccb6aa",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::prepare_output|PreparedOutput (const AcquisitionValue &, std::uint64_t, const AcquisitionValue &) const",
+      "symbol": "gx::AcquisitionHost::prepare_output",
+      "receiver": "gx::AcquisitionHost",
+      "name": "prepare_output",
+      "signature_type": "PreparedOutput (const AcquisitionValue &, std::uint64_t, const AcquisitionValue &) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 53,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2180,
+        "source_excerpt": "PreparedOutput prepare_output(const AcquisitionValue& definition,std::uint64_t row_count,const AcquisitionValue& variables) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 59,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "a55f1a79e40e1baeca86b6b41eb799e5cb193274cdc9736120491e669369a579",
+        "text": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,std::uint64_t rows,const V& variables) const{auto v=call(5,acquisition_object({{\"definition\",definition},{\"row_count\",number(rows)},{\"variables\",variables}}));PreparedOutput out;out.output_id=text(field(v,\"output_id\"));const auto& vars=field(v,\"variables\");if(vars.kind!=V::Kind::array)throw std::runtime_error(\"Invalid output variables\");for(const auto& r:vars.elements)out.variables.push_back({text(field(r,\"variable_id\")),integer(field(r,\"byte_count\"))});return out;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Prepares request-owned output ID and variable byte-count receipts; overloads accept row count or nD dimensions, preserving existing publication owner and typed variable metadata. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        4
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "prepare_output",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "a55f1a79e40e1baeca86b6b41eb799e5cb193274cdc9736120491e669369a579",
+        "current_body_sha256": "68c71a5f0767403111b424dda7beea6715da62bace2d8fd480d7860d4360a6bc",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::prepare_output|PreparedOutput (const AcquisitionValue &, const AcquisitionValue &, const AcquisitionValue &) const",
+      "symbol": "gx::AcquisitionHost::prepare_output",
+      "receiver": "gx::AcquisitionHost",
+      "name": "prepare_output",
+      "signature_type": "PreparedOutput (const AcquisitionValue &, const AcquisitionValue &, const AcquisitionValue &) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 57,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2553,
+        "source_excerpt": "PreparedOutput prepare_output(const AcquisitionValue& definition,const AcquisitionValue& dimensions,const AcquisitionValue& variables) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 60,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "675f988d3b79d3e1351c4a8bd75e7b83d649b7823dc0e5fa083e32782788ef72",
+        "text": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,const V& dimensions,const V& variables) const{auto v=call(5,acquisition_object({{\"definition\",definition},{\"dimensions\",dimensions},{\"variables\",variables}}));PreparedOutput out;out.output_id=text(field(v,\"output_id\"));const auto& vars=field(v,\"variables\");if(vars.kind!=V::Kind::array)throw std::runtime_error(\"Invalid output variables\");for(const auto& r:vars.elements)out.variables.push_back({text(field(r,\"variable_id\")),integer(field(r,\"byte_count\"))});return out;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Prepares request-owned output ID and variable byte-count receipts; overloads accept row count or nD dimensions, preserving existing publication owner and typed variable metadata. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        4
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "prepare_output",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "675f988d3b79d3e1351c4a8bd75e7b83d649b7823dc0e5fa083e32782788ef72",
+        "current_body_sha256": "95884eea871016f0b36f533bdde1b25d534310c678d83033c3fbf525c456efba",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::output_write|void (const PreparedOutput &, const char *, std::uint64_t, const void *, unsigned int) const",
+      "symbol": "gx::AcquisitionHost::output_write",
+      "receiver": "gx::AcquisitionHost",
+      "name": "output_write",
+      "signature_type": "void (const PreparedOutput &, const char *, std::uint64_t, const void *, unsigned int) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 60,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2844,
+        "source_excerpt": "void output_write(const PreparedOutput& output,const char* variable_id,std::uint64_t offset,const void* bytes,unsigned byte_count) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 61,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "703a21c25f73d164b4886eebb48ddad88fc3a07215b83f8a311a5c10e4c5fda2",
+        "text": "void AcquisitionHost::output_write(const PreparedOutput& out,const char* variable,std::uint64_t offset,const void* bytes,unsigned count) const{if(!count||count>65536||!bytes)throw std::runtime_error(\"Output chunk requires 1..65536 bytes\");call(6,acquisition_object({{\"output_id\",acquisition_text(out.output_id)},{\"variable_id\",acquisition_text(variable?variable:\"\")},{\"offset\",number(offset)}}),bytes,count);}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Sends nonnull local raw byte buffer of1..65536 bytes with output/variable ID and offset; CORE validates each bounded sequential write. The C++ pointer is process-local, cannot be a remote script pointer. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        3
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "output_write",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "703a21c25f73d164b4886eebb48ddad88fc3a07215b83f8a311a5c10e4c5fda2",
+        "current_body_sha256": "6d1d9d1bbb3ce17f895daff906301b71c471558a074321603044c857f7cb7d95",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::output_finish|PreparedReference (const PreparedOutput &) const",
+      "symbol": "gx::AcquisitionHost::output_finish",
+      "receiver": "gx::AcquisitionHost",
+      "name": "output_finish",
+      "signature_type": "PreparedReference (const PreparedOutput &) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 61,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2999,
+        "source_excerpt": "PreparedReference output_finish(const PreparedOutput& output) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 62,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "e0baf4a5be455a344f2c1877a7d67f53c56e65c0a1a2e66279f309306963b4bd",
+        "text": "PreparedReference AcquisitionHost::output_finish(const PreparedOutput& out) const{auto v=call(7,acquisition_object({{\"output_id\",acquisition_text(out.output_id)}}));return {text(field(v,\"output_id\"))};}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Requests existing CORE output owner to finish/seal the prepared output, returning opaque output ID rather than raw files. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        2
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "output_finish",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "e0baf4a5be455a344f2c1877a7d67f53c56e65c0a1a2e66279f309306963b4bd",
+        "current_body_sha256": "dcde8183cf0736cdbb56878860db42813380dc62b3feb50bf3912c507e6758c2",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::helper_call|AcquisitionValue (const char *, const AcquisitionValue &) const",
+      "symbol": "gx::AcquisitionHost::helper_call",
+      "receiver": "gx::AcquisitionHost",
+      "name": "helper_call",
+      "signature_type": "AcquisitionValue (const char *, const AcquisitionValue &) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 62,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3071,
+        "source_excerpt": "AcquisitionValue helper_call(const char* declared_helper_id,const AcquisitionValue& args) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 63,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "f01a5cef4b755b64137764d3e83ef7388be44881e06473c48998b70f3854d658",
+        "text": "AcquisitionValue AcquisitionHost::helper_call(const char* id,const V& args) const{return call(8,acquisition_object({{\"helper_id\",acquisition_text(id?id:\"\")},{\"args\",args}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Invokes a manifest-declared helper ID with bounded inert AcquisitionValue args through existing request owner; not arbitrary interpreter execution. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        1
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "helper_call",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "f01a5cef4b755b64137764d3e83ef7388be44881e06473c48998b70f3854d658",
+        "current_body_sha256": "1378291a919adfd0f8ddb7431256aba0ee2ff4b3ac5ac69f2cb9a11b80c1c921",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::scientific_spectrum_parse|AcquisitionValue (unsigned int, const char *, const AcquisitionValue &) const",
+      "symbol": "gx::AcquisitionHost::scientific_spectrum_parse",
+      "receiver": "gx::AcquisitionHost",
+      "name": "scientific_spectrum_parse",
+      "signature_type": "AcquisitionValue (unsigned int, const char *, const AcquisitionValue &) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 65,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3332,
+        "source_excerpt": "AcquisitionValue scientific_spectrum_parse(unsigned source_index,const char* format,const AcquisitionValue& options) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 64,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "04348f3a4790f19f7ab7b6eeed3e9490e8aee9a6a6eff5cecd10596ecf5da50b",
+        "text": "AcquisitionValue AcquisitionHost::scientific_spectrum_parse(unsigned index,const char* format,const V& options) const{return call(9,acquisition_object({{\"source_index\",number(index)},{\"format\",acquisition_text(format?format:\"\")},{\"options\",options}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Parses only an already granted source index with fixed common CORE parser and format/options; returns request-local parse token/source metadata, not path or Library authority. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        6
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "scientific_spectrum_parse",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "04348f3a4790f19f7ab7b6eeed3e9490e8aee9a6a6eff5cecd10596ecf5da50b",
+        "current_body_sha256": "21378df4d43cd32b8c2c4af5c3c5d6d0a58fb61ef0af1e41ab49367e714ff8b8",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    },
+    {
+      "signature_key": "gx::AcquisitionHost::scientific_spectrum_read|AcquisitionValue (const char *, std::uint64_t, unsigned int) const",
+      "symbol": "gx::AcquisitionHost::scientific_spectrum_read",
+      "receiver": "gx::AcquisitionHost",
+      "name": "scientific_spectrum_read",
+      "signature_type": "AcquisitionValue (const char *, std::uint64_t, unsigned int) const",
+      "kind": "CXXMethodDecl",
+      "access": "public",
+      "deleted": false,
+      "template_parameters": null,
+      "template_specialization_arguments": [],
+      "facet_kind": "ADMITTED_REQUEST_CONTROL_OR_BUFFER_FACADE",
+      "source": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 67,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3544,
+        "source_excerpt": "AcquisitionValue scientific_spectrum_read(const char* parse_token,std::uint64_t offset,unsigned count) const",
+        "commit": "97e06838dac4b61970843df0263d9582e42d9b06"
+      },
+      "implementation_evidence": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 65,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "5f83547e9e01bffb04d92e7708a523ce29022ce462d1e0cf79d0a9f2d33c08bf",
+        "text": "AcquisitionValue AcquisitionHost::scientific_spectrum_read(const char* token,std::uint64_t offset,unsigned count) const{if(!count||count>2048)throw std::runtime_error(\"Scientific source page requires 1..2048 rows\");return call(10,acquisition_object({{\"parse_token\",acquisition_text(token?token:\"\")},{\"offset\",number(offset)},{\"count\",number(count)}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      },
+      "source_reason": "Reads1..2048 source-data rows from request-local parse token, preserving granted source/parse authority; not unrestricted publication/Library access. Actual request256-bit scope identity, phase/output authority, admitted finite profile ops and live revocation/deadline checks remain in existing Acquisition broker.",
+      "lifetime_and_control": "The trusted current Acquisition request supplies callback/context and finite existing capability admission. Source reads return owned bounded bytes; output_write consumes caller bytes synchronously through its CORE-issued output/variable and sequential offset checks, never transports a pointer. Prepared IDs/parser token stay scoped to that request. Progress/cancel use its existing control owner; no detached source/path/publication grant is created. Exact overload declaration and implementation below retain nD dimensions vs row-count and progress counters.",
+      "existing_policy_row_indices": [
+        7
+      ],
+      "shared_facets": [
+        {
+          "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+          "operation": "scientific_spectrum_read",
+          "source": {
+            "source_path": "core/python/gxtxt_acquisition_cpp_v1.py",
+            "line": 18,
+            "end_line": 18,
+            "source_sha256": "90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947",
+            "source_excerpt": "API='ACQUISITION_HANDLER_PLUGIN_API_v1'"
+          },
+          "opcode_source": {
+            "source_path": "core/python/gxtxt_acquisition_native_worker_v1.py",
+            "line": 27,
+            "end_line": 27,
+            "source_sha256": "13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6",
+            "source_excerpt": "OPERATIONS={1:'source_info',2:'source_read',3:'progress',4:'cancelled',5:'prepare_output',6:'output_write',7:'output_finish',8:'helper_call',9:'scientific_spectrum_parse',10:'scientific_spectrum_read'}"
+          }
+        }
+      ],
+      "shared_facet_qualification": "Source-declared related facet/capability only. No argument/result/owner/Session alias equivalence or new provider registration is asserted.",
+      "alias_equivalence_proved": false,
+      "scientific_operation_identity_created": false,
+      "source_exclusion_decision": "NONE_ADDED_BY_THIS_SIGNATURE_APPENDIX",
+      "qualification": "AUTHOR_SOURCE_PROPOSAL_PENDING_CURRENT_COHERENT_MERGE_AND_INDEPENDENT_REVIEW",
+      "current_implementation_review": {
+        "receiver": "gx::AcquisitionHost",
+        "current_excerpt_sha256": "5f83547e9e01bffb04d92e7708a523ce29022ce462d1e0cf79d0a9f2d33c08bf",
+        "current_body_sha256": "5bc148351ba8e98de3ea53d2bc70a1a9be4eac7e1234aa26575a48e1effca63e",
+        "body_hash_scope": "EXACT_DEFINITION_BODY",
+        "definition_or_callsite_text_changed": false,
+        "body_or_excerpt_region_equal": true,
+        "exact_semantic_qualifiers": [
+          "Whole implementation file is unchanged from5c47; exact original receiver/value/lifetime semantics retained."
+        ],
+        "source_reference_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "review_source_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+        "current_source_bytes_verified_equal": true,
+        "full_alias_or_ABI_approval": false,
+        "qualification": "Exact source applicability only; callsites are not user callback definitions and defaulted destructor has no authored brace body."
+      }
+    }
+  ],
+  "signature_source_context_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+  "signature_scope_note": "Exact current header signatures, distinct from sealed census/omission identities. Existing operations and frontend surfaces preserved. Appendix makes no source exclusion, semantic alias or installed pass.",
+  "current_composition": {
+    "version": 2,
+    "state": "UNAPPLIED_SOURCE_ONLY_FIVE_POLICY_COMPOSITION",
+    "current_source_set_commit": "97e06838dac4b61970843df0263d9582e42d9b06",
+    "immutable_current_MAIN": "d8d0b7e5c4c65beadf6aa06a96cdd655fe656f7a",
+    "reviewed_sources_byte_equal_97": true,
+    "root209_request_sha256": "22a7c87051bade5674ae79b75f62ef974ff327d9eb9026ada89d32ab4a831d9b",
+    "historical_frozen_tasks8_policy_sha256": "b53f278f504a5540f12ae64a36be632ac1a42bada0e6dc0c5f2a441d3895452c",
+    "accepted_container_scope": {
+      "path": "bridge/SDK208_CONTAINER_DECISION.json",
+      "sha256": "6dd18ce21eee19ced94eb2d72b3dcea57473813c608099432de06a4f48add884",
+      "scope": "ADDITIVE_DOCUMENTATION_CONTAINERS_ONLY"
+    },
+    "context_scope": "Current declaration/implementation/ordinary/frontend/current-six source fields ONLY. Original source_context/controller/reason/test epochs and intentional184 Workspace/Context objects remain explicit historical provenance below. No history is called current.",
+    "current_generic_lifetime_qualification": "Exact native171/187/6 source qualifications remain per row; generic Script Bridge and finite native Host facades have different bounds and receiver lifetimes. All original safe methods remain visible.",
+    "full_alias_acceptance": false,
+    "semantic_or_C_ABI_acceptance": false,
+    "runtime_or_capability_grant": false,
+    "census_completeness_claim": false,
+    "final_MAIN_source_catalog_package_gate_pending": true
+  },
+  "source_context_commit_scope": "HISTORICAL original ordinary-operation/reason context, retained literally. The current declaration/reference source epoch is scoped separately below.",
+  "historical_source_objects": [
+    {
+      "pointer": "/cpp_signature_surfaces/0/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "f68c5a920ade360f4b0172705eef29cc3d28b75dc0e54d355eb33b6bc6c4e984",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 20,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 748,
+        "source_excerpt": "AcquisitionValue acquisition_text(std::string)"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/1/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "32df5a7dd50968073e5a0b96ad8828b069781492c15626d5f611320cb38d1ddb",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 21,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 796,
+        "source_excerpt": "AcquisitionValue acquisition_integer(std::int64_t)"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/2/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "91e4710fe0dc21dffa3202c94c97a10f717185ddbc3304a24317d9c97fc0b2b2",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 22,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 848,
+        "source_excerpt": "AcquisitionValue acquisition_number(double)"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/3/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "cdeff861d90e9d90ce3dc7a1f871965a91503d935fdf7001125685fe0b645400",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 23,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 893,
+        "source_excerpt": "AcquisitionValue acquisition_flag(bool)"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/4/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "9d989999a296990e483eed76ee7bc37edc3a85714aab6dfeaf4f1dfe984d5c28",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 24,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 934,
+        "source_excerpt": "AcquisitionValue acquisition_object(std::map<std::string,AcquisitionValue> = {})"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/5/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "630c40fce39a92ebd94b763dff0f25b467f3a8f41088baba920ee036d5ec8ef7",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 25,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1016,
+        "source_excerpt": "AcquisitionValue acquisition_array(std::vector<AcquisitionValue> = {})"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/6/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "c8e311878f867a39d0c41f40446f43ead2bf26ad4c93a886b93d08708df0dc10",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 48,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1827,
+        "source_excerpt": "SourceDescriptor source_info(unsigned source_index) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/7/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "238de2ecb902159da0f6a78f91f3b956bf229a256516d84d87c2051dfd19995f",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 49,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1885,
+        "source_excerpt": "SourceChunk source_read(unsigned source_index,std::uint64_t offset,unsigned count) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/8/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "d66edf47fc671d5944623e3b17385b0a8ffbcf2c6fae2a953c917af1ddd4e297",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 50,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 1972,
+        "source_excerpt": "bool cancelled() const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/9/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "7bb21bb8abcc409317047caceb0b1a4d14a74905b88ecf7123cff65908b5fa18",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 51,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2000,
+        "source_excerpt": "void progress(const char* phase,const char* message) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/10/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "9f9e97ab025fedca7604a9d5a62e0865f6efe5d8a0894056412e9c53f5a37b7f",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 52,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2064,
+        "source_excerpt": "void progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/11/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "38249da9a385ca66d565f8d07cd14cb5ba865d4324e3057764577144c95940dc",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 53,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2180,
+        "source_excerpt": "PreparedOutput prepare_output(const AcquisitionValue& definition,std::uint64_t row_count,const AcquisitionValue& variables) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/12/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "ab4f0be7d5971791d270512e5e7345b4548a20c7b34cb33abb1890bd9448edd3",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 57,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2553,
+        "source_excerpt": "PreparedOutput prepare_output(const AcquisitionValue& definition,const AcquisitionValue& dimensions,const AcquisitionValue& variables) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/13/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "175098517070e65865187c56f056c26c2fb09d0122e8962a4e183056d756dcb4",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 60,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2844,
+        "source_excerpt": "void output_write(const PreparedOutput& output,const char* variable_id,std::uint64_t offset,const void* bytes,unsigned byte_count) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/14/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "02b29ace808df40ebcde06a09442cbd3a12a5103e0de9159822eeaac30daf77b",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 61,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 2999,
+        "source_excerpt": "PreparedReference output_finish(const PreparedOutput& output) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/15/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "6e28d1c7d0863827c2f51b344797ecfe43ec227f3c3a67c5acda62369941c3c8",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 62,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3071,
+        "source_excerpt": "AcquisitionValue helper_call(const char* declared_helper_id,const AcquisitionValue& args) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/16/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "f8f16c7096c728d36986bdcec0051c7d2b9144e0e9dbbb90746662469100d524",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 65,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3332,
+        "source_excerpt": "AcquisitionValue scientific_spectrum_parse(unsigned source_index,const char* format,const AcquisitionValue& options) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/17/source",
+      "kind": "original_declaration_object",
+      "historical_scope": "Exact original object/epoch before this reviewed97 declaration projection; not current.",
+      "object_sha256": "99ff5d4fdb0ef79d12fa950c5eab4f900fc1d4e53fc4ae24223bf211ee905b8e",
+      "value": {
+        "path": "core/development/sdk/gxtxt_acquisition_sdk_v1.hpp",
+        "line": 67,
+        "sha256": "36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1",
+        "source_offset": 3544,
+        "source_excerpt": "AcquisitionValue scientific_spectrum_read(const char* parse_token,std::uint64_t offset,unsigned count) const"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/0/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "7eb4c252ca707c6e462494bcb41549138797e9f2ed1042a260fbc4fcb86184f1",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 11,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "04a1df1e221a4ca5a9586f1322d3dacb0d977484785c448bee52424b08eb03bb",
+        "text": "AcquisitionValue acquisition_text(std::string s){AcquisitionValue v;v.kind=AcquisitionValue::Kind::text;v.text=std::move(s);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/1/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "0420fe34062e7573668e05bbee8002af684248e0f675bd6a4f8125846fdc6d20",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 12,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "cf7d7245df4ac78dda256e543dd77f9c5c236f5536aca3ab6a070c258b67d378",
+        "text": "AcquisitionValue acquisition_integer(std::int64_t n){AcquisitionValue v;v.kind=AcquisitionValue::Kind::integer;v.integer=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/2/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "74bbb8cfdd5fec11fca7e81d00059baca405045ba633ec7557ee61aabd534561",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 13,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "436a6fb1cc612583a99e808bc2d16391eb31888974a07c70cef380f1feca67ab",
+        "text": "AcquisitionValue acquisition_number(double n){if(!std::isfinite(n))throw std::runtime_error(\"Metadata must be finite\");AcquisitionValue v;v.kind=AcquisitionValue::Kind::real;v.real=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/3/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "2128d74581f7658ab97b21ec82c4f14262720bb1862ab17f6f5a35d21d32a48f",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 14,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "0f9a99520cc86fb9ff7ff7ede7e04c0ef2dc61819dde73a52d58d323ebb5a356",
+        "text": "AcquisitionValue acquisition_flag(bool n){AcquisitionValue v;v.kind=AcquisitionValue::Kind::boolean;v.integer=n;return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/4/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "da7b24a3213826f305bfdb13233155cd64883a6891b85bcad581128e6591ba93",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 15,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "18be4f4ff38d52691a0f1619145a1fc86e793403f09dcec237a1465ff0f6f905",
+        "text": "AcquisitionValue acquisition_object(std::map<std::string,AcquisitionValue> m){AcquisitionValue v;v.kind=AcquisitionValue::Kind::object;v.fields=std::move(m);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/5/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "1f5c3427e72be6eb659937d47f246d96450a4c924405ecebd5ba80d0088284f7",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 16,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "654ec6fd54729d57bc460e4ff96c36fedb5b71048a4ed088b4aeb760bbfe7a29",
+        "text": "AcquisitionValue acquisition_array(std::vector<AcquisitionValue> a){AcquisitionValue v;v.kind=AcquisitionValue::Kind::array;v.elements=std::move(a);return v;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/6/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "7f8e4dd8d008c35031d85be466e356fb53bc664c36c064b83f879322c4cedd5b",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 54,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "39c878dabd421eb9abe453514dbbf136b3a15b4d5a2744a1b59940cff6d23ae6",
+        "text": "SourceDescriptor AcquisitionHost::source_info(unsigned index) const{return descriptor(call(1,acquisition_object({{\"source_index\",number(index)}})));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/7/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "6a717a638463b2aa974b44184c910e203280936cd899d4926da173b5da46165d",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 55,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "c647650a41fbb6f7655d1e5242d29b1468ece899448ff73858325ce9890659a6",
+        "text": "SourceChunk AcquisitionHost::source_read(unsigned index,std::uint64_t offset,unsigned count) const{if(!count||count>65536)throw std::runtime_error(\"Source chunk requires 1..65536 bytes\");auto v=call(2,acquisition_object({{\"source_index\",number(index)},{\"offset\",number(offset)},{\"count\",number(count)}}));SourceChunk c;c.offset=integer(field(v,\"offset\"));c.total_size=integer(field(v,\"total_size\"));c.eof=flag(field(v,\"eof\"));c.bytes=unbase64(text(field(v,\"bytes_base64\")));if(c.offset!=offset||c.bytes.size()!=integer(field(v,\"byte_count\"))||c.bytes.size()>count)throw std::runtime_error(\"Source chunk receipt differs\");return c;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/8/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "d0535b43988f2586acd1320c04dc7d68419f30a5a72482e1674b6714b0c0b819",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 56,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "3c9bd0909b13ebc67e637ca39293d949bb0771ab995cd60aa2507cec0c324b7a",
+        "text": "bool AcquisitionHost::cancelled() const{return flag(field(call(4,acquisition_object()),\"cancelled\"));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/9/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "bf685526f94426b4e359a7c065d54249aff09f8a920c4a3619aa11e3e68b999d",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 57,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "ec28204128333809206e4b9e4ea6f59bdc21e84f3ccca67e9319b5540ef052f7",
+        "text": "void AcquisitionHost::progress(const char* phase,const char* message) const{call(3,acquisition_object({{\"phase\",acquisition_text(phase?phase:\"\")},{\"message\",acquisition_text(message?message:\"\")}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/10/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "5358d3756bc835b544fa12bab5f5a6142eaf567766a125dcb8f5d50ec9717eb1",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 58,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "9e6eb7913d5252ea2d53eb7bc7467fb5dea52d3ef4c0f128e8f5f6e99d19824c",
+        "text": "void AcquisitionHost::progress(const char* phase,const char* message,std::uint64_t current,std::uint64_t total) const{call(3,acquisition_object({{\"phase\",acquisition_text(phase?phase:\"\")},{\"message\",acquisition_text(message?message:\"\")},{\"current\",number(current)},{\"total\",number(total)}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/11/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "504f35a7b09bbad04589fb2aed814a41221c3d05189d0d88160cae3d62e5c35c",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 59,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "a55f1a79e40e1baeca86b6b41eb799e5cb193274cdc9736120491e669369a579",
+        "text": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,std::uint64_t rows,const V& variables) const{auto v=call(5,acquisition_object({{\"definition\",definition},{\"row_count\",number(rows)},{\"variables\",variables}}));PreparedOutput out;out.output_id=text(field(v,\"output_id\"));const auto& vars=field(v,\"variables\");if(vars.kind!=V::Kind::array)throw std::runtime_error(\"Invalid output variables\");for(const auto& r:vars.elements)out.variables.push_back({text(field(r,\"variable_id\")),integer(field(r,\"byte_count\"))});return out;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/12/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "94949358a3e04abf0f4ed64eb42abb3e085fdbae31b15068bdefd0a0d52a049b",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 60,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "675f988d3b79d3e1351c4a8bd75e7b83d649b7823dc0e5fa083e32782788ef72",
+        "text": "PreparedOutput AcquisitionHost::prepare_output(const V& definition,const V& dimensions,const V& variables) const{auto v=call(5,acquisition_object({{\"definition\",definition},{\"dimensions\",dimensions},{\"variables\",variables}}));PreparedOutput out;out.output_id=text(field(v,\"output_id\"));const auto& vars=field(v,\"variables\");if(vars.kind!=V::Kind::array)throw std::runtime_error(\"Invalid output variables\");for(const auto& r:vars.elements)out.variables.push_back({text(field(r,\"variable_id\")),integer(field(r,\"byte_count\"))});return out;}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/13/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "95b5c44ff4f9951eff8098da39850a7b14a7329c85946d7495eda360617b52d5",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 61,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "703a21c25f73d164b4886eebb48ddad88fc3a07215b83f8a311a5c10e4c5fda2",
+        "text": "void AcquisitionHost::output_write(const PreparedOutput& out,const char* variable,std::uint64_t offset,const void* bytes,unsigned count) const{if(!count||count>65536||!bytes)throw std::runtime_error(\"Output chunk requires 1..65536 bytes\");call(6,acquisition_object({{\"output_id\",acquisition_text(out.output_id)},{\"variable_id\",acquisition_text(variable?variable:\"\")},{\"offset\",number(offset)}}),bytes,count);}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/14/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "eb456bdbf85660f5e5397093d2e6dfc47e44d15c4fb8655371f4a78ccbd37583",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 62,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "e0baf4a5be455a344f2c1877a7d67f53c56e65c0a1a2e66279f309306963b4bd",
+        "text": "PreparedReference AcquisitionHost::output_finish(const PreparedOutput& out) const{auto v=call(7,acquisition_object({{\"output_id\",acquisition_text(out.output_id)}}));return {text(field(v,\"output_id\"))};}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/15/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "c9963ea6662847a34e482273cc60b9d4af72879e1f374a5b533d7e2ec66ef313",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 63,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "f01a5cef4b755b64137764d3e83ef7388be44881e06473c48998b70f3854d658",
+        "text": "AcquisitionValue AcquisitionHost::helper_call(const char* id,const V& args) const{return call(8,acquisition_object({{\"helper_id\",acquisition_text(id?id:\"\")},{\"args\",args}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/16/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "094d79acbf1a3728eb9ca04e5bc756ccfd5c556bcce9b3ccdbee8508ef2af7c2",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 64,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "04348f3a4790f19f7ab7b6eeed3e9490e8aee9a6a6eff5cecd10596ecf5da50b",
+        "text": "AcquisitionValue AcquisitionHost::scientific_spectrum_parse(unsigned index,const char* format,const V& options) const{return call(9,acquisition_object({{\"source_index\",number(index)},{\"format\",acquisition_text(format?format:\"\")},{\"options\",options}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/cpp_signature_surfaces/17/implementation_evidence",
+      "kind": "original_implementation_object",
+      "historical_scope": "Original5c47 review-set object with its literal original epoch; unchanged historical provenance.",
+      "object_sha256": "69ce0f2ac37a286bcaa8438bbb58243db8fef1fd9caebcdbcb29d16f15342493",
+      "value": {
+        "path": "core/development/sdk/trusted_acquisition_adapter_v1.cpp",
+        "line": 65,
+        "sha256": "da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3",
+        "text_sha256": "5f83547e9e01bffb04d92e7708a523ce29022ce462d1e0cf79d0a9f2d33c08bf",
+        "text": "AcquisitionValue AcquisitionHost::scientific_spectrum_read(const char* token,std::uint64_t offset,unsigned count) const{if(!count||count>2048)throw std::runtime_error(\"Scientific source page requires 1..2048 rows\");return call(10,acquisition_object({{\"parse_token\",acquisition_text(token?token:\"\")},{\"offset\",number(offset)},{\"count\",number(count)}}));}",
+        "evidence_kind": "EXACT_DEFINITION"
+      }
+    },
+    {
+      "pointer": "/signature_source_context_commit",
+      "kind": "historical_owning_root",
+      "value": "5c47fbe50b1cf4cec28799d74cf643666b01e867",
+      "historical_scope": "Original owning-header metadata before reviewed97 projection."
+    },
+    {
+      "pointer": "/current_composition",
+      "kind": "historical_tasks8_composition37ec",
+      "value": {
+        "version": 1,
+        "source_context_commit": "37ec798342e90acd0b0906781f7db567db53b15d",
+        "accepted_original_shape_sha256": "1f672b433dc8328fca6de4a23cc85475f76bee4794f045c0ff9598470ee350b8",
+        "container_decision": {
+          "path": "bridge/SDK208_CONTAINER_DECISION.json",
+          "sha256": "6dd18ce21eee19ced94eb2d72b3dcea57473813c608099432de06a4f48add884",
+          "scope": "ADDITIVE_DOCUMENTATION_CONTAINERS_ONLY"
+        },
+        "historical_root_qualification_scope": "Original root/row source-context, reason/pin/format/pending labels remain retained historical proposal evidence; container acceptance is recorded here and is not semantic/alias/runtime/capability acceptance. Current Workspace6 presence is recorded only in its six versioned applicability blocks.",
+        "semantic_acceptance": false,
+        "full_alias_acceptance": false,
+        "runtime_or_capability_grant": false,
+        "final_c_w06_pass": false
+      },
+      "historical_scope": "Original frozen composition frame; no relabel of its historical source qualification."
+    }
+  ],
+  "successor_current_reference_composition": {
+    "version": 1,
+    "predecessor_handoff_sha256": "e0f432512de5388f6c284936f6328aef3a427cf2679e3a9a73a390d82e43da96",
+    "owner_review_handoff_sha256": "d848695004606ab3d19e31afe4af7cbb48b9fe392146820bdfb42f5089f3f8fa",
+    "current_reference_source_commit": "d8d0b7e5c4c65beadf6aa06a96cdd655fe656f7a",
+    "header_and_dependency_source_bytes_equal_97": true,
+    "exact_python_source_references": 30,
+    "finite_and_generic_current_qualification_corrections": 6,
+    "historical184_unchanged": true,
+    "full_alias_runtime_C_ABI_capability_census_approval": false
+  }
+}

@@ -8,8 +8,11 @@ catalog and `docs/api`. Public provider API manuals declared by installed module
 
 | Script operation | Arguments | Result |
 |---|---|---|
+| `api_info` | no arguments | Original api_name, integer api_version, source and complete ordered host_operations metadata |
 | `list` | optional query string | Documentation descriptors, with filesystem paths removed |
 | `read` | document ID returned by `list` | UTF-8 document text; files larger than 2 MiB are refused |
+| `resolve` | indexed document ID | Closed metadata including original source format and SHA; no paths |
+| `module_tutorials` | module ID | Ordered closed tutorial metadata; unknown module returns an empty list |
 
 Python and Octave use the same registered public operations:
 
@@ -130,9 +133,10 @@ text = gxtxt_api_call('DOCUMENTATION_BROWSER_API_v1', 'read', {'api:SOURCE_SURFA
 ```
 
 The runtime must provide the actual bridge functions/context; ordinary standalone
-Python/Octave sessions do not gain them from this Markdown. There is no generic
-C++ invoke and no typed `gx::Host` Documentation Browser method in the supported
-SDK. Development's supported document-read projection remains a distinct
+Python/Octave sessions do not gain them from this Markdown. Compiled C++ Viewers
+can call the same registered operations through the generic `Host.script_bridge`
+interface; it does not make raw Tcl GUI operations Script-callable. Development's
+supported document-read projection remains a distinct
 [Viewer Development](VIEWER_DEVELOPMENT_API_v1.md) contract.
 
 ## Resolver and failure boundaries
@@ -301,3 +305,45 @@ User Manual while preserving the original Markdown reference. View also exposes
 the existing shared HTML zoom operations (50–300%, 25% steps and reset100%) for
 the active manual/tutorial; unavailable or bounded actions are disabled. This
 changes presentation only, with source and native generation checks retained.
+
+
+## Operation-scoped Script coverage and data projections
+
+The source-adjacent policies beside the core index, independent module manual
+window and main Help browser identify the exact owner of all eight declared host
+operations. They document source constraints; they are not runtime registration
+or an independent approval. The current `list` owner already projects only
+`id`, `category`, `title`, `type`, `path`, `owner`, `version`; the Script converter
+then removes `path`. Package asset/manifest paths do not pass through that owner.
+
+Two pure data operations use fixed registered aliases to their unchanged original owners:
+
+| Declared owner | Script alias and arguments | Closed portable result |
+|---|---|---|
+| `documentationBrowserResolve id` | `resolve(document_id)`; one string | `id`, `category`, `title`, `type`, `owner`, `version`, `format`, `source_sha256` |
+| `documentationBrowserModuleTutorials module` | `module_tutorials(module_id)`; one string | Ordered descriptor list containing `id`, `category`, `title`, `type`, `owner`, `version` |
+
+Availability is determined by the actual shared Script registry. Author configured Python/Octave checks cover these aliases and unchanged `list`/`read`, installed package identity, original owner refusals, source/manifest drift restoration and fresh-context module removal. This evidence is not GUI, Supervisor, generic C++ or final independent acceptance.
+Resolve uses only an existing indexed ID, retains original installed-owner,
+containment and packaged manifest/source checks, and copies the owner's actual
+source SHA. It transports no path, asset root or manifest location. Tutorials
+uses the original catalog filter/order; an unknown module yields the original
+empty list, without substituting another module's tutorials. No new document
+store, resolver or file-read-by-path operation is added.
+
+The six GUI operations have distinct host constraints:
+
+| Operation | Exact host ownership |
+|---|---|
+| `documentationBrowserOpenReferenceWindow` | Validates the original confined host path, then selects/renders/raises/focuses an actual owned module window. A raw path is not portable Script authority. |
+| `documentationBrowserOpenApiWindow` | Selects the actual installed reference owner and its live manual tab/render/search widgets; returns that host's Tk window. |
+| `documentationBrowserOpenModuleWindow` | Owns a reusable Tk toplevel, history, search and render resources. It deliberately survives its requesting Viewer; a copied parent string is not a lifetime grant. |
+| `documentationBrowserManualInspect` | Requires the owned window's exact current native ID and source-correlated live renderer receipt. Indexed metadata cannot represent presentation or verify pixels. |
+| `documentationBrowserAttachViewerHelp` | Modifies an eligible actual View's menu/F1 callbacks while preserving plugin-local ownership; it has no stable data result. |
+| `documentationBrowserOpenApi` | Mutates specifically MAIN's `.top.nb.help` notebook and root; an auxiliary interpreter does not own those widgets. |
+
+Indexed `list`/`read` and planned metadata projections provide data alternatives;
+they do not claim equivalent GUI effects, callback ownership or render inspection.
+These individual constraints do not exclude pure metadata from safe bindings.
+
+The `api_info` alias calls the original `documentationBrowserApiInfo` metadata owner. Its `host_operations` list is descriptive; it does not authorize the six GUI operations. This additional metadata profile is distinct from built-in Script registry introspection and from the eight host-operation source profiles. Configured Python/Octave checks compare all original fields and list order and keep existing data-alias controls; final common-source and independent qualification remain pending.

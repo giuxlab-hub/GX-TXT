@@ -31,7 +31,8 @@ def source(path):
         nucleus = {"H": "1H", "HN": "1H", "N": "15N", "CO": "13C", "C": "13C", "CA": "13C", "CB": "13C"}.get(label.upper(), label)
         ppm = np.asarray(uc.ppm_scale(), dtype=np.float64)
         axes.append(dict(label=label, nucleus=nucleus, ppm=ppm,
-                         frequency_mhz=float(d.get(f"FDF{number}OBS", 0))))
+                         frequency_mhz=float(d.get(f"FDF{number}OBS", 0)),
+                         spectral_width_hz=float(d[f"FDF{number}SW"])))
     return d, array, axes
 
 
@@ -44,7 +45,7 @@ def inspect(path):
     emit("minimum", float(np.nanmin(array)))
     emit("maximum", float(np.nanmax(array)))
     for i, axis in enumerate(axes, 1):
-        for key in ("label", "nucleus", "frequency_mhz"):
+        for key in ("label", "nucleus", "frequency_mhz", "spectral_width_hz"):
             emit(f"axis_{i}_{key}", axis[key])
         emit(f"axis_{i}_ppm_first", axis["ppm"][0])
         emit(f"axis_{i}_ppm_last", axis["ppm"][-1])

@@ -18,7 +18,7 @@ from matplotlib.ft2font import FT2Font
 from PIL import Image
 from pypdf import PdfReader, PdfWriter, Transformation
 
-PAPERS={'A4':(210.,297.),'A3':(297.,420.),'LETTER':(215.9,279.4)}
+PAPERS={'A4':(210.,297.),'A3':(297.,420.),'LETTER':(215.9,279.4),'SLIDE16_9':(180.,320.)}
 PT=72/25.4
 matplotlib.rcParams['pdf.fonttype']=42
 matplotlib.rcParams['text.usetex']=False
@@ -55,7 +55,7 @@ def text_at(figure,x_mm,y_mm,text,width_mm,height_mm,size=8,**options):
 def figure(width,height,background='white'):
     return plt.figure(figsize=(width/25.4,height/25.4),facecolor=background)
 
-def table_pdf(item, path, width, height, margin):
+def table_pdf(item, path, width, height, margin, background='white'):
     columns=item['columns']; rows=item['rows']; source_rows=item['source_rows']
     if not columns: raise ValueError('Print table has no explicitly selected columns')
     if len(rows)!=len(source_rows): raise ValueError('Print source-row identity count differs')
@@ -89,7 +89,7 @@ def table_pdf(item, path, width, height, margin):
                 page_count+=1
                 if framed and page_count>1: raise ValueError(f"Poster table {item['id']} overflows its frame: enlarge it, reduce its explicit row range or choose a readable smaller font")
                 if page_count>200: raise ValueError('Table exceeds the 200-page print limit; choose a smaller explicit row/column range')
-                fig=figure(width,height,style.get('background','white') if framed else 'white')
+                fig=figure(width,height,style.get('background','white') if framed else background)
                 color=style.get('foreground','#000000') if framed else '#000000'
                 text_at(fig,margin,margin if framed else margin+12,'\n'.join(caption_lines),width,height,caption_size,color=color)
                 if not framed:text_at(fig,margin,heading_top-5,f"Dataset {item['source_id']} · columns {first+1}–{first+len(band)} of {len(columns)}",width,height,7)
@@ -111,7 +111,7 @@ def table_pdf(item, path, width, height, margin):
                 if not rows: break
     return page_count
 
-def text_pdf(item,path,width,height,margin):
+def text_pdf(item,path,width,height,margin,background='white'):
     framed=item.get('_poster_frame',False);style=item.get('style',{})
     size=float(style.get('font_size',10)) if framed else 10
     text=item['text'];lines=wrap(text,width-2*margin,size)
@@ -127,7 +127,7 @@ def text_pdf(item,path,width,height,margin):
     if count>200: raise ValueError('Text exceeds the 200-page print limit')
     with PdfPages(path) as pdf:
         for first in range(0,max(1,len(lines)),per_page):
-            fig=figure(width,height,style.get('background','white') if framed else 'white')
+            fig=figure(width,height,style.get('background','white') if framed else background)
             color=style.get('foreground','#000000') if framed else '#000000'
             text_at(fig,margin,margin if framed else margin+12,'\n'.join(caption_lines),width,height,caption_size,color=color)
             for row,line in enumerate(lines[first:first+per_page]):
@@ -223,18 +223,30 @@ def _poster_asset(item,assets):
     with destination.open('xb') as stream:writer.write(stream)
     return destination,ppi,pixels
 
+def _paper_page(width,height,background):
+    buffer=BytesIO();fig=figure(width,height,background)
+    with PdfPages(buffer) as pdf:pdf.savefig(fig)
+    plt.close(fig);buffer.seek(0)
+    return PdfReader(buffer).pages[0]
+
 def _compose_poster(document,output,assets,width,height):
     items=document['items']
-    if not items:raise ValueError('Add at least one poster object')
-    count=max(int(item['frame']['page']) for item in items)
+    slides=document.get('slides') if document['page'].get('layout_mode')=='slides' else None
+    if slides is None and not items:raise ValueError('Add at least one poster object')
+    count=len(slides) if slides is not None else max(int(item['frame']['page']) for item in items)
     if not 1<=count<=200:raise ValueError('Poster exceeds the 200-page limit')
+    if slides is not None:
+        ids=[slide['id'] for slide in slides]
+        if len(set(ids))!=count:raise ValueError('Duplicate slide identity')
+        for item in items:
+            if item.get('slide_id') not in ids or int(item['frame']['page'])!=ids.index(item['slide_id'])+1:
+                raise ValueError('Slide object identity differs from its deck page')
     writer=PdfWriter();records=[];objects=[];notices=[]
     for page in range(1,count+1):
-        buffer=BytesIO();fig=figure(width,height,document['page'].get('background','#ffffff'))
-        with PdfPages(buffer) as pdf:pdf.savefig(fig)
-        plt.close(fig);buffer.seek(0)
-        writer.add_page(PdfReader(buffer).pages[0])
+        slide=slides[page-1] if slides is not None else {}
+        writer.add_page(_paper_page(width,height,slide.get('background',document['page'].get('background','#ffffff'))))
         records.append(dict(width_pt=width*PT,height_pt=height*PT,items=[]))
+        if slides is not None:records[-1].update(slide_id=slide['id'],title=slide['title'],background=slide['background'])
     for item in items:
         frame=item['frame'];x,y,w,h=[float(frame[key]) for key in ('x_mm','y_mm','width_mm','height_mm')]
         if not all(math.isfinite(value) for value in (x,y,w,h)) or min(x,y)<0 or min(w,h)<1 or x+w>width+1e-7 or y+h>height+1e-7:raise ValueError(f"Invalid physical poster frame for {item['id']}")
@@ -261,7 +273,9 @@ def _compose(document, output, assets):
     if document.get('schema')!='gxtxt.print_materialized.v1': raise ValueError('Unknown materialized print schema')
     page=document['page'];width,height=PAPERS[page['paper']]
     if page['orientation']=='landscape': width,height=height,width
-    if page.get('layout_mode','grid')=='poster':return _compose_poster(document,output,assets,width,height)
+    if page.get('layout_mode','grid')=='slides':
+        if page['paper']!='SLIDE16_9' or page['orientation']!='landscape':raise ValueError('Slides require 16:9 landscape')
+    if page.get('layout_mode','grid') in ('poster','slides'):return _compose_poster(document,output,assets,width,height)
     margin=float(page['margin_mm']);gap=float(page['gap_mm'])
     rows,cols=int(page['rows']),int(page['columns'])
     if not 1<=rows<=4 or not 1<=cols<=4: raise ValueError('Invalid print N-up grid')
@@ -281,7 +295,7 @@ def _compose(document, output, assets):
         if min(cell_width,cell_height)<25: raise ValueError('The selected N-up grid leaves no legible artwork area')
         per=rows*cols
         for first in range(0,len(pending),per):
-            target=writer.add_blank_page(width*PT,height*PT);captions=[];ids=[]
+            target=writer.add_page(_paper_page(width,height,page.get('background','#ffffff')));captions=[];ids=[]
             for slot,(item,source) in enumerate(pending[first:first+per]):
                 row,col=divmod(slot,cols);x=margin+col*(cell_width+gap);top=top_margin+8+row*(cell_height+gap)
                 caption_lines=wrap(item['caption'],cell_width,8) if page['captions'] else []
@@ -310,8 +324,8 @@ def _compose(document, output, assets):
         kind=item['kind'];temporary=assets/(item['id']+'.pdf')
         if kind in ('table','text','metadata'):
             flush()
-            if kind=='table': table_pdf(item,temporary,width,height,margin)
-            else: text_pdf(item,temporary,width,height,margin)
+            if kind=='table': table_pdf(item,temporary,width,height,margin,page.get('background','#ffffff'))
+            else: text_pdf(item,temporary,width,height,margin,page.get('background','#ffffff'))
             for source in PdfReader(temporary).pages:
                 target=writer.add_page(source);append_record(target,[item['id']])
         else:
@@ -340,7 +354,7 @@ def _compose(document, output, assets):
 def compose(document, output):
     output=Path(output);output.parent.mkdir(parents=True,exist_ok=True)
     if output.exists(): raise FileExistsError('Refusing an existing managed PDF destination')
-    if document.get('page',{}).get('layout_mode','grid')=='poster':
+    if document.get('page',{}).get('layout_mode','grid') in ('poster','slides'):
         assets=output.parent/'objects';assets.mkdir()
         return _compose(document,output,assets)
     with tempfile.TemporaryDirectory(prefix='.gxtxt-print-assets-',dir=output.parent) as scratch:

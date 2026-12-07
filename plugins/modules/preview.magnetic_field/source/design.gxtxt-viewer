@@ -1,0 +1,34 @@
+schema gxtxt.viewer_design.v1
+title {Magnetic Field Preview}
+module_id preview.magnetic_field
+provider_id magnetic_field
+version 1.0.0
+geometry 1000x700
+target preview
+preview {dataset_contracts {table.generic;measurement.numeric_array;scientific.publication} view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    mode_changed {arguments {window action} effect presentation}
+    render {arguments {window action} effect presentation}
+}
+components {
+    {id view_label type label parent toolbar properties {text View} layout {row 0 column 0 sticky w padding 4}}
+    {id view type combobox parent toolbar properties {choices {2D 3D} default 2D width 5 change_action mode_changed} layout {row 0 column 1 sticky w padding 4}}
+    {id render_button type action parent toolbar properties {label Render action render} layout {row 0 column 2 sticky w padding 4}}
+    {id source_label type label parent toolbar properties {wraplength 280} layout {row 0 column 3 sticky w padding 4}}
+    {id reference type label parent inspector properties {wraplength 530} layout {row 0 column 0 sticky w padding 4}}
+    {id direction type panel parent inspector properties {} layout {row 1 column 0 sticky w}}
+    {id x_label type label parent direction properties {text {Axis X}} layout {row 0 column 0 sticky w padding 3}}
+    {id y_label type label parent direction properties {text {Axis Y}} layout {row 0 column 1 sticky w padding 3}}
+    {id z_label type label parent direction properties {text {Axis Z}} layout {row 0 column 2 sticky w padding 3}}
+    {id angle_label type label parent direction properties {text {Angle (°)}} layout {row 0 column 3 sticky w padding 3}}
+    {id offset_label type label parent direction properties {text {Offset (m)}} layout {row 0 column 4 sticky w padding 3}}
+    {id axis_x type entry parent direction properties {default 1 width 6} layout {row 1 column 0 sticky w padding 3}}
+    {id axis_y type entry parent direction properties {default 0 width 6} layout {row 1 column 1 sticky w padding 3}}
+    {id axis_z type entry parent direction properties {default 0 width 6} layout {row 1 column 2 sticky w padding 3}}
+    {id angle type entry parent direction properties {default 0 width 8} layout {row 1 column 3 sticky w padding 3}}
+    {id offset type entry parent direction properties {default 0 width 10} layout {row 1 column 4 sticky w padding 3}}
+    {id field_panel type panel parent canvas properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id status type label parent inspector properties {wraplength 520} layout {row 2 column 0 sticky ew weight 1 padding 4}}
+}

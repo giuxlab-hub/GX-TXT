@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native_cad_sketch_scene_exp01.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive NATIVE2D_API_v1 / Native3D GUI Host display bindings. No second
 # scientific scene, solver, selection authority, History or Document registry.

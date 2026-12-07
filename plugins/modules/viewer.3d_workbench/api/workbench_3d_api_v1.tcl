@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: workbench_3d_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Native3D owns all scientific geometry. This module owns semantic UI state.
 namespace eval ::GX::Workbench3D {
     variable module viewer.3d_workbench;variable provider workbench_3d
@@ -15,6 +17,7 @@ namespace eval ::GX::Workbench3D {
     variable measurementKind distance
     variable cleanupNotice {}
     variable allocationCounters {}
+    variable projectedLayers {};variable presentationSession {}
     variable extrusionTargets {};variable keepExtrusionTool 0
     # Tk presentation destinations are process-local, never scientific payload.
     variable guiHost {};variable planarHosts {}
@@ -71,6 +74,8 @@ proc ::GX::Workbench3D::nextId {key prefix} {
 proc ::GX::Workbench3D::payload {{history {}}} {
     variable model;variable historyContext;variable allocationCounters;variable legacyHistoryArchive
     set result [dict create model [dict remove $model scientific_recipe] undo {} redo {} allocation_counters [allocationMerge $allocationCounters $model]]
+    variable scene
+    if {$scene ne {}} {dict set result presentation_layers [workspaceExternalLayers]}
     if {$history eq {} && $historyContext ne {}} {set history [::GX::scientificHistoryViewerRecord $historyContext]}
     if {$history ne {}} {dict set result scientific_history $history}
     if {$legacyHistoryArchive ne {}} {dict set result legacy_history_archive $legacyHistoryArchive}
@@ -80,6 +85,9 @@ proc ::GX::Workbench3D::checkpoint {} {
     variable historyContext;variable document;variable recoveryNotice
     ::GX::scientificHistoryViewerRecordOperation $historyContext {Save Workbench settings} [historyCapture]
     set result [::GX::scientificHistoryViewerFlush $historyContext]
+    # A presentation-only edit can leave the scientific History revision unchanged.
+    # Flush finishes its writer first. Project only if its commit callback did not.
+    if {[workspaceDirty]} {historyProject [::GX::scientificHistoryViewerRecord $historyContext]}
     if {[catch {::GX::workbenchRecoveryCheckpoint $document [dict create operation save_history module_id viewer.3d_workbench]} message]} {set recoveryNotice "Workspace saved; recovery checkpoint unavailable: $message"} else {set recoveryNotice {}}
     ::GX::interactiveDocumentResourceCollect $document
     return $result
@@ -197,6 +205,26 @@ proc ::GX::Workbench3D::restore {} {
 }
 proc ::GX::Workbench3D::refresh {} {
     variable panel;variable model;variable module;variable provider;variable preview;variable selection
+    variable projectedLayers
+    set wanted {}
+    foreach group {objects profiles} {
+        dict for {id record} [dict get $model $group] {
+            if {[dict exists $record display_geometry]} {dict set wanted $id [dict get $record display_geometry sha256]}
+        }
+    }
+    set mounted [::GX::viewerLayerIds $module $provider]
+    dict for {id digest} $wanted {
+        if {$id in $mounted && ![workspaceOwnsProjection $id [::GX::viewerLayerGet $module $provider $id]]} {
+            error "Workbench geometry ID '$id' conflicts with an existing Viewer layer"
+        }
+    }
+    dict for {id digest} $projectedLayers {
+        if {[dict exists $wanted $id]} continue
+        if {$id in $mounted && [workspaceOwnsProjection $id [::GX::viewerLayerGet $module $provider $id]]} {
+            ::GX::viewerLayerRemove $module $provider $id
+        }
+        dict unset projectedLayers $id
+    }
     set havePanel [expr {$panel ne {}&&[winfo exists $panel]}]
     foreach {field label} {distance {Signed extrusion distance} dimensions {Box dimensions (X Y Z)} radius {Cylinder radius} height {Cylinder height}} {
         if {[winfo exists $panel.${field}Label]} {$panel.${field}Label configure -text "$label ([dict get $model working_unit])" -wraplength 280 -justify left}
@@ -205,13 +233,16 @@ proc ::GX::Workbench3D::refresh {} {
     dict for {id record} [dict get $model objects] {
         if {$havePanel} {$panel.objects insert {} end -id $id -text [dict get $record name] -values [list [dict get $record kind] [dict get $record group] [dict get $record visible] [dict get $record locked]]}
         renderResource [dict get $record display_geometry] $id [dict merge [dict get $record style] [dict create visible [dict get $record visible]]]
+        dict set projectedLayers $id [dict get $wanted $id]
     }
     dict for {id record} [dict get $model profiles] {
         set visible [::GX::datasetPublicationV2DictDefault $record visible 1];set locked [::GX::datasetPublicationV2DictDefault $record locked 0]
         if {$havePanel} {$panel.objects insert {} end -id $id -text "Profile: [dict get $record name]" -values [list profile {} $visible $locked]}
-        if {[dict exists $record display_geometry]} {renderResource [dict get $record display_geometry] $id [dict merge [dict create kind trajectory base_color {1;0.6;0.1} line_width 3 representation wireframe visible $visible] [::GX::datasetPublicationV2DictDefault $record style {}]]}
+        if {[dict exists $record display_geometry]} {
+            renderResource [dict get $record display_geometry] $id [dict merge [dict create kind trajectory base_color {1;0.6;0.1} line_width 3 representation wireframe visible $visible] [::GX::datasetPublicationV2DictDefault $record style {}]]
+            dict set projectedLayers $id [dict get $wanted $id]
+        }
     }
-    foreach id [::GX::viewerLayerIds $module $provider] {if {![dict exists $model objects $id]&&![dict exists $model profiles $id]&&$id ne "operation_preview"} {::GX::viewerLayerRemove $module $provider $id}}
     if {$havePanel} {
         $panel.profile configure -values [dict keys [dict get $model profiles]]
         $panel.target configure -values [dict keys [dict get $model objects]]
@@ -1038,7 +1069,11 @@ proc ::GX::Workbench3D::buildPanel {window} {
     ttk::button $panel.meshPair -text "Append / merge / stitch / bridge meshes…" -command [list ::GX::Workbench3D::safe ::GX::Workbench3D::meshPairForm];pack $panel.meshPair -fill x
     ttk::button $panel.extrusionTargets -text "Extrusion targets / keep tool…" -command [list ::GX::Workbench3D::safe ::GX::Workbench3D::extrusionTargetsForm];pack $panel.extrusionTargets -fill x
     ttk::button $panel.details -text "Name / visibility / lock / attributes…" -command [list ::GX::Workbench3D::safe ::GX::Workbench3D::detailsForm];pack $panel.details -fill x
-    foreach {key label script} {planarSection {Edit section in Curve Workbench…} {::GX::Workbench3D::planarEditSelected section} planarProjection {Edit projection in Curve Workbench…} {::GX::Workbench3D::planarEditSelected projection} loadProfile {Load profile on working plane} {::GX::Workbench3D::loadProfile} primitiveGo {Create primitive} {::GX::Workbench3D::createPrimitive} preview {Preview extrusion} {::GX::Workbench3D::extrudePreview} accept {Accept preview} {::GX::Workbench3D::acceptPreview} cancel {Cancel preview} {::GX::Workbench3D::cancelPreview;::GX::Engine3D::rerender} edit {Edit / derive selected…} {::GX::Workbench3D::editForm} inspect {Inspect area / volume / diagnostics} {::GX::Workbench3D::inspectSelected} undo Undo {::GX::Workbench3D::undoRedo undo} redo Redo {::GX::Workbench3D::undoRedo redo} publish {Publish selected as Dataset…} {::GX::Workbench3D::publish} save {Save Workbench state} {::GX::Workbench3D::checkpoint}} {
+    foreach {key mode} {planarSection section planarProjection projection} {
+        ttk::button $panel.$key -text "Edit $mode in Curve Workbench…" -command [list ::GX::Workbench3D::planarEditFromPanel $mode]
+        pack $panel.$key -fill x -pady 1
+    }
+    foreach {key label script} {loadProfile {Load profile on working plane} {::GX::Workbench3D::loadProfile} primitiveGo {Create primitive} {::GX::Workbench3D::createPrimitive} preview {Preview extrusion} {::GX::Workbench3D::extrudePreview} accept {Accept preview} {::GX::Workbench3D::acceptPreview} cancel {Cancel preview} {::GX::Workbench3D::cancelPreview;::GX::Engine3D::rerender} edit {Edit / derive selected…} {::GX::Workbench3D::editForm} inspect {Inspect area / volume / diagnostics} {::GX::Workbench3D::inspectSelected} undo Undo {::GX::Workbench3D::undoRedo undo} redo Redo {::GX::Workbench3D::undoRedo redo} publish {Publish selected as Dataset…} {::GX::Workbench3D::publish} save {Save Workbench state} {::GX::Workbench3D::checkpoint}} {
         ttk::button $panel.$key -text $label -command [list ::GX::Workbench3D::safe $script];pack $panel.$key -fill x -pady 1
     }
     ttk::label $panel.status -textvariable ::GX::Workbench3D::status -wraplength 425;pack $panel.status -fill x
@@ -1109,7 +1144,10 @@ proc ::GX::Workbench3D::activateDocument {{context {}}} {
         ::GX::Engine3D::configureHost $module $provider [dict create close ::GX::Workbench3D::close edit ::GX::Workbench3D::hostEdit selection ::GX::Workbench3D::hostSelection]
     }
     set recoveryNotice {}
-    set docs [::GX::nativeWorkspaceQuery $provider $module]
+    # Discover an existing Workspace only when the caller supplied no identity.
+    # The first Workspace is created below through the normal document owner.
+    set docs {}
+    if {!$forceNew && $requested eq {}} {set docs [::GX::_nativeWorkspaceQueryIfPresent $provider $module]}
     if {!$forceNew && ($requested ne {} || [llength $docs])} {
         if {$requested ne {}} {set document $requested} else {set document [dict get [lindex $docs end] id]}
         if {[dict exists $context recovery_choice]} {
@@ -1128,6 +1166,7 @@ proc ::GX::Workbench3D::activateDocument {{context {}}} {
         # Upgrade older documents using every retained semantic snapshot.
         foreach snapshot [linsert [concat $oldUndo $oldRedo] 0 $model] {set allocationCounters [allocationMerge $allocationCounters $snapshot]}
     } else {
+        if {$forceNew} {workspaceGuardLegacyManifest}
         set model [defaultModel];set historyContext {};set legacyHistoryArchive {};set allocationCounters {}
         set name [::GX::datasetPublicationV2DictDefault $context workspace_name [::GX::sessionWorkspaceAvailableName {3D Workbench}]]
         set document [dict get [::GX::sessionWorkspaceCreate $provider $name [payload]] id]
@@ -1137,18 +1176,23 @@ proc ::GX::Workbench3D::activateDocument {{context {}}} {
     if {[dict exists $model tool_settings]} {dict for {key value} [dict get $model tool_settings] {if {$key in {dataset x y distance mode target profile nextName primitive dimensions radius height resultId exportFormat editAction closedProfile includeProfile convertProfileUnits assumeProfileUnit extrusionTargets keepExtrusionTool}} {set ::GX::Workbench3D::$key $value}}}
     set ::GX::Workbench3D::requestedUnit [dict get $model working_unit]
     if {[dict get [::GX::workbenchRecoveryInspect $document] status] ne "corrupt"&&[catch {::GX::workbenchRecoveryBegin $document} recoveryMessage]} {set ::GX::Workbench3D::recoveryNotice "Recovery journal unavailable: $recoveryMessage"}
-    restore
+    set legacyPresentation [workspaceRestoreScene $payload $forceNew]
     set legacyHistoryArchive [::GX::datasetPublicationV2DictDefault $payload legacy_history_archive {}]
     set history [historyImport $payload]
     set callbacks [dict create capture ::GX::Workbench3D::historyCapture restore ::GX::Workbench3D::historyRestore commit ::GX::Workbench3D::historyProject guard ::GX::Workbench3D::historyGuard document_id $document parent . error ::GX::Workbench3D::historyError]
     if {[dict exists $context recovery_choice]} {dict set callbacks recovery_choice [dict get $context recovery_choice]}
     set historyContext [::GX::scientificHistoryContextAttach $module $callbacks $history]
+    workspaceApplyLegacyPresentation $legacyPresentation
     set summary [::GX::scientificHistoryViewerSummary $historyContext]
     if {[dict exists $summary legacy_history_archive]} {set legacyHistoryArchive [dict get $summary legacy_history_archive]}
     if {[dict exists $model scientific_recipe]} {dict unset model scientific_recipe}
     set status [expr {$forceNew ? {New empty geometry Document.} : {Opened canonical geometry Document.}}]
     lifecycleAttach
     set ::GX::Workbench3D::workspacePresentation [workspacePresentationCapture]
+    if {![dict exists $payload presentation_layers] && [dict get $::GX::Workbench3D::workspacePresentation presentation_layers] ne {}} {
+        # Recovered Session-only bindings still require a durable Workspace Save.
+        dict unset ::GX::Workbench3D::workspacePresentation presentation_layers
+    }
     return $document
 }
 proc ::GX::Workbench3D::open {{context {}}} {
@@ -1159,9 +1203,26 @@ proc ::GX::Workbench3D::open {{context {}}} {
         return $::GX::Engine3D::window
     }
     ::GX::Engine3D::configureHost $module $provider [dict create panel ::GX::Workbench3D::buildPanel close ::GX::Workbench3D::close edit ::GX::Workbench3D::hostEdit selection ::GX::Workbench3D::hostSelection]
-    activateDocument $context
-    set result [::GX::Engine3D::backend open [::GX::viewerSceneResolve $module $provider]]
-    sketchPresentSaved
+    set session [::GX::interactiveDocumentSessionToken]
+    set previous [::GX::_viewerProviderLayerRecords $module $provider]
+    set previousView [::GX::viewerSceneGet $module $provider]
+    set previousScene $scene
+    set previousSession $::GX::Workbench3D::presentationSession
+    set previousProjection $::GX::Workbench3D::projectedLayers
+    try {
+        activateDocument $context
+        set result [::GX::Engine3D::backend open [::GX::viewerSceneResolve $module $provider]]
+        sketchPresentSaved
+    } on error {message options} {
+        if {$scene ne {} && $scene ne $previousScene && [catch {workspaceCloseHost} cleanup]} {append message "; Workbench cleanup failed: $cleanup"}
+        if {$session eq [::GX::interactiveDocumentSessionToken]} {
+            ::GX::_viewerProviderInstallLayerRecords $module $provider $previous
+            ::GX::viewerSceneSet $module $provider $previousView
+            set ::GX::Workbench3D::projectedLayers $previousProjection
+            set ::GX::Workbench3D::presentationSession $previousSession
+        }
+        return -options $options $message
+    }
     return $result
 }
 proc ::GX::Workbench3D::guiMount {parent {context {}}} {

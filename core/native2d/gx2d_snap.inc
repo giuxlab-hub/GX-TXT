@@ -2,14 +2,14 @@
 /* Exact Native scene search, never a display/LOD approximation. */
 static gx2d_status snap_vertex(const gx2d_scene *s,gx2d_point query,double radius,
     const gx2d_id *excluded,size_t excluded_count,int endpoints,int device,gx2d_hit *out) {
-    gx2d_id *ids=NULL;size_t count=0,i,j,k;gx2d_status code;gx2d_hit best;
+    gx2d_id *ids=NULL;size_t count=0,i,j,next=0;gx2d_status code;gx2d_hit best;
     long double distance=radius;int found=0;
     if(!s||!out||!finite2(query)||!isfinite(radius)||radius<0||
         (excluded_count&&!excluded)||(endpoints!=0&&endpoints!=1))return GX2D_INVALID;
-    if(excluded_count){code=cad_expand(s,excluded,excluded_count,&ids,&count);if(code!=GX2D_OK)return code;}
+    if(excluded_count){code=cad_snap_exclusions(s,excluded,excluded_count,&ids,&count);if(code!=GX2D_OK)return code;}
     for(i=0;i<s->object_count;++i) {
         const object *o=&s->objects[i];if(o->kind==GX2D_GROUP||!can_select(s,o))continue;
-        for(k=0;k<count&&ids[k]!=o->id;++k){}if(k<count)continue;
+        if(cad_snap_is_excluded(ids,count,&next,o->id))continue;
         for(j=0;j<o->count;++j) {
             gx2d_point candidate=o->points[j];long double dx,dy,d;
             if(endpoints&&o->kind==GX2D_CURVE&&j>0&&j+1<o->count&&!o->breaks[j-1]&&!o->breaks[j])continue;
@@ -38,7 +38,7 @@ gx2d_status gx2d_gizmo_snap_translation(const gx2d_scene *s,gx2d_gizmo_handle ha
     gx2d_scene captured;gx2d_point probe,device,delta;gx2d_hit hit;gx2d_status code;
     if(!s||!translation||!snapped||!target||!finite2(pivot)||!finite2(requested)||
         (handle!=GX2D_HANDLE_X&&handle!=GX2D_HANDLE_Y&&handle!=GX2D_HANDLE_FREE))return GX2D_INVALID;
-    if(excluded_count>65536||(excluded_count&&!excluded))return GX2D_INVALID;
+    if(excluded_count>PTRDIFF_MAX/sizeof(*excluded)||(excluded_count&&!excluded))return GX2D_INVALID;
     for(size_t i=0;i<excluded_count;++i)if(!cobj(s,excluded[i]))return GX2D_NOT_FOUND;
     probe=(gx2d_point){pivot.x+requested.x,pivot.y+requested.y};if(!finite2(probe))return GX2D_RANGE;
     captured=*s;if(s->dragging)captured.view=s->drag_view;

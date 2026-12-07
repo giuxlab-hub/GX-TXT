@@ -16,7 +16,7 @@ Generic GX-TXT v0.8.9 analysis plugin for concatenating two or more canonical `t
 
 The module sorts segments by the first value of `timestamp_s` (or the configured absolute-time column), validates them, writes `joined_sequence.csv`, and publishes it through Dataset Publication API v1 as a new canonical `timeseries.table` dataset.
 
-A subsequent plotting module can therefore select the published dataset directly from the same session. A second acquisition/import pass is not required.
+Each completed run gives its CSV and report their own Session-relative paths. Joining to a different Dataset ID preserves earlier results. Re-running with the same ID updates that existing result only if this module already owns it and the run commits successfully. The Dataset Registry exposes the current result to subsequent modules in the same Session.
 
 ## Scientific rules
 

@@ -22,7 +22,7 @@ proc ::GX::workflowNotice {title message {kind error} {parent .}} {
     return $w
 }
 proc ::GX::storageRoleLabel {role} {
-    return [dict get {acquisition_dir Acquisition session_root {New Session root} session_open_dir {Open Session} manifest_dir Manifest export_dir Export} $role]
+    return [dict get {acquisition_dir Acquisition project_root {Project root} session_root {New Session root} session_open_dir {Open Session} manifest_dir Manifest export_dir Export} $role]
 }
 proc ::GX::storageGlobalSource {} {
     set name $::GX::workspaceProfileCurrent
@@ -51,11 +51,16 @@ proc ::GX::storageProfilesBuild {w scope} {
         set storageUi($scope,$role) {};set storageUi($scope,origin,$role) {}
         ttk::label $w.l_$role -text [storageRoleLabel $role]
         ttk::entry $w.e_$role -textvariable ::GX::storageUi($scope,$role)
-        ttk::button $w.b_$role -text {Browse…} -command [list ::GX::storageProfilesBrowse $scope $role]
+        if {$role in [workspaceProfileFields $scope]} {
+            ttk::button $w.b_$role -text {Browse…} -command [list ::GX::storageProfilesBrowse $scope $role]
+            grid $w.b_$role -row $row -column 2 -padx 4
+        } else {
+            $w.e_$role configure -state readonly
+        }
         ttk::label $w.o_$role -textvariable ::GX::storageUi($scope,origin,$role) -width 27
         grid $w.l_$role -row $row -column 0 -sticky e -padx 4 -pady 2
         grid $w.e_$role -row $row -column 1 -sticky ew -padx 4 -pady 2
-        grid $w.b_$role -row $row -column 2 -padx 4;grid $w.o_$role -row $row -column 3 -sticky w -padx 4
+        grid $w.o_$role -row $row -column 3 -sticky w -padx 4
         incr row
     }
     if {$scope eq {private}} {
@@ -75,16 +80,21 @@ proc ::GX::storageProfilesBuild {w scope} {
     grid $w.actions -row $row -column 0 -columnspan 4 -sticky ew;incr row
     ttk::label $w.status -textvariable ::GX::storageUi($scope,status) -anchor w -justify left
     grid $w.status -row $row -column 0 -columnspan 4 -sticky ew -pady 3;incr row
-    ttk::label $w.catalogLabel -text [expr {$scope eq {global} ? {All global profiles — select a row to inspect/edit its five directories; selection does not apply it} : {Saved private profiles in this Session — independent from global profiles, even with the same name}}]
+    ttk::label $w.catalogLabel -text [expr {$scope eq {global} ? {Global profiles — select a row to edit its directories. Save & Apply makes the profile active.} : {Saved private profiles in this Session — independent from global profiles, even with the same name}}]
     grid $w.catalogLabel -row $row -column 0 -columnspan 4 -sticky w -padx 4 -pady 4;incr row
     ttk::frame $w.catalog
-    ttk::treeview $w.catalog.tree -columns {name applied acquisition_dir session_root session_open_dir manifest_dir export_dir} -show headings -selectmode browse -height 4
-    foreach {col text width} {name Profile 190 applied {In use} 85 acquisition_dir Acquisition 230 session_root {Session root} 230 session_open_dir {Open Session} 230 manifest_dir Manifest 230 export_dir Export 230} {
+    set columns [list name applied {*}[workspaceProfileFields $scope]]
+    ttk::treeview $w.catalog.tree -columns $columns -show headings -selectmode browse -height 4
+    foreach {col text width} {name Profile 190 applied {In use} 85 acquisition_dir Acquisition 230 project_root {Project root} 230 session_root {Session root} 230 session_open_dir {Open Session} 230 manifest_dir Manifest 230 export_dir Export 230} {
+        if {$col ni $columns} continue
         $w.catalog.tree heading $col -text $text;$w.catalog.tree column $col -width $width -minwidth [expr {$col eq {name} ? 190 : 65}] -stretch [expr {$col eq {name}}]
     }
     ttk::scrollbar $w.catalog.sy -command [list $w.catalog.tree yview]
     ttk::scrollbar $w.catalog.sx -orient horizontal -command [list $w.catalog.tree xview]
     $w.catalog.tree configure -yscrollcommand [list $w.catalog.sy set] -xscrollcommand [list $w.catalog.sx set]
+    # Scroll the wide path columns inside the catalog so they cannot push the form labels off-screen.
+    $w.catalog configure -width 640 -height [expr {[winfo reqheight $w.catalog.tree] + [winfo reqheight $w.catalog.sx]}]
+    grid propagate $w.catalog 0
     grid columnconfigure $w.catalog 0 -weight 1;grid rowconfigure $w.catalog 0 -weight 1
     grid $w.catalog.tree -row 0 -column 0 -sticky nsew;grid $w.catalog.sy -row 0 -column 1 -sticky ns
     grid $w.catalog.sx -row 1 -column 0 -sticky ew
@@ -95,13 +105,13 @@ proc ::GX::storageProfilesBuild {w scope} {
     storageProfilesRefresh $w $scope
 }
 proc ::GX::storageProfilesValues {scope} {
-    set values {};foreach role [workspaceProfileFields] {dict set values $role $::GX::storageUi($scope,$role)};return $values
+    set values {};foreach role [workspaceProfileFields $scope] {dict set values $role $::GX::storageUi($scope,$role)};return $values
 }
 proc ::GX::storageProfilesSetMode {w scope mode} {
     set ::GX::storageUi($scope,mode) $mode
     set state [expr {$mode eq {edit} ? {normal} : {readonly}}]
     $w.name configure -state $state
-    foreach role [workspaceProfileFields] {$w.e_$role configure -state $state;$w.b_$role configure -state [expr {$mode eq {edit} ? {normal} : {disabled}}]}
+    foreach role [workspaceProfileFields $scope] {$w.e_$role configure -state $state;$w.b_$role configure -state [expr {$mode eq {edit} ? {normal} : {disabled}}]}
     foreach action {save apply} {$w.actions.$action configure -state [expr {$mode eq {edit} ? {normal} : {disabled}}]}
 }
 proc ::GX::storageProfilesSelect {w scope} {
@@ -113,6 +123,7 @@ proc ::GX::storageProfilesSelect {w scope} {
     if {$scope eq {global}} {storageProfilesPerform $w $scope load} else {storageProfilesRefresh $w $scope}
 }
 proc ::GX::storageProfilesBrowse {scope role} {
+    workspaceValidateRole $role $scope
     set path [_workspaceChooseDirectory $role -title "[storageRoleLabel $role] — choose or create directory"]
     if {$path ne {}} {set ::GX::storageUi($scope,$role) $path}
 }
@@ -138,7 +149,7 @@ proc ::GX::storageProfilesRefresh {w scope} {
         set storageUi($scope,catalog) $fingerprint;$tree delete [$tree children {}]
         set i 0;dict for {name values} $profiles {
             set id p[incr i];set row [list $name [expr {$name eq $active ? {Applied} : {}}]]
-            foreach role [workspaceProfileFields] {lappend row [dict get $values $role]}
+            foreach role [workspaceProfileFields $scope] {lappend row [datasetPublicationV2DictDefault $values $role {}]}
             $tree insert {} end -id $id -values $row
             if {$name eq $storageUi($scope,selected)} {$tree selection set $id}
         }
@@ -147,7 +158,14 @@ proc ::GX::storageProfilesRefresh {w scope} {
         if {[lindex [$tree item $row -values] 0] eq $storageUi($scope,selected) && [$tree selection] ne $row} {$tree selection set $row}
     }
     set context $global;set privateCount 0;set fallbackCount 0
-    foreach role [workspaceProfileFields] {
+    if {$scope eq {private} || $storageUi($scope,mode) eq {view}} {
+        set storageUi($scope,project_root) [workspaceGlobalProjectRoot]
+        set storageUi($scope,origin,project_root) [expr {
+            $scope eq {private} ? {Global only · read-only} :
+            ($::GX::workspaceDir(project_root) eq {} && $storageUi($scope,project_root) ne {} ? {Global Session root fallback} : {Global})
+        }]
+    }
+    foreach role [workspaceProfileFields private] {
         set effective [expr {$scope eq {global} ? [workspaceInitialDir_before_storage082 $role] : [workspaceInitialDir $role]}];set source Global
         if {$scope eq {private} && $active ne {}} {
             set own [sessionStorageProfileEffective $role]
@@ -189,7 +207,7 @@ proc ::GX::storageProfilesPerform {w scope action} {
     if {$action eq {new}} {
         set storageUi($scope,name) {};set storageUi($scope,selected) {}
         $w.catalog.tree selection remove [$w.catalog.tree selection]
-        foreach role [workspaceProfileFields] {set storageUi($scope,$role) {};set storageUi($scope,origin,$role) [expr {$scope eq {private} ? {Blank → global fallback} : {Global profile draft}}]}
+        foreach role [workspaceProfileFields $scope] {set storageUi($scope,$role) {};set storageUi($scope,origin,$role) [expr {$scope eq {private} ? {Blank → global fallback} : {Global profile draft}}]}
         set storageUi($scope,editor) "Editing a new $scope profile — existing applied directories remain in use until Apply."
         set storageUi($scope,status) {};storageProfilesSetMode $w $scope edit;focus $w.name;return
     }
@@ -216,12 +234,12 @@ proc ::GX::storageProfilesPerform {w scope action} {
             set values [dict get $data profiles $name]
         }
         set storageUi($scope,name) $name;set storageUi($scope,selected) $name
-        foreach role [workspaceProfileFields] {set storageUi($scope,$role) [dict get $values $role];set storageUi($scope,origin,$role) [expr {$scope eq {private} ? {Private; blank → global} : {Saved global value}}]}
+        foreach role [workspaceProfileFields $scope] {set storageUi($scope,$role) [datasetPublicationV2DictDefault $values $role {}];set storageUi($scope,origin,$role) [expr {$scope eq {private} ? {Private; blank → global} : {Saved global value}}]}
         set storageUi($scope,editor) "Editing $scope profile '$name' — saving does not switch the applied profile."
         if {$scope eq {private} && [dict get $data active] eq $name} {set storageUi($scope,editor) "Editing active private profile '$name' — Save updates its directories; global values stay unchanged."}
         storageProfilesSetMode $w $scope edit
     } elseif {$action in {save apply}} {
-        set values [storageProfilesValues $scope];sessionStorageProfileValidate $name $values
+        set values [storageProfilesValues $scope];sessionStorageProfileValidate $name $values $scope
         set exists [expr {$scope eq {global} ? $name in [workspaceProfileNames] : [dict exists [sessionStorageProfilesRead] profiles $name]}]
         if {$exists && $storageUi($scope,selected) ne $name} {error "A $scope profile named '$name' already exists.\n\nSelect that row and Edit it to update it, or use a different name. The existing profile was not overwritten."}
         if {$action eq {apply}} {storageProfilesCheckDirectories $values}
@@ -263,10 +281,10 @@ proc ::GX::storageProfilesPerform {w scope action} {
     } elseif {$action eq {fallback}} {sessionStorageProfileApply {};set storageUi($scope,mode) view}
     storageProfilesRefresh $w $scope
     storageProfilesRefresh .top.nb.sessionfiles.config.pages.storage private
-    if {$scope eq {private}} {storageProfilesRefresh .top.nb.configuration.sections.storage.profiles global}
+    if {$scope eq {private}} {storageProfilesRefresh .top.nb.configuration.sections.storage.viewport.body.profiles global}
 }
 proc ::GX::storageDefaultsToggle {} {
-    set parent .top.nb.configuration.sections.storage
+    set parent .top.nb.configuration.sections.storage.viewport.body
     set ::GX::storageUi(defaultsVisible) [expr {!$::GX::storageUi(defaultsVisible)}]
     foreach child $::GX::storageUi(defaultWidgets) {
         if {$::GX::storageUi(defaultsVisible)} {grid $child} else {grid remove $child}
@@ -308,15 +326,15 @@ proc ::GX::launchGui {} {
     launchGui_before_storage082
     # Keep the established settings widgets and their controller. Folding only
     # this Storage cluster gives the requested profile catalog useful height.
-    set ::GX::storageUi(defaultWidgets) [grid slaves .top.nb.configuration.sections.storage]
+    set ::GX::storageUi(defaultWidgets) [grid slaves .top.nb.configuration.sections.storage.viewport.body]
     set ::GX::storageUi(defaultsVisible) 0
     foreach child $::GX::storageUi(defaultWidgets) {grid remove $child}
-    ttk::button .top.nb.configuration.sections.storage.defaultsToggle -text {Show Storage defaults & cache settings…} -command ::GX::storageDefaultsToggle
-    grid .top.nb.configuration.sections.storage.defaultsToggle -row 7 -column 0 -columnspan 4 -sticky w -padx 8 -pady 4
-    set w .top.nb.configuration.sections.storage.profiles
+    ttk::button .top.nb.configuration.sections.storage.viewport.body.defaultsToggle -text {Show Storage defaults & cache settings…} -command ::GX::storageDefaultsToggle
+    grid .top.nb.configuration.sections.storage.viewport.body.defaultsToggle -row 7 -column 0 -columnspan 4 -sticky w -padx 8 -pady 4
+    set w .top.nb.configuration.sections.storage.viewport.body.profiles
     ttk::labelframe $w -text {Storage Profiles};storageProfilesBuild $w global
     grid $w -row 8 -column 0 -columnspan 4 -sticky nsew -padx 6 -pady 4
-    grid rowconfigure .top.nb.configuration.sections.storage 8 -weight 1
+    grid rowconfigure .top.nb.configuration.sections.storage.viewport.body 8 -weight 1
     set w .top.nb.sessionfiles.config.pages.storage
     ttk::frame $w;.top.nb.sessionfiles.config.pages add $w -text {Storage Profiles}
     storageProfilesBuild $w private

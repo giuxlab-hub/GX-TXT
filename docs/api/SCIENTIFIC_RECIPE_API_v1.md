@@ -143,3 +143,7 @@ Fitter's distinct `gxtxt.fit_recipe.v1` contract is validated and executed only
 through its existing public `DATASET_CURVE_FIT_API_v1` owner.
 
 Trusted host adapters may provide an optional `before_transition` callback to `scientificHistoryViewerAttach`. The existing owner invokes it before PrepareEdit, navigation, browse, Clear and Flush so a host can finish a pending local capture before a state transition. It grants no Registry, Dataset, filesystem, Script Bridge or native capability. Existing hosts without the callback retain their behavior; the Script Library adapter uses it only for its declared local draft transport.
+
+## P006 supplied-value Script Bridge additions
+
+The existing family/provider now exposes the additional original-owner value operations. See [P006_SUPPLIED_VALUE_BINDINGS.md](P006_SUPPLIED_VALUE_BINDINGS.md) for complete arguments, representation, defaults, errors and authority boundaries. These declarations do not grant callbacks, rendering, replay or publication.

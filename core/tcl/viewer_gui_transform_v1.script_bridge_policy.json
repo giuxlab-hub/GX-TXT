@@ -1,0 +1,77 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_transform_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignTransform",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches the live Transform form, including cancel/inspect only for its captured owned operation and current source/GUI state. Those nested command values are not standalone operations and cannot create host form authority in a worker.",
+      "owner_symbol": "::GX::viewerGuiDesignTransform",
+      "owner_signature": "window form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_transform_v1.tcl",
+        "line": 338,
+        "end_line": 387,
+        "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+        "body_sha256": "c0594a3adfb78f689e3b18c43be1fe5d05174578a4a1885b775ceab3e77b8c85"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 338,
+          "end_line": 387,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "body_sha256": "c0594a3adfb78f689e3b18c43be1fe5d05174578a4a1885b775ceab3e77b8c85",
+          "symbol": "::GX::viewerGuiDesignTransform"
+        },
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 341,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "source_text": "if {[dict exists $::GX::ViewerGui::instances $window]} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 185,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window transform_forms $form]} {return {status idle}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 186,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "source_text": "set r [dict get $::GX::ViewerGui::instances $window transform_forms $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 199,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "source_text": "dict set ::GX::ViewerGui::instances $window transform_forms $form $r",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_transform_v1.tcl",
+          "line": 376,
+          "sha256": "fbd28f245e6325a7edbc2dc233c80529a5f4785834dbce9908c6535733886219",
+          "source_text": "if {[dict get $::GX::ViewerGui::instances $window transform_forms $form state] ne {QUEUED}} {return [dict create status CANCELLED epoch $epoch]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

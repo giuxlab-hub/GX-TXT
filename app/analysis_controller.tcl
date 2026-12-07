@@ -143,6 +143,7 @@ proc ::GX::startPreparedQueue {queue operation} {
     if {[llength $queue] == 0} { return }
     set analysisQueue $queue
     set analysisOperation $operation
+    if {[llength [info commands ::GX::runPlanQueueBegin]]} {runPlanQueueBegin $queue $operation}
     if {$operation ne "Targeted analysis" && $currentSession ne "" && [file isdirectory [file join $currentSession metadata]]} {
         catch {writeManifest [file join $currentSession metadata manifest.ini]}
     }

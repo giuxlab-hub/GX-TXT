@@ -1,10 +1,12 @@
+# Script Bridge source-specific Fitter facets: dataset_curve_fit_api_v1.script_bridge_policy.json
+# Script Bridge exact pure value policy: dataset_curve_fit_api_v1.script_bridge_policy.json; original owners unchanged.
 # GX-TXT Dataset Curve Fit viewer. Data comes from canonical Dataset APIs;
 # graphics/selection are backed by Native 2D; math is NUMERIC_API_v1.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::DatasetCurveFit {
     variable state
     variable serial 0
-    variable version "0.46.0"
+    variable version "0.46.4"
     variable root [file normalize [file join [file dirname [info script]] ../../../..]]
 }
 
@@ -115,6 +117,9 @@ proc ::GX::DatasetCurveFit::new {} {
     _native
     set key "fit[incr serial]"
     set state($key,scene) [::GX::Native2D::core scene]
+    # Scientific response coordinates need independent scales; geometric views
+    # select equal scale below through the original per-scene owner.
+    ::GX::Native2D::core aspect $state($key,scene) auto
     if {[catch {set state($key,selectionScene) [::GX::Native2D::core scene]} err options]} {
         ::GX::Native2D::core destroy $state($key,scene)
         unset state($key,scene)
@@ -128,7 +133,7 @@ proc ::GX::DatasetCurveFit::new {} {
     set state($key,records) {};set state($key,rects) {};set state($key,viewBounds) {}
     set state($key,documentId) "";set state($key,sessionToken) [expr {$::GX::currentSession eq "" ? "" : [::GX::interactiveDocumentSessionToken]}]
     set state($key,sources) {};set state($key,activeSource) "";set state($key,nextSource) 0;set state($key,nextFit) 0
-    set state($key,showResiduals) 1;set state($key,residualFraction) .60;set state($key,residualAxis) source
+    set state($key,showResiduals) 1;set state($key,residualFraction) .60;set state($key,residualAxis) source;set state($key,residualViewBounds) {}
     set state($key,deferDispose) 0;set state($key,orientation) y_of_x
     set state($key,sourceStatus) ready;set state($key,sourceError) "";set state($key,savedSelection) {};set state($key,sourcePointCount) 0
     set state($key,polarFrame) [_defaultPolarFitFrame $state($key,scene)]
@@ -215,6 +220,10 @@ proc ::GX::DatasetCurveFit::_replaceSource {key points rows kind sourceId xId yI
     if {[catch {
         set source [::GX::Native2D::core add $scene $points]
         ::GX::Native2D::core style $scene $source {0.12 0.38 0.82} 2
+        # Distinguish newly added source curves without relying on color.
+        # Saved/custom styles still override these defaults during restoration
+        # and Reload through their existing source-style owner.
+        ::GX::Native2D::core object_style $scene $source [dict create line_style [expr {$state($key,nextSource)%3}]]
         set selectionObject [::GX::Native2D::core pointset $freshSelection $points]
     } err options]} {
         if {$source ne ""} {::GX::Native2D::core delete $scene $source}
@@ -725,17 +734,17 @@ proc ::GX::DatasetCurveFit::preview {key model scope domainSpec {degree 2} {init
     if {$profile ne {}} {
         dict set options profile $profile
         if {$state($key,sessionToken) eq {}} {error {Profile likelihood requires a Session-owned Fitter Workspace}}
-        if {$state($key,documentId) eq {}} {_saveState $key}
+        if {$state($key,documentId) eq {}} {_ensureDocumentOwner $key}
     }
     set bootstrap [_bootstrapOptions $model $options]
     if {$bootstrap ne {}} {
         dict set options bootstrap $bootstrap
         if {$state($key,sessionToken) eq {}} {error {Bootstrap requires a Session-owned Fitter Workspace}}
-        if {$state($key,documentId) eq {}} {_saveState $key}
+        if {$state($key,documentId) eq {}} {_ensureDocumentOwner $key}
     }
     set influence [_influenceOption $model $options]
     if {$influence&&$state($key,sessionToken) eq {}} {error {Influence diagnostics require a Session-owned Fitter Workspace}}
-    if {$influence&&$state($key,documentId) eq {}} {_saveState $key}
+    if {$influence&&$state($key,documentId) eq {}} {_ensureDocumentOwner $key}
     set noise [::GX::datasetPublicationV2DictDefault $options noise_model unspecified]
     if {$noise ni {unspecified independent_gaussian_estimated_variance independent_gaussian_known_sigma correlated_gaussian_known_covariance correlated_gaussian_estimated_scale}} {error {Unknown statistical noise assumption}}
     set covariance [_covarianceRequest $key $model $options]
@@ -875,9 +884,11 @@ proc ::GX::DatasetCurveFit::preview {key model scope domainSpec {degree 2} {init
     dict set result recipe_producers [_recipeProducers]
     if {[info exists state($key,templateBinding)]} {dict set result template_binding $state($key,templateBinding)}
     if {!$state($key,deferDispose)} {_disposePreview $key}
+    set result [_diagnosticFreezePreview $key $result]
     set state($key,preview) $result
     set state($key,previewAccepted) 0
     set state($key,previewFitId) ""
+    _diagnosticTarget $key preview
     return $result
 }
 proc ::GX::DatasetCurveFit::accept {key {name {}}} {
@@ -905,12 +916,17 @@ proc ::GX::DatasetCurveFit::accept {key {name {}}} {
     set label [expr {$name ne {}?$name:"Fit $id: [dict get $result model] ([dict get $result train_n] points)"}]
     lappend state($key,records) [dict create id $id label $label color $color visible 1 points $points model [dict get $result model] parameters [dict get $result parameters] model_state_json [expr {[dict exists $result model_state_json] ? [dict get $result model_state_json] : ""}] scope [dict get $result scope] domain [dict get $result domain] rmse [dict get $result train_rmse] r2 [dict get $result train_r2]]
     set record [lindex $state($key,records) end]
-    set provenance [dict remove $result fitted residual fitted_native residual_native prediction_lower_native prediction_upper_native residual_display fitted_breaks fitted_indices residual_rows source_id]
-    set provenance [dict merge $provenance [_sourceProvenance $key]]
+    set provenance [dict remove $result fitted residual fitted_native residual_native prediction_lower_native prediction_upper_native residual_display fitted_breaks fitted_indices residual_rows source_id diagnostic_identity]
+    set provenance [dict merge [_sourceProvenance $key] $provenance]
+    if {![dict exists $result residual_resource] && [dict exists $result residual_rows] && [dict exists $result residual]} {
+        dict set provenance residual [dict get $result residual]
+        dict set provenance residual_rows [dict get $result residual_rows]
+    }
     dict set record provenance $provenance
     set record [dict merge $record $predictionNative]
     dict set record source_curve_id $state($key,activeSource)
     dict set record fit_curve_id "accepted[incr state($key,nextFit)]"
+    dict set record diagnostic_identity "accepted-[pid]-[clock clicks]"
     dict set record provenance fit_curve_id [dict get $record fit_curve_id]
     dict set record provenance accepted_name $label
     dict set record point_count [dict get $result output_n]
@@ -918,6 +934,7 @@ proc ::GX::DatasetCurveFit::accept {key {name {}}} {
     set state($key,accepted) $id
     set state($key,previewAccepted) 1
     set state($key,previewFitId) $id
+    _diagnosticTarget $key accepted [dict get $record fit_curve_id]
     return $id
 }
 proc ::GX::DatasetCurveFit::_recordIndex {key id} {
@@ -947,6 +964,7 @@ proc ::GX::DatasetCurveFit::deleteFit {key id} {
     ::GX::Native2D::core delete $state($key,scene) $native
     foreach field {prediction_lower_native prediction_upper_native} {if {[dict exists $record $field]} {::GX::Native2D::core delete $state($key,scene) [dict get $record $field]}}
     set state($key,records) [lreplace $state($key,records) $index $index]
+    _diagnosticRefresh $key
     if {[dict exists $state($key,sources) $owner state accepted]&&[dict get $state($key,sources) $owner state accepted] eq $native} {
         set replacement ""
         foreach remaining $state($key,records) {
@@ -1124,7 +1142,10 @@ proc ::GX::DatasetCurveFit::_formulaBase {result} {
 }
 proc ::GX::DatasetCurveFit::parameterReport {result} {
     if {![dict exists $result statistical_results training]} {return {Legacy result: statistics have no versioned interpretation. Refit to obtain a validated report.}}
-    return [::GX::StatisticsV1::parameterReport [dict get $result statistical_results training]]
+    set report [::GX::StatisticsV1::parameterReport [dict get $result statistical_results training]]
+    set basisText [_coefficientBasisText $result]
+    if {$basisText ne {}} {append report "\n" $basisText}
+    return $report
 }
 proc ::GX::DatasetCurveFit::_documentMatchesDataset {documentId dataset} {
     return [_documentMatchesSource $documentId dataset $dataset]
@@ -1311,6 +1332,10 @@ proc ::GX::DatasetCurveFit::_invokeUiCommand {w command} {
         ::GX::DatasetCurveFit::_uiAccept {return [_uiAccept $w {*}$arguments]}
         ::GX::DatasetCurveFit::_uiPublish {return [_uiPublish $w {*}$arguments]}
         ::GX::DatasetCurveFit::_uiExport {return [_uiExport $w {*}$arguments]}
+        ::GX::DatasetCurveFit::_acceptedPreview {return [_acceptedPreview $w]}
+        ::GX::DatasetCurveFit::_acceptedLabelToggle {return [_acceptedLabelToggle $w {*}$arguments]}
+        ::GX::DatasetCurveFit::_acceptedExportPlot {return [_acceptedExportPlot $w {*}$arguments]}
+        ::GX::DatasetCurveFit::_acceptedAction {return [_acceptedAction $w {*}$arguments]}
         ::GX::DatasetCurveFit::_uiRemoveLastRect {return [_uiRemoveLastRect $w {*}$arguments]}
         ::GX::DatasetCurveFit::_viewSettings {return [_viewSettings $w {*}$arguments]}
         ::GX::DatasetCurveFit::_uiFitAction {return [_uiFitAction $w {*}$arguments]}
@@ -1330,6 +1355,7 @@ proc ::GX::DatasetCurveFit::_uiSafe {w script} {
     try {
         set readOnly [expr {[lindex $script 0] in {::GX::DatasetCurveFit::_suggestionOpen ::GX::DatasetCurveFit::_suggestionRefresh ::GX::DatasetCurveFit::_plausibilityOpen ::GX::DatasetCurveFit::_plausibilityAdd ::GX::DatasetCurveFit::_plausibilityReplace ::GX::DatasetCurveFit::_plausibilityRemove ::GX::DatasetCurveFit::_plausibilityEvaluate ::GX::DatasetCurveFit::_plausibilityPublish ::GX::DatasetCurveFit::_derivedOpen ::GX::DatasetCurveFit::_derivedEvaluate ::GX::DatasetCurveFit::_derivedPublish ::GX::DatasetCurveFit::_workbenchTransfer ::GX::DatasetCurveFit::_queryOpen ::GX::DatasetCurveFit::_queryRefresh ::GX::DatasetCurveFit::_globalFamilyDialog ::GX::DatasetCurveFit::_familyDialog ::GX::DatasetCurveFit::_parameterDatasetDialog ::GX::DatasetCurveFit::_acceptDialog ::GX::DatasetCurveFit::_modelExport ::GX::DatasetCurveFit::_recipeExport ::GX::DatasetCurveFit::_templateSaveDialog ::GX::DatasetCurveFit::_templateDialog}}]
         if {[namespace tail [lindex $script 0]] eq "_workspaceBatch"&&[lindex $script 2]} {set readOnly 1}
+        if {[namespace tail [lindex $script 0]] eq "_acceptedPreview" || ([namespace tail [lindex $script 0]] eq "_acceptedAction" && [lindex $script 2] in {inspect csv plot legend_context})} {set readOnly 1}
         if {!$readOnly&&[namespace tail [lindex $script 0]] ne "_uiApplySetting" && ![_commitFocusedSetting $w]} return
         if {!$readOnly&&[dict exists $::GX::ScientificHistory::viewers $w] && ![::GX::scientificHistoryViewerPrepareEdit $w]} return
         set descriptions [dict create _uiPreview {Preview fit} _uiAccept {Accept fitted curve} _uiLoad {Add Dataset curve} _uiDataset {Choose Dataset axes} _uiOrientation {Choose fit orientation} _uiClear {Clear fitting point selection} _uiAddFilter {Add source filter} _uiRemoveFilter {Remove source filter} _uiFitAction {Edit accepted fit presentation} _uiRemoveLastRect {Remove fitting rectangle} _workspaceSelect {Activate source curve} _uiLoadSample {Load built-in sample}]
@@ -1344,6 +1370,9 @@ proc ::GX::DatasetCurveFit::_uiSafe {w script} {
 proc ::GX::DatasetCurveFit::_markSourceDirty {w} {
     variable state
     if {$state($w,source) eq ""} return
+    if {[info exists state($w,diagnosticTarget)] && [dict get $state($w,diagnosticTarget) kind] eq {preview}} {
+        _diagnosticRefresh $w
+    }
     if {[list $state($w,dataset) $state($w,x) $state($w,y) $state($w,filters)] eq $state($w,loadedBinding)} return
     set state($w,status) "Dataset, X, Y or filters changed. Reload the source before fitting or exporting."
     foreach button {preview accept export} {$w.actions.$button configure -state disabled}
@@ -1413,8 +1442,7 @@ proc ::GX::DatasetCurveFit::_uiLoad {w} {
     }
     set state($w,status) "Loaded [llength [sourcePoints $w]] Dataset points into Native 2D; click or drag to select fit points."
     if {[dict exists $state($w,sourceDescriptor) row_count]} {set state($w,status) "Added $state($w,activeSource): [dict get $state($w,sourceDescriptor) row_count] exact source rows; [llength [sourcePoints $w]] display points. Fit all reads exact data."}
-    set state($w,report) ""
-    $w.right.residuals.table delete [$w.right.residuals.table children {}]
+    _diagnosticRefresh $w
     _refreshFits $w
     $w.actions.preview configure -state normal
     $w.actions.accept configure -state disabled
@@ -1427,8 +1455,7 @@ proc ::GX::DatasetCurveFit::_uiLoadSample {w} {
     variable state
     loadSample $w $state($w,sample)
     set state($w,status) "Loaded built-in sample into Native 2D. It is local to the fitter until explicitly published."
-    set state($w,report) ""
-    $w.right.residuals.table delete [$w.right.residuals.table children {}]
+    _diagnosticRefresh $w
     _refreshFits $w
     $w.actions.preview configure -state normal
     $w.actions.accept configure -state disabled
@@ -1488,8 +1515,45 @@ proc ::GX::DatasetCurveFit::_uiDomainFields {w} {
     foreach bound {min max} {$w.left.viewport.content.settings.parameters.l_$bound configure -text "$independent $bound"}
     _refreshSettingsControls $w
 }
-proc ::GX::DatasetCurveFit::_uiPreview {w} {
+proc ::GX::DatasetCurveFit::_uiPreviewFingerprint {w} {
     variable state
+    set fingerprint [_parameterFingerprint $w]
+    set identities {};set coordinates {}
+    if {$state($w,sourceKind) eq {dataset}} {
+        set identity [::GX::curveSourceDatasetIdentity $::GX::currentSession $state($w,dataset)]
+        if {[dict get $identity sha256] ne $state($w,sourceSha)} {error {Canonical source bytes changed. Reload the source before Preview.}}
+        lappend identities $identity
+        lappend coordinates [::GX::datasetCoordinateRead $::GX::currentSession $state($w,dataset)]
+    }
+    if {$state($w,covarianceSettings) ne {}} {
+        set covariance [_covarianceOptions [_uiFitOptions $w]]
+        if {$covariance ne {}} {lappend identities [::GX::curveSourceDatasetIdentity $::GX::currentSession [dict get $covariance dataset_id]]}
+    }
+    return [list $fingerprint $identities $coordinates]
+}
+proc ::GX::DatasetCurveFit::_uiPreview {w {force 0}} {
+    variable state
+    if {[info exists state($w,loading)] && $state($w,loading)} {error {Another Curve Fit operation is active}}
+    # Repeated Preview clicks should not import identical resources merely to
+    # change their receive timestamps. Validate the live source through its
+    # original owner before reusing this exact successful GUI result. Public
+    # preview() and explicit Recompute retain their original solver semantics.
+    if {$state($w,model) ne {registered}} {
+        set fingerprint [_uiPreviewFingerprint $w]
+        if {!$force && $state($w,preview) ne {} &&
+            [info exists state($w,uiPreviewFingerprint)] &&
+            $state($w,uiPreviewFingerprint) eq $fingerprint &&
+            [info exists state($w,uiPreviewReceipt)] &&
+            $state($w,uiPreviewReceipt) eq $state($w,preview)} {
+            if {!$state($w,previewAccepted)} {
+                _diagnosticTarget $w preview
+                _diagnosticRefresh $w
+                _savePresentation $w
+            }
+            set state($w,status) {Current result reused. Fit → Recompute Preview runs it again.}
+            return $state($w,preview)
+        }
+    }
     set domain source
     if {$state($w,domain) eq "range"} {set domain [list $state($w,min) $state($w,max) $state($w,samples)]}
     if {$state($w,domain) eq "parameter"} {set domain [list parameter $state($w,min) $state($w,max) $state($w,samples)]}
@@ -1497,16 +1561,20 @@ proc ::GX::DatasetCurveFit::_uiPreview {w} {
     foreach part [split $state($w,initial) ,] {if {[string trim $part] ne ""} {lappend initial [string trim $part]}}
     set options [_uiFitOptions $w]
     if {$state($w,model) eq "registered"} {return [_registeredUiPreview $w $domain $initial $options]}
+    unset -nocomplain state($w,uiPreviewFingerprint) state($w,uiPreviewReceipt)
     set controls [_operationBegin $w]
     try {set result [preview $w $state($w,model) $state($w,scope) $domain $state($w,degree) $initial $options]} finally {_operationEnd $w $controls}
-    _resultPresentation $w
-    set state($w,residualStart) 0
-    _residualPageUi $w 0
-    set state($w,status) "Preview ready. Output X domain is independent of fit-point selection. Accept to add a new CORE curve."
+    _diagnosticRefresh $w
+    set state($w,status) "Preview ready. Accept the fit; publish as a Dataset separately."
     $w.actions.accept configure -state normal
     $w.actions.publish configure -state normal
     _saveState $w
     redraw $w
+    # Workspace capture may attach canonical native geometry ResourceRefs to
+    # a Dataset-backed receipt. Cache only the complete successful UI result,
+    # after that original persistence owner has finished its projection.
+    set state($w,uiPreviewFingerprint) [_uiPreviewFingerprint $w]
+    set state($w,uiPreviewReceipt) $state($w,preview)
 }
 proc ::GX::DatasetCurveFit::_uiAccept {w {name {}}} {
     variable state
@@ -1572,6 +1640,7 @@ proc ::GX::DatasetCurveFit::_uiAccept {w {name {}}} {
     set id [accept $w $name]
     set state($w,previewFitId) $id
     set state($w,status) "Accepted Native 2D CORE curve $id. Publish as Dataset separately if needed."
+    _diagnosticRefresh $w
     _refreshFits $w
     $w.left.viewport.content.accepted.list selection clear 0 end
     $w.left.viewport.content.accepted.list selection set end
@@ -1666,16 +1735,20 @@ proc ::GX::DatasetCurveFit::_promptFitName {parent suggestion} {
     tkwait window $w
     return $::GX::DatasetCurveFit::promptResult
 }
-proc ::GX::DatasetCurveFit::_uiPublishAccepted {w} {
+proc ::GX::DatasetCurveFit::_uiPublishAccepted {w {target {}}} {
     variable state
-    set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
-    if {$index eq ""} {error "Select an accepted fit to publish"}
-    set record [lindex $state($w,records) $index]
+    if {$target eq {}} {
+        set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
+        if {$index eq ""} {error "Select an accepted fit to publish"}
+        set target [_acceptedTarget $w [dict get [lindex $state($w,records) $index] fit_curve_id]]
+    }
+    set record [lindex $state($w,records) [_acceptedRequire $w $target]]
     set lineage [dict get $record provenance]
     set identity [dict get $lineage [expr {[dict get $lineage source_kind] eq "builtin_sample" ? "source_sample_id" : "source_dataset_id"}]]
     set name [_promptFitName $w "${identity}_[dict get $record model]_fit"]
     if {$name eq ""} return
-    set result [publishFitDataset $w $name [dict get $record fit_curve_id]]
+    _acceptedRequire $w $target
+    set result [publishFitDataset $w $name [dict get $target fit_id]]
     set state($w,status) "Published accepted [dict get $record fit_curve_id] as Dataset [dict get $result dataset_id]."
     _saveState $w
 }
@@ -1711,9 +1784,6 @@ proc ::GX::DatasetCurveFit::publishFitDataset {key name {fitId ""}} {
     }
     set sourceSha [::GX::datasetPublicationV2DictDefault $lineage source_sha256 ""]
     set filters [::GX::datasetPublicationV2DictDefault $lineage source_filters {}]
-    set points [dict get $result fitted]
-    set xs [lmap point $points {lindex $point 0}]
-    set ys [lmap point $points {lindex $point 1}]
     set provenance "Dataset Curve Fit; source $sourceIdentity ([dict get $bindings x], [dict get $bindings y]); model [dict get $result model]; scope [dict get $result scope]"
     set definition [dict create dataset_id $datasetId contract table.generic storage auto expected_rows [dict get $result output_n] estimated_numeric_bytes [expr {16*[dict get $result output_n]}] producer_version $version source "Dataset Curve Fit" provenance $provenance notes $name source_dataset_ids [expr {$sourceKind eq "dataset" ? [list $sourceIdentity] : {}}] source_variable_ids [expr {$sourceKind eq "dataset" ? [list [dict get $bindings x] [dict get $bindings y]] : {}}]]
     _validateStatisticsMetadata $result
@@ -1725,10 +1795,17 @@ proc ::GX::DatasetCurveFit::publishFitDataset {key name {fitId ""}} {
     set fitMetadata [dict create dataset.display_name $name curve_fit.producer viewer.dataset_curve_fit curve_fit.source_kind $sourceKind curve_fit.source_sha256 $sourceSha curve_fit.source_x_variable_id [dict get $bindings x] curve_fit.source_y_variable_id [dict get $bindings y] curve_fit.source_x_name [dict get $labels x] curve_fit.source_y_name [dict get $labels y] curve_fit.filters $filters curve_fit.model [dict get $result model] curve_fit.parameters [dict get $result parameters] curve_fit.scope [dict get $result scope] curve_fit.domain [dict get $result domain] curve_fit.grid_kind [dict get $result grid_kind] curve_fit.output_n [dict get $result output_n] curve_fit.selected_indices [dict get $result selected_indices] curve_fit.train_n [dict get $result train_n] curve_fit.train_rmse [dict get $result train_rmse] curve_fit.train_r2 [dict get $result train_r2] curve_fit.source_rmse [dict get $result source_rmse] curve_fit.source_r2 [dict get $result source_r2]]
     if {[dict exists $result model_state_json]} {dict set fitMetadata curve_fit.model_state_json [dict get $result model_state_json]}
     dict set fitMetadata curve_fit.parametric [dict get $result parametric]
-    foreach field {knot_binding_sha256 rational_state_sha256 complex_binding complex_conversion complex_model_state complex_model_state_sha256 complex_training_observations_resource complex_source_observations_resource complex_training_covariance_resource complex_source_covariance_resource covariance_binding covariance_resource accepted_name export_domain training_domain training_domain_basis output_domain output_domain_resource recipe_producers template_binding statistical_results statistical_aliases observation_binding comparison_rows_resource profile_values_resource profile_parameters_resource profile_status_resource profile_messages_resource bootstrap_parameters_resource bootstrap_status_resource bootstrap_seed_resource influence_resource influence_input_rows_resource influence_source_rows_resource model_selection region_selection region_membership_resource measurement_binding measurement_selection measurement_resource measurement_rows_resource training_rows_resource orthogonal_resource prediction_resource prediction_lower_resource prediction_upper_resource prediction_gap_resource prediction_plan prediction_display_note numeric_model_state numeric_model_state_sha256 registered_model_state registered_model_state_sha256 registered_source_resource registered_execution translation physical_formula orientation metric_unit coordinate_mode independent_axis polar_frame angular_min angular_max angle_unit unwrap_policy topology parameterization parameter_variable_descriptor model_state_resource model_state_storage model_state_bytes parameters_storage parameter_count degree options residual_convention r2_convention zero_normal_sign_policy train_geometric_rmse source_geometric_rmse train_geometric_dispersion_score source_geometric_dispersion_score train_max_geometric_distance source_max_geometric_distance residual_stride residual_columns selection_descriptor} {
+    foreach field {coefficient_basis registered_project_snapshot knot_binding_sha256 rational_state_sha256 complex_binding complex_conversion complex_model_state complex_model_state_sha256 complex_training_observations_resource complex_source_observations_resource complex_training_covariance_resource complex_source_covariance_resource covariance_binding covariance_resource accepted_name export_domain training_domain training_domain_basis output_domain output_domain_resource recipe_producers template_binding statistical_results statistical_aliases observation_binding comparison_rows_resource profile_values_resource profile_parameters_resource profile_status_resource profile_messages_resource bootstrap_parameters_resource bootstrap_status_resource bootstrap_seed_resource influence_resource influence_input_rows_resource influence_source_rows_resource model_selection region_selection region_membership_resource measurement_binding measurement_selection measurement_resource measurement_rows_resource training_rows_resource orthogonal_resource prediction_resource prediction_lower_resource prediction_upper_resource prediction_gap_resource prediction_plan prediction_display_note numeric_model_state numeric_model_state_sha256 registered_model_state registered_model_state_sha256 registered_source_resource registered_execution translation physical_formula orientation metric_unit coordinate_mode independent_axis polar_frame angular_min angular_max angle_unit unwrap_policy topology parameterization parameter_variable_descriptor model_state_resource model_state_storage model_state_bytes parameters_storage parameter_count degree options residual_convention r2_convention zero_normal_sign_policy train_geometric_rmse source_geometric_rmse train_geometric_dispersion_score source_geometric_dispersion_score train_max_geometric_distance source_max_geometric_distance residual_stride residual_columns selection_descriptor} {
         if {[dict exists $result $field]} {dict set fitMetadata curve_fit.$field [dict get $result $field]}
     }
     dict for {field value} $lineage {dict set fitMetadata curve_fit.$field $value}
+    if {[dict exists $result statistical_results]} {
+        foreach alias [dict keys [_statisticsAliasRows $result]] {
+            foreach field {status reason} {dict set fitMetadata curve_fit.${alias}_$field [dict get $result statistical_aliases $alias $field]}
+        }
+    }
+    set basis [_coefficientBasisInfo $result]
+    if {$basis ne {}} {dict set fitMetadata curve_fit.coefficient_basis $basis}
     set preprocessing [_preprocessingInfo $result]
     dict set fitMetadata curve_fit.preprocessing $preprocessing
     if {[dict get $preprocessing status] eq "value"} {
@@ -1753,12 +1830,25 @@ proc ::GX::DatasetCurveFit::publishFitDataset {key name {fitId ""}} {
     if {[catch {
         set writer [::GX::datasetPublicationV2OpenWriter $plan]
         ::GX::datasetPublicationV2DeclareDimension $writer row 0 [dict create extendible 1]
+        set orientation [::GX::datasetPublicationV2DictDefault $result orientation y_of_x]
+        set derivedAxis [expr {$orientation eq "x_of_y" ? "x" : "y"}]
+        set axisSpecs {}
+        set timeVariable {}
         foreach axis {x y} {
             set id "fitted_$axis"
-            set derivedAxis [expr {[::GX::datasetPublicationV2DictDefault $result orientation y_of_x] eq "x_of_y" ? "x" : "y"}]
-            set role [expr {$axis ne $derivedAxis||[::GX::datasetPublicationV2DictDefault $result parametric 0]||[::GX::datasetPublicationV2DictDefault $result orientation y_of_x] eq "r_of_theta" ? "coordinate" : "data"}]
+            set role [expr {$axis ne $derivedAxis || [::GX::datasetPublicationV2DictDefault $result parametric 0] || $orientation eq "r_of_theta" ? "coordinate" : "data"}]
             set spec [dict create name $id display_label [expr {$axis ne $derivedAxis ? [dict get $labels $axis] : "Fitted [dict get $labels $axis]"}] unit [dict get $units $axis] semantic_role $role dtype float64 rank 1 dimension_ids row coordinate_role $role axis_kind explicit]
-            ::GX::datasetPublicationV2DeclareVariable $writer $id $spec
+            set spec [_publishedCoordinateSemantics $lineage $result $axis $spec]
+            if {[dict get $spec semantic_role] eq "elapsed_time"} {set timeVariable $id}
+            dict set axisSpecs $axis $spec
+        }
+        if {$timeVariable ne {}} {
+            # One designated time coordinate links the response to its
+            # predictor without also making auxiliary query columns axes.
+            dict set axisSpecs $derivedAxis coordinate_variable_ids $timeVariable
+        }
+        dict for {axis spec} $axisSpecs {
+            ::GX::datasetPublicationV2DeclareVariable $writer fitted_$axis $spec
         }
         if {$hasOutputDomain} {
             set queryUnit [expr {[dict get $result parametric]?"1":[dict get $result translation u unit]}]
@@ -1791,8 +1881,9 @@ proc ::GX::DatasetCurveFit::publishFitDataset {key name {fitId ""}} {
             }
         } else {
             if {$hasPrediction} {error {Prediction columns require exact owned fitted geometry}}
-            set columns [dict create fitted_x $xs fitted_y $ys]
-            if {$hasOutputDomain} {set columns [dict merge $columns [_outputDomainNext $result $outputReader 0 [llength $xs]]]}
+            set points [dict get $result fitted]
+            set columns [dict create fitted_x [lmap point $points {lindex $point 0}] fitted_y [lmap point $points {lindex $point 1}]]
+            if {$hasOutputDomain} {set columns [dict merge $columns [_outputDomainNext $result $outputReader 0 [llength $points]]]}
             set appended [::GX::datasetPublicationV2Append $writer row $columns]
         }
         if {$appended != [dict get $result output_n]} {error "Incomplete fit Dataset publication"}
@@ -1856,30 +1947,47 @@ proc ::GX::DatasetCurveFit::_uiClear {w} {
     _saveState $w
     redraw $w
 }
-proc ::GX::DatasetCurveFit::_uiExport {w} {
+proc ::GX::DatasetCurveFit::_uiExport {w {target {}}} {
     variable state
-    set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
-    set id [expr {$index eq "" ? $state($w,accepted) : [dict get [lindex $state($w,records) $index] fit_curve_id]}]
+    if {$target eq {}} {
+        set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
+        set id [expr {$index eq "" ? $state($w,accepted) : [dict get [lindex $state($w,records) $index] fit_curve_id]}]
+        if {$id eq {}} {error {Select an accepted fit to export}}
+        set target [_acceptedTarget $w $id]
+    }
+    _acceptedRequire $w $target
     set path [::GX::workspaceSaveFile export_dir -parent $w -defaultextension .csv -filetypes {{{CSV files} {.csv}} {{All files} {*}}}]
     if {$path eq ""} return
-    set count [exportCsv $w $path $id]
+    _acceptedRequire $w $target
+    set count [exportCsv $w $path [dict get $target fit_id]]
     set state($w,status) "Exported $count accepted fit points to $path"
 }
 proc ::GX::DatasetCurveFit::_refreshFits {w} {
     variable state
-    if {![winfo exists $w.left.viewport.content.accepted.list]} return
-    $w.left.viewport.content.accepted.list delete 0 end
-    set index 0
+    set list $w.left.viewport.content.accepted.list
+    if {![winfo exists $list]} return
+    set selected {};set current [lindex [$list curselection] 0]
+    if {$current ne {} && [info exists state($w,acceptedListIds)]} {set selected [lindex $state($w,acceptedListIds) $current]}
+    set scroll [lindex [$list yview] 0]
+    $list delete 0 end;set ids {};set index 0
     foreach record $state($w,records) {
-        $w.left.viewport.content.accepted.list insert end "[expr {[dict get $record visible] ? "●" : "○"}] [dict get $record label]"
-        $w.left.viewport.content.accepted.list itemconfigure $index -foreground [_rgbHex [dict get $record color]]
+        set id [dict get $record fit_curve_id];lappend ids $id
+        $list insert end "[expr {[dict get $record visible] ? "●" : "○"}] [dict get $record label]"
+        set color [_rgbHex [dict get $record color]]
+        $list itemconfigure $index -foreground $color -selectforeground $color
+        if {$id eq $selected} {$list selection set $index;$list activate $index}
         incr index
     }
+    set state($w,acceptedListIds) $ids
+    $list configure -height [expr {max(2,min(10,[llength $ids]))}]
+    $list yview moveto $scroll
 }
-proc ::GX::DatasetCurveFit::_uiFitAction {w action} {
+proc ::GX::DatasetCurveFit::_uiFitAction {w action {target {}}} {
     variable state
-    set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
-    if {$index eq ""} {error "Select an accepted fit first"}
+    if {$target eq {}} {
+        set index [lindex [$w.left.viewport.content.accepted.list curselection] 0]
+        if {$index eq ""} {error "Select an accepted fit first"}
+    } else {set index [_acceptedRequire $w $target]}
     set record [lindex $state($w,records) $index]
     set id [dict get $record id]
     switch -- $action {
@@ -1890,9 +1998,10 @@ proc ::GX::DatasetCurveFit::_uiFitAction {w action} {
     if {$action eq "delete" && $state($w,previewFitId) eq $id} {
         set state($w,preview) {};set state($w,previewAccepted) 0;set state($w,previewFitId) ""
         set state($w,report) ""
-        $w.right.residuals.table delete [$w.right.residuals.table children {}]
+        $w.right.residuals.rows.table delete [$w.right.residuals.rows.table children {}]
     }
     _refreshFits $w
+    if {$action eq "delete" && [llength [info commands ::GX::DatasetCurveFit::_diagnosticRefresh]]} {_diagnosticRefresh $w}
     if {$action eq "visibility"} {$w.left.viewport.content.accepted.list selection set $index}
     $w.actions.export configure -state [expr {[llength $state($w,records)] ? "normal" : "disabled"}]
     set state($w,status) "Updated accepted fit $id."
@@ -1938,41 +2047,50 @@ proc ::GX::DatasetCurveFit::_plotFrame {w} {
     set right [expr {$width-max(32,int(.5*$xWidth)+$digit+8)}]
     set top [expr {$line+10}];set axisBand [expr {2*$line+12}]
     set required [expr {$top+max(64,2*$line)+$axisBand+2*$line+12+max(50,2*$line)+12}]
-    set state($w,residualPlotVisible) [expr {$state($w,showResiduals)&&$state($w,preview) ne {}&&$height>=max(230,$required)}]
-    if {$state($w,residualPlotVisible)} {
-        set bottom [expr {min($height-($axisBand+2*$line+12+max(50,2*$line)+12),max($top+64,round($height*$state($w,residualFraction))-$axisBand))}]
-    } else {set bottom [expr {$height-$axisBand}]}
-    set state($w,residualPlotTop) [expr {$bottom+$axisBand+2*$line+12}]
+    set bottom [expr {$height-$axisBand}]
     return [list $left $right $top $bottom]
 }
 proc ::GX::DatasetCurveFit::_residualPanel {w} {
     variable state
     if {[winfo exists $w.right.residuals]} {_residualPanelLayout $w} elseif {$state($w,showResiduals)} {
-        pack $w.right.residuals.table -after $w.footer.status -side bottom -fill x -padx 8
-        pack $w.right.residuals.pager -after $w.right.residuals.table -side bottom -fill x -padx 8
+        pack $w.right.residuals.rows.table -after $w.footer.status -side bottom -fill x -padx 8
+        pack $w.right.residuals.pager -side bottom -fill x -padx 8
     } else {pack forget $w.residuals;pack forget $w.right.residuals.pager}
-    redraw $w;_saveState $w
+    if {$state($w,showResiduals)} {_resultsSelect $w residuals}
+    redraw $w;_savePresentation $w
 }
 proc ::GX::DatasetCurveFit::_residualResize {w value} {
     variable state
     set state($w,residualFraction) [::GX::uiFieldNormalize {type number min .3 max .9} $value]
-    redraw $w;_saveState $w
+    $w.right.residuals.rows.table configure -height [expr {max(3,round(16*(1-$state($w,residualFraction))))}]
+    redraw $w;_savePresentation $w
 }
 proc ::GX::DatasetCurveFit::_residualPageUi {w step} {
     variable state
-    if {$state($w,preview) eq {}} {error "Preview a fit to read exact residual pages"}
-    set report $state($w,preview)
-    set start [expr {max(0,min([dict get $report source_n]-200,$state($w,residualStart)+$step))}]
+    set table $w.right.residuals.rows.table
+    $table delete [$table children {}]
+    set diagnosis [_diagnosticRead $w]
+    if {![dict get $diagnosis residuals_available]} {
+        set state($w,residualStatus) [expr {[dict get $diagnosis kind] eq {none} ?
+            {Choose a fit to inspect its residuals.} : {Exact residual rows were not retained for this fit.}}]
+        return
+    }
+    set report [dict get $diagnosis report]
+    set total [::GX::datasetPublicationV2DictDefault $report source_n 0]
+    set last [expr {200*(max(0,$total-1)/200)}]
+    set desired [expr {max(0,min($last,$state($w,residualStart)+$step))}]
+    set start [expr {200*($desired/200)}]
     set page [_residualRowsPage $w $start 200]
     _residualColumns $w $report
-    $w.right.residuals.table delete [$w.right.residuals.table children {}]
+    $w.right.residuals.rows.table delete [$w.right.residuals.rows.table children {}]
     set index $start
     foreach row [dict get $page rows] id [dict get $page source_rows] {
-        $w.right.residuals.table insert {} end -id residual_$index -values [list $id {*}[lmap v $row {format %.9g $v}]]
+        $w.right.residuals.rows.table insert {} end -id residual_$index -values [list $id {*}[lmap v $row {format %.17g $v}]]
         incr index
     }
     set state($w,residualStart) $start
     set state($w,residualStatus) "Exact residual rows [expr {$start+1}]–[expr {$start+[llength [dict get $page rows]]}] / [dict get $page row_count]"
+    _tableColumnsFit $w.right.residuals.rows.table
 }
 proc ::GX::DatasetCurveFit::_screen {w x y} {
     variable state
@@ -1991,7 +2109,7 @@ proc ::GX::DatasetCurveFit::_viewSettings {w} {
     variable state
     ::GX::native2DGridForm $w.grid $state($w,scene) [list ::GX::DatasetCurveFit::_viewChanged $w] $w
 }
-proc ::GX::DatasetCurveFit::_viewChanged {w} {redraw $w;_saveState $w}
+proc ::GX::DatasetCurveFit::_viewChanged {w} {redraw $w;_savePresentation $w}
 proc ::GX::DatasetCurveFit::_coordinates {w x y} {
     variable state
     if {![info exists state($w,source)]} return
@@ -2022,8 +2140,22 @@ proc ::GX::DatasetCurveFit::_axisLabel {w variable} {
     }
     return [string toupper $variable]
 }
+proc ::GX::DatasetCurveFit::_mainViewAspect {w} {
+    variable state
+    if {$state($w,orientation) in {parametric r_of_theta}} {return xy_equal}
+    if {$state($w,model) in {circular_arc quadratic_bezier cubic_bezier parametric_polynomial parametric_spline}} {return xy_equal}
+    # A visible accepted geometric curve keeps its physical shape even when
+    # another scientific source or response model is currently active.
+    foreach record $state($w,records) {
+        if {![dict get $record visible]} continue
+        set provenance [dict get $record provenance]
+        if {[::GX::datasetPublicationV2DictDefault $provenance parametric 0]||[::GX::datasetPublicationV2DictDefault $provenance orientation y_of_x] in {parametric r_of_theta}} {return xy_equal}
+    }
+    return auto
+}
 proc ::GX::DatasetCurveFit::redraw {w} {
     variable state
+    _acceptedLegendRetire $w
     if {![winfo exists $w.right.plot.canvas]} return
     set c $w.right.plot.canvas
     # Restore may run before Tk maps this canvas. Its Configure event performs
@@ -2071,6 +2203,8 @@ proc ::GX::DatasetCurveFit::redraw {w} {
     lassign $state($w,bounds) xmin xmax ymin ymax
     lassign [_plotFrame $w] left right top bottom
     set height [winfo height $c];set width [winfo width $c]
+    set aspect [_mainViewAspect $w]
+    if {[::GX::Native2D::core aspect $state($w,scene)] ne $aspect} {::GX::Native2D::core aspect $state($w,scene) $aspect}
     ::GX::Native2D::core view $state($w,scene) [list $width $height $left $top [expr {$width-$right}] [expr {$height-$bottom}] [list $xmin $ymin $xmax $ymax]]
     set effective [lindex [::GX::Native2D::core view $state($w,scene)] 6]
     lassign $effective xmin ymin xmax ymax
@@ -2124,9 +2258,10 @@ proc ::GX::DatasetCurveFit::redraw {w} {
         incr index
     }
     if {$sourceShown} {_influenceDrawLink $w}
+    _acceptedDrawLabels $w $c $background
     ::GX::native2DCanvasViewportClip $c $state($w,scene)
-    $c create text $left 2 -anchor nw -text {Curves and fits} -width [expr {$right-$left}] -fill #334155 -tags plot_legend
-    _drawResidualPanel $w $left $right $height $line
+    _acceptedLegendDraw $w
+    _residualRedraw $w
 
 }
 proc ::GX::DatasetCurveFit::_mouseDown {w x y stateBits} {
@@ -2139,7 +2274,6 @@ proc ::GX::DatasetCurveFit::_mouseDown {w x y stateBits} {
     if {![_historyEditable $w]} return
     if {[info exists state($w,loading)]&&$state($w,loading)} return
     if {[catch {_assertLoaded $w}]} return
-    if {[_residualPick $w $x $y]} return
     if {[catch {::GX::scientificHistoryViewerPrepareEdit $w} accepted] || !$accepted} return
     set state($w,press) [list $x $y $stateBits]
 }
@@ -2210,13 +2344,16 @@ proc ::GX::DatasetCurveFit::_zoom {w factor {px ""} {py ""}} {
     variable state
     if {![_historyEditable $w]} return
     if {![_commitFocusedSetting $w]} return
+    if {[winfo exists $w.right.residuals] && [$w.right select] eq "$w.right.residuals"} {
+        return [_residualZoom $w $factor $px $py]
+    }
     if {$state($w,source) eq ""&&$state($w,records) eq {}} return
     if {[catch {::GX::scientificHistoryViewerPrepareEdit $w} accepted] || !$accepted} return
     if {$px eq ""} {lassign [_plotFrame $w] left right top bottom;set px [expr {($left+$right)/2.0}];set py [expr {($top+$bottom)/2.0}]}
     ::GX::Native2D::core zoom $state($w,scene) $factor [list $px $py]
     _rememberNativeView $w
     redraw $w
-    _historyGestureSave $w {Zoom chart view}
+    _savePresentation $w
 }
 proc ::GX::DatasetCurveFit::_panDown {w x y} {
     variable state
@@ -2238,15 +2375,21 @@ proc ::GX::DatasetCurveFit::_panUp {w} {
     variable state
     if {![info exists state($w,pan)]} return
     unset state($w,pan)
-    _historyGestureSave $w {Pan chart view}
+    _savePresentation $w
 }
 proc ::GX::DatasetCurveFit::_resetView {w} {
     variable state
     if {![_historyEditable $w]} return
     if {![_commitFocusedSetting $w]} return
     if {[catch {::GX::scientificHistoryViewerPrepareEdit $w} accepted] || !$accepted} return
+    if {[winfo exists $w.right.residuals] && [$w.right select] eq "$w.right.residuals"} {
+        set state($w,residualViewBounds) {}
+        _residualRedraw $w
+        _savePresentation $w
+        return
+    }
     set state($w,viewBounds) {}
-    _historyGestureSave $w {Fit chart view}
+    _savePresentation $w
     redraw $w
 }
 proc ::GX::DatasetCurveFit::_wheel {w delta x y} {
@@ -2406,9 +2549,9 @@ proc ::GX::DatasetCurveFit::open {{context {}}} {
     ttk::label $w.left.viewport.content.selection.body.help -text "Shift-drag adds; Alt-drag subtracts. Middle-drag pans; wheel zooms."
     foreach item {l_mode mode remove zoomin zoomout reset help} {pack $w.left.viewport.content.selection.body.$item -side left -padx 4}
     ttk::frame $w.left.viewport.content.presentation.body -padding 5;pack $w.left.viewport.content.presentation.body -fill x
-    ttk::button $w.left.viewport.content.presentation.body.settings -text "Grid / background / aspect…" -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_viewSettings $w]]
+    ttk::button $w.left.viewport.content.presentation.body.settings -text "Grid and background…" -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_viewSettings $w]]
     pack $w.left.viewport.content.presentation.body.settings -side left -padx 4
-    ttk::checkbutton $w.left.viewport.content.presentation.body.residuals -text "Show residual panel" -variable ::GX::DatasetCurveFit::state($w,showResiduals) -command [list ::GX::DatasetCurveFit::_residualPanel $w]
+    ttk::checkbutton $w.left.viewport.content.presentation.body.residuals -text "Show exact residual table" -variable ::GX::DatasetCurveFit::state($w,showResiduals) -command [list ::GX::DatasetCurveFit::_residualPanel $w]
     pack $w.left.viewport.content.presentation.body.residuals -side left -padx 4
     ttk::scale $w.left.viewport.content.presentation.body.split -from .3 -to .9 -orient horizontal -variable ::GX::DatasetCurveFit::state($w,residualFraction) -command [list ::GX::DatasetCurveFit::_residualResize $w]
     pack $w.left.viewport.content.presentation.body.split -side left -padx 4
@@ -2421,18 +2564,45 @@ proc ::GX::DatasetCurveFit::open {{context {}}} {
     ttk::button $w.left.viewport.content.accepted.actions.delete -text "Delete fit" -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_uiFitAction $w delete]]
     ttk::button $w.left.viewport.content.accepted.actions.publish -text "Publish selected fit as Dataset…" -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_uiPublishAccepted $w]]
     pack $w.left.viewport.content.accepted.actions.visibility $w.left.viewport.content.accepted.actions.delete $w.left.viewport.content.accepted.actions.publish -side left -padx 4
-    pack $w.left.viewport.content.accepted.list -fill x -padx 8
+    ttk::scrollbar $w.left.viewport.content.accepted.scroll -command [list $w.left.viewport.content.accepted.list yview]
+    $w.left.viewport.content.accepted.list configure -yscrollcommand [list $w.left.viewport.content.accepted.scroll set] -width 1
+    pack $w.left.viewport.content.accepted.scroll -side right -fill y
+    pack $w.left.viewport.content.accepted.list -side left -fill x -expand 1 -padx 8
+    bind $w.left.viewport.content.accepted.list <<ListboxSelect>> [list ::GX::DatasetCurveFit::_acceptedSelection $w]
+    bind $w.left.viewport.content.accepted.list <Button-3> [list ::GX::DatasetCurveFit::_acceptedPointerMenu $w %x %y %X %Y]
+    bind $w.left.viewport.content.accepted.list <Key-Menu> [list ::GX::DatasetCurveFit::_acceptedKeyboardMenu $w]
+    bind $w.left.viewport.content.accepted.list <Shift-F10> [list ::GX::DatasetCurveFit::_acceptedKeyboardMenu $w]
+    bind $w.left.viewport.content.accepted.list <space> [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_uiFitAction $w visibility]]
+    ttk::button $w.left.viewport.content.accepted.preview -text {Inspect current preview} -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_acceptedPreview $w]]
+    $w.left.viewport.content.accepted.preview state disabled
+    pack $w.left.viewport.content.accepted.preview -side bottom -anchor w -padx 8
     _workspaceGui $w
     canvas $w.right.plot.canvas -background white -height 400;pack $w.right.plot.canvas -fill both -expand 1 -padx 8 -pady 4
+    set state($w,fitSummary) {Choose a source and Preview fit. Results and diagnostics have separate tabs.}
+    ttk::label $w.right.plot.summary -textvariable ::GX::DatasetCurveFit::state($w,fitSummary) -anchor w
+    pack $w.right.plot.summary -side bottom -fill x -padx 8 -pady 4
+    set state($w,diagnosticHeading) {No fit selected}
+    ttk::label $w.right.report.heading -textvariable ::GX::DatasetCurveFit::state($w,diagnosticHeading) -justify left -wraplength 600 -font TkHeadingFont
+    pack $w.right.report.heading -fill x -padx 8
+    ttk::label $w.right.residuals.heading -textvariable ::GX::DatasetCurveFit::state($w,diagnosticHeading) -justify left -wraplength 600 -font TkHeadingFont
+    pack $w.right.residuals.heading -side top -fill x -padx 8
     ttk::label $w.right.report.result -textvariable ::GX::DatasetCurveFit::state($w,report) -justify left -wraplength 1240;pack $w.right.report.result -fill x -padx 8
-    ttk::treeview $w.right.report.parameters -columns {parameter estimate unit se interval role} -show headings -height 3
-    foreach {column heading width} {parameter Parameter 110 estimate Estimate 115 unit Unit 80 se {Standard error} 110 interval {Confidence interval} 200 role Role 65} {
-        $w.right.report.parameters heading $column -text $heading
-        $w.right.report.parameters column $column -width $width -minwidth 55 -stretch 1
+    ttk::frame $w.right.report.parameterFrame
+    ttk::treeview $w.right.report.parameterFrame.parameters -columns {parameter estimate unit se interval role} -show headings -height 8
+    foreach {column heading width} {parameter Parameter 140 estimate Estimate 200 unit Unit 100 se {Standard error} 200 interval {Confidence interval} 400 role Role 100} {
+        $w.right.report.parameterFrame.parameters heading $column -text $heading
+        $w.right.report.parameterFrame.parameters column $column -width $width -minwidth $width -stretch 0
     }
-    ttk::scrollbar $w.right.report.parameterScroll -orient horizontal -command [list $w.right.report.parameters xview]
-    $w.right.report.parameters configure -xscrollcommand [list $w.right.report.parameterScroll set]
-    pack $w.right.report.parameters -fill x -padx 8;pack $w.right.report.parameterScroll -fill x -padx 8
+    ttk::scrollbar $w.right.report.parameterScroll -orient horizontal -command [list $w.right.report.parameterFrame.parameters xview]
+    $w.right.report.parameterFrame.parameters configure -xscrollcommand [list $w.right.report.parameterScroll set]
+    pack $w.right.report.parameterFrame.parameters -fill x -padx 8;pack $w.right.report.parameterScroll -fill x -padx 8
+    ttk::scrollbar $w.right.report.parameterFrame.sy -command [list $w.right.report.parameterFrame.parameters yview]
+    $w.right.report.parameterFrame.parameters configure -yscrollcommand [list $w.right.report.parameterFrame.sy set]
+    pack forget $w.right.report.parameterFrame.parameters
+    grid $w.right.report.parameterFrame.parameters -in $w.right.report.parameterFrame -row 0 -column 0 -sticky nsew
+    grid $w.right.report.parameterFrame.sy -row 0 -column 1 -sticky ns
+    grid columnconfigure $w.right.report.parameterFrame 0 -weight 1
+    grid rowconfigure $w.right.report.parameterFrame 0 -weight 1
     set state($w,parameterDetail) {};set state($w,parameterRows) {}
     ttk::label $w.right.report.parameterDetail -textvariable ::GX::DatasetCurveFit::state($w,parameterDetail) -wraplength 650 -justify left
     pack $w.right.report.parameterDetail -fill x -padx 8
@@ -2440,15 +2610,28 @@ proc ::GX::DatasetCurveFit::open {{context {}}} {
     ttk::label $w.right.report.quality -textvariable ::GX::DatasetCurveFit::state($w,qualityReport) -wraplength 650 -justify left
     pack $w.right.report.quality -fill x -padx 8
     _technicalDetailsCreate $w
-    bind $w.right.report.parameters <<TreeviewSelect>> [list ::GX::DatasetCurveFit::_parameterDetail $w]
+    bind $w.right.report.parameterFrame.parameters <<TreeviewSelect>> [list ::GX::DatasetCurveFit::_parameterDetail $w]
     trace add variable ::GX::DatasetCurveFit::state($w,report) write [list ::GX::DatasetCurveFit::_parameterTableChanged $w]
-    ttk::treeview $w.right.residuals.table -columns {row x observed fitted residual} -show headings -height 3
+    ttk::frame $w.right.residuals.rows
+    ttk::treeview $w.right.residuals.rows.table -columns {row x observed fitted residual} -show headings -height 6
+    ttk::scrollbar $w.right.residuals.rows.sy -command [list $w.right.residuals.rows.table yview]
+    $w.right.residuals.rows.table configure -yscrollcommand [list $w.right.residuals.rows.sy set]
+    grid $w.right.residuals.rows.sy -row 0 -column 1 -sticky ns
+    grid columnconfigure $w.right.residuals.rows 0 -weight 1
+    ttk::scrollbar $w.right.residuals.scroll -orient horizontal -command [list $w.right.residuals.rows.table xview]
+    $w.right.residuals.rows.table configure -xscrollcommand [list $w.right.residuals.scroll set]
+    canvas $w.right.residuals.plot -background white -height 300 -highlightthickness 0 -takefocus 1
+    bind $w.right.residuals.plot <Configure> [list ::GX::DatasetCurveFit::_residualRedraw $w]
+    bind $w.right.residuals.plot <Button-1> [list ::GX::DatasetCurveFit::_residualPick $w %x %y]
+    bind $w.right.residuals.plot <Button-4> [list ::GX::DatasetCurveFit::_zoom $w 0.85 %x %y]
+    bind $w.right.residuals.plot <Button-5> [list ::GX::DatasetCurveFit::_zoom $w 1.18 %x %y]
+    bind $w.right.residuals.plot <MouseWheel> [list ::GX::DatasetCurveFit::_wheel $w %D %x %y]
     foreach {column heading width} {row {Dataset row} 100 x X 140 observed {Observed Y} 140 fitted {Fitted Y} 140 residual {Residual (observed - fit)} 210} {
-        $w.right.residuals.table heading $column -text $heading
-        $w.right.residuals.table column $column -width $width -stretch 1
+        $w.right.residuals.rows.table heading $column -text $heading
+        $w.right.residuals.rows.table column $column -width $width -stretch 1
     }
-    bind $w.right.residuals.table <<TreeviewSelect>> [list ::GX::DatasetCurveFit::_residualTableFocus $w]
-    pack $w.right.residuals.table -fill x -padx 8
+    bind $w.right.residuals.rows.table <<TreeviewSelect>> [list ::GX::DatasetCurveFit::_residualTableFocus $w]
+    grid $w.right.residuals.rows.table -row 0 -column 0 -sticky nsew
     set state($w,residualStart) 0;set state($w,residualStatus) "Exact residual data is retained when this panel is hidden."
     ttk::frame $w.right.residuals.pager
     foreach {key text step} {previous Previous -200 next Next 200 first First -100000000000 last Last 100000000000} {
@@ -2458,7 +2641,7 @@ proc ::GX::DatasetCurveFit::open {{context {}}} {
     ttk::button $w.right.residuals.pager.select -text {Use inspected row for fitting} -command [list ::GX::DatasetCurveFit::_uiSafe $w [list ::GX::DatasetCurveFit::_residualReviewSelect $w]]
     pack $w.right.residuals.pager.select -side right -padx 4
     ttk::label $w.right.residuals.pager.status -textvariable ::GX::DatasetCurveFit::state($w,residualStatus);pack $w.right.residuals.pager.status -side left -padx 6
-    pack $w.right.residuals.pager -after $w.right.residuals.table -side bottom -fill x -padx 8
+    pack $w.right.residuals.pager -side bottom -fill x -padx 8
     ttk::label $w.footer.status -textvariable ::GX::DatasetCurveFit::state($w,status) -anchor w;pack $w.footer.status -fill x -padx 8 -pady 4
     # Diagnostics have their own actual Tk parents, outside the plot viewport.
     bind $w.right.plot.canvas <ButtonPress-1> [list ::GX::DatasetCurveFit::_mouseDown $w %x %y %s]
@@ -2496,6 +2679,7 @@ proc ::GX::DatasetCurveFit::viewerDispatch {action scene} {
 if {[llength [info commands ::GX::viewerBackendRegister]]} {
     ::GX::viewerBackendRegister dataset_curve_fit_tk ::GX::DatasetCurveFit::viewerDispatch
 }
+source [file join [file dirname [info script]] curve_fit_active_diagnostics_v1.tcl]
 source [file join [file dirname [info script]] curve_fit_workspace_v2.tcl]
 source [file join [file dirname [info script]] curve_fit_numeric_source_v2.tcl]
 # Public additive Numerical conversion service. Uses the same Numerical models,
@@ -2521,6 +2705,7 @@ proc ::GX::DatasetCurveFit::fitPrimitive {points family unit} {
     return [dict create definition $definition quality [dict remove $report fitted residual] working_unit $unit method scientific_fit numeric_api NUMERIC_API_v1 model $model approximation 1]
 }
 
+source [file join [file dirname [info script]] curve_fit_accepted_gui_v1.tcl]
 source [file join [file dirname [info script]] curve_fit_layout.tcl]
 source [file join [file dirname [info script]] curve_fit_settings.tcl]
 source [file join [file dirname [info script]] curve_fit_history.tcl]
@@ -2589,3 +2774,5 @@ source [file join [file dirname [info script]] curve_fit_surface_gui_v1.tcl]
 
 source [file join [file dirname [info script]] curve_fit_rational_v1.tcl]
 source [file join [file dirname [info script]] curve_fit_knots_v1.tcl]
+
+source [file join [file dirname [info script]] curve_fit_coordinate_semantics_v1.tcl]

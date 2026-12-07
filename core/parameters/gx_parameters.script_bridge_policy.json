@@ -1,0 +1,757 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/parameters/gx_parameters.h",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_create",
+      "decision": "HOST_ONLY",
+      "reason": "gp_create allocates a gp_context and retains a borrowed gp_context* Session parent. The returned address and its parent lifetime are meaningful only in the native caller; scripts cannot supply or retain that borrowed owner pointer. The existing Parameter host constructs complete Session/local contexts before typed evaluation and destroys them together.",
+      "owner_symbol": "gp_create",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 20,
+        "end_line": 20,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "f891b3ce77b05ab271ba967a78fda6acb95e21d1eae1b09987f1484a1acbcd88",
+        "definition": "gp_context *gp_create(gp_context *session)"
+      },
+      "body_sha256": "f891b3ce77b05ab271ba967a78fda6acb95e21d1eae1b09987f1484a1acbcd88",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 14,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "gp_context *gp_create(gp_context *session);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gp_destroy frees the context allocation and every owned name/formula/dependency buffer, while its parent Session context is borrowed. Only the matching native owner may retire this address; a serialized value or foreign/double-freed pointer is not a valid context to destroy.",
+      "owner_symbol": "gp_destroy",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 21,
+        "end_line": 21,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "ac8d10401d29cb285341cf42af19fa62a7b12f6e2664bfd65dbd035cc837c2bc",
+        "definition": "void gp_destroy(gp_context *c)"
+      },
+      "body_sha256": "ac8d10401d29cb285341cf42af19fa62a7b12f6e2664bfd65dbd035cc837c2bc",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 15,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "void gp_destroy(gp_context *);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_define",
+      "decision": "HOST_ONLY",
+      "reason": "gp_define replaces/allocates formula and parameter strings inside a caller-owned gp_context, sorts its item storage and resets staged DFS colors. This raw mutation changes native buffer lifetimes and requires the host candidate/recalculation publication boundary; it is not a portable definition object or an unrestricted script setter.",
+      "owner_symbol": "gp_define",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 23,
+        "end_line": 31,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "ddd0b3bc06e188b8fa799191c5baff6235fbc6e9967809ab7cf77479273b231c",
+        "definition": "int gp_define(gp_context *c,const char *name,const char *formula)"
+      },
+      "body_sha256": "ddd0b3bc06e188b8fa799191c5baff6235fbc6e9967809ab7cf77479273b231c",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 16,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "int gp_define(gp_context *,const char *name,const char *formula);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_remove",
+      "decision": "HOST_ONLY",
+      "reason": "gp_remove frees native-owned name/formula/dependency strings, compacts gp_context item storage and clears staged calculation colors. Existing borrowed name/formula/dependency addresses can become stale; the context allocator/candidate owner must perform this raw mutation and its publication decision.",
+      "owner_symbol": "gp_remove",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 32,
+        "end_line": 32,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "38ad9f28ac0ce1d1b5e836d32a1a62ff6ea9cc76d69ced335e79fab76fc79e90",
+        "definition": "int gp_remove(gp_context *c,const char *name)"
+      },
+      "body_sha256": "38ad9f28ac0ce1d1b5e836d32a1a62ff6ea9cc76d69ced335e79fab76fc79e90",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 17,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "int gp_remove(gp_context *,const char *name);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_recalculate",
+      "decision": "HOST_ONLY",
+      "reason": "gp_recalculate mutates the caller-owned context error/DFS/color/value/dependency state while resolving its borrowed Session parent. Host code validates and publishes a complete candidate batch; forwarding a script address or a serialized snapshot cannot establish that native parent lifetime or batch ownership.",
+      "owner_symbol": "gp_recalculate",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 61,
+        "end_line": 61,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "6eb680ae5846b328550ff67367636e1faa91b2988997da16f29e05a186836c87",
+        "definition": "int gp_recalculate(gp_context *c)"
+      },
+      "body_sha256": "6eb680ae5846b328550ff67367636e1faa91b2988997da16f29e05a186836c87",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 18,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "int gp_recalculate(gp_context *);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_evaluate",
+      "decision": "HOST_ONLY",
+      "reason": "gp_evaluate consumes a caller-owned gp_context*, recalculates its staged dependency graph and writes a double output. The scalar result is script-safe and existing session_evaluate/workspace_evaluate use this exact engine through the owner; this raw pointer signature remains native-local rather than exposing a second evaluator/context store.",
+      "owner_symbol": "gp_evaluate",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 62,
+        "end_line": 62,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "ab5d7c410c2c0c607acc777f0e0aac195a7cf49446f022213d4e874562c941c0",
+        "definition": "int gp_evaluate(gp_context *c,const char *expression,double *value)"
+      },
+      "body_sha256": "ab5d7c410c2c0c607acc777f0e0aac195a7cf49446f022213d4e874562c941c0",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_evaluate",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 12,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_evaluate\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 16,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "gp_evaluate(local,"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 19,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "int gp_evaluate(gp_context *,const char *expression,double *value);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_lookup",
+      "decision": "HOST_ONLY",
+      "reason": "gp_lookup recalculates and searches an existing caller-owned context and writes the selected double. No context pointer is transported. Existing typed parameter metadata/evaluation returns copied names/values from the current authorized Session/Workspace; that complete-context view is distinct from accepting arbitrary native context addresses.",
+      "owner_symbol": "gp_lookup",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 63,
+        "end_line": 63,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "736d3fc9100984839f80a0ee4a13f156d22e4218c8e60e1c06899c9f799e3b94",
+        "definition": "int gp_lookup(gp_context *c,const char *name,double *value)"
+      },
+      "body_sha256": "736d3fc9100984839f80a0ee4a13f156d22e4218c8e60e1c06899c9f799e3b94",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_list",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 11,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_list\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 17,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "for(size_t i=0;i<gp_count(local);i++)"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 20,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "int gp_lookup(gp_context *,const char *name,double *value);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_count",
+      "decision": "HOST_ONLY",
+      "reason": "gp_count reads the item count of a live native gp_context*. Counting is value-safe, but this exact ABI obtains its source through a process-local opaque pointer; public session_list/workspace_list already return copied complete-context records whose length is available to the client.",
+      "owner_symbol": "gp_count",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 64,
+        "end_line": 64,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "e354a611f36ef22e2b468b2e25cc7a664914ee860e9a8b3f127454297897651e",
+        "definition": "size_t gp_count(const gp_context *c)"
+      },
+      "body_sha256": "e354a611f36ef22e2b468b2e25cc7a664914ee860e9a8b3f127454297897651e",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_list",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 11,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_list\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 17,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "for(size_t i=0;i<gp_count(local);i++)"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 21,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "size_t gp_count(const gp_context *);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_name",
+      "decision": "HOST_ONLY",
+      "reason": "gp_name returns a borrowed pointer to a name string owned by the live context item array. Remove/destroy invalidates its allocation and native item iteration/lifetime must remain with that owner. Typed parameter lists copy stable name strings before the temporary native context is destroyed.",
+      "owner_symbol": "gp_name",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 65,
+        "end_line": 65,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "7e9a435877131944d38e01fd306a44c0b3a807c75853adc24988806a1e2353ea",
+        "definition": "const char *gp_name(const gp_context *c,size_t i)"
+      },
+      "body_sha256": "7e9a435877131944d38e01fd306a44c0b3a807c75853adc24988806a1e2353ea",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_list",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 11,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_list\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 17,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "for(size_t i=0;i<gp_count(local);i++)"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 22,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "const char *gp_name(const gp_context *,size_t);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_formula",
+      "decision": "HOST_ONLY",
+      "reason": "gp_formula returns a borrowed formula pointer from a live native context; define/remove/destroy can replace or free that storage. Shared Script Bridge parameter records contain a copied formula string rather than an address with that native lifetime.",
+      "owner_symbol": "gp_formula",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 66,
+        "end_line": 66,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "4f20ee2e341c9675e72ea492ddd4be709257b7b59cabb67965615715ce44670d",
+        "definition": "const char *gp_formula(const gp_context *c,size_t i)"
+      },
+      "body_sha256": "4f20ee2e341c9675e72ea492ddd4be709257b7b59cabb67965615715ce44670d",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_list",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 11,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_list\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 17,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "for(size_t i=0;i<gp_count(local);i++)"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 23,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "const char *gp_formula(const gp_context *,size_t);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_dependencies",
+      "decision": "HOST_ONLY",
+      "reason": "gp_dependencies returns the context-owned dependency string (or a static empty spelling), whose storage may be reallocated/freed during recalculation or context retirement. Typed metadata copies dependency text into records while the native context is alive; it does not export this raw char pointer.",
+      "owner_symbol": "gp_dependencies",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 67,
+        "end_line": 67,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "872fb4e3df9825dc72668311898a786ffdee578c25c55169861775567f0c4d3e",
+        "definition": "const char *gp_dependencies(const gp_context *c,size_t i)"
+      },
+      "body_sha256": "872fb4e3df9825dc72668311898a786ffdee578c25c55169861775567f0c4d3e",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_list",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 11,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_list\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 17,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "for(size_t i=0;i<gp_count(local);i++)"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 24,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "const char *gp_dependencies(const gp_context *,size_t);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gp_diagnostic",
+      "decision": "HOST_ONLY",
+      "reason": "gp_diagnostic returns the current context error-buffer address (or the static missing-context diagnostic). That buffer is rewritten/reset by subsequent native operations and ceases to exist on context destruction. The existing native Tcl owner copies this text into ordinary public errors before releasing the context; scripts receive diagnostics, not the borrowed buffer address.",
+      "owner_symbol": "gp_diagnostic",
+      "source": {
+        "path": "core/parameters/gx_parameters.c",
+        "line": 68,
+        "end_line": 68,
+        "sha256": "624f5f9042be4e76e846db68f3072acefbea7eadf7b9a5c1f737b671c624d920",
+        "body_sha256": "9e0edfd240538bc448418bf7c29afd5992c51e65c699e165c791f8de2dac96f7",
+        "definition": "const char *gp_diagnostic(const gp_context *c)"
+      },
+      "body_sha256": "9e0edfd240538bc448418bf7c29afd5992c51e65c699e165c791f8de2dac96f7",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_evaluate",
+        "equivalence": "Existing typed current-context evaluation/copied metadata route, not arbitrary native-context/address equivalence",
+        "evidence": [
+          {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 12,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "match": "\"session_evaluate\"",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          },
+          {
+            "path": "core/parameters/gx_parameters_tcl.c",
+            "line": 16,
+            "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+            "match": "gp_evaluate(local,"
+          }
+        ],
+        "runtime_verification": "Source route verified; no new runtime acceptance claim"
+      },
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 25,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "signature": "const char *gp_diagnostic(const gp_context *);"
+        }
+      ],
+      "authority_evidence": [
+        {
+          "path": "core/parameters/gx_parameters.h",
+          "line": 11,
+          "sha256": "b52b74885b3fcb89f901aa1c3f273a1362716fcbb90dc625c0961de1da55ba06",
+          "match": "Parent is a borrowed Session context"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 12,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "gp_context *session=gp_create(NULL),*local=gp_create(session)"
+        },
+        {
+          "path": "core/parameters/gx_parameters_tcl.c",
+          "line": 24,
+          "sha256": "361d232fd7bfd2bbdc85a997d9ec154a1d87b3882a0656019a65e1fd0ff76eee",
+          "match": "done:gp_destroy(local);gp_destroy(session)"
+        }
+      ]
+    }
+  ]
+}

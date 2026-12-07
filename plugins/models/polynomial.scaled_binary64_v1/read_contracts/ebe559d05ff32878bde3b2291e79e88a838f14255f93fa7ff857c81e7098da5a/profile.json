@@ -1,0 +1,51 @@
+{
+  "schema": "gxtxt.installed.retained-profile.v1",
+  "profile_id": "gxtxt.numeric.scaled-polynomial.binary64.v1",
+  "version": "1.0.0",
+  "provider_id": "polynomial.scaled_binary64_v1",
+  "semantic_rule_id": "gxtxt.rule.scaled-polynomial.exact-affine-consistency.v1",
+  "rule_source_sha256": "9b2c5a2d3e58fb8b0e42249db90a05d5c22d00ed714359ea0b447200575587db",
+  "owner": {
+    "api_id": "NUMERIC_API_v1",
+    "evaluate_operation_id": "polynomial_evaluate",
+    "restore": {
+      "kind": "direct_state_original_evaluator"
+    },
+    "implementation_source": {
+      "kind": "provider_model",
+      "id": "NUMERIC_API_v1",
+      "revision": "installed.backend.v1",
+      "content_sha256": "0155619c361a3bfd714c47d5de92c72c50299523cda1e58cc00eb1c8c07d7d2b"
+    }
+  },
+  "dependencies": [
+    {
+      "dependency_id": "numeric.owner",
+      "role": "numeric_owner",
+      "source": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "0155619c361a3bfd714c47d5de92c72c50299523cda1e58cc00eb1c8c07d7d2b"
+      }
+    }
+  ],
+  "delegate": {
+    "api_id": "NUMERIC_API_v1",
+    "api_version": 1,
+    "provider_id": "math.numeric",
+    "operation_id": "polynomial_evaluate",
+    "capability": "polynomial_fit",
+    "entry_source_sha256": "4b6cf170a53ae8eeef6f70540f033b4e0746e030c6b4d59fcdc6dde9a299d3bc"
+  },
+  "unit_id": "1",
+  "allowed_construction_statuses": [
+    "synthetic_declared_unaccepted",
+    "retained_theory"
+  ],
+  "maximum_query_values": 4096,
+  "backend_manifest": {
+    "path": "plugins/models/polynomial.scaled_binary64_v1/backend.json",
+    "sha256": "0155619c361a3bfd714c47d5de92c72c50299523cda1e58cc00eb1c8c07d7d2b"
+  }
+}

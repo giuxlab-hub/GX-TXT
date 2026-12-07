@@ -1,0 +1,68 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_notes_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "markupRenderStringToWidget",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::markupRenderStringToWidget executes the source path ::GX::markupRenderStringToWidget -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::markupRenderStringToWidget",
+      "source": {
+        "path": "core/tcl/dataset_notes_api_v1.tcl",
+        "line": 914,
+        "sha256": "a643eed24c16e930ec6b2c01c876a58dd903244a8f7d420a43c901c2cfd30b04",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_notes_api_v1.tcl",
+          "line": 852,
+          "sha256": "36a7a7e9670d3c173a24f6b47a30c6b195e4066586e63e8b4435109f25e951fa",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_notes_api_v1.tcl",
+            "line": 845,
+            "sha256": "423fa5f517cd7ed6dffc2622b21fa198213395122d7b7f14bd42c29aef51afdd"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "owner_symbol": "::GX::markupRenderStringToWidget"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "owner_symbol": "::GX::markupRenderStringToWidget"
+      },
+      "body_sha256": "95d96fe282853724d8b3534466c71896d3cb1b6c5b7ea4ac45c9acc1381254ad",
+      "source_call_path": [
+        {
+          "path": "core/tcl/dataset_notes_api_v1.tcl",
+          "line": 914,
+          "sha256": "a643eed24c16e930ec6b2c01c876a58dd903244a8f7d420a43c901c2cfd30b04",
+          "symbol": "::GX::markupRenderStringToWidget",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_notes_api_v1.tcl",
+            "line": 852,
+            "sha256": "36a7a7e9670d3c173a24f6b47a30c6b195e4066586e63e8b4435109f25e951fa",
+            "symbol": "::GX::markupRenderStringToWidget",
+            "calls": "winfo",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/dataset_notes_api_v1.tcl",
+              "line": 845,
+              "sha256": "423fa5f517cd7ed6dffc2622b21fa198213395122d7b7f14bd42c29aef51afdd",
+              "symbol": "::GX::markupRenderStringToWidget",
+              "calls": "winfo"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required.",
+      "body_sha256_convention": "tcl_proc_braced_body_token_utf8"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/fourier_inspection_v1.py",
+  "source_sha256": "6fd2ed809126669dafbb1637b41908d731be11920d54fc425e9c2baf9d005690",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_function_inspection_inspection",
+      "owner_symbol": "inspection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Formats the original fitted Fourier source, components and qualifications for the native Viewer.",
+      "source": {
+        "path": "core/mathematics/fourier_inspection_v1.py",
+        "sha256": "6fd2ed809126669dafbb1637b41908d731be11920d54fc425e9c2baf9d005690",
+        "owner_symbol": "inspection",
+        "source_version": "CURRENT_SOURCE",
+        "line": 9,
+        "end_line": 77,
+        "body_sha256": "cc4385aa65ba67936fb27706305079c584a5951dc789f770ce20f83019fa1df8",
+        "definition_sha256": "095c2c30ebfd61993d1a0f67ea14cf7e38e4cf1e373502ee1828f3ec1c895dbc",
+        "function_sha256": "095c2c30ebfd61993d1a0f67ea14cf7e38e4cf1e373502ee1828f3ec1c895dbc",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    }
+  ]
+}

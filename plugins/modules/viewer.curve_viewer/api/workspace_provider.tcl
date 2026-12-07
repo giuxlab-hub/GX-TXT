@@ -19,3 +19,4 @@ proc ::GX::CurveViewer::workspaceOpen {id} {
     ::GX::modulePublicApiActivate viewer.curve_viewer CURVE_VIEWER_API_v1
     return [::GX::CurveViewer::open [dict create workspace_id $id]]
 }
+source [file join [file dirname [info script]] plot_viewer_workspace_v2.tcl]

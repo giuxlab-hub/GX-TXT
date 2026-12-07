@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_raster_api_v1.script_bridge_policy.json (exact host GUI contracts).
 # Native2D retained image geometry/attributes + existing supervised IM execution.
 # SPDX-License-Identifier: GPL-3.0-or-later
 proc ::GX::native2DGeometryRasterDatasetBind {token dataset {options {}}} {
@@ -311,9 +312,10 @@ proc ::GX::_native2DRasterCall {token operation request} {
 }
 proc ::GX::_native2DRasterRegister {} {
     if {![llength [info commands ::GX::scientificExecutionRegister]]} {error {Native2D raster processing requires the existing Scientific Execution authority}}
-    scientificExecutionRegister core.native2d.raster [dict create module_id core.native2d version 1.0.0 worker core/python/gxtxt_native2d_raster.py tools magick parameters [dict create \
-        operation {type choice values {mask extract composite effect} required 1} feather {type number default 0 min 0 max 16} \
-        antialias {type boolean default 1} invert {type boolean default 0} effect {type choice values {negate grayscale blur} default negate} effect_radius {type number default 1 min 0 max 16}]]
+    scientificExecutionRegister core.native2d.raster [dict create module_id core.native2d version 1.1.0 worker core/python/gxtxt_native2d_raster.py runtime_files {core/python/native2d_canvas_render_v1.py core/native2d/bin/gx2dtcl.so} tools magick parameters [dict create \
+        operation {type choice values {mask extract composite effect canvas_filter canvas_flatten} required 1} feather {type number default 0 min 0 max 16} \
+        antialias {type boolean default 1} invert {type boolean default 0} effect {type choice values {negate grayscale blur sharpen brightness_contrast} default negate} effect_radius {type number default 1 min 0 max 16} \
+        brightness {type number default 0 min -100 max 100} contrast {type number default 0 min -100 max 100}]]
 }
 ::GX::_native2DRasterRegister
 
@@ -375,26 +377,26 @@ proc ::GX::_native2DRasterPersistence {token operation request} {
 
 # Host-only adapter: the existing scoped geometry owner performs its own
 # lifetime checks and passes its native scene to the existing viewport owner.
-proc ::GX::native2DGeometryViewportAttach {token container canvas changed} {
+proc ::GX::native2DGeometryViewportAttach {token container canvas changed {snapshotOptions {}}} {
     set scene [_native2DGeometryRequire $token]
     if {![winfo exists $canvas]||[winfo class $canvas] ne {Canvas}} {error {Attach requires an existing Tk canvas}}
     native2DViewportHostCreate $container $canvas [dict get $scene native] $changed
-    bind $canvas <Configure> +[list ::GX::native2DGeometryViewportDraw $token $canvas $changed]
+    bind $canvas <Configure> +[list ::GX::native2DGeometryViewportDraw $token $canvas $changed $snapshotOptions]
     bind $canvas <Destroy> +[list ::GX::_native2DGeometryViewportDestroyed $token $canvas %W]
-    native2DGeometryViewportDraw $token $canvas $changed
+    native2DGeometryViewportDraw $token $canvas $changed $snapshotOptions
     return $canvas
 }
 proc ::GX::_native2DGeometryViewportDestroyed {token canvas destroyed} {
     if {$destroyed eq $canvas} {catch {native2DGeometryClose $token}}
 }
-proc ::GX::native2DGeometryViewportDraw {token canvas {changed {}}} {
+proc ::GX::native2DGeometryViewportDraw {token canvas {changed {}} {snapshotOptions {}}} {
     if {![winfo exists $canvas]} {return [dict create status detached]}
     if {[catch {set scene [_native2DGeometryRequire $token]} message]} {return [dict create status stale diagnostic $message]}
     if {[winfo width $canvas]<64||[winfo height $canvas]<64} {return [dict create status pending_layout]}
     set native [dict get $scene native];set view [::GX::Native2D::core view_requested $native]
     lset view 0 [winfo width $canvas];lset view 1 [winfo height $canvas];set view [lreplace $view 2 5 42 24 24 42]
     ::GX::Native2D::core view $native $view
-    native2DCanvasSnapshot $canvas [native2DPresentationSnapshot $native {point_budget 4096 legend 0}]
+    native2DCanvasSnapshot $canvas [native2DPresentationSnapshot $native [dict merge {point_budget 4096 legend 0} $snapshotOptions]]
     native2DCanvasReferenceImages $native $canvas
     # Semantic editors follow the existing scene camera/geometry projection;
     # fixed viewport chrome retains its current placement policy.

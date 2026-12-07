@@ -1,36 +1,43 @@
 # Crystal Chemistry Viewer
 
-Open **Crystal Chemistry Viewer** from GX-TXT's Viewers tab in an active
-Session. The left panel contains 13 real COD crystal structures and three
-solver-computed Gaussian CUBE electron-density examples. Double-click a
-library row or choose **Install selected into Session**. This publishes the
-exact source bytes as a canonical Dataset with a stable ID, SHA-256, source URL,
-citation and rights metadata. The selected Dataset then appears in the
-**Structure source Dataset** or **Electron-density CUBE Dataset** selector.
+In **Viewers → Chemistry & Structures**, choose **Crystal Structure** for the
+compact read-only crystal viewer. Choose **File → Open…** or press **Ctrl+O**
+to select a CIF Dataset from the current Session. The viewer reads the original
+CIF and renders its structure without publishing another Dataset. From **Scientific Libraries**,
+the record action **Open in Crystal Chemistry Viewer** opens the same compact
+window for a locally stored CIF and works without a Session.
 
-External CIF/CUBE sources can be imported through **Crystal and Electron
-Density Import** in Acquisition. They appear in these selectors as ordinary
-Session Datasets. CIF imports preserve original source bytes and decode the
-unit cell, space group, fractional sites, occupancies and symmetry operations.
-CUBE imports preserve original bytes, embedded atom positions, grid axes,
-scalar range and field-unit declaration. Invalid or incomplete sources fail
-with a concrete diagnostic.
+Open **Crystal Chemistry** from **Viewers → Chemistry & Structures**, with or
+without a Session. Select an installed library example or use **File → Open
+Local CIF / CUBE…**. These sources open for inspection without creating a
+Dataset. With a Session active, use **File → Open Session Dataset…** to read an
+existing CIF or Gaussian CUBE Dataset. **File → Import File into Session…**
+imports a local document. **File → Import Selected Source into Session**
+publishes the selected standalone sources and preserves their original bytes
+and available provenance.
 
-Choose a CIF and a supercell size of 1, 2 or 3, then select **Open / update 3D
-structure and density**. A separate Native 3D window renders the atoms, bonds,
-unit cell, a/b/c axes and any chosen density layers. The crystal panel is the
-scientific control surface; Native 3D receives only generic VTP/VTI geometry
-and scalar fields. The site table shows the symmetry-expanded structure.
-Select one site for its element, occupancy, fractional and Cartesian
-coordinates. Select two, three or four sites for distance, angle or dihedral.
-**Fit** and standard a/b/c camera buttons adjust the rendering view.
+Select a source, then choose **View → Open/Update 3D Structure**. The embedded
+canvas takes the place of the source and site panels. Drag to rotate,
+Shift-drag to pan or scroll to zoom. **View** also provides Fit Structure and
+camera presets. Choose **View → Back to Sources** to inspect another source, edit
+density settings, or measure atom sites. Opening the same source with the same
+settings again reuses the loaded view and camera.
 
-For density, choose one or more semicolon-separated isovalues, opacity, slice
-axis/position and contour value. Positive and negative isovalues are accepted
-for signed CUBE fields. The field unit and exact source SHA-256 are shown in
-the details panel. Updating controls regenerates Session-owned VTI/VTP display
-artifacts; the CUBE remains authoritative. The domain settings and Native 3D
-scene persist across Session save/reopen.
+CIF sources show the expanded atom sites, bonds, cell boundaries and axes.
+Select one site to inspect its coordinates and occupancy, or two to four sites
+for distance, angle or dihedral. **View → Lattice Repetitions…** opens the
+independent **a**, **b** and **c** extra-cell fields in Sources. Zero displays
+one unit cell along that axis. For example, 2, 1, 0 displays 3 × 2 × 1 cells.
+Choose **Open/Update 3D Structure** or press Enter in a repetition field to
+apply the counts. The compact **Crystal Structure** viewer retains its own
+lattice panel and **Update** action.
+
+Gaussian CUBE can supply the molecule's embedded atoms, a density overlay, or
+both. Set semicolon-separated signed isovalues, opacity, slice axis and
+position, and contour value. The source and density retain separate identities.
+The built-in decoder creates disposable VTP/VTI display geometry, and GX-TXT's
+embedded C++ renderer draws it. The canonical CIF or CUBE remains authoritative.
+Display complexity is subject to the configured native graphics budget.
 
 ## Real examples
 

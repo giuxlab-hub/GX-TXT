@@ -10,10 +10,11 @@ proc ::GX::buildPrintPage {} {
     viewerCommandCatalogRegister framework.print_studio $catalog printing.shortcuts shortcuts framework
     viewerCommandsAttach $f framework.print_studio $handlers ::GX::printStudioScopeActive {} {session_scoped 0}
     foreach {name label actions} {
-        file File {new open save - export open_pdf - print setup}
+        file File {new new_slides open save - export open_pdf - print setup}
         edit Edit {add legacy - heading body annotation block separator - properties remove duplicate up down - undo redo}
         view View {edit_layout review_pdf - previous next - fit_page fit_width zoom_in zoom_out - browser log}
         layout Layout {setup properties}
+        slides Slides {new_slides - slide_add slide_duplicate slide_delete - slide_earlier slide_later slide_properties}
         help Help {help}
     } {
         ttk::menubutton $f.menurow.$name -text $label -menu $f.menurow.$name.menu
@@ -22,6 +23,18 @@ proc ::GX::buildPrintPage {} {
     }
     ttk::frame $f.tools;pack $f.tools -fill x
     viewerCommandToolbarCreate $f $f.tools {add properties undo redo preview cancel_document edit_layout review_pdf export print fit_page zoom_in zoom_out}
+    ttk::frame $f.slides;pack $f.slides -fill x
+    # The common command owner has one adaptive toolbar per Viewer. Additional
+    # slide controls use its widget mapping and the existing field layout API.
+    set slideWidgets {}
+    foreach {id label} {new_slides {New Slides deck} slide_add {Add slide} slide_duplicate {Duplicate slide} slide_delete {Delete slide} slide_earlier {Earlier} slide_later {Later} slide_properties {Slide properties…}} {
+        ttk::button $f.slides.$id -text $label -command [list ::GX::viewerCommandInvoke $f $id]
+        dict set slideWidgets $id [list $f.slides.$id]
+        bind $f.slides.$id <Enter> [list ::GX::native2DViewportTooltipShow $f.slides.$id [dict get $catalog $id label]]
+        bind $f.slides.$id <Leave> {catch {destroy .gxViewportTip}}
+    }
+    bind $f.slides <Configure> [list ::GX::printStudioSlideControlsLayout $f.slides]
+    printStudioSlideControlsLayout $f.slides
     ttk::frame $f.status;pack $f.status -side bottom -fill x
     ttk::label $f.status.document -textvariable ::GX::ui(printStatus) -anchor w -wraplength 850
     ttk::label $f.status.cups -textvariable ::GX::ui(cupsStatus) -anchor w -wraplength 850
@@ -67,6 +80,10 @@ proc ::GX::buildPrintPage {} {
     bind $ui(printPageCanvas) <B1-Motion> {::GX::printStudioPosterMotion %x %y}
     bind $ui(printPageCanvas) <ButtonRelease-1> ::GX::printStudioPosterRelease
     bind $ui(printPageCanvas) <Escape> ::GX::printStudioPosterEscape
+    foreach {key dx dy} {Left -1 0 Right 1 0 Up 0 -1 Down 0 1} {
+        bind $ui(printPageCanvas) <$key> [list ::GX::printStudioObjectNudge $dx $dy]
+        bind $ui(printPageCanvas) <Shift-$key> [list ::GX::printStudioObjectNudge $dx $dy 1]
+    }
     bind $ui(printPageCanvas) <Double-Button-1> {::GX::printStudioInvoke properties}
     bind $ui(printPageCanvas) <ButtonPress-2> {%W scan mark %x %y}
     bind $ui(printPageCanvas) <B2-Motion> {%W scan dragto %x %y 1}
@@ -78,7 +95,7 @@ proc ::GX::buildPrintPage {} {
     foreach {id title} {content Content document Document setup {Page setup} printer {Printer / Export}} {ttk::frame $main.dock.$id -padding 6;$main.dock add $main.dock.$id -text $title}
     set ui(printDocumentTab) $main.dock.document;set ui(printSetupTab) $main.dock.setup
     set c [uiFieldScrollableCreate $main.dock.content.form 330];pack $main.dock.content.form -fill both -expand 1
-    ttk::labelframe $c.authored -text {Insert poster content};pack $c.authored -fill x -pady 3
+    ttk::labelframe $c.authored -text {Insert slide / poster content};pack $c.authored -fill x -pady 3
     foreach {id label} {heading Heading body {Body text} annotation Annotation block {Color block} separator Separator} {
         ttk::button $c.authored.$id -text $label -command [list ::GX::viewerCommandInvoke $f $id]
         pack $c.authored.$id -fill x -padx 3 -pady 1
@@ -127,13 +144,13 @@ proc ::GX::buildPrintPage {} {
     ttk::button $d.apply -text {Apply item columns / range} -command ::GX::printStudioItemApply;pack $d.apply -fill x -pady 4
     set s [uiFieldScrollableCreate $main.dock.setup.form 330];pack $main.dock.setup.form -fill both -expand 1
     ttk::label $s.layoutLabel -text {Layout mode};pack $s.layoutLabel -anchor w
-    uiFieldCreate $s.layout [dict create type choice values {poster grid} label {Layout mode} default poster] ::GX::PrintStudio::state(layout_mode)
+    uiFieldCreate $s.layout [dict create type choice values {poster grid slides} label {Layout mode} default poster] ::GX::PrintStudio::state(layout_mode)
     pack $s.layout -fill x -pady 3
     ttk::label $s.backgroundLabel -text {Page background};pack $s.backgroundLabel -anchor w
     uiFieldCreate $s.background [dict create type color label {Page background} default #ffffff] ::GX::PrintStudio::state(page_background)
     pack $s.background -fill x -pady 3
     foreach {key label type values} {
-        print_page {Paper size} choice {A4 A3 LETTER}
+        print_page {Paper size} choice {A4 A3 LETTER SLIDE16_9}
         print_orientation Orientation choice {portrait landscape}
         print_rows {Artwork rows per page} integer {}
         print_cols {Artwork columns per page} integer {}
@@ -150,7 +167,7 @@ proc ::GX::buildPrintPage {} {
         pack $s.$key -fill x -pady 3
     }
     set ui(printPaper) $s.print_page.entry
-    ttk::label $s.note -text {Poster: freely place physical object frames; columns are guides. Text or tables that exceed a frame report overflow: enlarge the frame or edit its content/range. Grid: tables and text paginate; artwork uses N-up cells. Update Preview, then Review PDF before export.} -wraplength 320 -justify left;pack $s.note -fill x -pady 6
+    ttk::label $s.note -text {Slides: choose New Slides deck for real 16:9 pages. Use the Slides menu to add, duplicate, delete, reorder and set each slide background. Object properties edit text and layout; arrow keys move a selected object, Shift+arrow resizes. Poster: columns are guides. Grid: tables and text paginate. Update Preview, then Review PDF before export.} -wraplength 320 -justify left;pack $s.note -fill x -pady 6
     set p [uiFieldScrollableCreate $main.dock.printer.form 330];pack $main.dock.printer.form -fill both -expand 1
     ttk::label $p.printerLabel -text {CUPS destination};pack $p.printerLabel -anchor w
     ttk::combobox $p.printer -textvariable ::GX::cfg(print_printer) -state readonly;uiFieldSelectorWithinViewer $p.printer .;pack $p.printer -fill x
@@ -179,7 +196,7 @@ proc ::GX::buildPrintPage {} {
     bind $f.vertical <ButtonRelease-1> {+after idle ::GX::printStudioRememberSplit}
     bind $main <Configure> {+::GX::printStudioInitialSplit %W %w}
     printPrinterControlsRefresh
-    viewerCommandWidgetsAttach $f [dict create add [list $c.actions.add] remove [list $d.actions.remove] up [list $d.actions.up] down [list $d.actions.down] duplicate [list $d.actions.duplicate] print [list $p.print] export [list $p.export] job_status [list $p.job.status] cancel_job [list $p.job.cancel]]
+    viewerCommandWidgetsAttach $f [dict merge $slideWidgets [dict create add [list $c.actions.add] remove [list $d.actions.remove] up [list $d.actions.up] down [list $d.actions.down] duplicate [list $d.actions.duplicate] print [list $p.print] export [list $p.export] job_status [list $p.job.status] cancel_job [list $p.job.cancel]]]
     printStudioQueueRefresh
 }
 proc ::GX::printStudioInitialSplit {widget width} {

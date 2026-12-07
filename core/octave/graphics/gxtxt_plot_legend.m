@@ -137,6 +137,10 @@ function h = gxtxt_plot_legend(varargin)
     if (!isempty(handles)), h=legend(handles,labels,'location',nativeLoc); else h=legend(labels,'location',nativeLoc); endif
   end_try_catch
   if (isempty(h)), return; endif
+  % The original legend owner identifies its helper independently of size or
+  % toolkit tags; long/stacked captions must never become scientific axes.
+  setappdata(h,'gxtxt_plot_legend_owner',true);
+  setappdata(h,'gxtxt_plot_legend_effective_placement',placement);
   try set(h,'fontunits','points','fontsize',fontSize); catch; end_try_catch
   try set(h,'orientation',orient); catch; end_try_catch
   try set(h,'numcolumns',ncols); catch; end_try_catch
@@ -288,9 +292,24 @@ function hax = gxtxt_legend_axes(ax,handles,labels,p,placement,loc,alignment,lay
     if (needed > free), delta=needed-free; ap(4)=max(0.05,ap(4)-delta); set(ax,'position',ap); endif
     y=min(1-boxH-0.005,ap(2)+ap(4)+my); x=aligned_x(ap,boxW,alignment);
   elseif (strcmp(placement,'right'))
-    needed=boxW+mx; free=1-(ap(1)+ap(3))-0.01;
+    % An existing physical colorbar owns its column. Figure-edge free space
+    % includes that column and is not available for a second external box.
+    boundary=1;
+    try
+      cb=get(ax,'__colorbar_handle__');
+      if(isscalar(cb)&&ishandle(cb)&&strcmp(get(cb,'visible'),'on'))
+        previous=get(cb,'units');set(cb,'units','normalized');cp=get(cb,'position');set(cb,'units',previous);
+        if(cp(1)>ap(1)+ap(3)/2&&cp(4)>cp(3))
+          boundary=min(boundary,cp(1));
+          % Keep that original column while the legend resizes the data axes;
+          % color/limit listeners remain active on the same original bar.
+          set(cb,'location','manual');
+        endif
+      endif
+    catch;end_try_catch
+    needed=boxW+mx; free=boundary-(ap(1)+ap(3))-0.01;
     if (needed > free), delta=needed-free; ap(3)=max(0.05,ap(3)-delta); set(ax,'position',ap); endif
-    x=min(1-boxW-0.005,ap(1)+ap(3)+mx); y=aligned_y(ap,boxH,alignment);
+    x=min(boundary-boxW-0.01,ap(1)+ap(3)+mx); y=aligned_y(ap,boxH,alignment);
   elseif (strcmp(placement,'left'))
     needed=boxW+mx; free=ap(1)-0.01;
     if (needed > free), delta=needed-free; ap(1)=ap(1)+delta; ap(3)=max(0.05,ap(3)-delta); set(ax,'position',ap); endif
@@ -335,20 +354,26 @@ function hax = gxtxt_legend_axes(ax,handles,labels,p,placement,loc,alignment,lay
   hax=axes('parent',fig,'units','normalized','position',[x y boxW boxH], ...
            'xlim',[0 1],'ylim',[0 1],'xtick',[],'ytick',[],'box','off','color',axesColor, ...
            'xcolor',axisEdgeColor,'ycolor',axisEdgeColor,'zcolor',axisEdgeColor,'xgrid','off','ygrid','off','zgrid','off');
+  set(hax,'tag','gxtxt_legend');setappdata(hax,'gxtxt_plot_legend_owner',true);
+  setappdata(hax,'gxtxt_plot_legend_effective_placement',placement);
+  setappdata(hax,'gxtxt_plot_legend_effective_layout',layout);
+  setappdata(hax,'gxtxt_plot_legend_effective_columns',ncols);
   hold(hax,'on');
 
-  % Keep each frame segment at least about one physical output pixel inside
-  % the legend axes.  Four line objects are substantially more predictable
-  % than a rectangle/patch edge under GNUplot print().
-  frameInsetX=max(0.0020,1.0/max(1,boxWPx));
-  frameInsetY=max(0.0020,1.0/max(1,boxHPx));
+  % GNUplot paints the background-colored implicit axes after these lines.
+  % Clear both half-strokes plus one output pixel so that paint cannot erase
+  % the lower/left frame. The original box, text and sample positions stay put.
+  frameStrokePt=0.7;
+  frameClearancePx=1+0.5*(get(hax,'linewidth')+frameStrokePt)*dpi/72;
+  frameInsetX=max(0.0020,frameClearancePx/max(1,boxWPx));
+  frameInsetY=max(0.0020,frameClearancePx/max(1,boxHPx));
   if (border)
     x0=frameInsetX; x1=1-frameInsetX; y0=frameInsetY; y1=1-frameInsetY;
     try
-      hb1=line('parent',hax,'xdata',[x0 x1],'ydata',[y0 y0],'color',ec,'linewidth',0.7);
-      hb2=line('parent',hax,'xdata',[x0 x1],'ydata',[y1 y1],'color',ec,'linewidth',0.7);
-      hb3=line('parent',hax,'xdata',[x0 x0],'ydata',[y0 y1],'color',ec,'linewidth',0.7);
-      hb4=line('parent',hax,'xdata',[x1 x1],'ydata',[y0 y1],'color',ec,'linewidth',0.7);
+      hb1=line('parent',hax,'xdata',[x0 x1],'ydata',[y0 y0],'color',ec,'linewidth',frameStrokePt);
+      hb2=line('parent',hax,'xdata',[x0 x1],'ydata',[y1 y1],'color',ec,'linewidth',frameStrokePt);
+      hb3=line('parent',hax,'xdata',[x0 x0],'ydata',[y0 y1],'color',ec,'linewidth',frameStrokePt);
+      hb4=line('parent',hax,'xdata',[x1 x1],'ydata',[y0 y1],'color',ec,'linewidth',frameStrokePt);
       try set([hb1 hb2 hb3 hb4],'clipping','off'); catch; end_try_catch
     catch
     end_try_catch

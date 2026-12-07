@@ -1,8 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Bounded categorical discovery through CORE Table Stream, no data changes.
-proc ::GX::_datasetScientificProfileDimensions {id} {
-    set dimensions {};set ids {}
-    foreach v [datasetVariableSchemaV3 $id] {
+proc ::GX::_datasetScientificProfileDimensions {id {schema @load}} {
+    if {$schema eq {@load}} {set schema [datasetVariableSchemaV3 $id]}
+    set dimensions {}
+    foreach v $schema {
         if {![dict get $v enabled] || [dict get $v rank]!=1} continue
         set vid [dict get $v variable_id];set role [dict get $v semantic_role];set type variable
         if {[dict get $v dtype] ni {string bool int8 uint8 int16 uint16 int32 uint32 int64 uint64 float32 float64}} continue
@@ -12,28 +13,30 @@ proc ::GX::_datasetScientificProfileDimensions {id} {
         } elseif {$role eq "calibration_identity"} {set type calibration
         } elseif {$role in {replicate_identity replicate_index}} {set type replicate
         } elseif {$role in {category classification source_category}} {set type kind}
-        lappend ids $vid
         lappend dimensions [dict create variable_id $vid label [dict get $v canonical] unit [dict get $v unit] type $type values {} complete 1]
     }
     return $dimensions
 }
 
-proc ::GX::_datasetScientificProfileScan {id rowBudget valueBudget {manualFamily {}}} {
-    set allDimensions [_datasetScientificProfileDimensions $id]
+proc ::GX::_datasetScientificProfileScan {id rowBudget valueBudget {manualFamily {}} {schema @load}} {
+    if {$schema eq {@load}} {set schema [datasetVariableSchemaV3 $id]}
+    set byId [_datasetSchemaV3VariableIndex $schema]
+    set allDimensions [_datasetScientificProfileDimensions $id $schema]
     if {$manualFamily ne {}} {
-        set variable [datasetVariableV3ById $id $manualFamily]
+        if {![dict exists $byId $manualFamily]} {error "Dataset $id has no variable_id $manualFamily"}
+        set variable [dict get $byId $manualFamily]
         if {[dict get $variable rank]!=1 || ![dict get $variable enabled]} {error {Family binding requires an enabled rank-one Variable}}
         set allDimensions [lmap dimension $allDimensions {if {[dict get $dimension type] eq "family" || [dict get $dimension variable_id] eq $manualFamily} continue;set dimension}]
         lappend allDimensions [dict create variable_id $manualFamily label [dict get $variable canonical] unit [dict get $variable unit] type family values {} complete 1]
     }
     set groups {};set output {};set retainedBytes 0;set remaining $rowBudget
     foreach d [lrange $allDimensions 0 31] {
-        set v [datasetVariableV3ById $id [dict get $d variable_id]]
+        set v [dict get $byId [dict get $d variable_id]]
         dict lappend groups [list [dict get $v dimension_ids] [dict get $v shape]] $d
     }
     dict for {key dimensions} $groups {
         set scanned 0
-        if {$remaining<1 || [catch {set values [_datasetScientificProfileScanGroup $id $dimensions $remaining $valueBudget retainedBytes]} reason]} {
+        if {$remaining<1 || [catch {set values [_datasetScientificProfileScanGroup $id $dimensions $remaining $valueBudget retainedBytes $byId]} reason]} {
             if {$remaining<1} {set reason {Shared 100000-row discovery budget}}
             set values {}
             foreach d $dimensions {dict set d complete 0;dict set d truncated 1;dict set d scanned_rows 0;dict set d reason $reason;lappend values $d}
@@ -62,20 +65,72 @@ proc ::GX::_datasetScientificProfileNativeAvailable {} {
     if {[catch {expr {[dict exists $info abi_version] && [dict get $info abi_version]==1}} available]} {return 0}
     return $available
 }
-proc ::GX::_datasetScientificProfileScanGroup {id dimensions rowBudget valueBudget bytesName} {
+proc ::GX::_datasetScientificProfileHdf5Numeric {id dimensions rowBudget valueBudget bytesName byId} {
+    upvar 1 $bytesName retainedBytes
+    set variables {}
+    foreach d $dimensions {
+        set vid [dict get $d variable_id]
+        set variable [dict get $byId $vid]
+        set dtype [dict get $variable dtype]
+        set shape [datasetSchemaV3SplitIds [dict get $variable shape]]
+        if {$dtype eq {string} || [dict get $variable axis_kind] ne {explicit} ||
+            [llength $shape]!=1 || ![string is entier -strict [lindex $shape 0]]} {
+            error {Numeric profile requires stored, rank-one numeric Variables}
+        }
+        set total [lindex $shape 0]
+        dict set variables $vid $dtype
+    }
+
+    set access [datasetAccessOpen $::GX::currentSession $id]
+    try {
+        _datasetAccessSourceCheck $access
+        set profiles [datasetAccessProviderCall $access numeric_profile $variables $total $rowBudget $valueBudget]
+        _datasetAccessSourceCheck $access
+    } finally {datasetAccessClose $access}
+
+    set result {}
+    set count [expr {min($total,$rowBudget)}]
+    set bytes 0
+    foreach d $dimensions {
+        set vid [dict get $d variable_id]
+        set profile [dict get $profiles $vid]
+        set values [dict get $profile values]
+        foreach value $values {incr bytes [string bytelength $value]}
+        set truncated [expr {[dict get $profile truncated] || $count<$total}]
+        dict set d values $values
+        dict set d complete [expr {!$truncated}]
+        dict set d truncated $truncated
+        dict set d scanned_rows $count
+        lappend result $d
+    }
+    if {$retainedBytes+$bytes>2097152} {error {Numeric inventory exceeded the shared byte budget}}
+    incr retainedBytes $bytes
+    return $result
+}
+proc ::GX::_datasetScientificProfileScanGroup {id dimensions rowBudget valueBudget bytesName byId} {
     upvar 1 $bytesName retainedBytes
     set ids [lmap d $dimensions {dict get $d variable_id}]
     if {![llength $ids]} {return {}}
+    # With short numeric tokens and enough shared space, preserving first
+    # encounter within each Column is equivalent to the chunked collector.
+    if {[datasetField $id storage_provider {}] eq {hdf5} &&
+        $retainedBytes+32*[llength $ids]*$valueBudget<=2097152 &&
+        ![catch {_datasetScientificProfileHdf5Numeric $id $dimensions $rowBudget $valueBudget retainedBytes $byId} result]} {
+        return $result
+    }
     set stream {};set access {}
-    if {[catch {set stream [tableStreamOpenDataset $::GX::currentSession $id $ids 2048 [dict create start 0 count -1 numeric_transport values]]}]} {
+    set chunkRows 2048
+    if {[catch {set stream [tableStreamOpenDataset $::GX::currentSession $id $ids $chunkRows [dict create start 0 count -1 numeric_transport values]]}]} {
         # Independent rank-one axes can have a different count from Dataset rows.
         # Dataset Access owns that variable range; Table Stream stays unchanged.
         set access [datasetAccessOpen $::GX::currentSession $id]
-        set shape [datasetSchemaV3SplitIds [dict get [datasetVariableV3ById $id [lindex $ids 0]] shape]]
+        set shape [datasetSchemaV3SplitIds [dict get $byId [lindex $ids 0] shape]]
         set total [lindex $shape 0]
         if {![string is integer -strict $total] || $total<0} {datasetAccessClose $access;error {Categorical variable has no bounded rank-one shape.}}
     }
     set unique {};set scanned 0;set done 0;set native {}
+    set binaryTail 0;set checkSaturation [expr {$stream ne {} && $valueBudget>0}]
+    set projectedIds $ids
     try {
         # Only the repeated collection loop changes ownership. The existing
         # canonical reader, Graph Series numeric validator and discovery limits
@@ -84,24 +139,65 @@ proc ::GX::_datasetScientificProfileScanGroup {id dimensions rowBudget valueBudg
             [string is wideinteger -strict $valueBudget] && [string is wideinteger -strict $retainedBytes] &&
             $retainedBytes>=0 && $retainedBytes<=2097152 && [_datasetScientificProfileNativeAvailable]} {
             set specifications {}
-            foreach vid $ids {lappend specifications [dict create variable_id $vid dtype [dict get [datasetVariableV3ById $id $vid] dtype]]}
-            set native [::GX::PreviewCategories::native begin $specifications $valueBudget $retainedBytes]
+            foreach vid $ids {lappend specifications [dict create variable_id $vid dtype [dict get $byId $vid dtype]]}
+            set cacheLimits {}
+            if {[dict exists [::GX::PreviewCategories::native api_info] cache_limits]} {
+                set cacheLimits [list [expr {[configurationGet viewers.native2d.category_cache_mib]*1048576}] \
+                    [configurationGet viewers.native2d.category_cache_entries]]
+            }
+            set native [::GX::PreviewCategories::native begin $specifications $valueBudget $retainedBytes {*}$cacheLimits]
         }
         while {!$done} {
             if {$stream ne {}} {set chunk [tableStreamNext $stream]} else {
-                set count [expr {min(2048,$rowBudget-$scanned,$total-$scanned)}]
+                set count [expr {min($chunkRows,$rowBudget-$scanned,$total-$scanned)}]
                 set data [datasetAccessReadRange $access $ids $scanned $count]
                 set columns {};foreach vid $ids {lappend columns [dict create values [dict get $data $vid values]]}
                 set chunk [dict create columns $columns eof [expr {$scanned+$count>=$total}]]
             }
             set columns [dict get $chunk columns]
-            set n [llength [dict get [lindex $columns 0] values]]
+            set n [expr {$binaryTail ? [dict get $chunk row_count] : [llength [dict get [lindex $columns 0] values]]}]
             set take [expr {min($n,$rowBudget-$scanned)}]
-            if {$native ne {}} {
+            if {$binaryTail} {
+                # Saturated collectors already retain every value this
+                # inventory can hold. The typed read still verifies the range.
+            } elseif {$native ne {}} {
+                if {$projectedIds ne $ids} {
+                    # The collector skips these full columns after verifying
+                    # their chunk length. Share one placeholder list only
+                    # inside the collector's fixed-order input.
+                    set values [dict get $chunk values]
+                    set columns [lmap vid $ids {
+                        dict create values [datasetPublicationV2DictDefault $values $vid $omittedValues]
+                    }]
+                }
                 set retainedBytes [::GX::PreviewCategories::native push $native $columns $take]
+                if {$checkSaturation && ![dict get $chunk eof] && ($scanned==0 || $scanned%16384==0)} {
+                    set snapshot [::GX::PreviewCategories::native finish $native]
+                    set needed [lmap vid $projectedIds {
+                        if {[dict exists $snapshot @truncated $vid] &&
+                            [dict exists $snapshot $vid] && [dict size [dict get $snapshot $vid]] >= $valueBudget} continue
+                        set vid
+                    }]
+                    if {$needed eq {}} {
+                        # Every column already reports truncation. For stored
+                        # CSV values only the remaining record count can change
+                        # the inventory, so avoid allocating discarded values.
+                        set remaining [expr {$rowBudget-$scanned-$take}]
+                        if {$remaining>0 && [set counted [_tableStreamCountCsvProfileTail $stream $remaining]]>=0} {
+                            incr scanned [expr {$take+$counted}]
+                            break
+                        }
+                        set binaryTail [_tableStreamPreferBinary $stream]
+                        set checkSaturation 0
+                    } elseif {$needed ne $projectedIds && [_tableStreamCanProjectCsvProfile $stream]} {
+                        _tableStreamProjectCsvProfile $stream $needed
+                        set projectedIds $needed
+                        set omittedValues [lrepeat $chunkRows {}]
+                    }
+                }
             } else {
             foreach column $columns vid $ids {
-                set dtype [dict get [datasetVariableV3ById $id $vid] dtype]
+                set dtype [dict get $byId $vid dtype]
                 foreach value [lrange [dict get $column values] 0 [expr {$take-1}]] {
                     if {$take==0} continue
                     if {$dtype ne "string" && [catch {graphSeriesCanonicalMember $dtype $value}]} continue
@@ -121,7 +217,7 @@ proc ::GX::_datasetScientificProfileScanGroup {id dimensions rowBudget valueBudg
         if {$native ne {}} {set unique [dict merge [::GX::PreviewCategories::native finish $native] $unique]}
     } finally {
         if {$native ne {}} {catch {::GX::PreviewCategories::native destroy $native}}
-        if {$stream ne {}} {tableStreamClose $stream};if {$access ne {}} {datasetAccessClose $access}
+        if {$stream ne {}} {catch {_tableStreamDispose $stream}};if {$access ne {}} {datasetAccessClose $access}
     }
     set result {}
     foreach d $dimensions {

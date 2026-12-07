@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.laplace-pulse-function.v1",
+  "version": "1.0.0",
+  "provider_id": "function.laplace_rectangular_pulse_v1",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.laplace-pulse.v1",
+  "rule_source_sha256": "851ebee4fc55b5cd53a513e4e12e341797b4d6792dd1983dbbc0e0696ce020b7",
+  "backend_manifest": {
+    "path": "plugins/models/function.laplace_rectangular_pulse_v1/backend.json",
+    "sha256": "7fba3a11971269f05ce13096bff911a1eed24e27b075eeed1071b9deb5487986"
+  }
+}

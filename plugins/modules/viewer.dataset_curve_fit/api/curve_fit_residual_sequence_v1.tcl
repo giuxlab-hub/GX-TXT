@@ -45,9 +45,12 @@ proc ::GX::DatasetCurveFit::_sequenceCaptured {reference context transported pat
 }
 proc ::GX::DatasetCurveFit::_sequenceDetails {w} {
     variable state
-    set selected [$w.left.viewport.content.accepted.list curselection]
-    if {[llength $selected]!=1} {error {Select one accepted fit for residual sequence diagnostics}}
-    set record [lindex $state($w,records) [lindex $selected 0]];_saveState $w
+    set diagnosis [_diagnosticRead $w]
+    if {[dict get $diagnosis kind] ne {accepted} || ![dict get $diagnosis residuals_available]} {
+        error {Choose an accepted fit with retained residuals for sequence diagnostics.}
+    }
+    set record [_diagnosticFitRecord $w [dict get $diagnosis fit_id]]
+    _saveState $w
     set state($w,sequenceReference) [resultReference $state($w,documentId) [dict get $record fit_curve_id]]
     set state($w,sequenceOrder) retained;set state($w,sequenceLag) [expr {min(10,[dict get $record provenance source_n]-1)}];set state($w,sequenceNonfinite) error
     set d $w.sequenceDetails;if {[winfo exists $d]} {destroy $d}

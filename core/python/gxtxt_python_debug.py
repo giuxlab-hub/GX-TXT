@@ -63,6 +63,14 @@ class ManagedDebugger(bdb.Bdb):
         # Keep native tracing active for Pause even when no breakpoint exists.
         self._set_stopinfo(self.botframe,None,-1)
         self.publish('RUNNING',line=0)
+    def dispatch_call(self,frame,arg):
+        trace=super().dispatch_call(frame,arg)
+        # bdb stops tracing a nested call when Continue has no breakpoint in
+        # that file. Keep the sideband Pause/Stop poll alive for the immutable
+        # admitted sources only; bdb still owns stepping and breakpoint stops.
+        if trace is None and self.canonic(frame.f_code.co_filename) in self.sources:
+            return self.trace_dispatch
+        return trace
     def trace_dispatch(self,frame,event,arg):
         if time.monotonic()>self.deadline:self.termination_reason='timeout';self.set_quit();raise bdb.BdbQuit
         if time.monotonic()-self.last_check>.04:

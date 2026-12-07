@@ -1,5 +1,24 @@
 # `NUMERIC_API_v1`
 
+## Unilateral Laplace transform of a declared causal waveform
+
+`laplace_causal_pair(model, s_real, s_imag)` returns an analytical transform evaluated at finite complex coordinates. Supply two equally long real arrays (1–65,536 points). Both parts of $s$ are in reciprocal seconds. The imaginary part is angular frequency in radians per second. A frequency supplied in cycles per second must first be multiplied by $2\pi$. The outputs are column vectors in the original point order.
+
+For $t\ge0$, select one of the following waveforms. Each waveform is zero for $t<0$. Every model declares `kind`, `amplitude` $A$ and a linear `signal_unit`. Supply each additional parameter named in its row. A negative damping rate describes growth.
+
+| Kind | Additional model fields | Waveform for $t\ge0$ | Transform |
+| --- | --- | --- | --- |
+| `step` | None | $A$ | $A/s$ |
+| `exponential` | `damping_per_s` $a$ | $Ae^{-at}$ | $A/(s+a)$ |
+| `sine` | `damping_per_s` $a$, `angular_frequency_rad_per_s` $w$ | $Ae^{-at}\sin(wt)$ | $Aw/((s+a)^2+w^2)$ |
+| `cosine` | Same as sine | $Ae^{-at}\cos(wt)$ | $A(s+a)/((s+a)^2+w^2)$ |
+
+The integral is $F(s)=\int_0^\infty f(t)e^{-st}\,dt$. For a nonzero waveform it converges absolutely only when $\operatorname{Re}(s)>-a$, with $a=0$ for the step. The operation refuses a point on the boundary even if the rational expression has a finite algebraic value there. A zero amplitude or zero-frequency sine gives the zero waveform and converges on the entire finite complex plane.
+
+For example, with amplitude 3 V and the step model, $F(2+4i)=0.3-0.6i$ V·s. The result carries the original model, the actual coordinates, the convergence domain, the real and imaginary components and the unit obtained from the existing signal-times-seconds arithmetic. Scaling the input amplitude and unit together from 3 V to 3000 mV yields the same physical output.
+
+The formulas are analytical. Numerical values use binary64 arithmetic with scaled intermediate products. Near a component zero, subtraction can limit relative precision. The per-component underflow flags identify nonzero scaled results that rounded to zero. A component outside the finite binary64 range refuses the request. Quadrature tolerances do not apply to the analytical method. Arbitrary functions, bilateral transforms and numerical inversion require other mathematical capabilities.
+
 Constrained Gaussian parameter profiling uses the public
 [profile-likelihood contract](../../../docs/api/FIT_PROFILE_LIKELIHOOD_v1.md). Physical search limits, actual
 thresholds, local-solver qualifications and unresolved endpoints remain explicit;
@@ -38,6 +57,96 @@ statistical API gives prediction scores and relative errors their public meaning
 The API provides mathematical primitives. It includes reusable FFT/IFFT, analytic-signal construction, transform-coordinate, detrending and window-generation primitives, but it does not define domain-specific spectrum/PSD workflows, model-specific fitting semantics, chromatographic interpretation, UV/Vis interpretation or chemistry-specific processing.
 
 ## 2. Discovery
+
+The shared Python/Octave Script Bridge exposes the original Tcl metadata names:
+`listOperations()`, `operationMetadata(id)`, `operationByExpressionName(name)`,
+`listFoundationOperations()`, `foundationOperationMetadata(id)` and `apiInfo()`.
+These calls read the original owner records. Operation records preserve all
+22 fields, foundation records all 17 fields, and `apiInfo` includes the live
+capability list and Octave availability. Text lists, option maps, integers and
+booleans retain their types through the common Bridge codec. Unknown or ambiguous
+lookups refuse through the original owner instead of returning a default record.
+Generic Bridge `describe` continues to describe the registered calling contracts;
+the methods above return the complete original Numeric metadata.
+
+`callOperation(id, operands, options)` exposes the original data-only catalog
+parent. `operands` is an ordered list of ScientificTransport typed nodes; omitted
+`options` means `{kind: "struct", fields: {}}`. Original selector arity, typed
+options, Dataset/Selection resolution and callback-required refusals remain owned
+by `::GX::NumericAPIv1::callOperation`.
+
+For the `equations` and `variational` families, shared Bridge `foundation`
+accepts the original typed model declarations admitted by `modelKinds` and
+`callModelOperation`. The existing Octave model adapter constructs its callback
+inside the original scientific process. Each operation retains its original two
+data operands and typed options. Live client callback references cannot be
+serialized into that process by the existing data transport; they refuse with
+the explicit callback boundary while the declared model route remains available.
+
+For real `quadratic_lagrangian` data, `callModelOperation` with
+`foundation.variational.legendre` takes the ordered position and velocity arrays
+and the model's matching mass and signed stiffness arrays. It returns
+`momentum` in coordinate order and one scalar `hamiltonian`. The Numeric owner
+uses the analytical derivative pᵢ = mᵢvᵢ. It accumulates the signed binary input
+products for H = ½ Σ(mᵢvᵢ² + kᵢqᵢ²) before one binary64 rounding. The forward
+calculation requires finite numeric inputs and matching component counts.
+A nonzero momentum or total that rounds to infinity or zero raises a range error.
+For the mechanical SI interpretation use kg, N/m, m and m/s, giving kg·m/s and J.
+For a general Octave Lagrangian callback the foundation operation uses its
+existing centered velocity differences.
+
+The existing native Bridge routes for `interpolate`, `statistics`, `mad`,
+`histogram`, `quantiles`, `smooth` and `baseline` use the original Tcl option
+preflight before scientific dispatch. This preserves option-name syntax,
+single-line values and the original closed smoothing option set. Scientific
+values and native result dtypes are preserved: smoothing row-index arrays remain
+`uint64`, while the legacy Tcl vector representation uses `float64`. That type
+difference remains part of the respective contracts. The existing histogram
+options shorthand and baseline anchor arguments remain supported.
+
+The shared registry also exposes the original raw Tcl methods by their exact
+names, including their source formals and defaults in discovery. Dataset methods
+with an explicit `session` operand require the current CORE-bound Session text.
+Captured methods retain their canonical Document and managed Resource contracts.
+`statisticsResponsive` admits the omitted or literal empty progress value; its
+executable Tcl progress prefix belongs to the owning Host.
+
+Original complex result kinds use the existing shared `complex128` binary
+codec, retaining both components. Matrices and tensors retain their original
+dimensions and column-major order. Explicit owner-provided vector dimensions
+are retained; without them, original vector result kinds keep their column-vector
+convention. Original real result kinds remain real.
+
+When the original owner supplies explicit cell dimensions, the common codec
+preserves that optional shape with flat items in column-major order. Python uses
+the authoritative shared CORE `gxtxt.CellArray` representation; Octave receives
+native cells with the same explicit dimensions. Unshaped legacy cells retain
+their existing boundary defaults. Shape is never inferred from a model schema,
+field name or expected scientific identity.
+
+The same optional owner metadata retains dimensions for original real or complex
+vector result kinds through the separate `array_shapes` map. It changes container
+dimensions only; original numerical values, dtypes and absent-metadata defaults
+remain unchanged.
+
+`resultTypes()` remains the original string-valued type map. Optional cell shapes
+are separate same-result transport metadata, snapshotted or cleared with the
+corresponding type state. Captured and responsive envelopes use their own map;
+an absent map does not reuse a previous result's shape. The private
+`_resultCellShapes` and `_resultArrayShapes` helpers add no public Numeric
+operation or registry key.
+
+`resultTypes()` reads the current Bridge Host's most recent Tcl numerical result
+types. Its state belongs to that execution. The exact discovery methods
+`capabilities()`, `requireCapability(name)`, `octaveAvailable()`,
+`octaveFunction()` and `octaveApiDir()` retain the original descriptor lookup and
+errors. `octaveApiDir()` reports the fixed owner directory as metadata; the
+location string grants no filesystem or process authority.
+
+Catalog operands marked by `expression_option_argument` are projected into that
+original option before scientific dispatch. In particular,
+`array_reduce.quantile` accepts its advertised second probability operand or the
+original `probability` option; supplying both refuses as ambiguous.
 
 `prediction_uncertainty(model, predictors, plan, options={})` propagates captured
 parameter covariance through the existing native model/Jacobian evaluator. Tcl
@@ -364,7 +473,15 @@ Dataset operations use stable `dataset_id + variable_id`. Dataset Selection filt
 
 The Octave binding exposes `array_unary(name, values, options)`, `array_binary(name, left, right, options)`, `array_compare(name, left, right, options)`, `array_mask(name, first, ?second?)`, `array_select(values, mask)`, `array_where(mask, true_values, false_values)`, and `array_reduce(name, values, options)`. Each returns a struct with `values`. Scalars expand against arrays; two non-scalar operands must have identical shape. Arrays are real and have at most two dimensions. Masks contain only zero or one and can be scalar or match the value shape.
 
-Unary names: `negate`, `abs`, `sign`, `sqrt`, `square`, `reciprocal`, `exp`, `expm1`, `log`, `log10`, `log1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `floor`, `ceil`, `round`, `is_finite`, `is_nan`, `is_inf`, `is_pos_inf`, `is_neg_inf`. Binary names: `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, `maximum`, `atan2`, `hypot`. Comparison names: `equal`, `not_equal`, `less_than`, `less_equal`, `greater_than`, `greater_equal`. Mask names: `logical_not`, `logical_and`, `logical_or`, `logical_xor`. Reductions: `sum`, `product`, `minimum`, `maximum`, `argmin`, `argmax`, `any`, `all`, `count`, `count_true`. Reduction `axis=0` flattens to one result; `axis=1|2` reduces columns or rows and retains the other dimension. Argmin/argmax indices are one-based. `array_select` returns a column vector in linear index order.
+Unary names: `negate`, `abs`, `sign`, `sqrt`, `square`, `reciprocal`, `exp`, `expm1`, `exprel`, `log`, `log10`, `log1p`, `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sinh`, `cosh`, `tanh`, `floor`, `ceil`, `round`, `is_finite`, `is_nan`, `is_inf`, `is_pos_inf`, `is_neg_inf`. Binary names: `add`, `subtract`, `multiply`, `divide`, `power`, `minimum`, `maximum`, `atan2`, `hypot`. Comparison names: `equal`, `not_equal`, `less_than`, `less_equal`, `greater_than`, `greater_equal`. Mask names: `logical_not`, `logical_and`, `logical_or`, `logical_xor`. Reductions: `sum`, `product`, `minimum`, `maximum`, `argmin`, `argmax`, `any`, `all`, `count`, `count_true`. Reduction `axis=0` flattens to one result; `axis=1|2` reduces columns or rows and retains the other dimension. Argmin/argmax indices are one-based. `array_select` returns a column vector in linear index order.
+
+`exprel(x)` evaluates `expm1(x)/x` elementwise, with value 1 at zero
+(including signed zero). It takes a dimensionless real argument and returns a
+dimensionless value. Array evaluation preserves shape and accepts
+`nonfinite=error`. NaN, infinity, complex input, and output overflow are
+rejected. The finite-real native expression backend is shared with fitting.
+Its derivative at zero is 1/2.
+
 
 Inputs and arithmetic results must be finite by default. `nonfinite='ieee'` explicitly permits IEEE NaN/Inf values for arithmetic and comparison. Predicates `is_nan`, `is_inf` and `is_finite` accept non-finite input by design. A complex result is always rejected; invalid real domains such as square root of a negative value cannot silently become complex.
 
@@ -1341,6 +1458,30 @@ records (including initial state), evaluation counts, elapsed solver time,
 objective, physical scales, initial values and bounds/fixed mask. Observation
 arrays remain with their input owner; the receipt alone is not a replay Dataset.
 CORE `solver_report` supplies its validated human interpretation.
+
+The returned-state objective extension is optional for historical receipts. New
+Ceres receipts include all three fields together:
+
+- `solver_objective_convention=returned_state_twice_robust_cost`;
+- `backend_summary_objective`, preserving twice the original Ceres summary cost;
+- `backend_summary_objective_convention=minimum_recorded_iteration_cost_including_rejected_trials`.
+
+`solver_objective` evaluates the original Ceres Problem at the parameters and,
+for orthogonal XY fits, latent coordinates actually returned. It applies the
+original robust loss: it is ordinary SSE only for the corresponding unweighted
+quadratic residual model. The backend summary minimum can include a rejected
+trial and therefore need not equal this returned-state objective. Both values
+retain their separate meanings; historical receipts are not rewritten or given
+an inferred convention. A partial extension or unknown convention is rejected.
+
+Convergence still reports the backend's actual stopping criterion. In particular,
+a parameter-step termination does not assert that the projected gradient passed
+its tolerance, that all free-parameter KKT conditions hold, or that a global
+minimum was found. GXCF-009's bounded Gaussian retains its original parameters,
+predictions, derivative matrix, bounds, scales and stopping message; only its
+objective reporting changes. Fresh multistart selection consequently ranks
+eligible returned states by their actual robust objective rather than a rejected
+trial's cost. Existing saved selections and results remain unchanged.
 
 <a id="both-axis-uncertainty-fitting-numeric-121-integrated-dev097"></a>
 ### Both-axis uncertainty fitting
@@ -2524,3 +2665,285 @@ The existing Tcl worker transports the same controls to this Octave owner. CORE
 COMPARISON_PLOT_API_v1 separately admits units, physical meaning, source identity,
 revision/SHA/provenance and lifecycle; see that public API in the API Catalog.
 This numerical operation creates no Dataset or scientific identification claim.
+## Selected summary contracts added in module1.65.0
+
+The family remains `NUMERIC_API_v1`, version1. Existing operations/defaults do
+not change. New `statistics_summary(values, options)` and
+`histogram_summary(values, options)` return the explicit schemas below. Options
+are scalar structs, `contract_version=1` is optional, and unknown options are
+rejected. Each call consumes one complete typed vector. Total memory scales
+with the input vector and existing transport/operation allocations; this is a
+bounded full-vector contract. Inputs are dense real vectors, including empty vectors, with at most
+16,777,216 samples and dtype uint8, uint16, int16, float32 or float64. Floating
+statistics accept finite sample magnitudes at most the float32 maximum; values
+remain their original dtype/precision. Nonfinite samples are excluded and
+counted by class. Nothing is weighted, calibrated or converted to displayRGBA.
+
+`statistics_summary` accepts no estimator options. Its fields are:
+
+- `schema=gxtxt.numeric.statistics_summary.v1`;
+- `total_count`, `finite_count`, `nan_count`, `positive_inf_count`,
+  `negative_inf_count`;
+- `minimum`, `maximum`, `mean`, `stddev`;
+- `availability=available|no_finite_samples`, `variance=population`,
+  `nonfinite_policy=exclude_and_count`, `arithmetic`.
+
+All four numeric facts are NaN when no finite sample exists. The application
+wire adapter may map these undefined facts to JSON null. No quantiles or sort
+are computed. Masks/counts/extrema use existing public Numeric array operations.
+Integer mean uses existing `array_reduce.mean`; signed and unsigned16-bit sums
+remain exactly representable under the count bound. Population SD uses the
+existing public residual C API's RMS about that mean, through the C++17 typed
+adapter. This avoids the demonstrated16M uint16 loss in ordinary binary64
+summation of squared deviations. Float means use the Numeric C++17 error-free
+partial expansion, and float population SD continues to use the same existing
+public residual C API about that mean. The arithmetic labels are
+`numeric.array_reduce_mean_residual_rms` and
+`numeric.faithful_expansion_mean_residual_rms`, respectively. SD is descriptive
+population dispersion, with no inferred uncertainty or units.
+
+`histogram_summary` options are `mode=native|bounded` (default native).
+Native mode requires original uint8/uint16/int16 dtype, determines the full
+256/65,536-bin domain and rejects bins/domain overrides. Float native histograms
+are refused. Bounded mode requires `bins` (integer1..4096), `domain_low` and
+`domain_high`. The finite domain must have a finite positive span/width and
+strictly increasing representable edges. Internal edges are exactly the
+binary64 evaluation `lower + width * index`, with the declared final upper
+endpoint. Bins are left-inclusive/right-exclusive; the final bounded upper
+endpoint is included. The native final upper endpoint is outside its source
+dtype. The result has:
+
+- `schema=gxtxt.numeric.histogram_summary.v1` and typed `counts` (uint64 vector);
+- `mode`, original `dtype`, `bins`, `lower`, `upper`, `width`, `last_inclusive`,
+  `edge_rule=lower_plus_width_times_index`, `count_dtype=uint64`,
+  `count_endian=little`;
+- all five classification counts above, plus `in_range_count`,
+  `underflow_count`, `overflow_count`;
+- `arithmetic=numeric.histogram_explicit_edges_exact_counts`.
+
+Existing Numeric histogram/mask/comparison/count operations own all bins and
+accounting; this is a composition, not another histogram implementation. Empty
+or all-invalid input returns zero counts and preserves classification totals.
+Counts are exact under the sample bound. Domain/count vectors travel as typed
+binary resources on the Script Bridge, never large JSON/Tcl lists.
+
+Public bindings and dependency:
+
+- Octave: `gxtxt_numeric_v1('statistics_summary',single([1;2]))` and
+  `gxtxt_numeric_v1('histogram_summary',uint16([0;257;65535]))`.
+- Python Script Bridge: `gxtxt_api_call('NUMERIC_API_v1','statistics_summary',[values,{}])`
+  from `gxtxt`, or `histogram_summary`, using an existing typed array/resource; the
+  existing scientific binary v2 transport retains source dtype. The existing
+  `histogram` operation is now also admitted through the Script Bridge, with
+  its unchanged values/optional edges/options contract.
+- Tcl: `::GX::NumericAPIv1::statisticsSummary` and `histogramSummary` accept a
+  typed operand node and typed options, through existing `callOperation`.
+  The bounded Tcl control adapter carries binary64 arrays; native-depth/bulk
+  calls use the existing managed Script Bridge typed-resource path. It is not
+  a new large-list transport.
+- C++17: public `api/c/gxtxt_numeric_faithful_v1.hpp`, namespace
+  `gxtxt_numeric_v1`, `faithful_sum` and
+  `float_moments(const Real*,size_t,float_moments_result*)`. Values are consumed
+  synchronously and never retained. Status codes reuse the public residual C
+  binding. The signed-sum primitive is floating-only; histogram, extrema and
+  integer mean remain with existing Numeric operations. Integer SD below
+  delegates the existing public residual accumulator through typed admission;
+  no independent integer mean/variance algorithm is introduced. The floating
+  sum state has64 double partials and reuses
+  `gxtxt_numeric_reductions_v1.h` for residual RMS.
+
+The existing public Octave native binding also accepts
+`gxtxt_numeric_faithful_native(integer_values, center)` for original
+uint8/uint16/int16 vectors. It returns finite_count, the declared center and rmse
+by feeding exact typed samples minus that finite center into the unchanged
+public residual C accumulator. It allocates no constant-prediction vector and
+does not calculate an independent SD algorithm. The public summary supplies its
+existing Numeric integer mean as center, making RMS the population SD. The
+one-argument float precision binding and legacy array_reduce defaults remain
+unchanged. The module stays1.65.0/family1 for this unreleased P005 correction.
+
+The matching Octave native module is supplied with source. Build within the
+module using `mkoctfile -std=c++17 -O2 -fno-fast-math -ffp-contract=off
+api/octave/gxtxt_numeric_faithful_native.cc -o
+api/octave/gxtxt_numeric_faithful_native.oct`. Compile against the installed
+Octave ABI; IEEE round-to-nearest and disabled fast math/reassociation are
+required. Missing native precision support causes explicit refusal, never a
+fallback to the known cancellation-prone default mean. Build identities are
+recorded in `api/c/NATIVE_SUMMARY_BUILD_v1.json`.
+
+The sample bound is not a total-memory guarantee. Source vectors stay typed;
+classification and histogram work in65,536-sample blocks. Existing integer
+array_reduce and extrema operations materialize double arrays/masks as their
+existing contracts specify. The existing512MiB limit is per transport buffer;
+the configured Job guardian remains the total-process authority. No scheduler,
+resource registry, Dataset authority or image store is added.
+
+### Script Bridge polynomial evaluation spellings
+
+The registered Octave/Python `NUMERIC_API_v1` exposes both
+`polynomial_evaluate` and `polynomialEvaluate`. Both take the original fitted
+model, query vector and optional options struct, and delegate to the same
+`::GX::NumericAPIv1::polynomialEvaluate` owner and typed result adapter. Use the
+complete model returned by `polynomial_fit`; its scaled coefficients and
+centering/scaling metadata determine evaluation. Do not treat those normalized
+coefficients as an unrelated polynomial in physical X. Discovery, argument
+counts, source/result types, unit meaning and original validation apply equally
+to both spellings. This additive alias grants no arbitrary Tcl command access.
+
+
+### Direct fitting method evidence (additive)
+
+The public Octave facade appends `solver_receipt` schema
+`gxtxt.numeric_direct_solver_receipt.v1` after successful `least_squares`,
+`linear_regression`, `polynomial_fit` and `dataset_polynomial_fit` dispatch.
+Existing numerical functions, estimates, arrays and diagnostics are unchanged.
+`method=rank_aware_linear_least_squares`; `algorithm=column_scaled_backslash`
+when the original outcome is `ok`, or `pseudoinverse_minimum_norm` for an
+explicitly requested rank-deficient minimum-norm result. Rank, parameter count,
+residual DOF and both original design condition values are retained verbatim.
+Polynomial `coefficient_coordinates` records `center_scale` or `none`; the
+condition values concern that actual weighted design, with the second value
+using unit-norm columns. No convergence boolean, iteration count or stopping
+reason is fabricated for these direct methods. The receipt is additive public
+metadata, interpreted by STATISTICAL_RESULT_SEMANTICS_API_v1 and transported by
+the existing Scientific Transport/Script Bridge owners. Original rank/error,
+nonfinite, weighting and Dataset binding policies remain authoritative.
+
+P011-bis direct receipts may additionally include `design_coordinates` and
+`returned_coefficient_coordinates`. The legacy `coefficient_coordinates` field
+continues to identify the solve-design normalization (`center_scale` or `none`),
+and `design_coordinates` agrees with it. Returned coefficients and covariance
+are in `numeric_input` coordinates: the design normalization has already been
+undone by the original solver. A consumer such as Curve Fitter may itself supply
+translated coordinates; that consumer owns their separate explicit mapping.
+Older direct receipts without these optional fields remain accepted unchanged.
+
+### Direct curve parameter metadata
+
+`curve_model_fit` adds optional `parameter_metadata` schema
+`gxtxt.curve_parameter_metadata.v1` for Fourier and quadratic/cubic Bezier models.
+It carries exact ordered `parameter_ids`, human `parameter_labels`, `unit_roles`
+and the fitted `order` or `degree`; it changes no coefficient or calculation.
+Fourier IDs are `constant,cos_1,sin_1,...`; every coefficient has response-unit
+role, with labels `C0,Ccos_1,Csin_1,...`. Bezier IDs preserve existing column-major
+`x_control_0..degree,y_control_0..degree`; labels are `P0x,...,P0y,...`, with each
+axis's coordinate-unit role. The existing manual state adapter reuses these
+identities and retains its original bounds and original generic coordinate-role
+output. Metadata supports the higher Fourier orders already supported by fitting;
+it does not impose the manual editor's order63 limit on a fit.
+
+CORE `from_numeric` resolves these roles from captured physical axes/orientation,
+including X(Y) and radial response. The optional captured context is typed and
+validated: inconsistent order, IDs, labels, roles or explicit model unit/ID
+declarations are refused. Missing physical units remain `unspecified`; units are
+never guessed from a label. Old generic basis-controls requests stay valid and
+are not rewritten. Coefficients remain in the returned model's coordinate basis;
+a response translation changes C0, and coordinate translations change Bezier
+controls, without changing their units. No hidden coefficient conversion occurs.
+
+## Bounded indexed sum
+
+Use `gxtxt_numeric_v1('bounded_indexed_sum', terms, column_indices, visit_indices, plan)` in Octave or request the same operation through the existing typed `NUMERIC_API_v1.callOperation` binding. Each row of the dense real binary64 matrix represents one coordinate. Each column contains the delivered terms for one index. The two binary64 integer vectors identify the physical column order and the requested visit order. Every index occurs exactly once in each vector. Identifiers must lie within the consecutive exact integer range of binary64.
+
+The scalar plan requires `term_unit`, `output_unit`, `quantity_semantics` (linear), `limits` and `empty_policy`. Supply the same explicit linear unit for terms and result. Convert heterogeneous inputs through their owning Unit and expression operations first. The caller that evaluates an expression remains responsible for its coordinate domains, coefficient identities, binder range and Unit Registry context.
+
+The four required limit fields are `max_coordinates` (1–4,096), `max_terms` (0–4,096), `max_additions` (0–1,048,576) and `max_result_bytes` (0–131,072). The numeric arrays returned by the reduction require 16 bytes per coordinate and 16 per index. A positive number of coordinates is required. The ordinary empty policy is `reject`. The alternative `unit_typed_additive_identity` requires `empty_identity` with a binary64 zero `value` and the explicit output `unit`. To reduce that empty range, supply a coordinate-by-zero matrix and two empty index vectors.
+
+The existing Tcl and Script Bridge typed transport represents an empty operand with `kind=empty`. For an empty range pass three such operands and declare `empty_coordinate_count` in the plan. The count must be an integer from 1 through the coordinate budget. If a native coordinate-by-zero matrix and an explicit count are both supplied, their dimensions must agree. A nonempty range refuses this extra declaration.
+
+The result includes the ordered index vectors, the number of additions, and a column each of values and absolute rounding-error bounds. At each coordinate the sum starts at positive zero and rounds each addition in binary64. A nonfinite term or intermediate overflow fails the entire operation. Each bound applies to addition of the delivered terms. Rounding from upstream evaluation or unit conversion is outside that bound. The operation makes no inference about an infinite series or a symbolic identity.
+
+### Finite polynomial programs
+
+The public `finite_polynomial_evaluate` operation takes query coordinates, physical column indices, ordered visit indices, and a bounded compiled program. Call it through the Octave Numeric API or the typed `NUMERIC_API_v1.callOperation` Script API. Its last program row computes one term. Each arithmetic node and Unit conversion rounds separately to binary64. The indexed sum preserves the requested visit order at each coordinate, including repeated query coordinates. A typed empty sum retains its output Unit.
+
+The result exposes the coordinates, converted values, original traversal, summed terms, and absolute addition-roundoff bounds. The bounds are in the term Unit and apply to the ordered addition of delivered terms before the final conversion. The numeric storage reservation covers program, block and result arrays. Process memory and start-up cost are separate measurements. The Dataset owner is responsible for granting evaluation and binding this lower-level operation to a stored source.
+
+### Geometric series prefixes
+
+The public `geometric_prefix_evaluate` operation takes a nonempty binary64
+coordinate vector, physical column indices, ordered visit indices, and an
+admitted source plan. The model owner authenticates the stored carrier,
+evaluation policy and coordinate domain. The plan identifies the coordinate,
+index and output symbols, term node, finite policy, binder and convergence
+claim. Its column and visit vectors must match the numerical operands in their
+respective orders. Exponents are exact nonnegative binary64 integers. Both
+Units are `1`. An empty range uses the shared explicitly typed zero identity
+and empty column and visit vectors.
+
+The operation uses the original elementwise binary64 power and bounded indexed
+sum. The result reports the original coordinates and traversal, values and
+absolute addition-roundoff bounds in the term Unit. The bounds cover ordered
+additions of delivered terms before output conversion. Power rounding and
+infinite tail error are outside that scope. For `n` coordinates and `k` terms,
+the plan reserves `2*n*k+n` primitive operations and
+`8*(4*n*k+2*k+3*n)` bytes of numerical payload. Process memory is separate.
+
+### Fixed 6BX7-GT static model
+
+The registered Script operation `koren_static_evaluate(points_xy, timeout_ms)` applies the original installed Koren Octave evaluator to one through 4,096 rows of binary64 voltage coordinates. The ordered columns are anode-to-cathode and grid-to-cathode, both in volts. The fixed fitted coefficient vector is supplied by the installed model owner. The result contains a binary64 current column in milliamperes, a training-hull flag column, and source and result identities. The explicit timeout is an integer from 1 through 30,000 ms. The operation performs no fit or interpolation. The canonical Function operation adds its own held scope and budgets.
+
+## Static triode parameter studies
+
+`koren_static_parameter_study(points_xy, study, timeout_ms)` evaluates the original 6BX7-GT Octave model at ordered pairs of plate and grid voltages in V. The baseline uses the five published coefficients in descriptor order. Every other design row changes one coefficient. Both electrodes remain fixed within each row of returned currents. The first output column is the baseline, and subsequent columns follow the caller's order.
+
+For a sweep, give `study` the fields `kind="sweep"`, `parameter_id` and `values`. Supply 1 to 128 values of the named coefficient within the original computational bounds. For a local Jacobian, supply only `kind="local_sensitivity"`. This evaluates three centered differences per coefficient at relative steps 0.001, 0.0005 and 0.00025, then compares two Richardson estimates. The complete design, original currents in mA, numerical resolution flags, refinement differences and SHA-256 digests are returned. The operation accepts up to 4,096 total evaluations including the baseline and a deadline of 1 to 30,000 ms.
+
+The electrode hull describes coverage of the original frozen fit. Variant predictions are model probes. A zero or subnormal current from the original evaluator carries a numerical-resolution flag. Unavailable derivatives and elasticities have mask 0 and a NaN value. The Jacobian is in mA per normalized native coefficient. Elasticity is dimensionless. Neither calculation establishes parameter uncertainty or the movement of a load-line intersection.
+
+## Adaptive physical window reductions
+
+Capability: `adaptive_window_reductions`, API v1. The two data-only operations
+`adaptive_window_accumulate(edges, state, time, values, offset)` and
+`adaptive_window_finalize(state)` share the existing Octave numerical owner.
+They are registered in the public Numeric catalog and available through the
+Tcl typed catalog, direct Octave dispatcher and Python/Octave Script Bridge.
+They do not read files, open Datasets, publish results or change Temporal Sets.
+
+Supply finite strictly increasing consecutive window edges in one coordinate
+unit, a finite strictly increasing coordinate vector, and a real matrix with
+one row per saved coordinate and one column per signal. The absolute row offset
+is zero-based; start at zero with an empty state and pass the returned state
+unchanged to the next call. The same edges and channel count must be used for
+every chunk. The previous sample is carried by the state; supply consecutive
+chunks without caller-side overlap. A nonmonotone coordinate, a missing/replayed
+chunk or incomplete window coverage rejects rather than extrapolating.
+A shorter final window is permitted by supplying its actual end edge.
+
+Each window includes the interpolated boundary values and original interior
+samples for min/max/peak-to-peak. For adjacent samples a,b separated by dt,
+the integral of the linear interpolant is dt*(a+b)/2 and the integral of its
+square is dt*(a*a+a*b+b*b)/3. Interpolation and trapezoidal integration use
+Octave's existing library routines. Means are divided by actual window duration;
+RMS is the square root of the mean square. This is not a sample-weighted RMS
+and does not imply anything about unsaved points of a simulator.
+
+Final result schema `gxtxt.adaptive_window_statistics.v1`: column vectors
+window_start, window_end, duration, coverage, segment_count, source_row_first
+and source_row_last (inclusive zero-based original brackets), and matrices
+minimum, maximum, peak_to_peak, mean, rms, integral, square_integral and
+mean_square (window rows by signal columns). The receipt also identifies the
+source row count, coordinate extent, channel count and integration method.
+The shared boundary of adjacent windows has zero duration; its value may
+contribute to both extrema. Units, source identity, revision and publication
+belong to the caller's existing public GX-TXT contracts.
+
+Bounded inputs: at most 100000 windows, 64 channels, 500000 window-channel
+cells and 4194304 input elements including the coordinate per chunk.
+State contains only bounded numerical values and no resource handles.
+Reject nonfinite input or nonrepresentable intermediate/results. No implicit
+resampling, missing-data policy or estimate of experimental uncertainty.
+
+Example (inside a registered Python GX-TXT job):
+
+    state = []
+    offset = 0
+    for t, y in canonical_chunks:
+        state = gxtxt_api_call("NUMERIC_API_v1", "adaptive_window_accumulate",
+                               [edges, state, t, y, offset])
+        offset += len(t)
+    facts = gxtxt_api_call("NUMERIC_API_v1", "adaptive_window_finalize", [state])
+
+The iterator is supplied by the existing Table Stream API. The caller must
+verify that the entire selected source was consumed, preserve source metadata
+and use the public guarded Publication API to publish derived results.

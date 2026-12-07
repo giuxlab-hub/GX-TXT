@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: native_3d_scientific_figure_api_v1.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additive, view-owned scientific presentation; no geometry/data mutation.
 #ifndef GX3DE_SCIENTIFIC_FIGURE_API_V1_H
@@ -23,6 +26,11 @@ GX3DE_API gx3de_result gx3de_view_scientific_figure_get(gx3de_view*,gx3de_scient
 GX3DE_API gx3de_result gx3de_view_scientific_style_set(gx3de_view*,const char* key,double value);
 GX3DE_API gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*,uint32_t axis,const char*const* labels,uint32_t count);
 GX3DE_API gx3de_result gx3de_target_write_vector(gx3de_target*,const char* path,const char* format);
+/* Read the last successful export's bounded UTF-8 JSON classification and
+ * original frame/output hashes. No path, publication or mathematical grant.
+ * Query on the original target owner thread; no geometry is rendered or changed.
+ * Capacity zero queries required bytes including the terminator. */
+GX3DE_API gx3de_result gx3de_target_export_receipt(gx3de_target*,char* buffer,uint64_t capacity,uint64_t* required_bytes);
 GX3DE_API gx3de_result gx3de_view_camera_roll(gx3de_view*,double radians);
 #ifdef __cplusplus
 }

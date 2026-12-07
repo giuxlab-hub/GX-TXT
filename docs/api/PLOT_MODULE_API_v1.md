@@ -273,6 +273,8 @@ Artifacts reside under analysis/<module_id>/variants/<graph_id>/<variant_id>/<de
 
 The analysis queue runs enabled variants as separate jobs. A presentation-only rerender uses that variant's cache when its saved data fingerprint and cache are current. Changing dataset/variable IDs, source bytes or module preparation configuration schedules a full preparation. The standard wrapper records the fingerprint only after successful output-contract validation. Rerender of one variant does not write another variant's artifact. Module/global graphics remain shared defaults; explicit per-variant graphics fields override them for that job.
 
+In Plots, **Rerender** processes the highlighted Graph even when its Use box is clear. **Rerender selected** processes the checked Graphs. If a selected Graph has an unavailable series, the batch reports its artifact and the renderer's diagnostic and continues with the other independent Graphs. Base graphs that share one module runtime are prepared together. Stop cancels the active batch. A new calibration can change the contents of a referenced Dataset, including the number of held-out validation rows.
+
 Plot Region Selection API v1 and Dataset Selection API v1 carry the optional producer variant as described in their contracts. Viewer Provider remains separate.
 
 A variant graph descriptor may declare preparation_fields as a semicolon-separated subset of its config_fields. These fields enter the framework data fingerprint and force preparation when changed. Other plot fields are presentation-only for cache selection. For example, plot.dataset.xyz declares preparation_fields=plot_type because its 3D preparation depends on that choice. Plugins opting into variants must declare every plot-specific preparation field.

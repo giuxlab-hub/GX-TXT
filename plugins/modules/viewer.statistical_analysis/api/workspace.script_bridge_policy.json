@@ -1,0 +1,45 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.statistical_analysis/api/workspace.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "workspaceOpen",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Passes canonical Workspace context into the actual Statistical Analysis Viewer open owner. The resulting Tk window, form callbacks and host Session adapter are desktop resources, not standalone Workspace payloads.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::workspaceOpen",
+      "owner_signature": "context",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/api/workspace.tcl",
+        "line": 7,
+        "end_line": 11,
+        "sha256": "cdf750cfac399859213d49a29435cdd91899b26669499d5b1bb927ca272d4e78",
+        "body_sha256": "c4b19148dcfcae7735c7d9d3fdd350589b3fb405093764c1e40181d7accb7370"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+          "line": 18,
+          "end_line": 18,
+          "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+          "body_sha256": "48fc6a9f8824fb02afbc635160b602330e0246d728787c1809763ed8400c4b26",
+          "symbol": "::GX::StatisticalAnalysisViewer::design"
+        },
+        {
+          "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+          "line": 19,
+          "end_line": 19,
+          "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+          "body_sha256": "11159fa7edc52867a6b00ef702d9c55ac3ee1d5e79ec62e6aced0862479ac88c",
+          "symbol": "::GX::StatisticalAnalysisViewer::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

@@ -14,7 +14,7 @@ import source_authoring_v1 as authoring
 KEY = 'source_authoring_v1'
 
 def descriptors(files):
-    return {name: {'language': 'cpp', 'source_sha256': hashlib.sha256(raw).hexdigest()}
+    return {name: {'language': 'python' if name.endswith('.py') else 'octave' if name.endswith('.m') else 'cpp', 'source_sha256': hashlib.sha256(raw).hexdigest()}
             for name, raw in files.items()}
 
 def pointer(meta):
@@ -74,7 +74,7 @@ def projection(project, meta, files, relative, file_key='', owner_key=''):
     record = state['manifest']['files'].get(relative) if state['manifest'] else None
     text = authoring.file_note(project, value, relative) if record else None
     return dict(status='SAVED', note_state='saved' if text is not None else 'uncreated', owner_key=value['owner_key'] if value else '',
-                file_key=record['file_key'] if record else '', relative=relative, language='cpp',
+                file_key=record['file_key'] if record else '', relative=relative, language=descriptors({relative:files[relative]})[relative]['language'],
                 source_sha256=hashlib.sha256(files[relative]).hexdigest(),
                 source=files[relative].decode('utf-8'), note_base64=base64.b64encode(text.encode('utf-8')).decode('ascii') if text is not None else '', created=text is not None,
                 authoring_revision=value['revision'] if value else '',

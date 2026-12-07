@@ -1,0 +1,492 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_project_v1.tcl",
+  "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+  "documentation_only": true,
+  "source_preimage_sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+  "proposed_comment_source_sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+  "operations": [
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProjectFiles",
+      "owner_symbol": "::GX::scriptRegistryProjectFiles",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw metadata dictionary selects project_manifest pathname and project_sha256; source helper derives its directory and reads all verified files from that caller-supplied storage root. Integrity verification is not Registry-reference/Session admission. A safe source consultation must first resolve a registered reference through original owner and project out raw host paths; this full raw metadata-selector contract is not exported.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 15,
+        "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9"
+      },
+      "body_sha256": "329bfd90390549b32a71164c44511c4d66d06b5e6309970acbd432ee3a4d74bd",
+      "function_sha256": "5d46c0686eea5cecb6dbca04d8f0227f7b3ee058063e8a229570a089ec7f0d22",
+      "signature": "proc ::GX::scriptRegistryProjectFiles {metadata} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_project_v1.tcl",
+          "line": 16,
+          "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+          "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_project_v1.tcl",
+              "line": 15,
+              "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+              "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0725",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 14,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 14,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProjectSave",
+      "owner_symbol": "::GX::scriptRegistryProjectSave",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Creates a new editable Registry/Project source identity in selected user/session scope and optional explicit Session, accepting whole source file map plus authoring metadata/API/parameter/callable options. This is original editor/Registry authoring authority outside a worker frozen execution snapshot. Ordinary job_submit consumes an existing verified reference and does not grant creating/modifying Registry sources.",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "job_submit",
+        "arguments": [
+          "reference",
+          "parameters"
+        ],
+        "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+        "previous_binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+          "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+          "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+        },
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "job_submit",
+          "arguments": [
+            "reference",
+            "parameters"
+          ],
+          "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 38,
+        "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9"
+      },
+      "body_sha256": "b88e2db6be05c374c4e4960aec8b9c08a6af87795e63305d684af1045a47049d",
+      "function_sha256": "7f7331abe4852ca536533621e2040e9f1a6f48b22d2b5fb92a39458fa93bcf99",
+      "signature": "proc ::GX::scriptRegistryProjectSave {scope id name language entrypoint files {options {}} {session {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_project_v1.tcl",
+          "line": 16,
+          "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+          "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_project_v1.tcl",
+              "line": 15,
+              "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+              "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0727",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 37,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 37,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProjectUpdate",
+      "owner_symbol": "::GX::scriptRegistryProjectUpdate",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Updates original editable Project source/metadata and authoring attachment renames with expected source/record/owner identity, locking the actual Registry .project-write-lock and replacing source revision. These CAS/lock checks preserve the trusted editor authoring operation; they do not turn optional explicit Session/user scope and full metadata/file map into scientific worker mutation authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "job_submit",
+        "arguments": [
+          "reference",
+          "parameters"
+        ],
+        "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+        "previous_binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+          "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+          "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+        },
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "job_submit",
+          "arguments": [
+            "reference",
+            "parameters"
+          ],
+          "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 55,
+        "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9"
+      },
+      "body_sha256": "c34e906033fb041ab77431e8d42ed6153ad2fad9412154be4cd01d6084c5e4e7",
+      "function_sha256": "d689b64b844b0938a1b370b4b2c48b336b58a69d9a7d734ef920a32d71639a1a",
+      "signature": "proc ::GX::scriptRegistryProjectUpdate {scope id expectedSha metadata entrypoint files {session {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_project_v1.tcl",
+          "line": 16,
+          "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+          "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_project_v1.tcl",
+              "line": 15,
+              "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+              "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0728",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 54,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 54,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProjectExport",
+      "owner_symbol": "::GX::scriptRegistryProjectExport",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Accepts an arbitrary destination pathname plus selected Registry reference/explicit Session/optional expected authoring receipt, locks original source owner, writes a pending ZIP and renames to the selected host destination. Raw host filesystem publication and authoring attachment export are not granted by worker scientific file publication capabilities.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 81,
+        "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9"
+      },
+      "body_sha256": "a397d3d2dea10adaa6ed500ff706d0cba62d5711b5fb61516f85ba3610e7e5a8",
+      "function_sha256": "a7a8c5b7c3c7e0caa7dfd36321f230acb892c394509fd53064f09a2398d11ba7",
+      "signature": "proc ::GX::scriptRegistryProjectExport {reference destination {session {}} {expected {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_project_v1.tcl",
+          "line": 16,
+          "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+          "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_project_v1.tcl",
+              "line": 15,
+              "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+              "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0724",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 80,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 80,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scriptRegistryProjectImport",
+      "owner_symbol": "::GX::scriptRegistryProjectImport",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Reads caller-selected archive pathname, creates selected user/session Registry identity under optional explicit Session, verifies full Project contents and clones original portable authoring attachments. This is trusted source import/authoring admission, not ingestion of an already admitted managed scientific Resource or execution of a registered reference.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 105,
+        "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9"
+      },
+      "body_sha256": "19c163ee897d4d434cbf1502a3ff695e680269d53e82e5715ed117f075ff87dd",
+      "function_sha256": "8914699c285f7e672d0093cf9acb9c3b5b8c9facf87e6de10c3f3c5b72476052",
+      "signature": "proc ::GX::scriptRegistryProjectImport {scope id name archive {options {}} {session {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_project_v1.tcl",
+          "line": 16,
+          "sha256": "d5453850cd7b6912619a3a1d0ad4471106cb474361901627a5728dc4ec0d56c9",
+          "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_project_v1.tcl",
+            "line": 15,
+            "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+            "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_project_v1.tcl",
+              "line": 15,
+              "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+              "source_text": "    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0726",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 104,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_project_v1.tcl",
+        "line": 104,
+        "sha256": "e4fe99ac05a9c76549c3854b0d8494d8c7968b09b75b4b0cf73d1538a7bcfcdb",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    }
+  ],
+  "qualification": "UNAPPLIED author proposal. Current preimage and proposed comment hashes distinct; primary bodies unchanged. Historical runtime qualifications explicit; independent review/final merged source freeze pending."
+}

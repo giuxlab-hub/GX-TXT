@@ -10,14 +10,16 @@ proc ::GX::datasetPreviewCurveManifest {id} {
 proc ::GX::scientificDatasetFilterDimensions {id {rowBudget 100000} {valueBudget 1024} {manualFamily {}} {semanticOnly 0}} {
     # Every compatible enabled Variable is selectable, regardless of its ID or
     # semantic role. Automatic hints never determine manual eligibility.
-    set dimensions [_datasetScientificProfileScan $id $rowBudget $valueBudget $manualFamily]
+    set schema [datasetVariableSchemaV3 $id]
+    set byId [_datasetSchemaV3VariableIndex $schema]
+    set dimensions [_datasetScientificProfileScan $id $rowBudget $valueBudget $manualFamily $schema]
     set columns {}
     if {![catch {set manifest [datasetPreviewCurveManifest $id]}] && $manifest ne {}} {set columns [dict get $manifest columns]}
     set result {}
     foreach d $dimensions {
         set vid [dict get $d variable_id]
         dict set d dataset_id $id
-        dict set d dtype [dict get [datasetVariableV3ById $id $vid] dtype]
+        dict set d dtype [dict get $byId $vid dtype]
         foreach {role type} {family_parameter family curve_key curve calibration_key calibration} {
             if {[dict exists $columns $role] && [dict get $columns $role] eq $vid} {dict set d type $type}
         }
@@ -29,6 +31,8 @@ proc ::GX::scientificDatasetFilterDimensions {id {rowBudget 100000} {valueBudget
     return $result
 }
 proc ::GX::datasetPreviewConfigurationRead {id} {
+    set draft [_datasetLockPreviewPreference $id]
+    if {$draft ne {}} {return $draft}
     set md [datasetPrivateMetadataRead $::GX::currentSession $id]
     set saved [datasetPublicationV2DictDefault $md _gxtxt.framework.dataset_preview {}]
     if {[catch {dict get $saved version} v] || $v!=1} {return {}}
@@ -47,8 +51,10 @@ proc ::GX::_datasetPreviewConfiguredOptions {id} {
             set ordering [dict get $manifest columns point_order]
         } else {
             set candidates {}
-            foreach dimension [_datasetScientificProfileDimensions $id] {
-                set variable [datasetVariableV3ById $id [dict get $dimension variable_id]]
+            set schema [datasetVariableSchemaV3 $id]
+            set byId [_datasetSchemaV3VariableIndex $schema]
+            foreach dimension [_datasetScientificProfileDimensions $id $schema] {
+                set variable [dict get $byId [dict get $dimension variable_id]]
                 if {[dict get $variable semantic_role] eq {point_order} && [dict get $variable dtype] ne {string}} {lappend candidates [dict get $variable variable_id]}
             }
             # Ambiguous role declarations require an explicit user choice.
@@ -64,7 +70,12 @@ proc ::GX::scientificDatasetFilterPersist {arrayName prefix} {
     dict set filters @predicates [datasetPublicationV2DictDefault $filters @predicates {}]
     set config [dict merge [datasetPreviewConfigurationRead $state($prefix,dataset)] [dict create version 1 selections $filters ordering $state($prefix,ordering) types $state($prefix,filterTypes) schema_identity [_datasetScientificProfileIdentity $state($prefix,dataset)]]]
     foreach axis {x y z} {if {[info exists state($prefix,$axis)]} {dict set config $axis $state($prefix,$axis)}}
-    _datasetFrameworkMetadataUpdate $::GX::currentSession $state($prefix,dataset) [dict create dataset_preview $config]
+    set id $state($prefix,dataset)
+    if {[_datasetLockRead $::GX::currentSession $id] ne {}} {
+        _datasetLockPreviewPreference $id $config
+    } else {
+        _datasetFrameworkMetadataUpdate $::GX::currentSession $id [dict create dataset_preview $config]
+    }
     if {$prefix eq "previewMap"} {
         set state($prefix,status) [scientificDatasetFilterMode $state($prefix,dimensions) $state($prefix,filters) $state($prefix,separate)]
         if {[llength [info commands ::GX::datasetPreviewLiveSettingsChanged]]} {datasetPreviewLiveSettingsChanged}
@@ -95,19 +106,19 @@ proc ::GX::scientificDatasetFilterControls {parent id arrayName prefix {reset 0}
     foreach d $dims {dict set types [dict get $d variable_id] [dict get $d dtype]}
     dict for {vid values} $state($prefix,filters) {
         if {[string match @* $vid] || $vid ni $ids} continue
-        set variable [datasetVariableV3ById $id $vid]
-        if {[dict exists $priorTypes $vid] && [dict get $priorTypes $vid] ne [dict get $variable dtype]} continue
+        set dtype [dict get $types $vid]
+        if {[dict exists $priorTypes $vid] && [dict get $priorTypes $vid] ne $dtype} continue
         if {![catch {graphSeriesNormalizeFilters $id [list [dict create filter_variable_id $vid predicate in_set values $values]]}]} {
             foreach d $dims {if {[dict get $d variable_id] eq $vid} break}
             if {[dict get $d complete]} {
                 set available {};set kept {}
                 foreach value [dict get $d values] {
-                    if {[dict get $variable dtype] ne "string"} {set value [graphSeriesCanonicalMember [dict get $variable dtype] $value]}
+                    if {$dtype ne "string"} {set value [graphSeriesCanonicalMember $dtype $value]}
                     dict set available $value 1
                 }
                 foreach value $values {
                     set canonical $value
-                    if {[dict get $variable dtype] ne "string"} {set canonical [graphSeriesCanonicalMember [dict get $variable dtype] $value]}
+                    if {$dtype ne "string"} {set canonical [graphSeriesCanonicalMember $dtype $value]}
                     if {[dict exists $available $canonical]} {lappend kept $value}
                 }
                 set values $kept
@@ -118,7 +129,7 @@ proc ::GX::scientificDatasetFilterControls {parent id arrayName prefix {reset 0}
     set predicates {}
     foreach filter [datasetPublicationV2DictDefault $state($prefix,filters) @predicates {}] {
         set vid [dict get $filter filter_variable_id]
-        if {$vid ni $ids || [dict get $filter dtype] ne [dict get [datasetVariableV3ById $id $vid] dtype]} continue
+        if {$vid ni $ids || [dict get $filter dtype] ne [dict get $types $vid]} continue
         if {![catch {set normalized [graphSeriesNormalizeFilters $id [list $filter]]}]} {lappend predicates {*}$normalized}
     }
     dict set valid @predicates $predicates
@@ -333,7 +344,9 @@ proc ::GX::_scientificDatasetFilterPlan {dimensions selections separate} {
     if {$groups eq {}} {
         set uncertain 0
         foreach d $dimensions {if {[dict get $d dtype] eq "string"} {set uncertain 1}}
-        if {$uncertain && ![datasetPublicationV2DictDefault $selections @single_series 0]} {error {Curve membership is ambiguous. Configure independent grouping variables or explicitly confirm a single scientific series.}}
+        if {$uncertain && ![datasetPublicationV2DictDefault $selections @single_series 0]} {
+            return -code error -errorcode {GXTXT SCIENTIFIC_DATASET CURVE_MEMBERSHIP_AMBIGUOUS} {Curve membership is ambiguous. Configure independent grouping variables or explicitly confirm a single scientific series.}
+        }
     }
     return [dict create dataset_id $id filters $filters group_variable_ids $groups]
 }
@@ -347,6 +360,10 @@ proc ::GX::scientificDatasetFilterRequests {dimensions selections separate} {
     set stream [tableStreamOpenDataset $::GX::currentSession $id $ids 2048 {numeric_transport values}]
     set combinations {}
     try {
+        set byId [_datasetSchemaV3VariableIndex [datasetVariableSchemaV3 $id]]
+        # Keep grouping types fixed for this stream instead of projecting the
+        # complete schema again at each accepted row.
+        set types [lmap vid $groups {dict get $byId $vid dtype}]
         while 1 {
             set chunk [tableStreamNext $stream];set values [dict get $chunk values]
             for {set row 0} {$row<[dict get $chunk row_count]} {incr row} {
@@ -354,9 +371,8 @@ proc ::GX::scientificDatasetFilterRequests {dimensions selections separate} {
                 foreach f $filters {if {![::GX::GraphSelectionAPIv1::_matchesFilter [lindex [dict get $values [dict get $f filter_variable_id]] $row] $f]} {set accepted 0;break}}
                 if {!$accepted} continue
                 set key {};set valid 1
-                foreach vid $groups {
+                foreach vid $groups dtype $types {
                     set value [lindex [dict get $values $vid] $row]
-                    set dtype [dict get [datasetVariableV3ById $id $vid] dtype]
                     if {$dtype ne "string" && [catch {set value [graphSeriesCanonicalMember $dtype $value]}]} {set valid 0;break}
                     lappend key $value
                 }
@@ -384,5 +400,10 @@ proc ::GX::scientificDatasetFilterMode {dimensions selections separate} {
             foreach role [dict get $manifest grouping_roles] {set vid [dict get $manifest columns $role];if {$vid ni $groups} {lappend groups $vid}}
         }
     }
-    return "[llength [datasetPublicationV2DictDefault $selections @predicates {}]] configured predicates; separate series by [expr {$groups eq {}?{explicit single series}:$groups}]"
+    set summary "[llength [datasetPublicationV2DictDefault $selections @predicates {}]] configured predicates"
+    if {$groups ne {}} {return "$summary; separate series by $groups"}
+    if {[datasetPublicationV2DictDefault $selections @single_series 0]} {
+        return "$summary; separate series by explicit single series"
+    }
+    return "$summary; curve grouping not configured"
 }

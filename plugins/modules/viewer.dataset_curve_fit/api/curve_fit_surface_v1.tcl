@@ -129,16 +129,48 @@ proc ::GX::DatasetCurveFit::_surfaceArrayImport {document file shape dtype unit 
     if {[file size $file]!=[::GX::datasetPublicationV2ElementCount $shape]*[::GX::datasetBinaryTransportWidth $dtype]} {error {Surface array artifact differs from its exact shape and dtype}}
     return [::GX::interactiveDocumentResourceImportNumeric $document $file $metadata]
 }
+proc ::GX::DatasetCurveFit::_surfaceAncestor {workspace document generation} {
+    foreach origin [::GX::nativeWorkspaceDecode [::GX::nativeWorkspaceLineage $workspace]] {
+        if {[dict get $origin id] eq $document && [dict get $origin generation] eq $generation} {return 1}
+    }
+    return 0
+}
+proc ::GX::DatasetCurveFit::_surfaceValidateResourceOwners {workspace result} {
+    set model [dict get $result state_resource]
+    set owner [dict get $model document_id]
+    set generation [dict get $model owner_generation]
+    set inherited [expr {$workspace ne $owner}]
+    if {$inherited} {
+        if {![_surfaceAncestor $workspace $owner $generation]} {error {Surface result resource belongs to another Workspace}}
+        # Native Duplicate and Import retain immutable blobs under their original
+        # owner. Check the destination's durable retention pins before reading.
+        set pins {}
+        foreach ref [::GX::nativeWorkspaceDecode [::GX::nativeWorkspaceRetainedReferences {} $workspace]] {
+            if {[dict get $ref document_id] eq $owner && [dict get $ref owner_generation] eq $generation
+                && [dict get $ref metadata scientific_authority]} {
+                dict set pins [dict get $ref sha256] [dict get $ref size_bytes]
+            }
+        }
+    }
+    set refs [list $model [dict get $result observations_resource] [dict get $result indices_resource]]
+    foreach ref [concat $refs [dict values [dict get $result input_resources]]] {
+        if {[dict get $ref document_id] ne $owner || [dict get $ref owner_generation] ne $generation} {
+            error {Surface result resources have inconsistent Workspace ownership}
+        }
+        set sha [dict get $ref sha256]
+        if {$inherited && (![dict exists $pins $sha] || [dict get $pins $sha] != [dict get $ref size_bytes])} {
+            error {The transferred Workspace does not retain this scientific surface resource}
+        }
+        ::GX::interactiveDocumentResourceInfo $ref
+    }
+}
 proc ::GX::DatasetCurveFit::_surfaceValidateResult {document result} {
     if {[dict get $result schema] ne "gxtxt.fitter_surface_result.v1"||![regexp {^surface_[0-9]+_[0-9]+$} [dict get $result id]]} {error {Invalid retained surface result identity}}
     set meaning [dict get $result statistics];::GX::StatisticsV1::validate $meaning
     if {[dict get $meaning model id] ne "math.numeric.surface"||[dict get $meaning context sample_role] ne "training"} {error {Surface result requires its captured CORE training interpretation}}
     set summary [dict get $meaning context surface];set n [dict get $summary observation_receipt retained_count]
     if {[dict get $result declaration_sha256] ne [dict get $summary declaration_sha256]||[dict get $result domain] ne [dict get $summary observation_domain bounds]} {error {Surface result declaration or coordinate bounds changed}}
-    foreach field {state_resource observations_resource indices_resource} {
-        set ref [dict get $result $field];::GX::interactiveDocumentResourceInfo $ref
-        if {[dict get $ref document_id] ne $document} {error {Surface result resource belongs to another Workspace}}
-    }
+    _surfaceValidateResourceOwners $document $result
     set state [dict get $result state_resource];set observations [dict get $result observations_resource];set indices [dict get $result indices_resource]
     foreach ref [list $observations $indices] {
         foreach {field expected} {format gxtxt.numeric_array_le.v1 endian little order F} {if {[dict get $ref metadata $field] ne $expected} {error {Surface resource encoding changed}}}
@@ -154,8 +186,7 @@ proc ::GX::DatasetCurveFit::_surfaceValidateResult {document result} {
     if {[dict get $binding original_count]!=[dict get $summary observation_receipt original_count]||$numericalShape ne [dict get $summary observation_receipt original_shape]||[dict get $binding layout] ne [dict get $summary observation_receipt layout]} {error {Surface source layout differs from the captured numerical receipt}}
     if {[lsort [dict keys [dict get $result input_resources]]] ne [lsort [dict keys [dict get $binding roles]]]} {error {Surface original input roles changed}}
     dict for {role ref} [dict get $result input_resources] {
-        ::GX::interactiveDocumentResourceInfo $ref
-        if {[dict get $ref document_id] ne $document||[dict get $ref sha256] ne [dict get $binding input_sha256 $role]} {error {Surface original input resource changed}}
+        if {[dict get $ref sha256] ne [dict get $binding input_sha256 $role]} {error {Surface original input resource changed}}
         set variable [dict get $binding roles $role]
         foreach field {dtype unit} {if {[dict get $ref metadata $field] ne [dict get $variable $field]} {error {Surface original input physical schema changed}}}
         if {[dict get $ref metadata shape] ne [::GX::datasetPublicationV2Shape [dict get $variable shape]]} {error {Surface original input dimensions changed}}
@@ -235,10 +266,27 @@ proc ::GX::DatasetCurveFit::surfaceResultReference {workspace fitId} {
     }
     error {Accepted surface result is unavailable in this Workspace}
 }
+# Typed Workspace records and script callers may enumerate dictionary keys in a different order.
+proc ::GX::DatasetCurveFit::_surfaceIdentityEqual {first second} {
+    if {[dict size $first] != [dict size $second]} {return 0}
+    dict for {key value} $first {
+        if {![dict exists $second $key] || [dict get $second $key] ne $value} {return 0}
+    }
+    return 1
+}
+# A grid publication retains its original publisher, even when its accepted
+# model is viewed in a descendant Workspace. All scientific keys must match.
+proc ::GX::DatasetCurveFit::_surfacePublicationMatches {saved reference} {
+    if {[_surfaceIdentityEqual $saved $reference]} {return 1}
+    set owner [dict get $saved workspace_id]
+    set generation [dict get $saved owner_generation]
+    if {![_surfaceIdentityEqual $saved [dict replace $reference workspace_id $owner owner_generation $generation]]} {return 0}
+    return [_surfaceAncestor [dict get $reference workspace_id] $owner $generation]
+}
 proc ::GX::DatasetCurveFit::_surfaceResult {reference} {
     if {[dict get $reference schema] ne "gxtxt.surface_fit_reference.v1"} {error {A versioned accepted surface reference is required}}
     set workspace [dict get $reference workspace_id];set fitId [dict get $reference fit_id]
-    if {[surfaceResultReference $workspace $fitId] ne $reference} {error {Accepted surface owner, identity or state changed}}
+    if {![_surfaceIdentityEqual [surfaceResultReference $workspace $fitId] $reference]} {error {Accepted surface owner, identity or state changed}}
     foreach result [dict get [dict get [_surfaceRead $workspace] payload] records] {if {[dict get $result id] eq $fitId} {return $result}}
 }
 proc ::GX::DatasetCurveFit::_surfaceCopyResource {reference path} {
@@ -370,7 +418,87 @@ proc ::GX::DatasetCurveFit::_surfaceResidualPage {result start count} {
     set ids [dict create bytes [::GX::interactiveDocumentResourceReadChunk $indices [expr {8*$start}] [expr {8*$count}]] dtype uint64 columns {original_linear_index} start $start row_count $count total_rows $total source_sha256 [dict get $indices sha256]]
     return [dict create api_id FITTER_SURFACE_RESIDUAL_PAGE_v1 api_version 1 meaning [dict get $result statistics] residuals $page source_rows $ids physical_column_units [dict get $ref metadata column_units] meaning_scope training_vertical_z_residuals display_projection {}]
 }
+# A Dataset commit can survive failure of the subsequent Workspace transaction.
+# Recover only a canonical publication of this accepted state and these exact arrays.
+proc ::GX::DatasetCurveFit::_surfaceVerifyPublishedGrid {session dataset definition variables} {
+    if {[::GX::datasetField $dataset source_module {}] ne {viewer.dataset_curve_fit} ||
+        [::GX::datasetField $dataset publication_api_version {}] ne {2} ||
+        [::GX::datasetField $dataset storage_provider {}] ne {hdf5}} {
+        error "Dataset '$dataset' already exists with a different publication owner or format"
+    }
+    set groups [::GX::datasetMetadataGroups $session $dataset original]
+    set metadata [::GX::datasetPublicationV2DictDefault $groups module:viewer.dataset_curve_fit {}]
+    dict for {key expected} [dict get $definition structured_metadata] {
+        if {![dict exists $metadata $key]} {error "Dataset '$dataset' lacks the recorded surface provenance for $key"}
+        set actual [dict get $metadata $key]
+        if {$key eq {surface_fit.reference}} {
+            set matches [_surfaceIdentityEqual $actual $expected]
+        } else {
+            set matches [string equal $actual $expected]
+        }
+        if {!$matches} {error "Dataset '$dataset' has different scientific provenance for $key"}
+    }
+    set h [::GX::datasetAccessOpen $session $dataset]
+    try {
+        set schemas {}
+        foreach v [dict get [::GX::datasetAccessMetadata $h] variables] {dict set schemas [dict get $v variable_id] $v}
+        if {[lsort [dict keys $schemas]] ne {x y z}} {error "Dataset '$dataset' has a different set of grid variables"}
+        foreach item $variables {
+            set id [dict get $item variable_id]
+            set schema [dict get $schemas $id]
+            set expected [dict get $item resource]
+            set shape [dict get $expected metadata shape]
+            foreach key {dtype dimension_ids unit} {
+                if {[dict get $schema $key] ne [dict get $item schema $key]} {error "Dataset '$dataset' has a different $id $key"}
+            }
+            if {[::GX::datasetPublicationV2Shape [dict get $schema shape]] ne $shape} {error "Dataset '$dataset' has a different $id shape"}
+            set slab [::GX::datasetAccessReadHyperslabResource $h $id [lrepeat [llength $shape] 0] $shape]
+            set lease [dict get $slab binary_resource]
+            try {
+                ::GX::datasetBinaryResourceValidate $lease
+                if {[dict get $lease dtype] ne {float64} ||
+                    [::GX::sha256File [file join [dict get $lease resource_root] [dict get $lease resource_id]]] ne [dict get $expected sha256]} {
+                    error "Dataset '$dataset' has different $id values"
+                }
+            } finally {::GX::datasetAccessReleaseResource $h [dict get $lease resource_id]}
+        }
+    } finally {::GX::datasetAccessClose $h}
+}
+proc ::GX::DatasetCurveFit::_surfaceLinkPublication {session original receipt definition variables publication} {
+    ::GX::loadDatasetRegistry $session
+    set dataset [dict get $receipt dataset_id]
+    set identity [::GX::curveSourceDatasetIdentity $session $dataset]
+    _surfaceVerifyPublishedGrid $session $dataset $definition $variables
+    if {$publication eq {}} {
+        set publication [dict create dataset_id $dataset path [::GX::datasetField $dataset path] storage_provider hdf5 \
+            sha256 [dict get $identity sha256] variable_count [llength $variables] recovered 1]
+    } elseif {[dict get $publication sha256] ne [dict get $identity sha256]} {
+        error "Dataset '$dataset' changed after the canonical grid commit"
+    }
+    dict set receipt dataset_identity $identity
+    set payload [dict get $original payload]
+    foreach saved [::GX::datasetPublicationV2DictDefault $payload publications {}] {
+        if {[dict get $saved dataset_id] ne $dataset} continue
+        if {![_surfaceIdentityEqual [dict get $saved dataset_identity] $identity] ||
+            ![_surfaceIdentityEqual [dict get $saved reference] [dict get $receipt reference]]} {
+            error "Workspace already references another revision or accepted surface for '$dataset'"
+        }
+        set current [::GX::sessionWorkspaceMetadata [dict get $original workspace_id]]
+        foreach field {generation revision} {
+            if {[dict get $current $field] ne [dict get $original $field]} {
+                error {Surface Workspace changed while checking its publication; reopen before retrying}
+            }
+        }
+        dict set publication surface $saved
+        return $publication
+    }
+    dict lappend payload publications $receipt
+    _surfaceCommit $original $payload "Publish sampled surface: $dataset"
+    dict set publication surface $receipt
+    return $publication
+}
 proc ::GX::DatasetCurveFit::surfacePublish {reference dataset x y {options {}}} {
+    set original [_surfaceRead [dict get $reference workspace_id]]
     set result [_surfaceResult $reference]
     set x [lmap v $x {_surfaceCoordinate $v {Surface grid X}}];set y [lmap v $y {_surfaceCoordinate $v {Surface grid Y}}]
     set report [_surfaceRetained $reference grid [dict create x [::GX::ScientificTransportv1::array [list [llength $x] 1] $x] y [::GX::ScientificTransportv1::array [list [llength $y] 1] $y] options [_surfaceQueryOptions $options 0]]]
@@ -381,21 +509,41 @@ proc ::GX::DatasetCurveFit::surfacePublish {reference dataset x y {options {}}} 
     }
     set definition [dict create dataset_id $dataset contract table.generic storage hdf5 producer viewer.dataset_curve_fit title [dict get $result name]]
     dict set definition structured_metadata [dict create surface_fit.statistical_results [dict create source_training [dict get $result statistics]] surface_fit.recipe [dict get $result recipe] surface_fit.source_binding [dict get $result binding] surface_fit.reference $reference surface_fit.state_sha256 [dict get $result state_sha256] surface_fit.representation sampled_declared_surface_model surface_fit.interpolation_performed 0 surface_fit.fit_performed 0 surface_fit.statistics_scope original_training_observations_not_sampled_grid surface_fit.domain_meaning [dict get $report domain_meaning] surface_fit.extrapolation [::GX::datasetPublicationV2DictDefault $options extrapolation error]]
-    set publication [::GX::datasetPublicationV2PublishManagedVariables $::GX::currentSession viewer.dataset_curve_fit $definition [dict create surface_x [llength $x] surface_y [llength $y]] $variables]
-    # Persist the qualification with the owning scientific Workspace and keep
-    # the canonical Dataset identity for later render/reuse validation.
-    set receipt [dict create schema gxtxt.surface_publication.v1 dataset_id [dict get $publication dataset_id] dataset_identity [::GX::curveSourceDatasetIdentity $::GX::currentSession [dict get $publication dataset_id]] reference $reference representation sampled_declared_surface_model interpolation_performed 0 fit_performed 0 coordinate_units [dict get $report coordinate_units] domain_meaning [dict get $report domain_meaning] extrapolation [::GX::datasetPublicationV2DictDefault $options extrapolation error] shape [dict get $report shape]]
-    set original [_surfaceRead [dict get $reference workspace_id]];set payload [dict get $original payload];dict lappend payload publications $receipt
-    _surfaceCommit $original $payload "Publish sampled surface: [dict get $publication dataset_id]"
-    dict set publication surface $receipt
-    return $publication
+    set session $::GX::currentSession
+    set dataset [::GX::datasetPublicationV2ValidateId dataset $dataset]
+    set receipt [dict create schema gxtxt.surface_publication.v1 dataset_id $dataset reference $reference \
+        representation sampled_declared_surface_model interpolation_performed 0 fit_performed 0 \
+        coordinate_units [dict get $report coordinate_units] domain_meaning [dict get $report domain_meaning] \
+        extrapolation [::GX::datasetPublicationV2DictDefault $options extrapolation error] shape [dict get $report shape]]
+    ::GX::loadDatasetRegistry $session
+    # Verify an inherited grid against its actual original publication receipt.
+    foreach prior [::GX::datasetPublicationV2DictDefault [dict get $original payload] publications {}] {
+        if {[dict get $prior dataset_id] eq $dataset && [::GX::datasetField $dataset id {}] ne {}
+            && [_surfacePublicationMatches [dict get $prior reference] $reference]} {
+            dict set definition structured_metadata surface_fit.reference [dict get $prior reference]
+            dict set receipt reference [dict get $prior reference]
+            break
+        }
+    }
+    set publication {}
+    if {[::GX::datasetField $dataset id {}] eq {}} {
+        set publication [::GX::datasetPublicationV2PublishManagedVariables $session viewer.dataset_curve_fit $definition \
+            [dict create surface_x [llength $x] surface_y [llength $y]] $variables]
+    }
+    try {
+        return [::GX::datasetAuthorityTransaction $session ::GX::DatasetCurveFit::_surfaceLinkPublication \
+            $session $original $receipt $definition $variables $publication]
+    } on error {message options} {
+        if {$publication eq {}} {return -options $options $message}
+        return -options $options "Grid '$dataset' was published, but its Workspace association failed. Reopen the Workspace and retry the same grid and ID. $message"
+    }
 }
 proc ::GX::DatasetCurveFit::surfacePlot {reference dataset {style surface}} {
     _surfaceResult $reference
     if {$style ni {surface mesh}} {error {Choose surface or mesh rendering of the sampled physical model}}
     set payload [dict get [_surfaceRead [dict get $reference workspace_id]] payload];set found 0
     foreach receipt [::GX::datasetPublicationV2DictDefault $payload publications {}] {
-        if {[dict get $receipt dataset_id] eq $dataset&&[dict get $receipt reference] eq $reference&&[dict get $receipt dataset_identity] eq [::GX::curveSourceDatasetIdentity $::GX::currentSession $dataset]} {set found 1;break}
+        if {[dict get $receipt dataset_id] eq $dataset&&[_surfacePublicationMatches [dict get $receipt reference] $reference]&&[_surfaceIdentityEqual [dict get $receipt dataset_identity] [::GX::curveSourceDatasetIdentity $::GX::currentSession $dataset]]} {set found 1;break}
     }
     if {!$found} {error {Choose an unchanged canonical grid published from this accepted surface}}
     ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v3

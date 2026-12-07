@@ -1,0 +1,227 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_component_demo_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiComponentDemoApiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiComponentDemoApiInfo",
+      "source": {
+        "path": "core/tcl/viewer_component_demo_v1.tcl",
+        "line": 5,
+        "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+      },
+      "body_sha256": "e749704e94718113db85e6fe2774f23b0ae6de827e6c04d66bbc52c357232bc8",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact zero-argument owner returns only its original declared feature list or fixed contract metadata. The shared Script Bridge adapter selects this exact original command from its closed five API/operation pairs, takes no caller arguments, preserves every original field and ordered string list, and converts only declared integer/boolean metadata fields. It does not invoke listed methods, consult tool availability, accept a path/callback/Session/command or reimplement scientific logic. Original CORE API/version ownership is unchanged.",
+      "raw_contract_scope": "Complete current original zero-argument result with declared text/list/integer/logical types; no grant to other methods, arbitrary changed owner schemas or all possible host namespace mutations.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "line": 29,
+          "sha256": "f96aec5e062b5ca9155f8e4057c150f19646db44584a768ff8d5275674bfe2b8"
+        }
+      },
+      "full_field_contract": {
+        "api_id": "text VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": "integer1",
+        "operations": "ordered text array [catalog register open reset inspect]",
+        "fixture_version": "integer1",
+        "provenance": "text demo_fixture",
+        "domain_handlers": "boolean false",
+        "publication": "boolean false",
+        "modes": "ordered text array; exact current spellings Design,Demo,Runtime_Test"
+      },
+      "runtime_qualification": "Author actual public Python/Octave complete original-owner field/type/list equality and strict no-arg/unknown API/operation/free-dispatch refusals. Explicit private positively armed exec/socket traces guard original Host; original functions and return values remain unchanged. Independent semantic/Cap/C-W06 assessment remains separate.",
+      "runtime_evidence": {
+        "baseline": "safe/literal_metadata5/baseline01/RESULT.json",
+        "baseline_sha256": "2c50e689db9902c18f35fdc303655d4472afcd6850850d83467ee4aef0ac2fc5",
+        "baseline_scope": "HISTORICAL original745d API absence and original-owner source; never rehashed to current comment/adapter source",
+        "repaired": "safe/literal_metadata5/repaired01/RESULT.json",
+        "repaired_sha256": "d93867fa7c2eaa8c05e6db437e736372add1453bb9012c8a481373172be12dd8",
+        "instrumentation": "Positive arming control deliberately enters original exec, trace denies before execution atcounter1, then resets0; measured metadata calls leave counter0. Source/client/transport/body pins and actual trace-info retained."
+      }
+    },
+    {
+      "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "catalog",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiComponentDemoCatalog",
+      "source": {
+        "path": "core/tcl/viewer_component_demo_v1.tcl",
+        "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "catalog",
+        "binding_source": "core/script_bindings/service_contract_metadata.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "catalog",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_component_demo_v1.tcl",
+          "line": 59,
+          "end_line": 68,
+          "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_component_demo_v1.tcl",
+            "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67",
+            "expected_postimage_match": true,
+            "line": 59,
+            "end_line": 68,
+            "symbol": "::GX::viewerGuiComponentDemoCatalog"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiComponentDemoCatalog {}; initializes original inert defaults only if specs is empty, returns capability rows plus exact example or gap fields.",
+        "reason": "This method returns descriptive fixture metadata and may populate the interpreter spec registry; it opens no demo window and does not execute command names contained in data. api_info is a different fixed metadata result and cannot stand in for catalog.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-15",
+        "owner_symbol": "::GX::viewerGuiComponentDemoCatalog",
+        "owner_declaration": "proc ::GX::viewerGuiComponentDemoCatalog {} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD complete bounded catalog codec/baseline: future route on existing VIEWER_COMPONENT_DEMO_API_v1/CORE registration must call this exact owner, preserve every capability/example/gap field and inert text/list/dictionary type, account for default registry population and return all rows without truncation. No invocation of listed examples.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    },
+    {
+      "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "open",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/viewer_component_demo_v1.tcl",
+        "line": 120,
+        "end_line": 147,
+        "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/viewer_component_demo_v1.tcl",
+          "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67",
+          "expected_postimage_match": true,
+          "line": 120,
+          "end_line": 147,
+          "symbol": "::GX::viewerGuiComponentDemoOpen"
+        }
+      ],
+      "raw_contract_scope": "viewerGuiComponentDemoOpen {type {variant standalone} {state default}}; returns .gxComponentDemo on success, original owner errors otherwise.",
+      "reason": "Builds the selected original design; validates requested state, destroys/replaces prior demo, composes real widgets and ViewerGui instance state, may schedule focus or populate sample data, and subscribes original trace/lifecycle callbacks. This exact GUI construction/controller lifetime is distinct from inert catalog/register operations and unrelated module-qualified ::open policies.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-16",
+      "owner_symbol": "::GX::viewerGuiComponentDemoOpen",
+      "owner_declaration": "proc ::GX::viewerGuiComponentDemoOpen {type {variant standalone} {state default}} {"
+    },
+    {
+      "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "register",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiComponentDemoRegister",
+      "source": {
+        "path": "core/tcl/viewer_component_demo_v1.tcl",
+        "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "register",
+        "binding_source": "core/script_bindings/service_contract_metadata.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "register",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_component_demo_v1.tcl",
+          "line": 6,
+          "end_line": 15,
+          "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_component_demo_v1.tcl",
+            "sha256": "4141d512dffd4b809d5dd0d9c3d3851469ea0b9f1bfa1b0d31f5f66180789b67",
+            "expected_postimage_match": true,
+            "line": 6,
+            "end_line": 15,
+            "symbol": "::GX::viewerGuiComponentDemoRegister"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiComponentDemoRegister {type spec}; requires existing capability, only properties/instructions/states keys, <=16384 Tcl bytes, required properties/instructions, states default {default},1..5 allowed sample states. Returns the original dict-set result for the updated process-local specs map.",
+        "reason": "Mutates only the original inert demo spec registry here; no window or callback is invoked by register. Stored property/command text is not an invocation grant; later demo construction retains its own validation. api_info does not describe this mutation or result.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-17",
+        "owner_symbol": "::GX::viewerGuiComponentDemoRegister",
+        "owner_declaration": "proc ::GX::viewerGuiComponentDemoRegister {type spec} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD complete spec/map transport and original positive/negative baseline. Future exact route would validate a bounded inert spec domain then call original register on existing CORE family, preserve implicit dict-set return and registry effects, no executable callback or live demo grant.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    }
+  ]
+}

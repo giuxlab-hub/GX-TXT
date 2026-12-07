@@ -1,0 +1,391 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_diagram_document_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramCatalogRegister",
+      "owner_symbol": "::GX::native2DGeometryDiagramCatalogRegister",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 16,
+        "end_line": 53,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "19d5c669658549a28d47011ec10aee25d2d5d9f54685b2244d50130dc69612f5",
+        "owner_symbol": "::GX::native2DGeometryDiagramCatalogRegister"
+      },
+      "body_sha256": "19d5c669658549a28d47011ec10aee25d2d5d9f54685b2244d50130dc69612f5",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "decision": "HOST_ONLY",
+      "reason": "This startup/provider registration mutates the process-wide catalog identity table and can replace an existing ID with a new module/version/license/symbol definition. Canonical saved diagrams retain only catalog IDs and must reopen against stable installed symbol/port/attribute definitions; a worker-local registration would create uninstalled/forged persistent references or reinterpret existing diagrams. The source loads the trusted built-in catalog resource at owner initialization; scripts may read installed catalogs and create/edit documents using them, not replace the registration authority.",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_diagram_document_v1.tcl",
+          "line": 51,
+          "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+          "match": "dict set ::GX::Native2DDiagram::catalogs $id $descriptor"
+        },
+        {
+          "path": "core/tcl/native2d_diagram_document_v1.tcl",
+          "line": 466,
+          "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+          "match": "# Trusted built-in data resources, read as inert dictionaries, never sourced."
+        }
+      ],
+      "exclusion_scope": "RAW_INSTALLED_CATALOG_REGISTRATION_ONLY"
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramCatalog",
+      "owner_symbol": "::GX::native2DGeometryDiagramCatalog",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 54,
+        "end_line": 58,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "1d1ca8e3196a813076178780eb0c7e9858a2b22c6601f87bf9a83d4c4f4ab0c3",
+        "owner_symbol": "::GX::native2DGeometryDiagramCatalog"
+      },
+      "body_sha256": "1d1ca8e3196a813076178780eb0c7e9858a2b22c6601f87bf9a83d4c4f4ab0c3",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_catalog",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 37,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_catalog'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 37,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_catalog'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 54,
+            "end_line": 58,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "1d1ca8e3196a813076178780eb0c7e9858a2b22c6601f87bf9a83d4c4f4ab0c3",
+            "owner_symbol": "::GX::native2DGeometryDiagramCatalog"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Copies the already installed bounded symbol/port/attribute catalog through explicit typed data codecs. No catalog replacement or command invocation is granted."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramCreate",
+      "owner_symbol": "::GX::native2DGeometryDiagramCreate",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 165,
+        "end_line": 169,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "132ded5222a54521a1c6ff408a763e028264ee64105b7117c83a71589b764934",
+        "owner_symbol": "::GX::native2DGeometryDiagramCreate"
+      },
+      "body_sha256": "132ded5222a54521a1c6ff408a763e028264ee64105b7117c83a71589b764934",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_create",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 38,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_create'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 38,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_create'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 165,
+            "end_line": 169,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "132ded5222a54521a1c6ff408a763e028264ee64105b7117c83a71589b764934",
+            "owner_symbol": "::GX::native2DGeometryDiagramCreate"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Creates the canonical Interactive Document diagram through the existing owner, for the actual calling module and a registered catalog. It initializes metadata/payload without rendering or a new persistence owner."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramRead",
+      "owner_symbol": "::GX::native2DGeometryDiagramRead",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 170,
+        "end_line": 175,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "b5d9b70d71ef80ebd1676c83defaf10e68a5389b6aa11728d367ccf2748d9149",
+        "owner_symbol": "::GX::native2DGeometryDiagramRead"
+      },
+      "body_sha256": "b5d9b70d71ef80ebd1676c83defaf10e68a5389b6aa11728d367ccf2748d9149",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_read",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 39,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_read'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 39,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_read'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 170,
+            "end_line": 175,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "b5d9b70d71ef80ebd1676c83defaf10e68a5389b6aa11728d367ccf2748d9149",
+            "owner_symbol": "::GX::native2DGeometryDiagramRead"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Reads and validates the canonical diagram Document and returns copied typed payload/metadata. It preserves the Document generation/revision/SHA and installed catalog contract without GUI state."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramValidate",
+      "owner_symbol": "::GX::native2DGeometryDiagramValidate",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 109,
+        "end_line": 152,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "4fc8e776071922e5ffbf7db43e9a94cd22ef22356246137933b441a88bcdc62a",
+        "owner_symbol": "::GX::native2DGeometryDiagramValidate"
+      },
+      "body_sha256": "4fc8e776071922e5ffbf7db43e9a94cd22ef22356246137933b441a88bcdc62a",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_validate",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 40,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_validate'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 40,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_validate'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 109,
+            "end_line": 152,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "4fc8e776071922e5ffbf7db43e9a94cd22ef22356246137933b441a88bcdc62a",
+            "owner_symbol": "::GX::native2DGeometryDiagramValidate"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Delegates bounded payload/schema/component/wire/endpoint/attribute validation to the exact existing Document owner; no display, scientific publication or arbitrary evaluation occurs."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramEdit",
+      "owner_symbol": "::GX::native2DGeometryDiagramEdit",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 308,
+        "end_line": 404,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "60b4d552cce63dc9faf926b83fb8c3ac0521524a6ec202a886662299f7d1669d",
+        "owner_symbol": "::GX::native2DGeometryDiagramEdit"
+      },
+      "body_sha256": "60b4d552cce63dc9faf926b83fb8c3ac0521524a6ec202a886662299f7d1669d",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_edit",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 42,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_edit'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 42,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_edit'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 308,
+            "end_line": 404,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "60b4d552cce63dc9faf926b83fb8c3ac0521524a6ec202a886662299f7d1669d",
+            "owner_symbol": "::GX::native2DGeometryDiagramEdit"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Runs the canonical Document semantic edit/preview owner with exact generation/revision/SHA and bounded operation fields. Its place token is a switch arm for inserting a symbol, not the Tk place command. Actual typed public tests prove engineering attribute normalization, canonical commit, noncommitting preview and native projection without a GUI."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramEndpoint",
+      "owner_symbol": "::GX::native2DGeometryDiagramEndpoint",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 153,
+        "end_line": 164,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "a3a960967d955c7171b3064d65597eed608b3bcd66990abce6acaba7fb34bd66",
+        "owner_symbol": "::GX::native2DGeometryDiagramEndpoint"
+      },
+      "body_sha256": "a3a960967d955c7171b3064d65597eed608b3bcd66990abce6acaba7fb34bd66",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_endpoint",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 41,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_endpoint'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 41,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_endpoint'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 153,
+            "end_line": 164,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "a3a960967d955c7171b3064d65597eed608b3bcd66990abce6acaba7fb34bd66",
+            "owner_symbol": "::GX::native2DGeometryDiagramEndpoint"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Validates the payload through the same diagram owner and delegates explicit stable junction/component-pin coordinate resolution to this exact source. Exact quarter-turn geometry is owner code, not duplicated in the adapter."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DGeometryDiagramProject",
+      "owner_symbol": "::GX::native2DGeometryDiagramProject",
+      "source": {
+        "path": "core/tcl/native2d_diagram_document_v1.tcl",
+        "line": 405,
+        "end_line": 465,
+        "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+        "body_sha256": "cac9f605255708ae3b9fb3f370a6a75f7aa0a89baf75f5173179e7cd30f90f4b",
+        "owner_symbol": "::GX::native2DGeometryDiagramProject"
+      },
+      "body_sha256": "cac9f605255708ae3b9fb3f370a6a75f7aa0a89baf75f5173179e7cd30f90f4b",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "diagram_project",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 43,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'diagram_project'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 43,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'diagram_project'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_diagram_document_v1.tcl",
+            "line": 405,
+            "end_line": 465,
+            "sha256": "4d0bccfa56ca66f28f0c316441b5f5f61786f122d30fd5da151cb04f56891174",
+            "body_sha256": "cac9f605255708ae3b9fb3f370a6a75f7aa0a89baf75f5173179e7cd30f90f4b",
+            "owner_symbol": "::GX::native2DGeometryDiagramProject"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Delegates canonical/held-preview validation and native retained geometry projection to the existing owner, then records the returned scene as execution-owned for ordinary geometry operations/close. No Tk viewport is required; source/preview revision guards remain authoritative."
+    }
+  ]
+}

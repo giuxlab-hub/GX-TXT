@@ -1,0 +1,115 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "open",
+      "provider_version": "0.1.3",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the actual Mathematics Explorer top-level, performs host dirty-Workspace review and attaches its form widgets, bindings and current Session token. These desktop callback/window lifetimes do not exist in a worker context.",
+      "owner_symbol": "::GX::MathematicsExplorer::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+        "line": 390,
+        "end_line": 547,
+        "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+        "body_sha256": "3a5637db0e44d50255c3360baf50b46eeb8e61650ad24cb5b5fe428dc0a2f781"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+          "line": 283,
+          "end_line": 294,
+          "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+          "body_sha256": "2ddce785ea99f07c7f4b841a18070f6eedb4c66c191ee27330b27d38de310a04",
+          "symbol": "::GX::MathematicsExplorer::_uiConfirmDiscard"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+          "line": 17,
+          "end_line": 38,
+          "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+          "body_sha256": "eb900703128bf2d69e5fe6c76e8dff40ae96c1586c95d6845abcb3c858487737",
+          "symbol": "::GX::MathematicsExplorer::_uiReadState"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+          "line": 561,
+          "end_line": 563,
+          "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+          "body_sha256": "bdbdd0448162bfbf8685d41bb63784019471934b8fa20e03212e95f29cb01805",
+          "symbol": "::GX::MathematicsExplorer::_workspaceCallbacks"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+          "line": 17,
+          "end_line": 24,
+          "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+          "body_sha256": "9162c7ae1d55bd003199beec8125261c9b203bbe1fa6842d538d12d0f0502e78",
+          "symbol": "::GX::MathematicsExplorer::initialState"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+          "line": 25,
+          "end_line": 29,
+          "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+          "body_sha256": "f8857575c1cd35d68ce412eb41b0a3b07957c360917c30fcf434013c58ee8140",
+          "symbol": "::GX::MathematicsExplorer::presets"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+          "line": 237,
+          "end_line": 247,
+          "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+          "body_sha256": "d388ef5added8fa344b377f9839507d577c1e97dbf085368694a40d2c15256a6",
+          "symbol": "::GX::MathematicsExplorer::readDocument"
+        },
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+          "line": 212,
+          "end_line": 215,
+          "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+          "body_sha256": "cf9877c9d4adaef66e28f6ed924d1aaedf042a17aa41aee9e088c48b920b80cf",
+          "symbol": "::GX::MathematicsExplorer::sessionToken"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "viewerDispatch",
+      "provider_version": "0.1.3",
+      "decision": "HOST_ONLY",
+      "reason": "Forwards only open/rerender and its host scene context to the Mathematics Explorer top-level owner. Its live Tk form and Workspace/Session adapter are host lifecycle resources rather than the mathematical compute API.",
+      "owner_symbol": "::GX::MathematicsExplorer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+        "line": 564,
+        "end_line": 568,
+        "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+        "body_sha256": "834249657bd7bfdc0a241150576c2021ce2f3cfa210e70ae44681c349816f6ef"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_explorer_tk.tcl",
+          "line": 390,
+          "end_line": 547,
+          "sha256": "28a1ce26590a4b5fc06e79f5eea8a666acb040f009d7e2457cfd61fe77b5e8aa",
+          "body_sha256": "3a5637db0e44d50255c3360baf50b46eeb8e61650ad24cb5b5fe428dc0a2f781",
+          "symbol": "::GX::MathematicsExplorer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

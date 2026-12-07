@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: framework_maintenance_backup_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Aggregate transport delegates every scientific snapshot/import to its owner.
 proc ::GX::frameworkMaintenanceBackupInventory {} {

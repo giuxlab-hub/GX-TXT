@@ -56,7 +56,9 @@ proc ::GX::ScientificTransportv1::_binaryJson {node workspace serialName} {
         }
         cell {
             set items {};foreach item [dict get $node items] {lappend items [_binaryJson $item $workspace serial]}
-            return "{\"kind\":\"cell\",\"items\":\[[join $items ,]\]}"
+            set dimensions {}
+            if {[dict exists $node shape]} {set dimensions ",\"shape\":[_jsonArray [_cellShape [dict get $node shape] [llength $items] 65536] 1]"}
+            return "{\"kind\":\"cell\",\"items\":\[[join $items ,]\]$dimensions}"
         }
         struct {
             set items {};dict for {key item} [dict get $node fields] {

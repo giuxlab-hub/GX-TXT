@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_cad_sketch_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Declarative composition adapter. Exact geometry, interaction and History stay
 # in the shared Sketch component; authored native Viewers only send action IDs.
 proc ::GX::_viewerGuiCadSketchMount {window id parent properties saved} {

@@ -2,7 +2,7 @@
   "schema": "gxtxt.viewer_development_project.v1",
   "language": "cpp",
   "module_id": "viewer.scientific_library_workspace",
-  "version": "1.1.0",
+  "version": "1.2.4",
   "profile": "document_view_v1",
   "source": "handlers.cpp",
   "design": "design.gxtxt-viewer",
@@ -41,7 +41,7 @@
     "template": "restricted_cpp_viewer_v1",
     "scientific_source": null,
     "purpose": "Scientific Libraries consultation and authorized management through the public CORE owner",
-    "development_scope": "One existing Scientific Libraries Viewer: original catalog/admin plus Builder-declared embedded records, sources and manual pages through CORE"
+    "development_scope": "One existing Scientific Libraries Viewer: original catalog/admin plus Builder-declared embedded records, sources and manual pages through CORE, and an optional Catalog page"
   },
   "tests": {
     "events": [
@@ -77,12 +77,12 @@
       },
       {
         "kind": 1,
-        "component": 50,
+        "component": 54,
         "value": 0
       },
       {
         "kind": 1,
-        "component": 51,
+        "component": 55,
         "value": 0
       }
     ],

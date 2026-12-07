@@ -1,0 +1,185 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/table_extractor_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "TABLE_EXTRACTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "capabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::TableExtractorAPIv1::capabilities",
+      "source": {
+        "path": "core/tcl/table_extractor_api_v1.tcl",
+        "line": 20,
+        "sha256": "6e64414a7ce6a249fc5bb7e0e5f710fe207f1955fdc2a4714cf5823bb08fc50e"
+      },
+      "body_sha256": "d9927468adf3c2103854bd7e4fad1fa1b19d3a1c84744f68ea695a28ed28f768",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact zero-argument owner returns only its original declared feature list or fixed contract metadata. The shared Script Bridge adapter selects this exact original command from its closed five API/operation pairs, takes no caller arguments, preserves every original field and ordered string list, and converts only declared integer/boolean metadata fields. It does not invoke listed methods, consult tool availability, accept a path/callback/Session/command or reimplement scientific logic. Original CORE API/version ownership is unchanged.",
+      "raw_contract_scope": "Complete current original zero-argument result with declared text/list/integer/logical types; no grant to other methods, arbitrary changed owner schemas or all possible host namespace mutations.",
+      "guarded_public_alternative": {
+        "api_id": "TABLE_EXTRACTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "capabilities",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "line": 29,
+          "sha256": "f96aec5e062b5ca9155f8e4057c150f19646db44584a768ff8d5275674bfe2b8"
+        }
+      },
+      "full_field_contract": {
+        "result": "ordered exact text array from original supportedCapabilities; declaration list, not an OCR/dependency/runtime probe"
+      },
+      "runtime_qualification": "Author actual public Python/Octave complete original-owner field/type/list equality and strict no-arg/unknown API/operation/free-dispatch refusals. Explicit private positively armed exec/socket traces guard original Host; original functions and return values remain unchanged. Independent semantic/Cap/C-W06 assessment remains separate.",
+      "declared_capabilities_not_runtime_availability": true,
+      "runtime_evidence": {
+        "baseline": "safe/literal_metadata5/baseline01/RESULT.json",
+        "baseline_sha256": "2c50e689db9902c18f35fdc303655d4472afcd6850850d83467ee4aef0ac2fc5",
+        "baseline_scope": "HISTORICAL original745d API absence and original-owner source; never rehashed to current comment/adapter source",
+        "repaired": "safe/literal_metadata5/repaired01/RESULT.json",
+        "repaired_sha256": "d93867fa7c2eaa8c05e6db437e736372add1453bb9012c8a481373172be12dd8",
+        "instrumentation": "Positive arming control deliberately enters original exec, trace denies before execution atcounter1, then resets0; measured metadata calls leave counter0. Source/client/transport/body pins and actual trace-info retained."
+      }
+    },
+    {
+      "api_id": "TABLE_EXTRACTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "supports",
+      "owner_symbol": "::GX::TableExtractorAPIv1::supports",
+      "owner_signature": "capability",
+      "source": {
+        "path": "core/tcl/table_extractor_api_v1.tcl",
+        "line": 25,
+        "sha256": "6e64414a7ce6a249fc5bb7e0e5f710fe207f1955fdc2a4714cf5823bb08fc50e",
+        "body_sha256": "7978bdbc6f2e32b6c87294a89ee716ff295de0653e2ad202116dc67a26d774cf"
+      },
+      "body_sha256": "7978bdbc6f2e32b6c87294a89ee716ff295de0653e2ad202116dc67a26d774cf",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Exact Boolean fixed capability membership. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Exact original OCR/Table owner, no dependency/tool probe.",
+      "raw_contract_scope": "required capability text; exact original membership Boolean",
+      "guarded_public_alternative": {
+        "api_id": "TABLE_EXTRACTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "supports",
+        "binding_source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "sha256": "b20292d7d66b3056046d3d37c01a7975c66bdb9c1d1d2a71234a6deb37adf143"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2123",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required."
+    },
+    {
+      "api_id": "TABLE_EXTRACTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "tableToCsv",
+      "owner_symbol": "::GX::TableExtractorAPIv1::tableToCsv",
+      "owner_signature": "table {options {}}",
+      "source": {
+        "path": "core/tcl/table_extractor_api_v1.tcl",
+        "line": 435,
+        "sha256": "6e64414a7ce6a249fc5bb7e0e5f710fe207f1955fdc2a4714cf5823bb08fc50e",
+        "body_sha256": "625e53a4882ae81ecaa3a4d4c53611060627373f19784b7a4fff7a11cc1bdf3f"
+      },
+      "body_sha256": "625e53a4882ae81ecaa3a4d4c53611060627373f19784b7a4fff7a11cc1bdf3f",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Pure in-memory CSV quoting for separator/quote/newline, returns text without filesystem export. Separator length validated; no CSV file write. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Original CSV quoting/joining only, no Python CSV implementation or file export.",
+      "raw_contract_scope": "Original formals: table (required), options (optional, default empty Tcl dictionary {}). The owner normalizes empty options, rejects malformed option dictionaries, uses separator comma by default and requires exactly one Tcl character. It obtains the original unrestricted matrix field through tableToMatrix, iterates its rows/cells using native Tcl list/string semantics, doubles quotes, quotes cells containing the separator/quote/newline/carriage-return, joins rows with newline and adds no trailing newline. It writes no file and imposes no explicit row/cell/text or 2 MiB result limit; original dictionary/list/option/value errors propagate.",
+      "guarded_public_alternative": {
+        "api_id": "TABLE_EXTRACTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "tableToCsv",
+        "binding_source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "sha256": "b20292d7d66b3056046d3d37c01a7975c66bdb9c1d1d2a71234a6deb37adf143"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2130",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required.",
+      "typed_projection_scope": "Typed adapter profile: required table struct with the same bounded text matrix as typed tableToMatrix: at most 256 rows, 256 cells per row, 4096 text cells total and 1 MiB combined UTF-8 cell text. Optional options struct is omitted to retain the original {} default; a supplied separator must be text and its one-character validation remains in Tcl. Missing matrix reaches the original owner error. Calls the original CSV owner and refuses UTF-8 results over 2 MiB without truncation; no file export or Python CSV algorithm."
+    },
+    {
+      "api_id": "TABLE_EXTRACTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "tableToMatrix",
+      "owner_symbol": "::GX::TableExtractorAPIv1::tableToMatrix",
+      "owner_signature": "table",
+      "source": {
+        "path": "core/tcl/table_extractor_api_v1.tcl",
+        "line": 424,
+        "sha256": "6e64414a7ce6a249fc5bb7e0e5f710fe207f1955fdc2a4714cf5823bb08fc50e",
+        "body_sha256": "36da9f82f4acfe9784bb7f23a0496e76d7a7fa4c92a44e3626ad5e91e04363e8"
+      },
+      "body_sha256": "36da9f82f4acfe9784bb7f23a0496e76d7a7fa4c92a44e3626ad5e91e04363e8",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Returns caller table.matrix or owner error; no source reads/publication. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Original exact matrix result; ragged/empty rows and text spelling preserved. Broader arbitrary Tcl values are not a claimed full raw alias.",
+      "raw_contract_scope": "Original formals: table (required Tcl dictionary). Requires the matrix key or raises the original table-does-not-contain-a-matrix error; returns that field unchanged. The owner does not validate matrix shape, row or cell types, rectangularity, or apply row/cell/text/UTF-8 byte limits. Native Tcl dictionary/value semantics and errors remain authoritative.",
+      "guarded_public_alternative": {
+        "api_id": "TABLE_EXTRACTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "tableToMatrix",
+        "binding_source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "sha256": "b20292d7d66b3056046d3d37c01a7975c66bdb9c1d1d2a71234a6deb37adf143"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2129",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required.",
+      "typed_projection_scope": "Typed adapter profile: required table struct; if matrix is present it must be an ordered list of text rows with at most 256 rows, 256 cells per row, 4096 cells total and 1 MiB combined UTF-8 cell text. Empty/ragged rows and exact text spelling are preserved; nontext cells are refused. Missing matrix reaches the original owner error. Returns ordered text rows without numeric inference or truncation; this is a bounded subset of the broader raw value contract."
+    },
+    {
+      "api_id": "TABLE_EXTRACTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "extractLayout",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::TableExtractorAPIv1::extractLayout",
+      "owner_signature": "layout {options {}}",
+      "source": {
+        "path": "core/tcl/table_extractor_api_v1.tcl",
+        "sha256": "6e64414a7ce6a249fc5bb7e0e5f710fe207f1955fdc2a4714cf5823bb08fc50e"
+      },
+      "raw_contract_scope": "Complete original supplied Tcl values/defaults/result/error. The owner alone supplies operation semantics; unknown metadata remains opaque data. No process, file, renderer, scientific producer or GUI work is added.",
+      "typed_projection_scope": "Existing public Struct/Cell/scalars, or complete opaque TclValue Unicode code units; structured results use whole TclValue without guessing shape. Input16MiB/depth64/100000nodes and output48MiB hexadecimal catch budget are transport limits, not a scientific replacement domain.",
+      "guarded_public_alternative": {
+        "binding_source": "core/script_bindings/service_contract_metadata.py",
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Complete Tcl lexeme and original owner semantics within shared transport resources; no claim of recovered high-level types or unbounded transport."
+      },
+      "documentation_ref": "docs/api/P006_SUPPLIED_VALUE_BINDINGS.md",
+      "runtime_qualification": "Focused author checks recorded separately; independent Bridge acceptance remains separate."
+    }
+  ]
+}

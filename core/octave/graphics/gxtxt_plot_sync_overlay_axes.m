@@ -59,7 +59,14 @@ function sync_pair(prim,overlays)
   oldu=get(prim,'units');
   unwind_protect
     set(prim,'units','normalized');
-    pos=get(prim,'position');
+    % Native equal aspect can shrink the painted plot box inside Position.
+    % Reuse Octave's own rectangle authority, also used by GNUplot drawing,
+    % so independent Right-Y values share the Left data box without inheriting
+    % its numerical Y scale or modifying the primary layout rectangle.
+    pos=__actual_axis_position__(prim);
+    if(numel(pos)~=4||any(!isfinite(pos))||any(pos(3:4)<=0))
+      error('GXTXT:OverlayPlotBox','Primary axes has no finite drawable plot box');
+    endif
     xl=get(prim,'xlim');xs=get(prim,'xscale');xd=get(prim,'xdir');
     for k=1:numel(overlays)
       old=get(overlays(k),'units');

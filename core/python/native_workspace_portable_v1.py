@@ -152,6 +152,27 @@ def adopt(stage, session, plan):
 
 
 
+def confirm(archive, expected):
+    """Confirm the published file and its directory are durable before History clear."""
+    with open(archive, 'rb', opener=lambda path, flags: os.open(path, flags | os.O_NOFOLLOW)) as source:
+        before = os.fstat(source.fileno())
+        checksum = hashlib.sha256()
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError('Protected backup destination is not a regular file')
+        for block in iter(lambda: source.read(1024 * 1024), b''):
+            checksum.update(block)
+        if checksum.hexdigest() != expected:
+            raise ValueError('Published protected backup differs from the verified Workspace package')
+        os.fsync(source.fileno())
+        directory = os.open(archive.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+            if not os.path.samestat(before, os.stat(archive.name, dir_fd=directory, follow_symlinks=False)):
+                raise ValueError('Protected backup destination changed during publication')
+        finally:
+            os.close(directory)
+
+
 if __name__ == '__main__':
     try:
         operation, *args = sys.argv[1:]
@@ -161,8 +182,10 @@ if __name__ == '__main__':
             extract(*map(Path, args))
         elif operation == 'adopt' and len(args) == 3:
             adopt(*map(Path, args))
+        elif operation == 'confirm' and len(args) == 2:
+            confirm(Path(args[0]), args[1])
         else:
-            raise ValueError('Usage: native_workspace_portable_v1.py export|extract|adopt ...')
+            raise ValueError('Usage: native_workspace_portable_v1.py export|extract|adopt|confirm ...')
     except Exception as exc:
         print(str(exc), file=sys.stderr)
         sys.exit(1)

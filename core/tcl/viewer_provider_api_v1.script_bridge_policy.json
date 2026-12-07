@@ -1,0 +1,144 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_provider_api_v1.tcl",
+  "source_sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+  "documentation_only": true,
+  "operations": [
+    {
+      "owner_symbol": "::GX::_viewerProviderInstalledDefinition",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::_viewerProviderInstalledDefinition",
+        "source_version": "CURRENT_SOURCE",
+        "line": 65,
+        "end_line": 67,
+        "body_sha256": "535822e0b595ab672859946400afa294f1116df894674d902915bdc082cdb5e1",
+        "definition_sha256": "d1b12e0e89ed174a3c441c5175134c7a6adbeeb205804e7743a19ef1d6489540",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required.",
+      "api_id": "VIEWER_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_core_graph_service__viewerProviderInstalledDefinition"
+    },
+    {
+      "owner_symbol": "::GX::_viewerBackendActivateDefinition",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::_viewerBackendActivateDefinition",
+        "source_version": "CURRENT_SOURCE",
+        "line": 723,
+        "end_line": 755,
+        "body_sha256": "9c4824145512f66e922c858581b9d74905d2e83ce2c79d9b4086a18a1d6cef63",
+        "definition_sha256": "eaa9fc1d1582741a84d96d41f67de3d13bb0624228789f812c8bbaa1da92f1d5",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required.",
+      "api_id": "VIEWER_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_core_graph_service__viewerBackendActivateDefinition"
+    }
+  ],
+  "changed_existing_scientific_facets": [
+    {
+      "owner_symbol": "::GX::viewerSceneValidate",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::viewerSceneValidate",
+        "source_version": "CURRENT_SOURCE",
+        "line": 132,
+        "end_line": 342,
+        "body_sha256": "146115556ea9985d7649fdcb19b5501ab79e6e0ec136ef137ad90ba778655d17",
+        "definition_sha256": "63d9a818361c2afddf734366c696e3dd0e80da998a3f0186a52ded99ac821ded",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+    },
+    {
+      "owner_symbol": "::GX::viewerLayerPrepare",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::viewerLayerPrepare",
+        "source_version": "CURRENT_SOURCE",
+        "line": 394,
+        "end_line": 533,
+        "body_sha256": "7642528950f19e441ae742374759e88991e1047cff82b4a786c745b9003ba28c",
+        "definition_sha256": "c7121eadd3ad2db4b6dd35ddc51bb0901262e0a28bfadbc7e0c5aec14c6c4d16",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+    },
+    {
+      "owner_symbol": "::GX::viewerAttributeSet",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::viewerAttributeSet",
+        "source_version": "CURRENT_SOURCE",
+        "line": 557,
+        "end_line": 563,
+        "body_sha256": "9adfbd88df8ed42b04d7dc125d90d05e826042a330ab3b73c7e6db063aa129fa",
+        "definition_sha256": "e5d05a0468688eeb301318d723cad3783a58603be1947b6a8c1c427b2794b7d0",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+    },
+    {
+      "owner_symbol": "::GX::viewerSceneResolve",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::viewerSceneResolve",
+        "source_version": "CURRENT_SOURCE",
+        "line": 642,
+        "end_line": 687,
+        "body_sha256": "5679e9198eb86942fce7b44048085b833cc880e26939791155eb11549d35ccaf",
+        "definition_sha256": "2e3b84a8ade11fe3aa9a4e4fe401ec7363d1fabeb969cb986750adb8df984f7d",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+    },
+    {
+      "owner_symbol": "::GX::viewerBackendEnsure",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/viewer_provider_api_v1.tcl",
+        "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+        "owner_symbol": "::GX::viewerBackendEnsure",
+        "source_version": "CURRENT_SOURCE",
+        "line": 715,
+        "end_line": 720,
+        "body_sha256": "28539467818e866ed17815754af0a5fc2aab6abd10c6da9184da5da90286848b",
+        "definition_sha256": "7cc417491e2cb65f55be5e80555a41e311f16efbdcbc5c77d4009518aad0426e",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+    }
+  ]
+}

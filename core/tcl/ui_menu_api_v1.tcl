@@ -1,3 +1,4 @@
+# Script Bridge operation policy: ui_menu_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # Native popup ownership, separate from Tk menubutton/cascade automatic posting.
 proc ::GX::uiMenuWorkarea {widget x y} {
     set screen [list [winfo vrootx $widget] [winfo vrooty $widget] [winfo vrootwidth $widget] [winfo vrootheight $widget]]

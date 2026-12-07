@@ -1,0 +1,1477 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "tsvDecode",
+      "source_surface_id": "8e53ac7a1370fea05dce79db90a682a7726b82ac3c341ddfee47e223b65f3d96",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificWorksheet::tsvDecode",
+      "reason": "The unchanged original TSV decoder owns quoted/unquoted separators, doubled quotes, CR/LF/CRLF/Unicode/NUL and original quote errors; it measures8MiB via Tcl string bytelength and checks20000cells after parsing. The adapter returns exact ordered ragged rows of text cells without numeric/unit/formula/JSON conversion. Empty text yields one empty field, trailing newline omits the final empty row and trailing tab retains its field, so ambiguous empty-row inputs are not claimed bijective.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 389,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610"
+      },
+      "body_sha256": "9c9a69344016674f7d4140b29b08596bc5245434671d7aff0d33b56d11e67a7c",
+      "raw_signature": "text",
+      "request_contract": "one exact text string; no numeric/JSON/Resource/callback coercion",
+      "result_contract": "Exact original ordered ragged row lists of text cells, including empty fields/Unicode/NUL/scientific numeric lexemes; no guessed number conversion",
+      "effects_and_lifetime": "Pure original Tcl value function. Fixed module activation only; no Dataset/Document/Session/file/native/GUI/process/scientific kernel authority required by body.",
+      "owner_limits": "Original Tcl string bytelength <=8388608, then final decoded cell count<=20000. This Tcl internal-byte count is not assumed identical to standard UTF-8 for NUL/supplementary Unicode. Malformed unclosed quote/characters after closed quote preserve original errors.",
+      "edge_contract": "Empty rows encode to empty string; decode empty text yields one empty cell. Trailing line delimiter omits a final empty row; trailing tab retains empty field. CR/LF/CRLF recognized outside quotes, quoted separators retained. No rectangularity/default padding; no bijection claim for ambiguous empty row structures.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "tsvDecode",
+        "arguments": [
+          {
+            "name": "text",
+            "kind": "exact text",
+            "required": true
+          }
+        ],
+        "result_contract": "Original ordered ragged rows of exact text cells",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/script_bridge_binding.py",
+          "line": 68,
+          "sha256": "c17b79bafba6a9cbc0db8f4165afc36bfaf1fe08b4797d3b28f515dd4f19a9bb",
+          "match": "def _tsv("
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_worksheet/api/script_bridge_binding.py",
+            "line": 83,
+            "sha256": "c17b79bafba6a9cbc0db8f4165afc36bfaf1fe08b4797d3b28f515dd4f19a9bb",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_worksheet/module.ini",
+            "line": 33,
+            "sha256": "9e2983b49464214041a255d490c831de3988034cbc4966acdbcc958190dcf413",
+            "match": "[public_api.SCIENTIFIC_WORKSHEET_API_v1]"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "Exact original owner and source value semantics; typed value forms and frontend transport profiles explicitly qualified, no full cross-language transport alias.",
+      "transport_profile": "CURRENT_SOURCE_QUALIFIED_GENERIC_RESOURCE_ROUTE: newly built/admitted Host::script_bridge generic53 selects generic=true and transfers complete controls through the original ScalarBroker/ResourceManager, captured GUI/Session/source scope and immutable ordinary Job snapshot. The former48KiB complete-request,8192-node and data-NUL checks are finite/default form or legacy context-v1 restrictions, not global caps on this resource route. SDK/control nesting64 and original public codec per-argument depth32, typed Cell/shape validation, resource admission and native3s CPU/256MiB address-space/1MiB file-size budgets remain. The1MiB root receipt check admits a small manifest; the original result reader validates the full owned logical result file by length/SHA. Internal context-v2 commits the complete owning typed receipt tree, including original outer/inner request fields and length-bearing UTF-8/NUL text/keys; it is no script pointer/callback grant. Existing precompiled context-v1 clients retain their finite small-value behavior. Failures return errors, not truncation; there is no unlimited physical-size guarantee. The original decoder still measures at most8388608 bytes by Tcl string bytelength (not assumed identical to standard UTF-8 for NUL/supplementary Unicode), checks at most20000 decoded cells and retains original quoting errors. Historical finite compiled Pure3 receipts and their source context remain historical. Generic owner typed/NUL/Cell/binary and Numeric compose-to-fit receipts establish only their recorded fixtures, not direct compiled full8MiB Pure3 TSV qualification. Existing ordinary Python/Octave8MiB ASCII TSV and finite Unicode/NUL receipts keep their exact source/fixture scope. Full cross-language owner-domain qualification and final C/W06 remain independent; managed ndarray membership alone supplies no text/list reconstruction.",
+      "transport_evidence": [
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 135,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(depth>64||(++nodes>8192&&!generic))",
+          "reference_purpose": "CURRENT_SHARED_DEPTH64_AND_FINITE_ONLY_NODE_BOUND"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 138,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(!generic&&value.kind==WorkspaceValue::Kind::text",
+          "reference_purpose": "CURRENT_FINITE_ONLY_DATA_NUL_CHECK"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 157,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(!generic&&encoded.size()>49152)",
+          "reference_purpose": "CURRENT_FINITE_ONLY_INLINE_REQUEST_BOUND"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 177,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "client_request(1,action,request,actions,sizeof(actions)/sizeof(*actions),true)",
+          "reference_purpose": "CURRENT_GENERIC_SCRIPT_BRIDGE_SELECTS_GENERIC_MODE"
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 281,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+          "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 276,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+            "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 150,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def begin(self,total,purpose='generic'):",
+          "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 145,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def begin(self,total,purpose='generic'):",
+            "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 171,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def seal(self,token):",
+          "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 166,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def seal(self,token):",
+            "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 283,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def snapshot_request(descriptor,scope,output,action):",
+          "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 278,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def snapshot_request(descriptor,scope,output,action):",
+            "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 371,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def retain_result(output,receipt):",
+          "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 366,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def retain_result(output,receipt):",
+            "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 123,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "path.stat().st_size > 1048576",
+          "reference_purpose": "CURRENT_SMALL_ROOT_RECEIPT_BOUND_NOT_WHOLE_LOGICAL_RESULT"
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 127,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "value=result_value(root,value)",
+          "reference_purpose": "CURRENT_RESOLVE_COMPLETE_OWNED_RESULT_AFTER_ROOT_READ"
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 379,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def result_value(output,value):",
+          "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 374,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def result_value(output,value):",
+            "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 390,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def node_records(value,parent=0",
+          "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 385,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def node_records(value,parent=0",
+            "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 264,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "int gxtxt_viewer_script_bridge_context_v2(",
+          "reference_purpose": "CURRENT_INTERNAL_OWNING_THREAD_CONTEXT_V2_NOT_PUBLIC_SCRIPT_GRANT"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 274,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "gx::workspace_context.fields[\"script_bridge_result\"]=std::move(bridge_pending)",
+          "reference_purpose": "CURRENT_ATOMIC_COMPLETE_RECEIPT_SUBTREE_COMMIT"
+        },
+        {
+          "path": "core/python/gxtxt_viewer_native_worker.py",
+          "line": 104,
+          "sha256": "75afd6818c2bc9111071aaaa5fcccbab554f0af66cc335651f28b201f22b7b62",
+          "match": "return dict(cpu_seconds=3, address_space_bytes=256*1024**2",
+          "reference_purpose": "CURRENT_UNCHANGED_NATIVE_EXECUTION_BUDGETS"
+        },
+        {
+          "path": "docs/api/CPP_SCRIPT_BRIDGE_FRONTEND_v1.md",
+          "line": 86,
+          "sha256": "bc70869d45c4402df1f3cc2683f9e0cbece634c53f0f91905d1d5f45afacb1de",
+          "match": "Existing precompiled context-v1 clients retain their small-value behavior;",
+          "reference_purpose": "CURRENT_LEGACY_CLIENT_COMPATIBILITY_SCOPE"
+        }
+      ],
+      "historical_transport": {
+        "transport_profile": "OPEN_FULL_CONTRACT_TRANSPORT_GAP: generic C++48KiB complete control,8192nodes/depth64/noNUL and1MiB retained JSON. The actual bounded compiled profile covers all seven catalog fields and five finite exact-owner packets only. Actual8MiB ASCII TSV decode/encode passed separately in Python/Octave, not generic C++; other Unicode source-domain fixtures are finite. Unbounded encoder/full8MiB decoder domains are not declared full-language/full-payload aliases. Managed ndarray membership is not text/list reconstruction.",
+        "scope": "Original finite transport source justification and finite runtime qualification only; no claim about current generic resource/context-v2 implementation",
+        "previous_citation": [
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 117,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(depth>64||++nodes>8192)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 120,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "Typed client text must not contain NUL",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 139,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(encoded.size()>49152)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_job_v1.py",
+            "line": 71,
+            "sha256": "b86354d5b4f50fc0a063fa2e3e28638c4a7172e7847f07618c4b46ca5ada849f",
+            "match": "if len(raw)>1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_request_v1.py",
+            "line": 123,
+            "sha256": "607f8e8236159eb97dd96a5b39b0f8b2d8575cbbc141ea430bc9d924fec1e13c",
+            "match": "path.stat().st_size > 1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_canvas_request_v1.py",
+            "line": 22,
+            "sha256": "e81ad004e63ad7f40c270b0d9dbb2947dcb95086302f675ac652d0fee1ffa390",
+            "match": "len(raw.encode('utf-8')) > 49152",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        ]
+      },
+      "runtime_qualification": "Author both-client exact source-owner profile and bounded compiled SDK entry/dispatch→original decoder/validator/generic runner/live Bridge. Installed Viewer admission/Supervisor lifecycle and independent validation not executed or claimed.",
+      "scope": "New pure source-first intake beyond original179; does not close broader Scientific61/Worksheet/Fitter method obligations or union closure.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "tsvEncode",
+      "source_surface_id": "98b2ae426c0394763f645bbbffe5e3fd203035bdcff8d2478303efc8c5782c8e",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificWorksheet::tsvEncode",
+      "reason": "The unchanged original encoder owns all Tcl list parsing, order/ragged/empty-row handling and tab/CR/LF/quote escaping. The adapter admits the complete original Tcl rows-list string as data or ordered 2D text cells, never evaluates it, never coerces scientific numeric/JSON lexemes or fills a rectangle. It returns exact original text and preserves original malformed-list refusal. The owner has no size cap; no full unbounded transport alias is claimed.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 381,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610"
+      },
+      "body_sha256": "fb7eca36d85f82248db889f6794ec5222bf2360faf36a0282283e77339b19c37",
+      "raw_signature": "rows",
+      "request_contract": "one exact Tcl rows-list UTF-8 string OR an ordered list of rows of text cells; raw Tcl-list representation preserves full original string domain",
+      "result_contract": "Exact original encoded text, tabs/CR/LF/quotes doubled by unchanged owner; no automatic numeric/unit/formula conversion",
+      "effects_and_lifetime": "Pure original Tcl value function. Fixed module activation only; no Dataset/Document/Session/file/native/GUI/process/scientific kernel authority required by body.",
+      "owner_limits": "Original encoder has no owner size cap; each transport profile has separate bounds and no full unbounded alias is claimed",
+      "edge_contract": "Empty rows encode to empty string; decode empty text yields one empty cell. Trailing line delimiter omits a final empty row; trailing tab retains empty field. CR/LF/CRLF recognized outside quotes, quoted separators retained. No rectangularity/default padding; no bijection claim for ambiguous empty row structures.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "tsvEncode",
+        "arguments": [
+          {
+            "name": "rows",
+            "kind": "exact text rows/Tcl list",
+            "required": true
+          }
+        ],
+        "result_contract": "Exact original TSV text",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/script_bridge_binding.py",
+          "line": 68,
+          "sha256": "c17b79bafba6a9cbc0db8f4165afc36bfaf1fe08b4797d3b28f515dd4f19a9bb",
+          "match": "def _tsv("
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_worksheet/api/script_bridge_binding.py",
+            "line": 83,
+            "sha256": "c17b79bafba6a9cbc0db8f4165afc36bfaf1fe08b4797d3b28f515dd4f19a9bb",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_worksheet/module.ini",
+            "line": 33,
+            "sha256": "9e2983b49464214041a255d490c831de3988034cbc4966acdbcc958190dcf413",
+            "match": "[public_api.SCIENTIFIC_WORKSHEET_API_v1]"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "Exact original owner and source value semantics; typed value forms and frontend transport profiles explicitly qualified, no full cross-language transport alias.",
+      "transport_profile": "CURRENT_SOURCE_QUALIFIED_GENERIC_RESOURCE_ROUTE: newly built/admitted Host::script_bridge generic53 selects generic=true and transfers complete controls through the original ScalarBroker/ResourceManager, captured GUI/Session/source scope and immutable ordinary Job snapshot. The former48KiB complete-request,8192-node and data-NUL checks are finite/default form or legacy context-v1 restrictions, not global caps on this resource route. SDK/control nesting64 and original public codec per-argument depth32, typed Cell/shape validation, resource admission and native3s CPU/256MiB address-space/1MiB file-size budgets remain. The1MiB root receipt check admits a small manifest; the original result reader validates the full owned logical result file by length/SHA. Internal context-v2 commits the complete owning typed receipt tree, including original outer/inner request fields and length-bearing UTF-8/NUL text/keys; it is no script pointer/callback grant. Existing precompiled context-v1 clients retain their finite small-value behavior. Failures return errors, not truncation; there is no unlimited physical-size guarantee. The original encoder has no owner size cap; that source contract is distinct from finite transport/resource budgets and supplies no unlimited-memory claim. Historical finite compiled Pure3 receipts and their source context remain historical. Generic owner typed/NUL/Cell/binary and Numeric compose-to-fit receipts establish only their recorded fixtures, not direct compiled full8MiB Pure3 TSV qualification. Existing ordinary Python/Octave8MiB ASCII TSV and finite Unicode/NUL receipts keep their exact source/fixture scope. Full cross-language owner-domain qualification and final C/W06 remain independent; managed ndarray membership alone supplies no text/list reconstruction.",
+      "transport_evidence": [
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 135,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(depth>64||(++nodes>8192&&!generic))",
+          "reference_purpose": "CURRENT_SHARED_DEPTH64_AND_FINITE_ONLY_NODE_BOUND"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 138,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(!generic&&value.kind==WorkspaceValue::Kind::text",
+          "reference_purpose": "CURRENT_FINITE_ONLY_DATA_NUL_CHECK"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 157,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "if(!generic&&encoded.size()>49152)",
+          "reference_purpose": "CURRENT_FINITE_ONLY_INLINE_REQUEST_BOUND"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 177,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "client_request(1,action,request,actions,sizeof(actions)/sizeof(*actions),true)",
+          "reference_purpose": "CURRENT_GENERIC_SCRIPT_BRIDGE_SELECTS_GENERIC_MODE"
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 281,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+          "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 276,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+            "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 150,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def begin(self,total,purpose='generic'):",
+          "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 145,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def begin(self,total,purpose='generic'):",
+            "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 171,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def seal(self,token):",
+          "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 166,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def seal(self,token):",
+            "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 283,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def snapshot_request(descriptor,scope,output,action):",
+          "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 278,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def snapshot_request(descriptor,scope,output,action):",
+            "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 371,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def retain_result(output,receipt):",
+          "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 366,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def retain_result(output,receipt):",
+            "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 123,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "path.stat().st_size > 1048576",
+          "reference_purpose": "CURRENT_SMALL_ROOT_RECEIPT_BOUND_NOT_WHOLE_LOGICAL_RESULT"
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 127,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "value=result_value(root,value)",
+          "reference_purpose": "CURRENT_RESOLVE_COMPLETE_OWNED_RESULT_AFTER_ROOT_READ"
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 379,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def result_value(output,value):",
+          "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 374,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def result_value(output,value):",
+            "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 390,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def node_records(value,parent=0",
+          "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 385,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def node_records(value,parent=0",
+            "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 264,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "int gxtxt_viewer_script_bridge_context_v2(",
+          "reference_purpose": "CURRENT_INTERNAL_OWNING_THREAD_CONTEXT_V2_NOT_PUBLIC_SCRIPT_GRANT"
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "line": 274,
+          "sha256": "ac75a176e8c4c3983a70937ab520b604b0a257fe3faadaf3e76bbdc33677eb28",
+          "match": "gx::workspace_context.fields[\"script_bridge_result\"]=std::move(bridge_pending)",
+          "reference_purpose": "CURRENT_ATOMIC_COMPLETE_RECEIPT_SUBTREE_COMMIT"
+        },
+        {
+          "path": "core/python/gxtxt_viewer_native_worker.py",
+          "line": 104,
+          "sha256": "75afd6818c2bc9111071aaaa5fcccbab554f0af66cc335651f28b201f22b7b62",
+          "match": "return dict(cpu_seconds=3, address_space_bytes=256*1024**2",
+          "reference_purpose": "CURRENT_UNCHANGED_NATIVE_EXECUTION_BUDGETS"
+        },
+        {
+          "path": "docs/api/CPP_SCRIPT_BRIDGE_FRONTEND_v1.md",
+          "line": 86,
+          "sha256": "bc70869d45c4402df1f3cc2683f9e0cbece634c53f0f91905d1d5f45afacb1de",
+          "match": "Existing precompiled context-v1 clients retain their small-value behavior;",
+          "reference_purpose": "CURRENT_LEGACY_CLIENT_COMPATIBILITY_SCOPE"
+        }
+      ],
+      "historical_transport": {
+        "transport_profile": "OPEN_FULL_CONTRACT_TRANSPORT_GAP: generic C++48KiB complete control,8192nodes/depth64/noNUL and1MiB retained JSON. The actual bounded compiled profile covers all seven catalog fields and five finite exact-owner packets only. Actual8MiB ASCII TSV decode/encode passed separately in Python/Octave, not generic C++; other Unicode source-domain fixtures are finite. Unbounded encoder/full8MiB decoder domains are not declared full-language/full-payload aliases. Managed ndarray membership is not text/list reconstruction.",
+        "scope": "Original finite transport source justification and finite runtime qualification only; no claim about current generic resource/context-v2 implementation",
+        "previous_citation": [
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 117,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(depth>64||++nodes>8192)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 120,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "Typed client text must not contain NUL",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 139,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(encoded.size()>49152)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_job_v1.py",
+            "line": 71,
+            "sha256": "b86354d5b4f50fc0a063fa2e3e28638c4a7172e7847f07618c4b46ca5ada849f",
+            "match": "if len(raw)>1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_request_v1.py",
+            "line": 123,
+            "sha256": "607f8e8236159eb97dd96a5b39b0f8b2d8575cbbc141ea430bc9d924fec1e13c",
+            "match": "path.stat().st_size > 1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_canvas_request_v1.py",
+            "line": 22,
+            "sha256": "e81ad004e63ad7f40c270b0d9dbb2947dcb95086302f675ac652d0fee1ffa390",
+            "match": "len(raw.encode('utf-8')) > 49152",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        ]
+      },
+      "runtime_qualification": "Author both-client exact source-owner profile and bounded compiled SDK entry/dispatch→original decoder/validator/generic runner/live Bridge. Installed Viewer admission/Supervisor lifecycle and independent validation not executed or claimed.",
+      "scope": "New pure source-first intake beyond original179; does not close broader Scientific61/Worksheet/Fitter method obligations or union closure.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "clipboardCapture",
+      "source_surface_id": "7d133ab65b084450df6520b14e39c4b1aca503ee4baea28db9f899eebed5402e",
+      "owner_symbol": "::GX::ScientificWorksheet::clipboardCapture",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Validates the live Book, captures bounded original cells, effective styles and entire merge spans with source_identity. No OS clipboard/Tk access. Typed values and formula/statistical lineage remain original Tcl values.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 331,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::clipboardCapture "
+      },
+      "body_sha256": "78b6d4a7f7e43246d86ef79cbbe59219fecae9c7f594bafb428c9c15e87ce89e",
+      "raw_signature": "book first last",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Validates the live Book, captures bounded original cells, effective styles and entire merge spans with source_identity. No OS clipboard/Tk access. Typed values and formula/statistical lineage remain original Tcl values.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "clipboardCapture",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Validates the live Book, captures bounded original cells, effective styles and entire merge spans with source_identity. No OS clipboard/Tk access. Typed values and formula/statistical lineage remain original Tcl values."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "clipboardPaste",
+      "source_surface_id": "64751457696555332d5fc1585ec633ed984ad0cad0ce802ba3950e9ccb7806fb",
+      "owner_symbol": "::GX::ScientificWorksheet::clipboardPaste",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Validates the destination live Book, checks original typed clipboard format, shifts formulas through the unchanged owner, enforces spills/merges and carries original styles/typed metadata. Clipboard is a value, not host GUI authority.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 352,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::clipboardPaste "
+      },
+      "body_sha256": "753217dada010a2aa8623eaee4277415a8ab69aeea4f360b465715492d3dbdd8",
+      "raw_signature": "book clip destination",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Validates the destination live Book, checks original typed clipboard format, shifts formulas through the unchanged owner, enforces spills/merges and carries original styles/typed metadata. Clipboard is a value, not host GUI authority.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "clipboardPaste",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Validates the destination live Book, checks original typed clipboard format, shifts formulas through the unchanged owner, enforces spills/merges and carries original styles/typed metadata. Clipboard is a value, not host GUI authority."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "convertUnit",
+      "source_surface_id": "c53bf72523d0d19909cffa9694b9d5d80349f842d4854e9390a9b60b6d75a955",
+      "owner_symbol": "::GX::ScientificWorksheet::convertUnit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Calls the original CORE Unit Registry for finite real scalar conversion, retains exact unit-conversion lineage and invalidates original caches/operations. No Python numeric conversion or substituted kernel.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 292,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::convertUnit "
+      },
+      "body_sha256": "71968b10db9501f419c8f6dd552bb39078801a8d491717ca6ac302bf446a8e13",
+      "raw_signature": "book first last targetUnit",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Calls the original CORE Unit Registry for finite real scalar conversion, retains exact unit-conversion lineage and invalidates original caches/operations. No Python numeric conversion or substituted kernel.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "convertUnit",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Calls the original CORE Unit Registry for finite real scalar conversion, retains exact unit-conversion lineage and invalidates original caches/operations. No Python numeric conversion or substituted kernel."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "historySnapshot",
+      "source_surface_id": "c544b5cfaf305220e56c8ba75616594e41eff74c5e0b7a043281ac3cec82bbcd",
+      "owner_symbol": "::GX::ScientificWorksheet::historySnapshot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original snapshot removes History/Workspace/ticket metadata. The <=524288-byte branch returns BEFORE validateBook; larger states require live Book and saved Document, original 64MiB managed resource writer/dependencies/cache. Adapter preserves this ordering without claiming all branches are inert.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 565,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::historySnapshot "
+      },
+      "body_sha256": "b5020266165ec23ec8a503c407c4e9ac66d23f535cd95d3a5a4d909fb30714de",
+      "raw_signature": "book",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original snapshot removes History/Workspace/ticket metadata. The <=524288-byte branch returns BEFORE validateBook; larger states require live Book and saved Document, original 64MiB managed resource writer/dependencies/cache. Adapter preserves this ordering without claiming all branches are inert.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "historySnapshot",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original snapshot removes History/Workspace/ticket metadata. The <=524288-byte branch returns BEFORE validateBook; larger states require live Book and saved Document, original 64MiB managed resource writer/dependencies/cache. Adapter preserves this ordering without claiming all branches are inert."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobCancel",
+      "source_surface_id": "a76e1c3bc0f51080136157e03e27cc017814c69ffdcd73e8beb13a7d41dc8c64",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobCancel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw host route cancels ticket.job_id directly, including remote owner delegation. Safe submission-flow facet first verifies same Session genuine Supervisor record, retained frozen source SHA and exact original driver/request/ticket provenance, independent of Document retirement; then calls unchanged cancel. Caller ticket strings never grant global cancellation.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 870,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobCancel "
+      },
+      "body_sha256": "004c290a7813a056c5ab029eddb2261e85321dae13313d73190c71bc92edab7d",
+      "raw_signature": "ticket",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Raw host route cancels ticket.job_id directly, including remote owner delegation. Safe submission-flow facet first verifies same Session genuine Supervisor record, retained frozen source SHA and exact original driver/request/ticket provenance, independent of Document retirement; then calls unchanged cancel. Caller ticket strings never grant global cancellation.",
+      "raw_contract_equivalence": "Qualified original submission-flow provenance facet; raw host global/remote Job references are not aliased",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobCancel",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Raw host route cancels ticket.job_id directly, including remote owner delegation. Safe submission-flow facet first verifies same Session genuine Supervisor record, retained frozen source SHA and exact original driver/request/ticket provenance, independent of Document retirement; then calls unchanged cancel. Caller ticket strings never grant global cancellation."
+      },
+      "lifetime_qualification": "Status/cancel use genuine retained Job provenance after Document retirement. Methods receiving Book retain original live Session/Document generation/revision checks. Frozen source retention/availability is required; no current Registry lookup or caller field grants authority."
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobCollect",
+      "source_surface_id": "4f76f0029ac0fc786b0dbbd93e56625aa6f3f23c1db6085be8e60d6da8db8027",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobCollect",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original operationJobResult enforces current Book identity and original typed stdout capture; original _applyCapturedOperation applies exact field/default empty outputWindow with collision/unit/statistical semantics. Safe facet additionally verifies actual submitted request provenance; no fabricated result or executor. Original result shape is an ordered pair of updated Book and full captured result; the typed adapter preserves both elements without parsing their opaque interiors.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 891,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobCollect "
+      },
+      "body_sha256": "52d91f31e51166a2193820cbb8ba135665294bf441ad3c1100610d1caa70b8fd",
+      "raw_signature": "book ticket destination field {outputWindow {}}",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Original ordered two-element list: updated live Book as exact Tcl UTF-8, then complete raw captured scientific result as exact Tcl UTF-8. All values/types/units/statistics/resource references retained.",
+      "effects_and_lifetime": "Original operationJobResult enforces current Book identity and original typed stdout capture; original _applyCapturedOperation applies exact field/default empty outputWindow with collision/unit/statistical semantics. Safe facet additionally verifies actual submitted request provenance; no fabricated result or executor.",
+      "raw_contract_equivalence": "Qualified original submission-flow provenance facet; raw host global/remote Job references are not aliased",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobCollect",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original operationJobResult enforces current Book identity and original typed stdout capture; original _applyCapturedOperation applies exact field/default empty outputWindow with collision/unit/statistical semantics. Safe facet additionally verifies actual submitted request provenance; no fabricated result or executor."
+      },
+      "lifetime_qualification": "Status/cancel use genuine retained Job provenance after Document retirement. Methods receiving Book retain original live Session/Document generation/revision checks. Frozen source retention/availability is required; no current Registry lookup or caller field grants authority."
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobRecover",
+      "source_surface_id": "b5cf4d9ab012858b1caf17602a7114885fe64ccf2e1136930a292203de1e98f1",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobRecover",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates current Book, same real Job Session/Document generation and exact historySnapshot before replacing ticket identity. Safe facet checks retained original driver/request without comparing obsolete SessionToken/workbook_id, preserving genuine currentBook recovery.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 949,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobRecover "
+      },
+      "body_sha256": "d2e7b98eca17730a9718cd681d5ea67588d188b27ac9296a57f10791d3c61a25",
+      "raw_signature": "book ticket",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates current Book, same real Job Session/Document generation and exact historySnapshot before replacing ticket identity. Safe facet checks retained original driver/request without comparing obsolete SessionToken/workbook_id, preserving genuine currentBook recovery.",
+      "raw_contract_equivalence": "Qualified original submission-flow provenance facet; raw host global/remote Job references are not aliased",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobRecover",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates current Book, same real Job Session/Document generation and exact historySnapshot before replacing ticket identity. Safe facet checks retained original driver/request without comparing obsolete SessionToken/workbook_id, preserving genuine currentBook recovery."
+      },
+      "lifetime_qualification": "Status/cancel use genuine retained Job provenance after Document retirement. Methods receiving Book retain original live Session/Document generation/revision checks. Frozen source retention/availability is required; no current Registry lookup or caller field grants authority."
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobResult",
+      "source_surface_id": "0e5c8b6d977281fa1d853f33b3e57dea043e6ba1e77b14499b70a3f9ee540849",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobResult",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates current Book and exact ticket identity/UUID, requires actual COMPLETED Job, reads retained log in65536-byte chunks bounded12MiB and decodes GXTXT_WORKSHEET_RESULT into original values/types. Safe facet admits actual original submission provenance first.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 872,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobResult "
+      },
+      "body_sha256": "009da27ee2a586b2e34809232a3aa5d939d9042ca3bc00337e9e981c511bc5b9",
+      "raw_signature": "book ticket",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates current Book and exact ticket identity/UUID, requires actual COMPLETED Job, reads retained log in65536-byte chunks bounded12MiB and decodes GXTXT_WORKSHEET_RESULT into original values/types. Safe facet admits actual original submission provenance first.",
+      "raw_contract_equivalence": "Qualified original submission-flow provenance facet; raw host global/remote Job references are not aliased",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobResult",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates current Book and exact ticket identity/UUID, requires actual COMPLETED Job, reads retained log in65536-byte chunks bounded12MiB and decodes GXTXT_WORKSHEET_RESULT into original values/types. Safe facet admits actual original submission provenance first."
+      },
+      "lifetime_qualification": "Status/cancel use genuine retained Job provenance after Document retirement. Methods receiving Book retain original live Session/Document generation/revision checks. Frozen source retention/availability is required; no current Registry lookup or caller field grants authority."
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobStatus",
+      "source_surface_id": "8578d4cf6b58e4bcb52735eaf908e44d02873cfe3cedb1a72fc399d2b48c488e",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobStatus",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw host route describes ticket.job_id alone, including remote owner delegation. Safe submission-flow facet verifies same Session real Supervisor/Python registry identity, frozen source SHA, fixed generated driver, original request/ticket scientific state before original describe is returned; original status/cancel survive Document retirement.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 868,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobStatus "
+      },
+      "body_sha256": "ff802bfdd8c2ce93fb2bcf460bae604f80f5dc7516c73c57901924e12df1be3f",
+      "raw_signature": "ticket",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Raw host route describes ticket.job_id alone, including remote owner delegation. Safe submission-flow facet verifies same Session real Supervisor/Python registry identity, frozen source SHA, fixed generated driver, original request/ticket scientific state before original describe is returned; original status/cancel survive Document retirement.",
+      "raw_contract_equivalence": "Qualified original submission-flow provenance facet; raw host global/remote Job references are not aliased",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobStatus",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Raw host route describes ticket.job_id alone, including remote owner delegation. Safe submission-flow facet verifies same Session real Supervisor/Python registry identity, frozen source SHA, fixed generated driver, original request/ticket scientific state before original describe is returned; original status/cancel survive Document retirement."
+      },
+      "lifetime_qualification": "Status/cancel use genuine retained Job provenance after Document retirement. Methods receiving Book retain original live Session/Document generation/revision checks. Frozen source retention/availability is required; no current Registry lookup or caller field grants authority."
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationJobSubmit",
+      "source_surface_id": "eec1f3871ba44a1730628153c68fa0c0c7e9537870948e4b4f7c007281460e18",
+      "owner_symbol": "::GX::ScientificWorksheet::operationJobSubmit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The current submission captures canonical scientific Workbook inputs, excluding previous tickets, Workspace metadata and edit History. It preserves the complete ticket and verifies both the bounded control request and registered-script source size.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 847,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationJobSubmit "
+      },
+      "body_sha256": "8a3b255f78be3e99bf30c392a5497829ccf93f70a9da11d9bbb0fbef23c9232b",
+      "raw_signature": "book operation inputs options {model {}}",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "The current submission captures canonical scientific Workbook inputs, excluding previous tickets, Workspace metadata and edit History. It preserves the complete ticket and verifies both the bounded control request and registered-script source size.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationJobSubmit",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates live saved Book, snapshots original request bounded8MiB, scriptRegistrySave session registers fixed Python driver and scriptJobSubmit with empty options uses fixed local request preparer/Supervisor. Full original ticket fields/default empty model retained. No alternate registry/executor. This exact source cannot request remote destination; remote raw references are a distinct host protocol, not equivalent submissions."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "operationStatus",
+      "source_surface_id": "527f354c039a99bcf8312e97ff3e9f27713e80d1c0a23af26a7e0dbc12e537f2",
+      "owner_symbol": "::GX::ScientificWorksheet::operationStatus",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates live Book and exact destination; returns complete existing captured-operation definition, including stale state and all optional original fields. It neither executes a new operation nor reconstructs metadata.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 470,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::operationStatus "
+      },
+      "body_sha256": "87a5a43339e0777db7c4d65b09ddd7eec0a3781c0027779706531ad3378e2baa",
+      "raw_signature": "book destination",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates live Book and exact destination; returns complete existing captured-operation definition, including stale state and all optional original fields. It neither executes a new operation nor reconstructs metadata.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "operationStatus",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates live Book and exact destination; returns complete existing captured-operation definition, including stale state and all optional original fields. It neither executes a new operation nor reconstructs metadata."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "prepareSave",
+      "source_surface_id": "81f19a4faf789e1a10a98b82d9fb30cfb12faf298925b27ff41b7acbdc575329",
+      "owner_symbol": "::GX::ScientificWorksheet::prepareSave",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original refreshBookAuthority(_upgrade(book)), validateBook, _formulaResourceReferences and _flush order retained. It may retain original scientific resources but does not itself save/update a Document.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 826,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::prepareSave "
+      },
+      "body_sha256": "3ac2d6b1d33dfb2ad3ea4d7187b2c5b535785d14e129d4a6c2969ae9058a2a31",
+      "raw_signature": "book",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original refreshBookAuthority(_upgrade(book)), validateBook, _formulaResourceReferences and _flush order retained. It may retain original scientific resources but does not itself save/update a Document.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "prepareSave",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original refreshBookAuthority(_upgrade(book)), validateBook, _formulaResourceReferences and _flush order retained. It may retain original scientific resources but does not itself save/update a Document."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "refreshBookAuthority",
+      "source_surface_id": "0ee6903a116429caf28d44be8f81d2c7a2840076493b0a90d0dfac05c7c01f27",
+      "owner_symbol": "::GX::ScientificWorksheet::refreshBookAuthority",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validateBook(book,0), live Document generation lookup and exact base_payload comparison allow only metadata revision adoption. It rejects scientific payload replacement and never merges outside scientific changes.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 793,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::refreshBookAuthority "
+      },
+      "body_sha256": "c7f870f08a7af149e33c1b6206f9d4a0ea0766c9f0fb1d5154a3398a9e85fca7",
+      "raw_signature": "book",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validateBook(book,0), live Document generation lookup and exact base_payload comparison allow only metadata revision adoption. It rejects scientific payload replacement and never merges outside scientific changes.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "refreshBookAuthority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validateBook(book,0), live Document generation lookup and exact base_payload comparison allow only metadata revision adoption. It rejects scientific payload replacement and never merges outside scientific changes."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "refreshOperation",
+      "source_surface_id": "88478a23b19b682a5f5932f182f1c3645997f91b40ee8a05ba3aad80af1ad2c8",
+      "owner_symbol": "::GX::ScientificWorksheet::refreshOperation",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates live Book/destination definition, omitted or empty inputs reuse stored inputs, removes only still-owned captured cells and calls original applyOperation. Explicit edits remain collision guards; provider algorithms unchanged. Original result shape is an ordered pair of updated Book and full captured result; the typed adapter preserves both elements without parsing their opaque interiors.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 487,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::refreshOperation "
+      },
+      "body_sha256": "2b1120917ce6a01baceb381da60e107f3a4119e810d44f7985038bb82eb3f684",
+      "raw_signature": "book destination {inputs {}}",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Original ordered two-element list: updated live Book as exact Tcl UTF-8, then complete raw captured scientific result as exact Tcl UTF-8. All values/types/units/statistics/resource references retained.",
+      "effects_and_lifetime": "Original validates live Book/destination definition, omitted or empty inputs reuse stored inputs, removes only still-owned captured cells and calls original applyOperation. Explicit edits remain collision guards; provider algorithms unchanged.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "refreshOperation",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates live Book/destination definition, omitted or empty inputs reuse stored inputs, removes only still-owned captured cells and calls original applyOperation. Explicit edits remain collision guards; provider algorithms unchanged."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "restoreBookIdentity",
+      "source_surface_id": "d28567d739479654198fc2a48067201a992560e0b442d928b1ce6f6e206aa4a2",
+      "owner_symbol": "::GX::ScientificWorksheet::restoreBookIdentity",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates currentBook, expands only original managed history_resource if present, checks workbook_uuid, restores current document_id/_runtime, drops original cache and upgrades. Existing ResourceRemapReferences behavior/opaque limitations remain; adapter invents no parser/remapping.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 56,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::restoreBookIdentity "
+      },
+      "body_sha256": "3e46b6ee83e891ee605dbfe82449873624b8c765de93172c21739ef434fd1bc8",
+      "raw_signature": "snapshot currentBook",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates currentBook, expands only original managed history_resource if present, checks workbook_uuid, restores current document_id/_runtime, drops original cache and upgrades. Existing ResourceRemapReferences behavior/opaque limitations remain; adapter invents no parser/remapping.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "restoreBookIdentity",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates currentBook, expands only original managed history_resource if present, checks workbook_uuid, restores current document_id/_runtime, drops original cache and upgrades. Existing ResourceRemapReferences behavior/opaque limitations remain; adapter invents no parser/remapping."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "scientificComparison",
+      "source_surface_id": "1072fc1fda3b901fffc18deee2a4428b91de471b12b7c3fad79a34b0057b25a2",
+      "owner_symbol": "::GX::ScientificWorksheet::scientificComparison",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original snapshot/flush/upgrade then removes exactly history, workspace_metadata, managed_operation_tickets, active_sheet and presentation. Value-only comparison allocates no resource but retains original snapshot branch behavior; no unconditional validateBook added.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 1083,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::scientificComparison "
+      },
+      "body_sha256": "f780e0908a506f0bd6a1943f8d5b915f08a821c565898f5025dd7ab2012a51e8",
+      "raw_signature": "book",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original snapshot/flush/upgrade then removes exactly history, workspace_metadata, managed_operation_tickets, active_sheet and presentation. Value-only comparison allocates no resource but retains original snapshot branch behavior; no unconditional validateBook added.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "scientificComparison",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original snapshot/flush/upgrade then removes exactly history, workspace_metadata, managed_operation_tickets, active_sheet and presentation. Value-only comparison allocates no resource but retains original snapshot branch behavior; no unconditional validateBook added."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "snapshot",
+      "source_surface_id": "8d568926fdad68fc1dd2e972df296df7741aa7e1d772af6bae8ac61f3b239c87",
+      "owner_symbol": "::GX::ScientificWorksheet::snapshot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original _flush invokes _upgrade before stripping _runtime and omitting active-sheet cache. A missing runtime can acquire the current SessionToken during upgrade; original does not validate stale Books. Persisted output remains inert, not a newly granted live Book.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 48,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::snapshot "
+      },
+      "body_sha256": "fb35c6346bf50ae2c7eca31b46b5da0e66952755922cd93f989b3af3fc2163fb",
+      "raw_signature": "book",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original _flush invokes _upgrade before stripping _runtime and omitting active-sheet cache. A missing runtime can acquire the current SessionToken during upgrade; original does not validate stale Books. Persisted output remains inert, not a newly granted live Book.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "snapshot",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original _flush invokes _upgrade before stripping _runtime and omitting active-sheet cache. A missing runtime can acquire the current SessionToken during upgrade; original does not validate stale Books. Persisted output remains inert, not a newly granted live Book."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "sortRows",
+      "source_surface_id": "7e0cac8e11dcc3f8e9d98ddeafef77b03612d06c9a510205fba6db1a8fc30fff",
+      "owner_symbol": "::GX::ScientificWorksheet::sortRows",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates upgraded Book and row bounds, exact matching sort columns/directions, evaluates through original cache and uses original comparator/permutation/reference rewrite/row identities. Full result Book retained, no copied sorting science.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 453,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::sortRows "
+      },
+      "body_sha256": "95ca6e37b4c99302d2adfb017bf73df763352ca53f105ae29271a643c0f2bdad",
+      "raw_signature": "book first last columns directions",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates upgraded Book and row bounds, exact matching sort columns/directions, evaluates through original cache and uses original comparator/permutation/reference rewrite/row identities. Full result Book retained, no copied sorting science.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "sortRows",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates upgraded Book and row bounds, exact matching sort columns/directions, evaluates through original cache and uses original comparator/permutation/reference rewrite/row identities. Full result Book retained, no copied sorting science."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "validateBook",
+      "source_surface_id": "4ed492f988d6666134e8dc48d83d71d4fd1ce60a8e33a3dbfaea2c39b5c28d2c",
+      "owner_symbol": "::GX::ScientificWorksheet::validateBook",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original requires live _runtime SessionToken; optional documentCheck=1 checks live Document generation and revision; documentCheck=0 skips ONLY Document check, not Session check. Returns complete original Book identity.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 36,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::validateBook "
+      },
+      "body_sha256": "d14478946159ac0399a9796fe98ba876642fc42c9e12f26fbb2c46ea537d011a",
+      "raw_signature": "book {documentCheck 1}",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original requires live _runtime SessionToken; optional documentCheck=1 checks live Document generation and revision; documentCheck=0 skips ONLY Document check, not Session check. Returns complete original Book identity.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "validateBook",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original requires live _runtime SessionToken; optional documentCheck=1 checks live Document generation and revision; documentCheck=0 skips ONLY Document check, not Session check. Returns complete original Book identity."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "viewportCells",
+      "source_surface_id": "591190eb92047e252654bc28219978ffbba315094552840f7664a9d569e18ef7",
+      "owner_symbol": "::GX::ScientificWorksheet::viewportCells",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original positive indices/counts and 4096-cell/row bounds build contiguous rows then original viewportRows. Identity/limits/address tuple keys/per-cell errors/styles/merges/512-character presentation text remain unchanged; this is a bounded projection, not full cell equivalence.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 266,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::viewportCells "
+      },
+      "body_sha256": "a9b9123db5ae77bffd5d75470c0f748b503daf25c1829ef9aa68b87631a0e23b",
+      "raw_signature": "book firstRow firstColumn rowCount columnCount",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original positive indices/counts and 4096-cell/row bounds build contiguous rows then original viewportRows. Identity/limits/address tuple keys/per-cell errors/styles/merges/512-character presentation text remain unchanged; this is a bounded projection, not full cell equivalence.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "viewportCells",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original positive indices/counts and 4096-cell/row bounds build contiguous rows then original viewportRows. Identity/limits/address tuple keys/per-cell errors/styles/merges/512-character presentation text remain unchanged; this is a bounded projection, not full cell equivalence."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "viewportRows",
+      "source_surface_id": "331f059bf8b706d32343d7bfd84213e3d0c423b43c3295eebb8f5c08cfbe96ef",
+      "owner_symbol": "::GX::ScientificWorksheet::viewportRows",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original validates Book, bounded ordered rowIds/columns/4096-cell limit; evaluates original cells/spills and returns full viewport receipt including styles/errors/merges. Empty rows allowed and original duplicate dictionary-key behavior retained.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 913,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::viewportRows "
+      },
+      "body_sha256": "c233fe80bc3e5a4896a94a984f0561909d224d42cb7f8eb2149054628ef65d62",
+      "raw_signature": "book rowIds firstColumn columnCount",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Lossless original Tcl UTF-8 value, all fields/types/units/empty/int64/uint64/nonfinite/resource references retained without inferred JSON coercion",
+      "effects_and_lifetime": "Original validates Book, bounded ordered rowIds/columns/4096-cell limit; evaluates original cells/spills and returns full viewport receipt including styles/errors/merges. Empty rows allowed and original duplicate dictionary-key behavior retained.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "viewportRows",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Original validates Book, bounded ordered rowIds/columns/4096-cell limit; evaluates original cells/spills and returns full viewport receipt including styles/errors/merges. Empty rows allowed and original duplicate dictionary-key behavior retained."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "workspaceOpen",
+      "source_surface_id": "614802c00e9c9e3f8cfdc4e324ee61dd39eaa3af3f26e5778ed7b8ae7661d0d4",
+      "owner_symbol": "::GX::ScientificWorksheet::workspaceOpen",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw route activates module then calls open(document_id context); final UI::open constructs a Tk toplevel, widget state, event bindings, native window/close lifetime. Ordinary worker has no owner GUI event loop/widget lease; raw widget-returning protocol is HOST_ONLY_JUSTIFIED. Existing load(document_id) is a distinct safe data facet, not raw GUI equivalence.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 703,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::workspaceOpen "
+      },
+      "body_sha256": "73410344b341381470819a7d3bff3f91ea364275b778aa91c761e667d919edc9",
+      "raw_signature": "id",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Raw Tk widget lifetime",
+      "effects_and_lifetime": "Raw route activates module then calls open(document_id context); final UI::open constructs a Tk toplevel, widget state, event bindings, native window/close lifetime. Ordinary worker has no owner GUI event loop/widget lease; raw widget-returning protocol is HOST_ONLY_JUSTIFIED. Existing load(document_id) is a distinct safe data facet, not raw GUI equivalence.",
+      "raw_contract_equivalence": "Distinct safe load(data) facade; raw GUI protocol deliberately not equivalent",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "load",
+        "raw_contract_equivalent": false,
+        "reason": "Loads original Document as data; no GUI window, callbacks or widget lifetime"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_worksheet",
+      "operation": "workspaceValidate",
+      "source_surface_id": "e654eed890ab1f066c2b08b1ec7aec50e9c6929b31efe2188b0a886fc7511b4f",
+      "owner_symbol": "::GX::ScientificWorksheet::workspaceValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Inert scientific_worksheet.v2 persisted Tcl dictionary structural validator checks original required fields/order/styles/merges/sizes/cell source-kind-unit and returns1. It does not evaluate payload, grant runtime authority, read arbitrary paths or require Tk. Full original validation gaps remain truthful, not replaced by stricter schema.",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_worksheet/api/scientific_worksheet_model_v2.tcl",
+        "line": 677,
+        "sha256": "6659761ecc5e82827351963b32e8352b40142ba557cd71296a5d02d181d8d610",
+        "match": "proc ::GX::ScientificWorksheet::workspaceValidate "
+      },
+      "body_sha256": "4c1d92cc39725075a59a9e10864249b1aa8b53fa3c51d98ead030a87bd984488",
+      "raw_signature": "payload",
+      "request_contract": "Original ordered arguments and original optional defaults; Book/clipboard/snapshot/ticket/options/model/input values use exact opaque Tcl UTF-8; no caller command/path/native pointer/callback",
+      "result_contract": "Original integer1",
+      "effects_and_lifetime": "Inert scientific_worksheet.v2 persisted Tcl dictionary structural validator checks original required fields/order/styles/merges/sizes/cell source-kind-unit and returns1. It does not evaluate payload, grant runtime authority, read arbitrary paths or require Tk. Full original validation gaps remain truthful, not replaced by stricter schema.",
+      "raw_contract_equivalence": "Original owner callable value profile with transport explicitly qualified; no full-language alias claim",
+      "transport_profile": "Actual ordinary Python+Octave receipts required; generic C++ full-control/full-result domain owned separately and not signed here",
+      "runtime_qualification": "Author implementation; focused receipts under worksheet27; independent C/W06/final acceptance not claimed",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_WORKSHEET_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_worksheet",
+        "operation": "workspaceValidate",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_worksheet/api/scientific43_bridge.py",
+          "match": "def invoke(",
+          "sha256": "bee53b4de12983f8629b9b5aa58bc72693537675cc6245bdf85e32382afe45bf",
+          "line": 162
+        },
+        "reason": "Inert scientific_worksheet.v2 persisted Tcl dictionary structural validator checks original required fields/order/styles/merges/sizes/cell source-kind-unit and returns1. It does not evaluate payload, grant runtime authority, read arbitrary paths or require Tk. Full original validation gaps remain truthful, not replaced by stricter schema."
+      }
+    }
+  ]
+}

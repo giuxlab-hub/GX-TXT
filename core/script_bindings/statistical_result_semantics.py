@@ -294,6 +294,16 @@ def _knot_summary(host, raw):
 
 def _context(host, raw):
     result = host.as_dict(raw)
+    if "curve_parameter_metadata" in result:
+        metadata = host.as_dict(result["curve_parameter_metadata"])
+        for key in ("schema", "model"):
+            metadata[key] = str(host.tcl.call("format", "%s", metadata[key]))
+        for key in ("order", "degree"):
+            if key in metadata:
+                metadata[key] = int(float(metadata[key]))
+        for key in ("parameter_ids", "parameter_labels", "unit_roles"):
+            metadata[key] = [str(host.tcl.call("format", "%s", v)) for v in host.as_list(metadata[key])]
+        result["curve_parameter_metadata"] = metadata
     if "gls" in result: result["gls"] = _gls_result(host, result["gls"])
     if "complex" in result: result["complex"] = _complex_summary(host, result["complex"])
     if "implicit" in result: result["implicit"] = _implicit_summary(host, result["implicit"])
@@ -345,7 +355,7 @@ def _context(host, raw):
 def _solver_receipt(host, raw):
     result = host.as_dict(raw)
     vectors = ("initial_parameters", "parameter_scales", "lower_bounds", "upper_bounds", "fixed_mask")
-    numbers = ("iterations", "function_evaluations", "jacobian_evaluations", "callback_evaluations", "max_function_evaluations", "exitflag", "solver_seconds", "solver_objective", "threads_used", "function_tolerance", "gradient_tolerance", "parameter_tolerance", "max_iterations", "max_seconds", "loss_scale")
+    numbers = ("iterations", "function_evaluations", "jacobian_evaluations", "callback_evaluations", "max_function_evaluations", "exitflag", "solver_seconds", "solver_objective", "backend_summary_objective", "threads_used", "function_tolerance", "gradient_tolerance", "parameter_tolerance", "max_iterations", "max_seconds", "loss_scale", "condition_number", "scaled_condition_number")
     for key, value in result.items():
         if key == "multistart":
             result[key] = _multistart_receipt(host, value)
@@ -353,6 +363,8 @@ def _solver_receipt(host, raw):
             result[key] = {str(name): (int(float(item)) if name in ("nuisance_parameter_count", "residual_component_count") else str(host.tcl.call("format", "%s", item))) for name, item in host.as_dict(value).items()}
         elif key in vectors:
             result[key] = NumericArray([float(v) for v in host.as_list(value)])
+        elif key in ("rank", "parameter_count", "dof"):
+            result[key] = int(float(value))
         elif key in numbers:
             result[key] = float(value)
         elif key in ("converged", "jacobi_scaling"):
@@ -390,6 +402,8 @@ def _multistart_receipt(host, raw):
 
 def _request(host, raw):
     result = host.as_dict(raw)
+    if "solver_semantics_version" in result:
+        result["solver_semantics_version"] = int(result["solver_semantics_version"])
     result["numerical"] = {key: _numeric(host, key, value) for key, value in host.as_dict(result["numerical"]).items()}
     result["context"] = _context(host, result["context"])
     result["provenance"] = _provenance(host, result["provenance"])
@@ -847,6 +861,8 @@ def _result(host, raw):
     result["provenance"] = _provenance(host, result["provenance"])
     result["assumptions"] = host.as_list(result["assumptions"])
     result["solver"] = host.as_dict(result["solver"])
+    if "semantics_version" in result["solver"]:
+        result["solver"]["semantics_version"] = int(result["solver"]["semantics_version"])
     if "diagnostics" in result["solver"]:
         result["solver"]["diagnostics"] = _solver_receipt(host, result["solver"]["diagnostics"])
     if "converged" in result["solver"]:
@@ -940,13 +956,23 @@ def _resource_binding(host, raw):
     return result
 
 
-def _table_transport(value):
+def _statistics_transport(value):
     # Octave represents a one-element numeric array as a scalar on its return
     # trip. Keep table fact/value columns in the existing binary64 array path,
     # whose Tcl serialization uses 17 digits, without changing any numeric bit
     # or weakening the CORE's exact captured-value comparison.
     if isinstance(value, dict):
-        result = {key: _table_transport(item) for key, item in value.items()}
+        result = {key: _statistics_transport(item) for key, item in value.items()}
+        if result.get("schema") == "gxtxt.rational_domain.v1":
+            poles = result.get("poles_real_imag")
+            if isinstance(poles, NumericArray):
+                if len(poles.shape) != 2 or poles.shape[1] != 2:
+                    raise BridgeError("GXTXT:ScriptBridge:InvalidArguments",
+                                      "Rational roots require an N-by-2 real/imaginary matrix")
+                # The generic bridge flattens row vectors. Keep the outer row
+                # for a single pole, including when validating a saved result.
+                if poles.shape[0] == 1:
+                    result["poles_real_imag"] = [poles]
         if result.get("schema") == "gxtxt.statistical_result.table.v1":
             request = result.get("request", {})
             if isinstance(request, dict) and isinstance(request.get("numerical_columns"), dict):
@@ -959,7 +985,7 @@ def _table_transport(value):
                         column["values"] = NumericArray([column["values"]])
         return result
     if isinstance(value, (list, tuple)):
-        return [_table_transport(item) for item in value]
+        return [_statistics_transport(item) for item in value]
     return value
 
 
@@ -1032,7 +1058,7 @@ def _store_columns(host, document, prototype, columns):
 
 
 def invoke(host, operation, args):
-    args = [_table_transport(item) for item in args]
+    args = [_statistics_transport(item) for item in args]
     expected = _ARGS.get(operation)
     if expected is None or len(args) != len(expected) and not (operation == "nested_f_interpretation" and len(args) == 2 or operation == "bootstrap_plan" and len(args) == 1 or operation == "log_response_interpretation" and len(args) == 2 or operation == "bind_columns" and len(args) == 3 or operation == "bind_resource_columns" and len(args) == 4 or operation == "numeric_model" and len(args) == 1 or operation in ("table_rows", "table_csv_rows") and len(args) == 2 or operation in ("solver_report", "report") and len(args) == 1 or operation == "from_numeric" and 4 <= len(args) <= 6 or operation == "from_numeric_table" and 4 <= len(args) <= 5 or operation == "from_numeric_columns" and 6 <= len(args) <= 7 or operation == "prediction_inference_plan" and 1 <= len(args) <= 3 or operation == "parameter_inference_plan" and len(args) == 1 or operation == "with_parameter_uncertainty" and len(args) == 2):
         raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Invalid statistical semantics operation arguments")

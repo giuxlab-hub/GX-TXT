@@ -1,8 +1,20 @@
 % Controlled expression grammar shared by numeric and unit-aware evaluation.
 % SPDX-License-Identifier: GPL-3.0-or-later
 function out=gxtxt_analysis_expression_parse(expression)
+  % Reuse bounded syntax only. Each caller still validates and evaluates the program.
+  persistent keys={} programs={} next_slot=1;
+  eligible=ischar(expression)&&isrow(expression)&&numel(expression)<=4096;
+  if(eligible)
+    index=find(strcmp(keys,expression),1);
+    if(!isempty(index)),out=programs{index};return;endif
+  endif
   tokens=tokenize(expression);
   out=to_rpn(tokens);
+  if(eligible&&numel(out)<=512)
+    keys{next_slot}=expression;
+    programs{next_slot}=out;
+    next_slot=mod(next_slot,32)+1;
+  endif
 endfunction
 
 function tokens=tokenize(s)

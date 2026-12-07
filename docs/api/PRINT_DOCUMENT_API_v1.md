@@ -2,6 +2,48 @@
 
 SPDX-License-Identifier: GPL-3.0-or-later
 
+## Author a scientific slide deck
+
+In **Print / PDF**, choose **File → New Slides deck (16:9)** or **New Slides
+deck** above the page. Slides use true 320 × 180 mm landscape geometry, with
+one PDF page per slide. The **Slides** menu and slide buttons add, duplicate,
+delete and move slides earlier/later. Keep at least one slide. The left list
+selects a slide before PDF preparation; its title identifies the page being
+edited. **Slide properties…** changes that slide's title and background.
+
+Add a graph or image through the same Session content selector described below.
+Heading, body, annotation, color block and separator are editable document
+objects on the selected slide. Click or select its Document row, then use object
+properties to edit text, style and physical layout. Drag to move, use corner
+handles to resize, or use arrow keys for 1 mm movement and Shift+arrow for 1 mm
+resizing. Document Up/Down changes layering within the current slide.
+
+Duplicate gives the slide and its objects new identities; subsequent changes
+are independent. Reordering preserves each object's stable slide identity and
+scientific source binding. Undo/Redo uses the existing Print History, including
+slide operations. Save composition retains the complete editable deck and its
+History in the original Session. Cold reopen uses File → Open composition;
+Update Preview prepares a fresh ordered deck, and Review PDF shows the actual
+export. Save PDF exports every slide in that order, including empty slides.
+
+Grid and Poster remain separate document modes. Choose New composition to start
+a Poster, or change its page setup to Grid. Changing an existing deck into a
+Poster is deliberately refused so slide identities are not silently discarded.
+An editable draft is a layout aid; Update Preview prepares exact text wrapping
+and original-source assets before PDF export. Native PPTX is not part of this
+contract.
+
+The public `printRecipeSlidesNew` constructor returns an inert recipe with a
+`slides` array of `{id, title, background}` records. Every item carries its
+`slide_id`; its existing physical `frame.page` must equal that slide's one-based
+position. `printRecipeSlideEdit(recipe, operation, slide_id, options)` returns
+`{recipe, selected_slide_id}` for `add`, `duplicate`, `delete`, `move` or `update`.
+Move requires a one-based `position`; add/duplicate/update accept title and
+background. These pure edits do not save, resolve scientific sources or create
+a second History. Existing Print validation bounds remain 8 MiB, 200 objects
+and 200 slides. PDF coordinates are serialized to micro-points; a ratio bound
+of 6e-9 covers that serialization for the 320 × 180 mm preset.
+
 ## Compose a scientific poster
 
 Open the main **Print / PDF** tab with the intended Session open. The central
@@ -567,3 +609,34 @@ proc ::MyPrintDiscoveryDone {response} {
 This queries configured queues only. It neither prepares scientific content
 nor submits a print job. In a restricted Viewer, use only the officially admitted
 typed UI/printing operations instead of copying this host callback as a bypass.
+
+## Script Bridge recipe, History and native Workspace operations
+
+Python and Octave share `PRINT_DOCUMENT_API_v1`, provider `print_document`:
+`new`, `poster_new`, `slides_new`, `slide_edit`, `page_size`, `validate`,
+`asset_identity`, `item_label`, `api_info`, `history_create`, `history_edit`,
+`document_save` and `document_read`. These adapters invoke the original Print
+Document owner. Models and History use the owner's explicit native Workspace
+field shapes; scientific strings are never guessed to be dictionaries or code.
+`page_size` returns a numeric width/height row in physical millimetres.
+
+`slide_edit(recipe, operation, slide_id, options)` returns `recipe` and
+`selected_slide_id`; options may be omitted. The original owner validates stable
+slide IDs, per-slide backgrounds, physical object frames and projected page
+order. `history_create` and `history_edit` retain existing `framework.printing`
+Scientific History semantics, including branching. Their fixed host registration
+grants no arbitrary callback or interpreter entrypoint.
+
+`document_save(recipe, history)` creates a current-Session Print composition.
+Updating one requires `document_save(recipe, history, id,
+{generation, revision, sha256})` with the exact held receipt stamp (an explicit
+Python list or Octave cell). `document_read(id)` returns the validated recipe and
+History plus existing native Document metadata. A cold script process can read,
+edit and save the same physical Session without constructing a new History
+first. Source and prepared-PDF freshness are still separate: saving a recipe
+does not prepare, export or physically print it.
+
+Host callbacks, print resources, original artwork paths and physical CUPS
+submission remain separately governed by operation-specific source contracts.
+The generic C++ frontend reaches the same eligible shared Script Bridge methods;
+this does not create a per-API C++ SDK method or alternate Print owner.

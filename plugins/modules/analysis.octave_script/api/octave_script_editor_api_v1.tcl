@@ -1,4 +1,6 @@
 # GX-TXT Octave Script Workspace Viewer API v1
+# Script Bridge operation policy: octave_script_editor_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Host-independent activation/persistence layer. The optional Tk implementation

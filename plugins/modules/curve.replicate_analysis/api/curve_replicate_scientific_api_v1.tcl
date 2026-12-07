@@ -118,12 +118,40 @@ proc ::GX::Replicate::_writeProduct {id columns units metadata sources {types {}
         return [::GX::datasetPublicationV2Finalize $writer]
     } on error {message options} {catch {::GX::datasetPublicationV2Abort $writer};return -options $options $message}
 }
+# P012 manual micropatch, bug 232.
+# The portable metadata format requires each value on one physical line.
+# A study is a Tcl dictionary; nested revision receipts can contain literal
+# CR/LF. Quote only multiline list elements, preserving their exact contents
+# (including the embedded source identities) when read as a dictionary.
+# Do not flatten, hash, strip, or modify the authenticated request itself.
+proc ::GX::Replicate::_portableStudyMetadata {request} {
+    if {![regexp {[\r\n]} $request]} {return $request}
+    set words {}
+    set escapes [list "\\" "\\\\" "\"" "\\\"" "\n" "\\n" "\r" "\\r"]
+    foreach word $request {
+        if {[regexp {[\r\n]} $word]} {
+            lappend words "\"[string map $escapes $word]\""
+        } else {
+            lappend words [list $word]
+        }
+    }
+    set encoded [join $words " "]
+    if {[regexp {[\r\n]} $encoded] || [dict size $encoded] != [dict size $request]} {
+        error {Cannot represent Replicate study metadata on one physical line}
+    }
+    dict for {key value} $request {
+        if {![dict exists $encoded $key] || [dict get $encoded $key] ne $value} {
+            error {Replicate study metadata encoding changed a dictionary value}
+        }
+    }
+    return $encoded
+}
 proc ::GX::Replicate::_publishProducts {request result} {
     foreach key {original_traces aligned_traces} {if {![dict exists $result $key] || ![dict size [dict get $result $key]]} {error {Study receipt has no original/aligned trace products; rerun with the current public service}}}
     set prefix "replicate.[dict get $result analysis_id]"
     set outputs [dict create profile $prefix.profile traces $prefix.traces summary $prefix.summary]
     set metadata [dict get $result metadata]
-    dict set metadata replicate.study $request
+    dict set metadata replicate.study [_portableStudyMetadata $request]
     dict set metadata replicate.qualifications [dict get $result qualifications]
     dict set metadata replicate.roles [dict get $result roles]
     dict set metadata replicate.outputs $outputs

@@ -1,0 +1,737 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "binder_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "rule": {
+      "$ref": "#/$defs/rule_binding"
+    },
+    "binding_mode": {
+      "enum": [
+        "lexical",
+        "variable_reference"
+      ]
+    },
+    "bound_symbol_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "referenced_symbol_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "parent_binder_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "scope_map": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "root_node_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "visible_bound_symbol_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "minItems": 0,
+            "maxItems": 32,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "root_node_id",
+          "visible_bound_symbol_ids"
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "semantics": {
+      "$ref": "#/$defs/binding_semantics"
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    }
+  },
+  "required": [
+    "binder_id",
+    "rule",
+    "binding_mode",
+    "bound_symbol_ids",
+    "referenced_symbol_ids",
+    "scope_map",
+    "semantics",
+    "origin"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "binding_mode": {
+            "const": "variable_reference"
+          }
+        },
+        "required": [
+          "binding_mode"
+        ]
+      },
+      "then": {
+        "properties": {
+          "bound_symbol_ids": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "semantics": {
+            "properties": {
+              "kind": {
+                "const": "derivative_variables"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "binding_mode": {
+            "const": "variable_reference"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "semantics": {
+            "properties": {
+              "kind": {
+                "const": "continuous_integral"
+              },
+              "integral_kind": {
+                "const": "definite"
+              }
+            },
+            "required": [
+              "kind",
+              "integral_kind"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "binding_mode": {
+            "const": "lexical"
+          },
+          "bound_symbol_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "semantics": {
+            "properties": {
+              "kind": {
+                "const": "continuous_integral"
+              },
+              "integral_kind": {
+                "const": "indefinite"
+              }
+            },
+            "required": [
+              "kind",
+              "integral_kind"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "binding_mode": {
+            "const": "variable_reference"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "rule_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operator_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "operator_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provider_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        }
+      },
+      "required": [
+        "operator_id",
+        "operator_version",
+        "schema_sha256",
+        "provider_source"
+      ]
+    },
+    "math_bound": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "finite"
+            },
+            "value": {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/real"
+            },
+            "unit": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+            }
+          },
+          "required": [
+            "kind",
+            "value",
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "expression_node"
+            },
+            "node_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "unit": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+            }
+          },
+          "required": [
+            "kind",
+            "node_id",
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "negative_infinity",
+                "positive_infinity"
+              ]
+            },
+            "unit": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+            }
+          },
+          "required": [
+            "kind",
+            "unit"
+          ]
+        }
+      ]
+    },
+    "binding_semantics": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/finite_semantics"
+        },
+        {
+          "$ref": "#/$defs/series_semantics"
+        },
+        {
+          "$ref": "#/$defs/integral_semantics"
+        },
+        {
+          "$ref": "#/$defs/derivative_semantics"
+        },
+        {
+          "$ref": "#/$defs/arguments_semantics"
+        },
+        {
+          "$ref": "#/$defs/functional_semantics"
+        },
+        {
+          "$ref": "#/$defs/registered_semantics"
+        }
+      ]
+    },
+    "finite_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "finite_integer_range"
+        },
+        "index_symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "range": {
+          "$ref": "urn:gxtxt:p012:finite-index:v1#/$defs/index_range"
+        },
+        "body_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "finite_policy_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "kind",
+        "index_symbol_id",
+        "range",
+        "body_node_id",
+        "finite_policy_id"
+      ]
+    },
+    "series_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "formal_integer_series"
+        },
+        "index_symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "lower_index": {
+          "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+        },
+        "upper_bound": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "positive_infinity"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        "step": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+            },
+            {
+              "properties": {
+                "decimal": {
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              }
+            }
+          ]
+        },
+        "body_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "convergence_claim_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "finite_policy_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "index_symbol_id",
+        "lower_index",
+        "upper_bound",
+        "step",
+        "body_node_id",
+        "convergence_claim_id",
+        "finite_policy_ids"
+      ]
+    },
+    "integral_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "continuous_integral"
+        },
+        "integral_kind": {
+          "enum": [
+            "definite",
+            "indefinite"
+          ]
+        },
+        "variable_symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "integrand_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "measure_unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "domain_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "lower": {
+          "$ref": "#/$defs/math_bound"
+        },
+        "upper": {
+          "$ref": "#/$defs/math_bound"
+        },
+        "integration_convention": {
+          "enum": [
+            "ordinary_real",
+            "unilateral_laplace",
+            "bilateral_laplace",
+            "formal_only"
+          ]
+        },
+        "assumption_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "integral_kind",
+        "variable_symbol_id",
+        "integrand_node_id",
+        "measure_unit",
+        "domain_id",
+        "integration_convention",
+        "assumption_ids"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "integral_kind": {
+                "const": "definite"
+              }
+            },
+            "required": [
+              "integral_kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "lower",
+              "upper"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "integral_kind": {
+                "const": "indefinite"
+              }
+            },
+            "required": [
+              "integral_kind"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "lower"
+                  ]
+                },
+                {
+                  "required": [
+                    "upper"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "derivative_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "derivative_variables"
+        },
+        "target_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "variable_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "derivative_kind": {
+          "enum": [
+            "ordinary",
+            "partial",
+            "functional_variation"
+          ]
+        },
+        "assumption_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "target_node_id",
+        "variable_symbol_ids",
+        "orders",
+        "derivative_kind",
+        "assumption_ids"
+      ]
+    },
+    "arguments_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "function_arguments"
+        },
+        "argument_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "body_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "argument_domain_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      },
+      "required": [
+        "kind",
+        "argument_symbol_ids",
+        "body_node_id",
+        "argument_domain_ids"
+      ]
+    },
+    "functional_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "functional_path"
+        },
+        "path_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "functional_body_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "derivative_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "path_symbol_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "parameter_symbol_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "derivative_symbol_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 12
+              }
+            },
+            "required": [
+              "path_symbol_id",
+              "parameter_symbol_id",
+              "derivative_symbol_id",
+              "order"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "variation_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "endpoint_condition_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "assumption_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "path_symbol_ids",
+        "functional_body_node_id",
+        "derivative_links",
+        "variation_symbol_ids",
+        "endpoint_condition_node_ids",
+        "assumption_ids"
+      ]
+    },
+    "registered_semantics": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "registered_binding"
+        },
+        "declaration_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "declaration_schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "kind",
+        "declaration_source",
+        "declaration_schema_sha256"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:binding:v1",
+  "title": "SCI P012 proposed binding closed contract",
+  "$comment": "DESIGN ONLY, NOT INSTALLED OR ADMITTED. Local registered source/schema/operator/type validation and mathematical/unit/capture/resource checks remain mandatory. No Dataset installs a schema or grants execution."
+}

@@ -1,0 +1,319 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_preview_gui_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiCacheCancel",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body cancels only the current host curve/page subscription and may cancel its last pending ScriptJob request. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiCacheCancel",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 241,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 241,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "50167f3d23f0a16b2813ec9ccf6de3027b71dc514679d376ed3aa7a6a4ecb8a1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiCachedCurvesRequest",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body validates a module-local Tcl callback and installs a host generation/subscription with after-idle delivery. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiCachedCurvesRequest",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 100,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 100,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "2735a5e4e12015da1d5db835788c227e5344505d445fdc50348e0ebaed6083d9",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiCachedPageRequest",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body captures Session token and Preview mount identity, coalesces bounded callback subscriptions and prepares asynchronous canonical page delivery. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiCachedPageRequest",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 183,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 183,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b3b86fb44e663a3abd9285d59c725ae5ad878b5a90d1dc7da4b3be365c31af51",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiContext",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body returns the context belonging to the live Preview mount after actual window/incarnation, module, descriptor hash and trusted guard checks. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiContext",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 67,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 67,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "ec487e0fafd925884e07ea24a86e0cb590eee196effebc7d416b7feb5eaa9304",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiControlConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body updates mounted widget presentation, icon bindings and host status state. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiControlConfigure",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 602,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 602,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d860ae86f9d53d5ce204102274b1d02f3f57aeaa51c1585285dbd95d12e55a50",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiControlCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body creates actual UI Field widgets with mounted module callbacks, host Tcl value variables, layout and event bindings. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiControlCreate",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 488,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 488,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "95ad6a23fc448538aea739a59d9f68a2fd5445b286d4458376a64a6af93b21f2",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiControlGet",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body reads the mounted UI Field widget and validates its current draft against the widget descriptor. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiControlGet",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 570,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 570,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "059084d821c3e1d84b09e794fc1c588cbc4419452969db5dcca8a3b3c80d252f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiControlSet",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body changes the mounted widget or its host Tcl value variable and updates presentation state. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiControlSet",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 580,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 580,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "94b3b59eefa78c6b6fa5c11f796eae05d16912b51b2a8804cea4f729d5e676e9",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiControlState",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body reads/changes actual widget enabled/selected state after resolving its live mounted control. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiControlState",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 627,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 627,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "3fa59886d8c1106634ff7dd52380a992a16f7da24fc9a6fc6631f1ab87dbdceb",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiPanelCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body creates an existing Plot viewport chrome panel for the Preview mount and retains its viewport/body identities. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiPanelCreate",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 643,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 643,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "702caa9e4448991e7bbe8305cd9f31c3ac5ce60f33c779b0ec117b2b83e230cf",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiPanelShow",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body changes a live mounted viewport panel visibility. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiPanelShow",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 656,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 656,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b6356770db8431926d78651d7e0d445bda47d76f331571a3a6f0914e6f48cdfe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiView",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body changes the live mounted Plot/scientific frame camera through its retained host widget. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiView",
+      "source": {
+        "path": "core/tcl/dataset_preview_gui_v1.tcl",
+        "line": 662,
+        "sha256": "1f766f674688dfc2413c80001da95434fddb6da6affb9257433ff4917ce71055",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_preview_gui_v1.tcl",
+          "line": 662,
+          "sha256": "008c2bd263121f4f3ffeefcf462f263580126749bcd6e5816726358392ab944b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d71cede4c8c382b34bd9575fbd1b10de314171b27aec24e2c376649994ffcc61",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
   "binary_sha256": "bc2b79652a43865a1068286202f7e36601805460c7c7b91519af45cabb39c6e6",
   "design_sha256": "05c08444b037f43f07fd4f8ec205a8483da3058ac86fa5ab4835c1f2701a48ff",
   "manual_assets": {},
-  "manual_sha256": "5289229dc9469d2a1932113d11913feac3d6a463c7001c0f0878b0effd1d9bbd",
+  "manual_sha256": "7236cd3d78670654c440ab8a159529eb1ef72352e176e6d9b03d7c777b3c93a6",
   "module_id": "viewer.scientific_3d_workbench",
   "policy_sha256": "edbdc602453f92afd0ed31a8b2b4ed7e8107569c5bf9c91ff36e80d4b9fd8f9b",
   "promotion": "official Plugin Manager only",

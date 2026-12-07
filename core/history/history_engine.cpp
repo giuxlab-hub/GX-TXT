@@ -182,7 +182,10 @@ struct Worker {
         try{
             if(resume){
                 fd=safeOpen(path,O_CREAT|O_WRONLY);
-                if(ftruncate(fd,static_cast<off_t>(validBytes)))throw Error(sys("History torn-tail repair failed"));
+                struct stat journal{};
+                if (fstat(fd,&journal)) throw Error(sys("Cannot inspect History journal"));
+                if (journal.st_size != static_cast<off_t>(validBytes) && ftruncate(fd,static_cast<off_t>(validBytes)))
+                    throw Error(sys("History torn-tail repair failed"));
                 if(validBytes==0){std::string h=header(identity);writeAll(fd,h.data(),h.size());syncFd(fd);validBytes=h.size();chain={};}
                 if(lseek(fd,0,SEEK_END)<0)throw Error(sys("History seek failed"));
                 journalBytes=validBytes;
@@ -331,6 +334,70 @@ Recovered recover(Tcl_Interp* i,const std::string& path,const std::string& ident
     syncDir(path);
     result.record=e->record();result.auxiliary=e->auxiliary;result.torn=log.torn;result.validBytes=log.validBytes;result.chain=log.last;return result;
 }
+// Publish a byte-exact independent copy. A complete checkpoint is the archive
+// commit marker. The original family remains valid throughout a registered No.
+void archiveMember(const std::string& source, const std::string& target) {
+    const std::string pending = target + ".pending";
+    int input = safeOpen(source, O_RDONLY);
+    int output = -1;
+    bool created = false;
+    try {
+        output = safeOpen(pending, O_CREAT | O_EXCL | O_WRONLY);
+        created = true;
+        char buffer[65536];
+        for (;;) {
+            ssize_t n = ::read(input, buffer, sizeof(buffer));
+            if (n < 0 && errno == EINTR) continue;
+            if (n < 0) throw Error(sys("Cannot copy reviewed History"));
+            if (n == 0) break;
+            writeAll(output, buffer, static_cast<size_t>(n));
+        }
+        syncFd(output);
+        if (::link(pending.c_str(), target.c_str())) throw Error(sys("Cannot publish reviewed History archive"));
+        if (::unlink(pending.c_str())) throw Error(sys("Cannot finish reviewed History archive"));
+        syncDir(target);
+    } catch (...) {
+        if (created) ::unlink(pending.c_str());
+        if (output >= 0) ::close(output);
+        ::close(input);
+        throw;
+    }
+    ::close(output);
+    ::close(input);
+}
+
+void archiveReviewedDocument(const std::string& path) {
+    const auto stamp = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    const std::string suffix = ".retired-" + std::to_string(stamp);
+    if (exists(path)) archiveMember(path, path + suffix);
+    archiveMember(path + ".checkpoint", path + ".checkpoint" + suffix);
+}
+
+// A reviewed draft must still be the same durable revision under the exclusive
+// family lock. Never start a writer to discard it. Publishing the checkpoint
+// under its retired name commits a complete archive with the original suffix.
+void retireReviewedDraft(const std::string& path) {
+    const auto stamp = std::chrono::duration_cast<std::chrono::microseconds>(
+        std::chrono::system_clock::now().time_since_epoch()).count();
+    const std::string suffix = ".discarded-" + std::to_string(stamp);
+    const std::string archivedLog = path + suffix;
+    const std::string checkpoint = path + ".checkpoint";
+    const std::string archivedCheckpoint = checkpoint + suffix;
+    if (exists(archivedLog) || exists(archivedCheckpoint)) throw Error("Archived History name is already in use; retry");
+    const bool hasLog = exists(path);
+    if (hasLog && ::link(path.c_str(), archivedLog.c_str())) throw Error(sys("Cannot preserve History journal"));
+    try {
+        syncDir(path);
+        if (::rename(checkpoint.c_str(), archivedCheckpoint.c_str())) throw Error(sys("Cannot archive History checkpoint"));
+    } catch (...) {
+        if (hasLog) ::unlink(archivedLog.c_str());
+        throw;
+    }
+    syncDir(path);
+    if (hasLog && ::unlink(path.c_str())) throw Error(sys("History archived; active journal cleanup failed"));
+    syncDir(path);
+}
 struct Context {Tcl_Interp* interp;unsigned long serial=0;std::map<std::string,std::unique_ptr<Engine>> engines;};
 void shutdown(ClientData data){
     // Tclsh can exit without deleting its interpreter. Stop/drain owned writers
@@ -351,23 +418,67 @@ int command(ClientData data,Tcl_Interp* i,int argc,Tcl_Obj*const argv[]){
     auto* ctx=static_cast<Context*>(data);
     try{
         args(argc,2,100,"subcommand ...");std::string cmd=str(argv[1]);
-        if(cmd=="open"){
-            args(argc,6,7,"open owner record journalPath identity ?initialAuxiliary?");if(ctx->engines.size()>=MaxEngines)throw Error("Too many active native History engines");std::string owner=str(argv[2]),path=str(argv[4]),identity=str(argv[5]);
+        const bool reviewed = cmd == "open_reviewed" || cmd == "archive_reviewed" || cmd == "retire_reviewed";
+        if(cmd=="open" || reviewed){
+            if (reviewed) args(argc,8,8,"open_reviewed|archive_reviewed|retire_reviewed owner record journalPath identity auxiliary revision");
+            else args(argc,6,7,"open owner record journalPath identity ?initialAuxiliary?");
+            if (cmd != "retire_reviewed" && ctx->engines.size() >= MaxEngines) throw Error("Too many active native History engines");
+            std::string owner=str(argv[2]),path=str(argv[4]),identity=str(argv[5]);
             auto e=std::make_unique<Engine>(i,owner,argv[3]);
-            if(argc==7)e->importAuxiliary(argv[6]);
+            if(argc>=7)e->importAuxiliary(argv[6]);
+            if (reviewed && path.empty()) throw Error("Reviewed History requires its existing journal");
             if(!path.empty()){
                 if(identity.empty()||identity.size()>65536)throw Error("History requires a bounded Session/Document identity");
                 e->worker=std::make_unique<Worker>(path,identity,e->model());e->worker->lock=safeOpen(path+".lock",O_CREAT|O_RDWR);
                 if(flock(e->worker->lock,LOCK_EX|LOCK_NB))throw Error("History already has an active writer for this Document");
                 bool old=exists(path)||exists(path+".checkpoint");
-                if(old){auto recovered=recover(i,path,identity);Ref supplied=e->record();if(str(supplied)!=str(recovered.record))throw Error("History journal differs from supplied record; explicitly recover or retire it before opening");if(argc==7&&str(e->auxiliary)!=str(recovered.auxiliary))throw Error("History journal auxiliary state differs from supplied initial auxiliary state");e->importAuxiliary(recovered.auxiliary);e->worker->model=e->model();e->revision=recovered.revision;e->worker->durable=recovered.revision;e->worker->resume=true;e->worker->validBytes=recovered.validBytes;e->worker->chain=recovered.chain;}
+                if (reviewed && !exists(path + ".checkpoint")) throw Error("Reviewed History draft is no longer available");
+                if (old) {
+                    auto recovered = recover(i,path,identity);
+                    if (reviewed && number(i,argv[7]) != static_cast<Tcl_WideInt>(recovered.revision))
+                        throw Error("History draft changed during recovery review; reopen to review it again");
+                    Ref supplied = e->record();
+                    if (str(supplied) != str(recovered.record)) throw Error("History journal differs from supplied record; explicitly recover or retire it before opening");
+                    if (argc >= 7 && str(e->auxiliary) != str(recovered.auxiliary)) throw Error("History journal auxiliary state differs from supplied initial auxiliary state");
+                    if (cmd == "retire_reviewed") { retireReviewedDraft(path); return TCL_OK; }
+                    if (cmd == "archive_reviewed") archiveReviewedDocument(path);
+                    e->importAuxiliary(recovered.auxiliary);
+                    e->worker->model = e->model();
+                    e->revision = e->worker->durable = recovered.revision;
+                    e->worker->resume = true;
+                    e->worker->validBytes = recovered.validBytes;
+                    e->worker->chain = recovered.chain;
+                }
                 else{Job j;j.revision=1;j.kind="snapshot_bundle";j.value=e->model().bundle();j.payload=event("snapshot_bundle",j.value);j.bytes=j.payload.size()+108;j.checkpoint=true;e->submit(std::move(j));}
                 e->worker->start();
             }
             std::string h="history#"+std::to_string(++ctx->serial);ctx->engines.emplace(h,std::move(e));Tcl_SetObjResult(i,obj(h));return TCL_OK;
         }
         if(cmd=="recover"){
-            args(argc,4,4,"recover journalPath identity");std::string path=str(argv[2]);int lock=safeOpen(path+".lock",O_CREAT|O_RDWR);if(flock(lock,LOCK_SH|LOCK_NB)){::close(lock);throw Error("History recovery requires the active writer to close first");}Recovered r;try{r=recover(i,path,str(argv[3]));}catch(...){::close(lock);throw;}::close(lock);Ref value(Tcl_NewDictObj());put(i,value,"record",r.record);put(i,value,"auxiliary",r.auxiliary);putN(i,value,"revision",r.revision);putN(i,value,"durable_revision",r.revision);putN(i,value,"torn_tail",r.torn);putS(i,value,"status","recovered");Tcl_SetObjResult(i,value);return TCL_OK;
+            args(argc,4,4,"recover journalPath identity");
+            const std::string path = str(argv[2]);
+            int lock = safeOpen(path+".lock",O_CREAT|O_RDWR);
+            if (flock(lock,LOCK_SH|LOCK_NB)) { ::close(lock); throw Error("History recovery requires the active writer to close first"); }
+            Recovered r;
+            Tcl_WideInt modified = 0;
+            try {
+                r = recover(i,path,str(argv[3]));
+                for (const std::string& member : {path, path+".checkpoint"}) {
+                    struct stat file{};
+                    if (lstat(member.c_str(),&file)) {
+                        if (errno == ENOENT) continue;
+                        throw Error(sys("Cannot inspect History modification time"));
+                    }
+                    const Tcl_WideInt stamp = static_cast<Tcl_WideInt>(file.st_mtim.tv_sec) * 1000000000 + file.st_mtim.tv_nsec;
+                    modified = std::max(modified,stamp);
+                }
+            } catch (...) { ::close(lock); throw; }
+            ::close(lock);
+            Ref value(Tcl_NewDictObj());
+            put(i,value,"record",r.record); put(i,value,"auxiliary",r.auxiliary);
+            putN(i,value,"revision",r.revision); putN(i,value,"durable_revision",r.revision);
+            putN(i,value,"modified_ns",modified); putN(i,value,"torn_tail",r.torn);
+            putS(i,value,"status","recovered"); Tcl_SetObjResult(i,value); return TCL_OK;
         }
         args(argc,3,8,"subcommand handle ...");auto it=ctx->engines.find(str(argv[2]));if(it==ctx->engines.end())throw Error("Unknown or closed native History handle");Engine& e=*it->second;
         if(cmd=="append"||cmd=="appendPatch"){args(argc,5,6,"append[Patch] handle snapshotOrPatch description ?semantic?");e.append(cmd=="append"?argv[3]:nullptr,cmd=="appendPatch"?argv[3]:nullptr,str(argv[4]),argc==6?argv[5]:nullptr);Tcl_SetObjResult(i,e.status());}

@@ -1,0 +1,50 @@
+{
+  "schema": "gxtxt.native_document.build_receipt.v1",
+  "scope": "DEV112-P003 compatible existing checked-reader metadata projection; default full behavior preserved",
+  "base_commit": "360a4c86bb424237019d68f8dd8e875f74c2deb9",
+  "command": "make -C core/nativegui/document -j2",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "pkg_config": {
+    "tcl": "8.6.16",
+    "libxml-2.0": "2.9.14",
+    "libcrypto": "3.5.6"
+  },
+  "source_sha256": {
+    "core/nativegui/document/Makefile": "235e107e69b4dc46a3d658e7fd708fceb8ad1d43ebf5f1004a56b16edffdc6ff",
+    "core/nativegui/document/render.c": "ec69cc97c17536035c3cc5f00871335b3383dd2605c0abb15a4ceaa6526078cb",
+    "core/nativegui/document/render.h": "59683f82c22d86c14c661232792d49945a5da40016640894fca242dac6b8e2a9",
+    "core/nativegui/document/model.cpp": "eb4007a9c37e3aba98d76c134131052a7a0eac66ce89a00d947308deaefc6294",
+    "core/nativegui/document/source_capture.cpp": "86d1e5eadc22b9f07757d2af96080188b3df9c887cb7fb0991c3c305070d32d2",
+    "core/nativegui/document/source_capture.h": "e1b7f1852c6a69e1bc53777e8512011b20c9f2e62de7f6a75d14bcee362f3fe1",
+    "core/nativegui/document/source_snapshot_cache_v1.inc": "75e653566d2082528d193cb038dcb3309d1f8ed4def82b120edf48b8f06e1eac"
+  },
+  "wrapper_sha256": "ec2f4b28d9b0edf80fb2aa5e0b919ddf85b856cb0d01a50c09526011f2b7571f",
+  "binary_sha256": "62f2345aee77acaa6eb565e3ee35d7033811c15b3c5564d389bbbd037817691c",
+  "binary_size": 1350712,
+  "binary_mode": 493,
+  "entrypoint": "Gxtxtdocument_Init",
+  "new_dependencies": [],
+  "package_installation": false,
+  "default_native_read_argc": 4,
+  "metadata_native_read_argc": 5,
+  "validation": {
+    "projection_new": {
+      "assertions": 29,
+      "status": "PASS"
+    },
+    "actual_old_native_library": {
+      "assertions": 19,
+      "status": "PASS"
+    },
+    "existing_full_cache_integrity": {
+      "assertions": 26,
+      "status": "PASS"
+    },
+    "existing_resource_copy": {
+      "assertions": 73,
+      "cold_canvas_and_native_workspace": true,
+      "status": "PASS"
+    }
+  },
+  "limitations": "Actual public Canvas optimized-callsite performance follows separate MAIN opt-in and independent validation; no owner acceptance or activation."
+}

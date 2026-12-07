@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_development_gui_test_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Optional project-scoped native testing in the existing Development owner.
 # No authored code, widget path, command, destination path or module is accepted.
 namespace eval ::GX::ViewerDevelopment {variable guiTests;if {![info exists guiTests]} {set guiTests {}}}
@@ -88,24 +90,82 @@ proc ::GX::_viewerDevelopmentGuiClick {widget {guard {}}} {
     exec xdotool mousemove $x $y
     update;if {$guard ne {}} {{*}$guard};exec xdotool mousedown 1;update;exec xdotool mouseup 1;update
 }
-proc ::GX::_viewerDevelopmentGuiChoose {widget value top} {
-    _viewerDevelopmentGuiClick $widget
-    after 150 [list set ::GX::ViewerDevelopment::guiChoiceReady 1];vwait ::GX::ViewerDevelopment::guiChoiceReady
-    set popup [_uiFieldSelectorPanel $widget $top].options
+proc ::GX::_viewerDevelopmentGuiChoiceState {widget panel popup {row {}}} {
+    set state [dict create widget_exists [winfo exists $widget] panel_exists [winfo exists $panel] popup_exists [winfo exists $popup] focus {} grab {} value {}]
+    catch {dict set state focus [focus]};catch {dict set state grab [grab current]}
+    if {[winfo exists $widget]} {dict set state widget_mapped [winfo ismapped $widget];dict set state widget_geometry [winfo geometry $widget];catch {dict set state value [$widget get]}}
+    foreach {name target} [list panel $panel popup $popup] {
+        if {[winfo exists $target]} {dict set state ${name}_mapped [winfo ismapped $target];dict set state ${name}_geometry [winfo geometry $target]}
+    }
     if {[winfo exists $popup]} {
-        set n [lsearch -exact [$popup get 0 end] $value]
-        if {$n<0} {error {Requested value is absent from current native choices}}
-        $popup see $n;update idletasks;lassign [$popup bbox $n] x y width height
-        exec xdotool mousemove [expr {[winfo rootx $popup]+20}] [expr {[winfo rooty $popup]+$y+$height/2}] click 1
+        dict set state selection [$popup curselection]
+        if {$row ne {}} {dict set state row $row;dict set state bbox [$popup bbox $row]}
+    }
+    return $state
+}
+proc ::GX::_viewerDevelopmentGuiChoicePause {} {
+    variable ::GX::ViewerDevelopment::guiChoiceSerial
+    if {![info exists guiChoiceSerial]} {set guiChoiceSerial 0}
+    set variable ::GX::ViewerDevelopment::guiChoiceWait[incr guiChoiceSerial]
+    set $variable 0;set timer [after 20 [list set $variable 1]]
+    try {vwait $variable} finally {after cancel $timer;unset -nocomplain $variable}
+}
+proc ::GX::_viewerDevelopmentGuiChoose {widget value top} {
+    set panel [_uiFieldSelectorPanel $widget $top];set popup $panel.options
+    set before [_viewerDevelopmentGuiChoiceState $widget $panel $popup]
+    set bounded [expr {"GXBoundedSelector$widget" in [bindtags $widget]}]
+    set started [clock milliseconds]
+    _viewerDevelopmentGuiClick $widget
+    if {$bounded || [winfo exists $popup]} {
+        set deadline [expr {[clock milliseconds]+3000}];set n {}
+        while {1} {
+            if {![winfo exists $widget]} {error "Native selector closed while awaiting its row; state=[_viewerDevelopmentGuiChoiceState $widget $panel $popup $n]"}
+            if {[winfo exists $popup]} {
+                set n [lsearch -exact [$popup get 0 end] $value]
+                if {$n<0} {error "Requested value is absent from current native choices; state=[_viewerDevelopmentGuiChoiceState $widget $panel $popup]"}
+                $popup see $n;update idletasks
+                if {![winfo exists $popup]} continue
+                set bbox [$popup bbox $n]
+                if {[winfo ismapped $panel] && [winfo ismapped $popup] && [focus] eq $popup && [grab current] eq $panel && [llength $bbox]==4} {
+                    lassign $bbox x y width height
+                    if {$height>0 && $y>=0 && $y+$height<=[winfo height $popup] && [winfo width $popup]>2} {
+                        set sx [expr {[winfo rootx $popup]+min(20,[winfo width $popup]/2)}]
+                        set sy [expr {[winfo rooty $popup]+$y+$height/2}]
+                        if {[winfo containing -displayof $popup $sx $sy] eq $popup} break
+                    }
+                }
+            }
+            if {[clock milliseconds]>=$deadline} {error "Native selector row readiness timed out; state=[_viewerDevelopmentGuiChoiceState $widget $panel $popup $n]"}
+            _viewerDevelopmentGuiChoicePause
+        }
+        set ready [_viewerDevelopmentGuiChoiceState $widget $panel $popup $n]
+        dict set ready native_screen_xy [list $sx $sy]
+        # Deliver only ordinary native input. Service the real press before
+        # releasing, rather than assuming a combined click has been consumed.
+        exec xdotool mousemove $sx $sy;update
+        if {![winfo exists $popup] || [focus] ne $popup || [grab current] ne $panel || [$popup bbox $n] ne [dict get $ready bbox] || [winfo containing -displayof $popup $sx $sy] ne $popup} {
+            error "Native selector row changed before its press; state=[_viewerDevelopmentGuiChoiceState $widget $panel $popup $n]"
+        }
+        exec xdotool mousedown 1
+        try {update} finally {exec xdotool mouseup 1}
     } else {
+        set ready [_viewerDevelopmentGuiChoiceState $widget $panel $popup]
         set n [lsearch -exact [$widget cget -values] $value]
         if {$n<0} {error {Requested value is absent from current native choices}}
         exec xdotool key Home
         for {set i 0} {$i<$n} {incr i} {exec xdotool key Down}
         exec xdotool key Return
     }
-    update
-    if {[$widget get] ne $value} {error {Native selector did not accept the requested choice}}
+    set deadline [expr {[clock milliseconds]+3000}]
+    while {1} {
+        update
+        set state [_viewerDevelopmentGuiChoiceState $widget $panel $popup]
+        if {![dict get $state widget_exists]} {error "Native selector closed before choice completion; state=$state"}
+        if {![dict get $state panel_exists] && [dict get $state value] eq $value} break
+        if {[clock milliseconds]>=$deadline} {error "Native selector choice completion timed out; state=$state"}
+        _viewerDevelopmentGuiChoicePause
+    }
+    return [dict create before $before ready $ready after $state elapsed_ms [expr {[clock milliseconds]-$started}] native_input 1]
 }
 proc ::GX::_viewerDevelopmentGuiType {widget value {guard {}}} {
     if {![winfo exists $widget] || ![winfo ismapped $widget]} {error {Declared entry is not visible}}

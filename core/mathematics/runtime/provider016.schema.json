@@ -1,0 +1,772 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "role": {
+      "enum": [
+        "free_input",
+        "output",
+        "bound_index",
+        "bound_variable",
+        "parameter",
+        "constant",
+        "generalized_coordinate",
+        "generalized_velocity",
+        "time",
+        "state",
+        "formal_regime",
+        "function_argument",
+        "path_argument",
+        "variation"
+      ]
+    },
+    "type": {
+      "$ref": "#/$defs/value_type"
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    },
+    "scope_owner_binder_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "domain_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "declared_assignment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "scalar"
+            },
+            "value": {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "enum_member"
+            },
+            "value_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "value_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "label",
+    "role",
+    "type",
+    "origin"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "enum": [
+              "bound_index",
+              "bound_variable"
+            ]
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "then": {
+        "required": [
+          "scope_owner_binder_id"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "role": {
+            "const": "bound_index"
+          }
+        },
+        "required": [
+          "role"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "properties": {
+              "kind": {
+                "const": "scalar"
+              },
+              "number_kind": {
+                "const": "integer"
+              }
+            },
+            "required": [
+              "kind",
+              "number_kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "properties": {
+              "kind": {
+                "const": "finite_enum"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "declared_assignment": {
+            "properties": {
+              "kind": {
+                "const": "enum_member"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "properties": {
+              "kind": {
+                "const": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "then": {
+        "properties": {
+          "declared_assignment": {
+            "properties": {
+              "kind": {
+                "const": "boolean"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "value_type": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scalar_type"
+        },
+        {
+          "$ref": "#/$defs/vector_type"
+        },
+        {
+          "$ref": "#/$defs/matrix_type"
+        },
+        {
+          "$ref": "#/$defs/boolean_type"
+        },
+        {
+          "$ref": "#/$defs/enum_type"
+        },
+        {
+          "$ref": "#/$defs/function_type"
+        },
+        {
+          "$ref": "#/$defs/path_type"
+        },
+        {
+          "$ref": "#/$defs/registered_type"
+        }
+      ]
+    },
+    "scalar_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "scalar"
+        },
+        "number_kind": {
+          "enum": [
+            "real",
+            "complex",
+            "integer"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          },
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "precision_intent": {
+          "enum": [
+            "exact",
+            "binary32",
+            "binary64",
+            "provider_admitted",
+            "not_evaluated"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "number_kind",
+        "shape",
+        "unit",
+        "precision_intent"
+      ]
+    },
+    "vector_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "vector"
+        },
+        "component_number_kind": {
+          "enum": [
+            "real",
+            "complex",
+            "integer"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "minItems": 1,
+          "maxItems": 1
+        },
+        "units": {
+          "$ref": "#/$defs/unit_layout"
+        },
+        "precision_intent": {
+          "enum": [
+            "exact",
+            "binary32",
+            "binary64",
+            "provider_admitted",
+            "not_evaluated"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "component_number_kind",
+        "shape",
+        "units",
+        "precision_intent"
+      ]
+    },
+    "matrix_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "matrix"
+        },
+        "component_number_kind": {
+          "enum": [
+            "real",
+            "complex",
+            "integer"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "units": {
+          "$ref": "#/$defs/unit_layout"
+        },
+        "precision_intent": {
+          "enum": [
+            "exact",
+            "binary32",
+            "binary64",
+            "provider_admitted",
+            "not_evaluated"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "component_number_kind",
+        "shape",
+        "units",
+        "precision_intent"
+      ]
+    },
+    "boolean_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "boolean"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          },
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "meaning": {
+          "enum": [
+            "predicate_result",
+            "formal_assumption",
+            "logical_state"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "shape",
+        "meaning"
+      ]
+    },
+    "enum_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "finite_enum"
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65536
+          },
+          "minItems": 0,
+          "maxItems": 0
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "declared_meaning": {
+                "enum": [
+                  "formal_only",
+                  "defined_for_named_operations",
+                  "undefined_regime"
+                ]
+              },
+              "operation_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "minItems": 0,
+                "maxItems": 128,
+                "uniqueItems": true
+              },
+              "origin": {
+                "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+              }
+            },
+            "required": [
+              "value_id",
+              "label",
+              "declared_meaning",
+              "operation_ids",
+              "origin"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 256
+        },
+        "comparison_semantics": {
+          "const": "identity_only"
+        },
+        "numeric_encoding": {
+          "const": "none"
+        },
+        "unknown_value_policy": {
+          "const": "reject"
+        }
+      },
+      "required": [
+        "kind",
+        "shape",
+        "members",
+        "comparison_semantics",
+        "numeric_encoding",
+        "unknown_value_policy"
+      ]
+    },
+    "function_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "function"
+        },
+        "argument_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "argument_types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/value_type"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "result_type": {
+          "$ref": "#/$defs/value_type"
+        },
+        "domain_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "application_operator_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "definition_status": {
+          "enum": [
+            "formal_only",
+            "explicit_definition",
+            "unavailable"
+          ]
+        },
+        "definition_root_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "assumption_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "kind",
+        "argument_symbol_ids",
+        "argument_types",
+        "result_type",
+        "domain_id",
+        "application_operator_id",
+        "definition_status",
+        "assumption_ids"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "definition_status": {
+                "const": "explicit_definition"
+              }
+            },
+            "required": [
+              "definition_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "definition_root_node_id"
+            ]
+          }
+        }
+      ]
+    },
+    "path_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "path"
+        },
+        "parameter_symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "parameter_type": {
+          "$ref": "#/$defs/scalar_type"
+        },
+        "parameter_domain_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "result_type": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/scalar_type"
+            },
+            {
+              "$ref": "#/$defs/vector_type"
+            }
+          ]
+        },
+        "regularity_claim": {
+          "enum": [
+            "continuous",
+            "C1",
+            "piecewise_C1",
+            "not_assessed"
+          ]
+        },
+        "regularity_origin": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+        },
+        "endpoint_condition_node_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 0,
+          "maxItems": 64,
+          "uniqueItems": true
+        },
+        "definition_status": {
+          "enum": [
+            "formal_only",
+            "explicit_definition",
+            "unavailable"
+          ]
+        },
+        "definition_root_node_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "kind",
+        "parameter_symbol_id",
+        "parameter_type",
+        "parameter_domain_id",
+        "result_type",
+        "regularity_claim",
+        "regularity_origin",
+        "endpoint_condition_node_ids",
+        "definition_status"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "definition_status": {
+                "const": "explicit_definition"
+              }
+            },
+            "required": [
+              "definition_status"
+            ]
+          },
+          "then": {
+            "required": [
+              "definition_root_node_id"
+            ]
+          }
+        }
+      ]
+    },
+    "registered_type": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "registered_type"
+        },
+        "type_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "type_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "type_schema_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "provider_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "declaration_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "availability_intent": {
+          "enum": [
+            "formal_only",
+            "requires_installed_owner"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "type_id",
+        "type_version",
+        "type_schema_sha256",
+        "provider_source",
+        "declaration_source",
+        "availability_intent"
+      ]
+    },
+    "unit_layout": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "uniform"
+            },
+            "unit": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+            }
+          },
+          "required": [
+            "kind",
+            "unit"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "per_component"
+            },
+            "units_row_major": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+              },
+              "minItems": 1,
+              "maxItems": 65536
+            }
+          },
+          "required": [
+            "kind",
+            "units_row_major"
+          ]
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:symbol-type:v1",
+  "title": "SCI P012 proposed symbol-type closed contract",
+  "$comment": "DESIGN ONLY, NOT INSTALLED OR ADMITTED. Local registered source/schema/operator/type validation and mathematical/unit/capture/resource checks remain mandatory. No Dataset installs a schema or grants execution."
+}

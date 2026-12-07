@@ -105,3 +105,19 @@ Project state is authoritative user state, not runtime/cache. Resource Lifecycle
 ## Scope
 
 Project API v1 is generic. It contains no CFD-specific fields and no Instrument Library. Future CFD and laboratory workflows may use Projects as containers without changing the Project identity model.
+
+## Script Bridge organization reads
+
+The existing `PROJECT_API_v1` provider `project` shares read-only organization
+operations across Python and Octave: `organization_info`,
+`organization_generation`, `namespace_list`, `session_namespace_list`,
+`organization_catalog` and `organization_capture`, in addition to existing
+`list` and `get`. These call the original Project owner; catalog lookup never
+opens or relocates a Session. Generations and row counts are typed integers,
+namespace IDs/names retain exact strings, and catalog/capture receipts contain
+stable node IDs rather than storage paths.
+
+The owning source separately documents the nine global/cross-Session
+organization mutations requiring host authority. A captured generation is a
+stale-state guard, not permission to change another Project or Session manifest.
+No source-safe read-only operation is excluded by that mutation restriction.

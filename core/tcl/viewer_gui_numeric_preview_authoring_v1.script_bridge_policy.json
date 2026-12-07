@@ -1,0 +1,152 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_numeric_preview_authoring_v1.tcl",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiPreviewComponentTypes",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiPreviewComponentTypes",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/preview_component_types dispatches to ::GX::viewerGuiPreviewComponentTypes through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_preview_authoring_v1.tcl",
+        "line": 5,
+        "sha256": "c18a163a2ad6b33811365d54f639f1200fcb6bc78a19ff9eef2d3fd221d07082"
+      },
+      "body_sha256": "3c0da318c8cc89b497a3ed6e47f196456b24995ed1b18eb7cdaddb7da2f087ee",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "preview_component_types",
+        "arguments": [
+          {
+            "name": "design",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "preview_component_types",
+          "arguments": [
+            {
+              "name": "design",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericPreviewNew",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiDesignNumericPreviewNew",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/numeric_preview_new dispatches to ::GX::viewerGuiDesignNumericPreviewNew through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_preview_authoring_v1.tcl",
+        "line": 11,
+        "sha256": "c18a163a2ad6b33811365d54f639f1200fcb6bc78a19ff9eef2d3fd221d07082"
+      },
+      "body_sha256": "fda40c63eff1c9a42113add2ee0527fb18b8dbab6e7c204f287f36df0b531cf2",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "numeric_preview_new",
+        "arguments": [
+          {
+            "name": "title",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "numeric_preview_new",
+          "arguments": [
+            {
+              "name": "title",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

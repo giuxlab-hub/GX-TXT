@@ -1,5 +1,9 @@
 # Changelog
 
+## DEV112 P012
+
+- Publish the normalized spectrum, diagnostic table, CSV and report in one recoverable operation. Successful single-spectrum diagnostics retain their one empty message field.
+
 ## 1.0.2
 
 - Correct two Octave stream cleanup blocks to use matching `unwind_protect` syntax.

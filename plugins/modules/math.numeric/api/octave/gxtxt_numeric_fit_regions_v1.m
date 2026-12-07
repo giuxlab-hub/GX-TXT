@@ -37,7 +37,10 @@ function cards=read_catalog()
   for k=1:numel(paths)
     path=fullfile(paths(k).folder,paths(k).name);
     if(paths(k).bytes>65536),fail('Model descriptor exceeds 64 KiB');endif
-    d=gxtxt_ini_read(path,true);if(!isKey(d,'regional_fit.api_version')),continue;endif
+    d=gxtxt_ini_read(path,true);
+    % General mathematical providers are not legacy regional fit declarations.
+    if(isKey(d,'meta.kind')&&strcmp(d('meta.kind'),'mathematical_provider')),continue;endif
+    if(!isKey(d,'regional_fit.api_version')),continue;endif
     if(!strcmp(required(d,'meta.api_version'),'1')||!strcmp(required(d,'regional_fit.api_version'),'1')||!strcmp(required(d,'meta.kind'),'regional_increment')),fail('Unsupported regional descriptor version or kind');endif
     card=struct('id',required(d,'meta.id'),'version',required(d,'meta.version'), ...
       'name',required(d,'meta.name'),'description',required(d,'meta.description'),'descriptor_sha256',hash('sha256',fileread(path)));

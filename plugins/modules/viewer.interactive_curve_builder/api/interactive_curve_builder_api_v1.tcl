@@ -1,4 +1,6 @@
 # GX-TXT Interactive Curve Builder API v1
+# Script Bridge operation policy: interactive_curve_builder_api_v1.script_bridge_policy.json
+# Exact operation policies below are source evidence; runtime admission remains with the shared registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::InteractiveCurveBuilder {
     variable version 1.2.0
@@ -71,27 +73,34 @@ proc ::GX::InteractiveCurveBuilder::sourceRows {datasetId xId yId {zId ""} {tId 
     foreach id [list $familyId $memberId] {if {$id ne {} && [dict get [::GX::datasetVariableV3ById $datasetId $id] rank]!=1} {error {Family/Member variables must have rank one}}}
     if {($memberEnabled && $memberId eq {}) || ($familyEnabled && $familyId eq {})} {error {An enabled exact filter needs its canonical variable}}
     set ids [lsort -unique [concat [list $xId $yId] [expr {$zId eq "" ? {} : [list $zId]}] [expr {$tId eq "" ? {} : [list $tId]}] [expr {$familyId eq "" ? {} : [list $familyId]}] [expr {$memberId eq {} ? {} : [list $memberId]}]]]
-    if {$options ne {}} {set identity [::GX::curveSourceDatasetIdentity $session $datasetId];set fingerprint [dict get $identity sha256]}
-    set acceptedRows [dict create]
-    if {$selectionId ne ""} {
-        set selection [::GX::sessionInspectionSelection $selectionId $session]
-        if {![dict exists $selection source_dataset_id] || [dict get $selection source_dataset_id] ne $datasetId} {
-            error "Selection '$selectionId' belongs to another Dataset."
-        }
-        if {![dict exists $selection x_variable_id] || [dict get $selection x_variable_id] ne $xId} {
-            error "Selection '$selectionId' uses a different canonical X variable."
-        }
-        set bounds [dict create x_min [dict get $selection x_min] x_max [dict get $selection x_max]]
-        if {[dict get $selection type] eq "rectangle"} {
-            if {[dict get $selection y_variable_id] ne $yId} {error "Selection '$selectionId' uses a different canonical Y variable."}
-            dict set bounds y_min [dict get $selection y_min]
-            dict set bounds y_max [dict get $selection y_max]
-        } elseif {[dict get $selection type] ne "x_range"} {error "Selection '$selectionId' is not an X range or rectangle."}
-        foreach row [::GX::GraphSelectionAPIv1::selectRegionRows $session $datasetId $xId $yId {} $bounds] {dict set acceptedRows $row 1}
+    if {$options ne {}} {
+        set sourceRevision [::GX::datasetRevisionToken $datasetId $session]
     }
     set stream [::GX::tableStreamOpenDataset $session $datasetId $ids 4096]
     set rows {}
     try {
+        # Opening the canonical stream materializes the registered scientific schema.
+        if {$options ne {}} {
+            set identity [::GX::curveSourceDatasetIdentity $session $datasetId]
+            set fingerprint [dict get $identity sha256]
+        }
+        set acceptedRows [dict create]
+        if {$selectionId ne ""} {
+            set selection [::GX::sessionInspectionSelection $selectionId $session]
+            if {![dict exists $selection source_dataset_id] || [dict get $selection source_dataset_id] ne $datasetId} {
+                error "Selection '$selectionId' belongs to another Dataset."
+            }
+            if {![dict exists $selection x_variable_id] || [dict get $selection x_variable_id] ne $xId} {
+                error "Selection '$selectionId' uses a different canonical X variable."
+            }
+            set bounds [dict create x_min [dict get $selection x_min] x_max [dict get $selection x_max]]
+            if {[dict get $selection type] eq "rectangle"} {
+                if {[dict get $selection y_variable_id] ne $yId} {error "Selection '$selectionId' uses a different canonical Y variable."}
+                dict set bounds y_min [dict get $selection y_min]
+                dict set bounds y_max [dict get $selection y_max]
+            } elseif {[dict get $selection type] ne "x_range"} {error "Selection '$selectionId' is not an X range or rectangle."}
+            foreach row [::GX::GraphSelectionAPIv1::selectRegionRows $session $datasetId $xId $yId {} $bounds] {dict set acceptedRows $row 1}
+        }
         while {1} {
             set chunk [::GX::tableStreamNext $stream]
             set columns [dict get $chunk values]
@@ -119,6 +128,10 @@ proc ::GX::InteractiveCurveBuilder::sourceRows {datasetId xId yId {zId ""} {tId 
             }
             if {[::GX::datasetPublicationV2DictDefault $options progress {}] ne {}} {::GX::curveSourceCooperativeBoundary [dict get $options progress] [dict create stage source_rows completed_rows [expr {[dict get $chunk offset]+[dict get $chunk nrows]}] total_rows -1]}
             if {[dict get $chunk eof]} break
+        }
+        # Recheck the persisted binding after all reads and cooperative callbacks.
+        if {$options ne {} && [::GX::datasetRevisionToken $datasetId $session] ne $sourceRevision} {
+            error {Curve Builder source changed while reading rows. Add the source again.}
         }
     } finally {::GX::tableStreamClose $stream}
     return $rows
@@ -173,7 +186,9 @@ proc ::GX::InteractiveCurveBuilder::_grid {nodes count} {
     if {![string is integer -strict $count] || $count < 2 || $count > 100000} {error "Target sample count must be 2–100000."}
     set lo [lindex $nodes 0]; set hi [lindex $nodes end]
     set grid $nodes
-    for {set i 0} {$i < $count} {incr i} {
+    # Original nodes already supply the exact domain endpoints. Arithmetic
+    # endpoint reconstruction can round outside the source by one ULP.
+    for {set i 1} {$i < $count-1} {incr i} {
         lappend grid [expr {$lo+($hi-$lo)*double($i)/($count-1)}]
     }
     return [lsort -real -unique $grid]
@@ -548,28 +563,14 @@ proc ::GX::InteractiveCurveBuilder::_uiSelectRange {w} {
     } err]} {_uiError $w $err}
 }
 proc ::GX::InteractiveCurveBuilder::_uiClearSelection {w} {
-    variable ui
-    set ui($w,ordering) {};set ui($w,reviewed) 0
-    _uiClosePreview $w
-    set ui($w,selected) [dict create]
-    set ui($w,preview) ""
-    set tree $w.points.tree
-    foreach id [$tree children {}] {
-        set values [$tree item $id -values]
-        lset values 0 ""
-        $tree item $id -values $values
-    }
-    set ui($w,status) "Selection cleared."
+    _uiInvalidate $w 1
 }
 proc ::GX::InteractiveCurveBuilder::_uiRestart {w} {
     variable ui
     _uiInvalidate $w
-    _uiClosePreview $w
     $w.points.tree delete [$w.points.tree children {}]
     set ui($w,rows) [dict create]
     set ui($w,selected) [dict create]
-    set ui($w,preview) ""
-    $w.preview.table delete [$w.preview.table children {}]
     set ui($w,status) "Source list cleared."
 }
 proc ::GX::InteractiveCurveBuilder::_uiSelectedRows {w} {

@@ -46,7 +46,7 @@ try {
             set signature $expected
         }
         set result [dict create id [dict get $item id] kind $presentation caption [dict get $item caption] source_id $id]
-        foreach key {frame style text} {if {[dict exists $item $key]} {dict set result $key [dict get $item $key]}}
+        foreach key {frame style text slide_id} {if {[dict exists $item $key]} {dict set result $key [dict get $item $key]}}
         set options [dict get $item options]
         set target [file join [file dirname $outputFile] item_$index]
         if {$kind eq {literal}} {
@@ -139,8 +139,7 @@ try {
                     dict set archives $source $archive
                 }
                 set page [dict get $recipe page]
-                lassign [dict get {A4 {210 297} A3 {297 420} LETTER {215.9 279.4}} [dict get $page paper]] pw ph
-                if {[dict get $page orientation] eq {landscape}} {set pw $ph}
+                lassign [::GX::printRecipePageSize $page] pw ph
                 set cellWidth [expr {($pw-2*[dict get $page margin_mm]-([dict get $page columns]-1)*[dict get $page gap_mm])/[dict get $page columns]}]
                 if {$cellWidth<70} {error {Native3D scientific axes require a print cell at least 70 mm wide; choose fewer artwork columns.}}
                 dict set spec native_presentation graphics width_px 2400
@@ -191,6 +190,8 @@ try {
         foreach path [::GX::walkFiles [file dirname $outputFile]] {incr temporaryBytes [file size $path];if {$temporaryBytes>402653184} {error {Print preparation exceeds its 384 MiB temporary-file limit.}}}
     }
     set f [open $outputFile {WRONLY CREAT EXCL}];fconfigure $f -encoding utf-8
-    puts $f [dict create schema gxtxt.print_materialized.v1 title [dict get $recipe title] page [dict get $recipe page] items $items manifest $::manifest guards $::sourceGuards nodes [::GX::datasetPublicationV2DictDefault $request nodes {}]];close $f
+    set materialized [dict create schema gxtxt.print_materialized.v1 title [dict get $recipe title] page [dict get $recipe page] items $items manifest $::manifest guards $::sourceGuards nodes [::GX::datasetPublicationV2DictDefault $request nodes {}]]
+    if {[dict exists $recipe slides]} {dict set materialized slides [dict get $recipe slides]}
+    puts $f $materialized;close $f
 } on error {message options} {puts stderr [dict get $options -errorinfo];exit 1}
 exit 0

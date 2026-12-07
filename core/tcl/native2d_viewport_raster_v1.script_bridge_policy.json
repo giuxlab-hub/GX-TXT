@@ -1,0 +1,83 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_viewport_raster_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "raster_attach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation binds guarded raster tokens to the existing live Canvas/native scene, installs pointer/key events and creates tool widgets/callback state. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportRasterAttach",
+      "source": {
+        "path": "core/tcl/native2d_viewport_raster_v1.tcl",
+        "line": 5,
+        "sha256": "7c41438e82ed3938d41edbd711b4b643315531d5acdea3b773caab3efb212401"
+      },
+      "body_sha256": "9bf548c8f01ad05849864a22eedf1a2a33ba62a1046a2ca87204c57ad5060683",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "raster_command",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live Canvas raster record/draft/selected ROI/annotation and invokes host History edit callbacks before guarded mutations. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportRasterCommand",
+      "source": {
+        "path": "core/tcl/native2d_viewport_raster_v1.tcl",
+        "line": 204,
+        "sha256": "7c41438e82ed3938d41edbd711b4b643315531d5acdea3b773caab3efb212401"
+      },
+      "body_sha256": "a645f04b8a39b98744a4204f169f4c1db0c90926811c7fad649c09d80e2e0b21",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "raster_describe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the live Canvas-scoped raster record and returns its current interaction/selection/draft state. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportRasterDescribe",
+      "source": {
+        "path": "core/tcl/native2d_viewport_raster_v1.tcl",
+        "line": 38,
+        "sha256": "7c41438e82ed3938d41edbd711b4b643315531d5acdea3b773caab3efb212401"
+      },
+      "body_sha256": "303419d6e719207acc6d45a3d6b21a5e26a6729cb394f95c0f34ae84ef614cc8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "raster_tool",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes the actual viewport tool/gesture/native gizmo and button states and invokes the host tool-changed callback. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportRasterTool",
+      "source": {
+        "path": "core/tcl/native2d_viewport_raster_v1.tcl",
+        "line": 64,
+        "sha256": "7c41438e82ed3938d41edbd711b4b643315531d5acdea3b773caab3efb212401"
+      },
+      "body_sha256": "3e51ac367f742ec69adcdd02f175e98eac98f5d9ec4b21ee0d4e96a54c429414",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

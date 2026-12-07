@@ -30,7 +30,14 @@ proc ::GX::CurveWorkbench::_reconstructPrimitive {w} {
     if {[dict get $source source] eq {}||[dict get $source edited]} {error "Select an immutable Dataset source curve"}
     _sourceSnapshotRequire $w $source
     set receipt [::GX::native2DPrimitiveReconstruct [_session] [dict get $source source] [dict get $source x] [dict get $source y]]
-    return [_commitDefinition $w [dict get $receipt definition] [dict get $receipt working_unit] "[string totitle [dict get $receipt definition family]] reconstructed" $receipt [list $id]]
+    dict set receipt schema gxtxt.curve_workbench.exact_primitive_reconstruction.v1
+    dict set receipt operation reconstruct_exact_primitive
+    dict set receipt source_logical_identity $id
+    dict set receipt source_snapshot [::GX::datasetPublicationV2DictDefault $source source_descriptor {}]
+    set name "[string totitle [dict get $receipt definition family]] reconstructed"
+    set created [_commitDefinition $w [dict get $receipt definition] [dict get $receipt working_unit] $name $receipt [list $id]]
+    set st($w,status) [_coordinatePlaneParameterLabel [_coordinateUnits $source] "$name — exact reconstruction verified against the source Dataset"]
+    return $created
 }
 proc ::GX::CurveWorkbench::_fitPrimitiveOpen {w} {
     variable st
@@ -79,9 +86,15 @@ proc ::GX::CurveWorkbench::_fitPrimitiveAccept {w} {
     _sourceSnapshotRequire $w $record
     set range [dict get $receipt range]
     if {[::GX::Native2D::core points_page $st($w,scene) [dict get $record native] [dict get $range start] [dict get $range count]] ne [dict get $receipt source_points]} {error "Source changed; preview again before Accept"}
-    set operation [dict remove $receipt source_points definition working_unit]
+    # The original source and frozen range identify the input; the transient
+    # point copy was only needed to verify it again at Accept.
+    set operation [dict remove $receipt source_points]
+    dict set operation schema gxtxt.curve_workbench.approximate_primitive_fit.v1
+    dict set operation operation fit_retained_primitive
+    set name "[string totitle [dict get $receipt definition family]] fitted"
     _toolPreviewClear $w
-    set id [_commitDefinition $w [dict get $receipt definition] [dict get $receipt working_unit] "[string totitle [dict get $receipt definition family]] fitted" $operation [list $source]]
+    set id [_commitDefinition $w [dict get $receipt definition] [dict get $receipt working_unit] $name $operation [list $source]]
+    set st($w,status) [_coordinatePlaneParameterLabel [_coordinateUnits $record] "$name — approximate fit committed as a retained primitive"]
     set st($w,fitReceipt) {};destroy $w.fitPrimitive;return $id
 }
 proc ::GX::CurveWorkbench::_fitPrimitiveClose {w} {

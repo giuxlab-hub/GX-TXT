@@ -1,3 +1,4 @@
+# Script Bridge operation policy: uml_layout_v1.script_bridge_policy.json (exact operation contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Semantic layout only. The existing Native2D primitive painter owns pixels and
 # PNG/SVG export; Editor and Preview consume this same source-bound plan.

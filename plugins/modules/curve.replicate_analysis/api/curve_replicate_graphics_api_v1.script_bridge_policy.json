@@ -1,0 +1,28 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/curve.replicate_analysis/api/curve_replicate_graphics_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_REPLICATE_GRAPHICS_API_v1",
+      "api_version": 1,
+      "provider_id": "curve.replicate_analysis",
+      "operation": "activate",
+      "provider_version": "16.1",
+      "decision": "HOST_ONLY",
+      "reason": "Registers the provider Series Editor Extension with live build/load/validate/save/close/table Tcl callbacks. This is host extension installation and callback lifetime authority rather than a scientific replicate calculation or inert capability descriptor.",
+      "owner_symbol": "::GX::CurveRepGraphicsV1::activate",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/curve.replicate_analysis/api/curve_replicate_graphics_api_v1.tcl",
+        "line": 227,
+        "end_line": 245,
+        "sha256": "eb319a0c462c44a870e799dc4dceda329933947b78b98b28193ff3ff5395ce24",
+        "body_sha256": "f98f2c85b8f229abc89db8c2df9a39ceb9091f28635293deca7affa95e82d5a2"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

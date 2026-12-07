@@ -1,0 +1,154 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.koren_static_6bx7_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.static-vacuum-triode",
+  "implementation_sha256": "d549726da62263c5300ba1cb98da79aa304dfa58db91fbe85ef08b685eeac3a5",
+  "required_apis": [
+    {
+      "dependency_id": "dep.koren_numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "static_koren_6bx7"
+      ],
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "c4aeedae4e6ff9d653eed3557a32515852811accdb3295fb69efc1964a4aa890"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "triode.koren_v1",
+        "revision": "1",
+        "content_sha256": "f2cfac48c35a0209b5aec261475ef1b456d293f62bafc91cb272f32d33261726"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "triode.koren_v1.spice",
+        "revision": "1",
+        "content_sha256": "bfd11aa69c4a9806c807c8010cdffc0db24f675a9fffb1a4ac0dc86bc6b64c64"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "managed_resource",
+        "id": "GXTXT.6BX7-GT.training.439",
+        "revision": "accepted.fixture.v1",
+        "content_sha256": "065b8f45fcd1d1c4bd9553e6594b3a549ee507737281e7f6e366c6cfff801d4f"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:koren-static-6bx7-request:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct the fixed static 6BX7-GT Function",
+      "description": "Retain the original Koren model, exact frozen coefficients, physical Units and 439-point training hull.",
+      "input_kinds": [
+        "retained_numeric_model"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:koren-static-6bx7-request:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Title and sampling intent for the fixed retained model."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.koren-static-6bx7.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.koren-static-6bx7.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "d549726da62263c5300ba1cb98da79aa304dfa58db91fbe85ef08b685eeac3a5",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Construction grants neither publication nor sample execution.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 128,
+        "max_depth": 32,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.koren-static-6bx7.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "d549726da62263c5300ba1cb98da79aa304dfa58db91fbe85ef08b685eeac3a5",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.koren-static-6bx7.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 128,
+    "max_depth": 32,
+    "cancellation": "original_job_cancellable"
+  }
+}

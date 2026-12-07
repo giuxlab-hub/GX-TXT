@@ -12,6 +12,19 @@ namespace eval ::GX {
 
 # plot.dataset robustness: dataset deletion can leave stale Graph Series references;
 # prune missing datasets/variables so editors and runtimes remain usable.
+proc ::GX::graphSeriesUsesZ {moduleId graphId} {
+    expr {[moduleGraphField $moduleId $graphId series_dimensions 2] eq "3"}
+}
+
+# Old XYZ plots can contain rows written by the previous XY-only editor.
+# Their graph-level XYZ bindings remain the fallback until a Z is assigned.
+proc ::GX::graphSeriesHasZ {series} {
+    foreach item $series {
+        if {[dict exists $item z_variable_id] && [dict get $item z_variable_id] ne ""} {return 1}
+    }
+    return 0
+}
+
 proc ::GX::graphSeriesRecordStale {fields} {
     variable currentSession
     if {$currentSession eq ""} { return 0 }
@@ -20,7 +33,9 @@ proc ::GX::graphSeriesRecordStale {fields} {
     # Experiment). It has no source to become stale and must survive reopen/save.
     if {$ds eq "" && [dict exists $fields enabled] && ![dict get $fields enabled]} {return 0}
     if {[datasetField $ds id ""] eq ""} { return 1 }
-    foreach field {x_variable_id y_variable_id} {
+    set axes {x_variable_id y_variable_id}
+    if {[graphSeriesHasZ [list $fields]]} {lappend axes z_variable_id}
+    foreach field $axes {
         if {![dict exists $fields $field] || [catch {datasetVariableById $ds [dict get $fields $field]}]} { return 1 }
     }
     return 0
@@ -28,17 +43,57 @@ proc ::GX::graphSeriesRecordStale {fields} {
 
 proc ::GX::graphSeriesPruneInvalid {} {
     variable graphSeries
-    variable datasetRegistry
     variable currentSession
     if {$currentSession eq "" || ![file isdirectory $currentSession]} { return {} }
-    if {![array size datasetRegistry]} {catch {loadDatasetRegistry $currentSession}}
+    set stale {}
+    foreach key [array names graphSeries] {
+        if {[graphSeriesRecordStale $graphSeries($key)]} {lappend stale $key}
+    }
+    if {$stale eq {}} {return {}}
+
+    # A populated Registry can still predate a Graph published by a Script
+    # Job. Confirm scientific absence through the Dataset owner before pruning.
+    set session $currentSession
+    loadDatasetRegistry $session
+    if {$currentSession ne $session} {
+        return -code error -errorcode {GX PLOT SESSION_CHANGED} {The Session changed while checking Graph Series sources. Retry the Graph operation.}
+    }
     set removed {}
     foreach key [array names graphSeries] {
-        if {![graphSeriesRecordStale $graphSeries($key)]} continue
+        set record $graphSeries($key)
+        lassign [split $key ,] module graph variant series
+        if {[llength [split $key ,]] == 3} {set series $variant; set variant {}}
+        if {[::GX::PortableNamespace::bindingRequiresReview $currentSession [dict get $record dataset_id] graph_series \
+            [list $module $graph $variant $series] [datasetPublicationV2DictDefault $record source_generation {}]]} continue
+        if {![graphSeriesRecordStale $record]} continue
         lappend removed $key
+    }
+    if {$removed ne {}} {_graphSeriesRequireRegistryForRetirement $session}
+    foreach key $removed {
         unset graphSeries($key)
     }
     return $removed
+}
+
+proc ::GX::_graphSeriesRequireRegistryForRetirement {session} {
+    # The general Registry loader also supports legacy Sessions without a
+    # Registry. An absent or incomplete Registry cannot prove a deletion.
+    set path [datasetRegistryPath $session]
+    if {![file isfile $path]} {
+        return -code error -errorcode {GX PLOT REGISTRY_UNAVAILABLE} {The Dataset Registry is unavailable. Retry before retiring Graph sources.}
+    }
+    set data [parseIni $path]
+    set declared {}
+    foreach key [dict keys $data dataset.*.id] {
+        set id [string range $key 8 end-3]
+        if {$id eq [dict get $data $key]} {lappend declared $id}
+    }
+    set count [datasetPublicationV2DictDefault $data registry.count ""]
+    if {[datasetPublicationV2DictDefault $data registry.api_version ""] ne "1" ||
+        ![string is entier -strict $count] || $count != [llength $declared] ||
+        [lsort $declared] ne [lsort [datasetRegistryIds]]} {
+        return -code error -errorcode {GX PLOT REGISTRY_UNAVAILABLE} {The Dataset Registry is incomplete or changed. Retry before retiring Graph sources.}
+    }
 }
 
 proc ::GX::graphSeriesPruneDatasetReferences {datasetId} {
@@ -56,7 +111,9 @@ proc ::GX::graphSeriesPruneDatasetReferences {datasetId} {
 proc ::GX::graphSeriesVariablesUnavailable {fields} {
     set ds [dict get $fields dataset_id]
     set unavailable 0
-    foreach token {x y} {
+    set axes {x y}
+    if {[graphSeriesHasZ [list $fields]]} {lappend axes z}
+    foreach token $axes {
         set v [datasetVariableById $ds [dict get $fields [format "%s_variable_id" $token]]]
         if {![dict get $v enabled]} { set unavailable 1 }
     }
@@ -147,7 +204,7 @@ proc ::GX::graphSeriesValidate {moduleId graphId seriesId fields {variantId ""} 
         if {![dict exists $fields $key]} { error "Graph series requires $key" }
     }
     dict for {key value} $fields {
-        if {$key ni {dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters source_row_ordinals style_color style_line_style}} { error "Unknown graph series field: $key" }
+        if {$key ni {dataset_id x_variable_id y_variable_id z_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters source_row_ordinals style_color style_line_style source_generation}} { error "Unknown graph series field: $key" }
         if {[regexp {[
 ]} $value]} { error "Graph series fields must be single-line" }
     }
@@ -171,6 +228,15 @@ proc ::GX::graphSeriesValidate {moduleId graphId seriesId fields {variantId ""} 
     if {![string is double -strict [dict get $fields manual_offset_seconds]]} { error "manual_offset_seconds must be numeric" }
     set ds [dict get $fields dataset_id]
     if {[datasetField $ds id ""] eq "" && $::GX::currentSession ne ""} { loadDatasetRegistry $::GX::currentSession }
+    if {[graphSeriesHasZ [list $fields]]} {
+        if {![graphSeriesUsesZ $moduleId $graphId]} {error "This graph does not support a Z variable"}
+        set z [datasetVariableResolve $ds [dict get $fields z_variable_id]]
+        dict set fields z_variable_id [dict get $z variable_id]
+        set zSchema [datasetVariableV3ById $ds [dict get $z variable_id]]
+        if {[dict get $zSchema dtype] eq "string" || [dict get $zSchema rank] ni {1 2}} {
+            error "Z must be a numeric column or a rank-two grid"
+        }
+    }
     foreach field {family_variable_id secondary_variable_id ordering_variable_id} {
         if {![dict exists $fields $field]} {dict set fields $field ""}
         set variableId [string trim [dict get $fields $field]]
@@ -195,6 +261,9 @@ proc ::GX::graphSeriesSet {moduleId graphId seriesId fields {variantId ""}} {
     set fields [graphSeriesValidate $moduleId $graphId $seriesId $fields $variantId]
     set unavailable [graphSeriesVariablesUnavailable $fields]
     set key [graphSeriesKey $moduleId $graphId $seriesId $variantId]
+    set generation [::GX::PortableNamespace::bindingGeneration $::GX::currentSession [dict get $fields dataset_id]]
+    dict unset fields source_generation
+    if {$generation ne {}} {dict set fields source_generation $generation}
     set graphSeries($key) $fields
     if {$unavailable} { return [dict merge $fields [dict create module_id $moduleId graph_id $graphId variant_id $variantId series_id $seriesId available 0]] }
     return [graphSeriesResolve $moduleId $graphId $seriesId $variantId]
@@ -270,6 +339,10 @@ proc ::GX::graphSeriesResolve {moduleId graphId seriesId {variantId ""}} {
         foreach field {path x_name y_name x_unit y_unit x_semantic_role y_semantic_role x_value_kind x_value_format x_decimal_separator y_value_kind y_value_format y_decimal_separator time_reference time_origin x_time_reference x_time_origin y_time_reference y_time_origin} {dict set result $field ""}
         return $result
     }
+    if {[::GX::PortableNamespace::bindingRequiresReview $::GX::currentSession [dict get $d dataset_id] graph_series \
+        [list $moduleId $graphId $variantId $seriesId] [datasetPublicationV2DictDefault $d source_generation {}]]} {
+        error "Graph series '$seriesId' belongs to a prior Dataset revision. Review its source binding."
+    }
     if {[graphSeriesRecordStale $d]} {
         unset graphSeries($key)
         error "Graph series references a dataset or variable that no longer exists"
@@ -279,6 +352,14 @@ proc ::GX::graphSeriesResolve {moduleId graphId seriesId {variantId ""}} {
     set x [datasetVariableById $ds [dict get $d x_variable_id]]
     set y [datasetVariableById $ds [dict get $d y_variable_id]]
     if {[dict get $d enabled] && (![dict get $x enabled] || ![dict get $y enabled])} { error "Graph series variable is Use=no" }
+    if {[graphSeriesHasZ [list $d]]} {
+        set zId [dict get $d z_variable_id]
+        set z [datasetVariableById $ds $zId]
+        if {[dict get $d enabled] && ![dict get $z enabled]} {error "Graph series Z variable is Use=no"}
+        dict set d z_name [dict get $z canonical]
+        dict set d z_unit [dict get $z unit]
+        dict set d z_rank [dict get [datasetVariableV3ById $ds $zId] rank]
+    }
     return [dict merge $d [dict create series_id $seriesId module_id $moduleId graph_id $graphId variant_id $variantId path [datasetResolvePath $::GX::currentSession $ds] x_name [dict get $x canonical] y_name [dict get $y canonical] x_unit [dict get $x unit] y_unit [dict get $y unit] x_semantic_role [dict get $x semantic_role] y_semantic_role [dict get $y semantic_role] x_value_kind [dict get $x value_kind] x_value_format [dict get $x value_format] x_decimal_separator [dict get $x decimal_separator] y_value_kind [dict get $y value_kind] y_value_format [dict get $y value_format] y_decimal_separator [dict get $y decimal_separator] time_reference [dict get $x time_reference] time_origin [dict get $x time_origin] x_time_reference [dict get $x time_reference] x_time_origin [dict get $x time_origin] y_time_reference [dict get $y time_reference] y_time_origin [dict get $y time_origin]]]
 }
 proc ::GX::graphSeriesList {moduleId graphId {variantId ""} {includeDisabled 0}} {
@@ -401,7 +482,7 @@ proc ::GX::graphSeriesNormalizeRowOrdinals {rows} {
 }
 proc ::GX::graphSeriesExpandGroups {moduleId graphId datasetId xVariableId yVariableId groupVariableId {options {}} {variantId ""} {progress {}}} {
     if {[catch {dict size $options}]} {error "Graph Series family options must be a dictionary"}
-    set defaults [dict create chunk_rows 4096 max_members 1000 series_prefix family label_template {{member}} member_order {} label_variable_id {} category_variable_id {} family_values {} category_values {} category_behavior Filter row_filters {} ordering_variable_id {} dry_run 0 source_row_ordinals {}]
+    set defaults [dict create chunk_rows 4096 max_members 1000 series_prefix family label_template {{member}} member_order {} label_variable_id {} category_variable_id {} family_values {} category_values {} category_behavior Filter row_filters {} ordering_variable_id {} z_variable_id {} dry_run 0 source_row_ordinals {}]
     dict for {key value} $options {
         if {![dict exists $defaults $key]} {error "unknown Graph Series family option: $key"}
         dict set defaults $key $value
@@ -459,14 +540,19 @@ proc ::GX::graphSeriesExpandGroups {moduleId graphId datasetId xVariableId yVari
                 }
                 if {!$eligible} continue
                 set member [graphSeriesCanonicalMember $dtype [lindex $members $i]]
-                set category [expr {$categoryId eq "" ? "" : [graphSeriesCanonicalMember [dict get $categoryVariable dtype] [lindex $categoryValues $i]]}]
+                set category ""
+                if {$categoryId ne ""} {set category [graphSeriesCanonicalMember [dict get $categoryVariable dtype] [lindex $categoryValues $i]]}
                 if {[llength $selectedFamilies] && $member ni $selectedFamilies} continue
                 if {$categoryId ne "" && [llength $selectedCategories] && $category ni $selectedCategories} continue
-                set identity [list $member [expr {$behavior eq "Filter" ? "" : $category}]]
+                set identityCategory $category
+                if {$behavior eq "Filter"} {set identityCategory ""}
+                set identity [list $member $identityCategory]
                 if {![dict exists $labels $identity]} {
                     if {[llength $encountered] >= $maxMembers} {error "Graph Series family exceeds max_members=$maxMembers"}
                     lappend encountered $identity
-                    dict set labels $identity [expr {$labelId eq "" ? $member : [lindex $labelValues $i]}]
+                    set memberLabel $member
+                    if {$labelId ne ""} {set memberLabel [lindex $labelValues $i]}
+                    dict set labels $identity $memberLabel
                 } elseif {$labelId ne "" && [dict get $labels $identity] ne [lindex $labelValues $i]} {
                     error "Graph Series family label changes within member $member / $category"
                 }
@@ -517,6 +603,9 @@ proc ::GX::graphSeriesExpandGroups {moduleId graphId datasetId xVariableId yVari
             dict set fields style_color [lindex $palette [expr {$categoryIndex % [llength $palette]}]]
             dict set fields style_line_style [lindex $styles [expr {($categoryIndex / [llength $palette]) % [llength $styles]}]]
         }
+        if {[dict get $defaults z_variable_id] ne ""} {
+            dict set fields z_variable_id [dict get $defaults z_variable_id]
+        }
         lappend records [list $seriesId [graphSeriesValidate $moduleId $graphId $seriesId $fields $variantId [expr {![dict get $defaults dry_run]}]] $member $category]
     }
     if {[dict get $defaults dry_run]} {
@@ -557,13 +646,16 @@ proc ::GX::loadManifestV2_before_level_scale {path} {
     variable graphSeries
     array unset graphSeries *
     ::GX::loadManifestV2_before_graph_series $path
-    set d [parseIni $path]
+    array set graphSeries [_graphSeriesManifestRecords [parseIni $path]]
+}
+proc ::GX::_graphSeriesManifestRecords {d} {
+    set records {}
     set n [expr {[dict exists $d graph_series_api.count] ? [dict get $d graph_series_api.count] : 0}]
     if {![string is integer -strict $n] || $n < 0} { error "Invalid graph series count" }
     for {set i 1} {$i <= $n} {incr i} {
         set prefix "graph_series.$i."
         set fields [dict create]
-        foreach field {module_id graph_id variant_id series_id dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters source_row_ordinals style_color style_line_style} {
+        foreach field {module_id graph_id variant_id series_id dataset_id x_variable_id y_variable_id z_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters source_row_ordinals style_color style_line_style source_generation} {
             if {[dict exists $d $prefix$field]} { dict set fields $field [dict get $d $prefix$field] }
         }
         foreach key {module_id graph_id series_id} {
@@ -578,14 +670,20 @@ proc ::GX::loadManifestV2_before_level_scale {path} {
         if {![dict exists $fields style_color]} {dict set fields style_color ""}
         if {![dict exists $fields style_line_style]} {dict set fields style_line_style ""}
         # Resolve stable IDs when the session becomes available.
-        set graphSeries([graphSeriesKey $module $graph $series $variant]) $fields
+        dict set records [graphSeriesKey $module $graph $series $variant] $fields
     }
+    return $records
 }
 proc ::GX::graphSeriesPreparationIdentity {datasetId} {
+    return [_graphSeriesPreparationIdentityWithSchema $datasetId @resolve]
+}
+# A synchronous owner may reuse its already validated Variable projection.
+proc ::GX::_graphSeriesPreparationIdentityWithSchema {datasetId variables} {
     set identity [list $datasetId]
     foreach field {format storage_provider path canonical_sha256 sha256 row_count variable_schema_api_version} {lappend identity $field [datasetField $datasetId $field ""]}
     set index 0
-    foreach variable [datasetVariableSchemaV3 $datasetId] {
+    if {$variables eq {@resolve}} {set variables [datasetVariableSchemaV3 $datasetId]}
+    foreach variable $variables {
         incr index
         set variable [dict remove $variable display_label semantic_source semantic_reason]
         dict set variable storage_locator [datasetField $datasetId var${index}_storage_locator ""]
@@ -596,7 +694,10 @@ proc ::GX::graphSeriesPreparationIdentity {datasetId} {
 proc ::GX::writeStandardRuntimeConfig_before_level_scale {moduleId} {
     set path [::GX::writeStandardRuntimeConfig_before_graph_series $moduleId]
     set series {}
-    foreach graph [moduleGraphIds $moduleId] {
+    # The Dataset Plot runtime reads only scheduled Graph Series. A direct
+    # rerender supplies its selection through the existing graph workflow.
+    set graphs [expr {$moduleId eq {plot.dataset} ? [scheduledModuleGraphIds $moduleId] : [moduleGraphIds $moduleId]}]
+    foreach graph $graphs {
         foreach item [graphSeriesList $moduleId $graph "" 1] { lappend series $item }
     }
     if {![llength $series]} { return $path }
@@ -610,7 +711,7 @@ proc ::GX::writeStandardRuntimeConfig_before_level_scale {moduleId} {
         foreach field {module_id graph_id variant_id series_id dataset_id path x_variable_id y_variable_id x_name y_name x_unit y_unit x_semantic_role y_semantic_role x_value_kind x_value_format x_decimal_separator y_value_kind y_value_format y_decimal_separator axis label enabled order time_reference time_origin x_time_reference x_time_origin y_time_reference y_time_origin alignment_mode manual_offset_seconds style_color style_line_style} {
             putKV $fd $field [dict get $item $field]
         }
-        foreach field {family_variable_id secondary_variable_id ordering_variable_id} {
+        foreach field {family_variable_id secondary_variable_id ordering_variable_id z_variable_id z_name z_unit z_rank} {
             putKV $fd $field [expr {[dict exists $item $field] ? [dict get $item $field] : ""}]
         }
         putKV $fd source_row_ordinals [datasetPublicationV2DictDefault $item source_row_ordinals {}]

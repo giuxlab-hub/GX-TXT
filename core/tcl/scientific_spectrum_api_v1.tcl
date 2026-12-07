@@ -1,3 +1,4 @@
+# Script Bridge source contract scope: scientific_spectrum_api_v1.script_bridge_policy.json (exact page-reader callback boundary; no added authority).
 # GX-TXT Scientific Spectrum API v1 — domain-neutral one-dimensional spectrum.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SpectrumAPIv1 {
@@ -141,7 +142,18 @@ proc ::GX::SpectrumAPIv1::validate {spectrum} {
     _dict $spectrum spectrum
     set rebuilt [create $spectrum]
     foreach key {sample_count x_ordering x_min x_max spectrum_hash} {
-        if {![dict exists $spectrum $key] || [dict get $spectrum $key] ne [dict get $rebuilt $key]} {
+        if {![dict exists $spectrum $key]} {
+            error "Scientific Spectrum API v1: $key does not match spectrum data"
+        }
+        if {$key in {x_min x_max}} {
+            # A stored finite coordinate can have a different decimal spelling
+            # after serialization while retaining the exact binary64 value.
+            # Adjacent numerical values remain unequal; no tolerance is used.
+            if {[catch {_finite [dict get $spectrum $key] $key} bound] ||
+                $bound != [dict get $rebuilt $key]} {
+                error "Scientific Spectrum API v1: $key does not match spectrum data"
+            }
+        } elseif {[dict get $spectrum $key] ne [dict get $rebuilt $key]} {
             error "Scientific Spectrum API v1: $key does not match spectrum data"
         }
     }

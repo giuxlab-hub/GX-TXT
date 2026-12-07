@@ -1,6 +1,8 @@
+# Script Bridge operation policy: dataset_viewer_api_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Read-only consultation of canonical identities; no publication/write callback.
 namespace eval ::GX::DatasetViewer {variable serial 0;variable state;variable previewImage {};variable previewJob {};variable retiring {};variable retireSerial 0}
+source [file join [file dirname [info script]] dataset_scientific_read_gui_v1.tcl]
 proc ::GX::datasetViewerApiInfo {} {
     return [dict create api_id DATASET_VIEWER_API_v1 api_version 1 host_only 1 operations {datasetViewerDescribe datasetViewerReference datasetViewerOpenReference datasetViewerOpen datasetViewerOpenMolecule datasetMediaViewerOpenResource datasetMediaViewerOpenArtifact datasetMediaViewerInspect datasetViewerClose} host_arguments [dict create datasetViewerDescribe {datasetId} datasetViewerReference {datasetId} datasetViewerOpenReference {reference} datasetViewerOpen {datasetId} datasetViewerOpenMolecule {datasetId} datasetMediaViewerOpenResource {reference {title {Managed Document PDF}}} datasetMediaViewerOpenArtifact {source container {title {Library PDF}}} datasetMediaViewerInspect {owner} datasetViewerClose {owner {onClosed {}}}] result_contract [dict create datasetViewerReference {Exact canonical Dataset reference pinned to the current public Session path, Dataset ID, payload SHA revision and contract. No new Session identity or publication.} datasetViewerOpenReference {Validate exact current Session and pinned Dataset revision/optional SHA/contract, then delegate to the existing Dataset Viewer owner. Missing or stale targets refuse without opening or switching a Session.} datasetViewerDescribe {Canonical Dataset contract, format, target, read_only and revision metadata; no publication.} datasetViewerOpen {Existing registered canonical Dataset viewer owner; geometry.sketch retains its editing viewer.} datasetViewerOpenMolecule {Existing enabled Molecule Viewer opened with the exact canonical molecular.structure Dataset ID; no source conversion or implicit publication. Its ordinary Open 3D structure action provides chemical representations and conformers.} datasetMediaViewerOpenResource {Opaque shared managed-PDF reader owner; validates current Document, generation, Session and PDF resource bytes. No Dataset is created.} datasetMediaViewerOpenArtifact {Embedded read-only existing PDF reader for a live host-owned temporary Resource artifact; no Session, Dataset or Workspace creation.} datasetMediaViewerInspect {Read-only public PDF receipt; managed source identifies Document/resource without Dataset ID, child process IDs or native control coordinates.} datasetViewerClose {Close existing viewer; optional trusted command prefix runs after any owned media process drains and is reaped.}] profiles [dict create managed_artifact_pdf [dict create source_kind managed_artifact format pdf embedded 1 session_required 0 implicit_publication 0] molecular_structure [dict create contract molecular.structure module_id viewer.molecule_3d viewer_id molecule_3d implicit_publication 0] managed_document_pdf [dict create source_kind managed_resource format pdf title_default {Managed Document PDF} runtime_owner existing_dataset_media_reader implicit_publication 0]]]
 }
@@ -10,7 +12,9 @@ proc ::GX::datasetViewerDescribe {datasetId} {
     set format [string tolower [dict get $payload format]]
     set media [datasetField $datasetId media_type {}]
     set kind unsupported
-    if {$contract eq "geometry.sketch"} {set kind sketch
+    if {$contract eq {electronics.heatsink}} {set kind heatsink
+    } elseif {$contract eq {electronics.component.record}} {set kind electronic_component
+    } elseif {$contract eq "geometry.sketch"} {set kind sketch
     } elseif {$format eq "pdf"||$contract eq "document.pdf"} {set kind pdf
     } elseif {$format in {stl obj step stp vtp vtu vti}||$contract in {geometry.mesh model.cad field.scalar_3d field.scalar_grid}} {set kind mesh
     } elseif {$contract in {molecular.structure structure.crystal}} {set kind structure
@@ -19,7 +23,9 @@ proc ::GX::datasetViewerDescribe {datasetId} {
     } elseif {[string match audio/* $media]||$contract in {audio.source audio.waveform}} {set kind audio
     } elseif {$contract in {document.text code.source}||[string match text/* $media]&&$format ni {csv tsv}} {set kind text
     } elseif {$contract in {table.generic timeseries.table curve_family.table curve3d.table}||[string match spectrum.* $contract]||$format in {csv hdf5 h5}} {set kind scientific}
-    return [dict create api_id DATASET_VIEWER_API_v1 dataset_id $datasetId contract $contract format $format media_type $media target $kind read_only [expr {$kind ne "sketch"}] implicit_publication 0 revision [dict get $payload sha256]]
+    set editable [expr {$kind eq {sketch} || ($kind in {electronic_component heatsink} && [datasetField $datasetId source_module {}] eq {acq.electronics_component} &&
+        [datasetField $datasetId acquisition_handler_api_version {}] eq {1} && ![string is true -strict [datasetField $datasetId immutable 0]])}]
+    return [dict create api_id DATASET_VIEWER_API_v1 dataset_id $datasetId contract $contract format $format media_type $media target $kind read_only [expr {!$editable}] implicit_publication 0 revision [dict get $payload sha256]]
 }
 proc ::GX::datasetViewerReference {datasetId} {
     set session [sessionInspectionCurrentSession]
@@ -53,6 +59,11 @@ proc ::GX::datasetViewerOpenReference {reference} {
 }
 proc ::GX::datasetViewerOpen {datasetId} {
     set info [datasetViewerDescribe $datasetId]
+    if {[dict get $info contract] eq {electronics.component.record}} {
+        set reference [dict create kind canonical_dataset session_id [sessionInspectionCurrentSession] dataset_id $datasetId \
+            revision [dict get $info revision] contract [dict get $info contract]]
+        return [viewerOpen viewer.electronic_component_editor electronic_component_editor [dict create dataset_reference $reference]]
+    }
     set resolution [contractVisualizerResolve [dict get $info contract] open $datasetId]
     if {[dict get $resolution status] eq {selected}} {return [contractVisualizerOpen $datasetId $resolution]}
     if {[dict get $resolution status] in {missing_provider conflict}} {return [datasetConsultationOpen $datasetId $info]}
@@ -85,7 +96,10 @@ proc ::GX::datasetPreviewOpenMoleculeCurrent {} {
 proc ::GX::datasetPreviewOpenCurrent {} {
     lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode id
     if {$mode ne "imported"||$id eq {}} {error {Activate an imported canonical Dataset. Pending sources support Preview only.}}
-    return [datasetViewerOpen $id]
+    if {[datasetField $id contract {}] in {electronics.component.record electronics.heatsink}} {
+        return [datasetViewerOpen $id]
+    }
+    return [::GX::ScientificRead::openDataset $id]
 }
 proc ::GX::datasetPreviewUpdateOpenButton {} {
     set w .top.nb.channels.browser.tools.open
@@ -138,6 +152,7 @@ proc ::GX::datasetViewerMetadataIdentity {session id} {
     return $ordered
 }
 proc ::GX::datasetViewerStamp {id path} {
+    if {[set lock [_datasetLockRead $::GX::currentSession $id]] ne {}} {return [list locked [dict get $lock token]]}
     if {[datasetField $id storage_provider {}] eq "remote"} {return [list remote [datasetField $id remote_node_id] [datasetField $id remote_session_id] [datasetField $id remote_revision] [datasetVariableSchemaV3 $id]]}
     file stat $path stat
     # Coordinate and Preview preferences share the metadata resource, but only
@@ -190,7 +205,7 @@ proc ::GX::datasetViewerWatch {w} {
     variable ::GX::DatasetViewer::state
     if {![info exists state($w,id)]} return
     if {[info exists state($w,previewChoice)]&&$state($w,previewChoice) ne $::GX::variableDatasetChoice} {datasetViewerClose $w;return}
-    if {[catch {datasetViewerCheck $w;scientificDatasetViewerCoordinateRefresh $w} reason]} {datasetViewerClose $w;setStatus $reason 100;return}
+    if {[catch {datasetViewerCheck $w;scientificDatasetViewerCoordinateRefresh $w} reason]} {datasetViewerCloseWithStatus $w $reason;return}
     if {![info exists state($w,id)]} return
     set state($w,watch) [after 1000 [list ::GX::datasetViewerWatch $w]]
 }
@@ -459,7 +474,7 @@ proc ::GX::scientificDatasetInspectionBuild {w} {
         set values {}
         foreach key {variable_id canonical dtype unit semantic_role coordinate_role rank shape} {
             set value [datasetPublicationV2DictDefault $variable $key {}]
-            if {$key eq {canonical} && [datasetPublicationV2DictDefault $variable display_label {}] ne {}} {set value [dict get $variable display_label]}
+            if {$key eq {canonical}} {set value [_datasetVariableDisplayName $variable]}
             lappend values $value
         }
         $tree insert {} end -values $values
@@ -602,8 +617,7 @@ proc ::GX::scientificDatasetViewerAxisLabels {w {series @current} {context @curr
         set names {};set unit {}
         foreach vid $variables {
             set variable [datasetVariableV3ById $state($w,id) $vid]
-            set name [datasetPublicationV2DictDefault $variable display_label {}]
-            if {$name eq {}} {set name [dict get $variable canonical]}
+            set name [_datasetVariableDisplayName $variable]
             if {$name ni $names} {lappend names $name}
             set unit [dict get $variable unit]
             if {$context ne {}} {set unit [dict get [scientificDatasetCoordinateSettings $context $vid] display_unit]}
@@ -627,8 +641,7 @@ proc ::GX::scientificDatasetViewerSummary {w args} {
     foreach axis {x y} {
         if {$state($w,$axis) eq {}} {lappend parts "[string toupper $axis]: choose a Variable";continue}
         if {[catch {set v [datasetVariableV3ById $state($w,id) $state($w,$axis)]}]} continue
-        set label [datasetPublicationV2DictDefault $v display_label {}]
-        if {$label eq {}} {set label [dict get $v canonical]}
+        set label [_datasetVariableDisplayName $v]
         if {[dict get $v unit] ne {}} {append label " ([dict get $v unit])"}
         lappend parts "[string toupper $axis]: $label"
     }
@@ -683,8 +696,7 @@ proc ::GX::scientificDatasetViewerModel {w series context} {
     foreach item $series {
         set y [dict get $item y]
         set variable [datasetVariableV3ById $state($w,id) $y]
-        set label [datasetPublicationV2DictDefault $variable display_label [dict get $variable canonical]]
-        if {$label eq {}} {set label [dict get $variable canonical]}
+        set label [_datasetVariableDisplayName $variable]
         if {[dict get $item member] ne {}} {append label " · [dict get $item member]"}
         lappend records [dict create id trace_$index y_variable_id $y label $label filters [dict get $item filters] source_descriptor [dict get $item source_descriptor] display [dict get $item display]]
         incr index
@@ -1320,6 +1332,9 @@ proc ::GX::datasetViewerLinkedSourceIdentity {session id} {
     return $identity
 }
 proc ::GX::datasetViewerScientificIdentity {id} {
+    if {[set lock [_datasetLockRead $::GX::currentSession $id]] ne {}} {
+        return [_datasetLockPreviewIdentity $::GX::currentSession $lock viewer_source]
+    }
     set storage [datasetProviderFor $id];set location {}
     if {$storage eq "remote"} {set location [list [datasetField $id remote_node_id] [datasetField $id remote_session_id] [datasetField $id remote_revision]]} else {
         set path [datasetResolvePath $::GX::currentSession $id]
@@ -1331,4 +1346,16 @@ proc ::GX::datasetViewerScientificIdentity {id} {
         lappend identity linked_source [datasetViewerLinkedSourceIdentity $::GX::currentSession [dict get $metadata curve_digitizer.source_dataset_id]]
     }
     return $identity
+}
+
+# A compact Dataset XYZ diagnostic belongs to the preview that raised it.
+proc ::GX::datasetViewerCloseWithStatus {w reason} {
+    variable ::GX::DatasetViewer::state
+    if {[info exists state($w,xyzAxes)] && [info exists state($w,hostParent)] &&
+        $state($w,hostParent) eq {.top.nb.preview.live.panes.plot}} {
+        native3DPreviewFailure $w $reason
+    } else {
+        datasetViewerClose $w
+        setStatus $reason 100
+    }
 }

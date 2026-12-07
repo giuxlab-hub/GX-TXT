@@ -42,15 +42,68 @@ proc bridgeReadNode {fd} {
         default {error "invalid PlotSpec transport node '$type'"}
     }
 }
+proc bridgeVariantDestination {module graph variant} {
+    if {![info exists ::env(GXTXT_PROGRESS_MODULE_ID)] || $::env(GXTXT_PROGRESS_MODULE_ID) ne $module ||
+        ![::GX::plotVariantSupports $module $graph] || ![::GX::plotVariantExists $module $graph $variant] ||
+        [::GX::plotVariantDataModel $module $graph] ne "module_cache"} {
+        error {The PNG destination must be a registered module-cache variant of the running module}
+    }
+    set destination [::GX::plotVariantArtifact $module $graph $variant]
+    if {[file isdirectory $destination] || [string tolower [file extension $destination]] ne ".png"} {
+        error {Module variant output requires a PNG file destination}
+    }
+    return $destination
+}
+
+proc bridgePngSize {path} {
+    set stream [open $path rb]
+    try {set header [read $stream 24]} finally {close $stream}
+    if {[binary scan $header H16x4a4II signature chunk width height] != 4 ||
+        $signature ne "89504e470d0a1a0a" || $chunk ne "IHDR" || $width < 1 || $height < 1} {
+        error {The Plot Dataset renderer did not produce a valid PNG header}
+    }
+    return [list $width $height]
+}
+
+proc bridgePublishVariantPng {artifact destination expected} {
+    lassign $expected width height
+    set dimensions [dict create width_px $width height_px $height]
+    if {[file isdirectory $destination]} {error {Module variant PNG destination is a directory}}
+    set channel [file tempfile tmp [file join [file dirname $destination] .variant-png-]]
+    close $channel
+    set stage "$tmp.capture"
+    try {
+        if {[bridgePngSize $artifact] ne $expected} {
+            ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v3
+            ::GX::PlotDatasetAPIv3::captureForArtifact $artifact $stage $dimensions
+            set image [file join $stage graph.png]
+            set actual [bridgePngSize $image]
+            if {$actual ne $expected} {
+                error "Module variant requested [join $expected x] pixels. The renderer produced [join $actual x]."
+            }
+        } else {
+            file copy -force -- $artifact $tmp
+            set image $tmp
+        }
+        file rename -force -- $image $destination
+    } finally {
+        file delete -force -- $stage $tmp
+    }
+}
+
 proc bridgePersistSession {session} {
     set metadata [file join $session metadata]
     file mkdir $metadata
     ::GX::writeManifest [file join $metadata manifest.ini]
+    # Reuse the original Script Bridge notification consumed by Plots Refresh.
+    # Publish it only after the authoritative manifest was successfully saved.
+    set fd [open [file join $metadata .script_bridge_graph_update] w]
+    try {puts $fd plot_dataset_v2} finally {close $fd}
 }
 
 if {[catch {
-    if {[llength $argv] ni {8 9}} {
-        error "plot.dataset bridge requires SESSION ACTION KIND SOURCE_VARIANT GRAPH_ID VARIANT_ID RENDER REQUEST_FILE ?PROVIDER_KEY?"
+    if {[llength $argv] ni {8 9 14}} {
+        error "plot.dataset bridge requires SESSION ACTION KIND SOURCE_VARIANT GRAPH_ID VARIANT_ID RENDER REQUEST_FILE ?PROVIDER_KEY? ?MODULE GRAPH VARIANT WIDTH HEIGHT?"
     }
     lassign $argv session action kind sourceVariant graphId variantId doRender requestPath providerKey
     set session [file normalize $session]
@@ -85,6 +138,16 @@ if {[catch {
     # never let those temporary globals replace a validated caller argument.
     lassign $::GXPlotDatasetV2Bridge::request session action kind sourceVariant graphId variantId doRender requestPath providerKey
     set session [file normalize $session]
+
+    set moduleVariant [lrange $::GXPlotDatasetV2Bridge::request 9 11]
+    set expectedSize [lrange $::GXPlotDatasetV2Bridge::request 12 13]
+    if {[llength $moduleVariant]} {
+        if {$action ne "ensure" || !$doRender} {error {Module variant output requires a rendered ensure request}}
+        foreach pixels $expectedSize {
+            if {![string is integer -strict $pixels] || $pixels < 1} {error {Invalid resolved module variant PNG dimensions}}
+        }
+        set destination [bridgeVariantDestination {*}$moduleVariant]
+    }
 
     set spec ""
     if {$requestPath ne ""} {
@@ -133,9 +196,14 @@ if {[catch {
     }
     set artifacts [::GX::PlotDatasetAPIv2::artifacts $ref]
     set artifact [dict get $artifacts graph_artifact]
-    puts [join [list RESULT [bridgeEncode [dict get $ref graph_id]] [bridgeEncode [dict get $ref variant_id]] \
+    set response [list RESULT [bridgeEncode [dict get $ref graph_id]] [bridgeEncode [dict get $ref variant_id]] \
         [bridgeEncode $artifact] [bridgeEncode [dict get $artifacts output_dir]] \
-        [bridgeEncode [dict get $artifacts render_cache]] [bridgeEncode [dict get $artifacts summary]]] \t]
+        [bridgeEncode [dict get $artifacts render_cache]] [bridgeEncode [dict get $artifacts summary]]]
+    if {[llength $moduleVariant]} {
+        bridgePublishVariantPng $artifact $destination $expectedSize
+        lappend response [bridgeEncode $destination]
+    }
+    puts [join $response \t]
     flush stdout
 } message options]} {
     bridgeError $message

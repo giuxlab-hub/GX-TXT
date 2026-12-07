@@ -1,3 +1,14 @@
+## 2.21.23 — Direct native profile transfer
+
+- Expose saved, open primitive and profile identities to Section Profiles through the host-only handoff API.
+- Preserve exact Native2D geometry and coordinate provenance, validate stale captures, and reuse verified resources for unchanged analytic primitives.
+
+## DEV112 P012
+
+- Curve Workbench can save a section draft from 3D Studio with its orthographic reference image and source provenance.
+
+An accepted-model transfer preserves the retained fit separately from editable geometry. If copying or validating the new Workspace fails, rollback checks the destination generation and revision. Cancelling a window switch leaves the current editor intact.
+
 ## 2.21.20 — DEV111-P026
 
 - Clear an unsaved named draft through its existing native History journal;

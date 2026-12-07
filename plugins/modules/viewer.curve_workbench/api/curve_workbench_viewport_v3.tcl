@@ -244,6 +244,7 @@ proc ::GX::CurveWorkbench::_newWorkspace {w} {
 proc ::GX::CurveWorkbench::_newWorkspaceApply {w values} {
     set name [::GX::_workspaceName [dict get $values name]]
     set configuration [_coordinateConfigurationNormalize [dict remove $values name]]
+    ::GX::_nativeWorkspaceWriteAllowed
     _close $w
     if {[winfo exists $w]} {return $w}
     set next [open [dict create workspace_id new workspace_name $name coordinate_configuration $configuration]]
@@ -361,7 +362,22 @@ proc ::GX::CurveWorkbench::_imageCalibrationApply {w id points before values} {
 }
 proc ::GX::CurveWorkbench::_workspacePreview {w} {
     variable st;_flushWorkspace $w
-    set resource [::GX::native2DCanvasPreview $st($w,scene) $st($w,document) fit {width 480 height 300}]
+    set scene $st($w,scene)
+    set background [::GX::uiFieldColorComposite [::GX::uiFieldColorFromRGBA [::GX::Native2D::core background $scene]] #FFFFFF]
+    set styles {};set index 0
+    dict for {id record} $st($w,curves) {
+        set native [dict get $record native]
+        if {![_curveVisible $w $record]} {
+            dict set styles $native [dict create visible 0]
+            continue
+        }
+        set style [_coordinateCurveStyle $w $id $index $background]
+        dict set style points_only [expr {[::GX::datasetPublicationV2DictDefault $record display_style straight] eq {points}}]
+        dict set style visible 1
+        dict set styles $native $style
+        incr index
+    }
+    set resource [::GX::_native2DCanvasPreviewStyled $scene $st($w,document) fit {width 480 height 300} $styles]
     ::GX::sessionWorkspacePreviewSet $st($w,document) $resource
     set st($w,status) {Session workspace scene preview refreshed; UI chrome and transient feedback are excluded.}
     return $resource

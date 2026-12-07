@@ -189,9 +189,10 @@ proc ::GX::projectCreate {name {description ""} {tags ""} {author ""}} {
 }
 
 proc ::GX::projectDefaultStoragePath {id} {
-    variable cfg
-    set root [expr {[info exists cfg(output_root)] ? [string trim $cfg(output_root)] : ""}]
-    if {$root eq ""} { error "Set the Session / Project root in Configuration before creating a Project." }
+    set root [workspaceGlobalProjectRoot]
+    if {$root eq ""} {
+        error {In Configuration → Storage → Storage Profiles, set Project root in a global profile and choose Save & Apply before creating a Project.}
+    }
     return [file normalize [file join $root $id]]
 }
 
@@ -202,16 +203,18 @@ proc ::GX::projectStoragePath {id} {
     return [file normalize $path]
 }
 
-proc ::GX::projectSessionsRoot {id} {
+proc ::GX::projectSessionsRoot {id {prepare 1}} {
     variable projectCatalog
     set path [projectStoragePath $id]
-    file mkdir [file join $path Sessions]
+    set root [file join $path Sessions]
+    if {!$prepare} {return $root}
+    file mkdir $root
     if {![info exists projectCatalog($id,storage_path)] || $projectCatalog($id,storage_path) eq ""} {
         set projectCatalog($id,storage_path) $path
         projectSaveRegistry
         projectWriteMetadata $id
     }
-    return [file join $path Sessions]
+    return $root
 }
 
 proc ::GX::projectWriteMetadata {id} {
@@ -646,7 +649,11 @@ proc ::GX::saveCurrentSessionConfig {} {
     if {$pid ne "" && [projectExists $pid] && $currentSession ne "" && [file isdirectory $currentSession]} {
         set eid [projectEnsureCurrentExperimentId]
         set cfg(experiment_project) [projectField $pid name]
-        projectAssociateExperiment $pid $eid $currentSession $cfg(experiment_name)
+        # The transactional Manifest writer saves this same membership with
+        # the configuration. Older hosts still require the separate API call.
+        if {![llength [info commands ::GX::_projectValidateManifestAssociation]]} {
+            projectAssociateExperiment $pid $eid $currentSession $cfg(experiment_name)
+        }
     }
     return [::GX::saveCurrentSessionConfig_before_project_api_v1]
 }
@@ -664,6 +671,7 @@ proc ::GX::rebuildNativeExperimentGui {} {
     ::GX::rebuildNativeExperimentGui_before_project_api_v1
     set f .top.nb.exp
     if {![winfo exists $f]} return
+    $f.l2 configure -text {Date (YYYY-MM-DD recommended)}
     catch {destroy $f.l1}
     catch {destroy $f.e1}
     ttk::label $f.projectLabel -text "Project"

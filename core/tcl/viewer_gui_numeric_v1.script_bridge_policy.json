@@ -1,0 +1,294 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_numeric_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericDiscover",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the live Numeric form Dataset/Variable selections and updates its declared choice/status controls. The GUI form/control context is required even though the underlying Dataset and Numeric metadata remain separate public owners.",
+      "owner_symbol": "::GX::viewerGuiDesignNumericDiscover",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+        "line": 103,
+        "end_line": 114,
+        "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+        "symbol": "::GX::viewerGuiDesignNumericDiscover",
+        "arguments": "window form",
+        "body_sha256": "6befa7310c1089daeef3cd671d27217bbacddb0769a8130f5471d18e419bd81f",
+        "function_sha256": "7b57398865814a922e33bc3a3c3032a76b9ed6a48e9a2d650204bff45883d8d0",
+        "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 103,
+          "end_line": 114,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "symbol": "::GX::viewerGuiDesignNumericDiscover",
+          "arguments": "window form",
+          "body_sha256": "6befa7310c1089daeef3cd671d27217bbacddb0769a8130f5471d18e419bd81f",
+          "function_sha256": "7b57398865814a922e33bc3a3c3032a76b9ed6a48e9a2d650204bff45883d8d0",
+          "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "source_context_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588",
+      "source_qualification": "Current source-only binding. Optional application preferences, visibility and action vetoes use registered generic extension hooks; generic CORE owns the original live component/lifetime/History/security checks. No application identity or controller is required by this host operation. Existing operation decision unchanged; no runtime/full coverage claim."
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericEvaluate",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Captures the live Numeric form request, creates an owner-bound canonical result Document and updates the Viewer domain state/status after scientific source guards. It is the host presentation transaction rather than the underlying portable Numeric calculation.",
+      "owner_symbol": "::GX::viewerGuiDesignNumericEvaluate",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+        "line": 233,
+        "end_line": 266,
+        "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+        "body_sha256": "761978ac96f30e15af81eb7416a0ecce34957c6dd45c0a911b808724814df383"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 233,
+          "end_line": 266,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "body_sha256": "761978ac96f30e15af81eb7416a0ecce34957c6dd45c0a911b808724814df383",
+          "symbol": "::GX::viewerGuiDesignNumericEvaluate"
+        },
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 242,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "source_text": "set doc [interactiveDocumentCreate [dict get $::GX::ViewerGui::instances $window module] [dict get $::GX::ViewerGui::instances $window provider] $format 1 [dict create state empty]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericStatistics",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the result Document owned by the live Numeric form, reads its statistic selection and stores/displays the guarded result in that Viewer context. The scientific Numeric call alone does not grant its form/result-owner/widget lifetime.",
+      "owner_symbol": "::GX::viewerGuiDesignNumericStatistics",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+        "line": 267,
+        "end_line": 280,
+        "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+        "body_sha256": "4b7d218e6a0d4a9a6badf16862dad6b31babc8e9b3996a63322bbaaee2907771"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 267,
+          "end_line": 280,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "body_sha256": "4b7d218e6a0d4a9a6badf16862dad6b31babc8e9b3996a63322bbaaee2907771",
+          "symbol": "::GX::viewerGuiDesignNumericStatistics"
+        },
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 223,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "source_text": "foreach key {module provider} {if {[dict get $doc ${key}_id] ne [dict get $::GX::ViewerGui::instances $window $key]} {error {Numeric result belongs to another Viewer owner}}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericCompare",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the live form observed-variable/floor controls, resolves its owner-bound captured result and stores/displays residual metrics after source guards. The form/window ownership is separate from the portable Numeric residual calculation.",
+      "owner_symbol": "::GX::viewerGuiDesignNumericCompare",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+        "line": 281,
+        "end_line": 295,
+        "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+        "body_sha256": "6879cff737e1dfb05644353861e9a8257bc0889c89f4687f5a74a76245519676"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 281,
+          "end_line": 295,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "body_sha256": "6879cff737e1dfb05644353861e9a8257bc0889c89f4687f5a74a76245519676",
+          "symbol": "::GX::viewerGuiDesignNumericCompare"
+        },
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 223,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "source_text": "foreach key {module provider} {if {[dict get $doc ${key}_id] ne [dict get $::GX::ViewerGui::instances $window $key]} {error {Numeric result belongs to another Viewer owner}}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignNumericPublish",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Publishes the result owned by the live Numeric form under that Viewer module and source guard, then updates its Dataset selector/domain state. The GUI owner/callback/selector transaction cannot be replaced by arbitrary worker window arguments.",
+      "owner_symbol": "::GX::viewerGuiDesignNumericPublish",
+      "owner_signature": "window form datasetComponent",
+      "source": {
+        "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+        "line": 296,
+        "end_line": 348,
+        "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+        "body_sha256": "b59d19a37baf268210b1cf7413dd845e06f9f349aa7a7499b04935845157ef32"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 296,
+          "end_line": 348,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "body_sha256": "b59d19a37baf268210b1cf7413dd845e06f9f349aa7a7499b04935845157ef32",
+          "symbol": "::GX::viewerGuiDesignNumericPublish"
+        },
+        {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 318,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "source_text": "set plan [datasetPublicationV2Prepare $::GX::currentSession [dict get $::GX::ViewerGui::instances $window module] $definition]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ],
+  "historical_application_coupling_policy_before_p006_extraction": {
+    "classification": "HISTORICAL_SOURCE_EVIDENCE_NOT_CURRENT_CORE_IMPLEMENTATION",
+    "operations": [
+      {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiDesignNumericDiscover",
+        "provider_version": "0.9.8.10-dev-112",
+        "decision": "HOST_ONLY",
+        "reason": "Reads the live Numeric form Dataset/Variable selections and updates its declared choice/status controls. The GUI form/control context is required even though the underlying Dataset and Numeric metadata remain separate public owners.",
+        "owner_symbol": "::GX::viewerGuiDesignNumericDiscover",
+        "owner_signature": "window form",
+        "source": {
+          "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+          "line": 103,
+          "end_line": 114,
+          "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+          "body_sha256": "6befa7310c1089daeef3cd671d27217bbacddb0769a8130f5471d18e419bd81f"
+        },
+        "source_references": [
+          {
+            "path": "core/tcl/viewer_gui_numeric_v1.tcl",
+            "line": 103,
+            "end_line": 114,
+            "sha256": "e685e60f90d84a4497a83cdc536048ec74a1b5fdf9125e7b167982cc54bccbce",
+            "body_sha256": "6befa7310c1089daeef3cd671d27217bbacddb0769a8130f5471d18e419bd81f",
+            "symbol": "::GX::viewerGuiDesignNumericDiscover"
+          },
+          {
+            "path": "core/tcl/viewer_gui_design_v1.tcl",
+            "line": 1906,
+            "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+            "source_text": "set result {};set design [dict get $::GX::ViewerGui::instances $window design]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          },
+          {
+            "path": "core/tcl/viewer_gui_design_v1.tcl",
+            "line": 1909,
+            "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+            "source_text": "if {[dict get $component type] eq {api_catalog} && [dict exists $::GX::ViewerGui::instances $window widgets $id]} {dict set result $id [apiBrowserCapture [dict get $::GX::ViewerGui::instances $window widgets $id]];continue}",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          },
+          {
+            "path": "core/tcl/viewer_gui_design_v1.tcl",
+            "line": 1910,
+            "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+            "source_text": "if {[dict get $component type] eq {tabs} && [dict exists $::GX::ViewerGui::instances $window widgets $id]} {",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          },
+          {
+            "path": "core/tcl/viewer_gui_design_v1.tcl",
+            "line": 393,
+            "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+            "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $id]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+            "current_source_semantic_qualification": "Earlier source drift lets the original SII presentation preference owner project component visibility into the existing interface-state capture. Schema/capture hooks and actual GUI/window/Session authority remain original; no canonical science replay, new callback/path or data-owner implementation is introduced. The latest Source patch leaves this capture body unchanged."
+          }
+        ],
+        "guarded_public_alternative": null,
+        "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+        "language_status": {
+          "Python": "HOST_INTERFACE_NOT_REGISTERED",
+          "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+          "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+        }
+      }
+    ],
+    "policy_preimage_sha256": "9ce7fa1fc6f5204134691d996d6ffe0a7836368a2057750a454711a8410e555f"
+  },
+  "p006_generic_extension_scope": "Only the previously application-coupled operation rows are rebound; other scoped evidence is not promoted and all operation decisions are unchanged."
+}

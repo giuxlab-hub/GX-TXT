@@ -3,6 +3,15 @@ function info=pd_runtime_info(cfg)
 % 2D scientific bindings are resolved exclusively through Graph Series API v1.
 % SPDX-License-Identifier: GPL-3.0-or-later
   info=struct();
+  [series,has_z]=pd_graph_series_defs(cfg,'plot.dataset.xyz');
+  info.xyz_series=[];
+  if(has_z)
+    if(isempty(series)),error('plot.dataset: no enabled 3D series');endif
+    for k=1:numel(series)
+      if(isempty(series(k).z_variable_id)),error("plot.dataset: assign a Z variable to series '%s' or disable it",series(k).series_id);endif
+    endfor
+    info.xyz_series=series;
+  endif
   info.session=strtrim(gxtxt_ini_get(cfg,'runtime.session',''));
   info.source_path=strtrim(gxtxt_ini_get(cfg,'analysis_source.primary.path',''));
   if(isempty(info.source_path)),info.source_path=strtrim(gxtxt_ini_get(cfg,'dataset.path',''));endif
@@ -13,7 +22,7 @@ function info=pd_runtime_info(cfg)
   % CORE 0.9.7.22 still requires a primary Analysis Source for the Standard
   % Module lifecycle. It is used here only by the current 3D binding model;
   % 2D data loading is driven by Graph Series Dataset IDs and Variable IDs.
-  if(!isempty(info.source_path)&&exist(info.source_path,'file')!=2)
+  if(isempty(info.xyz_series)&&!isempty(info.source_path)&&exist(info.source_path,'file')!=2)
     error('plot.dataset: canonical primary source file is missing: %s',info.source_path);
   endif
   info.x=pd_binding(cfg,'x');info.y=pd_binding(cfg,'y');info.z=pd_binding(cfg,'z');

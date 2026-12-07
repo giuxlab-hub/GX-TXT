@@ -276,9 +276,11 @@ proc ::GX::ScientificWorksheet::_v1__parsePrimary {book tokens indexVar stack} {
         if {![string is integer -strict $row] || $row < 1} {error "Named column requires a positive integer row."}
         return [_evalCell $book "[dict get $book columns $value]$row" $stack]
     }
+    # Named ranges and columns keep their existing priority over bare constants.
+    if {$value in {pi e}} {return [_value [::GX::ScientificWorksheet::Elementary::constant $value]]}
     error "Unknown formula name '$value'."
 }
-proc ::GX::ScientificWorksheet::_v1_functionCatalog {{query ""}} {
+proc ::GX::ScientificWorksheet::_v1_functionCatalog {{query ""} {exact 0}} {
     set out [dict create]
     foreach {provider api namespace prefix} {
         math.numeric NUMERIC_API_v1 NumericAPIv1 numeric
@@ -287,7 +289,13 @@ proc ::GX::ScientificWorksheet::_v1_functionCatalog {{query ""}} {
         math.magnetics MAGNETICS_API_v1 MagneticsAPIv1 magnetics
     } {
         ::GX::modulePublicApiActivate $provider $api
-        foreach id [::GX::${namespace}::listOperations] {
+        if {$exact && ![string match "$prefix.*" $query]} continue
+        set ids [::GX::${namespace}::listOperations]
+        if {$exact && $prefix ne "numeric"} {
+            set id [string range $query [expr {[string length $prefix]+1}] end]
+            set ids [expr {$id in $ids ? [list $id] : {}}]
+        }
+        foreach id $ids {
             set meta [::GX::${namespace}::operationMetadata $id]
             if {$prefix eq "numeric"} {
                 if {[lsearch -exact [dict get $meta flags] expression] < 0 || [dict get $meta expression_name] eq ""} continue
@@ -295,7 +303,7 @@ proc ::GX::ScientificWorksheet::_v1_functionCatalog {{query ""}} {
                 set name "$prefix.[dict get $meta expression_name]"
                 if {[dict exists $out $name]} continue
             } else {set name "$prefix.$id"}
-            if {$query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"]} continue
+            if {$exact ? ($name ne $query) : ($query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"])} continue
             dict set meta worksheet_name $name
             dict set meta provider_id $provider
             dict set out $name $meta
@@ -309,14 +317,68 @@ proc ::GX::ScientificWorksheet::_v1_functionCatalog {{query ""}} {
         empty {Supply an empty optional scientific API operand} {}
         field {Select one named public API result field} {result field_name}
     } {
-        if {$query ne "" && ![string match -nocase "*$query*" "$name $summary"]} continue
+        if {$exact ? ($name ne $query) : ($query ne "" && ![string match -nocase "*$query*" "$name $summary"])} continue
         dict set out $name [dict create id $name worksheet_name $name provider_id viewer.scientific_worksheet api_id SCIENTIFIC_WORKSHEET_API_v1 summary $summary arguments $arguments shape_semantics data_only unit_behavior caller_owned]
     }
     return $out
 }
+# Apply the same public unit arithmetic plan as scalar multiplication.
+# The numerical provider still owns elementwise multiplication and broadcasting.
+proc ::GX::ScientificWorksheet::_multiplyPhysicalArrays {left right} {
+    foreach item [list $left $right] {
+        if {[dict get $item kind] ni {scalar vector matrix}} {
+            error {Multiplication requires real scalar, vector or matrix operands}
+        }
+        if {[dict exists $item mixed_units] && [dict get $item mixed_units]} {
+            error {Multiplication requires homogeneous operand units; convert explicitly first}
+        }
+    }
+    set plan [::GX::unitRegistryArithmeticPlan * [dict get $left unit] [dict get $right unit]]
+    set operands {}
+    set matrixShape {}
+    foreach item [list $left $right] factor [list [dict get $plan left_scale] [dict get $plan right_scale]] {
+        set kind [dict get $item kind]
+        set values [dict get $item value]
+        if {$factor != 1.0} {
+            set values [lmap x $values {expr {double($x)*$factor}}]
+        }
+        if {$kind eq {matrix}} {
+            lassign [dict get $item shape] nr nc
+            if {$nr<1 || $nc<1 || $nr*$nc!=[llength $values]} {error {Invalid matrix multiplication operand shape}}
+            if {$nr*$nc>1} {set matrixShape [list $nr $nc]}
+            set rows {}
+            for {set i 0} {$i<$nr} {incr i} {
+                lappend rows [lrange $values [expr {$i*$nc}] [expr {($i+1)*$nc-1}]]
+            }
+            set values $rows
+        }
+        lappend operands [dict create kind $kind value $values]
+    }
+    set raw [::GX::NumericAPIv1::arrayBinary multiply {*}$operands]
+    set values [dict get $raw values]
+    set unit [dict get $plan output_unit]
+    if {$unit eq {1}} {set unit {}}
+    set type [dict get [::GX::NumericAPIv1::resultTypes] values]
+    if {$type eq {matrix}} {
+        set shape [list [llength $values] [llength [lindex $values 0]]]
+        set result [_value [concat {*}$values] $unit matrix]
+        dict set result shape $shape
+        return $result
+    }
+    if {$matrixShape ne {} && [llength $values]==[expr {[lindex $matrixShape 0]*[lindex $matrixShape 1]}]} {
+        set result [_value $values $unit matrix]
+        dict set result shape $matrixShape
+        return $result
+    }
+    return [_value $values $unit [expr {[llength $values]>1?{vector}:{scalar}}]]
+}
 proc ::GX::ScientificWorksheet::_numericResult {id meta args} {
     set count [llength $args]
     if {$count < [dict get $meta arity_min] || $count > [dict get $meta arity_max]} {error "Function requires [dict get $meta arity_min]–[dict get $meta arity_max] arguments."}
+    if {$id eq {array_binary.multiply}} {return [_multiplyPhysicalArrays {*}$args]}
+    if {$id in {array_unary.sin array_unary.cos array_unary.tan} && [dict get [lindex $args 0] unit] eq {deg}} {
+        error {This trigonometric formula expects radians. Use sind/cosd/tand or deg2rad explicitly.}
+    }
     set unmapped [catch {set mapping [::GX::StatisticsV1::numericFieldMap $id]} reason mappingOptions]
     if {$unmapped&&[dict get $mappingOptions -errorcode] ne {GXTXT STATISTICS UNKNOWN_NUMERIC_OPERATION}} {return -options $mappingOptions $reason}
     if {!$unmapped} {
@@ -462,7 +524,7 @@ proc ::GX::ScientificWorksheet::_v1__call {name args} {
         set value [dict get $fields $field]
         return [_value $value "" [expr {[llength $value] > 1 ? "vector" : "scalar"}]]
     }
-    set catalog [functionCatalog $name]
+    set catalog [_formulaFunctionCatalog $name]
     if {![dict exists $catalog $name]} {error "Unknown or unsafe function '$name'. Browse Worksheet functions for supported operations."}
     set meta [dict get $catalog $name]; set id [dict get $meta id]; set provider [dict get $meta provider_id]
     if {[dict exists $meta operation_kind]&&[dict get $meta operation_kind] eq "metadata"} {error {This operation describes API result contracts and does not calculate Worksheet cell values.}}
@@ -552,18 +614,83 @@ proc ::GX::ScientificWorksheet::_v1_bindDataset {book datasetId mappings {firstR
     return [list $book $imported]
 }
 proc ::GX::ScientificWorksheet::_v1_save {book} {error {Obsolete Worksheet Workspace persistence is unsupported; use the current native Worksheet model}}
+# Script Bridge source profile listDocuments: Original nativeWorkspaceQuery scoped to scientific_worksheet and viewer.scientific_worksheet; all original ordered record fields retained as opaque Tcl UTF-8, no alternate document registry. See scientific_worksheet_api_v1.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::listDocuments {} {return [::GX::nativeWorkspaceQuery scientific_worksheet viewer.scientific_worksheet]}
 proc ::GX::ScientificWorksheet::_v1_load {id} {error {Obsolete Worksheet Workspace restore/conversion is unsupported}}
 proc ::GX::ScientificWorksheet::publish {book mappings first last datasetId {displayName ""}} {
+    return [_publishColumns $book $mappings $first $last $datasetId $displayName {}]
+}
+proc ::GX::ScientificWorksheet::tablePublicationColumns {book start end {headerRow 0}} {
+    validateBook $book
+    lassign [rectangle $start $end] left top right bottom
+    if {![string is boolean -strict $headerRow]} {error {First row as headings must be a boolean.}}
+    if {$headerRow && $top == $bottom} {error {Select at least one data row below the headings.}}
+    _rowBounds [expr {$top + bool($headerRow)}] $bottom
+    if {($right - $left + 1) * ($bottom - $top + 1) > 20000} {
+        error {Worksheet table publication supports up to 20000 cells at a time. Select a smaller rectangle.}
+    }
+    set columns {}
+    if {$headerRow} {_ensureCalculationSnapshot $book}
+    for {set c $left} {$c <= $right} {incr c} {
+        set column [_columnName $c]
+        set name $column
+        if {[dict exists $book column_metadata $column name] && [dict get $book column_metadata $column name] ne {}} {
+            set name [dict get $book column_metadata $column name]
+        }
+        if {$headerRow} {
+            set heading [_evalCell $book $column$top {}]
+            if {[dict exists $heading operation_status] && [dict get $heading operation_status] eq {stale}} {
+                error "The heading at $column$top belongs to a stale calculation."
+            }
+            switch -- [dict get $heading kind] {
+                text - scalar - boolean {if {[dict get $heading value] ne {}} {set name [dict get $heading value]}}
+                blank - missing {}
+                default {error "The heading at $column$top must be a single value."}
+            }
+        }
+        lappend columns [dict create column $column variable_id column_$column name $name]
+    }
+    return $columns
+}
+proc ::GX::ScientificWorksheet::publishTableRange {book start end datasetId {options {}}} {
+    dict for {key ignored} $options {
+        if {$key ni {display_name column_names header_row}} {error "Unknown table publication option '$key'."}
+    }
+    set header [::GX::datasetPublicationV2DictDefault $options header_row 0]
+    set names [::GX::datasetPublicationV2DictDefault $options column_names {}]
+    set mappings {}
+    set labels {}
+    foreach item [tablePublicationColumns $book $start $end $header] {
+        set column [dict get $item column]
+        set variable_id [dict get $item variable_id]
+        set name [dict get $item name]
+        if {[dict exists $names $column]} {
+            set name [dict get $names $column]
+            dict unset names $column
+        }
+        if {[string trim $name] eq {} || [regexp {[[:cntrl:]]} $name]} {
+            error "Enter a nonempty single-line name without control characters for column $column."
+        }
+        dict set mappings $variable_id $column
+        dict set labels $variable_id $name
+    }
+    if {[dict size $names]} {error "Column names fall outside the selection: [dict keys $names]."}
+    lassign [rectangle $start $end] left top right bottom
+    set displayName [::GX::datasetPublicationV2DictDefault $options display_name {}]
+    set table [dict create names $labels selection "[_columnName $left]$top:[_columnName $right]$bottom" header_row [expr {bool($header)}]]
+    return [_publishColumns $book $mappings [expr {$top + bool($header)}] $bottom $datasetId $displayName $table]
+}
+proc ::GX::ScientificWorksheet::_publishColumns {book mappings first last datasetId displayName table} {
     validateBook $book
     set session [_requireSession]
     if {[dict get $book document_id] eq ""} {error "Save the Worksheet before publication so its identity is retained."}
     set datasetId [::GX::datasetPublicationV2ValidateId dataset $datasetId]
     if {![llength $mappings]} {error "Select at least one column."}
     set values [dict create]; set units [dict create]; set sources [dict create]; set bindings [dict create]; set formulaText {};set statisticalResults {};set statisticalLinks {};set distinctStatistics {};set rowLineage {};set cellKinds {};set missingMasks {};set dataTypes {};set maskVariables {}
+    set hasData 0
     dict for {outputId col} $mappings {
         if {![regexp {^[A-Za-z][A-Za-z0-9_]*$} $outputId]} {error "Invalid output variable ID '$outputId'."}
-        set selected [columnValues $book $col $first $last]
+        set selected [_publicationColumn $book $col $first $last [expr {$table ne {}}]]
         dict set values $outputId [dict get $selected values]
         dict set units $outputId [dict get $selected unit]
         dict set rowLineage $outputId [dict get $selected row_lineage]
@@ -574,10 +701,42 @@ proc ::GX::ScientificWorksheet::publish {book mappings first last datasetId {dis
             if {[dict exists $mappings $maskId] || [dict exists $values $maskId]} {error "Missing-mask Variable ID '$maskId' collides with an explicit output; choose different output IDs"}
             dict set maskVariables $outputId $maskId
         }
-        set dtype int64;foreach v [dict get $selected values] {if {$v eq {}} continue;if {![string is entier -strict $v] || $v < -9223372036854775808 || $v > 9223372036854775807} {set dtype float64;break}}
-        if {$dtype eq "float64"} {foreach v [dict get $selected values] {if {[string is entier -strict $v] && abs($v)>9007199254740992} {error {Mixed binary64 publication cannot preserve this integer exactly; publish separate typed columns}}}}
+        set kinds [dict get $selected cell_kinds]
+        if {[lsearch -not -exact $kinds blank] >= 0} {set hasData 1}
+        if {{text} in $kinds} {
+            set dtype string
+        } elseif {{boolean} in $kinds} {
+            set dtype bool
+        } else {
+            set dtype int64
+            foreach value [dict get $selected values] {
+                if {![string is entier -strict $value] || $value < -9223372036854775808 || $value > 9223372036854775807} {
+                    set dtype float64
+                    break
+                }
+            }
+            if {$dtype eq "float64"} {
+                foreach value [dict get $selected values] {
+                    if {[string is entier -strict $value] && abs($value)>9007199254740992} {
+                        error {Mixed binary64 publication cannot preserve this integer exactly; publish separate typed columns}
+                    }
+                }
+            }
+        }
         dict set dataTypes $outputId $dtype
-        foreach lineage [dict get $selected sources] {dict set sources [dict get $lineage dataset_id] 1; dict set bindings "[dict get $lineage dataset_id]:[dict get $lineage variable_id]" 1}
+        foreach lineage [dict get $selected sources] {
+            # Transformation records belong to row lineage. Only complete
+            # Dataset bindings contribute canonical dependency IDs.
+            if {[dict exists $lineage dataset_id] || [dict exists $lineage variable_id]} {
+                if {![dict exists $lineage dataset_id] || ![dict exists $lineage variable_id]} {
+                    error {Worksheet publication Dataset lineage requires dataset_id and variable_id}
+                }
+                dict set sources [dict get $lineage dataset_id] 1
+                dict set bindings "[dict get $lineage dataset_id]:[dict get $lineage variable_id]" 1
+            } elseif {![dict exists $lineage transform]} {
+                error {Worksheet publication lineage requires a Dataset binding or explicit transformation}
+            }
+        }
         set formulaText [concat $formulaText [dict get $selected formulas]]
         dict for {address results} [dict get $selected statistical_sources] {
             foreach result $results {
@@ -589,7 +748,14 @@ proc ::GX::ScientificWorksheet::publish {book mappings first last datasetId {dis
             }
         }
     }
-    set provenance "Scientific Worksheet [dict get $book document_id] revision [dict get $book revision]; rows $first:$last; columns $mappings; formulas [join $formulaText {; }]"
+    if {$table ne {} && !$hasData} {error {The selected table contains only blank cells.}}
+    set formulaSummary [join $formulaText {; }]
+    set encodedFormulas {}
+    if {$table ne {} && [regexp {[\r\n]} $formulaSummary]} {
+        set encodedFormulas [::GX::datasetB64Encode $formulaText]
+        set formulaSummary {See worksheet.formulas_utf8_base64 for the original formula list.}
+    }
+    set provenance "Scientific Worksheet [dict get $book document_id] revision [dict get $book revision]; rows $first:$last; columns $mappings; formulas $formulaSummary"
     set definition [dict create dataset_id $datasetId contract table.generic storage csv producer_version [::GX::moduleField viewer.scientific_worksheet version {}] source "Scientific Worksheet" provenance $provenance notes $displayName source_dataset_ids [dict keys $sources] source_variable_ids [dict keys $bindings]]
     set statisticalMetadata {}
     if {[dict size $statisticalResults]} {
@@ -597,7 +763,12 @@ proc ::GX::ScientificWorksheet::publish {book mappings first last datasetId {dis
         dict set statisticalMetadata worksheet.statistical_contributions $statisticalLinks
         dict set definition structured_metadata $statisticalMetadata
     }
-    set stagedMetadata [dict merge $statisticalMetadata [dict create dataset.display_name $displayName worksheet.document_id [dict get $book document_id] worksheet.revision [dict get $book revision] worksheet.active_sheet [dict get $book active_sheet] worksheet.source_rows "$first:$last" worksheet.columns $mappings worksheet.formulas [join $formulaText {; }] worksheet.source_dataset_ids [join [dict keys $sources] {;}] worksheet.source_variable_ids [join [dict keys $bindings] {;}] worksheet.row_lineage $rowLineage worksheet.cell_kinds $cellKinds worksheet.missing_masks $missingMasks worksheet.missing_mask_variables $maskVariables]]
+    set stagedMetadata [dict merge $statisticalMetadata [dict create dataset.display_name $displayName worksheet.document_id [dict get $book document_id] worksheet.revision [dict get $book revision] worksheet.active_sheet [dict get $book active_sheet] worksheet.source_rows "$first:$last" worksheet.columns $mappings worksheet.formulas $formulaSummary worksheet.source_dataset_ids [join [dict keys $sources] {;}] worksheet.source_variable_ids [join [dict keys $bindings] {;}] worksheet.row_lineage $rowLineage worksheet.cell_kinds $cellKinds worksheet.missing_masks $missingMasks worksheet.missing_mask_variables $maskVariables]]
+    if {$table ne {}} {
+        if {$encodedFormulas ne {}} {dict set stagedMetadata worksheet.formulas_utf8_base64 $encodedFormulas}
+        dict set stagedMetadata worksheet.selection [dict get $table selection]
+        dict set stagedMetadata worksheet.header_row [dict get $table header_row]
+    }
     dict set definition structured_metadata $stagedMetadata
     set plan [::GX::datasetPublicationV2Prepare $session viewer.scientific_worksheet $definition]
     set writer ""
@@ -607,14 +778,40 @@ proc ::GX::ScientificWorksheet::publish {book mappings first last datasetId {dis
         set index 0
         dict for {outputId col} $mappings {
             set role [expr {$index == 0 ? "coordinate" : "data"}]
-            ::GX::datasetPublicationV2DeclareVariable $writer $outputId [dict create name $outputId unit [dict get $units $outputId] semantic_role "" dtype [dict get $dataTypes $outputId] rank 1 dimension_ids row coordinate_role $role axis_kind explicit]
+            set name $outputId
+            set display {}
+            if {$table ne {}} {
+                set role data
+                set name [dict get $table names $outputId]
+                set display [dict create display_label $name]
+            }
+            ::GX::datasetPublicationV2DeclareVariable $writer $outputId [dict create name $name {*}$display unit [dict get $units $outputId] semantic_role "" dtype [dict get $dataTypes $outputId] rank 1 dimension_ids row coordinate_role $role axis_kind explicit]
             incr index
         }
         dict for {outputId maskId} $maskVariables {
             ::GX::datasetPublicationV2DeclareVariable $writer $maskId [dict create name "Missing mask for $outputId" unit 1 dtype bool rank 1 dimension_ids row coordinate_role data axis_kind explicit]
             dict set values $maskId [dict get $missingMasks $outputId]
         }
-        ::GX::datasetPublicationV2Append $writer row $values
+        # A text column may itself spell a Tcl dictionary. An explicit shape
+        # keeps literal cells separate from the public writer's block descriptor.
+        if {$table ne {} && "string" in [dict values $dataTypes]} {
+            set count [expr {$last-$first+1}]
+            # Odd-length lists cannot collide with the writer's Tcl dictionary
+            # markers, even if a text cell literally contains a reserved key.
+            set sizes [list $count]
+            if {$count % 2 == 0} {set sizes [list [expr {$count-1}] 1]}
+            set start 0
+            foreach size $sizes {
+                set block {}
+                dict for {id cells} $values {
+                    dict set block $id [dict create shape [list $size] values [lrange $cells $start [expr {$start+$size-1}]]]
+                }
+                ::GX::datasetPublicationV2Append $writer row $block
+                incr start $size
+            }
+        } else {
+            ::GX::datasetPublicationV2Append $writer row $values
+        }
         set result [::GX::datasetPublicationV2Finalize $writer]
     } on error {message options} {if {$writer ne ""} {catch {::GX::datasetPublicationV2Abort $writer}}; return -options $options $message}
     return $result
@@ -1128,6 +1325,7 @@ proc ::GX::ScientificWorksheet::viewerDispatch {action scene} {
     return [open $context]
 }
 ::GX::viewerBackendRegister scientific_worksheet_tk ::GX::ScientificWorksheet::viewerDispatch
+source [file join [file dirname [info script]] worksheet_elementary_symbolic_v1.tcl]
 source [file join [file dirname [info script]] scientific_worksheet_workbook_v2.tcl]
 source [file join [file dirname [info script]] scientific_worksheet_model_v2.tcl]
 source [file join [file dirname [info script]] scientific_worksheet_presentation_v3.tcl]

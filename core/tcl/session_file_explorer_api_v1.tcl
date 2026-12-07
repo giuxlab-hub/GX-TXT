@@ -59,6 +59,7 @@ proc ::GX::sessionFileExplorerPopulate {} {
     variable ui
     variable currentSession
     if {![info exists ui(sessionFileTree)] || ![winfo exists $ui(sessionFileTree)]} return
+    _sessionFileExplorerClearPreview
     set t $ui(sessionFileTree)
     foreach item [$t children {}] { $t delete $item }
     if {$currentSession eq "" || ![file isdirectory $currentSession]} {
@@ -141,8 +142,43 @@ proc ::GX::sessionFileExplorerOpenSelected_v092_before_rendered_markdown {} {
 
 proc ::GX::sessionFileExplorerCopy {} {
     variable ui
-    if {![info exists ui(sessionFileText)] || ![winfo exists $ui(sessionFileText)]} return
-    copyTextWidget $ui(sessionFileText) "Session file"
+    _sessionFileExplorerCopyState
+    if {![info exists ui(sessionCopyTarget)] || $ui(sessionCopyTarget) eq {}} return
+    copyTextWidget $ui(sessionCopyTarget) "Session text"
+}
+
+proc ::GX::_sessionFileExplorerClearPreview {} {
+    variable ui
+    unset -nocomplain ui(sessionFilePreviewIdentity)
+    if {[info exists ui(sessionFileText)] && [winfo exists $ui(sessionFileText)]} {
+        set text $ui(sessionFileText)
+        _markupNavigationRetire $text
+        $text configure -state normal;$text delete 1.0 end;$text configure -state disabled
+    }
+    _sessionFileExplorerCopyState
+}
+
+proc ::GX::_sessionFileExplorerCopyState {} {
+    variable ui;variable currentSession
+    set button .top.nb.sessionfiles.bar.copy
+    if {![winfo exists $button]} return
+    set ui(sessionCopyTarget) {};set label {Copy file text}
+    set navigation .top.nb.sessionfiles.navigation
+    set section [expr {[winfo exists $navigation] ? [$navigation current] : 0}]
+    if {$section==0 && [info exists ui(sessionFilePreviewIdentity)] && [info exists ui(sessionFileText)] && [winfo exists $ui(sessionFileText)]} {
+        set path [sessionSelectedPath]
+        if {$currentSession ne {} && $path ne {} && [list [interactiveDocumentSessionToken] $path] eq $ui(sessionFilePreviewIdentity)} {
+            set ui(sessionCopyTarget) $ui(sessionFileText)
+        }
+    } elseif {$section==3} {
+        set pages .top.nb.sessionfiles.config.pages
+        set label {Copy text}
+        if {[winfo exists $pages] && [$pages select] eq "$pages.raw"} {
+            set label {Copy Raw INI text};set ui(sessionCopyTarget) $pages.raw.text
+        }
+    }
+    $button configure -text $label
+    $button state [expr {$ui(sessionCopyTarget) eq {} ? {disabled} : {!disabled}}]
 }
 
 proc ::GX::sessionScriptExplorerPopulate {} {

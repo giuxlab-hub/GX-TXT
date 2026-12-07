@@ -1,0 +1,173 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "add",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Adds a record to the actual Curve Viewer window st table after its host scope guard, retains native source/curve tokens and updates its live viewport. The window and native scene leases are process-local GUI state, not canonical Dataset-only arguments.",
+      "owner_symbol": "::GX::CurveViewer::add",
+      "owner_signature": "w record {token \"\"} {prepared {}}",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+        "line": 294,
+        "end_line": 326,
+        "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+        "body_sha256": "b5c1fa5613cd8d82caf7bc292d9d690a42bbfa03b8a0e5ce48a1a95f12617d3c"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "open",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Requires Tk and Native2D, creates/raises the actual Curve Viewer top-level and attaches its Workspace/Session state. The raw window, event bindings and native viewport lifetime must remain with the GUI host.",
+      "owner_symbol": "::GX::CurveViewer::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+        "line": 602,
+        "end_line": 679,
+        "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+        "body_sha256": "df88f717729a56ce36816388ebcdf8de1ba9c071d03f3edc7f18819d91937f08"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "snapshot",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the records and selected labels of the actual Curve Viewer window and captures its retained native curve state. The required st($w,...) and viewport leases belong to that live GUI instance, not an inert supplied curve collection.",
+      "owner_symbol": "::GX::CurveViewer::snapshot",
+      "owner_signature": "w",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+        "line": 433,
+        "end_line": 451,
+        "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+        "body_sha256": "abbec257c475c605f0500caf7367ddfdaf8b4311974a5f29c611c28a8b2ae9df"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 35,
+          "end_line": 40,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "body_sha256": "58cde287f245fc8b7b89ae61fa2f3a2152041eb4f4e4d692121614d46967971e",
+          "symbol": "::GX::CurveViewer::_axisText"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "viewerDispatch",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Accepts only open/rerender and forwards the host-resolved scene open_context to the actual Curve Viewer open owner. It creates/raises a Tk/native viewport lifetime; it is not a portable scientific render request.",
+      "owner_symbol": "::GX::CurveViewer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+        "line": 680,
+        "end_line": 683,
+        "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+        "body_sha256": "6ad09bb88128cee98b64e5f6a23dc6adb6c28f5fd4a9ff0f986ededc7aa0d83f"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 602,
+          "end_line": 679,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "body_sha256": "df88f717729a56ce36816388ebcdf8de1ba9c071d03f3edc7f18819d91937f08",
+          "symbol": "::GX::CurveViewer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "datasetIds",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::CurveViewer::datasetIds",
+      "owner_signature": "",
+      "reason": "Existing source lists current canonical rank-one nonstring variable datasets; no viewer/controller instance is needed.",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+        "line": 22,
+        "end_line": 30,
+        "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470"
+      },
+      "body_sha256": "3f6292ce497982ebf3b79d7d654d6c16b948fdfedf2e27f81521921b12854a76",
+      "guarded_public_alternative": {
+        "api_id": "CURVE_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.curve_viewer",
+        "operation": "datasetIds",
+        "arguments": [],
+        "result_contract": "Current canonical Dataset ID list selected by unchanged rank/dtype schema owner; no GUI instance or source mutation.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.curve_viewer/api/script_bridge_binding.py",
+          "line": 12,
+          "end_line": 16,
+          "symbol": "invoke",
+          "sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+          "body_sha256": "ebb371a746d1b4a0437bcbfd1073a89783ecd80b2a2a3b880146dc66c5a86f35"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CURVE_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.curve_viewer",
+          "operation": "datasetIds",
+          "arguments": [],
+          "result_contract": "Current canonical Dataset ID list selected by unchanged rank/dtype schema owner; no GUI instance or source mutation.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.curve_viewer/api/script_bridge_binding.py",
+            "line": 12,
+            "end_line": 16,
+            "symbol": "invoke",
+            "sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+            "body_sha256": "ebb371a746d1b4a0437bcbfd1073a89783ecd80b2a2a3b880146dc66c5a86f35"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "b4386260a40b1f5f2e073a85f15d0fb4c36817c1021f675986113be609c724a1",
+        "tested_owner_body_sha256": "3f6292ce497982ebf3b79d7d654d6c16b948fdfedf2e27f81521921b12854a76",
+        "tested_binding_sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    }
+  ]
+}

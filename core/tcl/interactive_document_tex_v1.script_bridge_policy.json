@@ -1,0 +1,633 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_tex_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "register",
+      "owner_symbol": "::GX::interactiveDocumentTeXRegister",
+      "task_id": "MAIN-EXPOSURE-0914",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Registers trusted Workspace provider callbacks validate/open/encode and actual viewer routing under supplied module/provider/viewer identities. Workers must use installed declared providers, not mint provider callbacks.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 15,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "bb48fd07674f251eceff69a83d76227f36690b9e272271e763ae006a6fc4a789",
+      "function_sha256": "eb4eef4935bd0bf2db82ec8159a054acf6542320fd654cd73c8f07b151f51cd7",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "create",
+      "owner_symbol": "::GX::interactiveDocumentTeXCreate",
+      "task_id": "MAIN-EXPOSURE-0915",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Resolves installed active provider through the existing Workspace owner, requires exact TeX schema/version, and invokes existing TeX/native Workspace creation of an empty article. Provider registration/callback injection and generic legacy Document creation are distinct raw interfaces.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 39,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "a1dde67a87697cbf0261749c69392eb8fdabf9c1b0bdf80857a8ab852911c265",
+      "function_sha256": "6d278e2fee0c3a6094f44ad7080d46ce10d2d81a7a95dcd80a0771d51458e3c2",
+      "raw_contract_boundary": "This TeX profile route is not equality with generic legacy create/read. Raw History, caller callbacks/paths, optional unpinned host save default and full compiler diagnostic payload remain outside the registered projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave TeX data/create/save/UTF8/assets and stale/foreign Session/callback/path negatives",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        },
+        {
+          "path": "safe/evidence/TEX_SAVE_OWNER_BEFORE_AFTER.json",
+          "sha256": "2df3cd9d65d6cc3c492643faa638b9c2a5e47b3600dde7d53b7a35d7fdd0dcaa",
+          "qualification": "Old stale overwrite counterexample; after prewrite refusal and deterministic actual competing native Notes mutation/final CAS refusal; no parallel scheduling claim"
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_create",
+        "arguments": [
+          {
+            "name": "provider_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "canonical native receipt and explicit typed article projection",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 112,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "tex_create",
+          "arguments": [
+            {
+              "name": "provider_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "name",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "canonical native receipt and explicit typed article projection",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 112,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source_profile": "tex_project; generic interactiveDocumentCreate is a distinct separately constrained owner"
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read_source",
+      "owner_symbol": "::GX::interactiveDocumentTeXReadSource",
+      "task_id": "MAIN-EXPOSURE-0916",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Invokes existing TeX owner schema/ref.document_id/integrity checks and bounded Resource reads; exact UTF8 reencoding preserves source bytes. No parser/compiler, host path or callback is exposed.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 50,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "e6afa2ff4404728bc3237266de76937f2170f8b6d82668a93e115601c9fe2d06",
+      "function_sha256": "fbfc719e8b74a6b94e226bbbe64e5c65feb42977c35392c99ae505e5a94aa75e",
+      "raw_contract_boundary": "This TeX profile route is not equality with generic legacy create/read. Raw History, caller callbacks/paths, optional unpinned host save default and full compiler diagnostic payload remain outside the registered projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave TeX data/create/save/UTF8/assets and stale/foreign Session/callback/path negatives",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        },
+        {
+          "path": "safe/evidence/TEX_SAVE_OWNER_BEFORE_AFTER.json",
+          "sha256": "2df3cd9d65d6cc3c492643faa638b9c2a5e47b3600dde7d53b7a35d7fdd0dcaa",
+          "qualification": "Old stale overwrite counterexample; after prewrite refusal and deterministic actual competing native Notes mutation/final CAS refusal; no parallel scheduling claim"
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_read_source",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "exact inert UTF-8 source text",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 114,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "tex_read_source",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "exact inert UTF-8 source text",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 114,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "save",
+      "owner_symbol": "::GX::interactiveDocumentTeXSave",
+      "task_id": "MAIN-EXPOSURE-0917",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Requires closed held native id/generation/revision/SHA and exact inert UTF8 source plus closed same-article Resource refs. Existing origin codec preserves owner provenance. Authorized owner compares held identity before Resource bytes and passes SAMEheld receipt through native CAS; no separate store/science logic.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 76,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "a0e6a4e224f7bb93565fce14250752e71c8561314f470eb244c4ba46fd4b84e1",
+      "function_sha256": "2ce84a7ef25375e93e9e1817418f8b49e075e22f0735e374236ad620ac7fc1c1",
+      "raw_contract_boundary": "This TeX profile route is not equality with generic legacy create/read. Raw History, caller callbacks/paths, optional unpinned host save default and full compiler diagnostic payload remain outside the registered projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave TeX data/create/save/UTF8/assets and stale/foreign Session/callback/path negatives",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        },
+        {
+          "path": "safe/evidence/TEX_SAVE_OWNER_BEFORE_AFTER.json",
+          "sha256": "2df3cd9d65d6cc3c492643faa638b9c2a5e47b3600dde7d53b7a35d7fdd0dcaa",
+          "qualification": "Old stale overwrite counterexample; after prewrite refusal and deterministic actual competing native Notes mutation/final CAS refusal; no parallel scheduling claim"
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_save",
+        "arguments": [
+          {
+            "name": "expected",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "source",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "assets",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "canonical native CAS receipt and typed article projection; no caller History or callbacks",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 116,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "tex_save",
+          "arguments": [
+            {
+              "name": "expected",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "source",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "assets",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "canonical native CAS receipt and typed article projection; no caller History or callbacks",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 116,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "import_asset",
+      "owner_symbol": "::GX::interactiveDocumentTeXImportAsset",
+      "task_id": "MAIN-EXPOSURE-0918",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw caller host pathname is opened and imported by _interactiveDocumentTeXImportResource. Use existing managed Resource writer to admit explicit bytes and then TeX save with canonical ref; do not expose host file selection.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 124,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "eb9752cfb9e9ce56873effcd09ad5c47add0af6c91532ec06245d456b77146ce",
+      "function_sha256": "53a72bb1b9906505bc0a3c36ff2220263675db336498f9833c8ab646b88149b4",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "build",
+      "owner_symbol": "::GX::interactiveDocumentTeXBuild",
+      "task_id": "MAIN-EXPOSURE-0919",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw callback prefix and optional live Tk owner window bind actual managed native compiler request to host lifecycle pending registry/idle completion. Runtime executable paths resolved by host owner, staged input/output resource lifetime and callbacks are not a portable data facade.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 130,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "98fc785d0e4df35037d5d375543fbd7ed75cb88d095d5dface8e1992d4a41ce3",
+      "function_sha256": "21415d01a3735068c29a573d1401c8269eb7c3efedd04dc237155961617fddda",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "status",
+      "owner_symbol": "::GX::interactiveDocumentTeXStatus",
+      "task_id": "MAIN-EXPOSURE-0920",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Projects only canonical source/build revisions, status/PDF status, closed last_build status/source_revision and explicit current_bridge_execution pending scope. Raw native worker response, compiler commands, paths, diagnostic message and request token are omitted.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 197,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "06ae4baded7f3dd12b895b8c315de7a686087b339c659d30a7d8c42210dc2483",
+      "function_sha256": "c7b28a409ce0256e1e616d5d972efb5e3e1b462f21ac48e9babc9afa9ee2cefd",
+      "raw_contract_boundary": "This TeX profile route is not equality with generic legacy create/read. Raw History, caller callbacks/paths, optional unpinned host save default and full compiler diagnostic payload remain outside the registered projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave TeX data/create/save/UTF8/assets and stale/foreign Session/callback/path negatives",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        },
+        {
+          "path": "safe/evidence/TEX_SAVE_OWNER_BEFORE_AFTER.json",
+          "sha256": "2df3cd9d65d6cc3c492643faa638b9c2a5e47b3600dde7d53b7a35d7fdd0dcaa",
+          "qualification": "Old stale overwrite counterexample; after prewrite refusal and deterministic actual competing native Notes mutation/final CAS refusal; no parallel scheduling claim"
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_status",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed status; pending scope current Bridge execution; no raw worker response or paths",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 115,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "tex_status",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed status; pending scope current Bridge execution; no raw worker response or paths",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 115,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cancel",
+      "owner_symbol": "::GX::interactiveDocumentTeXCancel",
+      "task_id": "MAIN-EXPOSURE-0921",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Cancels request from actual host interpreter TeX pending registry; optional expected generation refers to original pending owner. A separate worker interpreter cannot address the live Viewer/host pending request. Idle in worker does not prove global cancellation.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 188,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "db3d41512dbcd031d86e0faf95ea902ddbe520d68b6dd8559e26ff82b8effaf0",
+      "function_sha256": "fe5c058c59ad12f53eb161eea4f3c2b29dee53266f34fbb4bb116a2018743a68",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export_source",
+      "owner_symbol": "::GX::interactiveDocumentTeXExport",
+      "task_id": "MAIN-EXPOSURE-0922",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw destination path and write policy select host filesystem publication. Existing canonical source read is safe alternative, followed by separately admitted File Publication bytes contract; no fake equivalence to raw destination publisher.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 265,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "6a37415183e08bc5b2f1768d18e35f025edb76ba4275bb487198825c7981b02c",
+      "function_sha256": "9a3fa71641b0ce3ef337ea81a696667451d56b72a6f10134a7453226a517c471",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export_pdf",
+      "owner_symbol": "::GX::interactiveDocumentTeXExport",
+      "task_id": "MAIN-EXPOSURE-0923",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Raw destination path publisher additionally verifies current source/assets against last_good_pdf input manifest and Resource identity. Canonical current managed PDF ref plus Resource read are possible bounded data alternatives, not arbitrary filesystem export.",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 265,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "6a37415183e08bc5b2f1768d18e35f025edb76ba4275bb487198825c7981b02c",
+      "function_sha256": "9a3fa71641b0ce3ef337ea81a696667451d56b72a6f10134a7453226a517c471",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    }
+  ],
+  "additional_documented_owner_routes": [
+    {
+      "owner_symbol": "::GX::interactiveDocumentTeXApiInfo",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 7,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "5366d1a323f07abe023a0b854c8936de7b337aa0eaa147b6ac323998f916b887",
+      "registered_route": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_info",
+        "arguments": [],
+        "result_contract": "TeX profile metadata; raw host operations are not worker grants",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 111,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "scope": "Additional documented TeX profile owner route; not an invented omission identity or generic raw read equivalence",
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave same-owner metadata/native typed article projection",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        }
+      ]
+    },
+    {
+      "owner_symbol": "::GX::interactiveDocumentTeXRead",
+      "source": {
+        "path": "core/tcl/interactive_document_tex_v1.tcl",
+        "line": 42,
+        "sha256": "f6ba49d39fc62569ffc6b625379a9e4e7ee019f44f10e43a639f2ad4ca51320a"
+      },
+      "body_sha256": "8d38ce41119dadb4f05ef92b81ac0a0335bf37725368b83ad9ae99c622803721",
+      "registered_route": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "tex_read",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "native receipt and explicit typed canonical article projection; not the full raw host payload",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 113,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "scope": "Additional documented TeX profile owner route; not an invented omission identity or generic raw read equivalence",
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired23/RESULT.json",
+          "sha256": "aeb1ea01ac65baf1a1fac57961d2e03367122577351d40f7cad4af0c83ca0a16",
+          "qualification": "Actual Python/Octave same-owner metadata/native typed article projection",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e9d4d74b4bdb485bf8c5a645f3d8e0a0ae94e53736d021d6a38c12310522c107",
+            "octave_checks.m": "4fc971db8ac13ce117cca8c86f1b0e9a03d9f9f68365b4f7c1a37652c4dea9da"
+          }
+        }
+      ]
+    }
+  ],
+  "p009_additive_script_profile": {
+    "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+    "binding_source": "core/script_bindings/public_core_services.py",
+    "operations": {
+      "tex_build": "Original interactiveDocumentTeXBuild, empty host callback, no GUI owner, configured engine and managed request; poll original status",
+      "tex_cancel": "Original article identity/lifetime validated before interactiveDocumentTeXCancel",
+      "tex_export": "Original interactiveDocumentTeXExport and File Publication in private managed output; exact bounded typed bytes, no arbitrary path"
+    },
+    "asset_operations": "Existing MANAGED_RESOURCE_API_v1.write/copy plus tex_save; no duplicate importer",
+    "provider_discovery": "Existing module-declared Session Workspace discovery already supports headless invocation; tex_info reports installed capability state",
+    "raw_host_contracts": "Historical raw callback/path contracts below remain distinct; their historical source/evidence pins are provenance, not current changed-source hash assertions",
+    "independent_acceptance": "PENDING_EXACT_FINAL_CANDIDATE"
+  }
+}

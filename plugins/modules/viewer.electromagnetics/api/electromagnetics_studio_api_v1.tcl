@@ -1,4 +1,6 @@
 # GX-TXT Electromagnetics Studio Viewer Provider adapter.
+# Script Bridge operation policy: electromagnetics_studio_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # All user-visible strings are English; physics/solver/publishing live in CORE.
 namespace eval ::GX::ElectromagneticsStudio {

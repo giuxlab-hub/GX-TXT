@@ -150,7 +150,16 @@ proc ::GX::InteractiveCurveBuilder::_uiInvalidate {w {clearSelection 0}} {
     _uiClosePreview $w;set ui($w,preview) {};set ui($w,ordering) {};set ui($w,reviewed) 0
     set ui($w,epoch) [incr ::GX::InteractiveCurveBuilder::epoch]
     if {[winfo exists $w.preview.table]} {$w.preview.table delete [$w.preview.table children {}]}
-    if {$clearSelection && [winfo exists $w.points.tree]} {_uiClearSelection $w}
+    if {$clearSelection && [winfo exists $w.points.tree]} {
+        set ui($w,selected) [dict create]
+        set tree $w.points.tree
+        foreach id [$tree children {}] {
+            set values [$tree item $id -values]
+            lset values 0 ""
+            $tree item $id -values $values
+        }
+        set ui($w,status) "Selection cleared."
+    }
 }
 proc ::GX::InteractiveCurveBuilder::_uiFilterValues {w role} {
     variable ui

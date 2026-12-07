@@ -36,6 +36,15 @@ tuple column stays aligned, and source-row lineage survives the ordered view.
 Numeric keys must be finite; text keys use exact lexical ordering. No Dataset
 is implicitly published.
 
+Native synchronous Tcl hosts can optionally call
+`curveSourceOpen session request {} 1` to prepare a small, known-size direct
+display using the already admitted preflight stream. The ordinary source
+identity, exact row window, finite-pair reduction, continuity and validation
+are unchanged. The stream is closed before the token is returned; the
+prepared display is returned by the existing `curveSourceDisplay` operation.
+Other sources keep the ordinary path. This optional host preference is not
+a new Script Bridge operation and does not change the default open contract.
+
 `curveSourceDescribe token` returns logical identity, scientific source/schema
 fingerprints, row count, request and selected variable descriptors.
 `curveSourceDatasetIdentity session dataset_id` exposes the same
@@ -265,3 +274,19 @@ than approximating them; existing individual-source operations remain available
 for those cases. Failed/cancelled/stale batches publish no partial series and
 release canonical streams and native instances. This method alone does not
 establish scientific or GUI acceptance.
+
+
+### Effective variable semantics
+
+Curve Source applies the active Semantic Registry rules to automatic roles on
+direct Dataset curves. Its fingerprint, selected-variable description, exact
+pages and Curve-owned Table Stream all use the same effective roles. Reopening
+a stream rechecks the source. A stream's admitted column descriptors remain
+fixed across chunks and at end of stream. A change of effective role invalidates
+the previous Curve Source snapshot. Explicit and inherited assignments retain
+their original authority.
+
+The ordinary Dataset Variables and Table Stream APIs retain their existing
+schema contracts. Transform views provide the descriptors of their own output
+columns, including lineage. Reading a Curve Source leaves the producer's
+declarations, measured values and scientific profile intact.

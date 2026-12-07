@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: print_document_api_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Printing document authority; existing CORE Dataset/Graph/Preview/Workspace,
 # Resource Management and Script Job owners retain their scientific roles.
@@ -15,8 +16,68 @@ proc ::GX::printRecipePosterNew {} {
     dict set recipe page background #ffffff
     return $recipe
 }
+proc ::GX::printRecipeSlidesNew {} {
+    set recipe [printRecipeNew]
+    dict set recipe title {Scientific presentation}
+    dict set recipe page [dict create paper SLIDE16_9 orientation landscape rows 1 columns 1 margin_mm 8 gap_mm 4 captions 0 layout_mode slides background #ffffff]
+    dict set recipe slides [list [dict create id slide_1 title {Slide 1} background #ffffff]]
+    return $recipe
+}
+proc ::GX::printRecipeSlideEdit {recipe operation slide_id {options {}}} {
+    # Pure document edits are script-safe inert values. Workspace persistence,
+    # scientific source resolution and History remain in their existing owners.
+    set recipe [printRecipeValidate $recipe]
+    if {[dict get $recipe page layout_mode] ne {slides}} {error {Choose a Slides document first.}}
+    if {$operation ni {add duplicate delete move update}} {error {Unknown slide operation.}}
+    foreach key [dict keys $options] {if {$key ni {title background position}} {error "Unknown slide edit field '$key'."}}
+    set slides [dict get $recipe slides];set ids {};foreach slide $slides {lappend ids [dict get $slide id]}
+    set at [lsearch -exact $ids $slide_id]
+    if {$at<0} {error {Select an existing slide identity.}}
+    set selected $slide_id;set items [dict get $recipe items]
+    switch $operation {
+        add - duplicate {
+            if {[llength $slides]>=200} {error {A deck accepts at most 200 slides.}}
+            set selected slide_[clock microseconds]
+            while {$selected in $ids} {append selected _n}
+            if {$operation eq {duplicate}} {
+                set slide [lindex $slides $at];dict set slide id $selected
+                dict set slide title "[string range [dict get $slide title] 0 190] copy"
+                set serial 0
+                foreach item [dict get $recipe items] {
+                    if {[dict get $item slide_id] ne $slide_id} continue
+                    dict set item id print_[clock microseconds]_[incr serial]
+                    dict set item slide_id $selected;lappend items $item
+                }
+            } else {set slide [dict create id $selected title "Slide [expr {[llength $slides]+1}]" background #ffffff]}
+            foreach key {title background} {if {[dict exists $options $key]} {dict set slide $key [dict get $options $key]}}
+            set slides [linsert $slides [expr {$at+1}] $slide]
+        }
+        delete {
+            if {[llength $slides]==1} {error {Keep at least one slide in a deck.}}
+            set slides [lreplace $slides $at $at]
+            set selected [dict get [lindex $slides [expr {min($at,[llength $slides]-1)}]] id]
+            set items {};foreach item [dict get $recipe items] {if {[dict get $item slide_id] ne $slide_id} {lappend items $item}}
+        }
+        move {
+            if {![dict exists $options position] || ![string is integer -strict [dict get $options position]]} {error {Slide position must be an integer.}}
+            set position [dict get $options position]
+            if {$position<1 || $position>[llength $slides]} {error {Slide position is outside this deck.}}
+            set slide [lindex $slides $at];set slides [lreplace $slides $at $at]
+            set slides [linsert $slides [expr {$position-1}] $slide]
+        }
+        update {
+            set slide [lindex $slides $at]
+            foreach key {title background} {if {[dict exists $options $key]} {dict set slide $key [dict get $options $key]}}
+            lset slides $at $slide
+        }
+    }
+    set positions {};set n 0;foreach slide $slides {dict set positions [dict get $slide id] [incr n]}
+    set placed {};foreach item $items {dict set item frame page [dict get $positions [dict get $item slide_id]];lappend placed $item}
+    dict set recipe slides $slides;dict set recipe items $placed
+    return [dict create recipe [printRecipeValidate $recipe] selected_slide_id $selected]
+}
 proc ::GX::printRecipePageSize {page} {
-    lassign [dict get {A4 {210 297} A3 {297 420} LETTER {215.9 279.4}} [dict get $page paper]] width height
+    lassign [dict get {A4 {210 297} A3 {297 420} LETTER {215.9 279.4} SLIDE16_9 {180 320}} [dict get $page paper]] width height
     if {[dict get $page orientation] eq {landscape}} {return [list $height $width]}
     return [list $width $height]
 }
@@ -38,14 +99,27 @@ proc ::GX::_printRecipeNumber {value minimum maximum label} {
 }
 proc ::GX::printRecipeValidate {recipe} {
     foreach key {schema title page items} {if {![dict exists $recipe $key]} {error "Print recipe requires '$key'."}}
-    foreach key [dict keys $recipe] {if {$key ni {schema title page items}} {error "Unknown print recipe field '$key'."}}
+    foreach key [dict keys $recipe] {if {$key ni {schema title page items slides}} {error "Unknown print recipe field '$key'."}}
     if {[dict get $recipe schema] ne {gxtxt.print_recipe.v1} || [string bytelength $recipe]>8388608 || [llength [dict get $recipe items]]>200} {error {Unsupported or oversized print recipe (8 MiB / 200 items).}}
     if {[regexp {[\r\n]} [dict get $recipe title]] || [string length [dict get $recipe title]]>200} {error {Print title must be a single line of at most 200 characters.}}
     set page [dict get $recipe page]
-    if {[dict get $page paper] ni {A4 A3 LETTER} || [dict get $page orientation] ni {portrait landscape}} {error {Choose a supported paper size and orientation.}}
+    if {[dict get $page paper] ni {A4 A3 LETTER SLIDE16_9} || [dict get $page orientation] ni {portrait landscape}} {error {Choose a supported paper size and orientation.}}
     foreach key [dict keys $page] {if {$key ni {paper orientation rows columns margin_mm gap_mm captions layout_mode background}} {error "Unknown print page field '$key'."}}
     set mode [datasetPublicationV2DictDefault $page layout_mode grid]
-    if {$mode ni {grid poster}} {error {Choose grid or poster layout.}}
+    if {$mode ni {grid poster slides}} {error {Choose grid, poster or slides layout.}}
+    set slideIds {}
+    if {$mode eq {slides}} {
+        if {[dict get $page paper] ne {SLIDE16_9} || [dict get $page orientation] ne {landscape}} {error {Slides require true 16:9 landscape page geometry.}}
+        if {![dict exists $recipe slides] || [llength [dict get $recipe slides]]<1 || [llength [dict get $recipe slides]]>200} {error {A deck requires from 1 to 200 slides.}}
+        foreach slide [dict get $recipe slides] {
+            if {[lsort [dict keys $slide]] ne {background id title}} {error {Each slide requires only id, title and background.}}
+            set sid [dict get $slide id]
+            if {![regexp {^slide_[A-Za-z0-9_]+$} $sid] || $sid in $slideIds} {error {Duplicate or invalid slide identity.}}
+            if {[string length [dict get $slide title]]>200 || [regexp {[\r\n]} [dict get $slide title]]} {error {Slide title must be one line of at most 200 characters.}}
+            if {![regexp {^#[0-9a-fA-F]{6}$} [dict get $slide background]]} {error {Slide background must be an RGB color.}}
+            lappend slideIds $sid
+        }
+    } elseif {[dict exists $recipe slides] || [dict get $page paper] eq {SLIDE16_9}} {error {Slide records and 16:9 preset belong to Slides mode.}}
     if {[dict exists $page background] && ![regexp {^#[0-9a-fA-F]{6}$} [dict get $page background]]} {error {Page background must be an RGB color such as #ffffff.}}
     lassign [printRecipePageSize $page] paperWidth paperHeight
     foreach key {rows columns} {if {![string is integer -strict [dict get $page $key]] || [dict get $page $key]<1 || [dict get $page $key]>4} {error {Print grid rows/columns must be from 1 to 4.}}}
@@ -54,13 +128,13 @@ proc ::GX::printRecipeValidate {recipe} {
     set ids {}
     foreach item [dict get $recipe items] {
         foreach key {id source_kind source_id presentation source_signature options caption} {if {![dict exists $item $key]} {error "Print item requires '$key'."}}
-        foreach key [dict keys $item] {if {$key ni {id source_kind source_id presentation source_signature options caption frame style text}} {error "Unknown print item field '$key'."}}
+        foreach key [dict keys $item] {if {$key ni {id source_kind source_id presentation source_signature options caption frame style text slide_id}} {error "Unknown print item field '$key'."}}
         set id [dict get $item id]
         if {![regexp {^print_[a-zA-Z0-9_]+$} $id] || $id in $ids} {error {Duplicate or invalid print item identity.}}
         lappend ids $id
         if {[dict get $item source_kind] ni {dataset graph literal} || [dict get $item presentation] ni {table xy image pdf text metadata graph annotation box separator}} {error {Unsupported print source or representation.}}
         if {[dict get $item source_kind] eq {literal}} {
-            if {$mode ne {poster} || [dict get $item presentation] ni {text annotation box separator} || [dict get $item source_id] ne {} || [dict get $item source_signature] ne {} || ![dict exists $item text] || [string bytelength [dict get $item text]]>1048576 || [dict get $item options] ne {}} {error {Poster authored objects require inert text (at most 1 MiB), empty source identity and empty options.}}
+            if {$mode ni {poster slides} || [dict get $item presentation] ni {text annotation box separator} || [dict get $item source_id] ne {} || [dict get $item source_signature] ne {} || ![dict exists $item text] || [string bytelength [dict get $item text]]>1048576 || [dict get $item options] ne {}} {error {Framed authored objects require inert text (at most 1 MiB), empty source identity and empty options.}}
         } elseif {[dict get $item presentation] in {annotation box separator} || [dict exists $item text]} {error {Authored text and shapes must be document-owned literal objects.}}
         if {[dict get $item source_kind] eq {dataset} && ![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} [dict get $item source_id]]} {error {Invalid canonical Dataset identity.}}
         if {[regexp {[\r\n]} [dict get $item caption]] || [string length [dict get $item caption]]>400} {error {Print caption must be a single line of at most 400 characters.}}
@@ -68,7 +142,11 @@ proc ::GX::printRecipeValidate {recipe} {
         foreach key [dict keys $options] {if {$key ni {variables start count x_variable_id y_variable_id pdf_pages}} {error "Unknown print item option '$key'."}}
         foreach key {start count} {if {[dict exists $options $key] && (![string is entier -strict [dict get $options $key]] || [dict get $options $key]<[expr {$key eq {count} ? 1 : 0}] || ($key eq {count} && [dict get $options $key]>10000))} {error {Choose an explicit table range: nonnegative start, count 1–10000.}}}
         if {[dict exists $options variables] && [llength [dict get $options variables]]>64} {error {A print table accepts at most 64 explicitly selected variables.}}
-        if {$mode eq {poster} && ![dict exists $item frame]} {error "Poster object $id requires a physical frame."}
+        if {$mode in {poster slides} && ![dict exists $item frame]} {error "Framed object $id requires a physical frame."}
+        if {$mode eq {slides}} {
+            if {![dict exists $item slide_id] || [dict get $item slide_id] ni $slideIds} {error {Slide object requires its owning slide identity.}}
+            if {[dict get $item frame page]!=1+[lsearch -exact $slideIds [dict get $item slide_id]]} {error {Slide object page differs from deck order.}}
+        } elseif {[dict exists $item slide_id]} {error {Only Slides objects may carry a slide identity.}}
         if {[dict exists $item frame]} {
             set frame [dict get $item frame]
             if {[lsort [dict keys $frame]] ne {height_mm page width_mm x_mm y_mm}} {error "Poster object $id requires page, x_mm, y_mm, width_mm and height_mm only."}
@@ -95,11 +173,18 @@ proc ::GX::printRecipeValidate {recipe} {
     return [dict create {*}$recipe]
 }
 proc ::GX::printRecipeHistoryValidate {record} {printRecipeValidate [dict get $record base];return 1}
-proc ::GX::printRecipeHistoryCreate {recipe} {
+proc ::GX::_printRecipeHistoryHostEnsure {} {
+    # A fresh Script Bridge/Workspace reader has no UI-created History. Register
+    # the same fixed owner before validating its saved state; no new History is
+    # created and no state is replayed or persisted by this admission.
     scientificRecipeHostRegister framework.printing [dict create capture ::GX::printRecipeNew validate ::GX::printRecipeHistoryValidate replay ::GX::scientificHistoryState]
+}
+proc ::GX::printRecipeHistoryCreate {recipe} {
+    _printRecipeHistoryHostEnsure
     return [scientificHistoryCreate framework.printing [printRecipeValidate $recipe]]
 }
 proc ::GX::printRecipeHistoryEdit {history recipe description} {
+    _printRecipeHistoryHostEnsure
     printRecipeValidate $recipe
     if {[dict get $history cursor]!=[llength [dict get $history steps]]} {set history [scientificHistoryBranch framework.printing $history [dict get $history cursor]]}
     return [scientificHistoryAppend framework.printing $history $recipe $description]
@@ -168,16 +253,34 @@ proc ::GX::printContentDescribe {kind id} {
     return [dict create source_kind dataset source_id $id title [datasetField $id display_name $id] kind [datasetField $id kind] format $format media_type $media variables $variables table_variables $tableVariables xy_variables $xyVariables row_count [datasetField $id row_count {}] representations $representations default [lindex $representations 0] reason $reason]
 }
 proc ::GX::printDocumentApiInfo {} {
-    return [dict create api_id PRINT_DOCUMENT_API_v1 api_version 1 authority services/printing operations {printRecipeNew printRecipePosterNew printRecipePageSize printRecipeAssetIdentity printRecipeItemLabel printRecipeValidate printRecipeHistoryCreate printRecipeHistoryEdit printRecipeDocumentSave printRecipeDocumentRead printRecipeSourceSignature printContentDescribe printDocumentRequest printDocumentCancel printDocumentRelease printDocumentSourcePreview printDocumentMediaInfo printCupsRequest printCupsQuery printCupsCancel printCupsState} transport SCRIPT_JOB_API_v1 cups_lifetime bounded_auxiliary scientific_authority 0 host_operation_contracts [_printDocumentHostContracts]]
+    return [dict create api_id PRINT_DOCUMENT_API_v1 api_version 1 authority services/printing operations {printRecipeNew printRecipePosterNew printRecipeSlidesNew printRecipeSlideEdit printRecipePageSize printRecipeAssetIdentity printRecipeItemLabel printRecipeValidate printRecipeHistoryCreate printRecipeHistoryEdit printRecipeDocumentSave printRecipeDocumentRead printRecipeSourceSignature printContentDescribe printDocumentRequest printDocumentCancel printDocumentRelease printDocumentSourcePreview printDocumentMediaInfo printCupsRequest printCupsQuery printCupsCancel printCupsState} transport SCRIPT_JOB_API_v1 cups_lifetime bounded_auxiliary scientific_authority 0 host_operation_contracts [_printDocumentHostContracts]]
 }
 proc ::GX::_printDocumentHostContracts {} {
     # Curated public host methods only, not arbitrary Tcl procedure discovery.
     # The existing API Browser consumes this documentation without granting
     # Script Bridge/SDK access or invoking printing/resource operations.
+    # Shared Script Bridge adapters invoke only these existing fixed owners.
+    # A callable inert signature does not grant a printer, callback, source path
+    # or resource lifecycle. Every retained host-only operation is classified.
+    set scriptSafe {printRecipeNew printRecipePosterNew printRecipeSlidesNew printRecipeSlideEdit printRecipePageSize printRecipeAssetIdentity printRecipeItemLabel printRecipeValidate printRecipeHistoryCreate printRecipeHistoryEdit printRecipeDocumentSave printRecipeDocumentRead printDocumentApiInfo}
+    set hostOnlyReasons [dict create \
+        printRecipeSourceSignature {The graph variant accepts/returns original host artwork paths, file-stat identity and effective host rendering references. Ordinary scripts use admitted Dataset/Plot identities rather than receiving the host filesystem guard tuple.} \
+        printContentDescribe {The graph variant accepts and echoes a host artwork pathname. A source-selection adapter must translate admitted Dataset/Graph identities before a path-free script descriptor can be exposed; raw paths are not Script Bridge grants.} \
+        printDocumentRequest {Requires an executable Tcl callback command prefix, host event-loop delivery and managed document resource leases. These process-owned callbacks/leases are not transferable script values.} \
+        printDocumentCancel {Acts on the host's live print-document request token, including allocation and callback draining. A string from a separate Bridge process is not an admitted host request handle.} \
+        printDocumentRelease {Retires a host document allocation only after all host preview/export/CUPS leases drain. A detached script has no ownership of those process-local live leases.} \
+        printDocumentSourcePreview {Accepts an original host artwork path and executable Tcl completion callback; neither is an admitted script resource/CallbackHandle.} \
+        printDocumentMediaInfo {Completion requires an executable Tcl callback prefix with owned asynchronous resource allocation. The signature does not accept a transferable shared Script CallbackHandle.} \
+        printCupsRequest {May physically submit/cancel printing and requires a verified host PDF/capability snapshot plus executable Tcl completion callback. Ordinary Session execution grants neither printer submission nor a host callback lease.} \
+        printCupsQuery {Owns coalesced host CUPS channels, executable Tcl callbacks and request-generation cancellation. Those live host channel/callback identities cannot cross the Bridge as strings.} \
+        printCupsCancel {Cancels the host's active CUPS metadata channel and advances its callback generation. The caller must own that live host channel, not merely supply its public name.} \
+        printCupsState {Returns transient host CUPS channel internals, including pending callback prefixes, request arguments and physical PDF/source paths. It is host diagnostics rather than a portable script receipt.}]
     set contracts {}
     foreach {method params resultType resultDescription context} {
         printRecipeNew {} PrintRecipe {New empty A4 portrait Grid recipe; no persistence or preparation.} {No Session required.}
         printRecipePosterNew {} PrintRecipe {New empty A3 landscape two-column Poster recipe.} {No Session required.}
+        printRecipeSlidesNew {} PrintRecipe {New editable 320 by 180 mm landscape deck with one stable slide identity.} {No Session required; inert document model.}
+        printRecipeSlideEdit {recipe PrintRecipe {Validated Slides model.} operation String {add, duplicate, delete, move or update.} slide_id String {Existing stable slide identity.} options Dictionary {Optional title/background; move requires one-based position.}} SlideEditReceipt {Validated recipe and selected_slide_id; independent cloned object IDs, preserved source guards and stable slide ownership.} {Pure document edit; does not persist or resolve sources. Existing Workspace and History remain authoritative.}
         printRecipePageSize {page PageDictionary {Supported paper and orientation.}} MillimetrePair {Physical width and height in mm after orientation; not complete recipe validation.} {No Session required.}
         printRecipeAssetIdentity {item PrintItem {Recipe source identity, representation, content, style and optional frame.}} ReuseKey {Inert content-reuse key including frame dimensions but not position/page; not a Dataset identity or digest.} {No Session required.}
         printRecipeItemLabel {item PrintItem {Recipe item with caption, source_kind, presentation and optional text.}} String {Readable caption, first literal line or representation name, shortened beyond 100 characters.} {No Session required.}
@@ -204,7 +307,17 @@ proc ::GX::_printDocumentHostContracts {} {
             if {[info default ::GX::$method $name default]} {lappend signature [list $name $default]} else {lappend signature $name}
             dict set parameters $name [dict create type $type description $description]
         }
-        dict set contracts $method [dict create command ::GX::$method arguments $signature parameters $parameters result [dict create type $resultType description $resultDescription] context "Trusted Tcl host only. $context No Script Bridge or C++ SDK grant is implied."]
+        set contract [dict create command ::GX::$method arguments $signature parameters $parameters result [dict create type $resultType description $resultDescription]]
+        if {$method in $scriptSafe} {
+            dict set contract context "Shared Script Bridge and trusted Tcl host. $context Existing Session, Workspace and History guards remain authoritative."
+            dict set contract script_exposure script_safe
+        } else {
+            set reason [dict get $hostOnlyReasons $method]
+            dict set contract context "Trusted Tcl host. $context $reason"
+            dict set contract script_exposure host_only
+            dict set contract script_exclusion_reason $reason
+        }
+        dict set contracts $method $contract
     }
     return $contracts
 }

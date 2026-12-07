@@ -1,0 +1,739 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "open",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Creates the actual NMR Viewer Tk window with source/overlay controls, peak tables and native Plot-opening callbacks, using current host selection variables. The GUI/widget lifetime remains with its desktop owner.",
+      "owner_symbol": "::GX::NmrViewer::open",
+      "owner_signature": "context",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 256,
+        "end_line": 327,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "body_sha256": "c484145442c734962862fe168be8692f5b9e9716b6c458a05b2ff23f1f58dce5",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 219,
+          "end_line": 285,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+          "body_sha256": "c16ee80b506313b0c76cb955a0c8f3f6b30f1fa9fcf13e0436bc051704b1a574"
+        }
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 53,
+          "end_line": 61,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+          "symbol": "::GX::NmrViewer::compatibleOverlays",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 52,
+            "end_line": 60,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+            "symbol": "::GX::NmrViewer::compatibleOverlays"
+          }
+        },
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 28,
+          "end_line": 35,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "63f56b09bcb60867d21254126d4d0291ddc7458d518c582c530fc2816375638c",
+          "symbol": "::GX::NmrViewer::datasets",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 27,
+            "end_line": 34,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "63f56b09bcb60867d21254126d4d0291ddc7458d518c582c530fc2816375638c",
+            "symbol": "::GX::NmrViewer::datasets"
+          }
+        },
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 86,
+          "end_line": 96,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "ce3ffaa5304a129d5f9be49fcb95a58b0b64a75c5a21c5e70c7c94d05b80e903",
+          "symbol": "::GX::NmrViewer::loadState",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 85,
+            "end_line": 95,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "ce3ffaa5304a129d5f9be49fcb95a58b0b64a75c5a21c5e70c7c94d05b80e903",
+            "symbol": "::GX::NmrViewer::loadState"
+          }
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "openGraph",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Builds the canonical NMR Plot then renders it and opens the actual Plot editor through the Plot owner. The exact editor/window launch is host lifecycle authority beyond the separate data-only createPlot contract.",
+      "owner_symbol": "::GX::NmrViewer::openGraph",
+      "owner_signature": "id {overlayId \"\"} {axisDirection reverse}",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 140,
+        "end_line": 144,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "body_sha256": "daf4428d7e8cd531f4b0cd9fdb73134d5991607ffc4ace861fe51ef059cb570c",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 139,
+          "end_line": 143,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+          "body_sha256": "daf4428d7e8cd531f4b0cd9fdb73134d5991607ffc4ace861fe51ef059cb570c"
+        }
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 110,
+          "end_line": 139,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "1051f3a79d20f4dfc41e268bcafe2c5a2289dfcf406673e14a6648d6830a6a21",
+          "symbol": "::GX::NmrViewer::createPlot",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 109,
+            "end_line": 138,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "1051f3a79d20f4dfc41e268bcafe2c5a2289dfcf406673e14a6648d6830a6a21",
+            "symbol": "::GX::NmrViewer::createPlot"
+          }
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "saveState",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Writes the legacy Session-wide NMR Viewer preference file metadata/nmr_spectrum_viewer.ini, commits Session persistence and returns its raw host filesystem path. The exact interface is a desktop preference/file-authority contract rather than canonical managed Workspace data; a worker-safe variant must use an admitted data owner and avoid exposing that raw path.",
+      "owner_symbol": "::GX::NmrViewer::saveState",
+      "owner_signature": "id {overlayId \"\"} {axisDirection reverse} {plotRef \"\"}",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 65,
+        "end_line": 85,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "body_sha256": "5e1770570036f851511a581a05c655cdb519c7e6125d58c6482705196705c2c0",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 64,
+          "end_line": 84,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+          "body_sha256": "5e1770570036f851511a581a05c655cdb519c7e6125d58c6482705196705c2c0"
+        }
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 24,
+          "end_line": 27,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "bb359c86895d3acafd83bfef2b9498d419f11b943fc401f6ffc6da06760400da",
+          "symbol": "::GX::NmrViewer::_nucleus",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 23,
+            "end_line": 26,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "bb359c86895d3acafd83bfef2b9498d419f11b943fc401f6ffc6da06760400da",
+            "symbol": "::GX::NmrViewer::_nucleus"
+          }
+        },
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 62,
+          "end_line": 64,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "0dc411d22b0a5efe81e0c0621486a23ddabd9893d5b3a9bd2413d0edc7e8d547",
+          "symbol": "::GX::NmrViewer::_statePath",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 61,
+            "end_line": 63,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "0dc411d22b0a5efe81e0c0621486a23ddabd9893d5b3a9bd2413d0edc7e8d547",
+            "symbol": "::GX::NmrViewer::_statePath"
+          }
+        },
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 53,
+          "end_line": 61,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+          "symbol": "::GX::NmrViewer::compatibleOverlays",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 52,
+            "end_line": 60,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+            "symbol": "::GX::NmrViewer::compatibleOverlays"
+          }
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "viewerDispatch",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Forwards only host open/rerender actions to the NMR Viewer window owner. It creates live source/overlay widgets and their event callbacks; it is not an NMR numerical operation.",
+      "owner_symbol": "::GX::NmrViewer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 328,
+        "end_line": 331,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "body_sha256": "fa7e1404753c78516d31c504f6d9e58ef330aee3146b97c3554ffdb67cfba999",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 286,
+          "end_line": 289,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+          "body_sha256": "fa7e1404753c78516d31c504f6d9e58ef330aee3146b97c3554ffdb67cfba999"
+        }
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 256,
+          "end_line": 327,
+          "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+          "body_sha256": "c484145442c734962862fe168be8692f5b9e9716b6c458a05b2ff23f1f58dce5",
+          "symbol": "::GX::NmrViewer::open",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+            "line": 219,
+            "end_line": 285,
+            "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b",
+            "body_sha256": "c16ee80b506313b0c76cb955a0c8f3f6b30f1fa9fcf13e0436bc051704b1a574",
+            "symbol": "::GX::NmrViewer::open"
+          }
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "datasets",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::datasets",
+      "owner_signature": "",
+      "reason": "Current Session metadata inspection retains exact explicit nmr.nucleus qualification; no GUI/source mutation.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 28,
+        "end_line": 35,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 27,
+          "end_line": 34,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "63f56b09bcb60867d21254126d4d0291ddc7458d518c582c530fc2816375638c",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "datasets",
+        "arguments": [],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "datasets",
+          "arguments": [],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "63f56b09bcb60867d21254126d4d0291ddc7458d518c582c530fc2816375638c",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "compatibleOverlays",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::compatibleOverlays",
+      "owner_signature": "id",
+      "reason": "Unchanged owner compares exact canonical nucleus and excludes the primary Dataset; incompatible sources refuse.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 53,
+        "end_line": 61,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 52,
+          "end_line": 60,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "compatibleOverlays",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": true
+          }
+        ],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "compatibleOverlays",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": true
+            }
+          ],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "d3318d799b9ea5db6b45e3db4e3ef612d04f9e3a63decb495c78ec1b071a4ff7",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "loadState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::loadState",
+      "owner_signature": "",
+      "reason": "Reads the fixed current Session NMR state owner; returns inert selection/Plot identities without a path.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 86,
+        "end_line": 96,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 85,
+          "end_line": 95,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "ce3ffaa5304a129d5f9be49fcb95a58b0b64a75c5a21c5e70c7c94d05b80e903",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "loadState",
+        "arguments": [],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "loadState",
+          "arguments": [],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "ce3ffaa5304a129d5f9be49fcb95a58b0b64a75c5a21c5e70c7c94d05b80e903",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "peakList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::peakList",
+      "owner_signature": "id",
+      "reason": "Reads actual published peak table through Dataset Access; typed values retain ppm/intensity/prominence/width meaning.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 150,
+        "end_line": 162,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 149,
+          "end_line": 161,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "4bb00af2b07687e61ffbb3db7a2e4f4e3a3e2763b6089786d2b208be6c647849",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "peakList",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": true
+          }
+        ],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "peakList",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": true
+            }
+          ],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "4bb00af2b07687e61ffbb3db7a2e4f4e3a3e2763b6089786d2b208be6c647849",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "integralList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::integralList",
+      "owner_signature": "id",
+      "reason": "Reads actual published integration table through Dataset Access; typed region bounds and integral values are unchanged.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 163,
+        "end_line": 174,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 162,
+          "end_line": 173,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "3a88d6cecfc32ee8bd9c79b2d15a9ca7b2d175b7f30e562aba9899420d5e1814",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "integralList",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": true
+          }
+        ],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "integralList",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": true
+            }
+          ],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "3a88d6cecfc32ee8bd9c79b2d15a9ca7b2d175b7f30e562aba9899420d5e1814",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.nmr_spectrum",
+      "operation": "createPlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::NmrViewer::createPlot",
+      "owner_signature": "id {overlayId \"\"} {axisDirection reverse}",
+      "reason": "Unchanged source validates nucleus/overlay/direction, creates persistent Plot-v3 spectral bindings and fixed Session state; adapter returns only Plot identity and persists manifest, no GUI or raw state path.",
+      "source": {
+        "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+        "line": 110,
+        "end_line": 139,
+        "sha256": "4e27061b5b5f95745ee530580b012b04b036ebf1e898015ad8e10dfae5e314f6",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/nmr_spectrum_viewer_api_v1.tcl",
+          "line": 109,
+          "end_line": 138,
+          "sha256": "21faeed9ca8b3ac672621943e0a828c97faa798aa9a4ad79af6764b118a6bc7b"
+        }
+      },
+      "body_sha256": "1051f3a79d20f4dfc41e268bcafe2c5a2289dfcf406673e14a6648d6830a6a21",
+      "guarded_public_alternative": {
+        "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.nmr_spectrum",
+        "operation": "createPlot",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": true
+          },
+          {
+            "name": "overlayId",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": false
+          },
+          {
+            "name": "axisDirection",
+            "kind": "canonical Dataset ID or finite presentation choice",
+            "required": false
+          }
+        ],
+        "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+          "line": 19,
+          "end_line": 30,
+          "symbol": "invoke",
+          "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+          "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NMR_SPECTRUM_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.nmr_spectrum",
+          "operation": "createPlot",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": true
+            },
+            {
+              "name": "overlayId",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": false
+            },
+            {
+              "name": "axisDirection",
+              "kind": "canonical Dataset ID or finite presentation choice",
+              "required": false
+            }
+          ],
+          "result_contract": "Typed canonical NMR IDs/analysis rows/state or persistent Plot identity; unchanged nucleus, overlay, ppm and producer authority. No GUI window, callback or caller output path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.nmr_spectrum/api/script_bridge_binding.py",
+            "line": 19,
+            "end_line": 30,
+            "symbol": "invoke",
+            "sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+            "body_sha256": "d1ebfb5c1604e81ce04c85480b45d0b57e95bdf55806f5b762dbf8e949ff8eb0"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e3d911fa964f2b9e8210874ae7c44bf586c2cec01e31d3b439368c5a72655064",
+        "tested_owner_body_sha256": "1051f3a79d20f4dfc41e268bcafe2c5a2289dfcf406673e14a6648d6830a6a21",
+        "tested_binding_sha256": "1ecaaa2df1d6e42e940a4441c5d5eff8bd00c3f093c3224f11d9dfa7a1042cbb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    }
+  ]
+}

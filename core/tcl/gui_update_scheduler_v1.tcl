@@ -1,3 +1,4 @@
+# Script Bridge operation policy: gui_update_scheduler_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Opt-in host scheduling only. Callers retain input, model and rendering ownership.
 namespace eval ::GX::GuiUpdateScheduler {variable instances;variable serial 0}
@@ -162,7 +163,10 @@ proc ::GX::GuiUpdateScheduler::dispatch {id} {
     dict set instances($id) last_update [expr {$admitted/1000}]
     set code [catch {uplevel #0 $callback} message opts]
     if {![info exists instances($id)]} {
-        if {$code} {return -options $opts $message}
+        # A yielding callback can finish after its owner disposed this exact
+        # scheduler. Its result is retired with that owner; it must not escape
+        # as Tk bgerror or be delivered to a different fresh scheduler.
+        # Live-owner errors retain their original failure/handler path below.
         return
     }
     dict set instances($id) running 0

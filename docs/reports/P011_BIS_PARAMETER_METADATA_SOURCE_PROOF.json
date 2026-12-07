@@ -1,0 +1,26 @@
+{
+  "schema": "gxtxt.p011bis.parameter_metadata_source_delta.v1",
+  "baseline_commit": "2547eab9cf8a49bba1d1854f15c03be43a166933",
+  "files": {
+    "plugins/modules/math.numeric/api/octave/gxtxt_numeric_curve_models_v1.m": {
+      "baseline_sha256": "0dd492ff5370f5a53c0b9eaf789dff417d3039316a40d5520fc770592d568ce0",
+      "current_sha256": "8badd5c52d63a560f6b1146cee32a3cceae5ddba73eb07fc72da8bdd53cf2bde",
+      "after_removing_only_metadata_projection_sha256": "0dd492ff5370f5a53c0b9eaf789dff417d3039316a40d5520fc770592d568ce0",
+      "original_fit_projection_evaluation_body_exact": true
+    },
+    "plugins/modules/math.numeric/api/octave/gxtxt_numeric_curve_parameter_state_v1.m": {
+      "baseline_sha256": "b884267ee6b76a8068298a0b191943b72b0f2d5a60feb50743c6fbf18658478b",
+      "current_sha256": "ff641d628258bd0145b39bd63569a3db90f0bdbd74bce7cdf6715ae08edb4687",
+      "after_restoring_only_original_shared_ID_projection_sha256": "b884267ee6b76a8068298a0b191943b72b0f2d5a60feb50743c6fbf18658478b",
+      "original_constraints_parameter_values_and_manual_limit_exact": true
+    },
+    "plugins/modules/viewer.dataset_curve_fit/runtime/dataset_curve_fit_numeric.m": {
+      "baseline_sha256": "8a4a3af81eed2d458062e2916eccb27e9424418d4541e67a95cb95e0670df5dd",
+      "current_sha256": "46ffab6602e77c57063d24a09b00572d3e5b5e12d9da432e038befc5b1e1ea91",
+      "after_removing_only_bounded_metadata_forwarding_sha256": "8a4a3af81eed2d458062e2916eccb27e9424418d4541e67a95cb95e0670df5dd",
+      "original_numeric_orchestration_body_exact": true
+    }
+  },
+  "runtime_acceptance": false,
+  "qualification": "Mechanical source invariance only. New metadata helper and CORE unit/identity validation require separate final independent acceptance; new model JSON includes additive metadata, old records are not rewritten."
+}

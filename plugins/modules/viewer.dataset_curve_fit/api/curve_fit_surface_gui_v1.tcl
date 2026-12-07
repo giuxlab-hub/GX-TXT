@@ -16,8 +16,7 @@ proc ::GX::DatasetCurveFit::_surfaceUiEnabled {w id} {
     if {$id eq "cancel"} {return $state($w,busy)}
     if {$state($w,busy)} {return 0}
     if {$id eq "accept"} {
-        if {[dict get $state($w,payload) preview] eq {}||![info exists state($w,previewEditor)]||[catch {_surfaceUiEditor $w} editor]} {return 0}
-        return [expr {$editor eq $state($w,previewEditor)}]
+        return [expr {![catch {_surfaceUiPreviewMatches $w} valid] && $valid}]
     }
     if {$id in {query export recipe publish plot}} {return [expr {$state($w,selected) ne {}}]}
     set history [dict get $state($w,payload) scientific_history]
@@ -29,7 +28,58 @@ proc ::GX::DatasetCurveFit::_surfaceUiReference {w} {
     variable state
     return [surfaceResultReference $state($w,workspace) $state($w,selected)]
 }
-proc ::GX::DatasetCurveFit::_surfaceUiEditor {w} {return [list [_surfaceUiSource $w] [_surfaceUiRecipe $w] [_surfaceUiOptions $w]]}
+# A saved draft may differ from the scientific inputs of its retained preview.
+proc ::GX::DatasetCurveFit::_surfaceUiPreviewMatches {w} {
+    variable state
+    set preview [dict get $state($w,payload) preview]
+    if {$preview eq {} || ![_surfaceIdentityEqual [dict get $preview binding dataset_identity] $state($w,datasetIdentity)]} {return 0}
+    set source [dict merge {sigma_variable_id {}} [dict get $preview binding request]]
+    if {![_surfaceIdentityEqual $source [_surfaceUiSource $w]] ||
+        ![_surfaceRecipeEqual [dict get $preview recipe] [_surfaceUiRecipe $w]]} {return 0}
+    set options [dict merge {nonfinite error noise_model unspecified max_iterations 400 max_seconds 30} [dict get $preview options]]
+    dict for {key value} [_surfaceUiOptions $w] {
+        if {$key in {max_iterations max_seconds}} {
+            if {[_finite $value $key] != [dict get $options $key]} {return 0}
+        } elseif {$value ne [dict get $options $key]} {return 0}
+    }
+    return 1
+}
+proc ::GX::DatasetCurveFit::_surfaceUiEditorWrite {w name element operation} {
+    variable state
+    lassign [split $element ,] window field parameter
+    if {$window ne $w || ![winfo exists $w] || $state($w,busy)} {return}
+    if {$field ni {dataset x y z sigma layout nonfinite noise max_iterations max_seconds expression rows variables}
+        && $parameter ni {id unit initial lower upper fixed}} {return}
+    if {![info exists state($w,editRefresh)]} {
+        set state($w,editRefresh) [after idle [list ::GX::DatasetCurveFit::_surfaceUiEditorChanged $w]]
+    }
+}
+proc ::GX::DatasetCurveFit::_surfaceUiEditorChanged {w} {
+    variable state
+    if {[info exists state($w,editRefresh)]} {
+        after cancel $state($w,editRefresh)
+        unset state($w,editRefresh)
+    }
+    if {![winfo exists $w] || $state($w,busy) || [dict get $state($w,payload) preview] eq {}} {return}
+    set valid [_surfaceUiEnabled $w accept]
+    $w.actions.accept configure -state [expr {$valid ? "normal" : "disabled"}]
+    ::GX::viewerCommandMenusRefresh $w
+    set stale {Inputs differ from the captured preview. Run Preview fit before accepting.}
+    if {!$valid} {
+        set state($w,status) $stale
+    } elseif {$state($w,status) eq $stale} {
+        set state($w,status) {Inputs match the captured preview. Review it before accepting.}
+    }
+}
+proc ::GX::DatasetCurveFit::_surfaceUiUnwatch {w widget} {
+    variable state
+    if {$w ne $widget} {return}
+    trace remove variable state write [list ::GX::DatasetCurveFit::_surfaceUiEditorWrite $w]
+    if {[info exists state($w,editRefresh)]} {
+        after cancel $state($w,editRefresh)
+        unset state($w,editRefresh)
+    }
+}
 proc ::GX::DatasetCurveFit::_surfaceUiDraft {w} {
     variable state
     set draft {}
@@ -89,10 +139,13 @@ proc ::GX::DatasetCurveFit::_surfaceUiOptions {w} {
     variable state
     return [dict create nonfinite $state($w,nonfinite) noise_model $state($w,noise) max_iterations $state($w,max_iterations) max_seconds $state($w,max_seconds)]
 }
-proc ::GX::DatasetCurveFit::_surfaceUiDataset {w} {
+proc ::GX::DatasetCurveFit::_surfaceUiDataset {w {restoring 0}} {
     variable state
     set state($w,variables) {};set vectors {};set matrices {};set numeric {}
-    if {$state($w,dataset) ne {}} {
+    set state($w,datasetIdentity) {}
+    set missing [expr {$restoring && $state($w,dataset) ne {} && [::GX::datasetField $state($w,dataset) id {}] eq {}}]
+    if {$state($w,dataset) ne {} && !$missing} {
+        set state($w,datasetIdentity) [::GX::curveSourceDatasetIdentity $::GX::currentSession $state($w,dataset)]
         set handle [::GX::datasetAccessOpen $::GX::currentSession $state($w,dataset)]
         try {
             foreach variable [dict get [::GX::datasetAccessMetadata $handle] variables] {
@@ -105,9 +158,10 @@ proc ::GX::DatasetCurveFit::_surfaceUiDataset {w} {
     set body $state($w,body)
     foreach role {x y z sigma} values [list $vectors $vectors $numeric [linsert $numeric 0 {}]] {
         $body.source.$role configure -values $values
-        if {$state($w,$role) ni $values} {set state($w,$role) {}}
+        if {!$missing && $state($w,$role) ni $values} {set state($w,$role) {}}
     }
     _surfaceUiUnits $w
+    if {$missing} {set state($w,units) "Source Dataset '$state($w,dataset)' is unavailable in this Session."}
 }
 proc ::GX::DatasetCurveFit::_surfaceUiUnits {w} {
     variable state
@@ -136,7 +190,7 @@ proc ::GX::DatasetCurveFit::_surfaceUiApply {w payload} {
     foreach field {name selected qx qy dataset_out nx ny xmin xmax ymin ymax style} {
         if {[dict exists $payload controls $field]} {set state($w,$field) [dict get $payload controls $field]}
     }
-    _surfaceUiDataset $w
+    _surfaceUiDataset $w 1
     if {[dict exists $payload controls editor]} {
         dict for {field value} [dict get $payload controls editor] {
             if {$field eq {parameters}} {
@@ -146,9 +200,23 @@ proc ::GX::DatasetCurveFit::_surfaceUiApply {w payload} {
         }
     }
     set state($w,showPreview) [expr {[dict get $payload preview] ne {}}]
-    if {$state($w,showPreview)&&![catch {_surfaceUiEditor $w} editor]} {set state($w,previewEditor) $editor}
     _surfaceUiRefresh $w
+    # Restore feedback from the validated payload, including Undo/Redo. The
+    # initial source prompt and previous operation's success are no longer true.
+    if {$source ne {}} {
+        set count [llength [dict get $payload records]]
+        set history [dict get $payload scientific_history]
+        if {$count || $state($w,showPreview)} {
+            set preview [expr {$state($w,showPreview) ? {available} : {unavailable}}]
+            set state($w,status) "Restored: $count accepted; preview $preview; History [dict get $history cursor]/[llength [dict get $history steps]]."
+        } else {
+            set state($w,status) {Source restored. Preview fit to compute a result.}
+        }
+    } else {
+        set state($w,status) {Choose canonical Variables and an explicit input layout.}
+    }
     set state($w,draftBaseline) [_surfaceUiDraft $w]
+    _surfaceUiEditorChanged $w
 }
 proc ::GX::DatasetCurveFit::_surfaceUiRefresh {w} {
     variable state
@@ -174,6 +242,9 @@ proc ::GX::DatasetCurveFit::_surfaceUiRefresh {w} {
     $w.results.report configure -state normal;$w.results.report delete 1.0 end;$w.results.report insert end $report;$w.results.report configure -state disabled
     set history [dict get $state($w,payload) scientific_history]
     set state($w,history) "History [dict get $history cursor] / [llength [dict get $history steps]]"
+    _surfaceUiCommandStates $w
+}
+proc ::GX::DatasetCurveFit::_surfaceUiCommandStates {w} {
     dict for {id descriptor} $::GX::DatasetCurveFit::surfaceCommands {
         if {[winfo exists $w.actions.$id]} {$w.actions.$id configure -state [expr {[_surfaceUiEnabled $w $id]?"normal":"disabled"}]}
     }
@@ -182,7 +253,7 @@ proc ::GX::DatasetCurveFit::_surfaceUiRefresh {w} {
 proc ::GX::DatasetCurveFit::_surfaceUiSave {w} {
     variable state
     set original [_surfaceRead $state($w,workspace)];set payload [dict get $original payload]
-    if {$state($w,x) ne {}&&$state($w,y) ne {}&&$state($w,z) ne {}} {
+    if {$state($w,datasetIdentity) ne {} && $state($w,x) ne {}&&$state($w,y) ne {}&&$state($w,z) ne {}} {
         dict set payload source [_surfaceUiSource $w];dict set payload recipe [_surfaceUiRecipe $w];dict set payload settings [_surfaceUiOptions $w]
     }
     foreach field {name selected qx qy dataset_out nx ny xmin xmax ymin ymax style} {dict set payload controls $field $state($w,$field)}
@@ -215,14 +286,29 @@ proc ::GX::DatasetCurveFit::_surfaceUiAction {w id} {
         close {return [_surfaceWorkspaceClose $w]}
         add_parameter {if {[llength $state($w,rows)]>=32} {error {Surface formulas support at most32 parameters}};_surfaceAddParameter $w [dict create id {} unit {} initial 1]}
         preview {
-            set state($w,busy) 1;set state($w,status) {Fitting the declared physical surface…};_surfaceUiRefresh $w;update idletasks
+            set state($w,busy) 1
             try {
+                set state($w,status) {Fitting the declared physical surface…}
+                _surfaceUiCommandStates $w
+                update idletasks
                 surfacePreview $state($w,workspace) [_surfaceUiSource $w] [_surfaceUiRecipe $w] [_surfaceUiOptions $w] $w
-                set state($w,previewEditor) [_surfaceUiEditor $w];set state($w,showPreview) 1
-            } finally {set state($w,busy) 0;_surfaceUiRefresh $w}
+                set state($w,showPreview) 1
+            } finally {
+                set state($w,busy) 0
+                if {[winfo exists $w]} {_surfaceUiCommandStates $w}
+            }
+            _surfaceUiRefresh $w
             set state($w,status) {Preview captured. Review the common report before accepting.}
+            _surfaceUiEditorChanged $w
         }
-        accept {set reference [surfaceAccept $state($w,workspace) $state($w,name)];set state($w,selected) [dict get $reference fit_id];set state($w,showPreview) 0;_surfaceUiRefresh $w;set state($w,status) {Accepted physical surface saved.}}
+        accept {
+            set captured [dict get $state($w,payload) preview binding dataset_identity]
+            set state($w,datasetIdentity) [::GX::curveSourceDatasetIdentity $::GX::currentSession $state($w,dataset)]
+            if {![_surfaceIdentityEqual $captured $state($w,datasetIdentity)]} {
+                _surfaceUiEditorChanged $w
+                error {The source Dataset has changed. Run Preview fit before accepting.}
+            }
+            set reference [surfaceAccept $state($w,workspace) $state($w,name)];set state($w,selected) [dict get $reference fit_id];set state($w,showPreview) 0;_surfaceUiRefresh $w;set state($w,status) {Accepted physical surface saved.}}
         undo - redo {
             set original [_surfaceRead $state($w,workspace)];set history [dict get $original payload scientific_history]
             set delta [expr {$id eq "undo"?-1:1}]
@@ -249,7 +335,11 @@ proc ::GX::DatasetCurveFit::_surfaceUiAction {w id} {
         publish {
             set reference [_surfaceUiReference $w];set published [surfacePublish $reference $state($w,dataset_out) [_surfaceUiAxis $w x] [_surfaceUiAxis $w y]]
             set state($w,dataset_out) [dict get $published dataset_id];_surfaceUiSave $w
-            set state($w,status) {Published an explicit sampled model grid. Original missing cells remain unchanged.}
+            if {[::GX::datasetPublicationV2DictDefault $published recovered 0]} {
+                set state($w,status) {Verified the existing sampled grid and its accepted surface association.}
+            } else {
+                set state($w,status) {Published an explicit sampled model grid. Original missing cells remain unchanged.}
+            }
         }
         plot {
             set plot [surfacePlot [_surfaceUiReference $w] $state($w,dataset_out) $state($w,style)]
@@ -275,14 +365,22 @@ proc ::GX::DatasetCurveFit::openSurface {{context {}}} {
         destroy $w
     }
     if {$requested in {{} new}} {
-        set names [lmap item [::GX::sessionWorkspaceList] {dict get $item name}];set name {Physical surface fit};set suffix 1
-        while {$name in $names} {set name "Physical surface fit [incr suffix]"}
+        if {[dict exists $context workspace_name]} {
+            set name [dict get $context workspace_name]
+        } else {
+            set names [lmap item [::GX::sessionWorkspaceList] {dict get $item name}]
+            set name {Physical surface fit}
+            set suffix 1
+            while {$name in $names} {set name "Physical surface fit [incr suffix]"}
+        }
         set requested [dict get [surfaceCreate $name] workspace_id]
     }
     set workspace [_surfaceRead $requested]
     foreach {field value} {dataset {} x {} y {} z {} sigma {} layout points nonfinite error noise unspecified max_iterations 400 max_seconds 30 expression {offset+x_slope*x+y_slope*y} rows {} serial 0 selected {} name {Accepted surface} qx 0 qy 0 dataset_out surface_model nx 17 ny 17 xmin {} xmax {} ymin {} ymax {} style surface busy 0 numericRun {} sourceCancelled 0 status {Choose canonical Variables and an explicit input layout.} lastError {}} {set state($w,$field) $value}
     set state($w,workspace) $requested;set state($w,sessionToken) [::GX::interactiveDocumentSessionToken]
-    toplevel $w;wm title $w "Physical Surface Fit — [dict get $workspace name]";::GX::uiFieldWindowFit $w 1220 900
+    toplevel $w
+    ::GX::sessionWorkspaceViewerTitle $w {Physical Surface Fit} [list ::GX::DatasetCurveFit::_surfaceWorkspaceCurrent $w]
+    ::GX::uiFieldWindowFit $w 1220 900
     wm protocol $w WM_DELETE_WINDOW [list ::GX::viewerCommandInvoke $w close]
     bind $w <Escape> [list ::GX::viewerCommandInvoke $w cancel]
     ttk::frame $w.footer -padding 6;pack $w.footer -side bottom -fill x
@@ -342,6 +440,9 @@ proc ::GX::DatasetCurveFit::openSurface {{context {}}} {
     ::GX::sessionWorkspaceViewerMenu $w.menu.workspace dataset_surface_fit [_surfaceWorkspaceCallbacks $w] $w
     if {[dict exists $context dataset_id]} {set state($w,dataset) [dict get $context dataset_id]}
     _surfaceUiApply $w [dict get $workspace payload]
+    ::GX::documentationBrowserAttachViewerHelp viewer.dataset_curve_fit dataset_surface_fit $w
+    trace add variable state write [list ::GX::DatasetCurveFit::_surfaceUiEditorWrite $w]
+    bind $w <Destroy> +[list ::GX::DatasetCurveFit::_surfaceUiUnwatch $w %W]
     bind $w.setup.viewport.canvas <Configure> +[list ::GX::DatasetCurveFit::_surfaceUiLayout $w %w]
     update idletasks;$w.panes sashpos 0 [expr {min(640,int([winfo width $w]*0.53))}]
     return $w

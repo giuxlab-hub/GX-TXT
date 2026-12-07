@@ -2,6 +2,7 @@
 """Read-only local TeX inventory for the existing Configuration request owner."""
 import argparse
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -52,13 +53,30 @@ def inventory(configured):
                 status=configured_result['status'],scope='Read-only filenames/native tool diagnostics; no installation, update or promise every TeX project compiles')
 
 
+def lookup(query):
+    """One exact resource filename through the existing bounded native probe."""
+    if (not isinstance(query, str) or len(query) > 200
+            or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.+-]*\.(?:sty|cls|bst|bib|tfm|otf|ttf|tex|def|cfg|fd|map|enc)', query, re.IGNORECASE)):
+        raise ValueError('Enter one exact TeX resource filename, for example amsmath.sty or article.cls; no paths, options or wildcards')
+    kpse = shutil.which('kpsewhich')
+    if not kpse:
+        return dict(query=query, status='unavailable', location='', message='kpsewhich is not detected; no resource-absence conclusion is possible')
+    result = probe([kpse, '--', query])
+    if result['status'] == 'available' and result['text']:
+        return dict(query=query, status='found', location=result['text'], message='Located by the current kpsewhich search path; resource presence is not compilation acceptance')
+    if result.get('exit_code') == 1 and not result['text']:
+        return dict(query=query, status='not located', location='', message='Not located by the current kpsewhich search path; this does not prove that a package is absent from the installation')
+    return dict(query=query, status='lookup failed', location='', message='Targeted kpsewhich diagnostic failed or timed out; no resource-absence conclusion is possible')
+
+
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--configured',default='')
+    parser.add_argument('--query')
     args=parser.parse_args()
     # Existing managed-request group cancellation owns this probe and native
     # version/search children together. It is not a scientific Job.
     if os.getpgrp()!=os.getpid():
         os.setsid()
-    try:print(tcl_result(dict(ok=True,result=inventory(args.configured))))
+    try:print(tcl_result(dict(ok=True,result=lookup(args.query) if args.query is not None else inventory(args.configured))))
     except Exception as exc:print(tcl_result(dict(ok=False,error=str(exc))));raise SystemExit(1)

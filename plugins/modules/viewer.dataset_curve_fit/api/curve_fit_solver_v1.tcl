@@ -70,8 +70,7 @@ proc ::GX::DatasetCurveFit::_solverSettings {w} {
     ::GX::uiFieldFormCreate $w.solverSettings {Native nonlinear solver settings} $fields $values [list ::GX::DatasetCurveFit::_solverApply $w $state($w,activeSource) $model] $w
     if {$model eq "components"} {set ids [dict get [_prepareComponents $w [_uiFitOptions $w]] parameter_ids]} elseif {$model eq "regions"} {set ids [dict get [_prepareRegions $w [_uiFitOptions $w]] parameter_ids]} elseif {$model eq "complex_response"} {set ids [dict get [_prepareComplex $w [_uiFitOptions $w]] parameter_ids]} elseif {$model eq "implicit"} {set ids [dict get [_prepareImplicit $w [_uiFitOptions $w]] parameter_ids]} elseif {$model eq "formula"} {set ids [dict get [_prepareFormula $w [_uiFitOptions $w]] parameter_ids]} else {set ids [dict get [::GX::StatisticsV1::model math.numeric.$model] parameter_ids]}
     if {$model eq "polynomial"} {set ids {};for {set power $state($w,degree)} {$power>=0} {incr power -1} {lappend ids power_$power}}
-    ttk::label $w.solverSettings.note -text "Parameter vectors use this order: [join $ids {, }]. Enter space-separated values. Initial parameters remain in the Fit panel. Robust-loss uncertainty requires a separately validated estimator; the ordinary covariance interval is unavailable." -wraplength 600
-    pack $w.solverSettings.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.solverSettings "Parameter vectors use this order: [join $ids {, }]. Enter space-separated values. Initial parameters remain in the Fit panel. Robust-loss uncertainty requires a separately validated estimator; the ordinary covariance interval is unavailable."
 }
 proc ::GX::DatasetCurveFit::_solverApply {w owner model values} {
     variable state

@@ -1,0 +1,41 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "app/gui/configuration_page.tcl",
+  "source_sha256": "e092c976ce79531cee04b03aea9418b7bc6ddfa19a36a91429a6f0375938f7f5",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "open_page",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::configurationOpenPage",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "app/gui/configuration_page.tcl",
+        "line": 9,
+        "sha256": "e092c976ce79531cee04b03aea9418b7bc6ddfa19a36a91429a6f0375938f7f5",
+        "owner_symbol": "::GX::configurationOpenPage",
+        "body_sha256": "2bcb8606b00514824566304047d50b24739dff43878ff6fedaf68f1beac13b20",
+        "previous_citation": {
+          "path": "app/gui/configuration_page.tcl",
+          "line": 9,
+          "sha256": "8bcb1a407d69e98e172c60c45d011a603d256327e83d73deff6298455f6d6f45",
+          "owner_symbol": "::GX::configurationOpenPage",
+          "body_sha256": "2bcb8606b00514824566304047d50b24739dff43878ff6fedaf68f1beac13b20"
+        }
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/app/gui/configuration_page.script_bridge_policy.json",
+  "retained_baseline_sha256": "c476baf9be6275eeb373cf6cf77c4a338ba243f956df73752dbc22231b13b730",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

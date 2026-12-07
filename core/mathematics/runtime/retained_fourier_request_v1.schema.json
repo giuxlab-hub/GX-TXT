@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:retained-fourier-request:v1",
+  "title": "Stored fitted Fourier Function selector",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "job_id": {"type":"string","minLength":1,"maxLength":256},
+    "output_dataset_id": {"type":"string","minLength":1,"maxLength":256},
+    "retained_order": {"type":"integer","minimum":0,"maximum":32},
+    "title":{"type":"string","minLength":1,"maxLength":256}
+  },
+  "required":["job_id","output_dataset_id","retained_order","title"]
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: viewer.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Trusted generated facade; author logic is restricted C++ in a separate worker.
 ::GX::workbenchExtensionRequireApi VIEWER_DEVELOPMENT_API_v1

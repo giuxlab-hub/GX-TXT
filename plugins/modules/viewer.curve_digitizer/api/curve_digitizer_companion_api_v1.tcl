@@ -89,7 +89,7 @@ proc ::GX::CurveDigitizerCompanion::configurationList {} {
     variable ownerProvider
     _requireSession
     set out {}
-    foreach item [::GX::nativeWorkspaceQuery $ownerProvider $ownerModule] {
+    foreach item [::GX::_nativeWorkspaceQueryIfPresent $ownerProvider $ownerModule] {
         set full [_ownedDocumentRead [dict get $item id]]
         set context [_runBridgeContext [dict get $full payload]]
         lappend out [dict create \

@@ -2,11 +2,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 import contextlib
 import json
+import math
 import os
 from pathlib import Path
 import signal
 import selectors
-import json
+import stat
 import subprocess
 import sys
 import time
@@ -90,35 +91,93 @@ def run_child(command, role='program'):
     return child.wait()
 
 
-def main():
-    runtime = sys.argv[1]
-    permit = Path(os.environ["GXTXT_JOB_ROOT"]) / (os.environ["GXTXT_JOB_ID"] + ".permit")
-    identity = process_identity(os.getpid())
-    for attempt in range(200):
-        if stopping:
+def supervisor_identity():
+    return os.environ["GXTXT_SUPERVISOR_PID"], os.environ["GXTXT_SUPERVISOR_START"]
+
+
+def supervisor_is_current(owner):
+    pid, start = owner
+    return bool(start) and process_identity(pid) == start
+
+
+def wait_supervised_permit(fd, deadline, owner):
+    """Wait for the original supervisor to finish durable preparation."""
+    if fd <= 2 or not math.isfinite(deadline) or not stat.S_ISFIFO(os.fstat(fd).st_mode):
+        raise RuntimeError("Invalid supervisor launch handoff")
+    try:
+        with selectors.DefaultSelector() as selector:
+            selector.register(fd, selectors.EVENT_READ)
+            while not stopping:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise RuntimeError("Supervisor launch permit timed out")
+                if not selector.select(min(.05, remaining)):
+                    continue
+                signal_byte = os.read(fd, 2)
+                if stopping:
+                    return 143
+                if not supervisor_is_current(owner):
+                    return 2
+                if signal_byte != b"G":
+                    raise RuntimeError("Supervisor did not issue a valid launch handoff")
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("Supervisor launch permit timed out")
+                return 0
             return 143
-        if permit.is_file():
-            data = json.loads(permit.read_text())
-            if data["pid"] != os.getpid() or data["start"] != identity:
-                raise RuntimeError("Invalid supervisor launch permit identity")
-            scratch = Path(data["temp_dir"])
-            st = scratch.lstat()
-            if scratch.is_symlink() or not scratch.is_dir() or [st.st_dev, st.st_ino] != data["temp_identity"]:
-                raise RuntimeError("Job temporary allocation identity changed")
-            os.environ.update(data.get("environment", {}))
-            os.environ["TMPDIR"] = str(scratch)
-            os.environ["GXTXT_RESOURCE_LEASE"] = data["resource_id"]
-            break
-        if process_identity(os.environ["GXTXT_SUPERVISOR_PID"]) != os.environ["GXTXT_SUPERVISOR_START"]:
+    finally:
+        os.close(fd)
+
+
+def accept_permit(permit):
+    data = json.loads(permit.read_text())
+    identity = process_identity(os.getpid())
+    if not identity or data["pid"] != os.getpid() or data["start"] != identity:
+        raise RuntimeError("Invalid supervisor launch permit identity")
+    scratch = Path(data["temp_dir"])
+    st = scratch.lstat()
+    if scratch.is_symlink() or not scratch.is_dir() or [st.st_dev, st.st_ino] != data["temp_identity"]:
+        raise RuntimeError("Job temporary allocation identity changed")
+    os.environ.update(data.get("environment", {}))
+    os.environ["TMPDIR"] = str(scratch)
+    os.environ["GXTXT_RESOURCE_LEASE"] = data["resource_id"]
+
+
+def main():
+    args = sys.argv[1:]
+    permit = Path(os.environ["GXTXT_JOB_ROOT"]) / (os.environ["GXTXT_JOB_ID"] + ".permit")
+    if args[0] == "--supervised-permit":
+        fd, deadline = int(args[1]), float(args[2])
+        args = args[3:]
+        owner = supervisor_identity()
+        result = wait_supervised_permit(fd, deadline, owner)
+        if result:
+            return result
+        accept_permit(permit)
+        if not supervisor_is_current(owner):
             return 2
-        time.sleep(.05)
+        if time.monotonic() >= deadline:
+            raise RuntimeError("Supervisor launch permit timed out")
     else:
-        raise RuntimeError("Supervisor launch permit timed out")
+        # Preserve the existing direct guardian invocation and its file wait.
+        for attempt in range(200):
+            if stopping:
+                return 143
+            if permit.is_file():
+                accept_permit(permit)
+                break
+            if not supervisor_is_current(supervisor_identity()):
+                return 2
+            time.sleep(.05)
+        else:
+            raise RuntimeError("Supervisor launch permit timed out")
+    if stopping:
+        return 143
+    runtime, *command = args
     try:
         rc = run_child([sys.executable, "-B", str(Path(__file__).with_name("script_api_preflight.py")), runtime], role="preflight")
         if rc or stopping:
             return rc or 143
-        return run_child(sys.argv[2:])
+        return run_child(command)
     finally:
         drain()
 

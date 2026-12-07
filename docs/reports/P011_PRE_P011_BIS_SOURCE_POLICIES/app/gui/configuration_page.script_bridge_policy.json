@@ -1,0 +1,26 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "app/gui/configuration_page.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "open_page",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the existing main GX-TXT GUI notebook, selects its declared page and raises the real host window. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationOpenPage",
+      "source": {
+        "path": "app/gui/configuration_page.tcl",
+        "line": 8,
+        "sha256": "9720e4a2ee8b734a2f047dba8042ced4673a8ca46536fa96c2f24efbee43d055"
+      },
+      "body_sha256": "8ae5f6ea6815d417923c3ae1d3834450312ae332aabda69f0bb7e7aa58297e87",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

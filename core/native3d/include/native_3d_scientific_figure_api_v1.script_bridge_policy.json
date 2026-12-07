@@ -1,0 +1,1597 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "scope": "Raw exported native ABI ownership; safe typed logical APIs remain separately assessed.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_target_write_vector",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_target_write_vector accepts process-local gx3de_target pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3305 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_target_write_vector",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3307,
+        "end_line": 3367,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3305,
+          "end_line": 3365,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "cdc6648758d158187b65bb725528bd1eced207ca8ad9cb65334c838a2f4989f5",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 28,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_target_write_vector(gx3de_target*,const char* path,const char* format);"
+        }
+      ],
+      "body_sha256": "cdc6648758d158187b65bb725528bd1eced207ca8ad9cb65334c838a2f4989f5",
+      "body_line": 3307,
+      "definition": "gx3de_result gx3de_target_write_vector(gx3de_target* t,const char* path,const char* format)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_target"
+      ],
+      "owner_type_dependency_evidence": [],
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "historical_implementation_facts": {
+        "member_accesses": [
+          "t->window",
+          "writer->CompressOff",
+          "writer->SetFileFormatToPDF",
+          "writer->SetFileFormatToSVG",
+          "writer->SetFilePrefix",
+          "writer->SetRenderWindow",
+          "writer->SetSortToBSP",
+          "writer->SilentOn",
+          "writer->Write",
+          "writer->Write3DPropsAsRasterImageOff"
+        ],
+        "called_symbols": [
+          "CompressOff",
+          "SetFileFormatToPDF",
+          "SetFileFormatToSVG",
+          "SetFilePrefix",
+          "SetRenderWindow",
+          "SetSortToBSP",
+          "SilentOn",
+          "Write",
+          "Write3DPropsAsRasterImageOff",
+          "c_str",
+          "count",
+          "f",
+          "file_size",
+          "is_regular_file",
+          "now",
+          "rename",
+          "string",
+          "time_since_epoch",
+          "to_string",
+          "u8path",
+          "valid_utf8"
+        ]
+      },
+      "current_implementation_evidence": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "owner_symbol": "gx3de_target_write_vector",
+        "line": 3307,
+        "end_line": 3367,
+        "body_sha256": "cdc6648758d158187b65bb725528bd1eced207ca8ad9cb65334c838a2f4989f5",
+        "source_only": true,
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "owner_symbol": "gx3de_target_write_vector",
+          "line": 3305,
+          "end_line": 3365,
+          "body_sha256": "cdc6648758d158187b65bb725528bd1eced207ca8ad9cb65334c838a2f4989f5",
+          "source_only": true
+        }
+      },
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_target_write_vector",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_target_write_vector accepts process-local gx3de_target pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3305 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_target_write_vector",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3305,
+          "end_line": 3356,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 28,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_target_write_vector(gx3de_target*,const char* path,const char* format);"
+          }
+        ],
+        "body_sha256": "e640d6a990904f15486c7dd28b14f3ff5c4d6a6d84da103853f2ebf1aefb5875",
+        "body_line": 3305,
+        "definition": "gx3de_result gx3de_target_write_vector(gx3de_target* t,const char* path,const char* format)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_target"
+        ],
+        "owner_type_dependency_evidence": [],
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "historical_implementation_facts": {
+          "member_accesses": [
+            "t->window",
+            "writer->CompressOff",
+            "writer->SetFileFormatToPDF",
+            "writer->SetFileFormatToSVG",
+            "writer->SetFilePrefix",
+            "writer->SetRenderWindow",
+            "writer->SetSortToBSP",
+            "writer->SilentOn",
+            "writer->Write",
+            "writer->Write3DPropsAsRasterImageOff"
+          ],
+          "called_symbols": [
+            "CompressOff",
+            "SetFileFormatToPDF",
+            "SetFileFormatToSVG",
+            "SetFilePrefix",
+            "SetRenderWindow",
+            "SetSortToBSP",
+            "SilentOn",
+            "Write",
+            "Write3DPropsAsRasterImageOff",
+            "c_str",
+            "count",
+            "f",
+            "file_size",
+            "is_regular_file",
+            "now",
+            "rename",
+            "string",
+            "time_since_epoch",
+            "to_string",
+            "u8path",
+            "valid_utf8"
+          ]
+        },
+        "current_implementation_evidence": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "owner_symbol": "gx3de_target_write_vector",
+          "line": 3305,
+          "end_line": 3356,
+          "body_sha256": "e640d6a990904f15486c7dd28b14f3ff5c4d6a6d84da103853f2ebf1aefb5875",
+          "source_only": true
+        },
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_target_write_vector",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_target_write_vector accepts process-local gx3de_target pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3295 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_target_write_vector",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3295,
+            "end_line": 3307,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 28,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_target_write_vector(gx3de_target*,const char* path,const char* format);"
+            }
+          ],
+          "body_sha256": "10aa9378bb7ad45c4879e20e979c9166666bd1c1148f1b3348d03fc1c9197784",
+          "body_line": 3295,
+          "definition": "gx3de_result gx3de_target_write_vector(gx3de_target* t,const char* path,const char* format)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_target"
+          ],
+          "owner_type_dependency_evidence": [],
+          "implementation_facts": {
+            "member_accesses": [
+              "t->window",
+              "writer->CompressOff",
+              "writer->SetFileFormatToPDF",
+              "writer->SetFileFormatToSVG",
+              "writer->SetFilePrefix",
+              "writer->SetRenderWindow",
+              "writer->SetSortToBSP",
+              "writer->SilentOn",
+              "writer->Write",
+              "writer->Write3DPropsAsRasterImageOff"
+            ],
+            "called_symbols": [
+              "CompressOff",
+              "SetFileFormatToPDF",
+              "SetFileFormatToSVG",
+              "SetFilePrefix",
+              "SetRenderWindow",
+              "SetSortToBSP",
+              "SilentOn",
+              "Write",
+              "Write3DPropsAsRasterImageOff",
+              "c_str",
+              "count",
+              "f",
+              "file_size",
+              "is_regular_file",
+              "now",
+              "rename",
+              "string",
+              "time_since_epoch",
+              "to_string",
+              "u8path",
+              "valid_utf8"
+            ]
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_view_camera_roll",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_view_camera_roll accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3484 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_view_camera_roll",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3486,
+        "end_line": 3490,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3484,
+          "end_line": 3488,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "2948a74c608a0e16b000c2832915938bf7dc9b40c7cfeb47e868811d7df977a8",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 34,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_view_camera_roll(gx3de_view*,double radians);"
+        }
+      ],
+      "body_sha256": "2948a74c608a0e16b000c2832915938bf7dc9b40c7cfeb47e868811d7df977a8",
+      "body_line": 3486,
+      "definition": "gx3de_result gx3de_view_camera_roll(gx3de_view* v,double radians)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "v->camera"
+        ],
+        "called_symbols": [
+          "camera_rotate",
+          "gx3de_view_set_camera",
+          "isfinite",
+          "sub"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_view_camera_roll",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_view_camera_roll accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3475 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_view_camera_roll",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3475,
+          "end_line": 3479,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 34,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_view_camera_roll(gx3de_view*,double radians);"
+          }
+        ],
+        "body_sha256": "2948a74c608a0e16b000c2832915938bf7dc9b40c7cfeb47e868811d7df977a8",
+        "body_line": 3475,
+        "definition": "gx3de_result gx3de_view_camera_roll(gx3de_view* v,double radians)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_view"
+        ],
+        "owner_type_dependency_evidence": [],
+        "implementation_facts": {
+          "member_accesses": [
+            "v->camera"
+          ],
+          "called_symbols": [
+            "camera_rotate",
+            "gx3de_view_set_camera",
+            "isfinite",
+            "sub"
+          ]
+        },
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_view_camera_roll",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_view_camera_roll accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3413 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_view_camera_roll",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3413,
+            "end_line": 3417,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 29,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_view_camera_roll(gx3de_view*,double radians);"
+            }
+          ],
+          "body_sha256": "2948a74c608a0e16b000c2832915938bf7dc9b40c7cfeb47e868811d7df977a8",
+          "body_line": 3413,
+          "definition": "gx3de_result gx3de_view_camera_roll(gx3de_view* v,double radians)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_view"
+          ],
+          "owner_type_dependency_evidence": [],
+          "implementation_facts": {
+            "member_accesses": [
+              "v->camera"
+            ],
+            "called_symbols": [
+              "camera_rotate",
+              "gx3de_view_set_camera",
+              "isfinite",
+              "sub"
+            ]
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_view_scientific_axis_labels_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_view_scientific_axis_labels_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3515 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_view_scientific_axis_labels_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3517,
+        "end_line": 3521,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3515,
+          "end_line": 3519,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "7df6284d477090b75e167b2fa849dd0f79e3918d90e803975d0b0fa7d5a19729",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 27,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*,uint32_t axis,const char*const* labels,uint32_t count);"
+        }
+      ],
+      "body_sha256": "7df6284d477090b75e167b2fa849dd0f79e3918d90e803975d0b0fa7d5a19729",
+      "body_line": 3517,
+      "definition": "gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*v,uint32_t axis,const char*const*labels,uint32_t count)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "v->figure_axis_labels"
+        ],
+        "called_symbols": [
+          "emplace_back",
+          "move",
+          "valid_utf8"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_view_scientific_axis_labels_set",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_view_scientific_axis_labels_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3506 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_view_scientific_axis_labels_set",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3506,
+          "end_line": 3510,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 27,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*,uint32_t axis,const char*const* labels,uint32_t count);"
+          }
+        ],
+        "body_sha256": "7df6284d477090b75e167b2fa849dd0f79e3918d90e803975d0b0fa7d5a19729",
+        "body_line": 3506,
+        "definition": "gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*v,uint32_t axis,const char*const*labels,uint32_t count)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_view"
+        ],
+        "owner_type_dependency_evidence": [],
+        "implementation_facts": {
+          "member_accesses": [
+            "v->figure_axis_labels"
+          ],
+          "called_symbols": [
+            "emplace_back",
+            "move",
+            "valid_utf8"
+          ]
+        },
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_view_scientific_axis_labels_set",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_view_scientific_axis_labels_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3440 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_view_scientific_axis_labels_set",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3440,
+            "end_line": 3444,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 27,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*,uint32_t axis,const char*const* labels,uint32_t count);"
+            }
+          ],
+          "body_sha256": "7df6284d477090b75e167b2fa849dd0f79e3918d90e803975d0b0fa7d5a19729",
+          "body_line": 3440,
+          "definition": "gx3de_result gx3de_view_scientific_axis_labels_set(gx3de_view*v,uint32_t axis,const char*const*labels,uint32_t count)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_view"
+          ],
+          "owner_type_dependency_evidence": [],
+          "implementation_facts": {
+            "member_accesses": [
+              "v->figure_axis_labels"
+            ],
+            "called_symbols": [
+              "emplace_back",
+              "move",
+              "valid_utf8"
+            ]
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_view_scientific_figure_get",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_view_scientific_figure_get accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3520 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_view_scientific_figure_get",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3522,
+        "end_line": 3525,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3520,
+          "end_line": 3523,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "cee72fa7eb45d739a8f3f9918623d86c25eeaa82f14c54a3ed471cc2c8432669",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 24,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_get(gx3de_view*,gx3de_scientific_figure*);"
+        }
+      ],
+      "body_sha256": "cee72fa7eb45d739a8f3f9918623d86c25eeaa82f14c54a3ed471cc2c8432669",
+      "body_line": 3522,
+      "definition": "gx3de_result gx3de_view_scientific_figure_get(gx3de_view* v,gx3de_scientific_figure* f)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_scientific_figure",
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 12,
+          "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+        },
+        {
+          "type": "gx3de_bounds",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 179,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        },
+        {
+          "type": "gx3de_rgb",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 596,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "f->struct_size",
+          "v->figure"
+        ],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_view_scientific_figure_get",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_view_scientific_figure_get accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3511 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_view_scientific_figure_get",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3511,
+          "end_line": 3514,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 24,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_get(gx3de_view*,gx3de_scientific_figure*);"
+          }
+        ],
+        "body_sha256": "cee72fa7eb45d739a8f3f9918623d86c25eeaa82f14c54a3ed471cc2c8432669",
+        "body_line": 3511,
+        "definition": "gx3de_result gx3de_view_scientific_figure_get(gx3de_view* v,gx3de_scientific_figure* f)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_view"
+        ],
+        "owner_type_dependency_evidence": [
+          {
+            "type": "gx3de_scientific_figure",
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 12,
+            "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          },
+          {
+            "type": "gx3de_bounds",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 179,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          },
+          {
+            "type": "gx3de_rgb",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 596,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          },
+          {
+            "type": "gx3de_vec3",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 170,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          }
+        ],
+        "implementation_facts": {
+          "member_accesses": [
+            "f->struct_size",
+            "v->figure"
+          ],
+          "called_symbols": []
+        },
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_view_scientific_figure_get",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_view_scientific_figure_get accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3445 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_view_scientific_figure_get",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3445,
+            "end_line": 3448,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 24,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_get(gx3de_view*,gx3de_scientific_figure*);"
+            }
+          ],
+          "body_sha256": "cee72fa7eb45d739a8f3f9918623d86c25eeaa82f14c54a3ed471cc2c8432669",
+          "body_line": 3445,
+          "definition": "gx3de_result gx3de_view_scientific_figure_get(gx3de_view* v,gx3de_scientific_figure* f)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_view"
+          ],
+          "owner_type_dependency_evidence": [
+            {
+              "type": "gx3de_scientific_figure",
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 12,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            },
+            {
+              "type": "gx3de_bounds",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 179,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            },
+            {
+              "type": "gx3de_rgb",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 596,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            },
+            {
+              "type": "gx3de_vec3",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 170,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            }
+          ],
+          "implementation_facts": {
+            "member_accesses": [
+              "f->struct_size",
+              "v->figure"
+            ],
+            "called_symbols": []
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_view_scientific_figure_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_view_scientific_figure_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3489 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_view_scientific_figure_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3491,
+        "end_line": 3505,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3489,
+          "end_line": 3503,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "06a6bc945f1e021bb3e49a1f689c5fd44b35fc5c87964cfdcba3fa1884612d95",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 23,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_set(gx3de_view*,const gx3de_scientific_figure*);"
+        }
+      ],
+      "body_sha256": "06a6bc945f1e021bb3e49a1f689c5fd44b35fc5c87964cfdcba3fa1884612d95",
+      "body_line": 3491,
+      "definition": "gx3de_result gx3de_view_scientific_figure_set(gx3de_view* v,const gx3de_scientific_figure* f)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_scientific_figure",
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 12,
+          "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+        },
+        {
+          "type": "gx3de_bounds",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 179,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        },
+        {
+          "type": "gx3de_rgb",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 596,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "f->axes_grid_visible",
+          "f->axis_labels_utf8",
+          "f->axis_max",
+          "f->axis_min",
+          "f->colorbar_visible",
+          "f->enabled",
+          "f->legend_utf8",
+          "f->palette",
+          "f->palette_count",
+          "f->scalar_label_utf8",
+          "f->scalar_max",
+          "f->scalar_min",
+          "f->struct_size",
+          "f->title_utf8",
+          "f->world_bounds",
+          "v->figure"
+        ],
+        "called_symbols": [
+          "finite",
+          "isfinite",
+          "memchr",
+          "renderer_valid_rgb"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_view_scientific_figure_set",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_view_scientific_figure_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3480 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_view_scientific_figure_set",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3480,
+          "end_line": 3494,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 23,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_set(gx3de_view*,const gx3de_scientific_figure*);"
+          }
+        ],
+        "body_sha256": "06a6bc945f1e021bb3e49a1f689c5fd44b35fc5c87964cfdcba3fa1884612d95",
+        "body_line": 3480,
+        "definition": "gx3de_result gx3de_view_scientific_figure_set(gx3de_view* v,const gx3de_scientific_figure* f)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_view"
+        ],
+        "owner_type_dependency_evidence": [
+          {
+            "type": "gx3de_scientific_figure",
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 12,
+            "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          },
+          {
+            "type": "gx3de_bounds",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 179,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          },
+          {
+            "type": "gx3de_rgb",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 596,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          },
+          {
+            "type": "gx3de_vec3",
+            "path": "core/native3d/include/native_3d_engine_api_v1.h",
+            "line": 170,
+            "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+          }
+        ],
+        "implementation_facts": {
+          "member_accesses": [
+            "f->axes_grid_visible",
+            "f->axis_labels_utf8",
+            "f->axis_max",
+            "f->axis_min",
+            "f->colorbar_visible",
+            "f->enabled",
+            "f->legend_utf8",
+            "f->palette",
+            "f->palette_count",
+            "f->scalar_label_utf8",
+            "f->scalar_max",
+            "f->scalar_min",
+            "f->struct_size",
+            "f->title_utf8",
+            "f->world_bounds",
+            "v->figure"
+          ],
+          "called_symbols": [
+            "finite",
+            "isfinite",
+            "memchr",
+            "renderer_valid_rgb"
+          ]
+        },
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_view_scientific_figure_set",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_view_scientific_figure_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3418 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_view_scientific_figure_set",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3418,
+            "end_line": 3432,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 23,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_view_scientific_figure_set(gx3de_view*,const gx3de_scientific_figure*);"
+            }
+          ],
+          "body_sha256": "06a6bc945f1e021bb3e49a1f689c5fd44b35fc5c87964cfdcba3fa1884612d95",
+          "body_line": 3418,
+          "definition": "gx3de_result gx3de_view_scientific_figure_set(gx3de_view* v,const gx3de_scientific_figure* f)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_view"
+          ],
+          "owner_type_dependency_evidence": [
+            {
+              "type": "gx3de_scientific_figure",
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 12,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            },
+            {
+              "type": "gx3de_bounds",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 179,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            },
+            {
+              "type": "gx3de_rgb",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 596,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            },
+            {
+              "type": "gx3de_vec3",
+              "path": "core/native3d/include/native_3d_engine_api_v1.h",
+              "line": 170,
+              "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+            }
+          ],
+          "implementation_facts": {
+            "member_accesses": [
+              "f->axes_grid_visible",
+              "f->axis_labels_utf8",
+              "f->axis_max",
+              "f->axis_min",
+              "f->colorbar_visible",
+              "f->enabled",
+              "f->legend_utf8",
+              "f->palette",
+              "f->palette_count",
+              "f->scalar_label_utf8",
+              "f->scalar_max",
+              "f->scalar_min",
+              "f->struct_size",
+              "f->title_utf8",
+              "f->world_bounds",
+              "v->figure"
+            ],
+            "called_symbols": [
+              "finite",
+              "isfinite",
+              "memchr",
+              "renderer_valid_rgb"
+            ]
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_view_scientific_style_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_view_scientific_style_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3504 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_view_scientific_style_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "line": 3506,
+        "end_line": 3515,
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3504,
+          "end_line": 3513,
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "937f633bb2b59ab237cf3ac89c786fa0912923142b31ddeb2c98ab2a08e553f0",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "line": 26,
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "signature": "GX3DE_API gx3de_result gx3de_view_scientific_style_set(gx3de_view*,const char* key,double value);"
+        }
+      ],
+      "body_sha256": "4d67736a8ebeebd5803e55870e52ccb18ded621286d6d47368f4812bfbeb75bf",
+      "body_line": 3506,
+      "definition": "gx3de_result gx3de_view_scientific_style_set(gx3de_view*v,const char*key,double value)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "CORE",
+        "evidence": [
+          {
+            "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+            "line": 1,
+            "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+          },
+          {
+            "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 5,
+            "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+          }
+        ]
+      },
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "historical_implementation_facts": {
+        "member_accesses": [
+          "v->figure_style"
+        ],
+        "called_symbols": [
+          "count",
+          "isfinite"
+        ]
+      },
+      "current_implementation_evidence": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "owner_symbol": "gx3de_view_scientific_style_set",
+        "line": 3506,
+        "end_line": 3515,
+        "body_sha256": "4d67736a8ebeebd5803e55870e52ccb18ded621286d6d47368f4812bfbeb75bf",
+        "source_only": true,
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "owner_symbol": "gx3de_view_scientific_style_set",
+          "line": 3504,
+          "end_line": 3513,
+          "body_sha256": "937f633bb2b59ab237cf3ac89c786fa0912923142b31ddeb2c98ab2a08e553f0",
+          "source_only": true
+        }
+      },
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_view_scientific_style_set",
+        "decision": "HOST_ONLY",
+        "reason": "gx3de_view_scientific_style_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3495 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+        "owner_symbol": "gx3de_view_scientific_style_set",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "line": 3495,
+          "end_line": 3504,
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "line": 26,
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "signature": "GX3DE_API gx3de_result gx3de_view_scientific_style_set(gx3de_view*,const char* key,double value);"
+          }
+        ],
+        "body_sha256": "937f633bb2b59ab237cf3ac89c786fa0912923142b31ddeb2c98ab2a08e553f0",
+        "body_line": 3495,
+        "definition": "gx3de_result gx3de_view_scientific_style_set(gx3de_view*v,const char*key,double value)",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_view"
+        ],
+        "owner_type_dependency_evidence": [],
+        "guarded_public_alternative": null,
+        "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+        "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+        "identity_authority": "SOURCE_DECLARED_FAMILY",
+        "public_identity_evidence": {
+          "state": "SOURCE_DECLARED_FAMILY",
+          "provider": "CORE",
+          "evidence": [
+            {
+              "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+              "line": 1,
+              "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+            },
+            {
+              "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 5,
+              "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+            }
+          ]
+        },
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "historical_implementation_facts": {
+          "member_accesses": [
+            "v->figure_style"
+          ],
+          "called_symbols": [
+            "count",
+            "isfinite"
+          ]
+        },
+        "current_implementation_evidence": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "owner_symbol": "gx3de_view_scientific_style_set",
+          "line": 3495,
+          "end_line": 3504,
+          "body_sha256": "937f633bb2b59ab237cf3ac89c786fa0912923142b31ddeb2c98ab2a08e553f0",
+          "source_only": true
+        },
+        "previous_citation": {
+          "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+          "api_version": 1,
+          "provider_id": "CORE",
+          "operation": "gx3de_view_scientific_style_set",
+          "decision": "HOST_ONLY",
+          "reason": "gx3de_view_scientific_style_set accepts process-local gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_engine_api_v1.cpp:3433 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+          "owner_symbol": "gx3de_view_scientific_style_set",
+          "source": {
+            "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+            "line": 3433,
+            "end_line": 3438,
+            "sha256": "aa3ba54c2cd63674116d0638c3af67c4d866fb9ea82b6b5aacad09b0883c5b64"
+          },
+          "declarations": [
+            {
+              "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+              "line": 26,
+              "sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d",
+              "signature": "GX3DE_API gx3de_result gx3de_view_scientific_style_set(gx3de_view*,const char* key,double value);"
+            }
+          ],
+          "body_sha256": "b821a6732f7331ca6dc808f082244b48b073e9ad147329d624492f43d711a773",
+          "body_line": 3433,
+          "definition": "gx3de_result gx3de_view_scientific_style_set(gx3de_view*v,const char*key,double value)",
+          "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+          "opaque_native_types": [
+            "gx3de_view"
+          ],
+          "owner_type_dependency_evidence": [],
+          "implementation_facts": {
+            "member_accesses": [
+              "v->figure_style"
+            ],
+            "called_symbols": [
+              "count",
+              "isfinite"
+            ]
+          },
+          "guarded_public_alternative": null,
+          "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+          "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+          "identity_authority": "SOURCE_DECLARED_FAMILY",
+          "public_identity_evidence": {
+            "state": "SOURCE_DECLARED_FAMILY",
+            "provider": "CORE",
+            "evidence": [
+              {
+                "source_path": "docs/api/NATIVE_3D_SCIENTIFIC_FIGURE_API_v1.md",
+                "line": 1,
+                "source_sha256": "c00050a1e0ea8e13d8c7f8c5382d942937916f6b2fbe44ba7d317e995ba37cb1"
+              },
+              {
+                "source_path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+                "line": 5,
+                "source_sha256": "2e6cdf00758a3431e75ac78fd034c4443eb537579799e1935a63546922f5821d"
+              }
+            ]
+          }
+        },
+        "coverage_qualification": "Current native source attribution only; inherited raw-owner decision remains unchanged. Historical/runtime evidence retains its exact original scope."
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    },
+    {
+      "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_target_export_receipt",
+      "owner_symbol": "gx3de_target_export_receipt",
+      "decision": "HOST_ONLY",
+      "reason": "The native allocating target owner alone reads its bounded last-successful-export receipt on its original render thread. Process-local target and output-buffer pointers remain with the native host; no raw Script pointer or publication authority is granted.",
+      "source": {
+        "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+        "sha256": "903a76c6ed65de1e12a0835a298213cedd58aae495bec69ed9f5aa11759b9325",
+        "line": 3368,
+        "end_line": 3376,
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "006290e4a62d7946a30f865c191ef02d3f1b60bc42dff84e6485256d7294aea6",
+          "line": 3366,
+          "end_line": 3374,
+          "source_version": "CURRENT_SOURCE",
+          "body_sha256": "89d95f4264b9fc6fe10b4d0f8c8b424da48c9c1ca829250d0eac828bd16e0a21",
+          "body_sha256_convention": "cpp_braced_body_bytes"
+        }
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+          "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+          "line": 33,
+          "signature": "GX3DE_API gx3de_result gx3de_target_export_receipt(gx3de_target*,char* buffer,uint64_t capacity,uint64_t* required_bytes);"
+        }
+      ],
+      "definition": "gx3de_result gx3de_target_export_receipt(gx3de_target* target,char* buffer,uint64_t capacity,uint64_t* required)",
+      "body_sha256": "89d95f4264b9fc6fe10b4d0f8c8b424da48c9c1ca829250d0eac828bd16e0a21",
+      "body_line": 3368,
+      "body_sha256_convention": "cpp_braced_body_bytes",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_target"
+      ],
+      "guarded_public_alternative": null,
+      "previous_citation": {
+        "api_id": "NATIVE_3D_SCIENTIFIC_FIGURE_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "gx3de_target_export_receipt",
+        "owner_symbol": "gx3de_target_export_receipt",
+        "decision": "HOST_ONLY",
+        "reason": "The native allocating target owner alone reads its bounded last-successful-export receipt on its original render thread. Process-local target and output-buffer pointers remain with the native host; no raw Script pointer or publication authority is granted.",
+        "source": {
+          "path": "core/native3d/src/native_3d_engine_api_v1.cpp",
+          "sha256": "753f47bab1f033edbf8e4603a30cdb24e23f0a68ae538687e8de3fa3cba04fa1",
+          "line": 3357,
+          "end_line": 3365,
+          "source_version": "CURRENT_SOURCE"
+        },
+        "declarations": [
+          {
+            "path": "core/native3d/include/native_3d_scientific_figure_api_v1.h",
+            "sha256": "7e7e36b13c4cff6058ceffc6e6d92715ad20d68c1b998c5b8558f5c0fb97c434",
+            "line": 33,
+            "signature": "GX3DE_API gx3de_result gx3de_target_export_receipt(gx3de_target*,char* buffer,uint64_t capacity,uint64_t* required_bytes);"
+          }
+        ],
+        "definition": "gx3de_result gx3de_target_export_receipt(gx3de_target* target,char* buffer,uint64_t capacity,uint64_t* required)",
+        "body_sha256": "89d95f4264b9fc6fe10b4d0f8c8b424da48c9c1ca829250d0eac828bd16e0a21",
+        "body_line": 3357,
+        "body_sha256_convention": "cpp_braced_body_bytes",
+        "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+        "opaque_native_types": [
+          "gx3de_target"
+        ],
+        "guarded_public_alternative": null
+      },
+      "coverage_qualification": "Current corrected native source attribution only; inherited admission and runtime scopes remain unchanged."
+    }
+  ]
+}

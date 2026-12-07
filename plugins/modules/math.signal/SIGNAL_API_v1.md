@@ -52,6 +52,8 @@ Errors use `GXTXT:Signal:*` identifiers in Octave and structured `GXTXT SCIENTIF
 
 FIR window high-pass and band-stop designs require even order; an odd request fails rather than silently increasing the order. Low/high designs require one edge, while band-pass/stop designs require two increasing edges.
 
+Discrete step, impulse and driven responses use the model's finite positive sample period in seconds. Supply at least two time coordinates spaced one period apart. The first coordinate labels the initial sample. A discrete impulse has value one at the first sample and zero thereafter, so a nonzero direct feedthrough appears at that first sample. For a driven response, supply one input per sample and channel. The returned times are the supplied coordinates. LTI coefficients, sampled inputs and initial states use double-precision arithmetic, including when supplied as integer Octave arrays.
+
 Complex TF/ZPK and state-space inspection, frequency evaluation, impulse/step/input response and ZOH/bilinear conversion use explicit polynomial, matrix-exponential or ODE operations because the installed control package discards imaginary coefficients in several paths. Complex FOH and matched-pole conversion use the explicit complex-coefficient path. Real MIMO state-space frequency/time response is supported; conversion to a scalar TF or ZPK is undefined. For a continuous impulse with direct feedthrough, the returned sample series is the regular response and `direct_feedthrough_real/imaginary` reports the separate Dirac coefficient.
 
 ## Examples
@@ -231,3 +233,57 @@ public Canonical Dataset/managed binary inputs and the Dataset Publication API
 for derived outputs. LOD display samples are not a substitute for calculation
 inputs. A cancelled Job cannot promise a numerical result; inspect its actual
 terminal receipt and publication recovery status.
+
+
+## Complete original owner profiles in Script Bridge
+
+Provider `math.signal` additionally registers `api_info()`, `list_operations()`,
+`operation_metadata(operation)` and `call(family, action, a, b, c, options?)`
+under the same `SIGNAL_API_v1` version1. These fixed adapters call the original owning
+Tcl procedures. Metadata preserves every original field, source list order and
+unit/default/bound lexemes; API version is a typed integer. Original source
+list membership differs from Script Bridge registration names and is retained.
+No caller path, command prefix or new calculation is accepted.
+
+`call` reaches the original optional default by actual omission and returns all
+current owner result fields using the unchanged resultTypes/typed codec. It
+retains the original bounded ScientificTransportv1 binary64 real/complex and
+shape semantics. Existing family.action operations keep their original argument
+and bulk/binary-buffer profiles. Typed arrays/scalars are not raw Tcl lexical
+strings or a new universal uint64 transport promise. Errors and numerical
+checks remain in the original provider/kernel; metadata does not execute it.
+
+Signal also registers `operation_schema_full(operation)`, preserving the
+original keyed fields, `ui_field`, declared constraints and
+`final_scientific_checks`. Existing `operation_schema` keeps its narrower list
+projection. `validate_operation_full(operation,a,b,c,options?)` calls the exact
+original schema-first validator/default and unchanged provider contract. The
+older required-five-argument `validate_operation` bulk profile stays unchanged
+and is not an exact alias of the schema-first/default interface.
+
+`interpret_result(operation,raw,context,provenance?)` calls original Signal
+`interpretResult` and CORE `StatisticsV1.fromNumeric`; it reuses the existing
+CORE result codec. The original model, units, conditional availability and
+consistency rules remain. Supplied facts/context/provenance are not a new
+canonical producer or ownership claim. `statistical_contract` remains the
+existing exact owner route; it declares a model and does not interpret it.
+
+Raw `operationFormCreate(parent,operation)` creates a live Tk/UI Field/callback
+owner. `operationFormRequest(parent)` itself packs data, but reads that actual
+parent's original forms/formValues state, which Destroy cleanup removes. An
+arbitrary parent string is not an execution-owned form lease. Neither raw
+parent route is exposed to worker scripts. Safe full schema and validation are
+separate data contracts, not live widget creation or foreign form-state aliases.
+
+Focused author evidence records21 baseline and50 repaired checks per actual
+Python/Octave client, original method/counter and complete-field comparisons,
+original default/error behavior, binary64 complex components and physical units.
+A separate original Signal host control uses real native typing and verifies
+request/Destroy/stale-parent ownership. These are source-scoped author proofs,
+not an independent installed C/W06 or broad scientific campaign. Original Tcl
+procedure bytes, kernels and TSV registries remain unchanged; appended source
+reasons and adjacent policies qualify exact profiles.
+
+### Phase origin of periodic square and pulse generators (MP correction)
+
+For `generate.square` and `generate.pulse`, `phase_rad` is the phase at time zero on the supplied time axis, consistently with `generate.sine`. Set `u = mod(f*t + phase_rad/(2*pi), 1)`. The high interval is `0 <= u < duty`. Square levels are +/- amplitude; pulse levels are amplitude and zero. Values exactly at transitions are subject to floating-point rounding; sample away from transitions for discrete correlation tests. Older versions used time relative to the first sample for square/pulse; for a nonzero first time this changes phase. With zero first time the formula is unchanged. Chirp still uses time relative to its start.

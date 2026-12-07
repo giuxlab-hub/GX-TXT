@@ -1,3 +1,9 @@
+## 1.8.4 — DEV112-P009
+
+Reference the shared Python/Octave public scripting management contract and
+original Registry/Projects/managed Job/native debugger APIs. Preserve the
+existing editor-specific API and original native language capabilities.
+
 ## 1.8.3 — DEV111-P033
 
 Add optional in-editor Project creation and management through the existing

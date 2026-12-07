@@ -1,0 +1,961 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "capabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original configured magick owner queries actual version/help and six fixed list categories through its existing bounded process runner/cache. The adapter returns exactly seven original text fields; it does not fabricate flags or successful processing and original tool absence remains a real error.",
+      "owner_symbol": "::GX::SII::capabilities",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+        "line": 27,
+        "end_line": 39,
+        "sha256": "a21b417ade3ab8b0dd381ec16e869314b7225d6e6e931e8973045eb4d85b6fcc",
+        "symbol": "::GX::SII::capabilities",
+        "arguments": "",
+        "body_sha256": "b750e2d4294bce3ecc823bbf82102c5a0e03b7e6bde142b6aa1db560b420bedd",
+        "function_sha256": "9dc1fdf6bfd7284216c381d8fb23516f8d3cb320266f96276616707c4998525b",
+        "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+      },
+      "body_sha256": "b750e2d4294bce3ecc823bbf82102c5a0e03b7e6bde142b6aa1db560b420bedd",
+      "raw_signature": "",
+      "raw_result_contract": "Original version/formats/colorspaces/channels/filters/policy/delegates strings; engineHelp cache is not returned.",
+      "raw_effects": "Configured original ImageMagick executable only: -version, -help once per interpreter, -list format/colorspace/channel/filter/policy/delegate. Fixed query argv, finite per-call timeouts and1048576 Tcl-character output cap per original run. No image input, processing recipe, native view, publication or GUI.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "capabilities",
+        "arguments": [],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 18,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::magickPath",
+            "arguments": "",
+            "body_sha256": "4f971b148913f34c1f56834a8684844fc9b6d5ce307fd9692bcf88a4a50560aa",
+            "function_sha256": "3281c248ef3d152f2971426273c380d1508f3edb48a35a8d6519d0abd66e17af"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 124,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::run",
+            "arguments": "argv {limitMs \"\"}",
+            "body_sha256": "cc982371a5efcd658a1ac3f3f4e6bac355411632c4628bdddcd2ad7e81873fc0",
+            "function_sha256": "37cbfb95d46369b01d178c2cf98de922fb3ca738ba34513aa02fcee43246f2d8"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 59,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_onReadable",
+            "arguments": "id",
+            "body_sha256": "7bb15388a5a5aa34ad8294730fef14a5a459ef7cffb0050747e5d6341bedfd89",
+            "function_sha256": "d95b5a703abc6dfa397662f2021970d43f4ed4f5a7d7ffc3f441972e53619f42"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 88,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_terminate",
+            "arguments": "id why",
+            "body_sha256": "bbb40cc8e5279236f9d3cd9f9cb047018a34d97d6559552f692aba8004872afe",
+            "function_sha256": "3a1f9fb9eb06607b6a4ae1cafcf9ab90957230998aa9c0d9830e08aa1420c35b"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 108,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_forceFinish",
+            "arguments": "id",
+            "body_sha256": "0a073451ec27befb6ed67f636a5bc45c3d05fd7eb65f00d75afb9b0bd5fbe322",
+            "function_sha256": "a186f67c91a199192968d992507b89344f5164df883740fbcceb469a70a449a6"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Seven original exact text fields version/formats/colorspaces/channels/filters/policy/delegates; help is queried/cached but not returned. No invented parsed flags or availability constants.",
+      "authority_and_lifetime": "No Dataset selector or remote branch. Original configured process/cache owner and timeouts only; no user argv/program.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "inspect",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing canonical source owner verifies image.raster identity and SHA, requires a regular local payload, then uses fixed configured ImageMagick identify/ping and existing limits/lifetime owners. The typed result removes only the internal top-level payload path, types exact integer header facts and preserves resolution/engine/metadata lexemes without claiming physical calibration or remote materialization.",
+      "owner_symbol": "::GX::SII::inspect",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+        "line": 213,
+        "end_line": 224,
+        "sha256": "a21b417ade3ab8b0dd381ec16e869314b7225d6e6e931e8973045eb4d85b6fcc",
+        "symbol": "::GX::SII::inspect",
+        "arguments": "datasetId",
+        "body_sha256": "ef04a0c94cb8c04d9da81992dbb10166aba4538b4161444d041fcb57d98c19de",
+        "function_sha256": "913365b5dcacf3b119aa9f1a49efa1b0a0039f08af607e15b04b7cfa1650e1c1",
+        "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+      },
+      "body_sha256": "ef04a0c94cb8c04d9da81992dbb10166aba4538b4161444d041fcb57d98c19de",
+      "raw_signature": "datasetId",
+      "raw_result_contract": "Original canonical id/SHA/contract/public metadata/format/MIME/size plus first-frame header dimensions/depth/channels/colorspace/type/orientation/frame count/resolution/density/im_bytes/actual engine. Explicit frame_count unavailable fallback preserved; no calibration inferred from DPI.",
+      "raw_effects": "Original sourceInfo resolves current canonical authorized image.raster, real regular payload and SHA; inspectFile runs only configured ImageMagick identify -ping with original memory/map/disk/time/thread/list limits and allowlisted decoded formats, optional full-container frame count and version query. No native viewport/image object or Tk lifetime.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "inspect",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "current local canonical Dataset ID",
+            "required": true
+          }
+        ],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 170,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::sourceInfo",
+            "arguments": "datasetId",
+            "body_sha256": "b33e6a765336a0b0d4ebbd8fdd9e604aa1d2d4d4329337a12bea31e46b1811c2",
+            "function_sha256": "b062aa6de57ae346327492f5967dfe00c7e4fd279a99d216bea8646120f827c0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 196,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::inspectFile",
+            "arguments": "path",
+            "body_sha256": "40ea7916cd19c711de48ae819d5d4174ea9a6d65e0736254c7afa0a02eed9cac",
+            "function_sha256": "ff583b3cd72d5f9505be764ab766ec0ef639c8b43b31b81d50fe0f334c252542"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 193,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::limits",
+            "arguments": "",
+            "body_sha256": "25538e37367a173de00ccceaa244ee2bb0872774cf45f1b5fbaa7214072d725d",
+            "function_sha256": "58560e725d6f361c797d3ceffb20405c2f07cf0f5f7f5b5b5fc532cf8a59091d"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 24,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::magickVersion",
+            "arguments": "",
+            "body_sha256": "9ba5c9cc9c773cabf57d1f190683b3ffb977f304e242f87348d39ab5b1cf8178",
+            "function_sha256": "6c47439dd24ddb8bc327972b01b66fd1171b3a40c9a3640bf306ef06c8690899"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 18,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::magickPath",
+            "arguments": "",
+            "body_sha256": "4f971b148913f34c1f56834a8684844fc9b6d5ce307fd9692bcf88a4a50560aa",
+            "function_sha256": "3281c248ef3d152f2971426273c380d1508f3edb48a35a8d6519d0abd66e17af"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 124,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::run",
+            "arguments": "argv {limitMs \"\"}",
+            "body_sha256": "cc982371a5efcd658a1ac3f3f4e6bac355411632c4628bdddcd2ad7e81873fc0",
+            "function_sha256": "37cbfb95d46369b01d178c2cf98de922fb3ca738ba34513aa02fcee43246f2d8"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 59,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_onReadable",
+            "arguments": "id",
+            "body_sha256": "7bb15388a5a5aa34ad8294730fef14a5a459ef7cffb0050747e5d6341bedfd89",
+            "function_sha256": "d95b5a703abc6dfa397662f2021970d43f4ed4f5a7d7ffc3f441972e53619f42"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 88,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_terminate",
+            "arguments": "id why",
+            "body_sha256": "bbb40cc8e5279236f9d3cd9f9cb047018a34d97d6559552f692aba8004872afe",
+            "function_sha256": "3a1f9fb9eb06607b6a4ae1cafcf9ab90957230998aa9c0d9830e08aa1420c35b"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 108,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::_forceFinish",
+            "arguments": "id",
+            "body_sha256": "0a073451ec27befb6ed67f636a5bc45c3d05fd7eb65f00d75afb9b0bd5fbe322",
+            "function_sha256": "a186f67c91a199192968d992507b89344f5164df883740fbcceb469a70a449a6"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Original pathless facts dictionary: id/SHA/contract/public metadata/format/MIME/size; known exact integer dimensions/depth/pixel/frame facts, unavailable diagnostics retained; resolution/density/interpretation/engine labels retain original lexemes. Remove only internal path; metadata/provenance strings remain inert data.",
+      "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed.",
+      "independent_approval": false
+    }
+  ],
+  "historical_before_manual_adjustment_restore": {
+    "classification": "HISTORICAL_SOURCE_EVIDENCE_NOT_CURRENT_IMPLEMENTATION",
+    "policy_sha256": "53d01b85ffdbf270d5e0fa82ce8c781e2dc79c8dbf45b4610bc62d33469db171",
+    "source_policy": {
+      "operations": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "capabilities",
+          "decision": "REGISTERED_TYPED_ADAPTER",
+          "reason": "The original configured magick owner queries actual version/help and six fixed list categories through its existing bounded process runner/cache. The adapter returns exactly seven original text fields; it does not fabricate flags or successful processing and original tool absence remains a real error.",
+          "owner_symbol": "::GX::SII::capabilities",
+          "source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 27,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29"
+          },
+          "body_sha256": "b750e2d4294bce3ecc823bbf82102c5a0e03b7e6bde142b6aa1db560b420bedd",
+          "raw_signature": "",
+          "raw_result_contract": "Original version/formats/colorspaces/channels/filters/policy/delegates strings; engineHelp cache is not returned.",
+          "raw_effects": "Configured original ImageMagick executable only: -version, -help once per interpreter, -list format/colorspace/channel/filter/policy/delegate. Fixed query argv, finite per-call timeouts and1048576 Tcl-character output cap per original run. No image input, processing recipe, native view, publication or GUI.",
+          "guarded_public_alternative": {
+            "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+            "api_version": 1,
+            "provider_id": "viewer.scientific_image_inspector",
+            "operation": "capabilities",
+            "arguments": [],
+            "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority",
+            "binding_source": {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 17,
+              "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+              "match": "_LEAVES ="
+            },
+            "evidence": [
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 54,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _stamp("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 58,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "    remote = str(record.get('storage_provider'"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 109,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _manifest("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 139,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _read("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 193,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def invoke("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 18,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::magickPath",
+                "arguments": "",
+                "body_sha256": "4f971b148913f34c1f56834a8684844fc9b6d5ce307fd9692bcf88a4a50560aa",
+                "function_sha256": "3281c248ef3d152f2971426273c380d1508f3edb48a35a8d6519d0abd66e17af"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 124,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::run",
+                "arguments": "argv {limitMs \"\"}",
+                "body_sha256": "cc982371a5efcd658a1ac3f3f4e6bac355411632c4628bdddcd2ad7e81873fc0",
+                "function_sha256": "37cbfb95d46369b01d178c2cf98de922fb3ca738ba34513aa02fcee43246f2d8"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 59,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_onReadable",
+                "arguments": "id",
+                "body_sha256": "7bb15388a5a5aa34ad8294730fef14a5a459ef7cffb0050747e5d6341bedfd89",
+                "function_sha256": "d95b5a703abc6dfa397662f2021970d43f4ed4f5a7d7ffc3f441972e53619f42"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 88,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_terminate",
+                "arguments": "id why",
+                "body_sha256": "bbb40cc8e5279236f9d3cd9f9cb047018a34d97d6559552f692aba8004872afe",
+                "function_sha256": "3a1f9fb9eb06607b6a4ae1cafcf9ab90957230998aa9c0d9830e08aa1420c35b"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 108,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_forceFinish",
+                "arguments": "id",
+                "body_sha256": "0a073451ec27befb6ed67f636a5bc45c3d05fd7eb65f00d75afb9b0bd5fbe322",
+                "function_sha256": "a186f67c91a199192968d992507b89344f5164df883740fbcceb469a70a449a6"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 129,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDataset",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+                "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 174,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+                "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 197,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+                "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+              },
+              {
+                "path": "core/tcl/dataset_authority_v1.tcl",
+                "line": 192,
+                "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+                "owner_symbol": "::GX::datasetRevisionToken",
+                "arguments": "datasetId {session {}}",
+                "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+                "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+              },
+              {
+                "path": "core/tcl/dataset_metadata_api_v1.tcl",
+                "line": 171,
+                "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+                "owner_symbol": "::GX::_datasetMetadataReadRecord",
+                "arguments": "session datasetId record",
+                "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+                "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+              },
+              {
+                "path": "core/tcl/canonical_dataset_remote.tcl",
+                "line": 37,
+                "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+                "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+                "arguments": "id record",
+                "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+                "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+              },
+              {
+                "path": "core/tcl/scientific_execution_remote.tcl",
+                "line": 47,
+                "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+                "owner_symbol": "::GX::scientificExecutionRemoteCall",
+                "arguments": "node session operation args",
+                "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+                "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+              },
+              {
+                "path": "core/tcl/scientific_execution_remote.tcl",
+                "line": 35,
+                "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+                "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+                "arguments": "node session operation args",
+                "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+                "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+                "line": 9,
+                "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+                "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+              }
+            ]
+          },
+          "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+          "typed_projection": "Seven original exact text fields version/formats/colorspaces/channels/filters/policy/delegates; help is queried/cached but not returned. No invented parsed flags or availability constants.",
+          "authority_and_lifetime": "No Dataset selector or remote branch. Original configured process/cache owner and timeouts only; no user argv/program.",
+          "limits": {
+            "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+            "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+            "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+            "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+            "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+            "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+          },
+          "runtime_qualification": "Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed.",
+          "independent_approval": false
+        },
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "inspect",
+          "decision": "REGISTERED_TYPED_ADAPTER",
+          "reason": "The existing canonical source owner verifies image.raster identity and SHA, requires a regular local payload, then uses fixed configured ImageMagick identify/ping and existing limits/lifetime owners. The typed result removes only the internal top-level payload path, types exact integer header facts and preserves resolution/engine/metadata lexemes without claiming physical calibration or remote materialization.",
+          "owner_symbol": "::GX::SII::inspect",
+          "source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 213,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29"
+          },
+          "body_sha256": "ef04a0c94cb8c04d9da81992dbb10166aba4538b4161444d041fcb57d98c19de",
+          "raw_signature": "datasetId",
+          "raw_result_contract": "Original canonical id/SHA/contract/public metadata/format/MIME/size plus first-frame header dimensions/depth/channels/colorspace/type/orientation/frame count/resolution/density/im_bytes/actual engine. Explicit frame_count unavailable fallback preserved; no calibration inferred from DPI.",
+          "raw_effects": "Original sourceInfo resolves current canonical authorized image.raster, real regular payload and SHA; inspectFile runs only configured ImageMagick identify -ping with original memory/map/disk/time/thread/list limits and allowlisted decoded formats, optional full-container frame count and version query. No native viewport/image object or Tk lifetime.",
+          "guarded_public_alternative": {
+            "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+            "api_version": 1,
+            "provider_id": "viewer.scientific_image_inspector",
+            "operation": "inspect",
+            "arguments": [
+              {
+                "name": "dataset_id",
+                "kind": "current local canonical Dataset ID",
+                "required": true
+              }
+            ],
+            "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority",
+            "binding_source": {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 17,
+              "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+              "match": "_LEAVES ="
+            },
+            "evidence": [
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 54,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _stamp("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 58,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "    remote = str(record.get('storage_provider'"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 109,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _manifest("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 139,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def _read("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+                "line": 193,
+                "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+                "match": "def invoke("
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 170,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::sourceInfo",
+                "arguments": "datasetId",
+                "body_sha256": "b33e6a765336a0b0d4ebbd8fdd9e604aa1d2d4d4329337a12bea31e46b1811c2",
+                "function_sha256": "b062aa6de57ae346327492f5967dfe00c7e4fd279a99d216bea8646120f827c0"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 196,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::inspectFile",
+                "arguments": "path",
+                "body_sha256": "40ea7916cd19c711de48ae819d5d4174ea9a6d65e0736254c7afa0a02eed9cac",
+                "function_sha256": "ff583b3cd72d5f9505be764ab766ec0ef639c8b43b31b81d50fe0f334c252542"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 193,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::limits",
+                "arguments": "",
+                "body_sha256": "25538e37367a173de00ccceaa244ee2bb0872774cf45f1b5fbaa7214072d725d",
+                "function_sha256": "58560e725d6f361c797d3ceffb20405c2f07cf0f5f7f5b5b5fc532cf8a59091d"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 24,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::magickVersion",
+                "arguments": "",
+                "body_sha256": "9ba5c9cc9c773cabf57d1f190683b3ffb977f304e242f87348d39ab5b1cf8178",
+                "function_sha256": "6c47439dd24ddb8bc327972b01b66fd1171b3a40c9a3640bf306ef06c8690899"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 18,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::magickPath",
+                "arguments": "",
+                "body_sha256": "4f971b148913f34c1f56834a8684844fc9b6d5ce307fd9692bcf88a4a50560aa",
+                "function_sha256": "3281c248ef3d152f2971426273c380d1508f3edb48a35a8d6519d0abd66e17af"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 124,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::run",
+                "arguments": "argv {limitMs \"\"}",
+                "body_sha256": "cc982371a5efcd658a1ac3f3f4e6bac355411632c4628bdddcd2ad7e81873fc0",
+                "function_sha256": "37cbfb95d46369b01d178c2cf98de922fb3ca738ba34513aa02fcee43246f2d8"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 59,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_onReadable",
+                "arguments": "id",
+                "body_sha256": "7bb15388a5a5aa34ad8294730fef14a5a459ef7cffb0050747e5d6341bedfd89",
+                "function_sha256": "d95b5a703abc6dfa397662f2021970d43f4ed4f5a7d7ffc3f441972e53619f42"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 88,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_terminate",
+                "arguments": "id why",
+                "body_sha256": "bbb40cc8e5279236f9d3cd9f9cb047018a34d97d6559552f692aba8004872afe",
+                "function_sha256": "3a1f9fb9eb06607b6a4ae1cafcf9ab90957230998aa9c0d9830e08aa1420c35b"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+                "line": 108,
+                "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+                "owner_symbol": "::GX::SII::_forceFinish",
+                "arguments": "id",
+                "body_sha256": "0a073451ec27befb6ed67f636a5bc45c3d05fd7eb65f00d75afb9b0bd5fbe322",
+                "function_sha256": "a186f67c91a199192968d992507b89344f5164df883740fbcceb469a70a449a6"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 129,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDataset",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+                "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 174,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+                "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+              },
+              {
+                "path": "core/tcl/session_inspection_api_v1.tcl",
+                "line": 197,
+                "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+                "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+                "arguments": "datasetId {session \"\"}",
+                "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+                "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+              },
+              {
+                "path": "core/tcl/dataset_authority_v1.tcl",
+                "line": 192,
+                "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+                "owner_symbol": "::GX::datasetRevisionToken",
+                "arguments": "datasetId {session {}}",
+                "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+                "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+              },
+              {
+                "path": "core/tcl/dataset_metadata_api_v1.tcl",
+                "line": 171,
+                "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+                "owner_symbol": "::GX::_datasetMetadataReadRecord",
+                "arguments": "session datasetId record",
+                "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+                "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+              },
+              {
+                "path": "core/tcl/canonical_dataset_remote.tcl",
+                "line": 37,
+                "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+                "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+                "arguments": "id record",
+                "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+                "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+              },
+              {
+                "path": "core/tcl/scientific_execution_remote.tcl",
+                "line": 47,
+                "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+                "owner_symbol": "::GX::scientificExecutionRemoteCall",
+                "arguments": "node session operation args",
+                "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+                "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+              },
+              {
+                "path": "core/tcl/scientific_execution_remote.tcl",
+                "line": 35,
+                "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+                "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+                "arguments": "node session operation args",
+                "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+                "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+              },
+              {
+                "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+                "line": 9,
+                "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+                "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+              }
+            ]
+          },
+          "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+          "typed_projection": "Original pathless facts dictionary: id/SHA/contract/public metadata/format/MIME/size; known exact integer dimensions/depth/pixel/frame facts, unavailable diagnostics retained; resolution/density/interpretation/engine labels retain original lexemes. Remove only internal path; metadata/provenance strings remain inert data.",
+          "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+          "limits": {
+            "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+            "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+            "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+            "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+            "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+            "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+          },
+          "runtime_qualification": "Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed.",
+          "independent_approval": false
+        }
+      ]
+    }
+  },
+  "manual_adjustment_source_binding": {
+    "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6",
+    "source_only": true,
+    "scope": "One shared original manual-adjustment recipe and existing typed four-field route; no public API/ABI, admission, classification or algorithm change.",
+    "shared_recipe": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+      "line": 238,
+      "end_line": 255,
+      "sha256": "a21b417ade3ab8b0dd381ec16e869314b7225d6e6e931e8973045eb4d85b6fcc",
+      "symbol": "::GX::SII::quickAdjustmentOperations",
+      "arguments": "values",
+      "body_sha256": "3ea0f57b4153d2b2cf83b112801b5f771b339a0f3a546c324e4b60eab1f614c3",
+      "function_sha256": "58dc7a71bab2607e8246ee01758f26097ce352cdff666e043f04c3bb9d2791d8",
+      "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+    },
+    "legacy_consumer": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/article_gui.tcl",
+      "line": 123,
+      "end_line": 127,
+      "sha256": "e6cdaa789a3829031576c7d734b2b7a0c3480e9a7989fd1d87494c6dfd4de835",
+      "symbol": "::GX::SII::applyQuick",
+      "arguments": "",
+      "body_sha256": "d38134d5e4c071ea73ad20c49c1042e896bc7ffe9a3f9f921a3e8e794d24cf75",
+      "function_sha256": "a32d4c650f725a73cfb4a3046c2aaf3fce564c90cfcd1e7c271f0ecffae5e021",
+      "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+    },
+    "typed_schema": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 542,
+      "end_line": 565,
+      "sha256": "9b6d595338ac8a017e0c1680b73c190d8eeec247f1ae466b0cf2635a178147ac",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiSchema",
+      "arguments": "mode item",
+      "body_sha256": "96075f6e3a66eaccd972e981e8960e73414a9bbb81580b6311bcc17b7f338030",
+      "function_sha256": "36559f6ac1c5aa2e77943345b85e20e1e046f51c8a2a67a12acee07c3ea39616",
+      "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+    },
+    "typed_value": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 631,
+      "end_line": 659,
+      "sha256": "9b6d595338ac8a017e0c1680b73c190d8eeec247f1ae466b0cf2635a178147ac",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorValue",
+      "arguments": "window",
+      "body_sha256": "476b0cf55724bc0dbb9781060351c03cf62801291ff4c19bd7ecf7edb5573d70",
+      "function_sha256": "494cf01acde5c05783f84652c5effde72deb0dc4849581f80091b47239df567a",
+      "source_commit": "3c6586efd6163e7965d113a9cc3f34b68e259dc6"
+    },
+    "public_operation_decision": false,
+    "classification": "PRIVATE_MODULE_RECIPE_ASSEMBLY_NOT_A_PUBLIC_OPERATION_OR_OMISSION_EXEMPTION"
+  }
+}

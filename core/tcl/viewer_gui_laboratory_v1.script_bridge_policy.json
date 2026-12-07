@@ -1,0 +1,665 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_laboratory_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiMonitorStart",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Starts a bounded event-loop monitor for an actual declared Viewer and stores a trusted completion callback in the host monitor table. The live window and callback lifetime are not portable worker resources.",
+      "owner_symbol": "::GX::viewerGuiMonitorStart",
+      "owner_signature": "window duration callback {interval 50}",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 7,
+        "end_line": 15,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "52b5d0ea47c767f6daf4005274438afa15714b2988ec90a8c35c7cbc9f1b8a77"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 7,
+          "end_line": 15,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "52b5d0ea47c767f6daf4005274438afa15714b2988ec90a8c35c7cbc9f1b8a77",
+          "symbol": "::GX::viewerGuiMonitorStart"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 8,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {![winfo exists $window] || ![dict exists $::GX::ViewerGui::instances $window]} {error {A live declared Viewer is required.}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 8,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {![winfo exists $window] || ![dict exists $::GX::ViewerGui::instances $window]} {error {A live declared Viewer is required.}}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 10,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {[dict size $::GX::ViewerGui::monitors]>=4} {error {Finish or cancel an active monitor first.}}",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 12,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set ::GX::ViewerGui::monitors $id [dict create window $window callback $callback interval $interval started_us $now previous_us $now deadline_us [expr {$now+1000*$duration}] samples {}]",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiMonitorCancel",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Cancels a monitor retained in the process-local ViewerGui::monitors table and finishes its host callback/after lifecycle. A serialized ID from another process does not own that monitor.",
+      "owner_symbol": "::GX::viewerGuiMonitorCancel",
+      "owner_signature": "id",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 16,
+        "end_line": 18,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "eb3c3feedfc76ffc9e1beb6203545b042a7163a21b96321a30060c6cef6cf5a3"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 16,
+          "end_line": 18,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "eb3c3feedfc76ffc9e1beb6203545b042a7163a21b96321a30060c6cef6cf5a3",
+          "symbol": "::GX::viewerGuiMonitorCancel"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 17,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {[dict exists $::GX::ViewerGui::monitors $id]} {_viewerGuiMonitorFinish $id CANCELLED}",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiRecordingStart",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Inspects the live Viewer and subscribes to its host event trace while retaining window/filter and recording state. The recording observes actual GUI event and callback lifetimes rather than an inert supplied scenario.",
+      "owner_symbol": "::GX::viewerGuiRecordingStart",
+      "owner_signature": "window {filter {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 59,
+        "end_line": 72,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "c6960a0520cf3e0559e9bc53d2f52734fb945dc58616bc36f42ad2ddc5faeb15"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 59,
+          "end_line": 72,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "c6960a0520cf3e0559e9bc53d2f52734fb945dc58616bc36f42ad2ddc5faeb15",
+          "symbol": "::GX::viewerGuiRecordingStart"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 23,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "set instance [dict get $::GX::ViewerGui::instances $window]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 68,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set ::GX::ViewerGui::recordings $id [dict create schema gxtxt.viewer_gui_scenario.v1 id $id window $window active 1 filter $filter actions {} pending {} environment [viewerGuiEnvironment $window] design_identity $identity redaction {Field values, project defaults and scientific payloads are excluded. Select actions restore component focus, not scientific point selection.}]",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 70,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set ::GX::ViewerGui::recordings $id observer $observer",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiRecordingStop",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves a host recordings record, unsubscribes its actual observer and finalizes captured event state. The recording token and trace callback are process-local resources owned by the GUI host.",
+      "owner_symbol": "::GX::viewerGuiRecordingStop",
+      "owner_signature": "id",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 96,
+        "end_line": 101,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "475cb0bdeca09854b55709809d6a860eb7ad15e63b69d565a307b7eb9a8a74b0"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 96,
+          "end_line": 101,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "475cb0bdeca09854b55709809d6a860eb7ad15e63b69d565a307b7eb9a8a74b0",
+          "symbol": "::GX::viewerGuiRecordingStop"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 75,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "set capture [dict get $::GX::ViewerGui::recordings $id]",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 99,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set capture active 0;dict set ::GX::ViewerGui::recordings $id $capture",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiReplayStart",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Runs a scenario against an actual declared Viewer only in Preview or an explicitly marked permitted private fixture and stores its Tcl callback/laboratory lifetime. Worker data cannot confer native GUI replay/input authority.",
+      "owner_symbol": "::GX::viewerGuiReplayStart",
+      "owner_signature": "window scenario callback {options {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 127,
+        "end_line": 136,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "18646a27eeda45e1ea3df4ef6ab657353293467b1204e380e8d40a0ded15b791"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 127,
+          "end_line": 136,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "18646a27eeda45e1ea3df4ef6ab657353293467b1204e380e8d40a0ded15b791",
+          "symbol": "::GX::viewerGuiReplayStart"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 130,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window]} {error {Replay requires a declared live Viewer GUI Host instance.}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 131,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {[dict get $::GX::ViewerGui::instances $window mode] ne {preview} && ![viewerGuiTestFixtureValidate $window $options]} {error {Runtime replay requires an explicitly marked private test fixture and permitted commands.}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 133,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set ::GX::ViewerGui::laboratories $id [dict create schema gxtxt.viewer_gui_replay.v1 id $id window $window scenario $scenario callback $callback options $options index 0 cases {} phase ready environment [viewerGuiEnvironment $window] started_ms [clock milliseconds] cancelled 0]",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiReplayCancel",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Marks the actual process-local ViewerGui::laboratories record cancelled. It controls a host replay/GUI-test callback lifecycle, not a canonical shared Job addressed by an ordinary worker ID.",
+      "owner_symbol": "::GX::viewerGuiReplayCancel",
+      "owner_signature": "id",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 137,
+        "end_line": 137,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "fc949f14880e3801ee81e78534bf093d0cc3e32e67fb01a517715f13832daa72"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 137,
+          "end_line": 137,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "fc949f14880e3801ee81e78534bf093d0cc3e32e67fb01a517715f13832daa72",
+          "symbol": "::GX::viewerGuiReplayCancel"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 137,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "if {[dict exists $::GX::ViewerGui::laboratories $id]} {dict set ::GX::ViewerGui::laboratories $id cancelled 1}",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiTestPlan",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Builds a test plan from the actual declared live Viewer components and runtime laboratory families. The window instance and host component state are required, unlike inert validation of a supplied design/scenario.",
+      "owner_symbol": "::GX::viewerGuiTestPlan",
+      "owner_signature": "window {families {structure negative lifecycle}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 223,
+        "end_line": 239,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "5e7f2098edd1abd2e80f26e8f70f9f8e75685eb1081b9be92c33fc6125ef4254"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 223,
+          "end_line": 239,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "5e7f2098edd1abd2e80f26e8f70f9f8e75685eb1081b9be92c33fc6125ef4254",
+          "symbol": "::GX::viewerGuiTestPlan"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 229,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "foreach component [dict get $::GX::ViewerGui::instances $window design components] {lappend plan [dict create id component:[dict get $component id] family structure component [dict get $component id] label {Actual component contract} ]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 234,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "scientific {foreach component [dict get $::GX::ViewerGui::instances $window design components] {if {[dict get $component type] in {native2d plot native3d}} {lappend plan [dict create id source:[dict get $component id] family scientific component [dict get $component id] label {Scientific binding readiness; navigation requires an explicit scenario}]}}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiTestsStart",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Stores the actual window/plan/trusted callback in the host laboratories table and schedules GUI-test execution. The event-loop, fixture and completion lifetimes cannot be granted by a worker-supplied callback prefix.",
+      "owner_symbol": "::GX::viewerGuiTestsStart",
+      "owner_signature": "window plan callback",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 240,
+        "end_line": 247,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "5b8c97a325d94ee80c174bce35a59de662974ce28e1ac876fd50c3901e62d7a4"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 240,
+          "end_line": 247,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "5b8c97a325d94ee80c174bce35a59de662974ce28e1ac876fd50c3901e62d7a4",
+          "symbol": "::GX::viewerGuiTestsStart"
+        },
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 244,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "source_text": "dict set ::GX::ViewerGui::laboratories $id [dict create schema gxtxt.viewer_gui_tests.v1 id $id window $window plan $plan callback $callback index 0 cases {} environment [viewerGuiEnvironment $window] started_ms [clock milliseconds] cancelled 0]",
+          "constraint_kind": "LOCAL_LAB_PROCESS_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDiagnosticExport",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Writes a temporary host diagnostic report and launches the fixed export helper with a caller-selected output path and Tcl completion callback. The filesystem destination and UI-bound callback authority are not part of a portable report value.",
+      "owner_symbol": "::GX::viewerGuiDiagnosticExport",
+      "owner_signature": "report output callback",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 303,
+        "end_line": 309,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+        "body_sha256": "d77df15123a237ca1382258cf54ffb0d2214d0c7485b9dffb777d190b6c2eb49"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 303,
+          "end_line": 309,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+          "body_sha256": "d77df15123a237ca1382258cf54ffb0d2214d0c7485b9dffb777d190b6c2eb49",
+          "symbol": "::GX::viewerGuiDiagnosticExport"
+        },
+        {
+          "path": "core/tcl/script_job_api_v1.tcl",
+          "line": 175,
+          "sha256": "6648e8c3018bd7aed0d6e956846bfa3adca3c4ee475403d5c9a168e77cc2db42",
+          "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/script_job_api_v1.tcl",
+            "line": 175,
+            "sha256": "d23449a80b54392575c9c7e1d420c264d15a60dc4d04a81bb67dff8cd671c6a3",
+            "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+            "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/script_job_api_v1.tcl",
+              "line": 175,
+              "sha256": "bdf4e23d57c2741026bb5dcba684e34779b4f567f7e3441b61629d501a191a33",
+              "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+              "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/script_job_api_v1.tcl",
+                "line": 175,
+                "sha256": "8c1019ea5504e40a367e5da544577cf9521b353720ffc94d209e3872d6135bb7",
+                "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "core/tcl/script_job_api_v1.tcl",
+                  "line": 175,
+                  "sha256": "8bf23823f002c025d914e2af234d23f2cc7e4b2bdd7e3ac5b426ebf01d466480",
+                  "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                  "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "core/tcl/script_job_api_v1.tcl",
+                    "line": 175,
+                    "sha256": "85c626c6bd78be21614fb802abd9dd3be426d458f3ac1e2d2e845df6aac55c8c",
+                    "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                    "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "core/tcl/script_job_api_v1.tcl",
+                      "line": 175,
+                      "sha256": "6a269fac3f081f45960ebee4bdb4f650cc80fe42ec54216ed5d5a3e23a1e8061",
+                      "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                      "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "core/tcl/script_job_api_v1.tcl",
+                        "line": 175,
+                        "sha256": "2eeaa52eb6eecaa93ac7b5fe250a8877e5a0346cd41aa471769a141e19b32015",
+                        "source_text": "    if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                        "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "core/tcl/script_job_api_v1.tcl",
+                          "line": 88,
+                          "sha256": "e3218dec594cbba65d3e260a8a51e3687668e29addbd1ec37bb6957231c9eba8",
+                          "source_text": "if {[dict get $options ui_lifetime] && !$::GX::scriptJobShutdownHook && [llength [info commands winfo]] && [winfo exists .]} {",
+                          "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+                          "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+                          "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE"
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current RAM v2 source attribution. Earlier runtime evidence retains its original scope."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiScenarioValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiScenarioValidate",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/scenario_validate dispatches to ::GX::viewerGuiScenarioValidate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "line": 102,
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a"
+      },
+      "body_sha256": "3cfff9c944d481ba50bb8bd6b648e8f9395c0fec597e902119d4576d00f2edb9",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "scenario_validate",
+        "arguments": [
+          {
+            "name": "scenario",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "scenario_validate",
+          "arguments": [
+            {
+              "name": "scenario",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer_gui_host",
+      "operation": "viewerGuiTestFixtureValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiTestFixtureValidate",
+      "source": {
+        "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+        "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "viewer_gui_host",
+        "operation": "viewerGuiTestFixtureValidate",
+        "binding_source": "core/script_bindings/viewer_gui_model.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiTestFixtureValidate",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+          "line": 116,
+          "end_line": 126,
+          "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_gui_laboratory_v1.tcl",
+            "sha256": "5960c7416444e8dbaefe3210315ca44ba299ddd246da7b5ba2bebe8b0307646a",
+            "expected_postimage_match": true,
+            "line": 116,
+            "end_line": 126,
+            "symbol": "::GX::viewerGuiTestFixtureValidate"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiTestFixtureValidate {window options}; window unused; missing fixture_root/permitted_commands, no regular marker or no currentSession returns0; lstat marker requires file/nlink1/size<=1024 and currentSession strictly descends normalized root. Returns Boolean; native path errors may propagate.",
+        "reason": "This predicate reads physical path/marker metadata only, not marker contents, and does not validate permitted command contents or execute tests/input. Actual Session/root relationship is contextual; GUI automation grants cannot be inferred from true.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-29",
+        "owner_symbol": "::GX::viewerGuiTestFixtureValidate",
+        "owner_declaration": "proc ::GX::viewerGuiTestFixtureValidate {window options} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD original current-Session/owned-root baseline and physical-path value-domain contract. A future bounded predicate route must call original owner with genuine runtime Session and permitted owned path, not fabricate empty cfg/Window or grant replay/input.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    }
+  ]
+}

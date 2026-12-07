@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native3d_geometry_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Scoped retained geometry on the shared Native3D isolated worker.
 namespace eval ::GX::Native3DGeometry {variable scenes {};variable serial 0}

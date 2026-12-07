@@ -1,3 +1,4 @@
+# Script Bridge operation policy: dataset_preview_gui_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Optional PREVIEW_COMPONENT_GUI_API_v1 host adapter. UI Field, shared icons,
 # ViewportHost and Plot retain widget, asset and scientific presentation authority.
@@ -9,6 +10,7 @@ proc ::GX::_datasetPreviewGuiRequire {host} {
     variable ::GX::PreviewGui::mounts
     if {![dict exists $mounts $host]} {error {Preview GUI mount has closed}}
     set record [dict get $mounts $host]
+    if {[dict exists $record library_record]} {error {This operation requires a canonical Session Dataset}}
     set id [dict get $record module]
     if {[catch {
         set root [dict get $record root]
@@ -22,49 +24,145 @@ proc ::GX::_datasetPreviewGuiRequire {host} {
     }
     return $record
 }
-proc ::GX::datasetPreviewGuiContext {host} {return [dict get [_datasetPreviewGuiRequire $host] context]}
+# Host-owned presentation batches validate scientific context at both ends.
+# No batch crosses an event turn: a reentrant Tk loop expires it immediately.
+# Scientific requests continue to use _datasetPreviewGuiRequire directly.
+proc ::GX::_datasetPreviewGuiPresentationRecord {host} {
+    if {![dict exists $::GX::PreviewGui::mounts $host]} {error {Preview GUI mount has closed}}
+    set record [dict get $::GX::PreviewGui::mounts $host]
+    set root [dict get $record root];set module [dict get $record module]
+    set library [dict exists $record library_record]
+    if {![winfo exists $root] || [winfo id $root] ne [dict get $record window_id] ||
+        ![moduleIsEnabled $module] || [dict exists $::GX::pluginRuntimePending $module] ||
+        ($library ? [moduleField $module dict {}] ne [dict get $record library_descriptor] :
+            [interactiveDocumentSessionToken] ne [dict get $record context token]) ||
+        ![uplevel #0 [dict get $record guard]]} {error {Preview presentation belongs to an expired mount}}
+    return $record
+}
+proc ::GX::_datasetPreviewGuiPresentationRequire {host} {
+    if {[dict exists $::GX::PreviewGui::mounts $host presentation_turn] ||
+        [dict exists $::GX::PreviewGui::mounts $host library_record]} {
+        return [_datasetPreviewGuiPresentationRecord $host]
+    }
+    tailcall _datasetPreviewGuiRequire $host
+}
+proc ::GX::_datasetPreviewGuiPresentationExpire {host turn} {
+    if {[dict exists $::GX::PreviewGui::mounts $host presentation_turn] &&
+        [dict get $::GX::PreviewGui::mounts $host presentation_turn] eq $turn} {
+        dict unset ::GX::PreviewGui::mounts $host presentation_turn
+    }
+}
+proc ::GX::_datasetPreviewGuiPresentationCall {host command} {
+    _datasetPreviewGuiRequire $host
+    set turn [incr ::GX::PreviewGui::cacheSerial]
+    dict set ::GX::PreviewGui::mounts $host presentation_turn $turn
+    set timer [after 0 [list ::GX::_datasetPreviewGuiPresentationExpire $host $turn]]
+    set idleTimer [after idle [list ::GX::_datasetPreviewGuiPresentationExpire $host $turn]]
+    try {
+        set result [uplevel 1 $command]
+        if {[catch {_datasetPreviewGuiRequire $host} reason options]} {
+            # Navigation can close this mount after the callback succeeds.
+            # Keep the guard and distinguish retirement from a callback error.
+            dict set options -errorcode {GX PREVIEW GUI RETIRED_AFTER_CALLBACK}
+            return -options $options $reason
+        }
+        return $result
+    } finally {
+        after cancel $timer
+        after cancel $idleTimer
+        _datasetPreviewGuiPresentationExpire $host $turn
+    }
+}
+proc ::GX::datasetPreviewGuiContext {host} {
+    if {[dict exists $::GX::PreviewGui::mounts $host library_record]} {
+        return [dict get [_datasetPreviewGuiPresentationRecord $host] context]
+    }
+    return [dict get [_datasetPreviewGuiRequire $host] context]
+}
 proc ::GX::_datasetPreviewGuiCacheCallback {record callback} {
     if {[catch {llength $callback} length] || $length<1 || $length>16 || [string bytelength $callback]>65536 ||
         ![string match [format {%s::*} [dict get $record namespace]] [lindex $callback 0]] ||
         ![llength [info commands [lindex $callback 0]]]} {error {Preview cache callback must belong to the mounted module}}
 }
 proc ::GX::_datasetPreviewGuiCacheDeliver {host callback receipt} {
-    if {[catch {set record [_datasetPreviewGuiRequire $host]}]} return
+    if {[catch {set record [_datasetPreviewGuiPresentationRecord $host]}]} return
     _datasetPreviewGuiCacheCallback $record $callback
-    if {[catch {_datasetPrivateWithModule [dict get $record module] [list {*}$callback $receipt]} reason]} {puts stderr "Preview cache callback: $reason"}
+    if {[catch {_datasetPreviewGuiPresentationCall $host [list _datasetPrivateWithModule [dict get $record module] [list {*}$callback $receipt]]} reason]} {puts stderr "Preview cache callback: $reason"}
 }
 proc ::GX::_datasetPreviewGuiCacheOptions {record} {return [datasetPublicationV2DictDefault $record cache_options {}]}
-proc ::GX::_datasetPreviewGuiCachedCurvesPrepared {host generation callback response} {
+proc ::GX::_datasetPreviewGuiCurveGroupCheck {mounted source groupId} {
+    if {$mounted eq $source} return
+    if {$groupId eq {}} {error {Choose a source in the mounted Dataset's Group}}
+    # Only the mounted Dataset and the requested sibling are admitted here.
+    # The group browser still validates and reports every member of the group.
+    set group [_datasetGroupGetSelected $::GX::currentSession $groupId [list $mounted $source]]
+    set members [lmap member [dict get $group members] {dict get $member dataset_id}]
+    if {$mounted ni $members || $source ni $members} {error {Preview source is outside the mounted Dataset's Group}}
+    foreach issue [dict get $group issues] {
+        if {[dict get $issue dataset_id] in [list $mounted $source]} {
+            error "Preview Group binding is no longer current: [dict get $issue dataset_id]"
+        }
+    }
+}
+proc ::GX::_datasetPreviewGuiCachedCurvesPrepared {host generation callback id options groupId response {retained {}}} {
     if {[dict exists $response status] && [dict get $response status] eq {preparing}} return
     if {[catch {set record [_datasetPreviewGuiRequire $host]}] ||
         [datasetPublicationV2DictDefault $record curve_generation -1]!=$generation} return
-    dict set ::GX::PreviewGui::mounts $host curve_subscription {}
     if {[catch {
         if {[datasetPublicationV2DictDefault $response status error] ne {ready}} {error [datasetPublicationV2DictDefault $response message {Preview cache preparation failed}]}
-        set id [dict get $record dataset]
-        set key [datasetPreviewCacheKey $id [_datasetPreviewGuiCacheOptions $record]]
+        _datasetPreviewGuiCurveGroupCheck [dict get $record dataset] $id $groupId
+        set key [datasetPreviewCacheKey $id $options]
         if {[dict get $response key] ne $key} {error {Preview cache settings/source changed before delivery}}
-        set retained [datasetPreviewCacheRead $id $key]
+        if {$retained eq {}} {set retained [datasetPreviewCacheRead $id $key]}
         if {$retained eq {} || ![dict get $retained current] || ![dict exists $retained native_model panels]} {error {CORE has no current retained Plot representation}}
         set result [dict create status ready dataset_id $id key $key cache_hit [datasetPublicationV2DictDefault $response cache_hit 0] model [dict get $retained native_model] total_rows [dict get $retained row_count] displayed_points [dict get $retained displayed_points]]
     } reason]} {set result [dict create status error message $reason]}
+    after 0 [list ::GX::_datasetPreviewGuiCachedCurvesDeliver $host $generation $callback $result]
+}
+proc ::GX::_datasetPreviewGuiCachedCurvesDeliver {host generation callback result} {
+    if {![dict exists $::GX::PreviewGui::mounts $host] ||
+        [datasetPublicationV2DictDefault [dict get $::GX::PreviewGui::mounts $host] curve_generation -1]!=$generation} return
+    dict set ::GX::PreviewGui::mounts $host curve_subscription {}
     _datasetPreviewGuiCacheDeliver $host $callback $result
 }
-proc ::GX::datasetPreviewGuiCachedCurvesRequest {host callback} {
+proc ::GX::datasetPreviewGuiCachedCurvesRequest {host callback {selection {}}} {
     set record [_datasetPreviewGuiRequire $host];_datasetPreviewGuiCacheCallback $record $callback
+    set id [dict get $record dataset]
+    set groupId {}
+    set options [_datasetPreviewGuiCacheOptions $record]
+    if {$selection ne {}} {
+        if {[catch {dict size $selection}] || [string bytelength $selection]>8192} {error {Preview curve selection must be a bounded dictionary}}
+        foreach field [dict keys $selection] {
+            if {$field ni {source_window dataset_id group_id}} {error "Unknown Preview curve selection field '$field'"}
+        }
+        set id [datasetPublicationV2ValidateId dataset [datasetPublicationV2DictDefault $selection dataset_id $id]]
+        set groupId [datasetPublicationV2DictDefault $selection group_id {}]
+        _datasetPreviewGuiCurveGroupCheck [dict get $record dataset] $id $groupId
+        set window [_datasetPreviewSourceRequestNormalize $id [dict get $selection source_window]]
+        # An explicit window is independent of the Standard pane's grouping
+        # and axes. The existing worker retains exact rows and reduces display.
+        set options [dict create source_window $window x [dict get $window x_variable_id] \
+            y [dict get $window y_variable_id] z {} ordering {} selections {} explicit_curve_only 1]
+        if {$id ne [dict get $record dataset]} {set record [_datasetPreviewGuiRequire $host]}
+    }
     set previous [datasetPublicationV2DictDefault $record curve_subscription {}]
     if {$previous ne {}} {datasetPreviewGuiCacheCancel $host $previous}
     set generation [incr ::GX::PreviewGui::cacheSerial]
     dict set ::GX::PreviewGui::mounts $host curve_generation $generation
-    set id [dict get $record dataset];set options [_datasetPreviewGuiCacheOptions $record]
     set key [datasetPreviewCacheKey $id $options];set retained [datasetPreviewCacheRead $id $key]
+    set complete [list ::GX::_datasetPreviewGuiCachedCurvesPrepared $host $generation $callback $id $options $groupId]
     if {$retained ne {} && [dict get $retained current] && [dict exists $retained native_model panels]} {
         set ticket preview-curve-hit-$generation
         dict set ::GX::PreviewGui::mounts $host curve_subscription $ticket
-        after idle [list ::GX::_datasetPreviewGuiCachedCurvesPrepared $host $generation $callback [dict create status ready key $key cache_hit 1]]
+        after idle [list {*}$complete [dict create status ready key $key cache_hit 1] $retained]
         return [dict create status ready key $key cache_hit 1 ticket $ticket]
     }
-    set sub [datasetPreviewCacheSubscribe $id $options [list ::GX::_datasetPreviewGuiCachedCurvesPrepared $host $generation $callback]]
+    set sub [_datasetPreviewCacheSubscribe $id $options $complete 1]
+    if {![dict exists $::GX::PreviewGui::mounts $host curve_generation] ||
+        [dict get $::GX::PreviewGui::mounts $host curve_generation] ne $generation} {
+        datasetPreviewCacheUnsubscribe [dict get $sub ticket]
+        error {Preview curve request was superseded}
+    }
     dict set ::GX::PreviewGui::mounts $host curve_subscription [dict get $sub ticket]
     return [dict create status preparing key [dict get $sub key] cache_hit 0 ticket [dict get $sub ticket]]
 }
@@ -168,7 +266,7 @@ proc ::GX::datasetPreviewGuiCachedPageRequest {host options callback} {
     }
     set generation [incr ::GX::PreviewGui::cacheSerial]
     dict set ::GX::PreviewGui::pageTasks $taskKey [dict create generation $generation key $key session $::GX::currentSession token $token dataset_id $id options $options cache_options $cacheOptions subscribers [list $ticket] request {} base_ticket {}]
-    if {[catch {set sub [datasetPreviewCacheSubscribe $id $cacheOptions [list ::GX::_datasetPreviewGuiCachedPageBaseReady $taskKey $generation]]} reason]} {
+    if {[catch {set sub [_datasetPreviewCacheSubscribe $id $cacheOptions [list ::GX::_datasetPreviewGuiCachedPageBaseReady $taskKey $generation] 1]} reason]} {
         _datasetPreviewGuiPageFinish $taskKey $generation [dict create status error message $reason]
         return [dict create status error key $key message $reason ticket $ticket]
     }
@@ -218,7 +316,7 @@ proc ::GX::_datasetPreviewGuiMount {module dataset parent representation plot gu
     dict set context tab_id $tabId
     if {[dict exists $representation options source_window]} {dict set context representation source_window [dict get $representation options source_window]}
     dict set context viewport_available [expr {$plot ne {}}]
-    dict set mounts $host [dict create module $module dataset $dataset root $parent window_id [winfo id $parent] context $context identity [datasetViewerScientificIdentity $dataset] descriptor_sha256 [sha256File [moduleField $module descriptor]] guard $guard namespace $ns plot $plot controls {} panels {} cache_options [datasetPublicationV2DictDefault $representation options {}]]
+    dict set mounts $host [dict create module $module dataset $dataset root $parent window_id [winfo id $parent] context $context identity [datasetPreviewCacheSource $dataset] descriptor_sha256 [sha256File [moduleField $module descriptor]] guard $guard namespace $ns plot $plot controls {} panels {} cache_options [datasetPublicationV2DictDefault $representation options {}]]
     bind $parent <Destroy> +[list ::GX::_datasetPreviewGuiDestroyed $host $parent %W]
     set trace [list ::GX::_datasetPreviewGuiChanged $host]
     trace add variable ::GX::currentSession {write unset} $trace
@@ -226,24 +324,112 @@ proc ::GX::_datasetPreviewGuiMount {module dataset parent representation plot gu
     dict set mounts $host subscription [datasetCatalogSubscribe [list ::GX::_datasetPreviewGuiChanged $host]]
     grid columnconfigure $parent 0 -weight 1
     try {
-        _datasetPreviewGuiRequire $host
-        _datasetPrivateWithModule $module [list ${ns}::guiMount $host $context]
-        _datasetPreviewGuiRequire $host
+        _datasetPreviewGuiPresentationCall $host [list _datasetPrivateWithModule $module [list ${ns}::guiMount $host $context]]
     } on error {message options} {
         _datasetPreviewGuiDispose $host {Mount failed}
         return -options $options $message
     }
     return $host
 }
+# A Library record is an immutable staged artifact, so this mount admits
+# presentation controls under the same GUI host without granting Dataset APIs.
+proc ::GX::_datasetPreviewGuiLibraryLabel {module contract} {
+    set data [moduleField $module dict {}]
+    if {[descriptorValue $data library_record_preview api_version {}] ne {1} ||
+        $contract ni [splitList [descriptorValue $data preview_provider dataset_contracts {}]] ||
+        [catch {_datasetPreviewProviderDescriptor $module} declaration] ||
+        [dict get $declaration profile] ne {presentation} || [dict get $declaration runtime] ne {} ||
+        [dict get $declaration gui_api_version]!=1 ||
+        ![dict get [datasetPreviewProviderInfo $module] available]} {return {}}
+    return [descriptorValue $data library_record_preview label {}]
+}
+proc ::GX::_datasetPreviewGuiOpenLibraryRecord {module parent artifact} {
+    variable ::GX::PreviewGui::mounts
+    variable ::GX::PreviewGui::serial
+    set contract [dict get $artifact content_contract]
+    if {[_datasetPreviewGuiLibraryLabel $module $contract] eq {}} {error {The Library record preview is unavailable}}
+    modulePublicApiActivate $module PREVIEW_COMPONENT_GUI_API_v1
+    set ns [descriptorValue [moduleField $module dict] public_api.PREVIEW_COMPONENT_GUI_API_v1 namespace {}]
+    foreach command {preview guiLibraryLoad guiMount guiDispose} {
+        if {![llength [info commands ${ns}::$command]]} {error {The Preview component has no Library presentation}}
+    }
+    set record [${ns}::guiLibraryLoad $artifact]
+    set context [dict create gui_api PREVIEW_COMPONENT_GUI_API_v1 component_id $module content_contract $contract viewport_available 0]
+    set tabs [dict get [${ns}::preview $context] tabs]
+    if {![llength $tabs] || [llength $tabs]>32 || [dict size $mounts]+[llength $tabs]>128} {error {Invalid or excessive Library preview panes}}
+    set owner [winfo toplevel $parent]
+    set window [string trimright $owner .].library_record_preview[incr serial]
+    toplevel $window
+    try {
+        wm transient $window $owner
+        wm title $window "[dict get $record label] · Preview"
+        set width [expr {min(1060, [winfo screenwidth $window]-40)}]
+        set height [expr {min(650, [winfo screenheight $window]-40)}]
+        wm geometry $window ${width}x${height}
+        bind $window <Escape> [list destroy $window]
+        if {[llength $tabs]>1} {
+            ttk::notebook $window.tabs
+            pack $window.tabs -fill both -expand 1
+            set container $window.tabs
+        } else {
+            set container $window
+        }
+        set descriptor [moduleField $module dict]
+        foreach tab $tabs {
+            set tabId [dict get $tab id]
+            _datasetPreviewGuiId $tabId
+            if {[dict get $tab kind] ne {gui}} {error {Library previews require GUI tabs}}
+            set pane [ttk::frame $container.$tabId]
+            if {$container eq $window} {
+                pack $pane -fill both -expand 1
+            } else {
+                $container add $pane -text [dict get $tab label]
+            }
+            set host preview-gui#[incr serial]
+            dict set context tab_id $tabId
+            dict set mounts $host [dict create module $module library_record 1 root $pane window_id [winfo id $pane] \
+                context $context library_descriptor $descriptor guard [list winfo exists $window] namespace $ns plot {} controls {} panels {}]
+            bind $pane <Destroy> +[list ::GX::_datasetPreviewGuiDestroyed $host $pane %W]
+            grid columnconfigure $pane 0 -weight 1
+            ${ns}::guiMount $host $context $record
+        }
+    } on error {message options} {
+        destroy $window
+        return -options $options $message
+    }
+    return $window
+}
 proc ::GX::_datasetPreviewGuiDestroyed {host parent actual} {
     if {$parent eq $actual} {_datasetPreviewGuiDispose $host {Preview pane closed or replaced}}
 }
-proc ::GX::_datasetPreviewGuiChanged {host args} {catch {_datasetPreviewGuiRequire $host}}
+proc ::GX::_datasetPreviewGuiChanged {host args} {
+    variable ::GX::PreviewGui::mounts
+    if {![dict exists $mounts $host]} return
+    if {[dict exists $mounts $host library_record]} return
+    if {[llength $args]==1 && ![catch {dict get [lindex $args 0] change_kind} kind]} {
+        set receipt [lindex $args 0]
+        if {$kind eq {status}} return
+        set affected [dict get $receipt dataset_ids]
+        if {$kind ni {session namespace groups providers resync} && [llength $affected]} {
+            set record [dict get $mounts $host];set context [dict get $record context]
+            set dependencies [concat [list [dict get $record dataset]] [datasetPublicationV2DictDefault $context source_dataset_ids {}]]
+            if {[dict exists $context metadata curve_digitizer.source_dataset_id]} {lappend dependencies [dict get $context metadata curve_digitizer.source_dataset_id]}
+            set relevant 0
+            foreach id $dependencies {if {$id in $affected} {set relevant 1;break}}
+            if {!$relevant} return
+        }
+    }
+    # Relevant events dispose stale mounts through the original guard. Every
+    # public action still performs that same strict Source/package check.
+    catch {_datasetPreviewGuiRequire $host}
+}
 proc ::GX::datasetPreviewGuiRefresh {} {
     foreach host [dict keys $::GX::PreviewGui::mounts] {_datasetPreviewGuiChanged $host}
 }
 proc ::GX::datasetPreviewGuiRelease {} {
-    foreach host [dict keys $::GX::PreviewGui::mounts] {_datasetPreviewGuiDispose $host {Preview closed or replaced}}
+    foreach host [dict keys $::GX::PreviewGui::mounts] {
+        if {![dict exists $::GX::PreviewGui::mounts $host library_record]} {_datasetPreviewGuiDispose $host {Preview closed or replaced}}
+    }
 }
 proc ::GX::_datasetPreviewGuiDispose {host reason} {
     variable ::GX::PreviewGui::mounts
@@ -272,7 +458,7 @@ proc ::GX::_datasetPreviewGuiId {id} {
     if {![regexp {^[a-z][a-z0-9_]{0,47}$} $id]} {error {Use a stable lowercase Preview control ID}}
 }
 proc ::GX::_datasetPreviewGuiControl {host id} {
-    set record [_datasetPreviewGuiRequire $host]
+    set record [_datasetPreviewGuiPresentationRequire $host]
     if {![dict exists $record controls $id]} {error {Unknown Preview GUI control}}
     set control [dict get $record controls $id]
     if {![winfo exists [dict get $control widget]]} {error {Preview GUI control has closed}}
@@ -328,7 +514,13 @@ proc ::GX::_datasetPreviewGuiStatusTip {host id text} {
 # the existing tooltip/dialog/clipboard owners expose it without starving a
 # flexible scientific table. Ordinary descriptive labels keep their wrapping.
 proc ::GX::_datasetPreviewGuiStatusRefresh {host id} {
-    if {[catch {set control [_datasetPreviewGuiControl $host $id]}]} return
+    # Configure/ThemeChanged only format retained text. They must not dispose
+    # scientific mounts during ttk's traversal of its current widget snapshot.
+    if {[catch {
+        set record [_datasetPreviewGuiPresentationRecord $host]
+        set control [dict get $record controls $id]
+        if {![winfo exists [dict get $control widget]]} {error closed}
+    }]} return
     set widget [dict get $control widget]
     set style [$widget cget -style];if {$style eq {}} {set style TLabel}
     set font [$widget cget -font]
@@ -417,7 +609,7 @@ proc ::GX::_datasetPreviewGuiStatusInspect {host id} {
 }
 proc ::GX::datasetPreviewGuiControlCreate {host id type properties {options {}}} {
     variable ::GX::PreviewGui::mounts
-    set record [_datasetPreviewGuiRequire $host]
+    set record [_datasetPreviewGuiPresentationRequire $host]
     _datasetPreviewGuiId $id
     if {[dict exists $record controls $id] || [dict exists $record panels $id]} {error {Preview GUI ID already exists}}
     if {![dict exists [uiFieldComponentCapabilities] $type]} {error {Unknown UI Field component}}
@@ -473,28 +665,37 @@ proc ::GX::datasetPreviewGuiControlCreate {host id type properties {options {}}}
     return $widget
 }
 proc ::GX::_datasetPreviewGuiDispatch {host id args} {
-    if {[catch {set control [_datasetPreviewGuiControl $host $id]}]} return
+    if {![dict exists $::GX::PreviewGui::mounts $host controls $id]} return
+    if {[catch {_datasetPreviewGuiPresentationCall $host [list _datasetPreviewGuiDispatchControl $host $id]} message options]} {
+        if {[datasetPublicationV2DictDefault $options -errorcode {}] eq {GX PREVIEW GUI RETIRED_AFTER_CALLBACK} ||
+            [catch {_datasetPreviewGuiPresentationRecord $host}]} return
+        datasetPreviewLiveSetStatus "Preview control: $message" error
+        return
+    }
+}
+proc ::GX::_datasetPreviewGuiDispatchControl {host id} {
+    set control [_datasetPreviewGuiControl $host $id]
     set widget [dict get $control widget]
-    if {[dict get $control type] in {toggle field choice dataset_selector}} {append widget .entry}
+    set type [dict get $control type]
+    if {$type in {toggle field choice dataset_selector}} {append widget .entry}
     if {[winfo class $widget] ni {Listbox Text} && [$widget instate disabled]} return
     set callback [dict get $control callback]
     if {$callback eq {}} return
-    set module [dict get [_datasetPreviewGuiRequire $host] module]
+    set module [dict get [_datasetPreviewGuiPresentationRequire $host] module]
     set value {}
-    if {[catch {set value [datasetPreviewGuiControlGet $host $id]} message] && [dict get $control type] in {field choice}} {
-        # Actions have no readable scalar value, but an invalid typed draft
-        # must never masquerade as an empty successful change event.
-        datasetPreviewLiveSetStatus "$module controls: $message" error
-        return
+    if {[catch {set value [datasetPreviewGuiControlGet $host $id]} message options]} {
+        # Actions do not have a scalar value. Invalid typed drafts must be reported.
+        if {$type in {field choice}} {return -options $options $message}
+        set value {}
     }
-    set event [dict create control_id $id type [dict get $control type] event [expr {[dict get $control type] eq {action} ? {invoke} : {changed}}] value $value]
-    if {[catch {_datasetPrivateWithModule $module [list {*}$callback $host $event]} message]} {
-        datasetPreviewLiveSetStatus "$module controls: $message" error
-    } else {
-        # A corrected edit must not leave the previous validation error on
-        # screen. Acceptance describes this callback, never a scientific Job.
-        if {[catch {_datasetPreviewGuiRequire $host}]} return
-        datasetPreviewLiveSetStatus "$module control [dict get $event control_id] accepted"
+    set event [dict create control_id $id type $type event [expr {$type eq {action} ? {invoke} : {changed}}] value $value]
+    _datasetPrivateWithModule $module [list {*}$callback $host $event]
+    # Clear this control's previous error without replacing Job or plot status.
+    if {[catch {_datasetPreviewGuiPresentationRecord $host}]} return
+    set active $::GX::PreviewLive::active
+    if {[datasetPublicationV2DictDefault $active status_level_2d info] eq {error} &&
+        [string match {Preview control:*} [dict get $active status_2d]]} {
+        datasetPreviewLiveSetStatus {Preview controls ready.}
     }
 }
 proc ::GX::datasetPreviewGuiControlGet {host id} {

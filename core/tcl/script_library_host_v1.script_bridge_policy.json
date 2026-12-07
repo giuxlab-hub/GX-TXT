@@ -1,0 +1,784 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_library_host_v1.tcl",
+  "operations": [
+    {
+      "api_id": "SCRIPT_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "viewerGuiScriptLibraryCommand",
+      "decision": "HOST_ONLY",
+      "reason": "The original viewerGuiScriptLibraryCommand is the finite trusted Script Library frontend for its actual window/form/binding. Its unchanged full signature dispatches original canonical Registry/Project/CAS and SourceSurface/History owners and may use real dialogs/clipboard/wm close review; those raw GUI/controller receivers are not portable worker handles. The current _viewerGuiScriptLibraryGuard retains actual registered module/root/capability/role/widget checks, original command enum and History exceptions, and requires the real active event Scope for commands. Original user_action/effect checks remain (list/refresh may be non-userAction but still need an active event; mutating operations retain the original mutating effect requirement). New private readonly inventory presentation carries no action/effect/user_action grant and dispatches no operation. This full host interface remains distinct from canonical data/Script owner contracts; the policy does not exempt pure data getters or entire families.",
+      "owner_symbol": "::GX::viewerGuiScriptLibraryCommand",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 858,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 858,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "108f30ace832d3ebd10b1ff713f9fa37f89d69a7a32a91cae23080d8af3ea8e6",
+      "source_call_path": [
+        {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 914,
+          "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+          "symbol": "::GX::viewerGuiScriptLibraryCommand",
+          "calls": "wm",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/script_library_host_v1.tcl",
+            "line": 858,
+            "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+            "symbol": "::GX::viewerGuiScriptLibraryCommand",
+            "calls": "wm",
+            "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Current14f2 source-only metadata coupling, not new GUI/runtime/catalog/gate acceptance. Old source/runtime snapshots and two original raw decisions retained externally; held6aee is not accepted. Original author99 component controls have explicit inert compiled/backend/module/widget/Registry/CAS/History/scheduler seams, not real installed GUI/Save latency/close/independent119W evidence.",
+      "body_hash_scope": "PREEXISTING_CITED_BODY_MISMATCH_CURRENT_SUCCESSOR_EXPLICIT_EXACT_NAKED_TCL_BODY"
+    },
+    {
+      "api_id": "SCRIPT_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "viewerGuiScriptLibrarySnapshot",
+      "decision": "HOST_ONLY",
+      "reason": "The original viewerGuiScriptLibrarySnapshot is the lifecycle snapshot of a live admitted window/form/Script Library binding: _scriptLibraryHostGuard -> _viewerGuiScriptLibraryGuard -> original module/capability/role/widget context with actual winfo identities, then binding/SourceSurface/view currentness. Lifecycle snapshot is not a command and does not require or mint an active command event Scope. This concrete receiver/context cannot be supplied as a portable worker value or treated as an independent canonical Registry read. The new private readonly inventory continuation has a separately checked source/package/Session/presentation epoch and never widens this raw snapshot into action/write authority. Public decision and underlying canonical data owners remain unchanged.",
+      "owner_symbol": "::GX::viewerGuiScriptLibrarySnapshot",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 771,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 771,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "73fa0a10e6b54c05d3371adc0a62cefc515d2feeeff1ead4e44d32b8600223f9",
+      "source_call_path": [
+        {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 827,
+          "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+          "symbol": "::GX::viewerGuiScriptLibrarySnapshot",
+          "calls": "::GX::_scriptLibraryHostGuard",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/script_library_host_v1.tcl",
+            "line": 771,
+            "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+            "symbol": "::GX::viewerGuiScriptLibrarySnapshot",
+            "calls": "::GX::_scriptLibraryHostGuard",
+            "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 61,
+          "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+          "symbol": "::GX::_scriptLibraryHostGuard",
+          "calls": "::GX::_viewerGuiScriptLibraryGuard",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/script_library_host_v1.tcl",
+            "line": 6,
+            "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+            "symbol": "::GX::_scriptLibraryHostGuard",
+            "calls": "::GX::_viewerGuiScriptLibraryGuard",
+            "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_native_clients_v1.tcl",
+          "line": 90,
+          "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+          "symbol": "::GX::_viewerGuiScriptLibraryGuard",
+          "calls": "::GX::_viewerGuiScriptLibraryComponents",
+          "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43"
+        },
+        {
+          "path": "core/tcl/viewer_native_clients_v1.tcl",
+          "line": 80,
+          "end_line": 89,
+          "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+          "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+          "symbol": "::GX::_viewerGuiScriptLibraryComponents",
+          "arguments": "window r ids userAction",
+          "body_sha256": "f65db148754dcf6ff00c76c0ca00886d284f48c26973892730e2b3fb66608529",
+          "function_sha256": "f496fa87af0ef76997840f75663f1a761e27b0edf22d071d68115d210c3d8aa2",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Current14f2 source-only metadata coupling, not new GUI/runtime/catalog/gate acceptance. Old source/runtime snapshots and two original raw decisions retained externally; held6aee is not accepted. Original author99 component controls have explicit inert compiled/backend/module/widget/Registry/CAS/History/scheduler seams, not real installed GUI/Save latency/close/independent119W evidence.",
+      "body_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+    }
+  ],
+  "private_helpers": [
+    {
+      "symbol": "::GX::_scriptLibraryHostListRequest",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 641,
+        "end_line": 649,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostListRequest",
+        "arguments": "context request",
+        "body_sha256": "3783083e47ab4f2267e0b132af1170ca9a612d0e1eaa7eead7d9e0fb7a676f94",
+        "function_sha256": "7b2c56748617e59efa68139e359b09e214d204be53b96d47a21f138f0aec7c98",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 585,
+          "end_line": 593,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostListRequest",
+          "arguments": "context request",
+          "body_sha256": "ae85073af924a3c74b39a0a54932aa17e42e870bbdd705a42a48f00d3ec420b8",
+          "function_sha256": "7b2c56748617e59efa68139e359b09e214d204be53b96d47a21f138f0aec7c98",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "INERT_BOUNDED_REQUEST_VALIDATION_NO_ADMISSION",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Validates original scope/language/four finite sorts, query<=256characters and1024UTF8bytes, nonnegativewide offset,1..100limit and supplied context session token for session scope. Calls original sort labels; no file/widget/Registry mutation or authority issuance.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostListApply",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 655,
+        "end_line": 701,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostListApply",
+        "arguments": "window key context request records reveal {preserveStatus 0} {refreshToken {}}",
+        "body_sha256": "ea80fc19f1376a22cd4a4f3bdfbc7a55ed0624a21215bbc77f5d8697f9ae764d",
+        "function_sha256": "114f74d2e73210795b4bc1a5e541148bf7a6581cadc5b03a0ea3ca920b656dc7",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 599,
+          "end_line": 645,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostListApply",
+          "arguments": "window key context request records reveal {preserveStatus 0} {refreshToken {}}",
+          "body_sha256": "03ecf113ea05ab324951e5a738c273fdeae64811b1ed9398a3f9f9e850bbdf80",
+          "function_sha256": "114f74d2e73210795b4bc1a5e541148bf7a6581cadc5b03a0ea3ca920b656dc7",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_GUI_INVENTORY_PROJECTION_NO_REGISTRY_WRITE_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Filters and sorts original Registry metadata, derives stable reference pins/page, enforces original45056UTF8byte page bound, updates actual table/highlight/filter/inventory presentation. With refreshToken rechecks continuation before reading binding and before writing it. preserveStatus retains accepted Save status. Does not replace selected/baseline/source drafts/Undo or create canonical records.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryCancel",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 704,
+        "end_line": 710,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryCancel",
+        "arguments": "key {token {}}",
+        "body_sha256": "a3e80687317c9b7c9113f67eba069da775e6ea745361a4b469396c8937b47cad",
+        "function_sha256": "b4a1d7257745162799023e734067b039898511045cc8c7c7e3ea1e1c865ed3d5",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 648,
+          "end_line": 654,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryCancel",
+          "arguments": "key {token {}}",
+          "body_sha256": "9edc28af18f8650353c73b22b41a4df98520c9f1a53e5b975b7401faef787fdf",
+          "function_sha256": "b4a1d7257745162799023e734067b039898511045cc8c7c7e3ea1e1c865ed3d5",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_GUI_TIMER_BINDING_LIFECYCLE",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Cancels only matching optional task token in existing binding, retires its after identifier and unsets inventory_refresh. No new scheduler/store or Registry/canonical data mutation; not public cancellation or operation admission.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryFields",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 711,
+        "end_line": 716,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryFields",
+        "arguments": "context",
+        "body_sha256": "67b9cb4a83177593f26c8dc6abdb4499cce87d9ec2b3c5d4804d0ab4bca5b612",
+        "function_sha256": "b56607837add97e8910675f25e3b52ae4a6661afc455ed8b3b289341f1b74222",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 655,
+          "end_line": 660,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryFields",
+          "arguments": "context",
+          "body_sha256": "06baa0c60a1c0f121898ffdd494606045b17ea278103151b3abad8fab44bf4b6",
+          "function_sha256": "b56607837add97e8910675f25e3b52ae4a6661afc455ed8b3b289341f1b74222",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_GUI_WIDGET_STATE_READ_NO_AUTHORITY",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Reads actual mapped filter/search/sort widgets through original context/widget/field owner. It is interpreter-local UI state, not portable puredata or independent canonical metadata. No action/effect grant.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryCurrent",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 717,
+        "end_line": 730,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryCurrent",
+        "arguments": "window key token {checkNamespace 1}",
+        "body_sha256": "5f07a56209019aad6c5f5ccd82aa0cbf983bba066fcd2bce7cdd9d93a7550eff",
+        "function_sha256": "36e76cc611ced7e2a306bda0351c08288673d271ccb0ccbeee02158c619720a9",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 661,
+          "end_line": 674,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryCurrent",
+          "arguments": "window key token {checkNamespace 1}",
+          "body_sha256": "fc041998ff67201e1dc57022d3327edc81ecc9614da985104b187d9000fcca2b",
+          "function_sha256": "36e76cc611ced7e2a306bda0351c08288673d271ccb0ccbeee02158c619720a9",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_READONLY_PRESENTATION_AND_BINDING_CURRENTNESS",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Checks matching token, original readonly presentation scope/context and exact identity/binding_token/draft_token/selected/baseline, actual filter fields; checkNamespace defaults1 and invokes original canonical cursor current predicate. checkNamespace0 is only stale-task error-log cleanup path after namespace refusal, not an inventory application/read bypass or grant.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryNote",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 731,
+        "end_line": 741,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryNote",
+        "arguments": "window form key message",
+        "body_sha256": "a11d4ffa6c6d0aff4ced224d8e09a573bc10759e4705c8cbf12251edd818d891",
+        "function_sha256": "e84b7c6fec43fc8ac3dea21b14b18439ebb4a09babb65d262dd17d3e786a433a",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 675,
+          "end_line": 685,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryNote",
+          "arguments": "window form key message",
+          "body_sha256": "5309b8b9b6905b75bd517dd4778f4c42a4357e9ef15b0358bd436f4534113997",
+          "function_sha256": "e84b7c6fec43fc8ac3dea21b14b18439ebb4a09babb65d262dd17d3e786a433a",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_READONLY_PRESENTATION_REFUSAL_DIAGNOSTIC",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Rechecks original readonly presentation, records at most2048Tclcharacters of refusal in existing binding and actual local identity log, retains original canonical Save/source drafts. Does not produce public typed error/receipt or revoke a completed commit; not guaranteed a portable closed diagnostic dictionary.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryRefresh",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 742,
+        "end_line": 763,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryRefresh",
+        "arguments": "window form key",
+        "body_sha256": "c8b3c668804427765c6c6cb8318f35f2857d71d9daea8f89142db9c7c57ce5a0",
+        "function_sha256": "5cffa9456961d2e03daf6cd02bfd60b35f56d2d273dca020f3f466bf7f1f7f2b",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 686,
+          "end_line": 707,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryRefresh",
+          "arguments": "window form key",
+          "body_sha256": "8056e5347a134cfdacd23f8173f0a7e4550df5ac3b1c18b0d96dd83dde9bc67f",
+          "function_sha256": "5cffa9456961d2e03daf6cd02bfd60b35f56d2d273dca020f3f466bf7f1f7f2b",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_READONLY_INVENTORY_CONTINUATION_START",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Requires original readonly Library presentation, original request/filter guard, coalesces only same current request/token; captures original guarded canonical iterator before first idle yield and exact current binding/draft/baseline/source/package/Session/presentation fields. Schedules fixed InventoryStep only; no arbitrary callback/public execution or new action/effect scope.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_scriptLibraryHostInventoryStep",
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 764,
+        "end_line": 791,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostInventoryStep",
+        "arguments": "window key token",
+        "body_sha256": "3b59e2d5adbe12bd9db382dcd359962f5fac0acc8f955c3992052f164429e350",
+        "function_sha256": "783795f0631ef6235ce3609b61a46f86ff0f05e9e60c11c173dad662401a9211",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 708,
+          "end_line": 735,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostInventoryStep",
+          "arguments": "window key token",
+          "body_sha256": "fa3720973c95bff32fc1cd291eed831e5b8e0b88ecb2e9ab0f0153bf6b720c4f",
+          "function_sha256": "783795f0631ef6235ce3609b61a46f86ff0f05e9e60c11c173dad662401a9211",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "classification": "LOCAL_READONLY_INVENTORY_CONTINUATION_AND_REFUSAL",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Matching token only, rechecks presentation/binding/fields and original canonical cursor before/after one Next step, retains original metadata owner and final ListCurrent before applying. Reschedules fixed callback or retires same task; error logs only if readonly owner/binding remains current, with namespace check intentionally skipped only in refusal cleanup. No Save rollback/newRegistry/parser/executor.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_viewerNativeClientSourceCurrent",
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 45,
+        "end_line": 48,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerNativeClientSourceCurrent",
+        "arguments": "r",
+        "body_sha256": "07fe98763ba5a612f43a1e15b99d0e1bf2236ce9a72d58f1ab946bdaa2946fc7",
+        "function_sha256": "3ad5871bd72c8ab8beaee65529bda8eeca12b9869b708a2b51117bd025a88991",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "LOCAL_ADMITTED_SOURCE_PACKAGE_CURRENTNESS_NO_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Compares actual admitted project/source snapshot and installed module package snapshot through original snapshot owner. Factored original Scope test, not a new source parser/portablehash grant or authority issuer.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_viewerNativeClientPresentationScope",
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 60,
+        "end_line": 70,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerNativeClientPresentationScope",
+        "arguments": "window",
+        "body_sha256": "17f37485fa9fdcf6695ba9c483685b3e394b19691562be1ae14815c357be677c",
+        "function_sha256": "8b810f3888bb545c96327b0611b6c208aa4bc267010b250178d4d1685c14de2e",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "LOCAL_READONLY_PRESENTATION_IDENTITY_NO_EVENT_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Requires original actual admitted Base and source/package currentness. RUNNING still requires real active _viewerNativeClientScope; COMPLETED requires emptybusy; other statuses refuse. Returns fixed schema/incarnation/lifetime/module/provider/generation/Session/source/package identity without action/effect/user_action. Status is deliberately absent from epoch so the SAME generation can finish into idle; no event Scope write or resurrection.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_viewerGuiScriptLibraryBase",
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 71,
+        "end_line": 79,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerGuiScriptLibraryBase",
+        "arguments": "window form",
+        "body_sha256": "9e75efaa96c0b95d93268dae8f7af5f7fec0ed3588d24071f9fd4f60eb69adb6",
+        "function_sha256": "99499c293035cac38d24466f59f448f4eec7644fd425a7890e0fd1f00d7fb328",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "LOCAL_EXISTING_LIBRARY_CAPABILITY_ROLE_OWNER",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Retains original admitted Native Base, explicit existing script_library_command capability, actual Viewer target and complete Script Library role map; returns existing record/IDs only, not an operation grant or generic caller widget map.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_viewerGuiScriptLibraryComponents",
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 80,
+        "end_line": 89,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerGuiScriptLibraryComponents",
+        "arguments": "window r ids userAction",
+        "body_sha256": "f65db148754dcf6ff00c76c0ca00886d284f48c26973892730e2b3fb66608529",
+        "function_sha256": "f496fa87af0ef76997840f75663f1a761e27b0edf22d071d68115d210c3d8aa2",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "LOCAL_EXISTING_WIDGET_CONTEXT_PROJECTION_NO_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Retains original mapped actual widget existence for every declared role and returns original module/Session/components/IDs with supplied private userAction marker. The caller chooses this private marker from original active Scope or fixed0 presentation; marker data alone is never command authority.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    },
+    {
+      "symbol": "::GX::_viewerGuiScriptLibraryPresentation",
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 106,
+        "end_line": 114,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerGuiScriptLibraryPresentation",
+        "arguments": "window form",
+        "body_sha256": "482f795b0311911d9b146026d1aca920e5f20e01b987a4317969569e35080a15",
+        "function_sha256": "44bcfbe353625e4370ce42e0a6e71656a7932e7c326e11f48e0a21a634ddd831",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "LOCAL_READONLY_LIBRARY_PRESENTATION_NO_OPERATION_DISPATCH",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Takes only window/form, retains original Library Base and readonly-refresh History predicate, obtains original readonly native presentation identity and original component projection with literal user_action0. Accepts no operation and dispatches none; cannot satisfy command Guard event/action/effect requirements.",
+      "scope": "Source-specific existing owner facet only; no public omission exemption/new API/provider/store/executor or frontend capability."
+    }
+  ],
+  "accepted_existing_source_delta": {
+    "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+    "accepted_source_donor": "e2cccc45e37406cd0990229d9c91fdb808cd728d",
+    "save": {
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 548,
+        "end_line": 616,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostSave",
+        "arguments": "window form key context request",
+        "body_sha256": "013afc8485b1bf83f25bf783ae27989292fb425fd8ac9bb4ec0b2d751b55e9ab",
+        "function_sha256": "ef7d045dc9bf5985bdcefc582ae77154e999767297e166ac6cd0b14519099835",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 492,
+          "end_line": 560,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostSave",
+          "arguments": "window form key context request",
+          "body_sha256": "d4cc02c4162f7d5c1104d0c28dc19403f7745298ffb907bd20eaeb6dae4b87e1",
+          "function_sha256": "ef7d045dc9bf5985bdcefc582ae77154e999767297e166ac6cd0b14519099835",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "reason": "Original canonical Save/CAS/returned saved record and its exact admitted baseline/source_read_admissions/source drafts/parameter baseline/Undo remain original. Only synchronous inventory tail became caught/coalesced readonly projection; inventory refusal cannot undo or block accepted canonical commit. No actual latency/runtime claim."
+    },
+    "list": {
+      "source": {
+        "path": "core/tcl/script_library_host_v1.tcl",
+        "line": 650,
+        "end_line": 654,
+        "sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03",
+        "symbol": "::GX::_scriptLibraryHostList",
+        "arguments": "window key context request {reveal 0}",
+        "body_sha256": "d7560b07f4dc9f96acbcbae22a9497c29dd17bce3ad71328ea386c040ba28c14",
+        "function_sha256": "e60ab9f70045a74874e1d91aaa4c91bb3d91541593a8f3ea3e65717491f80804",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_library_host_v1.tcl",
+          "line": 594,
+          "end_line": 598,
+          "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+          "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+          "symbol": "::GX::_scriptLibraryHostList",
+          "arguments": "window key context request {reveal 0}",
+          "body_sha256": "73ac3c56e71d88f273b2d36ee65b8f7292d304d68b01c50017fd360d6d5fd55f",
+          "function_sha256": "e60ab9f70045a74874e1d91aaa4c91bb3d91541593a8f3ea3e65717491f80804",
+          "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+          "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "reason": "Original synchronous List still calls same canonical scriptRegistryList, delegates exact original filters/sort/page renderer to private ListRequest/ListApply and retires superseded inventory task; asynchronous cursor is a separate projection, not new Registry/public semantics."
+    },
+    "active_event_command_scope": {
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 49,
+        "end_line": 57,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerNativeClientScope",
+        "arguments": "window",
+        "body_sha256": "30574f0e012a7307f38b725eb81553b3ea61579eae343fd9a0ac3fa6e07b67df",
+        "function_sha256": "d27d6fbaa770bf8f35bda88a8e6247967a0f6f77256c814c68a4234124ad2029",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "reason": "Original live incarnation/lifetime/module/generation/Session event requirement unchanged; source/package checks factored through SourceCurrent. Original Invoke exclusively creates/clears event Scope; readonly identity cannot replace it."
+    },
+    "original_admitted_base_dependency": {
+      "source": {
+        "path": "core/tcl/viewer_native_clients_v1.tcl",
+        "line": 32,
+        "end_line": 44,
+        "sha256": "184b1434b9604d2c52a82017c99de5fbdf2832b0d277c6479324c19f5c86ef90",
+        "source_commit": "c199e13fabd1da62a4f609a0a9d565ca7228cd43",
+        "symbol": "::GX::_viewerNativeClientBase",
+        "arguments": "window",
+        "body_sha256": "f40f7144f830f19f2a253c86490f6eafcef7631c0a44795cc4d648f35356a8f5",
+        "function_sha256": "e45ca64bec84be3893a3c0c0c8a99d051fa9c4195a9cd8a694fcdd872a38b7ea",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "EXISTING_LOCAL_ADMITTED_OWNER_STATE; not a new authoritative facet",
+      "public_operation_decision": false
+    }
+  },
+  "private_consumer_dependencies": [
+    {
+      "symbol": "::GX::scriptLibraryRefresh",
+      "source": {
+        "path": "app/gui/script_library_dialog.tcl",
+        "line": 10,
+        "end_line": 23,
+        "sha256": "e7e256358a6e3652c33e414fa2610baa813bae5666c45dcfb39f8358c7908617",
+        "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+        "symbol": "::GX::scriptLibraryRefresh",
+        "arguments": "",
+        "body_sha256": "6341c853e59dfa2ad9b6ec795759227599c977ff1e4297ee15cf76d54dcb1698",
+        "function_sha256": "5691ba0e430947b864ae25899444553b6f5205f8b8c522f4bc97c04f52215df7",
+        "body_hash_scope": "EXACT_NAKED_TCL_BODY",
+        "function_hash_scope": "FULL_PROC_PLUS_ONE_LF"
+      },
+      "classification": "EXISTING_GUI_REGISTRY_NOTIFICATION_READONLY_PROJECTION_CONSUMER",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Actual original app notification iterates existing bound windows once per window, requires actual widget/lifecycle snapshot guard and COMPLETEDemptybusy, invokes same coalesced readonly InventoryRefresh. It does not synthesize another authored compiled action, create an event Scope or dispatch operations. This changed source path had no prior policy reference and needs this consumer dependency, not an invented public operation."
+    }
+  ],
+  "canonical_iterator_dependency": {
+    "owner_source_policy": "core/tcl/script_execution_api_v1.script_bridge_policy.json",
+    "owner_source": {
+      "path": "core/tcl/script_execution_api_v1.tcl",
+      "sha256": "04c6b3b7f76ab5c7ff90cee64a5348936ee84e92385d6b8c5ba54aac64c01565",
+      "source_version": "CURRENT_SOURCE",
+      "previous_citation": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "sha256": "cd3ab8a3eb8f2dedba9915e2a224b5433c26e74b0129dc6035bad967681a88aa",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/script_execution_api_v1.tcl",
+          "sha256": "aeb015e46ea431b15c892d1140a7b969d6f0053d2856274a0921204ed78bd185",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "sha256": "4550ade03b695291963a9b5fc86e5dff52e48de40bbbfdf6beb5b6dd29b84a20",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/script_execution_api_v1.tcl",
+              "sha256": "45f5a84a43a56aea0c64e4ebd6ea0f68507216bb709589dc4aaaa589670cdb9a",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/script_execution_api_v1.tcl",
+                "sha256": "f54af3de7d1f2be030392dff20d76bb2968d96bab973a533467de842425a9d65",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "core/tcl/script_execution_api_v1.tcl",
+                  "sha256": "197ef47dcd162a674ff27509bcc9fc789e2546faae99e71098e23518c33907e2",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "core/tcl/script_execution_api_v1.tcl",
+                    "sha256": "02149c3fe9f6c8cf24c8c713384b85f37ec9dca6805dc2c83a22b137d54474de",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "core/tcl/script_execution_api_v1.tcl",
+                      "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+                      "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f"
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+    },
+    "symbols": [
+      "::GX::_scriptRegistryListBegin",
+      "::GX::_scriptRegistryListCurrent",
+      "::GX::_scriptRegistryListNext"
+    ],
+    "classification": "AUTHORING_EXCLUSIVE_CANONICAL_READ_OWNER_DEPENDENCY_ONLY",
+    "qualification": "Original canonical iterator implementation/classification belongs to Authoring. This policy references its guarded root/namespace/Session/currentness dependency and original scriptRegistryRead metadata validation, not a second authoritative iterator facet, Registry/parser/store or public alias."
+  },
+  "source_and_evidence_qualification": {
+    "immutable_source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+    "source_pins": {
+      "core/tcl/script_library_host_v1.tcl": {
+        "sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+        "size_bytes": 102437,
+        "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e"
+      },
+      "core/tcl/viewer_native_clients_v1.tcl": {
+        "sha256": "2e3fa6567d862f64ac0a99b5185be5ca72f5b4e3ca9962bc73e8b8127aac1e72",
+        "size_bytes": 18075,
+        "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f"
+      },
+      "core/tcl/script_execution_api_v1.tcl": {
+        "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+        "size_bytes": 48611,
+        "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f"
+      },
+      "app/gui/script_library_dialog.tcl": {
+        "sha256": "e7e256358a6e3652c33e414fa2610baa813bae5666c45dcfb39f8358c7908617",
+        "size_bytes": 1361,
+        "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f"
+      },
+      "core/tcl/viewer_development_api_v1.tcl": {
+        "sha256": "5bdb19acc52cdfc7f9e3ad1012aac729975472299b7f7d1b7fdaf28f3f78ea87",
+        "size_bytes": 84743,
+        "source_commit": "14f2da1510a94f541ea976b850a56f198f749e0f"
+      }
+    },
+    "source_only": true,
+    "held6aee": "PRESERVED_NOT_APPLIED",
+    "old_source_case": "Old57source+8metadata actual unchanged; prior85097FNF/0actions/0Jobs remains its exact earlier scope, not current Save/GUI/runtime proof. No63cb/14f2 runtime/catalog PASS retag.",
+    "all119W": "OPEN",
+    "new_GUI_status": "METADATA_PENDING",
+    "independent_Bridge_authority_unchanged": true
+  },
+  "query_component_repair_source_qualification": {
+    "source_commit": "99ec943c206a5f65005a6c1dee40e49a32f3525e",
+    "base_commit": "ea41bcc73009181ccb4f71e13574762508b7eff6",
+    "owner_source": "core/tcl/script_library_host_v1.tcl",
+    "preimage_sha256": "1ca8420dafdbd8ffb6c743fda294a5b1bf9f47f69cf9edd5f258e99157730979",
+    "postimage_sha256": "886b0807ecd61ef69741646bbeb2af67120745698437b6b27a7a428138bbb819",
+    "change": "Private InventoryFields search_query field -> entry ONLY, matching mandatory original role specification; wrapped search_query remains invalid.",
+    "role_owner_source": {
+      "path": "core/tcl/viewer_gui_role_maps_v1.tcl",
+      "sha256": "d17932477301d7eaaab27421ec6d1f5aacb65a17ca235c5c623912827d966031",
+      "source_commit": "ea41bcc73009181ccb4f71e13574762508b7eff6"
+    },
+    "ui_owner_source": {
+      "path": "core/tcl/ui_field_viewer_regions_v1.tcl",
+      "sha256": "48a694817b11f5e9f1dd0068e7b58f8f55fc08a060e2936ed12fc7095dcb0c98",
+      "source_commit": "ea41bcc73009181ccb4f71e13574762508b7eff6"
+    },
+    "authority_constraints": "All original decisions/classifications/reasons/scopes, guards/public registration/API/effect/user_action/grants unchanged. No global UI/policy/catalog generation.",
+    "controls": "10 baseline EXPECTED_GAP and23 candidate original-private-widget controls; inert presentation/namespace seams explicitly bounded. Initial unrelated full UI bootstrap failure retained.",
+    "runtime_qualification": "Source/component only. No new installed inventory/normalclose/authorGUI/Save/latency/final119W acceptance; original failed author case preserved."
+  },
+  "source_sha256": "3a1465397735bcfc31cd5780fb5a21bbc973b8a8ff15815b676a8b50843deb03"
+}

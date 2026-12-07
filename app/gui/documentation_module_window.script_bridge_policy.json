@@ -1,0 +1,320 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "app/gui/documentation_module_window.tcl",
+  "purpose": "Operation-scoped source evidence; does not define runtime admission. Pure data binding work is distinguished from actual host GUI ownership.",
+  "operations": [
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserOpenReferenceWindow",
+      "decision": "HOST_ONLY",
+      "reason": "After original module/public-doc/declaration path confinement, selects actual manual tab, renders in the existing module-owned toplevel, raises/focuses its live widgets and returns that widget path. Worker serialization neither owns that Tk host nor grants arbitrary file paths. Do not replace path authority with a general Script file reader.",
+      "owner_symbol": "::GX::documentationBrowserOpenReferenceWindow",
+      "source": {
+        "line": 20,
+        "end_line": 28,
+        "body_sha256": "21e5fc1ea6929a5376c2f2582aa2a71d520a7b10986636077fa49b6991efd2ca",
+        "path": "app/gui/documentation_module_window.tcl",
+        "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "line": 20,
+          "end_line": 28,
+          "body_sha256": "21e5fc1ea6929a5376c2f2582aa2a71d520a7b10986636077fa49b6991efd2ca",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "21e5fc1ea6929a5376c2f2582aa2a71d520a7b10986636077fa49b6991efd2ca",
+      "source_references": [
+        {
+          "line": 20,
+          "end_line": 28,
+          "body_sha256": "ebeba12f3e7faebe04837f2f4730c16a345d81f5b8695ad5dfe02f3b2ea91b88",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+          "symbol": "::GX::documentationBrowserOpenReferenceWindow",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 20,
+            "end_line": 28,
+            "body_sha256": "21e5fc1ea6929a5376c2f2582aa2a71d520a7b10986636077fa49b6991efd2ca",
+            "path": "app/gui/documentation_module_window.tcl",
+            "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34",
+            "symbol": "::GX::documentationBrowserOpenReferenceWindow"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "read",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 135,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "full_raw_equivalence": false
+      },
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserOpenApiWindow",
+      "decision": "HOST_ONLY",
+      "reason": "Refreshes and resolves actual indexed API provider, selects provider/manual host, opens or reuses its Tk toplevel, selects manual tab, renders actual source and raises/focuses widgets. Its returned window and host navigation lifetime cannot be transferred to a worker. Current parent parameter is not a portable callback/lifetime token.",
+      "owner_symbol": "::GX::documentationBrowserOpenApiWindow",
+      "source": {
+        "line": 6,
+        "end_line": 19,
+        "body_sha256": "5f770f500dd3a14a4884652ded3d2f6c57ab40b03bd9844c2f31c9be67689a68",
+        "path": "app/gui/documentation_module_window.tcl",
+        "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "line": 6,
+          "end_line": 19,
+          "body_sha256": "5f770f500dd3a14a4884652ded3d2f6c57ab40b03bd9844c2f31c9be67689a68",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "5f770f500dd3a14a4884652ded3d2f6c57ab40b03bd9844c2f31c9be67689a68",
+      "source_references": [
+        {
+          "line": 6,
+          "end_line": 19,
+          "body_sha256": "5f1e9b4887ccda5b6b45aa334ddc88733433793a4f91d45f15cc5f498778df42",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+          "symbol": "::GX::documentationBrowserOpenApiWindow",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 6,
+            "end_line": 19,
+            "body_sha256": "5f770f500dd3a14a4884652ded3d2f6c57ab40b03bd9844c2f31c9be67689a68",
+            "path": "app/gui/documentation_module_window.tcl",
+            "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34",
+            "symbol": "::GX::documentationBrowserOpenApiWindow"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "read",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 135,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "full_raw_equivalence": false
+      },
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserOpenModuleWindow",
+      "decision": "HOST_ONLY",
+      "reason": "Creates or raises deterministic module-owned Tk toplevel with per-window search, navigation, rendering and photo/HTML resources. It deliberately survives requesting Viewer closure; a worker's own Tk root or copied parent string cannot substitute this host ownership.",
+      "owner_symbol": "::GX::documentationBrowserOpenModuleWindow",
+      "source": {
+        "line": 69,
+        "end_line": 140,
+        "body_sha256": "6472f5af11f96734619475dc12bab1d6043e9dcb5a43d1eb4fa1bcf1d20d8cb2",
+        "path": "app/gui/documentation_module_window.tcl",
+        "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "line": 69,
+          "end_line": 139,
+          "body_sha256": "6472f5af11f96734619475dc12bab1d6043e9dcb5a43d1eb4fa1bcf1d20d8cb2",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "6472f5af11f96734619475dc12bab1d6043e9dcb5a43d1eb4fa1bcf1d20d8cb2",
+      "source_references": [
+        {
+          "line": 72,
+          "end_line": 143,
+          "body_sha256": "2a559cfef0070a5b20b4a340ae4f83edc025b5a4ef70c335668d879fb73789f0",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+          "symbol": "::GX::documentationBrowserOpenModuleWindow",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 69,
+            "end_line": 139,
+            "body_sha256": "6472f5af11f96734619475dc12bab1d6043e9dcb5a43d1eb4fa1bcf1d20d8cb2",
+            "path": "app/gui/documentation_module_window.tcl",
+            "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34",
+            "symbol": "::GX::documentationBrowserOpenModuleWindow"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "read",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 135,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "full_raw_equivalence": false
+      },
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserManualInspect",
+      "decision": "HOST_ONLY",
+      "reason": "Requires a real currently owned manual presentation and exact winfo-id incarnation, consults live process-local HTML renderer handle when present, and rejects renderer document/source mismatch. Its transient presentation/native receipt cannot be manufactured from indexed document metadata; rendering_verified remains0.",
+      "owner_symbol": "::GX::documentationBrowserManualInspect",
+      "source": {
+        "line": 354,
+        "end_line": 375,
+        "body_sha256": "4f24389fc6f1c9887b2e9a06ddcb8921b0f5f4cd161edc9c0f31ff97f236b5b9",
+        "path": "app/gui/documentation_module_window.tcl",
+        "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "line": 343,
+          "end_line": 364,
+          "body_sha256": "4f24389fc6f1c9887b2e9a06ddcb8921b0f5f4cd161edc9c0f31ff97f236b5b9",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "4f24389fc6f1c9887b2e9a06ddcb8921b0f5f4cd161edc9c0f31ff97f236b5b9",
+      "source_references": [
+        {
+          "line": 357,
+          "end_line": 378,
+          "body_sha256": "e8bfae44275f26ac0f0cb5b0cffe2a6d785272a7bd189429ca8d5560b7b50c97",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+          "symbol": "::GX::documentationBrowserManualInspect",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 343,
+            "end_line": 364,
+            "body_sha256": "4f24389fc6f1c9887b2e9a06ddcb8921b0f5f4cd161edc9c0f31ff97f236b5b9",
+            "path": "app/gui/documentation_module_window.tcl",
+            "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34",
+            "symbol": "::GX::documentationBrowserManualInspect"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserAttachViewerHelp",
+      "decision": "HOST_ONLY",
+      "reason": "Operates only on eligible real live Tk toplevel, retains plugin-local F1/Help authority, inspects existing widget/menu layout and installs host command/bind callbacks. No stable returned data; worker cannot serialize ownership of that View's UI callbacks. Existing exclusions remain exact existing host behavior, not Script grants.",
+      "owner_symbol": "::GX::documentationBrowserAttachViewerHelp",
+      "source": {
+        "line": 470,
+        "end_line": 553,
+        "body_sha256": "c2bd18b00cc506939c03f47958b48f9b22754f12aa985c91895a842e324b00f8",
+        "path": "app/gui/documentation_module_window.tcl",
+        "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "line": 459,
+          "end_line": 542,
+          "body_sha256": "c2bd18b00cc506939c03f47958b48f9b22754f12aa985c91895a842e324b00f8",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "c2bd18b00cc506939c03f47958b48f9b22754f12aa985c91895a842e324b00f8",
+      "source_references": [
+        {
+          "line": 473,
+          "end_line": 556,
+          "body_sha256": "150bc1b8e7d5918b7e606a50f07a0dbed1d7fee28c16fc12547509d0d5dc1695",
+          "path": "app/gui/documentation_module_window.tcl",
+          "sha256": "77a7493b35a0a900eecfe77b8a340d3e3d2f52b86bd285b2203d3e007852ad75",
+          "symbol": "::GX::documentationBrowserAttachViewerHelp",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 459,
+            "end_line": 542,
+            "body_sha256": "c2bd18b00cc506939c03f47958b48f9b22754f12aa985c91895a842e324b00f8",
+            "path": "app/gui/documentation_module_window.tcl",
+            "sha256": "e32c07b212d8f75977ecc66f6433c5a0403c83c3894c0e123d69def495db0c34",
+            "symbol": "::GX::documentationBrowserAttachViewerHelp"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    }
+  ]
+}

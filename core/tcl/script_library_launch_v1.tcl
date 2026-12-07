@@ -1,3 +1,4 @@
+# Script Bridge operation policy: script_library_launch_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Host entrypoint adapter to the single actual compiled Script Library client.
 namespace eval ::GX::ScriptLibraryLaunch {variable requests {};variable serial 0;variable pending {};variable observed {}}

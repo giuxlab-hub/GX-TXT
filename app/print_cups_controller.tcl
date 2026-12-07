@@ -63,6 +63,7 @@ proc ::GX::printerOptionsReceived {printer response} {
 }
 proc ::GX::printPrinterControlsRefresh {} {
     variable cfg;variable ui
+    if {[winfo exists .top.nb.print]} {viewerGuiActionsRefresh .top.nb.print}
     set caps $::GX::PrintStudio::state(capabilities)
     if {[info exists ui(printerDuplexCombo)] && [winfo exists $ui(printerDuplexCombo)]} {
         set choices [expr {$caps eq {} ? [list $cfg(print_duplex)] : [dict get $caps duplex]}]

@@ -1,7 +1,9 @@
+# Script Bridge operation policy: curve_workbench_api_v1.script_bridge_policy.json (exact operation contracts).
+# Source evidence only; runtime admission remains with the shared provider registry.
 # GX-TXT Curve Workbench. Native2D owns planar geometry, selection and view.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::CurveWorkbench {
-    variable version 2.21.18
+    variable version 2.21.23
     variable st
     variable root [file normalize [file join [file dirname [info script]] ../../../..]]
 }
@@ -196,7 +198,7 @@ proc ::GX::CurveWorkbench::_load {w} {
     variable st
     variable openingWorkspace
     if {[info exists openingWorkspace]&&$openingWorkspace eq "new"} return
-    set docs [::GX::nativeWorkspaceQuery curve_workbench]
+    set docs [_nativeWorkspaceCandidates]
     if {[info exists openingWorkspace]&&$openingWorkspace ne {}} {
         ::GX::sessionWorkspaceValidate $openingWorkspace
         set st($w,document) $openingWorkspace
@@ -371,7 +373,7 @@ proc ::GX::CurveWorkbench::_selectX {w} {
     if {$lo>$hi} {error "X minimum exceeds maximum"}
     lassign [_coordinateValues $w $id x [list $lo $hi] inverse] lo hi
     if {$lo>$hi} {set swap $lo;set lo $hi;set hi $swap}
-    ::GX::Native2D::core select_x $st($w,selectionScene) $st($w,selectionObject) $lo $hi replace
+    _selectXMembers $w $id $lo $hi
     _pointList $w;_draw $w
 }
 proc ::GX::CurveWorkbench::_snapToReference {w} {
@@ -1040,7 +1042,6 @@ proc ::GX::CurveWorkbench::_pointerDownScientific {w x y state} {
     # A Canvas command is not a gesture. Admit/record Flip before allocating
     # the placeholder used by actual scientific pointer interactions.
     if {"direction_flip" in [$w.right.viewport.canvas gettags current]} {_directionFlip $w;return 1}
-    set st($w,drag) [dict create mode none x $x y $y]
     if {$st($w,tool) eq "select" && $st($w,active) ne ""} {
         set id $st($w,active);set native [dict get [_record $w $id] native]
         if {[::GX::Native2D::core marker_hit $st($w,scene) $native [list $x $y] 5]} {
@@ -1052,6 +1053,7 @@ proc ::GX::CurveWorkbench::_pointerDownScientific {w x y state} {
     set world [::GX::Native2D::core world $st($w,scene) [list $x $y]]
     set tolerance [::GX::Native2D::core tolerance $st($w,scene) 8]
     lassign $tolerance tx ty;set radius [expr {max($tx,$ty)}]
+    # Point insertion commits on press without starting a drag.
     if {$st($w,tool) eq "add"} {
         set hit [_hitCurve $w $world $radius]
         if {$hit eq {}} {set st($w,status) "Click a visible curve segment to insert a point";return 1}
@@ -1067,6 +1069,7 @@ proc ::GX::CurveWorkbench::_pointerDownScientific {w x y state} {
         dict set st($w,curves) $id $r;_selectionScene $w;set st($w,tool) select
         _history $w $before [list $id];return 1
     }
+    set st($w,drag) [dict create mode none x $x y $y]
     if {$st($w,selectionObject) ne ""} {
         set pointHit [::GX::Native2D::core hit_point_device $st($w,scene) [dict get [_record $w $st($w,active)] native] [list $x $y] 8]
         if {$pointHit ne {}} {

@@ -11,11 +11,13 @@ extern "C" gx3de_result gx3de_view_render_rgba_supersampled(
     uint8_t *pixels,uint64_t capacity,uint64_t *required_bytes) {
     if(!view||!required_bytes||(!pixels&&capacity)||!width||!height||
        factor<1||factor>4)return GX3DE_INVALID_ARGUMENT;
-    constexpr uint64_t budget=256ull*1024ull*1024ull;
     const uint64_t high_width=uint64_t(width)*factor;
     const uint64_t high_height=uint64_t(height)*factor;
-    if(high_width>16384||high_height>16384||
-       high_width*high_height*4>budget)return GX3DE_RANGE;
+    if(high_width>UINT32_MAX||high_height>UINT32_MAX)return GX3DE_RANGE;
+    uint64_t high_bytes=0;
+    const auto admission=gx3de_view_render_rgba(view,static_cast<uint32_t>(high_width),
+        static_cast<uint32_t>(high_height),nullptr,0,&high_bytes);
+    if(admission!=GX3DE_OK)return admission;
     const uint64_t output_bytes=uint64_t(width)*height*4;
     *required_bytes=output_bytes;
     if(capacity==0)return GX3DE_OK;
@@ -23,7 +25,7 @@ extern "C" gx3de_result gx3de_view_render_rgba_supersampled(
     if(factor==1)return gx3de_view_render_rgba(view,width,height,pixels,capacity,
                                                 required_bytes);
     try {
-        std::vector<uint8_t> high(static_cast<size_t>(high_width*high_height*4));
+        std::vector<uint8_t> high(static_cast<size_t>(high_bytes));
         uint64_t produced=0;
         const auto status=gx3de_view_render_rgba(view,static_cast<uint32_t>(high_width),
             static_cast<uint32_t>(high_height),high.data(),high.size(),&produced);

@@ -1,0 +1,28 @@
+Hierarchical filter
+* SPDX-License-Identifier: GPL-3.0-only
+.param gain=2
+.global SUPPLY
+.lib "models local.lib" TYP
+.include "absent.inc"
+V1 SUPPLY 0 DC 3
+X1 A B first scale=4
+X2 A B second
+.subckt first IN OUT params: scale=2
+.param gain = {scale * 2} delayed = {unknown(2)}
+R1 IN tap {gain * 1k}
+C1 tap OUT 50n
+D1 tap 0 1N4148
+.model 1N4148 D(IS=1e-14
++ N=1)
+Q1 tap IN 0 SUB 2N2222
+.model 2N2222 NPN(IS=1e-14,BF=100)
+.ends first
+.subckt second IN OUT
+R1 IN tap {gain * 1k}
+C1 tap OUT 50n
+.ends second
+.control
+run
+.endc
+.future retained
+.end

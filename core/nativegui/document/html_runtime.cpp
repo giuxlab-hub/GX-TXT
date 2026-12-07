@@ -522,7 +522,10 @@ class Runtime final : public QObject {
                 const bool sameDocument = command.op != "reload" && destination.adjusted(QUrl::RemoveFragment) == page.url().adjusted(QUrl::RemoveFragment);
                 if (sameDocument) {
                     activation.clear();
-                    if (destination != page.url()) page.load(destination);
+                    // Let WebEngine restore the history entry and its scroll position.
+                    if (command.op == "back") page.triggerAction(QWebEnginePage::Back);
+                    else if (command.op == "forward") page.triggerAction(QWebEnginePage::Forward);
+                    else if (destination != page.url()) page.load(destination);
                     emitReceipt("accepted"); return; // Anchors/no-ops need not emit LoadStarted.
                 }
                 beginNavigation(command.request, destination);

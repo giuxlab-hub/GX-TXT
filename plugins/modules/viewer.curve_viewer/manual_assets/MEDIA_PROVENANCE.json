@@ -1,0 +1,343 @@
+{
+  "purpose": "Original synthetic GUI captures; exact unchanged image bytes. Final installed-manual rendering independently gated.",
+  "images": [
+    {
+      "file": "main_viewer.png",
+      "sha256": "e296324f078ac85a0277f02ff1314d31e0a5ad2e2eab41ab4825b5fd69db27d2",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual 2D draft, series selected, Inspector and graph after form Apply.",
+      "qualification": "Post-Apply scene; B007 text in synthetic title is fixture label."
+    },
+    {
+      "file": "source_edit_actions.png",
+      "sha256": "cf8a3391641ae90df2e28eede16427a14cb56078f025ce3c49c1f7a926a35118",
+      "dimensions_px": [
+        1024,
+        768
+      ],
+      "candidate": "B014",
+      "context": "Actual compact Viewer source Edit menu, keyboard opened.",
+      "qualification": "1024\u00d7768; source tree truncated due to compact viewport."
+    },
+    {
+      "file": "series_style.png",
+      "sha256": "8f536e6bd97b83deb5319f363045ab813fc59acad738959c8a76dd63ba046a01",
+      "dimensions_px": [
+        1024,
+        768
+      ],
+      "candidate": "B014",
+      "context": "Actual compact Line/Markers/Color and opacity form.",
+      "qualification": "Line tab displayed; 1024\u00d7768 compact capture."
+    },
+    {
+      "file": "series_color.png",
+      "sha256": "b86e56ddf3996139a96028fa39a917cb96172fdf8f33da566e985689c7bd4677",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B013",
+      "context": "Actual original color chooser result selected in form before Apply.",
+      "qualification": "B013 Viewer/UIField/render/History groups identical to B014; selected value not yet applied at screenshot."
+    },
+    {
+      "file": "axis.png",
+      "sha256": "2edd994ed1395ca5501794e3dd792916b5237542626880cc2b66bf6922829453",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual x-axis selected after nondefault axis Apply.",
+      "qualification": "Form closed; shows resulting range and selected axis."
+    },
+    {
+      "file": "panel.png",
+      "sha256": "44c7d813f8dca1bb2732547a6fb4a46c4315d6ac9d40624b7ab77bb8f2be39c4",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual panel selected after title Apply.",
+      "qualification": "Form closed; shows resulting panel title."
+    },
+    {
+      "file": "predicate.png",
+      "sha256": "565aed841c5add8dcd229699acb92d73f68afa9f3be609fbf9d0bab7528af91d",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual guided row-predicate form with synthetic sample_x condition.",
+      "qualification": "Shows one predicate, not a universal analysis example."
+    },
+    {
+      "file": "graphics_result.png",
+      "sha256": "5bf3e9e906d91befb2700787f870f87b19b57b3583ce99aac7ae04e2b8ec2fed",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual plot Inspector and graphics result after Apply.",
+      "qualification": "Form closed; pair with explicit graphics instructions."
+    },
+    {
+      "file": "legend_settings.png",
+      "sha256": "fce6caae85b5d610c541fd97f0342e91ed342ffeeb03d415522bf6717d1ac498",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B013",
+      "context": "Original Legend form with manual X/Y percentage and effective fallback note.",
+      "qualification": "B013 exact Viewer group identity to B014; form scrolls; note partly below viewport."
+    },
+    {
+      "file": "legend_drag.png",
+      "sha256": "61964eeef38898668df595234557b2084a963e879add5904835a79d7c0558e4a",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B013",
+      "context": "Actual native Legend during physical drag with status text.",
+      "qualification": "B013 exact Viewer group identity to B014; one-panel case."
+    },
+    {
+      "file": "multipanel_legend.png",
+      "sha256": "dab55c8a1d88e41156a41c9e900ebf28f2047a6ae0c98d62362d32699d771a7f",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual two-panel Plot after second-panel legend hit/drag using graphics fallback.",
+      "qualification": "Placement is the shared original Legend setting."
+    },
+    {
+      "file": "history_branch.png",
+      "sha256": "723d659afbc3e163495b686d2aaac959ea07428b6e4d8fae885572355ebe723f",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual original restart-here confirmation with synthetic draft.",
+      "qualification": "Physical Cancel path; does not depict backup option."
+    },
+    {
+      "file": "advanced_summary.png",
+      "sha256": "e908b183673f1bc099120686af95fecc4c982df077a65b2513be9cc525a84b08",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual summary-first Advanced PlotSpec with technical tab visible.",
+      "qualification": "Screenshot before expert opt-in and before stale-form refusal."
+    },
+    {
+      "file": "workspace_name.png",
+      "sha256": "67e6f6cfe476b5faba0b7f8231eda47e3c06e5898e27e229dc76e5b688485585",
+      "dimensions_px": [
+        1024,
+        768
+      ],
+      "candidate": "B014",
+      "context": "Actual compact Workspace Name form with Apply and Close.",
+      "qualification": "1024\u00d7768 scaling 2; demonstrates constrained layout."
+    },
+    {
+      "file": "workspace_manager.png",
+      "sha256": "1fc3269dc1cf4352ede78ef113c973720d2a3f961d99a8e846da8533fe171ed6",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual Session Workspace manager with synthetic Workspace row.",
+      "qualification": "Row not selected; selected action buttons are disabled."
+    },
+    {
+      "file": "published_result.png",
+      "sha256": "2895913e82f9aa4301d571b0db2024012ddc556fe10a7e67acb9f9e55dcdc2d5",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual successfully published base Graph with source selected.",
+      "qualification": "This is after publication, not a capture of the Publish dialog."
+    },
+    {
+      "file": "viewer_3d.png",
+      "sha256": "737cf23cbddea140d720320756a058fa762b32200add8e011ae3c655fd31dbf4",
+      "dimensions_px": [
+        1024,
+        768
+      ],
+      "candidate": "B014",
+      "context": "Actual compact 3D scatter draft and Inspector.",
+      "qualification": "1024\u00d7768; native 3D, synthetic coordinates."
+    },
+    {
+      "file": "legend_3d.png",
+      "sha256": "b97cee17ad1595defea9c0d5b8500a97cf1344ac9b56ed8f6977c013cace5425",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual native 3D legend with explicit background and border override.",
+      "qualification": "Whole canvas image; compare to separately allowed unset capture."
+    },
+    {
+      "file": "legend_3d_inherit.png",
+      "sha256": "511d0cca57080e41666a58664fdd8ae77e78b5ee568c1aa6b13b44f05beeac93",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual native 3D Legend after Inherit restores Graphics fallback.",
+      "qualification": "Same-size companion to override capture."
+    },
+    {
+      "file": "retained_surface.png",
+      "sha256": "f4709ca070d49cb43a3afc6ab023884f538ccfc9cdd2d096df01d3191bc7d95a",
+      "dimensions_px": [
+        1366,
+        900
+      ],
+      "candidate": "B014",
+      "context": "Actual retained scientific surface with direct source RGB protection and lighting.",
+      "qualification": "Base RGB disabled because scientific source color is protected; VTP normals provenance not established."
+    },
+    {
+      "file": "source_chooser.png",
+      "sha256": "c5f64d818959850d26cc015025e45a029851d405f89decfde0226607047b0cbd",
+      "dimensions_px": [
+        499,
+        233
+      ],
+      "candidate": "B014 commit 1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Source chooser, synthetic canonical Dataset P011_450, original form before Apply",
+      "qualification": "actual Tk client window captured directly by window ID; no cropping or image editing"
+    },
+    {
+      "file": "series_variables.png",
+      "sha256": "08e8c4aae4ad421cd2e4aebad5c26b94e13db9f6d3e891cb2f20f6270bd1394f",
+      "dimensions_px": [
+        550,
+        351
+      ],
+      "candidate": "B014 commit 1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Series variable binding, synthetic P011_450 x/y, original form before Apply",
+      "qualification": "actual Tk client window captured directly by window ID; no cropping or image editing"
+    },
+    {
+      "file": "publish.png",
+      "sha256": "68bb93d572d5ab640adf9c66d72374682d22695082ea0bf97878eee3f754a1ab",
+      "dimensions_px": [
+        508,
+        291
+      ],
+      "candidate": "B014 commit 1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Original Publish form, Create new Graph selected, before Apply",
+      "qualification": "actual Tk client window captured directly by window ID; no cropping or image editing"
+    },
+    {
+      "file": "example1_two_voltage_mV.png",
+      "sha256": "735c88ad8594b42278c7164893a9cf9afb77f9f8e496c81cd3c1d98a346f05c5",
+      "dimensions_px": [
+        800,
+        600
+      ],
+      "candidate": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Two voltage series",
+      "qualifications": [
+        "Two original21-sample voltage/reference traces. Native line segments do not add measurements.",
+        "Actual native data figure, not a GUI/form screenshot or proof of all tutorial interactions."
+      ],
+      "units": {
+        "x": "s",
+        "left_y": "mV"
+      }
+    },
+    {
+      "file": "example2_hist_mV_density.png",
+      "sha256": "a84d6e54be937ba89c1d9954210b333f103795bcef708a55c69ab3b5b53c7085",
+      "dimensions_px": [
+        800,
+        600
+      ],
+      "candidate": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Five-bin voltage density",
+      "qualifications": [
+        "Bin heights[4,5,3,4,5]/(21*display-bin-width), integral1. Y title says Probability density; reciprocal unit is the scientific interpretation, not separately printed text.",
+        "Actual native data figure, not a GUI/form screenshot or proof of all tutorial interactions."
+      ],
+      "units": {
+        "x": "mV",
+        "density": "1/mV"
+      }
+    },
+    {
+      "file": "example3_families_filtered_ms.png",
+      "sha256": "c55ad1e99c07d74f0db17b3a19afac0ae13e4fdc787f853050c52be7d9fa6959",
+      "dimensions_px": [
+        800,
+        600
+      ],
+      "candidate": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Two filtered source families",
+      "qualifications": [
+        "Nine actual retained samples/member over2000..6000ms, predicate2..6source seconds. Legend in this exact output shows numeric family keys0/1, not literal Member prefix.",
+        "Actual native data figure, not a GUI/form screenshot or proof of all tutorial interactions."
+      ],
+      "units": {
+        "x": "ms",
+        "left_y": "V"
+      }
+    },
+    {
+      "file": "example4_dual_error.png",
+      "sha256": "ad9d4d6594d5166caa514cb6a12d4c624fe2e756620d752ef441430de9393fd2",
+      "dimensions_px": [
+        800,
+        600
+      ],
+      "candidate": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Supplied voltage uncertainty and independent current",
+      "qualifications": [
+        "Voltage error magnitudes0.02V; right current independent mA axis. Automatic axis scaling can visually overlap traces; it does not equate dimensions or imply confidence level. Reference line5s and separate text are visible.",
+        "Actual native data figure, not a GUI/form screenshot or proof of all tutorial interactions."
+      ],
+      "units": {
+        "x": "s",
+        "left_y": "V",
+        "right_y": "mA",
+        "sigma": "V"
+      }
+    },
+    {
+      "file": "example5_surface_oblique.png",
+      "sha256": "fd6088d9bfdb51898ebde08408a08d41c0be6e145dadbaa37bea98bb8da35c3f",
+      "dimensions_px": [
+        1600,
+        900
+      ],
+      "candidate": "B014 1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+      "context": "Original actual 1600\u00d7900 published surface PNG after GUI orbit plus Fit; 121-point 11\u00d711 synthetic grid, z=.2*x\u00b2+.1*y\u00b2+.15*x*y; native modern 3D with legacy disabled.",
+      "qualification": "Illustrative dataset ID P011_450 and variable labels sample_x/sample_y/sample_z differ from the manual demo IDs x/y/z. This is a real unedited GUI publication, not the off-center SCI example export; numerical equivalence is limited to the identical synthetic formula/grid."
+    }
+  ]
+}

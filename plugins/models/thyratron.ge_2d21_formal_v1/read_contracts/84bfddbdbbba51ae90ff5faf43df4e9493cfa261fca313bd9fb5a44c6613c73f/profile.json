@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.thyratron-formal-chart.source.v1",
+  "version": "1.0.0",
+  "provider_id": "thyratron.ge_2d21_formal_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "formal_relation",
+  "semantic_rule_id": "gxtxt.rule.formal-chart-family.v1",
+  "rule_source_sha256": "4958a643f542c79114a0cbddacce594e37a1d08aca2c75ada95ffb2f468bb4d7",
+  "backend_manifest": {
+    "path": "plugins/models/thyratron.ge_2d21_formal_v1/backend.json",
+    "sha256": "a7b3a69adc2d28dafa1cdfee75f097a52d1e64279011d5ef272ffc9f06d06440"
+  }
+}

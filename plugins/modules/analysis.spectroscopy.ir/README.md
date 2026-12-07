@@ -4,6 +4,8 @@
 
 The module consumes stable `dataset_id + variable_id` bindings and preserves the source Dataset. The expected primary coordinate is wavenumber in `cm^-1`, either ascending or descending. The measured ordinate must be explicitly interpreted as absorbance, absorption index, transmittance fraction, percent transmittance, or relative transmission signal.
 
+In Analysis, choose the spectral coordinate and measured signal by their displayed names. The Job receives the selected Dataset’s stable Variable IDs. Auto uses the source’s enabled Variables when exactly one has the declared semantic role (`independent` for X and `measured` for Y). If a role is missing or ambiguous, select the Variable explicitly. The ordinate representation remains a separate choice.
+
 ## Numerical architecture
 
 Version 1.1.1 follows the mandatory GX-TXT `math.numeric` / `analysis.*` boundary. Generic reusable mathematics is obtained through the public `NUMERIC_API_v1`; the module does not own private replacements for those primitives. It currently uses public numerical services for:

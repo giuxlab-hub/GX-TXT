@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_job_request.tcl",
+  "source_sha256": "a8dcc4363101479b132767f7cf12dde0f3ef955847a979a7d5d5cdd88311eb32",
+  "operations": [],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/script_job_request.script_bridge_policy.json",
+  "retained_baseline_sha256": "13c62b72a40d55f7183a870cd7a0e8dc98ecf96da7bc8a4715c1ab6af99df94e",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

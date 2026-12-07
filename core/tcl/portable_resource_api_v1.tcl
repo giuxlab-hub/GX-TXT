@@ -1,3 +1,4 @@
+# Script Bridge operation policy: portable_resource_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # GX-TXT Portable Resource API v1. Host/plugin operations only.
 # Resource packages use the Portable Session helper's path, symlink and SHA
 # rules; all content is validated in a private staging area before commit.
@@ -19,7 +20,9 @@ proc ::GX::_portableResourceRun {args} {
 }
 proc ::GX::_portableResourceFields {path {schema 0} {graph 0} {group 0}} {
     set operation [expr {$group ? "emit-group" : ($graph ? "emit-graph-state" : ($schema ? "emit-schema" : "emit-fields"))}]
-    set output [_portableResourceRun $operation $path]
+    return [_portableResourceDecodeFields [_portableResourceRun $operation $path] $schema]
+}
+proc ::GX::_portableResourceDecodeFields {output {schema 0}} {
     set result [dict create]
     foreach line [split $output "\n"] {
         if {$line eq ""} continue
@@ -41,6 +44,9 @@ proc ::GX::_portableResourceExportWithAssets {datasetIds args} {
     if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::_portableResourceExportWithAssets $datasetIds {*}$args]}
     set rows {}
     foreach id [lsort -unique $datasetIds] {
+        # Export is not a repair or a schema upgrade. Refuse a selected Dataset
+        # whose stored v3 declaration is invalid before creating its package.
+        if {[datasetField $id variable_schema_api_version {}] eq {3}} {datasetVariableSchemaV3 $id}
         set assets [datasetPublicationV2DictDefault [datasetPrivateMetadataRead $session $id] _gxtxt.framework.document_assets_v1 {}]
         _documentAssetsValidate $assets
         dict for {name reference} $assets {
@@ -78,6 +84,35 @@ proc ::GX::portableResourceExportDataset {datasetId archive} {
 proc ::GX::portableResourceGroupApiInfo {} {
     return [dict create api_id PORTABLE_RESOURCE_API_v2 api_version 2 resource_types dataset_group compatibility {Dataset Graph Workspace v1 remain unchanged}]
 }
+proc ::GX::_portableResourceWriteGroupPlan {fd group {prefix {}}} {
+    if {$prefix ne {}} {
+        foreach field {producer_module producer_api origin} {
+            if {[dict exists $group $field]} {_portableResourceWriteStateField $fd ${prefix}$field [dict get $group $field]}
+        }
+    }
+    foreach field {group_id display_name group_contract revision namespace primary_dataset_id} {_portableResourceWriteStateField $fd ${prefix}$field [dict get $group $field]}
+    if {[dict exists $group created_at]} {_portableResourceWriteStateField $fd ${prefix}created_at [dict get $group created_at]}
+    set history [datasetPublicationV2DictDefault $group history {}]
+    _portableResourceWriteStateField $fd ${prefix}history_count [llength $history]
+    set index 0
+    foreach event $history {
+        incr index
+        foreach field {action at revision} {_portableResourceWriteStateField $fd ${prefix}history.$index.$field [dict get $event $field]}
+        _portableResourceWriteStateField $fd ${prefix}history.$index.details [dict get $event details]
+    }
+    _portableResourceWriteStateField $fd ${prefix}member_count [llength [dict get $group members]]
+    set index 0
+    set memberIds {}
+    foreach member [dict get $group members] {
+        incr index;set id [dict get $member dataset_id]
+        lappend memberIds $id
+        foreach field {dataset_id role required contract canonical_sha256} {_portableResourceWriteStateField $fd ${prefix}member.$index.$field [dict get $member $field]}
+        foreach field {source_module source_sha256} {_portableResourceWriteStateField $fd ${prefix}member.$index.$field [dict get $group source $id $field]}
+        set sourceName [datasetPublicationV2DictDefault [dict get $group source $id] source_name [file tail [dict get $group source $id source_raw]]]
+        _portableResourceWriteStateField $fd ${prefix}member.$index.source_name $sourceName
+    }
+    return $memberIds
+}
 proc ::GX::portableResourceExportGroup {groupId archive} {
     set session [_sessionPortableRequireSession]
     if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::portableResourceExportGroup $groupId $archive]}
@@ -89,27 +124,7 @@ proc ::GX::portableResourceExportGroup {groupId archive} {
     set fd [open $plan {WRONLY CREAT EXCL}]
     try {
         fconfigure $fd -encoding utf-8 -translation lf
-        foreach field {group_id display_name group_contract revision namespace primary_dataset_id} {_portableResourceWriteStateField $fd $field [dict get $group $field]}
-        if {[dict exists $group created_at]} {_portableResourceWriteStateField $fd created_at [dict get $group created_at]}
-        set history [datasetPublicationV2DictDefault $group history {}]
-        _portableResourceWriteStateField $fd history_count [llength $history]
-        set index 0
-        foreach event $history {
-            incr index
-            foreach field {action at revision} {_portableResourceWriteStateField $fd history.$index.$field [dict get $event $field]}
-            _portableResourceWriteStateField $fd history.$index.details [dict get $event details]
-        }
-        _portableResourceWriteStateField $fd member_count [llength [dict get $group members]]
-        set index 0
-        set memberIds {}
-        foreach member [dict get $group members] {
-            incr index;set id [dict get $member dataset_id]
-            lappend memberIds $id
-            foreach field {dataset_id role required contract canonical_sha256} {_portableResourceWriteStateField $fd member.$index.$field [dict get $member $field]}
-            foreach field {source_module source_sha256} {_portableResourceWriteStateField $fd member.$index.$field [dict get $group source $id $field]}
-            set sourceName [datasetPublicationV2DictDefault [dict get $group source $id] source_name [file tail [dict get $group source $id source_raw]]]
-            _portableResourceWriteStateField $fd member.$index.source_name $sourceName
-        }
+        set memberIds [_portableResourceWriteGroupPlan $fd $group]
         close $fd;set fd {}
         return [_sessionPortableParseOutput [_portableResourceExportWithAssets $memberIds export-group $session $plan $archive $::GX::version]]
     } finally {if {$fd ne {}} {close $fd};file delete -force -- $plan}
@@ -201,7 +216,6 @@ proc ::GX::portableResourceExportGraph {artifact archive} {
         set mid [dict get $ref module_id];set gid [dict get $ref graph_id];set vid [dict get $ref variant_id]
         foreach field {module_id graph_id variant_id} {dict set state $field [dict get $ref $field]}
         dict set state source_module_version [moduleField $mid version ""]
-        dict set state title [moduleGraphField $mid $gid title $gid]
         dict set state use [graphUseStateGet $mid $gid $vid]
         set axis [graphAxisConfigSnapshot $mid $gid $vid]
         if {$mid eq "plot.dataset"} {
@@ -217,11 +231,11 @@ proc ::GX::portableResourceExportGraph {artifact archive} {
         dict set state variant_id [dict get $cloneInfo clone.source_variant]
         dict set state source_module_version [dict get $cloneInfo clone.source_module_version]
         dict set state capture_mode [dict get $cloneInfo clone.capture_mode]
-        dict set state title [graphDisplayTitle $artifact]
         dict set state use [::GX::PlotClone::useForPath $artifact]
         set axis [dict create]
         set dependencies [split [dict get $cloneInfo clone.source_dataset_ids] {;}]
     }
+    dict set state title [graphDisplayTitle $artifact]
     set statePath [file join $session metadata ".portable_graph_state_[pid]_[clock clicks].tsv"]
     set scientific [file join $session metadata ".portable_graph_scientific_[pid]_[clock clicks]"]
     set fd [open $statePath w]
@@ -233,7 +247,7 @@ proc ::GX::portableResourceExportGraph {artifact archive} {
             set rowIndex 0
             foreach row [graphSeriesList $mid $gid $vid 1] {
                 incr rowIndex
-                foreach field {series_id dataset_id x_variable_id y_variable_id axis enabled label order row_filters secondary_variable_id ordering_variable_id} {
+                foreach field {series_id dataset_id x_variable_id y_variable_id z_variable_id axis enabled label order row_filters secondary_variable_id ordering_variable_id} {
                     if {[dict exists $row $field]} {_portableResourceWriteStateField $fd "series.$rowIndex.$field" [dict get $row $field]}
                 }
             }
@@ -319,8 +333,101 @@ proc ::GX::_portableResourceAdoptDocumentAssets {root metadata sourceId newId} {
         return [dict create metadata $metadata owner $owner]
     } finally {if {!$complete && !$::GX::portableDocumentImportActive} {_datasetDocumentAssetOwnerCloseForImport $owner}}
 }
-proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset}} {
-    if {![datasetAuthorityActive $::GX::currentSession]} {return [datasetAuthorityTransaction $::GX::currentSession ::GX::_portableResourceImportDataset $staging $newId $prefix]}
+# Namespace resources must remain inside the locked Session. Reject symlink
+# components before enlisting paths, since the general enlist helper normalizes.
+proc ::GX::_portableNamespaceResourcePath {session relative} {
+    if {[file pathtype $relative] ne {relative} || $relative eq {}} {error {Namespace resource path must be Session-relative}}
+    set path $session
+    foreach part [file split $relative] {
+        if {$part in {. ..}} {error {Invalid Namespace resource path component}}
+        set path [file join $path $part]
+        if {![catch {file type $path} type] && $type eq {link}} {error {Namespace resource paths cannot contain symlinks}}
+    }
+    return $path
+}
+proc ::GX::_portableNamespaceCopyResource {source target expected {replace 0}} {
+    if {[file type $source] ne {file}} {error {Namespace archive member is not an ordinary file}}
+    set present [file exists $target]
+    if {$present && (!$replace || [file type $target] ne {file})} {error {Namespace resource destination already exists}}
+    datasetAuthorityEnlist $target
+    # The temporary is also recoverable if the process dies between copy and
+    # rename. Keep the prior permissions on an approved in-place replacement.
+    set temporary [file join [file dirname $target] ".portable-import.[pid].[clock clicks].tmp"]
+    if {![catch {file type $temporary}]} {error {Namespace import temporary path already exists}}
+    datasetAuthorityEnlist $temporary
+    file mkdir [file dirname $target]
+    try {
+        file copy -- $source $temporary
+        if {[sha256File $temporary] ne $expected} {error {Namespace archive member changed during adoption}}
+        if {$present && $::tcl_platform(platform) eq {unix}} {
+            file attributes $temporary -permissions [file attributes $target -permissions]
+        }
+        if {$replace} {file rename -force -- $temporary $target} else {file rename -- $temporary $target}
+    } finally {
+        if {[file exists $temporary]} {file delete -- $temporary}
+    }
+}
+proc ::GX::_portableResourceImportNamespaceGroup {staging sourceGroupId targetGroupId destinationNamespace datasetIdMap {replacedIds {}}} {
+    variable currentSession
+    if {![datasetAuthorityActive $currentSession]} {error {Namespace Group import requires an active Dataset transaction}}
+    acquisitionHandlerValidateDatasetId $sourceGroupId {Source Dataset Group ID}
+    acquisitionHandlerValidateDatasetId $targetGroupId {Destination Dataset Group ID}
+    set destinationNamespace [datasetNamespaceNormalize $destinationNamespace]
+    if {[lindex [split $destinationNamespace /] 0] eq {pending}} {error {Pending is not a Namespace Group destination}}
+    set fields [_portableResourceFields [file join $staging groups $sourceGroupId descriptor.json] 0 0 1]
+    if {[dict get $fields group_id] ne $sourceGroupId} {error {Archive Dataset Group identity changed during adoption}}
+    set history {}
+    for {set i 1} {$i<=[dict get $fields history_count]} {incr i} {
+        set event {}
+        foreach field {action at revision details} {dict set event $field [dict get $fields history.$i.$field]}
+        lappend history $event
+    }
+    _datasetGroupHistoryValidate $history
+    set members {};set sourceNames {};set memberMapping {};set replacedMembers {}
+    for {set i 1} {$i<=[dict get $fields member_count]} {incr i} {
+        set sourceId [dict get $fields member.$i.dataset_id]
+        set targetId [dict get $datasetIdMap $sourceId]
+        set member [dict create dataset_id $targetId]
+        foreach field {role required contract canonical_sha256} {dict set member $field [dict get $fields member.$i.$field]}
+        lappend members $member
+        dict set memberMapping $sourceId $targetId
+        if {$targetId in $replacedIds} {lappend replacedMembers $targetId}
+        dict set sourceNames $targetId [dict get $fields member.$i.source_name]
+    }
+    set primary [dict get $memberMapping [dict get $fields primary_dataset_id]]
+    if {[llength $replacedMembers]} {
+        _datasetGroupPreserveReplacedMembers $currentSession $targetGroupId $replacedMembers
+    }
+    datasetGroupCreate $currentSession [dict create group_id $targetGroupId display_name [dict get $fields display_name]         group_contract [dict get $fields group_contract] namespace $destinationNamespace members $members primary_dataset_id $primary]
+    set store [_datasetGroupStoreRead $currentSession]
+    set group [dict get $store groups $targetGroupId]
+    dict set group revision [dict get $fields revision]
+    if {[dict exists $fields created_at]} {dict set group created_at [dict get $fields created_at]}
+    dict set group history $history
+    dict for {targetId sourceName} $sourceNames {dict set group source $targetId source_name $sourceName}
+    set origin [dict create source_group_id $sourceGroupId source_namespace [dict get $fields namespace]         destination_namespace $destinationNamespace id_mapping $memberMapping imported_at [clock seconds]]
+    foreach field {producer_module producer_api} {
+        if {[dict exists $fields $field]} {dict set origin $field [dict get $fields $field]}
+    }
+    if {[dict exists $fields origin]} {
+        set previousOrigin [dict get $fields origin]
+        if {[catch {dict size $previousOrigin}]} {error {Invalid previous Namespace Group provenance}}
+        dict set origin previous_origin $previousOrigin
+    }
+    dict set group origin $origin
+    dict set store groups $targetGroupId $group
+    if {[llength $history]<128} {
+        _datasetGroupHistoryAppend store $targetGroupId import [dict create source_group_id $sourceGroupId             source_namespace [dict get $fields namespace] destination_namespace $destinationNamespace]
+    }
+    _datasetGroupStoreWrite $currentSession $store
+    return [datasetGroupGet $currentSession $targetGroupId]
+}
+proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset} {namespaceOptions {}}} {
+    set namespaceImport [expr {$namespaceOptions ne {}}]
+    if {![datasetAuthorityActive $::GX::currentSession]} {
+        if {$namespaceImport} {error {Namespace Dataset import requires an active Dataset transaction}}
+        return [datasetAuthorityTransaction $::GX::currentSession ::GX::_portableResourceImportDataset $staging $newId $prefix]
+    }
     variable currentSession
     variable datasetRegistry
     set root [file join $staging $prefix]
@@ -329,64 +436,173 @@ proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset}} 
     set sourceId [dict get $registry id]
     if {$newId eq ""} {set newId $sourceId}
     datasetPublicationV2ValidateId dataset $newId
-    if {[datasetField $newId id ""] ne ""} {error "Dataset ID '$newId' already exists"}
+    set replacement {};set replacementPlan {};set rawSource {};set unresolved {};set originalVariableReferences {}
+    if {$namespaceImport} {
+        foreach key [dict keys $namespaceOptions] {
+            if {$key ni {destination_namespace dataset_id_map external_dataset_map raw_source replacement}} {
+                error "Invalid Namespace Dataset adoption option '$key'"
+            }
+        }
+        set namespace [datasetNamespaceNormalize [dict get $namespaceOptions destination_namespace]]
+        if {[lindex [split $namespace /] 0] eq {pending}} {error {Pending is not a Namespace Dataset destination}}
+        set idMap [dict get $namespaceOptions dataset_id_map]
+        set externalMap [datasetPublicationV2DictDefault $namespaceOptions external_dataset_map {}]
+        if {[dict get $idMap $sourceId] ne $newId} {error {Namespace Dataset identity differs from its import plan}}
+        set replacement [datasetPublicationV2DictDefault $namespaceOptions replacement {}]
+        set rawSource [datasetPublicationV2DictDefault $namespaceOptions raw_source {}]
+        if {$rawSource ne {} && ![regexp {^source(?:[.][^/\\]+)?$} $rawSource]} {error {Invalid staged Namespace RAW source}}
+    }
+    set exists [expr {[datasetField $newId id {}] ne {}}]
+    if {$exists && $replacement eq {}} {error "Dataset ID '$newId' already exists"}
+    if {!$exists && $replacement ne {}} {error "Dataset '$newId' disappeared before replacement"}
     set payloads [glob -nocomplain -types f [file join $root payload *]]
     if {[llength $payloads] != 1} {error "Dataset package has no unique canonical payload"}
     set payload [lindex $payloads 0]
     set extension [file extension $payload]
     if {$extension eq ""} {set extension .dat}
     set relative [file join datasets imported "${newId}${extension}"]
-    set final [file join $currentSession $relative]
-    if {[file exists $final]} {error "Imported Dataset payload target already exists"}
-    set snapshot [lindex [glob -nocomplain -types f [file join $root schema_source *]] 0]
-    set snapshotTarget ""
-    if {$snapshot ne ""} {
-        set snapshotTarget [file join $currentSession metadata schema_sources "${newId}_[file tail $snapshot]"]
-        if {[file exists $snapshotTarget]} {error "Imported schema-source target already exists"}
-    }
+    set metadataRelative [_datasetMetadataRelativePath $newId]
+    set noteRelative [datasetNoteRelativePath $newId]
     set metadataPath [file join $root metadata.json]
     set notePath [file join $root notes.md]
-    set noteTarget [datasetNotePath $newId $currentSession]
-    if {[file exists $noteTarget]} {error "Imported Dataset Notes target already exists"}
-    set metadataTarget [file join $currentSession metadata datasets "${newId}.ini"]
-    if {[file exists $metadataTarget]} {error "Imported Dataset Metadata target already exists"}
-    set registryPath [datasetRegistryPath $currentSession]
-    set manifestPath [file join $currentSession metadata manifest.ini]
-    set prior [array get datasetRegistry]
-    set registryExisted [file isfile $registryPath]
-    set manifestExisted [file isfile $manifestPath]
-    set registryBackup "${registryPath}.portable.[pid].[clock clicks].backup"
-    set manifestBackup "${manifestPath}.portable.[pid].[clock clicks].backup"
-    if {[file isfile $registryPath]} {file copy -- $registryPath $registryBackup}
-    if {[file isfile $manifestPath]} {file copy -- $manifestPath $manifestBackup}
-    foreach resource [list $registryPath $manifestPath $final $metadataTarget $noteTarget $snapshotTarget] {
-        if {$resource ne {}} {datasetAuthorityEnlist $resource}
+    if {$namespaceImport} {
+        set metadata [expr {[file isfile $metadataPath]?[_portableResourceFields $metadataPath]:{}}]
+        if {$replacement ne {}} {
+            if {[dict get $replacement destination_namespace] ne $namespace} {
+                error {Namespace replacement destination differs from its approved review}
+            }
+            set replacementPlan [::GX::PortableNamespace::prepareReplacement $currentSession $newId $registry $metadata $replacement]
+            set relative [dict get $replacementPlan canonical_path]
+            set metadataRelative [dict get $replacementPlan metadata_relative]
+            set noteRelative [dict get $replacementPlan note_relative]
+            set metadata [dict get $replacementPlan metadata]
+        } else {
+            dict unset metadata _gxtxt.framework.namespace_replacement_v1
+        }
+    }
+    set final [file join $currentSession $relative]
+    set snapshot [lindex [glob -nocomplain -types f [file join $root schema_source *]] 0]
+    set snapshotTarget {}
+    set metadataTarget [file join $currentSession $metadataRelative]
+    set noteTarget [file join $currentSession $noteRelative]
+    set rawTarget {}
+    if {$namespaceImport} {
+        set final [_portableNamespaceResourcePath $currentSession $relative]
+        set metadataTarget [_portableNamespaceResourcePath $currentSession $metadataRelative]
+        set noteTarget [_portableNamespaceResourcePath $currentSession $noteRelative]
+        if {$snapshot ne {}} {
+            set snapshotRelative [file join metadata schema_sources portable_namespace $newId \
+                [dict get $registry schema_source_snapshot_sha256] [file tail $snapshot]]
+            set snapshotTarget [_portableNamespaceResourcePath $currentSession $snapshotRelative]
+        }
+        if {$rawSource ne {}} {
+            set rawRelative [file join raw portable_namespace $newId [dict get $registry source_sha256] $rawSource]
+            set rawTarget [_portableNamespaceResourcePath $currentSession $rawRelative]
+        }
+    } elseif {$snapshot ne {}} {
+        set snapshotTarget [file join $currentSession metadata schema_sources "${newId}_[file tail $snapshot]"]
+        if {[file exists $snapshotTarget]} {error {Imported schema-source target already exists}}
+    }
+    if {$replacementPlan eq {}} {
+        if {[file exists $final]} {error {Imported Dataset payload target already exists}}
+        if {[file exists $noteTarget]} {error {Imported Dataset Notes target already exists}}
+        if {[file exists $metadataTarget]} {error {Imported Dataset Metadata target already exists}}
+    }
+    if {!$namespaceImport} {
+        set registryPath [datasetRegistryPath $currentSession]
+        set manifestPath [file join $currentSession metadata manifest.ini]
+        set prior [array get datasetRegistry]
+        set registryExisted [file isfile $registryPath]
+        set manifestExisted [file isfile $manifestPath]
+        set registryBackup "${registryPath}.portable.[pid].[clock clicks].backup"
+        set manifestBackup "${manifestPath}.portable.[pid].[clock clicks].backup"
+        if {$registryExisted} {file copy -- $registryPath $registryBackup}
+        if {$manifestExisted} {file copy -- $manifestPath $manifestBackup}
+        foreach resource [list $registryPath $manifestPath $final $metadataTarget $noteTarget $snapshotTarget] {
+            if {$resource ne {}} {datasetAuthorityEnlist $resource}
+        }
     }
     set committed 0;set documentAssetOwner {}
     try {
-        file mkdir [file dirname $final]
-        file copy -- $payload $final
-        if {[sha256File $final] ne [dict get $registry canonical_sha256]} {error "Imported payload SHA-256 mismatch"}
+        if {$namespaceImport} {
+            _portableNamespaceCopyResource $payload $final [dict get $registry canonical_sha256] [expr {$replacementPlan ne {}}]
+        } else {
+            file mkdir [file dirname $final]
+            file copy -- $payload $final
+            if {[sha256File $final] ne [dict get $registry canonical_sha256]} {error {Imported payload SHA-256 mismatch}}
+        }
+        dict unset registry namespace_replacement_generation
+        if {$replacementPlan ne {}} {
+            dict set registry namespace_replacement_generation [dict get $replacementPlan recovery_archive]
+        }
         dict set registry id $newId
         dict set registry path $relative
-        dict set registry structured_metadata_file [file join metadata datasets "${newId}.ini"]
-        # A renamed import owns its new note resource. Keeping the exported
-        # source path would make later rename/delete target the source note or
-        # leave the imported note orphaned in the same Session.
-        if {[file isfile $notePath]} {
-            dict set registry user_notes_file [datasetNoteRelativePath $newId]
+        dict set registry structured_metadata_file $metadataRelative
+        # A renamed import owns its new notes. An approved replacement also
+        # keeps the previous Notes when the incoming Dataset has none.
+        set retainNote [expr {$replacementPlan ne {} && [dict get $replacementPlan note_sha256] ne {} && ![file isfile $notePath]}]
+        if {[file isfile $notePath] || $retainNote} {
+            dict set registry user_notes_file $noteRelative
         } else {
-            catch {dict unset registry user_notes_file}
+            dict unset registry user_notes_file
         }
-        if {$snapshotTarget ne ""} {
-            file mkdir [file dirname $snapshotTarget]
-            file copy -- $snapshot $snapshotTarget
-            dict set registry schema_source_snapshot [file join metadata schema_sources [file tail $snapshotTarget]]
+        if {$retainNote} {
+            foreach field {user_notes_format user_notes_markup user_notes_updated_at} {
+                if {[info exists datasetRegistry($newId,$field)]} {
+                    dict set registry $field $datasetRegistry($newId,$field)
+                } else {
+                    dict unset registry $field
+                }
+            }
+        }
+        if {$snapshotTarget ne {}} {
+            if {$namespaceImport} {
+                set digest [dict get $registry schema_source_snapshot_sha256]
+                if {![file exists $snapshotTarget]} {
+                    _portableNamespaceCopyResource $snapshot $snapshotTarget $digest
+                } elseif {$replacementPlan eq {} || [file type $snapshotTarget] ne {file} || [sha256File $snapshotTarget] ne $digest} {
+                    error {Imported schema-source target already exists or differs}
+                }
+                dict set registry schema_source_snapshot $snapshotRelative
+            } else {
+                file mkdir [file dirname $snapshotTarget]
+                file copy -- $snapshot $snapshotTarget
+                dict set registry schema_source_snapshot [file join metadata schema_sources [file tail $snapshotTarget]]
+            }
         } else {
-            catch {dict unset registry schema_source_snapshot}
-            catch {dict unset registry schema_source_snapshot_sha256}
+            dict unset registry schema_source_snapshot
+            dict unset registry schema_source_snapshot_sha256
         }
-        if {$newId ne $sourceId && [dict exists $registry source_dataset_ids]} {
+        if {$rawTarget ne {}} {
+            set digest [dict get $registry source_sha256]
+            if {![file exists $rawTarget]} {
+                _portableNamespaceCopyResource [file join $root raw $rawSource] $rawTarget $digest
+            } elseif {$replacementPlan eq {} || [file type $rawTarget] ne {file} || [sha256File $rawTarget] ne $digest} {
+                error {Imported RAW source target already exists or differs}
+            }
+            dict set registry source_raw $rawRelative
+        }
+        if {$namespaceImport} {
+            set mapping [dict merge $externalMap $idMap]
+            if {[dict exists $registry source_dataset_ids]} {
+                set mapped {}
+                foreach id [split [dict get $registry source_dataset_ids] {;}] {
+                    if {$id eq {}} continue
+                    set target [dict get $mapping $id]
+                    if {$target eq {}} {
+                        lappend unresolved $id
+                    } else {
+                        lappend mapped [datasetPublicationV2ValidateId dataset $target]
+                    }
+                }
+                dict set registry source_dataset_ids [join $mapped {;}]
+            }
+            if {[dict exists $registry source_variable_ids]} {
+                set originalVariableReferences [dict get $registry source_variable_ids]
+                set registry [::GX::PortableNamespace::remapSourceVariableIds $registry $mapping]
+            }
+            if {$replacementPlan ne {}} {array unset datasetRegistry "$newId,*"}
+        } elseif {$newId ne $sourceId && [dict exists $registry source_dataset_ids]} {
             set ids [split [dict get $registry source_dataset_ids] {;}]
             set mapped {}
             foreach id $ids {lappend mapped [expr {$id eq $sourceId ? $newId : $id}]}
@@ -412,12 +628,15 @@ proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset}} 
         } else {
             datasetVariableSchema $newId
         }
-        saveDatasetRegistry $currentSession
-        # Package import is an explicit user operation. Restore the validated
-        # complete metadata resource, including private provenance, then place
-        # the imported Dataset in this Session's current namespace. The generic
-        # Metadata editor must never gain this privileged restore capability.
-        set metadata [expr {[file isfile $metadataPath]?[_portableResourceFields $metadataPath]:{}}]
+        # Keep legacy resource imports on their original immediate saves.
+        # The outer Namespace transaction coalesces its whole Registry write.
+        if {!$namespaceImport} {
+            saveDatasetRegistry $currentSession
+            set metadata [expr {[file isfile $metadataPath]?[_portableResourceFields $metadataPath]:{}}]
+            dict unset metadata _gxtxt.framework.namespace_replacement_v1
+            set namespace [datasetNamespaceCurrentGet $currentSession]
+            if {[lindex [split $namespace /] 0] eq {pending}} {set namespace base}
+        }
         if {[llength [info commands ::GX::sourceNotePortableMetadata]]} {
             set metadata [sourceNotePortableMetadata $metadata $sourceId $newId]
         } elseif {[dict exists $metadata _gxtxt.framework.source_note_v1]} {
@@ -425,21 +644,39 @@ proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset}} 
         }
         set adopted [_portableResourceAdoptDocumentAssets $root $metadata $sourceId $newId]
         set metadata [dict get $adopted metadata];set documentAssetOwner [dict get $adopted owner]
-        set namespace [datasetNamespaceCurrentGet $currentSession]
-        if {[lindex [split $namespace /] 0] eq "pending"} {set namespace base}
         dict set metadata _gxtxt.framework.dataset_namespace $namespace
+        if {[llength $unresolved]} {
+            set key _gxtxt.framework.namespace_unresolved_dependencies_v1
+            set unresolved [lsort -unique $unresolved]
+            set priorUnresolved [datasetPublicationV2DictDefault $metadata $key {}]
+            dict set metadata $key [lsort -unique [concat $priorUnresolved $unresolved]]
+            if {$originalVariableReferences ne {}} {
+                set key _gxtxt.framework.namespace_source_variable_origin_v1
+                set priorReferences [datasetPublicationV2DictDefault $metadata $key {}]
+                dict set metadata $key [lsort -unique [concat $priorReferences [list $originalVariableReferences]]]
+            }
+        }
         _datasetMetadataWriteAll $currentSession $newId $metadata
         if {$documentAssetOwner ne {} && !$::GX::portableDocumentImportActive} {_datasetDocumentAssetOwnerCloseForImport $documentAssetOwner}
         if {[file isfile $notePath]} {
-            set fd [open $notePath r]
-            fconfigure $fd -encoding utf-8 -translation lf
-            try {set note [read $fd]} finally {close $fd}
-            noteWriteUtf8 $noteTarget $note
+            if {$namespaceImport} {
+                _portableNamespaceCopyResource $notePath $noteTarget [sha256File $notePath] [expr {$replacementPlan ne {}}]
+            } else {
+                set fd [open $notePath r]
+                fconfigure $fd -encoding utf-8 -translation lf
+                try {set note [read $fd]} finally {close $fd}
+                noteWriteUtf8 $noteTarget $note
+            }
         }
-        writeManifest $manifestPath
+        if {!$namespaceImport} {writeManifest $manifestPath}
         set committed 1
     } finally {
-        if {!$committed} {
+        if {$namespaceImport} {
+            # Any error escapes to the single outer durable transaction.
+            if {!$committed && $documentAssetOwner ne {} && !$::GX::portableDocumentImportActive} {
+                _datasetDocumentAssetOwnerCloseForImport $documentAssetOwner
+            }
+        } elseif {!$committed} {
             array unset datasetRegistry *
             array set datasetRegistry $prior
             catch {file delete -force -- $final}
@@ -456,7 +693,18 @@ proc ::GX::_portableResourceImportDataset {staging {newId ""} {prefix dataset}} 
             catch {file delete -force -- $manifestBackup}
         }
     }
-    return [dict create resource_type dataset source_dataset_id $sourceId dataset_id $newId canonical_path $relative variable_ids [lmap v [datasetVariableSchema $newId] {dict get $v variable_id}]]
+    set result [dict create resource_type dataset source_dataset_id $sourceId dataset_id $newId canonical_path $relative \
+        variable_ids [lmap v [datasetVariableSchema $newId] {dict get $v variable_id}]]
+    if {$namespaceImport} {
+        dict set result destination_namespace $namespace
+        dict set result unresolved_source_dataset_ids $unresolved
+        if {$replacementPlan ne {}} {
+            set recovery {}
+            foreach key {recovery_archive note_sha256 previous_sha256} {dict set recovery $key [dict get $replacementPlan $key]}
+            dict set result replacement $recovery
+        }
+    }
+    return $result
 }
 proc ::GX::_portableResourceImportGraph {staging options} {
     if {![datasetAuthorityActive $::GX::currentSession]} {return [datasetAuthorityTransaction $::GX::currentSession ::GX::_portableResourceImportGraph $staging $options]}
@@ -603,11 +851,24 @@ proc ::GX::portableResourceImport {archive {options {}}} {
     if {$::GX::DatasetPrivate::activeContext ne {}} {error {Portable Resource import is a user/admin Session operation. Modules publish through Dataset Publication in their assigned namespace.}}
     variable currentSession
     if {[catch {dict size $options}]} {error "Portable Resource import options must be a dictionary"}
-    foreach key [dict keys $options] {if {$key ni {dataset_id rendered_only group_id dataset_id_map destination_namespace}} {error "Unknown Portable Resource import option '$key'"}}
     if {[dict exists $options rendered_only] && ![string is boolean -strict [dict get $options rendered_only]]} {error "rendered_only must be a boolean"}
     set session [_sessionPortableRequireSession]
     if {$session ne [file normalize $currentSession]} {error "Open the target Session first"}
     set info [portableResourceValidate $archive]
+    if {[dict get $info resource_type] eq {dataset_namespace}} {
+        foreach key [dict keys $options] {
+            if {$key ni {review decisions}} {error "Unknown Namespace import option '$key'"}
+        }
+        if {[dict exists $options review]} {
+            set review [dict get $options review]
+        } else {
+            if {[dict size $options]} {error {Review the Namespace ZIP before choosing collision decisions.}}
+            set review [portableNamespaceImportReview $archive]
+            if {[dict size [dict get $review collisions]]} {error {Review the Dataset collisions with portableNamespaceImportReview before importing.}}
+        }
+        return [portableNamespaceImport $archive $review [datasetPublicationV2DictDefault $options decisions {}]]
+    }
+    foreach key [dict keys $options] {if {$key ni {dataset_id rendered_only group_id dataset_id_map destination_namespace}} {error "Unknown Portable Resource import option '$key'"}}
     if {$::GX::portableDocumentImportActive} {error {Another portable Resource import is still completing}}
     set ::GX::portableDocumentImportActive 1;set ::GX::portableDocumentImportOwners {}
     set stage [file join $session metadata ".portable_resource_stage_[pid]_[clock clicks]"]

@@ -1,3 +1,31 @@
+# P010 model2 architecture
+
+The expanded inert model is implemented in lib/model_v2.tcl and dispatched through
+the existing Mathematics public owner/binding. Named/shared/local declarations,
+relations, square physical systems, explicit branches/exclusions/grids and selected
+calculus reuse original Numeric and Unit Registry. The old small parser remains
+only for schema1 operations; model2 grammar/functions/dimensions are admitted by
+the actual Numeric owner, with no second evaluator or function catalog.
+
+Native Workspace provider1/format1 remains intact. Distinct provider2/format2 stores
+model2 through the original typed codec/Workspace CAS. Python/Octave retain
+execution-held computed/source receipts, revision/Session/unit-context checks and
+canonical create-only publication. One Dataset per connected component preserves
+independent grids and complete mathematical/synthetic provenance. Plotv4 owns
+native graph widgets and published artifacts with explicit physical-unit captions.
+
+Approved dynamic Tk controls are host-only. Original ScriptJob auxiliary ownership
+launches a fixed trusted worker under an original Resource descendant lease.
+Captured active unit definitions, private config/cache/temp/jobs/runtime Session
+stay inside the allocation. Original Numeric owns expensive work; cancellation,
+window disposal and stale model/Session/unit contexts cannot adopt results.
+Last-good frames persist. Terminal EOF/descendant scan races retry only original
+release/cleanup/inspect, preserving uncertain live leases and bounded diagnostics.
+
+The following retained architecture text documents the original schema1 workflow.
+
+---
+
 # Mathematics Explorer architecture
 
 The independent Viewer owns formulas, parameter controls, domain choices and

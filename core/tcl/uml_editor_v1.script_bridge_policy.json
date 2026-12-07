@@ -1,0 +1,60 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/uml_editor_v1.tcl",
+  "operations": [
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "umlEditorCommand",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::umlEditorCommand executes the source path ::GX::umlEditorCommand -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::umlEditorCommand",
+      "source": {
+        "path": "core/tcl/uml_editor_v1.tcl",
+        "line": 398,
+        "sha256": "dba17be409e04a1a8de70f74907b168ded0ae82e77b47d2822f7a6cc98e5b78a"
+      },
+      "body_sha256": "d91a1d14c0cdb0d83877c2de60f4f9e2cbd499fcbd40732d89e8202d520f6352",
+      "source_call_path": [
+        {
+          "path": "core/tcl/uml_editor_v1.tcl",
+          "line": 398,
+          "sha256": "dba17be409e04a1a8de70f74907b168ded0ae82e77b47d2822f7a6cc98e5b78a",
+          "symbol": "::GX::umlEditorCommand",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "umlEditorMount",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::umlEditorMount executes the source path ::GX::umlEditorMount -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::umlEditorMount",
+      "source": {
+        "path": "core/tcl/uml_editor_v1.tcl",
+        "line": 7,
+        "sha256": "dba17be409e04a1a8de70f74907b168ded0ae82e77b47d2822f7a6cc98e5b78a"
+      },
+      "body_sha256": "9b0d7d4690bbef6ac163ce3e4fc4e86a8441b65039df8f5e9d8b19f88641e758",
+      "source_call_path": [
+        {
+          "path": "core/tcl/uml_editor_v1.tcl",
+          "line": 7,
+          "sha256": "dba17be409e04a1a8de70f74907b168ded0ae82e77b47d2822f7a6cc98e5b78a",
+          "symbol": "::GX::umlEditorMount",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    }
+  ]
+}

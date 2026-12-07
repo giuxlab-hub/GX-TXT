@@ -8,11 +8,25 @@ namespace eval ::GX {
     array set datasetSchemaRegenerator {}
 }
 
-proc ::GX::datasetSchemaSplitNames {raw} {
+proc ::GX::datasetSchemaSplitNames {raw {id {}}} {
+    if {$id ne {}} {
+        set count [datasetField $id var_count {}]
+        if {[string is integer -strict $count] && $count > 0} {
+            set declared {}
+            set complete 1
+            for {set j 1} {$j <= $count} {incr j} {
+                if {![datasetField $id var${j}_enabled 1]} continue
+                set name [datasetField $id var${j}_canonical {}]
+                if {$name eq {}} {set complete 0; break}
+                lappend declared $name
+            }
+            if {$complete} {return $declared}
+        }
+    }
     set names [splitList $raw]
     if {[llength $names] == 1} {
         set one [lindex $names 0]
-        if {[llength $one] > 1} { set names $one }
+        if {![catch {llength $one} size] && $size > 1} {set names $one}
     }
     return $names
 }
@@ -57,11 +71,7 @@ proc ::GX::datasetSchemaDetectDelimiter {path} {
 }
 
 proc ::GX::datasetSchemaRawHeaders {path headerRows separator} {
-    set fd [open $path r]; fconfigure $fd -encoding utf-8 -translation auto
-    set line ""
-    for {set i 0} {$i < $headerRows} {incr i} { if {[gets $fd line] < 0} { close $fd; return {} } }
-    close $fd
-    return [datasetSchemaCsvSplit $line $separator]
+    return [lindex [genericCsvHeadedSample $path $separator $headerRows 0] 0]
 }
 
 # A compatible importer registers a RAW -> canonical reconstruction callback.
@@ -90,12 +100,15 @@ proc ::GX::datasetSchemaGenericCsvRebuild {datasetId input output delimiter head
 
 ::GX::datasetSchemaRegisterRegenerator acq.generic_csv ::GX::datasetSchemaGenericCsvRebuild
 
-proc ::GX::datasetSchemaEnsure {session id} {
+proc ::GX::datasetSchemaEnsure {session id {reuseVariable {}}} {
+    if {$reuseVariable ne {}} {upvar 1 $reuseVariable reusable}
     variable datasetRegistry
     if {[datasetField $id id ""] eq ""} { error "Unknown dataset: $id" }
+    if {[datasetField $id dataset_user_lock {}] ne {}} {return}
+    if {[datasetField $id representation_kind {}] eq {complete_object}} {return}
     set rawNames [datasetField $id variables ""]
     if {$rawNames eq ""} { set rawNames [datasetField $id columns ""] }
-    set names [datasetSchemaSplitNames $rawNames]
+    set names [datasetSchemaSplitNames $rawNames $id]
     set n [datasetField $id var_count ""]
     if {![string is integer -strict $n] || $n < 0} { set n [llength $names] }
     if {$n == 0 && [llength $names]} { set n [llength $names] }
@@ -103,7 +116,13 @@ proc ::GX::datasetSchemaEnsure {session id} {
     set canonical [expr {$session eq "" ? "" : [datasetResolvePath $session $id]}]
     set storageProvider [string tolower [datasetField $id storage_provider ""]]
     set datasetFormat [string tolower [datasetField $id format ""]]
-    set isTextTable [expr {$storageProvider in {"" csv} && $datasetFormat ni {hdf5 h5}}]
+    # A complete file can carry quoted text or a very long first line.
+    # Only table storage or a legacy textual variable schema warrants CSV
+    # inference. In particular, do not tokenize a structured JSON record.
+    set storageKind [string tolower [datasetField $id storage_kind text]]
+    set isTextTable [expr {$storageKind ne {binary} && $storageProvider in {{} csv} &&
+        $datasetFormat ni {hdf5 h5} &&
+        ($storageProvider eq {csv} || $datasetFormat in {{} csv tsv} || $n > 0)}]
     set raw [datasetField $id source_raw ""]
     set headers {}
     set sourceToken [datasetField $id source_delimiter ""]
@@ -112,8 +131,25 @@ proc ::GX::datasetSchemaEnsure {session id} {
     # headers only for an existing text-table lane or explicit tabular source
     # metadata; never manufacture CSV provenance from arbitrary binary bytes.
     set sourceTable [expr {$isTextTable || $sourceToken ne {} || ([string is integer -strict $declaredHeaderRows] && $declaredHeaderRows>0)}]
-    if {[datasetField $id source_kind {}] eq {binary}} {set sourceTable 0}
-    if {$sourceTable && $session ne "" && $raw ne ""} {
+    set sourceModule [datasetField $id source_module {}]
+    set sourceKind [datasetField $id source_kind {}]
+    if {$sourceKind eq {} && $sourceModule ne {} &&
+        [llength [info commands ::GX::acquisitionHandlerSectionField]]} {
+        # Older acquisitions did not persist the handler's declared source
+        # kind. A CSV diagnostic can still originate from a binary RAW file.
+        set sourceKind [string tolower [string trim [acquisitionHandlerSectionField $sourceModule source_kind {}]]]
+    }
+    if {$sourceKind eq {binary}} {set sourceTable 0}
+    set headerless [expr {[string is integer -strict $declaredHeaderRows] && $declaredHeaderRows == 0 && $sourceModule eq {acq.generic_csv}}]
+    set canReadHeaders [expr {$n > 0 && !$headerless && $sourceTable && $session ne {} && $raw ne {}}]
+    set needHeaders 0
+    if {$canReadHeaders} {
+        for {set j 1} {$j <= $n} {incr j} {
+            if {![info exists datasetRegistry($id,var${j}_original_header)]} {set needHeaders 1;break}
+        }
+    }
+    if {$canReadHeaders && ($needHeaders || $sourceToken eq {})} {
+        if {$reuseVariable ne {} && $sourceToken eq {}} {set reusable 0}
         set rawpath [expr {[file pathtype $raw] eq "absolute" ? $raw : [file join $session $raw]}]
         if {[file isfile $rawpath]} {
             set hr [datasetField $id source_header_rows 1]
@@ -124,12 +160,15 @@ proc ::GX::datasetSchemaEnsure {session id} {
                 set datasetRegistry($id,source_delimiter) $sourceToken
             }
             set sep [expr {$sourceToken eq "tab" ? "\t" : ($sourceToken eq "semicolon" ? ";" : ",")}]
-            catch {set headers [datasetSchemaRawHeaders $rawpath $hr $sep]}
+            if {$needHeaders} {catch {set headers [datasetSchemaRawHeaders $rawpath $hr $sep]}}
         }
     }
-    if {$isTextTable && $canonical ne "" && [file isfile $canonical] && [datasetField $id canonical_delimiter ""] eq ""} {
-        set sep [datasetSchemaDetectDelimiter $canonical]
-        set datasetRegistry($id,canonical_delimiter) [expr {$sep eq "\t" ? "tab" : ($sep eq ";" ? "semicolon" : "comma")}]
+    if {$isTextTable && $canonical ne "" && [datasetField $id canonical_delimiter ""] eq ""} {
+        if {$reuseVariable ne {}} {set reusable 0}
+        if {[file isfile $canonical]} {
+            set sep [datasetSchemaDetectDelimiter $canonical]
+            set datasetRegistry($id,canonical_delimiter) [expr {$sep eq "\t" ? "tab" : ($sep eq ";" ? "semicolon" : "comma")}]
+        }
     }
     set unitSummary [datasetField $id units ""]
     set roleSummary [datasetField $id semantic_roles ""]
@@ -146,10 +185,14 @@ proc ::GX::datasetSchemaEnsure {session id} {
         if {![info exists datasetRegistry($id,${prefix}enabled)]} { set datasetRegistry($id,${prefix}enabled) [expr {$exists ? 1 : 0}] }
         if {![info exists datasetRegistry($id,${prefix}source_column)]} { set datasetRegistry($id,${prefix}source_column) $j }
         if {![info exists datasetRegistry($id,${prefix}original_header)]} {
-            set datasetRegistry($id,${prefix}original_header) [expr {$j <= [llength $headers] ? [lindex $headers [expr {$j-1}]] : [datasetField $id ${prefix}canonical ""]}]
+            if {$reuseVariable ne {} && $canReadHeaders} {set reusable 0}
+            set datasetRegistry($id,${prefix}original_header) [expr {$j <= [llength $headers] ? [lindex $headers [expr {$j-1}]] : ($headerless ? {} : [datasetField $id ${prefix}canonical ""])}]
         }
         if {![info exists datasetRegistry($id,${prefix}variable_id)]} { set datasetRegistry($id,${prefix}variable_id) [format "v%04d" $j] }
-        foreach {field def} {canonical "" unit "" canonical_unit "" to_canonical "" from_canonical "" display_label "" semantic_role "" semantic_source "" semantic_reason "" instrument_id "" instrument_channel "" source_channel "" value_kind number value_format "" decimal_separator . time_origin "" time_reference elapsed} {
+        # Optional source-channel provenance stays absent when not recorded.
+        # The public schema getter already returns its empty default; adding a
+        # registry key here would turn a read into a later profile/metadata write.
+        foreach {field def} {canonical "" unit "" canonical_unit "" to_canonical "" from_canonical "" display_label "" semantic_role "" semantic_source "" semantic_reason "" instrument_id "" instrument_channel "" value_kind number value_format "" decimal_separator . time_origin "" time_reference elapsed} {
             if {![info exists datasetRegistry($id,${prefix}$field)]} { set datasetRegistry($id,${prefix}$field) $def }
         }
         if {$datasetRegistry($id,${prefix}enabled)} {
@@ -161,7 +204,10 @@ proc ::GX::datasetSchemaEnsure {session id} {
             set datasetRegistry($id,${prefix}canonical_position) ""
         }
     }
-    if {$isTextTable && $canonical ne "" && [file isfile $canonical]} { datasetSchemaInferValues $id $canonical }
+    if {$isTextTable && $canonical ne ""} {
+        if {$reuseVariable ne {} && [_datasetSchemaValueInferencePending $id]} {set reusable 0}
+        if {[file isfile $canonical]} {datasetSchemaInferValues $id $canonical}
+    }
     if {[llength [info commands ::GX::semanticRegistryInfer]]} { datasetSchemaInferSemantics $id }
     # v2 projection must not downgrade an already declared additive v3 schema.
     if {[datasetField $id variable_schema_api_version {}] ne "3"} {
@@ -169,20 +215,22 @@ proc ::GX::datasetSchemaEnsure {session id} {
     }
 }
 
+proc ::GX::_datasetSchemaValueInferencePending {id} {
+    # Publication v2 supplies authoritative typed Variable declarations.
+    if {[datasetField $id publication_api_version {}] eq "2"} {return 0}
+    for {set j 1} {$j<=[datasetField $id var_count 0]} {incr j} {
+        if {[datasetField $id var${j}_enabled 0] && [datasetField $id var${j}_value_inferred {}] eq {}} {return 1}
+    }
+    return 0
+}
 proc ::GX::datasetSchemaInferValues {id path} {
     variable datasetRegistry
-    # Publication v2 already supplies authoritative typed Variable declarations.
-    # Re-inference can overwrite them and cannot parse embedded record newlines
-    # with this legacy bounded line sampler. Canonical access owns those records.
-    if {[datasetField $id publication_api_version {}] eq "2"} {return}
-    set pending 0
-    for {set j 1} {$j<=[datasetField $id var_count 0]} {incr j} {
-        if {[datasetField $id var${j}_enabled 0]&&[datasetField $id var${j}_value_inferred {}] eq {}} {set pending 1;break}
-    }
-    if {!$pending} {return}
+    # Canonical access owns typed and embedded-newline records. This is the
+    # legacy bounded sampler for Variables still requiring value inference.
+    if {![_datasetSchemaValueInferencePending $id]} {return}
     set sep [datasetField $id canonical_delimiter comma]
     set char [expr {$sep eq "tab" ? "\t" : ($sep eq "semicolon" ? ";" : ",")}]
-    set names [datasetSchemaSplitNames [datasetField $id variables [datasetField $id columns ""]]]
+    set names [datasetSchemaSplitNames [datasetField $id variables [datasetField $id columns ""]] $id]
     set fd [open $path r]; fconfigure $fd -encoding utf-8 -translation auto
     gets $fd header
     set rows {}
@@ -239,29 +287,36 @@ proc ::GX::datasetSchemaInferValues {id path} {
     }
 }
 
+# Compute the same effective role used by Registry reload without writing it.
+proc ::GX::_datasetSchemaSemanticFields {id j} {
+    if {[datasetField $id var${j}_schema_inherited 0]} {return {}}
+    set role [string trim [datasetField $id var${j}_semantic_role ""]]
+    set source [datasetField $id var${j}_semantic_source ""]
+    if {$source eq "" && $role ne "" && $role ne "Auto"} {
+        return [dict create semantic_source importer semantic_reason "Role supplied by importer or legacy dataset"]
+    }
+    if {$source ni {"" inferred default}} {return {}}
+    set variable [dict create canonical [datasetField $id var${j}_canonical ""] \
+        original_header [datasetField $id var${j}_original_header ""] \
+        unit [datasetField $id var${j}_unit ""] \
+        value_kind [datasetField $id var${j}_value_kind number] \
+        time_reference [datasetField $id var${j}_time_reference elapsed]]
+    return [semanticRegistryInfer $variable]
+}
+
 proc ::GX::datasetSchemaInferSemantics {id} {
     variable datasetRegistry
     set n [datasetField $id var_count 0]
     for {set j 1} {$j <= $n} {incr j} {
-        if {[datasetField $id var${j}_schema_inherited 0]} { continue }
-        set role [string trim [datasetField $id var${j}_semantic_role ""]]
-        set source [datasetField $id var${j}_semantic_source ""]
-        if {$source eq "" && $role ne "" && $role ne "Auto"} {
-            set datasetRegistry($id,var${j}_semantic_source) importer
-            set datasetRegistry($id,var${j}_semantic_reason) "Role supplied by importer or legacy dataset"
-            continue
-        }
-        if {$source ni {"" inferred default}} continue
-        set v [dict create canonical [datasetField $id var${j}_canonical ""] original_header [datasetField $id var${j}_original_header ""] unit [datasetField $id var${j}_unit ""] value_kind [datasetField $id var${j}_value_kind number] time_reference [datasetField $id var${j}_time_reference elapsed]]
-        set result [semanticRegistryInfer $v]
-        foreach field {semantic_role semantic_source semantic_reason} {
-            set datasetRegistry($id,var${j}_$field) [dict get $result $field]
+        dict for {field value} [_datasetSchemaSemanticFields $id $j] {
+            set datasetRegistry($id,var${j}_$field) $value
         }
     }
 }
 
 proc ::GX::datasetVariableSchema {id} {
     variable currentSession
+    if {[datasetField $id representation_kind {}] eq {complete_object}} {return {}}
     if {[datasetField $id variable_schema_api_version ""] ni {2 3}} { datasetSchemaEnsure $currentSession $id }
     set out {}; set n [datasetField $id var_count 0]
     for {set j 1} {$j <= $n} {incr j} {
@@ -281,21 +336,80 @@ proc ::GX::datasetVariableById {id variableId} {
     error "Dataset $id has no variable_id $variableId"
 }
 
+# Presentation fallback leaves the source metadata and identifiers untouched.
+proc ::GX::_datasetVariableDisplayName {variable} {
+    foreach field {display_label original_header canonical name variable_id} {
+        if {[dict exists $variable $field] && [dict get $variable $field] ne {}} {
+            return [dict get $variable $field]
+        }
+    }
+    return {}
+}
+
 proc ::GX::datasetVariableResolve {id token} {
     foreach v [datasetVariableSchema $id] { if {[dict get $v variable_id] eq $token} { return $v } }
     foreach v [datasetVariableSchema $id] { if {[dict get $v canonical] eq $token} { return $v } }
     error "Dataset $id has no variable $token"
 }
 
-proc ::GX::loadDatasetRegistry {session} {
-    set ids [loadDatasetRegistry_v1_before_schema $session]
+proc ::GX::loadDatasetRegistry {session {revisionWitness 0}} {
+    set registryWitness {}
+    set projected {}
+    if {$revisionWitness || [info commands ::GX::_datasetAuthorityScientificReadHandoff] eq {}} {
+        set ids [loadDatasetRegistry_v1_before_schema $session registryWitness projected]
+    } else {
+        set ids [loadDatasetRegistry_v1_before_schema $session]
+    }
+    set semanticContext {}
+    if {[info commands ::GX::_datasetAuthoritySemanticContext] ne {}} {
+        set semanticContext [_datasetAuthoritySemanticContext]
+    }
+    # Only complete, payload-independent projections can borrow the cache.
+    set reusable [expr {$registryWitness ne {} && $semanticContext ne {}}]
+    set trackLegacy [expr {$reusable && [info exists ::GX::AcquisitionManaged::worker] &&
+        $::GX::AcquisitionManaged::worker ne {}}]
+    set legacy {}
     foreach id $ids {
-        datasetSchemaEnsure $session $id
+        if {[dict exists $projected $id] || [datasetField $id dataset_user_lock {}] ne {}} continue
+        if {$trackLegacy} {
+            set reusableRow 1
+            datasetSchemaEnsure $session $id reusableRow
+            if {!$reusableRow} {lappend legacy $id;set reusable 0}
+        } elseif {$reusable} {
+            datasetSchemaEnsure $session $id reusable
+        } else {
+            datasetSchemaEnsure $session $id
+        }
         # Capture the authority baseline only after all available read-time
         # projections. A later inspection must not look like a pending edit.
         if {[info commands ::GX::datasetSchemaEnsureV3] ne {}} {datasetSchemaEnsureV3 $session $id}
     }
-    if {[info commands ::GX::datasetAuthorityLoaded] ne {}} {datasetAuthorityLoaded $session}
+    if {[info commands ::GX::datasetAuthorityLoaded] ne {}} {
+        set proof {}
+        set currentContext [_datasetAuthoritySemanticContext]
+        if {$projected ne {} && $currentContext ne [lindex $::GX::datasetAuthorityAcquisitionRefreshHint 3]} {
+            # A context change while loading invalidates projected rows.
+            # Re-enter the original loader with no acquisition reuse hint.
+            set hint $::GX::datasetAuthorityAcquisitionRefreshHint
+            unset ::GX::datasetAuthorityAcquisitionRefreshHint
+            try {
+                return [loadDatasetRegistry_before_catalog $session $revisionWitness]
+            } finally {set ::GX::datasetAuthorityAcquisitionRefreshHint $hint}
+        }
+        if {$semanticContext ne {} && $semanticContext eq $currentContext} {
+            # Ordinary byte-based reads also need the inference context. Only
+            # complete source witnesses are eligible for the stronger lease.
+            set witness [expr {$reusable ? $registryWitness : {}}]
+            set proof [list $witness $semanticContext]
+            if {$trackLegacy && [llength $legacy]} {
+                # Existing whole-view consumers require all rows to be
+                # independent of source files. Managed Acquisition can
+                # instead re-derive the exact legacy rows under its lock.
+                lappend proof $registryWitness $legacy
+            }
+        }
+        datasetAuthorityLoaded $session $proof $registryWitness
+    }
     return $ids
 }
 proc ::GX::saveDatasetRegistry_before_canonical_v2 {session} {
@@ -313,6 +427,7 @@ proc ::GX::datasetVariableSchemaUpdate {id changes} {
     if {$currentSession eq "" || ![file isdirectory $currentSession]} { error "Open a session before editing dataset schema" }
     loadDatasetRegistry $currentSession
     if {[datasetField $id id ""] eq ""} { error "Unknown dataset: $id" }
+    _datasetLockAssertWritable $id
     set coordinatePrior {}
     if {[_datasetCoordinateStored $currentSession $id] ne {}} {
         # A stale preexisting context stays stale. Only a verified context can
@@ -343,6 +458,7 @@ proc ::GX::datasetVariableSchemaUpdate {id changes} {
     if {[file isfile $manifestPath]} { file copy -force -- $manifestPath $manifestBackup }
     set old {}; foreach v [datasetVariableSchema $id] { dict set old [dict get $v variable_id] $v }
     set structural 0
+    set roleSummaryChanged 0
     try {
         dict for {vid fields} $changes {
             if {![dict exists $old $vid]} { error "Unknown variable_id $vid in dataset $id" }
@@ -355,9 +471,12 @@ proc ::GX::datasetVariableSchemaUpdate {id changes} {
             }
             dict for {field value} $fields {
                 if {$field ni {enabled canonical unit canonical_unit to_canonical from_canonical display_label semantic_role semantic_source instrument_id instrument_channel value_kind value_format decimal_separator time_origin time_reference}} { error "Field $field is not mutable" }
-                if {[regexp {[\r\n]} $value]} { error "Schema fields must be single-line" }
+                if {[regexp {[\r\n]} $value] && !($field eq {display_label} && $value eq [dict get $prev display_label])} {
+                    error "Schema fields must be single-line"
+                }
                 if {$field eq "enabled"} { if {$value ni {0 1}} { error "enabled must be 0 or 1" } }
-                if {$field eq "canonical" && $value ne "" && ![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} $value]} { error "Invalid canonical name $value" }
+                if {$field eq "canonical" && $value ne [dict get $prev canonical] && $value ne "" &&
+                    ![datasetCanonicalNameAllowed $value]} {error "Canonical names cannot contain commas, semicolons, control characters or surrounding whitespace."}
                 if {$field eq "value_kind" && $value ni {number text elapsed_time}} { error "Unsupported value_kind $value" }
                 if {$field eq "value_format" && $value ni {"" hms}} { error "Unsupported value_format $value" }
                 if {$field eq "decimal_separator" && $value ni {. ,}} { error "Unsupported decimal_separator $value" }
@@ -380,15 +499,32 @@ proc ::GX::datasetVariableSchemaUpdate {id changes} {
                     set datasetRegistry($id,var${j}_semantic_reason) "Explicit user choice"
                 }
             }
+            # Generic CSV stores the original field spelling. When its declared
+            # interpretation changes, both readers must see the matching dtype.
+            # Keep producer-declared storage and existing numeric widths intact.
+            if {[dict exists $fields value_kind] && [datasetField $id format {}] eq {csv} &&
+                [datasetField $id source_module {}] eq {acq.generic_csv}} {
+                if {[dict get $fields value_kind] eq {text}} {
+                    set datasetRegistry($id,var${j}_dtype) string
+                } elseif {[datasetField $id var${j}_dtype {}] eq {string}} {
+                    set datasetRegistry($id,var${j}_dtype) float64
+                }
+            }
             if {[dict exists $fields semantic_source] && [dict get $fields semantic_source] in {inferred default}} {
                 set datasetRegistry($id,var${j}_semantic_role) ""
+            }
+            foreach field {enabled semantic_role semantic_source} {
+                if {[datasetField $id var${j}_$field {}] ne [dict get $prev $field]} {
+                    set roleSummaryChanged 1
+                    break
+                }
             }
         }
         set names {}; set units {}; set roles {}; set map {}; set sourceMap {}; set n [datasetField $id var_count 0]
         for {set j 1} {$j <= $n} {incr j} {
             if {![datasetField $id var${j}_enabled 0]} continue
             set name [string trim [datasetField $id var${j}_canonical ""]]
-            if {$name eq "" || ![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} $name]} { error "Enabled variable $j requires a valid canonical name" }
+            if {$name eq "" || ($structural && ![datasetCanonicalNameAllowed $name])} { error "Enabled variable $j requires a valid canonical name" }
             if {[lsearch -exact $names $name] >= 0} { error "Duplicate canonical variable $name" }
             set canonicalUnit [datasetField $id var${j}_canonical_unit ""]
             set toFormula [datasetField $id var${j}_to_canonical ""]
@@ -493,9 +629,9 @@ proc ::GX::datasetVariableSchemaUpdate {id changes} {
             set datasetRegistry($id,variables) [join $names ,]
         }
         set datasetRegistry($id,units) [join $units ";"]
-        set datasetRegistry($id,semantic_roles) [join $roles ";"]
+        if {$roleSummaryChanged} {set datasetRegistry($id,semantic_roles) [join $roles ";"]}
         datasetSchemaEnsure $currentSession $id
-        saveDatasetRegistry $currentSession
+        _datasetRegistrySaveOne $currentSession $id
         _datasetCoordinateSchemaRebind $currentSession $id $coordinatePrior
         datasetSchemaRefreshBindings $id $old
         datasetSchemaRefreshVariableConfigs $id $old
@@ -529,6 +665,7 @@ proc ::GX::datasetSchemaRefreshBindings {datasetId old} {
         foreach role [moduleBindingRoles $module] {
             if {![info exists moduleBinding($module,$role)]} continue
             set value $moduleBinding($module,$role)
+            if {$value in {"" auto}} continue
             set dot [string first . $value]
             set source [expr {$dot > 0 ? [string range $value 0 [expr {$dot-1}]] : "primary"}]
             set oldName [expr {$dot > 0 ? [string range $value [expr {$dot+1}] end] : $value}]
@@ -552,6 +689,14 @@ proc ::GX::datasetSchemaRefreshBindings {datasetId old} {
                     continue
                 }
             }
+            if {[moduleBindingField $module $role runtime_identity canonical] eq "variable_id"} {
+                if {[catch {set v [moduleBindingLegacyVariable [dict values $old] $oldName]}]} continue
+                set vid [dict get $v variable_id]
+                set now [datasetVariableById $datasetId $vid]
+                set moduleBinding($module,$role) "$source.[dict get $now canonical]"
+                set moduleBindingIdentity($module,$role) "$source|$datasetId|$vid"
+                continue
+            }
             dict for {vid v} $old {
                 if {[dict get $v canonical] ne $oldName} continue
                 set now [datasetVariableById $datasetId $vid]
@@ -567,7 +712,7 @@ proc ::GX::analysisSourceDatasetVariables {datasetId} {
     set out {}
     foreach legacy [analysisSourceDatasetVariables_v1_before_schema $datasetId] {
         set name [dict get $legacy name]
-        if {[catch {set v [datasetVariableResolve $datasetId $name]}]} { lappend out [dict merge $legacy [dict create variable_id "" value_kind number value_format "" decimal_separator . time_reference elapsed time_origin "" semantic_source default semantic_reason ""]]; continue }
+        if {[catch {set v [moduleBindingVariableByName $datasetId $name]}]} { lappend out [dict merge $legacy [dict create variable_id "" value_kind number value_format "" decimal_separator . time_reference elapsed time_origin "" semantic_source default semantic_reason ""]]; continue }
         foreach field {variable_id value_kind value_format decimal_separator time_reference time_origin semantic_source semantic_reason} { dict set legacy $field [dict get $v $field] }
         lappend out $legacy
     }
@@ -655,7 +800,10 @@ proc ::GX::manifestStringV2_before_variable_references {} {
                 }
                 # A modern identity is immutable on save. The visible name may
                 # be stale after a source change or a variable rename.
-            } elseif {![catch {set v [moduleBindingVariableByName $dataset $name]}]} {
+            } else {
+                if {[moduleBindingField $module $role runtime_identity canonical] eq "variable_id"} {
+                    if {[catch {set v [moduleBindingLegacyVariable [datasetVariableSchema $dataset] $name]}]} continue
+                } elseif {[catch {set v [moduleBindingVariableByName $dataset $name]}]} {continue}
                 set moduleBindingIdentity($module,$role) "$source|$dataset|[dict get $v variable_id]"
             }
             if {[info exists moduleBindingIdentity($module,$role)]} { appendKV lines $role $moduleBindingIdentity($module,$role) }
@@ -706,15 +854,108 @@ proc ::GX::resolveModuleBinding {module role {modelId ""}} {
     return [expr {$qualified ? "$source.[dict get $v canonical]" : [dict get $v canonical]}]
 }
 
+# Resolve a source-qualified token while preserving dots within a Variable name or ID.
+proc ::GX::moduleBindingSourceParts {module value} {
+    set qualified [analysisSourceNormalizeBinding $module $value]
+    set dot [string first . $qualified]
+    if {$dot <= 0} {error "A stable runtime binding requires a declared Analysis source for $module."}
+    set source [string range $qualified 0 [expr {$dot-1}]]
+    return [list $source [analysisSourceDatasetFor $module $source] [string range $qualified [expr {$dot+1}] end]]
+}
+
+# A legacy token can be either a name or an ID. A fresh UI selection always
+# carries a Dataset-scoped ID, even when a different column's ID matches its name.
+proc ::GX::moduleBindingLegacyVariable {variables token} {
+    set matches {}
+    foreach v $variables {
+        if {$token eq [dict get $v canonical] || $token eq [dict get $v variable_id]} {lappend matches $v}
+    }
+    if {[llength $matches] != 1} {error "Variable '$token' is unavailable or ambiguous. Select a variable explicitly."}
+    return [lindex $matches 0]
+}
+
+proc ::GX::moduleRuntimeBinding {module role modelId} {
+    variable moduleBinding
+    variable moduleBindingIdentity
+    if {[moduleBindingField $module $role runtime_identity canonical] ne "variable_id"} {
+        return [resolveModuleBinding $module $role $modelId]
+    }
+    set choice [expr {[info exists moduleBinding($module,$role)] ? [string trim $moduleBinding($module,$role)] : "auto"}]
+    if {$choice in {"" auto}} {
+        set source [moduleBindingField $module $role source primary]
+        set dataset [analysisSourceDatasetFor $module $source]
+        if {$dataset eq ""} {
+            if {![moduleBindingField $module $role required 0]} {return ""}
+            error "Choose a Dataset for source '$source' before binding $module.$role."
+        }
+        set wanted [moduleBindingField $module $role semantic_role ""]
+        set matches {}
+        foreach v [datasetVariableSchema $dataset] {
+            if {[dict get $v enabled] && $wanted ne "" && [dict get $v semantic_role] eq $wanted} {
+                lappend matches [dict get $v variable_id]
+            }
+        }
+        if {![llength $matches] && ![moduleBindingField $module $role required 0]} {return ""}
+        if {[llength $matches] != 1} {
+            error "Auto binding for $module.$role requires one enabled '$wanted' variable in source '$source'. Select a variable explicitly."
+        }
+        return "$source.[lindex $matches 0]"
+    }
+
+    # The existing resolver checks the stored Dataset, stable ID and enabled state,
+    # and authenticates any earlier two-part identity before using it.
+    set value [resolveModuleBinding $module $role $modelId]
+    if {[info exists moduleBindingIdentity($module,$role)]} {
+        lassign [split $moduleBindingIdentity($module,$role) |] source dataset variableId
+        return "$source.$variableId"
+    }
+    # Older configurations contain only a token. Accept a name or ID only
+    # when both interpretations lead to a single scientific Variable.
+    lassign [moduleBindingSourceParts $module $value] source dataset token
+    if {$dataset eq ""} {error "No Dataset selected for binding $module.$role in source '$source'."}
+    set variable [moduleBindingLegacyVariable [datasetVariableSchema $dataset] $token]
+    if {![dict get $variable enabled]} {error "Binding $module.$role refers to an excluded variable in Dataset '$dataset'."}
+    return "$source.[dict get $variable variable_id]"
+}
+
+proc ::GX::_datasetSchemaFormEdits {} {
+    variable inspectVar
+    variable inspectVarCount
+    set changes {}
+    set expected {}
+    for {set j 1} {$j <= $inspectVarCount} {incr j} {
+        set original $inspectVar($j,original)
+        set vid [dict get $original variable_id]
+        foreach field {enabled canonical unit canonical_unit to_canonical from_canonical display_label semantic_role instrument_id instrument_channel value_kind value_format decimal_separator time_reference time_origin} {
+            if {$inspectVar($j,$field) ne [dict get $original $field]} {
+                dict set expected $vid $field [dict get $original $field]
+                dict set changes $vid $field $inspectVar($j,$field)
+            }
+        }
+    }
+    return [list $expected $changes]
+}
+
 proc ::GX::datasetInspectionLoadImportedVariables {id} {
     variable inspectVar
     variable inspectVarCount
+    variable currentSession
+    set owner [list $currentSession $id [interactiveDocumentSessionToken]]
+    if {[info exists inspectVar(owner)] && $inspectVar(owner) eq $owner} {
+        # Catalog callbacks can repaint the Variables tab inside a refusal dialog.
+        # Keep both the draft and the values against which Save checks it.
+        lassign [_datasetSchemaFormEdits] expected changes
+        if {[dict size $changes]} return
+    }
     array unset inspectVar *
     set inspectVarCount 0
     foreach v [datasetVariableSchema $id] {
         incr inspectVarCount
+        set inspectVar($inspectVarCount,original) $v
         foreach field [dict keys $v] { set inspectVar($inspectVarCount,$field) [dict get $v $field] }
     }
+    set inspectVar(owner) $owner
+    set inspectVar(sourceHash) [datasetField $id canonical_sha256 [datasetField $id sha256 {}]]
 }
 
 proc ::GX::datasetSchemaTemporalApplicable {enabled valueKind} {
@@ -741,8 +982,36 @@ proc ::GX::datasetSchemaGuiCustomRole {frame j} {
 
 proc ::GX::datasetInspectionRenderMappingTable {frame mode key} {
     variable inspectVarCount
+    if {$mode ne "imported"} {unset -nocomplain ::GX::inspectVar(owner)}
     datasetInspectionRenderMappingTable_v1_before_schema $frame $mode $key
-    if {$mode ne "imported"} return
+    $frame.h3 configure -text {Canonical name}
+    if {$mode ne "imported"} {
+        if {$::GX::cfg(acquisition_module) ne {acq.generic_csv}} return
+        if {$mode eq "pending"} {
+            if {[info exists ::GX::genericCsvBatch($key,importer_definition)] &&
+                $::GX::genericCsvBatch($key,importer_definition) ne {}} return
+            upvar #0 ::GX::genericCsvBatchVar fields
+            set count [expr {[info exists ::GX::genericCsvBatchVarCount($key)] ? $::GX::genericCsvBatchVarCount($key) : 0}]
+            set prefix "$key,"
+            set arrayName ::GX::genericCsvBatchVar
+        } else {
+            upvar #0 ::GX::sourceVar fields
+            set count $::GX::sourceVarCount
+            set prefix {}
+            set arrayName ::GX::sourceVar
+        }
+        ttk::label $frame.h8 -text {Display label}
+        grid $frame.h8 -row 0 -column 8 -sticky w -padx 3 -pady 2
+        for {set j 1} {$j <= $count} {incr j} {
+            set cell "${prefix}$j,display_label"
+            if {![info exists fields($cell)]} {
+                set fields($cell) [genericCsvDisplayLabel $fields(${prefix}$j,original_header)]
+            }
+            ttk::entry $frame.dl$j -textvariable "${arrayName}($cell)" -width 24
+            grid $frame.dl$j -row $j -column 8 -padx 3 -pady 2
+        }
+        return
+    }
     $frame.h1 configure -text "RAW #"
     foreach {col title} {8 {Canonical #} 9 {Value kind} 10 {Value format} 11 {Source decimal} 12 {Time reference} 13 {Time origin} 14 {Semantic source} 15 {Inference / choice} 16 {Canonical unit} 17 {To canonical} 18 {From canonical} 19 {Display label}} {
         ttk::label $frame.h$col -text $title
@@ -803,6 +1072,11 @@ proc ::GX::refreshNativeVariablesGui_before_temporal_set_gui_v1 {} {
     $f.help.text insert end [datasetVariablesHelpText]
     $f.help.text configure -state disabled
     }
+    $f.bar.refresh configure -command {
+        unset -nocomplain ::GX::inspectVar(owner)
+        ::GX::refreshDatasetInspectionChoices
+        ::GX::refreshNativeVariablesGui
+    }
     $f.bar.save configure -command [list ::GX::datasetSchemaSaveImportedFromGui $id]
     foreach button {save metadata rename delete} {$f.bar.$button state [expr {$mode eq "imported"?"!disabled":"disabled"}]}
 }
@@ -844,19 +1118,46 @@ proc ::GX::datasetVariablesHelpIndex {} {
     }
 }
 
+# Compare the user's original cells inside the same transaction as the write.
+proc ::GX::_datasetSchemaCommitFormChanges {session id hash expected changes} {
+    variable currentSession
+    if {$currentSession ne $session || ![datasetAuthorityActive $session] ||
+        [datasetField $id id {}] ne $id ||
+        [datasetField $id canonical_sha256 [datasetField $id sha256 {}]] ne $hash} {
+        error "The selected Dataset changed. Reopen Variables before saving."
+    }
+    set rows {}
+    foreach row [datasetVariableSchema $id] {dict set rows [dict get $row variable_id] $row}
+    dict for {vid fields} $expected {
+        dict for {field before} $fields {
+            if {![dict exists $rows $vid $field] || [dict get $rows $vid $field] ne $before} {
+                error "Variable '$vid' changed in another editor. Your draft is retained. Use Refresh to discard it and review the current value of '$field'."
+            }
+        }
+    }
+    return [datasetVariableSchemaUpdate $id $changes]
+}
 proc ::GX::datasetSchemaSaveImportedFromGui {id} {
     variable inspectVar
-    variable inspectVarCount
-    set changes [dict create]
-    for {set j 1} {$j <= $inspectVarCount} {incr j} {
-        set fields [dict create]
-        foreach f {enabled canonical unit canonical_unit to_canonical from_canonical display_label semantic_role instrument_id instrument_channel value_kind value_format decimal_separator time_reference time_origin} { dict set fields $f $inspectVar($j,$f) }
-        dict set changes $inspectVar($j,variable_id) $fields
+    variable currentSession
+    if {![info exists inspectVar(owner)] || [catch {interactiveDocumentSessionToken} token] ||
+        $inspectVar(owner) ne [list $currentSession $id $token]} {
+        setStatus "The selected Dataset changed. Reopen Variables before saving."
+        return
     }
-    if {[catch {datasetVariableSchemaUpdate $id $changes} err]} {
+    lassign [_datasetSchemaFormEdits] expected changes
+    if {![dict size $changes]} {
+        setStatus "No changes to the canonical schema for dataset $id." 100
+        return
+    }
+    if {[catch {
+        datasetAuthorityTransaction $currentSession ::GX::_datasetSchemaCommitFormChanges \
+            $currentSession $id $inspectVar(sourceHash) $expected $changes
+    } err]} {
         tk_messageBox -icon error -type ok -title "Canonical schema" -message $err
         return
     }
+    unset -nocomplain inspectVar(owner)
     refreshNativeVariablesGui
     catch {refreshGenericCsvPreview}
     catch {refreshManifestPreview}
@@ -946,10 +1247,16 @@ proc ::GX::manifestStringV2_before_graph_series {} {
                 set lines ""
                 foreach col [repeatableConfigColumns $module $table] {
                     if {[string tolower [repeatableColumnField $module $table $col type string]] ne "variable"} continue
+                    set cell "$module,$table,$row,$col"
                     set ds [repeatableVariableDatasetId $module $table $col]
-                    if {$ds eq "" || ![info exists repeatableValue($module,$table,$row,$col)]} continue
-                    if {![catch {set v [datasetVariableResolve $ds $repeatableValue($module,$table,$row,$col)]}]} { set variableReferenceIdentity($module,$table,$row,$col) "$ds|[dict get $v variable_id]" }
-                    if {[info exists variableReferenceIdentity($module,$table,$row,$col)]} { appendKV lines $col $variableReferenceIdentity($module,$table,$row,$col) }
+                    if {$ds eq "" || ![info exists repeatableValue($cell)] ||
+                        $repeatableValue($cell) eq "" ||
+                        [catch {datasetVariableResolve $ds $repeatableValue($cell)} variable]} {
+                        unset -nocomplain variableReferenceIdentity($cell)
+                        continue
+                    }
+                    set variableReferenceIdentity($cell) "$ds|[dict get $variable variable_id]"
+                    appendKV lines $col $variableReferenceIdentity($cell)
                 }
                 if {$lines ne ""} { append out "\n\[repeatable_variable_id.$module.$table.$row\]\n$lines" }
             }
@@ -970,7 +1277,7 @@ proc ::GX::loadManifestV2_before_graph_series {path} {
     datasetSchemaRestoreVariableConfigs
 }
 
-proc ::GX::datasetSchemaRestoreVariableConfigs {} {
+proc ::GX::datasetSchemaRestoreVariableConfigs {{restoreRepeatable 1}} {
     variable variableReferenceIdentity
     variable moduleCfg
     variable repeatableValue
@@ -978,9 +1285,10 @@ proc ::GX::datasetSchemaRestoreVariableConfigs {} {
     if {$currentSession eq "" || ![file isdirectory $currentSession]} return
     loadDatasetRegistry $currentSession
     foreach key [array names variableReferenceIdentity] {
+        set parts [split $key ,]
+        if {!$restoreRepeatable && [llength $parts] == 4} continue
         lassign [split $variableReferenceIdentity($key) |] ds vid
         if {[catch {set v [datasetVariableById $ds $vid]}]} continue
-        set parts [split $key ,]
         if {[llength $parts] == 2} { lassign $parts module field; set moduleCfg($module,$field) [dict get $v canonical] }
         if {[llength $parts] == 4} { lassign $parts module table row col; set repeatableValue($module,$table,$row,$col) [dict get $v canonical] }
     }
@@ -988,10 +1296,18 @@ proc ::GX::datasetSchemaRestoreVariableConfigs {} {
 
 proc ::GX::writeStandardRuntimeConfig_before_graph_series {id} {
     variable currentSession
+    variable scriptRuntimeOutputOverride
     if {$currentSession ne "" && [file isdirectory $currentSession]} {
         loadDatasetRegistry $currentSession
-        saveDatasetRegistry $currentSession
-        datasetSchemaRestoreVariableConfigs
+        # A pure mathematical read only needs the restored variable projection.
+        if {![info exists scriptRuntimeOutputOverride] ||
+            [dict get $scriptRuntimeOutputOverride module] ne $id ||
+            ![dict exists $scriptRuntimeOutputOverride registry_read_only]} {
+            saveDatasetRegistry $currentSession
+        }
+        # Saved row identities are restored when opening the manifest. At
+        # Run, the current editor or typed submission already owns each row.
+        datasetSchemaRestoreVariableConfigs 0
     }
     return [writeStandardRuntimeConfig_before_schema_v2 $id]
 }

@@ -1,0 +1,50 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_geometry_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "api_info",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::native2DGeometryApiInfo",
+      "reason": "The original no-argument discovery owner returns complete copied metadata, including original inert command-name tables. This adapter converts every declared dictionary/list/version/limit/boolean field without invoking listed actions or accepting any caller widget, scene, callback, path, module, process or owner authority. CAD preserves its original installed/configured native adapter activation and capability refusal. Existing raw GUI/action contracts remain separately scoped.",
+      "source": {
+        "path": "core/tcl/native2d_geometry_api_v1.tcl",
+        "line": 1578,
+        "sha256": "89b7986427a03e815a9c25edef8f17139ee3cfa5d05bd0bc5d7aae7db0a30717"
+      },
+      "body_sha256": "3f2b6d4e5e3242441070a0fed267f6236b4313181eb5c9fa133473b7dce37e98",
+      "source_profile_original_identity": {
+        "source_surface_id": "419d0d9aa574cfe121d9eb2b2f2db22111bb201566c125d336aa868df3ed09a8",
+        "source_profile_id": null,
+        "case_id": null,
+        "task_id": null,
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "api_info",
+        "source_symbol": "::GX::native2DGeometryApiInfo",
+        "source_path": "core/tcl/native2d_geometry_api_v1.tcl",
+        "selector_id": null,
+        "profile": "DIRECT_TCL_DISCOVERY_METADATA_GETTER; normal installed framework current metadata context",
+        "qualified_source": null
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/native2d_geometry.py",
+          "line": 332,
+          "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39"
+        },
+        "full_raw_native_ABI_alias": false
+      },
+      "qualification": "Author candidate with original owner bodies unchanged; final coherent MAIN source/catalog/checksum refresh and independent review remain required."
+    }
+  ]
+}

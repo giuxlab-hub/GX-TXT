@@ -62,6 +62,11 @@ proc ::GX::tableStreamCompatibleSchema {session datasetId} {
     return $result
 }
 proc ::GX::tableStreamOpenDataset {session datasetId variableIds chunkRows {options {}}} {
+    return [_tableStreamOpenDataset $session $datasetId $variableIds $chunkRows $options {}]
+}
+# An internal caller can transfer its already opened canonical handle to a
+# successful stream. On failure that caller still owns the handle.
+proc ::GX::_tableStreamOpenDataset {session datasetId variableIds chunkRows options existingAccess} {
     variable tableStreamState
     variable tableStreamCounter
     set session [file normalize $session]
@@ -74,9 +79,9 @@ proc ::GX::tableStreamOpenDataset {session datasetId variableIds chunkRows {opti
     if {$numericTransport ni {values auto resource}} { error "Table Stream numeric_transport must be values, auto or resource" }
     if {![string is integer -strict $start] || $start < 0} { error "Table Stream start must be an integer >= 0" }
     if {![string is integer -strict $count] || $count < -1} { error "Table Stream count must be -1 or an integer >= 0" }
-    set access ""
+    set access $existingAccess
     try {
-        set access [datasetAccessOpen $session $datasetId]
+        if {$access eq {}} {set access [datasetAccessOpen $session $datasetId]}
         set metadata [datasetAccessMetadata $access]
         set capabilities [datasetAccessCapabilities $access]
         if {![dict get $capabilities row_range_read]} { error "Dataset provider does not support table row ranges" }
@@ -159,8 +164,24 @@ proc ::GX::tableStreamOpenDataset {session datasetId variableIds chunkRows {opti
         set access ""
         return $stream
     } finally {
-        if {$access ne ""} { catch {datasetAccessClose $access} }
+        if {$access ne {} && $existingAccess eq {}} {catch {datasetAccessClose $access}}
     }
+}
+
+# Bind semantic roles to the already-admitted columns of a new Curve stream.
+# Provider-owned dtype, shape, values, managed resources and order stay intact.
+proc ::GX::_tableStreamApplySemanticFields {stream variablesById} {
+    variable tableStreamState
+    tableStreamRequire $stream
+    set projected {}
+    foreach column $tableStreamState($stream,variables) {
+        set effective [dict get $variablesById [dict get $column variable_id]]
+        foreach field {semantic_role semantic_source semantic_reason} {
+            dict set column $field [dict get $effective $field]
+        }
+        lappend projected $column
+    }
+    set tableStreamState($stream,variables) $projected
 }
 
 proc ::GX::tableStreamOpenSource {runtime sourceId variableIds chunkRows {options {}}} {
@@ -202,6 +223,71 @@ proc ::GX::tableStreamEmptyChunk {stream} {
         lappend columns [dict merge $variable [dict create values {} count 0]]
     }
     return [dict create api_version 3 dataset_id $tableStreamState($stream,dataset_id) offset $absolute start $absolute row_count 0 nrows 0 selected_variable_ids $tableStreamState($stream,variable_ids) values $values columns $columns eof 1]
+}
+
+# A categorical reader with a complete retained-value prefix can use the
+# normal typed transport to verify and count the remaining source rows.
+proc ::GX::_tableStreamPreferBinary {stream} {
+    variable tableStreamState
+    tableStreamRequire $stream
+    if {$tableStreamState($stream,provider) ne {hdf5} ||
+        ![dict get $tableStreamState($stream,capabilities) typed_binary_read]} {return 0}
+    set supported [datasetBinaryTransportDtypes]
+    foreach variable $tableStreamState($stream,variables) {
+        if {[dict get $variable dtype] ni $supported || [dict get $variable axis_kind] eq {uniform}} {return 0}
+    }
+    set tableStreamState($stream,numeric_transport) auto
+    return 1
+}
+
+# Projection changes must leave row counts and conversion errors intact.
+# The built-in CSV reader parses every record even when dropping its values.
+proc ::GX::_tableStreamCanProjectCsvProfile {stream} {
+    variable tableStreamState
+    variable datasetStorageProviderCommand
+    tableStreamRequire $stream
+    if {$tableStreamState($stream,provider) ne {csv} ||
+        $datasetStorageProviderCommand(csv) ne {::GX::csvStorageProvider}} {return 0}
+
+    set access $tableStreamState($stream,access)
+    foreach variable $tableStreamState($stream,variables) {
+        if {[datasetAccessVariableIsImplicit $access $variable] ||
+            ([dict get $variable value_kind] eq {elapsed_time} && [dict get $variable value_format] eq {hms})} {
+            return 0
+        }
+    }
+    return 1
+}
+
+# These streams belong exclusively to profile discovery. Retain the same
+# canonical handle and row cursor while omitting already saturated columns.
+proc ::GX::_tableStreamProjectCsvProfile {stream ids} {
+    variable tableStreamState
+    set variables [lmap variable $tableStreamState($stream,variables) {
+        if {[dict get $variable variable_id] ni $ids} continue
+        set variable
+    }]
+    if {[llength $ids] != [llength $variables] || ![llength $ids]} {
+        error {Invalid categorical CSV projection}
+    }
+    set tableStreamState($stream,variables) $variables
+    set tableStreamState($stream,variable_ids) $ids
+}
+
+# Count the tail once all inventories are full. Keep the final physical chunk.
+proc ::GX::_tableStreamCountCsvProfileTail {stream count} {
+    variable tableStreamState
+    if {![_tableStreamCanProjectCsvProfile $stream]} {return -1}
+    set access $tableStreamState($stream,access)
+    set chunk $tableStreamState($stream,chunk_rows)
+    set requested [expr {(($count + $chunk - 1) / $chunk) * $chunk}]
+    set position $tableStreamState($stream,position)
+    set extent $tableStreamState($stream,count)
+    if {$extent >= 0} {set requested [expr {min($requested,$extent-$position)}]}
+    set start [expr {$tableStreamState($stream,start)+$position}]
+    set taken [datasetAccessProviderCall $access read_range {} $start $requested 2]
+    _datasetAccessSourceCheck $access
+    return [expr {min($count,$taken)}]
 }
 
 proc ::GX::tableStreamNext {stream} {
@@ -305,6 +391,17 @@ proc ::GX::tableStreamClose {stream} {
     }
     set tableStreamState($stream,status) closed
     return $stream
+}
+
+# Internal page streams never escape their request. Drop their bookkeeping
+# after the real provider closes. Public handles retain their close semantics.
+proc ::GX::_tableStreamDispose {stream} {
+    variable tableStreamState
+    try {
+        datasetAccessClose $tableStreamState($stream,access)
+    } finally {
+        array unset tableStreamState "$stream,*"
+    }
 }
 
 proc ::GX::tableStreamReleaseResource {stream resourceId} {

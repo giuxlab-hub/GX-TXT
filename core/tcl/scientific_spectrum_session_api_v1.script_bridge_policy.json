@@ -1,0 +1,51 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_spectrum_session_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_SESSION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SpectrumSessionAPIv1::apiInfo",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_session_api_v1.tcl",
+        "line": 6,
+        "sha256": "0396e514ca53eb0e6d5766a1de190c7ba16305b7bbeef11c008388a11beb9ea9"
+      },
+      "body_sha256": "cf7a76e7d476a27afacebf4fb4eaf5679df75d1408182f21df32f15532949115",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact zero-argument owner returns only its original declared feature list or fixed contract metadata. The shared Script Bridge adapter selects this exact original command from its closed five API/operation pairs, takes no caller arguments, preserves every original field and ordered string list, and converts only declared integer/boolean metadata fields. It does not invoke listed methods, consult tool availability, accept a path/callback/Session/command or reimplement scientific logic. Original CORE API/version ownership is unchanged.",
+      "raw_contract_scope": "Complete current original zero-argument result with declared text/list/integer/logical types; no grant to other methods, arbitrary changed owner schemas or all possible host namespace mutations.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_SESSION_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "line": 29,
+          "sha256": "f96aec5e062b5ca9155f8e4057c150f19646db44584a768ff8d5275674bfe2b8"
+        }
+      },
+      "full_field_contract": {
+        "api_name": "text SCIENTIFIC_SPECTRUM_SESSION_API_v1",
+        "api_version": "integer1 from original apiVersion",
+        "contract": "text spectrum.scientific"
+      },
+      "runtime_qualification": "Author actual public Python/Octave complete original-owner field/type/list equality and strict no-arg/unknown API/operation/free-dispatch refusals. Explicit private positively armed exec/socket traces guard original Host; original functions and return values remain unchanged. Independent semantic/Cap/C-W06 assessment remains separate.",
+      "runtime_evidence": {
+        "baseline": "safe/literal_metadata5/baseline01/RESULT.json",
+        "baseline_sha256": "2c50e689db9902c18f35fdc303655d4472afcd6850850d83467ee4aef0ac2fc5",
+        "baseline_scope": "HISTORICAL original745d API absence and original-owner source; never rehashed to current comment/adapter source",
+        "repaired": "safe/literal_metadata5/repaired01/RESULT.json",
+        "repaired_sha256": "d93867fa7c2eaa8c05e6db437e736372add1453bb9012c8a481373172be12dd8",
+        "instrumentation": "Positive arming control deliberately enters original exec, trace denies before execution atcounter1, then resets0; measured metadata calls leave counter0. Source/client/transport/body pins and actual trace-info retained."
+      }
+    }
+  ]
+}

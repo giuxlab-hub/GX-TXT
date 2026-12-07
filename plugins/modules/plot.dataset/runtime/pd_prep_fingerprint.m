@@ -55,7 +55,13 @@ function fp=pd_prep_fingerprint(info,cfg,opts,kind,graph)
     endif
     if(matched==0),p{end+1}='NO_ACTIVE_GRAPH_SERIES';endif
   elseif(strcmp(kind,'3d'))
-    p={'PLOT_DATASET_PREP_3D_V1',info.dataset_id,info.x,info.y,info.z,info.family,info.color,opts.reduction_mode,sprintf('%d',opts.target_points),sprintf('%d',opts.auto_reduce_threshold),lower(strtrim(gxtxt_ini_get(cfg,'plot.plot.dataset.xyz.plot_type','scatter3')))};
+    if(!isempty(info.xyz_series))
+      p={'PLOT_DATASET_PREP_XYZ_SERIES_V1',jsonencode(info.xyz_series),opts.reduction_mode,...
+          sprintf('%d',opts.target_points),sprintf('%d',opts.auto_reduce_threshold),...
+          lower(strtrim(gxtxt_ini_get(cfg,'plot.plot.dataset.xyz.plot_type','scatter3')))};
+    else
+      p={'PLOT_DATASET_PREP_3D_V1',info.dataset_id,info.x,info.y,info.z,info.family,info.color,opts.reduction_mode,sprintf('%d',opts.target_points),sprintf('%d',opts.auto_reduce_threshold),lower(strtrim(gxtxt_ini_get(cfg,'plot.plot.dataset.xyz.plot_type','scatter3')))};
+    endif
   else error('plot.dataset: invalid preparation fingerprint kind %s',kind);endif
   fp=gxtxt_render_cache_fingerprint(p);
 endfunction

@@ -151,6 +151,12 @@ proc ::GX::ScientificWorksheet::_evalCell {book address stack {blankSpillsPrepar
         set tokens [_tokenize $source]; set index 0
         set result [_parseComparison $book $tokens index [concat $stack $identity]]
         if {[_peek $tokens $index] ne ""} {error "#VALUE! Unexpected token at column [lindex [lindex $tokens $index] 2]: '[_peek $tokens $index]'."}
+        # A plain reference can carry a binding in its original cell lineage.
+        # Save that provenance before attaching this formula cell's metadata.
+        if {[dict exists $result lineage]} {
+            set sources [_sourceLineage $result]
+            if {$sources ne {}} {dict set result source_lineage $sources}
+        }
     } elseif {[dict get $data kind] in {vector matrix complex nan}} {
         set result [_value $source [dict get $data unit] [dict get $data kind]]
         if {[dict exists $data shape]} {dict set result shape [dict get $data shape]}
@@ -198,18 +204,40 @@ proc ::GX::ScientificWorksheet::_scalarComponent {result index} {
     if {[dict exists $result statistical_result]} {dict set item statistical_element $index}
     return $item
 }
+# Calculation identity is a value projection of every sheet, with the current
+# active overlay flushed into its canonical sheet. It deliberately omits only
+# workbook-level presentation/History bookkeeping; sheet data, units, ranges,
+# bindings, operation receipts and lineage remain part of the identity.
+proc ::GX::ScientificWorksheet::_calculationSnapshot {book} {
+    set book [_upgrade $book]
+    set active [dict get $book active_sheet]
+    set current [_sheetData $book]
+    set sheets {}
+    foreach sheet [lsort [dict keys [dict get $book sheets]]] {
+        if {$sheet eq $active} {set body $current} else {set body [_sheetData [dict get $book sheets $sheet]]}
+        dict set sheets $sheet $body
+    }
+    set snapshot [dict remove $book {*}[dict keys $current] active_sheet revision history history_resource presentation charts workspace_metadata]
+    dict set snapshot sheets $sheets
+    # The persisted base payload is used for saving/merging, not evaluation.
+    dict unset snapshot _runtime base_payload
+    return $snapshot
+}
 proc ::GX::ScientificWorksheet::_ensureCalculationSnapshot {book} {
-    # Automatic values are a function of the supplied workbook, not the last
-    # workbook with the same document/sheet ID. Revision alone is insufficient:
-    # two independent value copies can have the same revision and different cells.
-    # Manual mode deliberately keeps its existing explicit-recalculation cache.
-    if {[dict get $book options calculation_mode] ne "automatic"} return
     variable automaticCacheSnapshots;variable cache;variable spill
     set sheet [dict get $book active_sheet]
     set key [_key $book]
     set prefix [string range $key 0 end-[string length $sheet]]
-    if {[dict exists $automaticCacheSnapshots $prefix]&&[dict get $automaticCacheSnapshots $prefix] eq $book} return
-    # A change on any sheet can affect formulas on other sheets of this book.
+    # Manual calculation keeps its existing cache. A later automatic read must
+    # establish a fresh comparison even if the manual edit was reverted.
+    if {[dict get $book options calculation_mode] ne "automatic"} {
+        if {[dict exists $automaticCacheSnapshots $prefix]} {dict unset automaticCacheSnapshots $prefix}
+        return
+    }
+    set snapshot [_calculationSnapshot $book]
+    if {[dict exists $automaticCacheSnapshots $prefix] && [dict get $automaticCacheSnapshots $prefix] eq $snapshot} return
+    # Any scientific change can affect formulas on other sheets, so invalidate
+    # the whole workbook conservatively. Never identify data by revision alone.
     foreach name {cache spill} {
         upvar 0 $name entries
         foreach existing [dict keys $entries] {
@@ -217,9 +245,7 @@ proc ::GX::ScientificWorksheet::_ensureCalculationSnapshot {book} {
         }
     }
     if {[dict exists $automaticCacheSnapshots $prefix]} {dict unset automaticCacheSnapshots $prefix}
-    dict set automaticCacheSnapshots $prefix $book
-    # Keep a bounded set of immutable references. Eviction drops only the
-    # comparison snapshot; a later automatic read invalidates its own cache.
+    dict set automaticCacheSnapshots $prefix $snapshot
     if {[dict size $automaticCacheSnapshots]>8} {dict unset automaticCacheSnapshots [lindex [dict keys $automaticCacheSnapshots] 0]}
 }
 proc ::GX::ScientificWorksheet::value {book address} {
@@ -228,6 +254,7 @@ proc ::GX::ScientificWorksheet::value {book address} {
     _ensureCalculationSnapshot $book
     return [_evalCell $book $address {}]
 }
+# Script Bridge source profile recalculate: Original upgrades/validates Book, applies original all=0 default and cache/dirty/spill logic; returns address-to-original typed item/error dictionary, not a mutated Book. Values remain opaque Tcl, preserving dtype/units/nonfinite/complex metadata as owned. See scientific_worksheet_workbook_v2.script_bridge_policy.json.
 proc ::GX::ScientificWorksheet::recalculate {book {all 0}} {
     set book [_upgrade $book];validateBook $book
     variable cache; variable spill; variable dirty
@@ -258,8 +285,9 @@ proc ::GX::ScientificWorksheet::recalculateSelection {book first last} {
 proc ::GX::ScientificWorksheet::recalculateWorkbook {book} {
     set book [_upgrade $book];validateBook $book
     set book [_flush $book]; set result [dict create]
+    _dropBookCache $book
     foreach name [dict get $book sheet_order] {
-        dict set result $name [recalculate [_activate $book $name] 1]
+        dict set result $name [recalculate [_activate $book $name] 0]
     }
     return $result
 }
@@ -299,9 +327,10 @@ proc ::GX::ScientificWorksheet::bindDataset {book datasetId mappings {firstRow 1
         set col [string toupper $col]; _columnNumber $col
         if {![dict exists $schema $id]} {error "Unknown Dataset variable '$id'."}
     }
-    set session [_requireSession]; set ids [dict values $mappings]; set xId ""; set yId "";set publishedMasks {}
+    set session [_requireSession]; set ids [dict values $mappings]; set xId ""; set yId "";set publishedMasks {}; set tablePublication 0
     if {[::GX::datasetField $datasetId producer_module {}] eq "viewer.scientific_worksheet"} {
         set metadata [::GX::datasetMetadataRead $session $datasetId]
+        set tablePublication [dict exists $metadata worksheet.selection]
         if {[dict exists $metadata worksheet.missing_mask_variables]} {
             dict for {id maskId} [dict get $metadata worksheet.missing_mask_variables] {
                 if {$id ni $ids} continue
@@ -335,6 +364,10 @@ proc ::GX::ScientificWorksheet::bindDataset {book datasetId mappings {firstRow 1
                     set variable [dict get $schema $id]; set address "${col}[expr {$firstRow+$count}]"
                     set raw [lindex [dict get $values $id] $i]
                     if {[dict exists $publishedMasks $id] && [string is true -strict [lindex [dict get $values [dict get $publishedMasks $id]] $i]]} {set kind missing
+                    } elseif {$tablePublication && [dict get $variable dtype] eq "string"} {set kind text
+                    } elseif {$tablePublication && [dict get $variable dtype] eq "bool"} {
+                        set kind boolean
+                        set raw [expr {[string is true -strict $raw] ? "TRUE" : "FALSE"}]
                     } elseif {$raw eq ""} {set kind missing
                     } elseif {[string equal -nocase $raw NaN]} {set kind nan
                     } else {set kind [expr {[dict get $variable value_kind] in {number elapsed_time} ? "dataset" : "text"}]}
@@ -559,6 +592,7 @@ proc ::GX::ScientificWorksheet::_uiRecalculateScope {w scope} {
             sheet {set result [recalculate $ui($w,book) 1]}
             workbook {set result [recalculateWorkbook $ui($w,book)]}
         }
+        if {[llength [info commands ::GX::ScientificWorksheet::Charts::invalidate]]} {::GX::ScientificWorksheet::Charts::invalidate $w}
         _uiRefresh $w; set ui($w,status) "Recalculated $scope."
     } message]} {_uiError $w $message}
 }
@@ -590,8 +624,19 @@ proc ::GX::ScientificWorksheet::selectionSummary {book from to {responsive 0}} {
     set receipt [dict create from $from to $to cell_count $count numeric_count {} statistics {} status unavailable reason {}]
     if {$count>5000} {dict set receipt reason {Automatic summary is limited to 5000 cells};return $receipt}
     set numbers {};set units {}
+    # Use the same cell-coordinate semantics as column publication: derived
+    # spill cells need not have stored cell records. An array anchor contributes
+    # its first component only, not the entire array outside the selection.
+    set book [_upgrade $book]
+    validateBook $book 0
+    _ensureCalculationSnapshot $book
     foreach address [rangeCells $from $to] {
-        if {![dict exists $book cells $address]||[catch {set item [value $book $address]}]} continue
+        if {[catch {
+            set item [_evalCell $book $address {}]
+            if {[dict get $item kind] in {vector matrix}} {
+                set item [_scalarComponent $item 0]
+            }
+        }]} continue
         if {[dict get $item kind] eq "scalar"&&[string is double -strict [dict get $item value]]&&![catch {expr {abs(double([dict get $item value]))<Inf}} finite]&&$finite} {
             lappend numbers [dict get $item value]
             set unit [dict get $item unit];if {$unit ni $units} {lappend units $unit}
@@ -776,103 +821,201 @@ proc ::GX::ScientificWorksheet::_workbookImportDialog {w} {
     set d $w.import;catch {destroy $d};toplevel $d;wm title $d {Bind canonical Dataset columns};wm geometry $d 760x680
     foreach {key value} {namespace {All namespaces} descendants 1 search {} dataset {} selection {} first 1 limit 2000 start A mappings {}} {set ui($w,import_$key) $value}
     ttk::label $d.namespaceLabel -text Namespace
-    ttk::combobox $d.namespace -state readonly -values [linsert [::GX::datasetNamespaceList [_requireSession]] 0 {All namespaces}] -textvariable ::GX::ScientificWorksheet::ui($w,import_namespace)
+    ttk::combobox $d.namespace -state readonly -values [list {All namespaces}] -textvariable ::GX::ScientificWorksheet::ui($w,import_namespace)
     ttk::checkbutton $d.descendants -text {Include descendant namespaces} -variable ::GX::ScientificWorksheet::ui($w,import_descendants) -command [list [namespace current]::_uiImportCatalog $w]
     ttk::label $d.searchLabel -text {Find Dataset by name or exact ID}
     ttk::entry $d.search -textvariable ::GX::ScientificWorksheet::ui($w,import_search)
     ttk::combobox $d.datasets -state readonly -textvariable ::GX::ScientificWorksheet::ui($w,import_label)
     ttk::label $d.summary -textvariable ::GX::ScientificWorksheet::ui($w,import_summary) -wraplength 720
     ttk::label $d.choose -text {Select Variables (Ctrl/Shift for multiple): label · exact ID · dtype · unit · role}
+    ttk::frame $d.variableList
     listbox $d.variables -selectmode extended -height 7 -exportselection 0 -yscrollcommand [list $d.scroll set]
-    ttk::scrollbar $d.scroll -command [list $d.variables yview]
+    ttk::scrollbar $d.scroll -orient vertical -command [list $d.variables yview]
+    pack $d.scroll -in $d.variableList -side right -fill y
+    pack $d.variables -in $d.variableList -fill both -expand 1
     text $d.preview -height 4 -wrap none -state disabled
-    foreach item {namespaceLabel namespace descendants searchLabel search datasets summary choose variables scroll preview} {pack $d.$item -fill x -padx 8 -pady 3}
+    # Create packing containers before the sibling widgets they arrange so
+    # those widgets are above the containers in Tk's stacking order.
+    ttk::frame $d.details
+    ttk::frame $d.destination
+    set column 0
     foreach {key label} {start {Destination start column} first {First Worksheet row} limit {Maximum rows (1–20000)}} {
         ttk::label $d.l_$key -text $label
         if {$key eq "start"} {ttk::combobox $d.$key -textvariable ::GX::ScientificWorksheet::ui($w,import_$key)} else {ttk::entry $d.$key -textvariable ::GX::ScientificWorksheet::ui($w,import_$key)}
-        pack $d.l_$key $d.$key -fill x -padx 8
+        grid $d.l_$key -in $d.destination -row 0 -column $column -sticky w -padx 4
+        grid $d.$key -in $d.destination -row 1 -column $column -sticky ew -padx 4
+        grid columnconfigure $d.destination $column -weight 1
+        incr column
     }
     ttk::label $d.selectionLabel -text {Optional subset belonging to this Dataset}
     ttk::combobox $d.selections -state readonly -textvariable ::GX::ScientificWorksheet::ui($w,import_selection)
     ttk::checkbutton $d.advancedToggle -text {Advanced explicit column mapping} -variable ::GX::ScientificWorksheet::ui($w,import_advanced) -command [list [namespace current]::_uiImportAdvanced $w]
     ttk::entry $d.advanced -textvariable ::GX::ScientificWorksheet::ui($w,import_mappings)
     set ui($w,import_advanced) 0
-    pack $d.advancedToggle -fill x -padx 8
-    ttk::button $d.go -text {Bind selected columns} -command [list [namespace current]::_uiImport $w $d]
+    ttk::button $d.go -text {Bind selected columns} -state disabled -command [list [namespace current]::_uiImport $w $d]
+    # Reserve the action, options and preview before sizing the flexible list.
     pack $d.go -side bottom -pady 8
+    pack $d.details -side bottom -fill x
+    pack $d.destination -in $d.details -fill x -padx 4 -pady 4
+    pack $d.advancedToggle -in $d.details -fill x -padx 8
+    pack $d.preview -side bottom -fill x -padx 8 -pady 3
+    foreach item {namespaceLabel namespace descendants searchLabel search datasets summary choose} {pack $d.$item -fill x -padx 8 -pady 3}
+    pack $d.variableList -fill both -expand 1 -padx 8 -pady 3
+    wm minsize $d 560 600
     bind $d.namespace <<ComboboxSelected>> [list [namespace current]::_uiImportCatalog $w]
-    bind $d.search <KeyRelease> [list [namespace current]::_uiImportCatalog $w]
+    bind $d.search <KeyRelease> [list [namespace current]::_uiImportCatalogSchedule $w]
     bind $d.datasets <<ComboboxSelected>> [list [namespace current]::_uiImportChoose $w]
     set ui($w,import_subscription) [::GX::datasetCatalogSubscribe [list [namespace current]::_uiImportCatalogChanged $w]]
     bind $d <Destroy> [list [namespace current]::_uiImportDestroy $w %W]
     _uiImportCatalog $w
 }
-proc ::GX::ScientificWorksheet::_uiImportAdvanced {w} {variable ui;if {$ui($w,import_advanced)} {pack $w.import.advanced -before $w.import.go -fill x -padx 8} else {pack forget $w.import.advanced}}
-proc ::GX::ScientificWorksheet::_uiImportDestroy {w actual} {variable ui;if {$actual eq "$w.import" && [info exists ui($w,import_subscription)]} {::GX::datasetCatalogUnsubscribe $ui($w,import_subscription);unset ui($w,import_subscription)}}
-proc ::GX::ScientificWorksheet::_uiImportCatalogChanged {w receipt} {if {[winfo exists $w.import]} {after idle [list [namespace current]::_uiImportCatalog $w]}}
+proc ::GX::ScientificWorksheet::_uiImportAdvanced {w} {variable ui;if {$ui($w,import_advanced)} {pack $w.import.advanced -in $w.import.details -after $w.import.advancedToggle -fill x -padx 8} else {pack forget $w.import.advanced}}
+proc ::GX::ScientificWorksheet::_uiImportDestroy {w actual} {
+    variable ui
+    if {$actual ne "$w.import"} return
+    if {[info exists ui($w,import_refresh_after)]} {after cancel $ui($w,import_refresh_after)}
+    if {[info exists ui($w,import_subscription)]} {::GX::datasetCatalogUnsubscribe $ui($w,import_subscription)}
+    array unset ui "$w,import_*"
+}
+proc ::GX::ScientificWorksheet::_uiImportCatalogChanged {w receipt} {
+    _uiImportCatalogSchedule $w
+}
+proc ::GX::ScientificWorksheet::_uiImportCatalogSchedule {w} {
+    variable ui
+    if {![winfo exists $w.import]} return
+    if {[info exists ui($w,import_refresh_after)]} {after cancel $ui($w,import_refresh_after)}
+    # Coalesce search input and committed notifications into one fresh snapshot.
+    set ui($w,import_refresh_after) [after 150 [list [namespace current]::_uiImportCatalog $w]]
+}
 proc ::GX::ScientificWorksheet::_uiImportCatalog {w} {
-    variable ui;set d $w.import;if {![winfo exists $d]} return
-    set previous $ui($w,import_dataset);set labels {};set ui($w,import_catalog) {}
-    set catalog [::GX::datasetCatalogSnapshot];set ui($w,import_catalog_identity) [list [dict get $catalog session_token] [dict get $catalog revision]]
-    foreach item [dict get $catalog datasets] {
-        set id [dict get $item dataset_id];set ns [dict get $item namespace];set scope $ui($w,import_namespace)
-        if {$scope ne {All namespaces} && $ns ne $scope && (!$ui($w,import_descendants) || ![string match "$scope/*" $ns])} continue
-        if {$ui($w,import_search) ne {} && [string first [string tolower $ui($w,import_search)] [string tolower "$id [dict get $item display_name]"]]<0} continue
-        set cacheKey [list $ui($w,import_catalog_identity) $id]
-        if {![info exists ui($w,import_schema_cache)] || ![dict exists $ui($w,import_schema_cache) $cacheKey]} {
-            if {[catch {set schema [::GX::tableStreamCompatibleSchema [_requireSession] $id]}]} {set schema {}}
-            dict set ui($w,import_schema_cache) $cacheKey $schema
-        }
-        set schema [dict get $ui($w,import_schema_cache) $cacheKey]
-        if {![llength $schema]} continue
-        set label "[dict get $item display_name] · $id · $ns · [dict get $item kind] · [dict get $item row_count] rows"
-        dict set ui($w,import_catalog) $label [dict create id $id schema $schema]
-        lappend labels $label
+    variable ui
+    set d $w.import
+    if {![winfo exists $d]} return
+    if {[info exists ui($w,import_refresh_after)]} {
+        after cancel $ui($w,import_refresh_after)
+        unset ui($w,import_refresh_after)
     }
-    $d.datasets configure -values $labels
-    set chosen {};foreach label $labels {if {[dict get $ui($w,import_catalog) $label id] eq $previous} {set chosen $label;break}}
-    if {$previous eq {} && [llength $labels]} {set chosen [lindex $labels 0]}
+    set catalog [::GX::datasetCatalogSnapshot]
+    set identity [list [dict get $catalog session_token] [dict get $catalog revision]]
+    set sameCatalog [expr {[info exists ui($w,import_catalog_identity)] && $ui($w,import_catalog_identity) eq $identity}]
+    set ui($w,import_catalog_identity) $identity
+    set scopes [linsert [::GX::datasetCatalogPresentationNamespaces $catalog] 0 {All namespaces}]
+    $d.namespace configure -values $scopes
+    if {$ui($w,import_namespace) ni $scopes} {set ui($w,import_namespace) {All namespaces}}
+    set scope $ui($w,import_namespace)
+    set query [string tolower $ui($w,import_search)]
+    set previous $ui($w,import_dataset)
+    set chosen {}
+    set ui($w,import_catalog) {}
+    foreach item [dict get $catalog datasets] {
+        set id [dict get $item dataset_id]
+        set ns [dict get $item namespace]
+        if {$scope ne {All namespaces} && $ns ne $scope && (!$ui($w,import_descendants) || ![string match "$scope/*" $ns])} continue
+        if {$query ne {} && [string first $query [string tolower "$id [dict get $item display_name]"]]<0} continue
+        # A catalog entry is a choice. Validate table compatibility on selection.
+        set label "[dict get $item display_name] · $id · $ns · [dict get $item kind] · [dict get $item row_count] rows"
+        dict set ui($w,import_catalog) $label $id
+        if {$id eq $previous} {set chosen $label}
+    }
+    $d.datasets configure -values [dict keys $ui($w,import_catalog)]
     set ui($w,import_label) $chosen
-    _uiImportChoose $w
+    if {$chosen eq {} || !$sameCatalog} {_uiImportChoose $w}
+    if {$chosen eq {} && ![::GX::datasetPublicationV2DictDefault $catalog projection_ready 1]} {
+        set ui($w,import_summary) {Waiting for the Session Dataset catalog.}
+    }
 }
 proc ::GX::ScientificWorksheet::_uiImportChoose {w} {
     variable ui
     set ui($w,import_dataset) {}
-    if {[dict exists $ui($w,import_catalog) $ui($w,import_label)]} {set ui($w,import_dataset) [dict get $ui($w,import_catalog) $ui($w,import_label) id]}
+    if {[dict exists $ui($w,import_catalog) $ui($w,import_label)]} {set ui($w,import_dataset) [dict get $ui($w,import_catalog) $ui($w,import_label)]}
     _uiImportVariables $w
 }
 proc ::GX::ScientificWorksheet::_uiImportVariables {w} {
-    variable ui;set d $w.import
-    set previousIds {}
-    if {[info exists ui($w,import_variables_dataset)] && $ui($w,import_variables_dataset) eq $ui($w,import_dataset)} {foreach index [$d.variables curselection] {lappend previousIds [lindex $ui($w,import_schema) $index]}}
-    set ui($w,import_variables_dataset) $ui($w,import_dataset)
-    $d.variables delete 0 end;set ui($w,import_schema) {};set ui($w,import_selection) {};pack forget $d.selectionLabel $d.selections
-    $d.preview configure -state normal;$d.preview delete 1.0 end
+    variable ui
+    set d $w.import
     set id $ui($w,import_dataset)
-    if {$id eq {}} {set ui($w,import_summary) {No compatible Dataset selected. Adjust the namespace or search.};$d.go state disabled;$d.preview configure -state disabled;return}
-    set ui($w,import_source_revision) [::GX::datasetRevisionToken $id [_requireSession]]
-    foreach variable [::GX::tableStreamCompatibleSchema [_requireSession] $id] {
-        set vid [dict get $variable variable_id];lappend ui($w,import_schema) $vid
-        $d.variables insert end "[dict get $variable canonical] · $vid · [dict get $variable dtype] · [dict get $variable unit] · [dict get $variable semantic_role]"
+    set previousIds {}
+    set previousSelection {}
+    if {[info exists ui($w,import_variables_dataset)] && $ui($w,import_variables_dataset) eq $id} {
+        foreach index [$d.variables curselection] {lappend previousIds [lindex $ui($w,import_schema) $index]}
+        set previousSelection $ui($w,import_selection)
     }
-    set subsets [list {}]
-    foreach sid [::GX::sessionInspectionSelectionIds] {
-        if {![catch {set subset [::GX::sessionInspectionSelection $sid [_requireSession]]}] && [::GX::datasetPublicationV2DictDefault $subset source_dataset_id {}] eq $id && [dict get $subset type] in {x_range rectangle}} {lappend subsets $sid}
-    }
-    if {[llength $subsets]>1} {$d.selections configure -values $subsets;pack $d.selectionLabel $d.selections -before $d.advancedToggle -fill x -padx 8}
-    if {[llength $ui($w,import_schema)]} {
-        $d.go state !disabled
-        if {$previousIds eq {}} {$d.variables selection set 0} else {set index 0;foreach vid $ui($w,import_schema) {if {$vid in $previousIds} {$d.variables selection set $index};incr index}}
+    set ui($w,import_variables_dataset) $id
+    set ui($w,import_schema) {}
+    set ui($w,import_selection) {}
+    set ui($w,import_source_revision) {}
+    $d.variables delete 0 end
+    $d.go state disabled
+    pack forget $d.selectionLabel $d.selections
+    $d.preview configure -state normal
+    $d.preview delete 1.0 end
+    try {
+        if {$id eq {}} {
+            set ui($w,import_summary) {Choose a Dataset to check compatibility and preview its Variables.}
+            return
+        }
+        set session [_requireSession]
+        set revision [::GX::datasetRevisionToken $id $session]
+        set schema [::GX::tableStreamCompatibleSchema $session $id]
+        if {$schema eq {}} {
+            set ui($w,import_summary) {No bindable Variables available.}
+            return
+        }
+        # The admitted table schema owns the common row count. Never ask a
+        # short table for four rows or read any rows from an empty table.
+        set rows [lindex [::GX::datasetSchemaV3SplitIds [dict get [lindex $schema 0] shape]] 0]
+        if {$rows == 0} {
+            $d.preview insert end "Empty table\n"
+            set ui($w,import_summary) "$id has no rows to bind."
+            return
+        }
+        foreach variable $schema {
+            set vid [dict get $variable variable_id]
+            lappend ui($w,import_schema) $vid
+            $d.variables insert end "[dict get $variable canonical] · $vid · [dict get $variable dtype] · [dict get $variable unit] · [dict get $variable semantic_role]"
+        }
         set sample [lrange $ui($w,import_schema) 0 5]
-        set stream [::GX::tableStreamOpenDataset [_requireSession] $id $sample 4 {count 4}]
-        try {set page [::GX::tableStreamNext $stream];dict for {vid values} [dict get $page values] {$d.preview insert end "$vid: $values\n"}} finally {::GX::tableStreamClose $stream}
-        set ui($w,import_summary) "$id · [::GX::datasetNamespaceGet [_requireSession] $id] · [llength $ui($w,import_schema)] compatible Variables; preview is bounded to 4 rows and 6 columns."
-    } else {$d.go state disabled;set ui($w,import_summary) {No bindable Variables available}}
-    $d.preview configure -state disabled
+        set stream [::GX::tableStreamOpenDataset $session $id $sample 4 [dict create count [expr {min(4,$rows)}]]]
+        try {
+            set page [::GX::tableStreamNext $stream]
+            dict for {vid values} [dict get $page values] {$d.preview insert end "$vid: $values\n"}
+        } finally {::GX::tableStreamClose $stream}
+        set subsets [list {}]
+        foreach sid [::GX::sessionInspectionSelectionIds] {
+            if {![catch {set subset [::GX::sessionInspectionSelection $sid $session]}] &&
+                [::GX::datasetPublicationV2DictDefault $subset source_dataset_id {}] eq $id &&
+                [dict get $subset type] in {x_range rectangle}} {lappend subsets $sid}
+        }
+        if {[llength $subsets]>1} {
+            $d.selections configure -values $subsets
+            if {$previousSelection in $subsets} {set ui($w,import_selection) $previousSelection}
+            pack $d.selectionLabel $d.selections -in $d.details -before $d.advancedToggle -fill x -padx 8
+        }
+        set index 0
+        foreach vid $ui($w,import_schema) {
+            if {$vid in $previousIds} {$d.variables selection set $index}
+            incr index
+        }
+        if {[$d.variables curselection] eq {}} {$d.variables selection set 0}
+        set ns [::GX::datasetNamespaceGet $session $id]
+        set ui($w,import_summary) "$id · $ns · [llength $schema] compatible Variables. Preview shows up to 4 rows and 6 columns."
+        set ui($w,import_source_revision) $revision
+        $d.go state !disabled
+    } on error {message} {
+        set ui($w,import_summary) "Selected Dataset is not bindable: $message"
+    } finally {
+        $d.preview configure -state disabled
+    }
 }
 proc ::GX::ScientificWorksheet::_uiImport {w d} {
     variable ui
-    if {[::GX::datasetRevisionToken $ui($w,import_dataset) [_requireSession]] ne $ui($w,import_source_revision)} {_uiError $w {Source changed. Select the Dataset again before binding.};return}
+    if {$ui($w,import_source_revision) eq {} ||
+        [catch {::GX::datasetRevisionToken $ui($w,import_dataset) [_requireSession]} currentRevision] ||
+        $currentRevision ne $ui($w,import_source_revision)} {
+        $d.go state disabled
+        _uiError $w {Source changed or is unavailable. Select the Dataset again before binding.}
+        return
+    }
     set chosen [$d.variables curselection]
     if {![llength $chosen]} {if {![_uiRemember $w]} return; _v1__uiImport $w $d; return}
     set c [_columnNumber $ui($w,import_start)]; set mappings [dict create]
@@ -916,9 +1059,11 @@ proc ::GX::ScientificWorksheet::_uiApplySortFilter {w action} {
 proc ::GX::ScientificWorksheet::_uiConvertDialog {w} {
     variable ui; set d $w.convert; catch {destroy $d}; toplevel $d; wm title $d "Convert selected cells with Unit Registry"
     ttk::label $d.label -text "Destination unit"
-    ttk::combobox $d.units -values [::GX::unitRegistryList] -textvariable ::GX::ScientificWorksheet::ui($w,target_unit) -state readonly
+    set units [lsort -unique [concat [::GX::unitRegistryList] {m^3 g/m^3}]]
+    ttk::combobox $d.units -values $units -textvariable ::GX::ScientificWorksheet::ui($w,target_unit) -state readonly
+    ttk::label $d.physical -text {1 L = 0.001 m³. 1 mg/L = 1 g/m³ for the same substance.} -wraplength 480
     ttk::button $d.apply -text Convert -command [list ::GX::ScientificWorksheet::_uiConvert $w]
-    pack $d.label $d.units $d.apply -fill x -padx 8 -pady 5
+    pack $d.label $d.units $d.physical $d.apply -fill x -padx 8 -pady 5
 }
 proc ::GX::ScientificWorksheet::_uiConvert {w} {
     variable ui
@@ -1012,8 +1157,18 @@ proc ::GX::ScientificWorksheet::open {{context {}}} {
     return $w
 }
 
+# Keep the public search/browse contract unchanged. Formula dispatch needs
+# only an exact name, not a fully enumerated catalogue of unrelated providers.
 proc ::GX::ScientificWorksheet::functionCatalog {{query ""}} {
-    set out [_v1_functionCatalog $query]
+    return [_buildFunctionCatalog $query 0]
+}
+proc ::GX::ScientificWorksheet::_formulaFunctionCatalog {name} {
+    return [_buildFunctionCatalog $name 1]
+}
+proc ::GX::ScientificWorksheet::_buildFunctionCatalog {query exact} {
+    set elementary [::GX::ScientificWorksheet::Elementary::find $query $exact]
+    if {$exact && [dict size $elementary]} {return $elementary}
+    set out [dict merge [_v1_functionCatalog $query $exact] $elementary]
     foreach {provider api namespace prefix} {
         math.numeric NUMERIC_API_v1 NumericAPIv1 numeric
         math.signal SIGNAL_API_v1 SignalAPIv1 signal
@@ -1021,10 +1176,16 @@ proc ::GX::ScientificWorksheet::functionCatalog {{query ""}} {
         math.magnetics MAGNETICS_API_v1 MagneticsAPIv1 magnetics
     } {
         ::GX::modulePublicApiActivate $provider $api
-        foreach id [::GX::${namespace}::listOperations] {
+        if {$exact && ![string match "$prefix.*" $query]} continue
+        set ids [::GX::${namespace}::listOperations]
+        if {$exact} {
+            set id [string range $query [expr {[string length $prefix]+1}] end]
+            set ids [expr {$id in $ids ? [list $id] : {}}]
+        }
+        foreach id $ids {
             set meta [::GX::${namespace}::operationMetadata $id]
             set name "$prefix.$id"
-            if {$query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"]} continue
+            if {$exact ? ($name ne $query) : ($query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"])} continue
             dict set meta worksheet_name $name; dict set meta provider_id $provider
             if {$provider eq "math.numeric"} {
                 set family [lindex [split $id .] 0]
@@ -1047,10 +1208,15 @@ proc ::GX::ScientificWorksheet::functionCatalog {{query ""}} {
             }
             dict set out $name $meta
         }
-        if {$provider eq "math.numeric"} {
-            foreach id [::GX::NumericAPIv1::listFoundationOperations] {
+        if {$provider eq "math.numeric" && (!$exact || [string match "numeric.foundation.*" $query])} {
+            set ids [::GX::NumericAPIv1::listFoundationOperations]
+            if {$exact} {
+                set id [string range $query [string length "numeric.foundation."] end]
+                set ids [expr {$id in $ids ? [list $id] : {}}]
+            }
+            foreach id $ids {
                 set meta [::GX::NumericAPIv1::foundationOperationMetadata $id]; set name "numeric.foundation.$id"
-                if {$query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"]} continue
+                if {$exact ? ($name ne $query) : ($query ne "" && ![string match -nocase "*$query*" "$name [dict get $meta summary]"])} continue
                 dict set meta worksheet_name $name; dict set meta provider_id $provider
                 if {[lsearch -exact [dict get $meta flags] callback] >= 0} {
                     set kinds [::GX::NumericAPIv1::modelKinds "foundation.$id"]
@@ -1072,11 +1238,22 @@ proc ::GX::ScientificWorksheet::functionHelp {name} {
     foreach key {signature arguments argument_descriptors input_shapes shape_semantics unit_behavior units result_fields result_shape worksheet_example worksheet_reason} {
         if {[dict exists $meta $key]} {append out "[string totitle [string map {_ { }} $key]]: [dict get $meta $key]\n"}
     }
+    if {$name in {numeric.generalized_least_squares numeric.polynomial_gls}} {
+        append out {The covariance matrix must already be expressed in squared response units. For an unlabelled matrix, declare its unit in the guided options, for example covariance_unit="V^2". A literal matrix and response without declared units are dimensionless.} "\n"
+    }
     append out "Worksheet mode: [expr {[dict exists $meta worksheet_category] ? [dict get $meta worksheet_category] : "formula"}]\n"
     append out "Provider: [dict get $meta provider_id] · [dict get $meta api_id]"
     return $out
 }
 proc ::GX::ScientificWorksheet::_call {name args} {
+    if {[dict exists [::GX::ScientificWorksheet::Elementary::catalog] $name]} {
+        set result [::GX::ScientificWorksheet::Elementary::call $name {*}$args]
+        set inputs $args
+        if {$name eq {symbolic.evaluate}} {
+            set inputs [concat [lrange $args 0 0] [dict values [dict get [lindex $args 1] value]]]
+        }
+        return [_carryStatistics $result $inputs]
+    }
     if {$name eq "field"&&[llength $args] in {2 4}&&[dict get [lindex $args 0] kind] eq "struct"&&[dict exists [lindex $args 0] captured_statistics]} {
         set source [lindex $args 0];set field [dict get [lindex $args 1] value];set window {}
         if {[llength $args]==4} {
@@ -1092,7 +1269,7 @@ proc ::GX::ScientificWorksheet::_call {name args} {
         if {$window ne {}} {error {Result row selection requires a captured statistical field}}
     }
     if {[string match "signal.*" $name]} {
-        set catalog [functionCatalog $name]
+        set catalog [_formulaFunctionCatalog $name]
         if {[dict exists $catalog $name]} {
             set operands $args;set options {}
             if {[llength $args]==4&&[dict get [lindex $args end] kind] eq "record"} {set options [dict get [lindex $args end] value];set operands [lrange $args 0 2]}
@@ -1115,7 +1292,7 @@ proc ::GX::ScientificWorksheet::_call {name args} {
         }
     }
     if {![string match "numeric.*" $name]} {return [_carryStatistics [_v1__call $name {*}$args] $args]}
-    set catalog [functionCatalog $name]
+    set catalog [_formulaFunctionCatalog $name]
     if {![dict exists $catalog $name]} {return [_carryStatistics [_v1__call $name {*}$args] $args]}
     set meta [dict get $catalog $name]
     if {![dict exists $meta worksheet_category] || [dict get $meta worksheet_category] eq "formula"} {return [_carryStatistics [_v1__call $name {*}$args] $args]}
@@ -1198,7 +1375,7 @@ proc ::GX::ScientificWorksheet::_expressionValue {book source} {
     if {[_peek $tokens $index] ne ""} {error "#VALUE! Unexpected input near column [lindex [lindex $tokens $index] 2]."}
     return $result
 }
-proc ::GX::ScientificWorksheet::_numericStatistics {meta args raw} {
+proc ::GX::ScientificWorksheet::_numericStatistics {meta args raw {worksheetUnits {}}} {
     set id [dict get $meta id]
     if {$id eq "prediction_uncertainty"} {return [::GX::StatisticsV1::predictionInterpretation [_predictionSource $args] $raw]}
     if {[dict exists $meta parent_operation]} {set id "[dict get $meta parent_operation].$id"}
@@ -1222,7 +1399,9 @@ proc ::GX::ScientificWorksheet::_numericStatistics {meta args raw} {
     foreach name [dict get $meta arguments] item $args {
         if {$item eq {}} continue
         if {[dict exists $item mixed_units]&&[dict get $item mixed_units]} {error {Statistical input contains mixed units; convert values explicitly before aggregation}}
-        set unit [dict get $item unit];dict set inputUnits $name $unit
+        set unit [dict get $item unit]
+        if {$unit eq {} && [dict exists $worksheetUnits literals $name]} {set unit 1}
+        dict set inputUnits $name $unit
         if {$name in {x frequency}} {dict set context x_unit $unit}
         if {$name in {values y response observed first_values distribution}} {dict set context y_unit $unit}
         if {$name eq "weights"} {dict set context weight_unit $unit}
@@ -1237,6 +1416,50 @@ proc ::GX::ScientificWorksheet::_numericStatistics {meta args raw} {
     set provenance [dict create producer viewer.scientific_worksheet]
     if {[dict size $lineage]} {dict set provenance source_variables [dict keys $lineage]}
     if {[dict get $model profile] eq "foundation_regression"&&[llength $args]>=2} {dict set context y_unit [dict get [lindex $args 1] unit]}
+    if {[dict get $model profile] in {signal_spectral window_metrics}} {
+        set rateUnit [dict get [lindex $args end] unit]
+        if {$rateUnit ni {{} Hz} || ($rateUnit eq {} && [dict exists $worksheetUnits guided] && ![dict exists $worksheetUnits literals sample_rate])} {
+            error {Specify the sample rate in Hz. A numeric literal denotes samples per second}
+        }
+    }
+    switch -- [dict get $model profile] {
+        signal_spectral {
+            set paired [dict exists $inputUnits second]
+            set first [dict get $inputUnits [expr {$paired ? "first" : "signal"}]]
+            dict set context x_unit [expr {$first eq {} ? "unspecified" : $first}]
+            if {$paired} {
+                set second [dict get $inputUnits second]
+                dict set context y_unit [expr {$second eq {} ? "unspecified" : $second}]
+            }
+            return [_spectralStatistics [dict get $model id] $id $raw $context $provenance]
+        }
+        event_timing {
+            foreach name [dict get $meta arguments] {
+                if {[dict get $inputUnits $name] ne "s"} {error {Event time coordinates must be in seconds (s)}}
+            }
+            dict set context x_unit s
+        }
+        window_metrics {
+            if {[dict get $inputUnits window] ne "1"} {error {Declare dimensionless coefficients (1) for the window}}
+            dict set context x_unit 1
+        }
+    }
+    if {$id in {generalized_least_squares polynomial_gls}} {
+        set covarianceUnit [dict get $inputUnits covariance]
+        if {[dict exists $worksheetUnits covariance_unit]} {
+            set declared [dict get $worksheetUnits covariance_unit]
+            set recorded [dict get [lindex $args end] unit]
+            if {$recorded ne {} && $recorded ne $declared} {
+                set plan [::GX::unitRegistryDifferentialRatioPlan $recorded $declared 1]
+                if {[dict get $plan status] ne "value" || [dict get $plan scale] != 1} {
+                    error {The declared covariance unit differs from the matrix unit. Convert the values explicitly}
+                }
+            }
+            set covarianceUnit $declared
+        }
+        if {$covarianceUnit eq {}} {error {Declare the covariance matrix unit in the Worksheet or set covariance_unit in the guided options}}
+        dict set context covariance_unit $covarianceUnit
+    }
     if {$id in {matrix_statistics reduce_summary}&&[dict exists $raw output_shape]} {
         set shape [dict get $raw output_shape];lassign $shape rows columns
         if {[llength $shape]!=2||![string is integer -strict $rows]||![string is integer -strict $columns]||$rows<1||$columns<1} {error {Numeric returned an invalid reduction output shape}}
@@ -1424,24 +1647,29 @@ proc ::GX::ScientificWorksheet::_signalCaptureSpec {meta args options} {
     if {[dict size $lineage]} {dict set provenance source_variables [dict keys $lineage]}
     return [dict create operation $operation context $context provenance $provenance profile [dict get $contract profile]]
 }
+proc ::GX::ScientificWorksheet::_spectralStatistics {model operation raw context provenance} {
+    set count [llength [dict get $raw frequency_hz]]
+    if {$count < 1 || $count != [dict get $raw bin_count]} {error {Frequency coordinates differ from the reported spectral bin count}}
+    if {$count == 1} {return [::GX::StatisticsV1::fromNumeric $model $operation $raw $context {} $provenance]}
+    if {$count > 8192} {error {A Worksheet statistical table supports at most 8192 spectral bins. Use the saved Worksheet Signal operation for a managed spectral resource}}
+    set common $raw
+    set columns {}
+    dict for {field quantity} [::GX::StatisticsV1::numericFieldMap $operation] {
+        if {$field in {frequency_hz psd_real psd_imaginary asd value_real value_imaginary}} {
+            dict set columns $field [dict get $raw $field]
+            dict unset common $field
+        } else {
+            dict set provenance worksheet_field_shapes $field {1 1}
+        }
+    }
+    set rows {}
+    for {set i 0} {$i < $count} {incr i} {lappend rows row_$i}
+    return [::GX::StatisticsV1::fromNumericColumns $model $operation $rows $columns $common $context $provenance]
+}
 proc ::GX::ScientificWorksheet::_signalStatistics {spec raw} {
     if {[dict get $spec profile] eq "signal_spectral"} {
         set contract [::GX::SignalAPIv1::statisticalContract [dict get $spec operation]]
-        set columns {};set common $raw;set count 0
-        foreach field {frequency_hz psd_real psd_imaginary asd value_real value_imaginary} {
-            if {[dict exists $raw $field]&&[llength [dict get $raw $field]]>1} {
-                dict set columns $field [dict get $raw $field];set count [llength [dict get $raw $field]];dict unset common $field
-            }
-        }
-        if {$count>8192} {error {Save the Worksheet before calculating a large spectral result}}
-        if {$count} {
-            set rows {};for {set i 0} {$i<$count} {incr i} {lappend rows row_$i}
-            set provenance [dict get $spec provenance]
-            dict for {field quantity} [::GX::StatisticsV1::numericFieldMap [dict get $contract numerical_operation]] {
-                if {[dict exists $common $field]} {dict set provenance worksheet_field_shapes $field {1 1}}
-            }
-            return [::GX::StatisticsV1::fromNumericColumns [dict get $contract model_id] [dict get $contract numerical_operation] $rows $columns $common [dict get $spec context] $provenance]
-        }
+        return [_spectralStatistics [dict get $contract model_id] [dict get $contract numerical_operation] $raw [dict get $spec context] [dict get $spec provenance]]
     }
     return [::GX::SignalAPIv1::interpretResult [dict get $spec operation] $raw [dict get $spec context] [dict get $spec provenance]]
 }
@@ -1452,7 +1680,10 @@ proc ::GX::ScientificWorksheet::_capturedStatisticalFieldMap {statistics} {
 }
 proc ::GX::ScientificWorksheet::_statisticalFieldItem {statistics field {window {}}} {
     set itemKey {}
-    if {[dict get $statistics schema] eq "gxtxt.statistical_result.resource_binding.v1"} {
+    # A captured inline table is also immutable. Revalidating/projecting the
+    # entire table separately for each stored scalar cell is quadratic in its
+    # row count. Cache the exact validated field/window, as for managed resources.
+    if {[dict get $statistics schema] in {gxtxt.statistical_result.resource_binding.v1 gxtxt.statistical_result.table.v1}} {
         variable statisticalItemCache
         set itemKey [list [::GX::interactiveDocumentSessionToken] $statistics $field $window]
         if {[dict exists $statisticalItemCache $itemKey]} {return [dict get $statisticalItemCache $itemKey]}
@@ -1507,6 +1738,34 @@ proc ::GX::ScientificWorksheet::_operationRaw {book name inputs options {model {
     set typedOptions [dict create];set optionItems {}
     dict for {key val} $options {set item [_expressionValue $book $val];dict set optionItems $key $item;dict set typedOptions $key [_typed $item]}
     set provider [dict get $meta provider_id]
+    set worksheetUnits {}
+    set operation [dict get $meta id]
+    if {$provider eq "math.numeric" && $operation in {generalized_least_squares polynomial_gls window_metrics signal_periodogram signal_welch signal_asd signal_coherence signal_cross_psd signal_frf_h1 signal_frf_h2}} {
+        dict set worksheetUnits guided 1
+        # Bare numeric constructors carry no physical unit. An unlabelled
+        # Worksheet reference can denote a physical quantity of unknown unit.
+        foreach nameIn [dict get $meta arguments] expression $inputs operand $args {
+            if {$operand eq {} || [dict get $operand unit] ne {}} continue
+            if {$operation ni {generalized_least_squares polynomial_gls window_metrics} && $nameIn ne "sample_rate"} continue
+            set literal 1
+            foreach token [_tokenize $expression] {
+                lassign $token kind value
+                if {$kind eq "string" || ($kind eq "identifier" && $value ni {matrix vector})} {
+                    set literal 0
+                    break
+                }
+            }
+            if {$literal} {dict set worksheetUnits literals $nameIn 1}
+        }
+        if {$operation in {generalized_least_squares polynomial_gls} && [dict exists $optionItems covariance_unit]} {
+            set item [dict get $optionItems covariance_unit]
+            if {[dict get $item kind] ne "text" || [string trim [dict get $item value]] eq {}} {
+                error {covariance_unit must be a quoted physical unit, including "1" for dimensionless covariance}
+            }
+            dict set worksheetUnits covariance_unit [dict get $item value]
+            dict unset typedOptions covariance_unit
+        }
+    }
     set signalSpec {};if {$provider eq "math.signal"} {set signalSpec [_signalCaptureSpec $meta $args $optionItems]}
     if {$provider eq "math.numeric"} {
         if {[dict exists $meta model_kinds]} {
@@ -1546,7 +1805,7 @@ proc ::GX::ScientificWorksheet::_operationRaw {book name inputs options {model {
     }
     set out [dict create values $result types $types inputs $args]
     if {$provider eq "math.numeric"} {
-        set statistics [_numericStatistics $meta $args $result]
+        set statistics [_numericStatistics $meta $args $result $worksheetUnits]
         if {$statistics ne {}} {dict set out captured_statistics $statistics}
     }
     if {$signalSpec ne {}} {dict set out captured_statistics [_signalStatistics $signalSpec $result]}

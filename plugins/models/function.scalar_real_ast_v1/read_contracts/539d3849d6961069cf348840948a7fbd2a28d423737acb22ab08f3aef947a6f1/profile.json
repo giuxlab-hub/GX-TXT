@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.scalar-real-ast.source.v1",
+  "version": "1.0.0",
+  "provider_id": "function.scalar_real_ast_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.scalar-real-ast.v1",
+  "rule_source_sha256": "0730f25c68a48833db1dae05f9e5da03502876bbe9770d76fd5fb6ea9e83c24e",
+  "backend_manifest": {
+    "path": "plugins/models/function.scalar_real_ast_v1/backend.json",
+    "sha256": "ddccd10669a2107eaeb2b492ef656e5abc28c4f13dcf524b06532fd3f9d368a1"
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_core_mathematical_function_read_service.py",
+  "source_sha256": "345715f52f5a58d77f60f05c7487f6ffd393d7e08c5df1406b64a1ebad9e9bbf",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_read_service_main",
+      "owner_symbol": "main",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Fixed private GUI/read/retained presentation owner. Widget, intent, source, process, reference, proof, callback and original Job/Resource custody are not transferable Script capabilities. Only existing registered Dataset/function APIs remain public.",
+      "source": {
+        "path": "core/python/gxtxt_core_mathematical_function_read_service.py",
+        "sha256": "345715f52f5a58d77f60f05c7487f6ffd393d7e08c5df1406b64a1ebad9e9bbf",
+        "owner_symbol": "main",
+        "source_version": "CURRENT_SOURCE",
+        "line": 19,
+        "end_line": 69,
+        "body_sha256": "d9c041ed2a6c1324841209cf234099fadd0818e4bb346ab2b0249797c0f7f072",
+        "definition_sha256": "c11ed5657dbe6e2ceb746fdcb3d1b5664e13dd38b2a752119eb49aadf86010a1",
+        "function_sha256": "c11ed5657dbe6e2ceb746fdcb3d1b5664e13dd38b2a752119eb49aadf86010a1",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8",
+        "previous_citation": {
+          "path": "core/python/gxtxt_core_mathematical_function_read_service.py",
+          "sha256": "93929019f444ffa3cf51dcb469664e0a0658056238a615d10147eeb9deb56266",
+          "owner_symbol": "main",
+          "source_version": "CURRENT_SOURCE",
+          "line": 19,
+          "end_line": 69,
+          "body_sha256": "bbfae0bfc2de31f260d002663faa307d96fc42372fe1e36db1eb2ea3757a7e34",
+          "definition_sha256": "47d6249f739298017afec771e8597cac90159c91765c06d199d8c1c9003df141",
+          "function_sha256": "47d6249f739298017afec771e8597cac90159c91765c06d199d8c1c9003df141",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "definition_sha256_convention": "python_ast_function_source_utf8"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "functional_qualification": "Private source classification only; no new Script/SDK raw grant or whole GUI/runtime acceptance."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_read_service_unique",
+      "owner_symbol": "unique",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Fixed private GUI/read/retained presentation owner. Widget, intent, source, process, reference, proof, callback and original Job/Resource custody are not transferable Script capabilities. Only existing registered Dataset/function APIs remain public.",
+      "source": {
+        "path": "core/python/gxtxt_core_mathematical_function_read_service.py",
+        "sha256": "345715f52f5a58d77f60f05c7487f6ffd393d7e08c5df1406b64a1ebad9e9bbf",
+        "owner_symbol": "unique",
+        "source_version": "CURRENT_SOURCE",
+        "line": 11,
+        "end_line": 16,
+        "body_sha256": "151ab85c6f1d28f567c05c057f3a9510ca2787d8a8c82cc05c14036a261a77be",
+        "definition_sha256": "23c6c42e880b9406f92e86b916f0c39bf452f64137b31a0505aed73f7018aeb9",
+        "function_sha256": "23c6c42e880b9406f92e86b916f0c39bf452f64137b31a0505aed73f7018aeb9",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8",
+        "previous_citation": {
+          "path": "core/python/gxtxt_core_mathematical_function_read_service.py",
+          "sha256": "93929019f444ffa3cf51dcb469664e0a0658056238a615d10147eeb9deb56266",
+          "owner_symbol": "unique",
+          "source_version": "CURRENT_SOURCE",
+          "line": 11,
+          "end_line": 16,
+          "body_sha256": "151ab85c6f1d28f567c05c057f3a9510ca2787d8a8c82cc05c14036a261a77be",
+          "definition_sha256": "23c6c42e880b9406f92e86b916f0c39bf452f64137b31a0505aed73f7018aeb9",
+          "function_sha256": "23c6c42e880b9406f92e86b916f0c39bf452f64137b31a0505aed73f7018aeb9",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "definition_sha256_convention": "python_ast_function_source_utf8"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "functional_qualification": "Private source classification only; no new Script/SDK raw grant or whole GUI/runtime acceptance."
+    }
+  ]
+}

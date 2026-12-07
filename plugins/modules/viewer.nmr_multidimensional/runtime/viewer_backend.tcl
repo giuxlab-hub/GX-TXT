@@ -3,7 +3,9 @@ namespace eval ::GX::NmrMultiViewer {
     variable window .nmr_multidimensional_viewer
     variable worker [file normalize [file join [file dirname [info script]] .. .. acq.nmr_multidimensional runtime nmr_pipe_worker.py]]
     variable state
-    array set state {dataset_id {} planeLabel F1/F2 i0 0 i1 0 i2 0 threshold 0.08 levels 8 positive 1 negative 1 xlim {} ylim {} publicationId {} hasSaved 0 status {Choose a spectrum.}}
+    variable stateSession {}
+    variable defaults {dataset_id {} planeLabel F1/F2 i0 0 i1 0 i2 0 threshold 0.08 levels 8 positive 1 negative 1 xlim {} ylim {} publicationId {} hasSaved 0 status {Choose a spectrum.}}
+    array set state $defaults
     variable photo ""
     variable bbox {}
     variable xbounds {}
@@ -14,6 +16,28 @@ namespace eval ::GX::NmrMultiViewer {
 proc ::GX::NmrMultiViewer::_session {} {
     if {![info exists ::GX::currentSession] || $::GX::currentSession eq ""} {error "Open a Session first"}
     return $::GX::currentSession
+}
+proc ::GX::NmrMultiViewer::_requireViewSession {} {
+    variable stateSession
+    if {$stateSession eq {} || [catch {::GX::interactiveDocumentSessionToken} current] || $current ne $stateSession} {
+        error {The NMR view belongs to a previous Session. Reopen NMR Contours in the current Session.}
+    }
+}
+proc ::GX::NmrMultiViewer::_sessionChanged {args} {
+    variable window
+    if {[winfo exists $window] && [catch {_requireViewSession}]} {
+        destroy $window
+    }
+}
+proc ::GX::NmrMultiViewer::_windowClosed {widget} {
+    variable window
+    variable photo
+    if {$widget ne $window} {return}
+    trace remove variable ::GX::currentSession {write unset} ::GX::NmrMultiViewer::_sessionChanged
+    if {$photo ne {}} {
+        image delete $photo
+        set photo {}
+    }
 }
 proc ::GX::NmrMultiViewer::_metadata {id} {
     return [::GX::datasetMetadataRead [_session] $id]
@@ -36,10 +60,17 @@ proc ::GX::NmrMultiViewer::_runWorker {args} {
     set python [::GX::runtimeToolRequired python]
     set raw [exec $python -B $worker {*}$args]
     set out [dict create]
-    foreach line [split [string trim $raw] "\n"] {
+    foreach line [split [string trimright $raw "\r\n"] "\n"] {
         if {$line eq ""} continue
-        lassign [split $line "\t"] key encoded
-        if {$key eq "" || $encoded eq ""} {error "NMR worker returned malformed output"}
+        set fields [split $line "\t"]
+        lassign $fields key encoded
+        if {[llength $fields] != 2 || $key eq "" || [dict exists $out $key]} {
+            error "NMR worker returned malformed output"
+        }
+        # A rendered plane can legitimately have no positive peak candidates.
+        if {$encoded eq "" && !([lindex $args 0] eq "render" && $key eq "peak_table")} {
+            error "NMR worker returned malformed output"
+        }
         dict set out $key [encoding convertfrom utf-8 [binary decode base64 -strict $encoded]]
     }
     return $out
@@ -222,6 +253,10 @@ proc ::GX::NmrMultiViewer::_reset {} {
 proc ::GX::NmrMultiViewer::_statePath {} {return [file join [_session] metadata nmr_multidimensional_viewer.ini]}
 proc ::GX::NmrMultiViewer::saveState {} {
     variable state
+    _requireViewSession
+    if {$state(dataset_id) eq {} || [catch {_metadata $state(dataset_id)} meta] || ![dict exists $meta nmr_multi.dimensions]} {
+        error {Select an acquired multidimensional NMR Dataset before saving its view.}
+    }
     set path [_statePath]
     file mkdir [file dirname $path]
     set ch [::open $path w]
@@ -250,6 +285,7 @@ proc ::GX::NmrMultiViewer::loadState {} {
 }
 proc ::GX::NmrMultiViewer::publish {kind id} {
     variable state
+    _requireViewSession
     if {$kind ni {plane projection_max profile_x profile_y}} {error "Unsupported NMR extraction '$kind'"}
     if {![regexp {^[A-Za-z0-9][A-Za-z0-9._-]*$} $id]} {error "Enter a valid output Dataset ID"}
     set session [_session]
@@ -337,16 +373,30 @@ proc ::GX::NmrMultiViewer::_publishSafely {kind} {
 proc ::GX::NmrMultiViewer::open {context} {
     variable window
     variable state
+    variable stateSession
+    variable defaults
     package require Tk
+    set current [::GX::interactiveDocumentSessionToken]
+    if {$current ne $stateSession} {
+        if {[winfo exists $window]} {destroy $window}
+        array unset state
+        array set state $defaults
+        set stateSession {}
+    }
     set ids [datasets]
     if {![llength $ids]} {error "No acquired 2-D or 3-D NMR Dataset is available"}
+    set stateSession $current
     catch {loadState}
     if {$state(dataset_id) ni $ids} {set state(dataset_id) [lindex $ids 0]}
-    if {[dict exists $context open_context dataset_id] && [dict get $context open_context dataset_id] in $ids} {
-        set state(dataset_id) [dict get $context open_context dataset_id]
+    if {[dict exists $context open_context dataset_id]} {
+        set requested [dict get $context open_context dataset_id]
+        if {$requested ni $ids} {error {The requested Dataset has no available acquired NMR spectrum}}
+        set state(dataset_id) $requested
     }
     catch {destroy $window}
     toplevel $window
+    bind $window <Destroy> [list ::GX::NmrMultiViewer::_windowClosed %W]
+    trace add variable ::GX::currentSession {write unset} ::GX::NmrMultiViewer::_sessionChanged
     wm title $window {Multidimensional NMR Viewer}
     wm geometry $window 1230x930+10+10
     ttk::frame $window.controls -padding 8

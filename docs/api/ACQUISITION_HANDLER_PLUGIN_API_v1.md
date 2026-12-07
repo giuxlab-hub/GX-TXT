@@ -930,3 +930,24 @@ The normal Configuration owner and shared project Test form apply these implicit
 bounds unless the producer declares a narrower range. Programmatic ModuleCfg
 inspection is checked again at admission. General UI Field bignums, typed
 scientific uint64 payloads and the existing codec ABI keep their domains.
+
+The normal shared Script Bridge exposes the existing
+`ACQUISITION_HANDLER_PLUGIN_API_v1` version1, provider `CORE`, operation
+`acquisitionHandlerAuthorityBusy` with **zero arguments**. It calls the original
+observer with its existing runtime Session and returns one logical Boolean.
+Runtime/current-Session equality and the original Session-generation token are
+checked before and after the call. Supplied Session paths, contexts, callbacks,
+phase values and other extra arguments are refused.
+
+This value is **interpreter-local**: it reports only requests admitted by the
+same actual Host interpreter in which the call runs. A worker result does not
+observe or mirror a separate GUI/admitting process. In particular, false from a
+fresh worker does not establish that a parent GUI import is idle. The value is
+an instantaneous advisory observation, not a retained availability receipt,
+Dataset lock or permission to mutate a Dataset. Original Dataset Authority
+transaction and recovery guards remain authoritative.
+
+The raw Tcl method still requires one Session value, compares exact Session text
+and returns false for unmatched text. The zero-argument runtime-Session projection
+is narrower than that raw contract; it neither replaces other admitting-host
+profiles nor exposes import, cancellation, callbacks or request-map contents.

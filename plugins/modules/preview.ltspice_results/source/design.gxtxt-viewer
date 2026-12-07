@@ -1,0 +1,58 @@
+schema gxtxt.viewer_design.v1
+title {LTspice Simulation Preview}
+module_id preview.ltspice_results
+provider_id ltspice_results
+version 1.0.0
+geometry 1100x720
+target preview
+preview {dataset_contracts {table.generic;timeseries.table;document.text} view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    draw {arguments {window action} effect presentation}
+    exact {arguments {window action} effect presentation}
+    measure_plot {arguments {window action} effect presentation}
+    sample_count {arguments {window action} effect presentation}
+    sample_spacing {arguments {window action} effect presentation}
+    log_original {arguments {window action} effect presentation}
+    netlist {arguments {window action} effect presentation}
+}
+components {
+    {id header type label parent toolbar properties {wraplength 900} layout {row 0 column 0 weight 1 sticky ew padding 8}}
+    {id main_tabs type tabs parent canvas properties {} layout {row 0 column 0 weight 1 sticky nsew padding 0}}
+    {id overview_tab type tab parent main_tabs properties {title Overview} layout {}}
+    {id overview_table type table parent overview_tab properties {columns {Item Detail} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id netlist_button type action parent overview_tab properties {label {Open Netlist Dataset} action netlist} layout {row 1 column 0 sticky w padding 4}}
+    {id waveform_tab type tab parent main_tabs properties {title Waveforms} layout {}}
+    {id quantity_label type label parent waveform_tab properties {text Quantity} layout {row 0 column 0 sticky w}}
+    {id quantity type combobox parent waveform_tab properties {choices {Choose} width 18} layout {row 0 column 1 sticky ew}}
+    {id run_label type label parent waveform_tab properties {text Run} layout {row 0 column 2 sticky w}}
+    {id run type combobox parent waveform_tab properties {choices {1} width 8} layout {row 0 column 3 sticky ew}}
+    {id draw_button type action parent waveform_tab properties {label {Show waveform} action draw} layout {row 0 column 4 sticky w padding 4}}
+    {id exact_button type action parent waveform_tab properties {label {Exact samples…} action exact} layout {row 0 column 5 sticky w padding 4}}
+    {id first_label type label parent waveform_tab properties {text {First row in run}} layout {row 1 column 0 sticky w}}
+    {id first_row type entry parent waveform_tab properties {width 12} layout {row 1 column 1 sticky w padding 4}}
+    {id length_label type label parent waveform_tab properties {text {Rows to plot}} layout {row 1 column 2 sticky w}}
+    {id row_length type entry parent waveform_tab properties {width 12} layout {row 1 column 3 sticky w padding 4}}
+    {id wave_panel type panel parent waveform_tab properties {} layout {row 2 column 0 columnspan 6 sticky nsew weight 1}}
+    {id wave_notice type label parent waveform_tab properties {wraplength 900} layout {row 3 column 0 columnspan 6 sticky ew}}
+    {id sampling_tab type tab parent main_tabs properties {title Sampling} layout {}}
+    {id sampling_note type label parent sampling_tab properties {text {Intervals between saved samples. LTspice waveform compression may omit solver steps.} wraplength 900} layout {row 0 column 0 columnspan 2 sticky ew padding 6}}
+    {id sampling_stats type table parent sampling_tab properties {columns {Step Minimum Maximum Mean {Positive intervals} {Zero intervals}} scrollbars both} layout {row 1 column 0 sticky nsew weight 1}}
+    {id sampling_histogram type table parent sampling_tab properties {columns {Step {Interval range (log decades)} Count} scrollbars both} layout {row 1 column 1 sticky nsew weight 1}}
+    {id sampling_count_button type action parent sampling_tab properties {label {Plot sample distribution…} action sample_count} layout {row 2 column 0 sticky w padding 4}}
+    {id sampling_spacing_button type action parent sampling_tab properties {label {Plot saved intervals…} action sample_spacing} layout {row 2 column 1 sticky w padding 4}}
+    {id steps_tab type tab parent main_tabs properties {title Steps} layout {}}
+    {id steps_panel type panel parent steps_tab properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id measurements_tab type tab parent main_tabs properties {title Measurements} layout {}}
+    {id measure_panel type panel parent measurements_tab properties {} layout {row 0 column 0 columnspan 5 sticky nsew weight 1}}
+    {id measure_x_label type label parent measurements_tab properties {text {X variable}} layout {row 1 column 0 sticky w}}
+    {id measure_x type combobox parent measurements_tab properties {choices {Choose} width 15} layout {row 1 column 1 sticky ew}}
+    {id measure_y_label type label parent measurements_tab properties {text Measurement} layout {row 1 column 2 sticky w}}
+    {id measure_y type combobox parent measurements_tab properties {choices {Choose} width 18} layout {row 1 column 3 sticky ew}}
+    {id measure_button type action parent measurements_tab properties {label {Plot measurements…} action measure_plot} layout {row 1 column 4 sticky w padding 4}}
+    {id diagnostics_tab type tab parent main_tabs properties {title Diagnostics} layout {}}
+    {id diagnostics_panel type panel parent diagnostics_tab properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id original_button type action parent diagnostics_tab properties {label {Original LOG…} action log_original} layout {row 1 column 0 sticky w padding 4}}
+    {id status type label parent footer properties {wraplength 900} layout {row 0 column 0 sticky ew weight 1 padding 8}}
+}

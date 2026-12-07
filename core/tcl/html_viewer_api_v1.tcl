@@ -1,3 +1,5 @@
+# Script Bridge operation policy: html_viewer_api_v1.script_bridge_policy.json
+# Original metadata and inert render projections; interactive host lifetimes remain separately owned.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Compatibility facade retained when the existing HTML Viewer is rebuilt with
 # the official C++ Workspace. The shared document owner remains authoritative.

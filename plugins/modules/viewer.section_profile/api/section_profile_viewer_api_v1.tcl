@@ -1,15 +1,18 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: section_profile_viewer_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Interactive section/profile viewer. All scientific transforms go through the
 # public NUMERIC_API geometry family; no private mesh cutting is performed here.
 namespace eval ::GX::SectionProfile {
-    variable version 1.0.0
+    variable version 1.1.2
     variable state
-    array set state {}
+    array set state {generation 0 lifetime 0}
 }
 
 proc ::GX::SectionProfile::_get {key {default ""}} {
     variable state
-    expr {[info exists state($key)] ? $state($key) : $default}
+    if {[info exists state($key)]} {return $state($key)}
+    return $default
 }
 proc ::GX::SectionProfile::_set {key value} {
     variable state
@@ -50,6 +53,7 @@ proc ::GX::SectionProfile::_parseVec {value} {
     return [_vec $out]
 }
 proc ::GX::SectionProfile::_formatVec {value} {join $value {, }}
+proc ::GX::SectionProfile::_originEntryValue {value} {format %.8g $value}
 proc ::GX::SectionProfile::_syncOriginControls {} {
     set frame [_get frame ""]
     if {$frame eq ""} return
@@ -61,7 +65,7 @@ proc ::GX::SectionProfile::_syncOriginControls {} {
             if {$w ne "" && [winfo exists $w.plane.position.$axis]} {
                 $w.plane.position.$axis configure -from [expr {min(-100.0,$value-10.0)}] -to [expr {max(100.0,$value+10.0)}]
             }
-            _set origin_$axis [format %.8g $value]
+            _set origin_$axis [_originEntryValue $value]
         }
     } finally {_set coordinate_syncing 0}
 }
@@ -72,9 +76,13 @@ proc ::GX::SectionProfile::_moveAxis {axis} {
     set frame [_get frame ""]
     if {$frame eq ""} {set frame [_applyPlane]}
     set origin [dict get $frame origin]
-    lset origin [lsearch -exact {x y z} $axis] $value
+    set index [lsearch -exact {x y z} $axis]
+    set coordinate [lindex $origin $index]
+    # Focus can leave an unchanged, rounded entry while the frame holds more digits.
+    if {$value == $coordinate || $value == [_originEntryValue $coordinate]} {return $frame}
+    lset origin $index $value
     set frame [_frame $origin [dict get $frame normal] [dict get $frame u_axis]]
-    _set frame $frame
+    _commitFrame $frame
     _set origin [_formatVec [dict get $frame origin]]
     _set plane_interaction_source controls
     _syncOriginControls
@@ -88,15 +96,29 @@ proc ::GX::SectionProfile::_scheduleAxis {axis args} {
     if {$pending ne ""} {after cancel $pending}
     _set axis_after_$axis [after 80 [list ::GX::SectionProfile::_invoke [list ::GX::SectionProfile::_moveAxis $axis]]]
 }
+proc ::GX::SectionProfile::_orientationEntry {axis event} {
+    variable state
+    if {$event eq "enter"} {
+        set state(angle_before_edit,$axis) $state($axis)
+        return
+    }
+    if {$event eq "leave" && [info exists state(angle_before_edit,$axis)] &&
+            $state(angle_before_edit,$axis) eq $state($axis)} {return}
+    _orientPlane
+    set state(angle_before_edit,$axis) $state($axis)
+}
 proc ::GX::SectionProfile::_scheduleOrientation {args} {
     set pending [_get orientation_after ""]
     if {$pending ne ""} {after cancel $pending}
     _set orientation_after [after 80 [list ::GX::SectionProfile::_invoke ::GX::SectionProfile::_orientPlane]]
 }
 proc ::GX::SectionProfile::_geometry {action a b c {options ""}} {
+    set generation [_get generation]
     ::GX::modulePublicApiActivate math.numeric NUMERIC_API_v1
     if {$options eq ""} {set options [::GX::ScientificTransportv1::struct [dict create]]}
-    return [::GX::NumericAPIv1::foundation geometry $action $a $b $c $options]
+    set result [::GX::NumericAPIv1::foundation geometry $action $a $b $c $options]
+    if {$generation != [_get generation]} {error "Section inputs changed during the geometry operation."}
+    return $result
 }
 proc ::GX::SectionProfile::_frame {origin normal {hint {}}} {
     set a [_array [_vec $origin]]
@@ -108,6 +130,14 @@ proc ::GX::SectionProfile::_frame {origin normal {hint {}}} {
     }
     return $result
 }
+# The Numeric transport returns a one-row matrix as a flat vector.
+proc ::GX::SectionProfile::_geometryRows {values width} {
+    if {[llength $values] == $width && [llength [lindex $values 0]] == 1} {set values [list $values]}
+    foreach row $values {
+        if {[llength $row] != $width} {error "Geometry result has an unexpected row width (expected $width)"}
+    }
+    return $values
+}
 proc ::GX::SectionProfile::_local {points frame} {
     set basis {}
     for {set i 0} {$i < 3} {incr i} {
@@ -115,30 +145,37 @@ proc ::GX::SectionProfile::_local {points frame} {
     }
     set result [_geometry frame_transform [_array $points] [_array [dict get $frame origin]] [_array $basis]]
     if {![dict exists $result value_real]} {error "NUMERIC geometry frame_transform omitted coordinates"}
-    return [dict get $result value_real]
+    return [_geometryRows [dict get $result value_real] 3]
 }
 proc ::GX::SectionProfile::_datasetIds {} {
-    set out {}
-    foreach id [::GX::sessionInspectionDatasetIds] {
-        set record [::GX::sessionInspectionDataset $id]
-        set format [string tolower [expr {[dict exists $record format] ? [dict get $record format] : ""}]]
-        if {$format in {csv hdf5 h5 obj stl vtp vtu vti step stp ply}} {lappend out $id}
-    }
-    return [lsort -dictionary $out]
+    return [::GX::sessionInspectionDatasetIds {} {csv hdf5 h5 obj stl vtp vtu vti step stp ply}]
 }
 proc ::GX::SectionProfile::_source {datasetId} {
-    set record [::GX::sessionInspectionDataset $datasetId]
-    if {[catch {set payload [::GX::sessionInspectionDatasetPayload $datasetId]}]} {
-        # Older imported geometry records lack canonical_sha256. Resolve the
-        # Session-relative resource through the public safe resource API and
-        # retain its measured digest in publication provenance.
-        if {![dict exists $record path]} {error "Dataset $datasetId has no source payload"}
-        set payload [::GX::sessionInspectionResolveResource [dict get $record path]]
-        dict set payload format [dict get $record format]
-    }
-    set format [string tolower [dict get $payload format]]
+    set lifetime [_get lifetime]
+    set session [::GX::sessionInspectionCurrentSession]
+    set owner [::GX::interactiveDocumentSessionToken]
+    set revision [::GX::datasetRevisionToken $datasetId $session]
+    set record [::GX::sessionInspectionDataset $datasetId $session]
+    set format [string tolower [dict get $record format]]
     set type [expr {$format in {csv hdf5 h5} ? "table" : ($format eq "vti" ? "volume" : "mesh")}]
-    return [dict create id $datasetId record $record payload $payload type $type]
+    # Older local imports predate canonical_sha256. Honor a legacy digest when
+    # recorded, and resolve the original Session resource through its owner.
+    if {[::GX::datasetPublicationV2DictDefault $record canonical_sha256 {}] eq {} &&
+        [::GX::datasetPublicationV2DictDefault $record storage_provider {}] ne "remote"} {
+        set payload [::GX::sessionInspectionResolveResource [dict get $record path] $session [::GX::datasetPublicationV2DictDefault $record sha256 {}]]
+        dict set payload format $format
+    } else {
+        set payload [::GX::sessionInspectionDatasetPayload $datasetId $session]
+    }
+    if {$owner ne [::GX::interactiveDocumentSessionToken] || $lifetime != [_get lifetime]} {error "Session or viewer changed while reading the source Dataset"}
+    return [dict create id $datasetId record $record payload $payload type $type session $session owner $owner revision $revision]
+}
+proc ::GX::SectionProfile::_currentSource {} {
+    set source [_get source]
+    if {$source eq {} || [_get dataset_id] ne [dict get $source id]} {error "Choose a source Dataset"}
+    if {[dict get $source owner] ne [::GX::interactiveDocumentSessionToken] ||
+        $source ne [_source [dict get $source id]] || $source ne [_get source] || [_get dataset_id] ne [dict get $source id]} {error "Source Dataset changed. Refresh and extract a new profile."}
+    return $source
 }
 proc ::GX::SectionProfile::_variables {datasetId} {
     set out {}
@@ -172,7 +209,7 @@ proc ::GX::SectionProfile::_readPoints {datasetId xId yId zId} {
         lappend rows $i
     }
     if {![llength $points]} {error "No finite 3-D source points are available"}
-    return [dict create points $points rows $rows]
+    return [dict create points $points rows $rows variables [list $xId $yId $zId]]
 }
 proc ::GX::SectionProfile::_principal {mode} {
     switch -- $mode {
@@ -241,13 +278,26 @@ proc ::GX::SectionProfile::nativeInteraction {event} {
     if {[catch {dict size $event}]} {error "Native 3D interaction event must be a dictionary"}
     set w [_get window]
     if {$w eq "" || ![winfo exists $w]} {return}
+    set source [_get source]
+    if {$source eq {} || ![dict exists $event dataset_binding]} return
+    set binding [dict get $event dataset_binding]
+    if {$binding eq {} || [dict get $binding session_token] ne [dict get $source owner] ||
+            [dict get $binding dataset_id] ne [dict get $source id] ||
+            [dict get $binding sha256] ne [dict get $source payload sha256] ||
+            [dict get $binding revision] ne [dict get $source revision]} return
+    set generation [_get generation]
+    if {[catch {::GX::datasetRevisionToken [dict get $source id] [dict get $source session]} revision] ||
+            $revision ne [dict get $binding revision] || $generation != [_get generation] ||
+            $source ne [_get source] || [dict get $binding session_token] ne [::GX::interactiveDocumentSessionToken]} return
+    if {[dict get $source type] eq "table" &&
+            [dict get $binding coordinates] ne [list [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]} return
     if {![dict exists $event event]} {error "Native 3D interaction event has no type"}
     switch -- [dict get $event event] {
         plane {
             foreach key {origin normal u_axis} {if {![dict exists $event $key]} {error "Native plane event omitted $key"}}
             set frame [_frame [_vec [dict get $event origin]] [_vec [dict get $event normal]] [_vec [dict get $event u_axis]]]
-            _set frame $frame
-            _set plane_mode arbitrary
+            _commitFrame $frame
+            _recordPlaneMode arbitrary
             _set plane_interaction_source native_mouse
             _set origin [_formatVec [dict get $frame origin]]
             _set normal [_formatVec [dict get $frame normal]]
@@ -300,7 +350,7 @@ proc ::GX::SectionProfile::_unsubscribeNative {} {
     }
     _set native_subscribed 0
 }
-proc ::GX::SectionProfile::_planeFromMode {mode} {
+proc ::GX::SectionProfile::_planeFromMode {mode {roll 0}} {
     set points [_selectedPoints]
     switch -- $mode {
         XY - XZ - YZ {lassign [_principal $mode] origin normal; return [_frame $origin $normal]}
@@ -332,7 +382,7 @@ proc ::GX::SectionProfile::_planeFromMode {mode} {
             set tangent [_geometry trajectory_tangent [_array $all] [_array [list [expr {$index+1}]]] [::GX::ScientificTransportv1::empty]]
             set direction [dict get $tangent tangent]
             if {$mode eq "curve_normal"} {return [_frame $point $direction]}
-            set radians [expr {double([_get roll 0])*acos(-1)/180.0}]
+            set radians [expr {double($roll)*acos(-1)/180.0}]
             set result [_geometry plane_containing_tangent [_array $point] [_array $direction] [_array [list $radians]]]
             return [_frame [dict get $result origin] [dict get $result normal] [dict get $result u_axis]]
         }
@@ -350,11 +400,28 @@ proc ::GX::SectionProfile::_planeFromMode {mode} {
         default {error "Unknown plane mode $mode"}
     }
 }
+proc ::GX::SectionProfile::_commitFrame {frame {distance 0}} {
+    if {$frame ne [_get frame] || $distance != [_get applied_offset 0]} {
+        _invalidateOutput
+    }
+    _set frame $frame
+    _set applied_offset $distance
+}
+proc ::GX::SectionProfile::_recordPlaneMode {mode {roll 0}} {
+    _invalidateOutput
+    _set applied_plane_mode $mode
+    _set applied_angles {}
+    if {$mode eq "curve_tangent_roll"} {_set applied_angles [dict create roll $roll]}
+    _set frame_source_bound [expr {$mode in {three_points best_fit curve_normal curve_tangent_roll surface_tangent dataset_plane}}]
+    _set plane_mode $mode
+}
 proc ::GX::SectionProfile::_applyPlane {{mode ""}} {
     if {$mode eq ""} {set mode [_get plane_mode XY]}
-    set frame [_planeFromMode $mode]
-    _set frame $frame
-    _set plane_mode $mode
+    set roll [_get roll 0]
+    set frame [_planeFromMode $mode $roll]
+    _cancelPlaneTimers
+    _commitFrame $frame
+    _recordPlaneMode $mode $roll
     _set plane_interaction_source controls
     _set origin [_formatVec [dict get $frame origin]]
     _set normal [_formatVec [dict get $frame normal]]
@@ -364,15 +431,35 @@ proc ::GX::SectionProfile::_applyPlane {{mode ""}} {
     _status "Plane set: $mode"
     return $frame
 }
+proc ::GX::SectionProfile::_applyOffset {} {
+    variable state
+    return [_offsetPlane $state(offset)]
+}
 proc ::GX::SectionProfile::_offsetPlane {distance} {
-    set frame [_get frame ""]
-    if {$frame eq ""} {set frame [_applyPlane]}
-    set result [_geometry plane_offset [_array [dict get $frame origin]] [_array [dict get $frame normal]] [_array [list $distance]]]
-    set frame [_frame [dict get $result origin] [dict get $frame normal] [dict get $frame u_axis]]
-    _set frame $frame
+    if {![string is double -strict $distance] || [catch {expr {double($distance)}} step] || !($step > -Inf && $step < Inf)} {
+        error "Plane offset must be a finite distance"
+    }
+    set frame [_get frame]
+    set initialize [expr {$frame eq ""}]
+    if {$initialize} {
+        set mode [_get plane_mode XY]
+        set roll [_get roll 0]
+        set frame [_planeFromMode $mode $roll]
+    }
+    set result [_geometry plane_offset [_array [dict get $frame origin]] [_array [dict get $frame normal]] [_array [list $step]]]
+    # Translation changes only the origin of the held scientific frame.
+    dict set frame origin [_vec [dict get $result origin]]
+    _commitFrame $frame $step
+    if {$initialize} {
+        _recordPlaneMode $mode $roll
+        _set normal [_formatVec [dict get $frame normal]]
+        _set u_hint [_formatVec [dict get $frame u_axis]]
+    }
+    _set plane_interaction_source controls
     _set origin [_formatVec [dict get $frame origin]]
     _syncOriginControls
     _syncNativePlane
+    _status "Applied plane offset $step along the current normal"
     return $frame
 }
 proc ::GX::SectionProfile::_orientPlane {} {
@@ -383,7 +470,12 @@ proc ::GX::SectionProfile::_orientPlane {} {
     foreach degree $degrees {lappend radians [expr {double($degree)*acos(-1)/180.0}]}
     set result [_geometry plane_orient [_array [dict get $frame origin]] [_array $radians] [::GX::ScientificTransportv1::empty]]
     set frame [_frame [dict get $frame origin] [dict get $result normal] [dict get $result u_axis]]
-    _set frame $frame
+    _commitFrame $frame
+    lassign $degrees azimuth elevation roll
+    set angles [dict create azimuth $azimuth elevation $elevation roll $roll]
+    if {$angles ne [_get applied_angles]} {_invalidateOutput}
+    _set applied_angles $angles
+    _set plane_interaction_source controls
     _set normal [_formatVec [dict get $frame normal]]
     _set u_hint [_formatVec [dict get $frame u_axis]]
     _syncNativePlane
@@ -394,7 +486,9 @@ proc ::GX::SectionProfile::_flipPlane {} {
     if {$frame eq ""} {set frame [_applyPlane]}
     set result [_geometry plane_flip [_array [dict get $frame origin]] [_array [dict get $frame normal]] [_array [dict get $frame u_axis]]]
     set frame [_frame [dict get $frame origin] [dict get $result normal] [dict get $frame u_axis]]
-    _set frame $frame
+    _commitFrame $frame
+    _set applied_angles {}
+    _set plane_interaction_source controls
     _set normal [_formatVec [dict get $frame normal]]
     _syncNativePlane
     return $frame
@@ -406,7 +500,9 @@ proc ::GX::SectionProfile::_centerPlane {} {
     set frame [_get frame ""]
     if {$frame eq ""} {set frame [_applyPlane]}
     set frame [_frame [dict get $result centroid] [dict get $frame normal] [dict get $frame u_axis]]
-    _set frame $frame
+    _commitFrame $frame
+    _set frame_source_bound 1
+    _set plane_interaction_source controls
     _set origin [_formatVec [dict get $frame origin]]
     _syncOriginControls
     _syncNativePlane
@@ -426,41 +522,151 @@ proc ::GX::SectionProfile::_openNative {} {
     ::GX::viewerOpen viewer.native_3d native_3d [dict create dataset_id [dict get $source id]]
     _syncNativePlane
 }
-proc ::GX::SectionProfile::_sourceChanged {} {
-    set datasetId [_get dataset_id]
-    if {$datasetId eq ""} return
-    set source [_source $datasetId]
-    _set source $source
-    _clearPicks
-    set session [::GX::sessionInspectionCurrentSession]
-    _set source_metadata [::GX::datasetMetadataRead $session $datasetId]
-    if {[dict get $source type] eq "table"} {
-        set variables [_variables $datasetId]
-        foreach axis {x y z} {
-            set w [_get window]
-            $w.vars.$axis configure -values $variables
-            set candidate [_get ${axis}_variable_id]
-            if {$candidate ni $variables} {
-                set index [expr {$axis eq "x" ? 0 : ($axis eq "y" ? 1 : 2)}]
-                _set ${axis}_variable_id [lindex $variables $index]
-            }
-        }
-        _loadPointList
-    } else {
-        _set source_points [dict create]
-        foreach axis {x y z} {_set ${axis}_variable_id ""}
-        set w [_get window]
-        if {$w ne "" && [winfo exists $w.points_frame.points]} {$w.points_frame.points delete [$w.points_frame.points children {}]}
+proc ::GX::SectionProfile::_invalidateOutput {} {
+    variable state
+    incr state(generation)
+    _set output {}
+    set w [_get window]
+    if {$w ne {} && [winfo exists $w.preview]} {$w.preview delete all}
+}
+proc ::GX::SectionProfile::_clearSource {} {
+    set w [_get window]
+    _invalidateOutput
+    if {[_get frame_source_bound 0]} {
+        foreach field {frame origin normal u_hint applied_plane_mode applied_angles} {_set $field {}}
+        _set applied_offset 0
+        _set frame_source_bound 0
     }
-    _status "Source: $datasetId ([dict get $source type])"
+    foreach field {source source_metadata source_points native_picks picked_normal} {_set $field {}}
+    foreach axis {x y z} {
+        _set ${axis}_variable_id {}
+        if {$w ne {} && [winfo exists $w.vars.$axis]} {$w.vars.$axis configure -values {}}
+    }
+    foreach tree {points_frame.points picks.points} {
+        if {$w ne {} && [winfo exists $w.$tree]} {$w.$tree delete [$w.$tree children {}]}
+    }
+}
+proc ::GX::SectionProfile::_cancelPlaneTimers {} {
+    foreach key {axis_after_x axis_after_y axis_after_z orientation_after} {
+        if {[_get $key] ne {}} {after cancel [_get $key]; _set $key {}}
+    }
+}
+proc ::GX::SectionProfile::_sessionChanged {name index operation} {
+    if {$operation eq "unset"} {
+        trace add variable ::GX::currentSession {write unset} ::GX::SectionProfile::_sessionChanged
+    }
+    if {[catch {::GX::interactiveDocumentSessionToken} owner]} {set owner {}}
+    if {$owner ne [_get catalog_owner]} {_resetSession $owner}
+}
+proc ::GX::SectionProfile::_resetSession {owner} {
+    _cancelPlaneTimers
+    variable state
+    incr state(lifetime)
+    _clearSource
+    _set catalog_owner $owner
+    _set dataset_id {}
+    set w [_get window]
+    $w.source.dataset configure -values {}
+    foreach {key value} {frame {} applied_plane_mode {} applied_angles {} frame_source_bound 0
+            plane_mode XY origin {0, 0, 0} normal {0, 0, 1} u_hint {1, 0, 0}
+            applied_offset 0 offset 0 azimuth 0 elevation 0 roll 0 origin_x 0 origin_y 0 origin_z 0} {
+        _set $key $value
+    }
+    _status "Session changed. Choose a source Dataset and extract a new profile."
+}
+proc ::GX::SectionProfile::_draftChanged {key args} {
+    if {[_get output] eq {}} return
+    if {$key eq "slab_tolerance" && [_get extraction_mode] ne "slab_projection"} return
+    if {![catch {_extractionInputs} current] && $current eq [dict get [_get output] inputs]} return
+    _invalidateOutput
+    if {$key eq "plane_mode"} {
+        _status "Definition changed. Press Set plane before extracting a new profile."
+    } else {
+        _status "Extraction settings changed. Extract a new profile."
+    }
+}
+proc ::GX::SectionProfile::_refreshSources {{reload 1}} {
+    set combo [_get window].source.dataset
+    try {
+        set owner [::GX::interactiveDocumentSessionToken]
+        set ids [_datasetIds]
+    } on error {message options} {
+        $combo configure -values {}
+        _set dataset_id {}
+        _clearSource
+        return -options $options $message
+    }
+    if {[_get catalog_owner] ne {} && [_get catalog_owner] ne $owner} {_resetSession $owner}
+    $combo configure -values $ids
+    set id [_get dataset_id]
+    if {[_get catalog_owner] ne $owner || ($id ne {} && $id ni $ids)} {
+        _set dataset_id {}
+        _clearSource
+        _status "Choose a source Dataset"
+    } elseif {$id ne {} && $reload} {
+        _sourceChanged
+    }
+    _set catalog_owner $owner
+    return $ids
+}
+proc ::GX::SectionProfile::_sourceChanged {} {
+    set id [_get dataset_id]
+    if {$id eq {}} {_clearSource; return}
+    set lifetime [_get lifetime]
+    try {
+        set source [_source $id]
+        if {$source eq [_get source]} {
+            if {[dict get $source type] eq "table" && [_get source_points] eq {}} {_loadPointList}
+            return
+        }
+        set previous {}
+        foreach axis {x y z} {lappend previous [_get ${axis}_variable_id]}
+        _clearSource
+        _set source $source
+        _set source_metadata [::GX::datasetMetadataRead [dict get $source session] $id]
+        if {[dict get $source type] eq "table"} {
+            set variables [_variables $id]
+            set w [_get window]
+            foreach axis {x y z} choice $previous index {0 1 2} {
+                $w.vars.$axis configure -values $variables
+                _set ${axis}_variable_id [expr {$choice in $variables ? $choice : [lindex $variables $index]}]
+            }
+            _loadPointList
+        }
+        _currentSource
+        _status "Source: $id ([dict get $source type])"
+    } on error {message options} {
+        if {$lifetime == [_get lifetime] && $id eq [_get dataset_id]} {_clearSource}
+        return -options $options $message
+    }
 }
 proc ::GX::SectionProfile::_loadPointList {} {
     set source [_get source ""]
     if {$source eq "" || [dict get $source type] ne "table"} return
-    set data [_readPoints [dict get $source id] [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]
-    _set source_points $data
+    _invalidateOutput
+    set previous [_get source_points]
+    set variables [list [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]
+    if {[dict exists $previous variables] && $variables ne [dict get $previous variables]} {
+        _clearPicks
+        if {[_get frame_source_bound 0] && [_get applied_plane_mode] ne "dataset_plane"} {
+            _set frame {}
+            _set applied_plane_mode {}
+            _set applied_angles {}
+            _set applied_offset 0
+        }
+    }
+    _set source_points {}
     set w [_get window]
     $w.points_frame.points delete [$w.points_frame.points children {}]
+    foreach axis {x y z} {
+        if {[_get ${axis}_variable_id] eq {}} {_status "Choose X, Y and Z variables"; return}
+    }
+    set generation [_get generation]
+    set data [_readPoints [dict get $source id] {*}$variables]
+    if {$generation != [_get generation] || $source ne [_get source] || $variables ne [list [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]} {
+        error "Source variables changed while loading points. Select the variables again."
+    }
+    _set source_points $data
     set points [dict get $data points]
     set rows [dict get $data rows]
     for {set i 0} {$i < [llength $points]} {incr i} {
@@ -468,13 +674,84 @@ proc ::GX::SectionProfile::_loadPointList {} {
     }
     _status "Loaded [llength $points] finite 3-D rows"
 }
+proc ::GX::SectionProfile::_extractionInputs {} {
+    set mode [_get applied_plane_mode]
+    if {[_get plane_mode] ne $mode} {error "Definition changed. Press Set plane before extracting a new profile."}
+    set frame [_get frame]
+    if {$mode eq "arbitrary"} {
+        foreach field {origin normal} {
+            if {[_parseVec [_get $field]] ne [dict get $frame $field]} {
+                error "Arbitrary plane coordinates changed. Press Set plane before extracting a new profile."
+            }
+        }
+    }
+    set inputs [dict create frame $frame plane_mode $mode offset [_get applied_offset 0] angles [_get applied_angles]]
+    foreach field {x_variable_id y_variable_id z_variable_id extraction_mode plane_interaction_source} {
+        dict set inputs $field [_get $field]
+    }
+    set source [_get source]
+    if {[dict get $source type] eq "table"} {
+        set data [_get source_points]
+        if {![dict exists $data variables] || [dict get $data variables] ne [list [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]} {
+            error "Choose X/Y/Z variables and load their source points before extracting a profile."
+        }
+        if {[_get extraction_mode] eq "slab_projection"} {
+            set raw [_get slab_tolerance]
+            if {![string is double -strict $raw] || [catch {expr {double($raw)}} distance] || !($distance >= 0 && $distance < Inf)} {
+                error "Slab tolerance must be nonnegative and finite"
+            }
+            dict set inputs slab_tolerance $distance
+        }
+    }
+    return $inputs
+}
+proc ::GX::SectionProfile::_trajectoryCrossings {points sourceRows frame} {
+    set result [_geometry trajectory_plane_intersections [_array $points] [_array [dict get $frame origin]] [_array [dict get $frame normal]]]
+    foreach key {points source_row_pairs} {
+        if {![dict exists $result $key]} {error "Trajectory intersection omitted $key"}
+    }
+    set crossings [_geometryRows [dict get $result points] 3]
+    set pairs [_geometryRows [dict get $result source_row_pairs] 2]
+    set hasFractions [dict exists $result fraction]
+    set fractions [::GX::datasetPublicationV2DictDefault $result fraction {}]
+    if {[llength $crossings] != [llength $pairs] || ($hasFractions && [llength $fractions] != [llength $pairs])} {
+        error "Trajectory crossing coordinates and segment provenance have different lengths"
+    }
+    set coordinates {}; set starts {}; set ends {}; set acceptedFractions {}
+    foreach point $crossings pair $pairs fraction $fractions {
+        lassign $pair first last
+        if {![string is integer -strict $first] || ![string is integer -strict $last] ||
+            $first < 1 || $last != $first + 1 || $last > [llength $sourceRows]} {
+            error "Trajectory crossing refers to an invalid source segment"
+        }
+        set start [lindex $sourceRows [expr {$first-1}]]
+        set end [lindex $sourceRows [expr {$last-1}]]
+        # Each provider hit belongs to one pair. A skipped source row breaks that segment.
+        if {$end != $start+1} continue
+        lappend coordinates $point
+        lappend starts $start
+        lappend ends $end
+        if {$hasFractions} {lappend acceptedFractions $fraction}
+    }
+    if {![llength $coordinates]} {
+        if {[lindex $sourceRows end]-[lindex $sourceRows 0]+1 > [llength $sourceRows]} {
+            error "No trajectory intersections on consecutive finite source rows. Missing or nonfinite coordinates break the trajectory."
+        }
+        error "No discrete trajectory intersections with the selected plane."
+    }
+    set extra [dict create source_row_end $ends]
+    if {$hasFractions} {dict set extra crossing_fraction $acceptedFractions}
+    return [dict create points $coordinates rows $starts extra_columns $extra]
+}
 proc ::GX::SectionProfile::_extract {} {
-    set source [_get source ""]
-    if {$source eq ""} {error "Choose a source Dataset"}
+    _invalidateOutput
+    set source [_currentSource]
     set frame [_get frame ""]
     if {$frame eq ""} {set frame [_applyPlane]}
+    set inputs [_extractionInputs]
+    set generation [_get generation]
     set type [dict get $source type]
-    set mode [_get extraction_mode intersection]
+    set mode [dict get $inputs extraction_mode]
     set rows {}
     set triples {}
     set segments {}
@@ -484,11 +761,10 @@ proc ::GX::SectionProfile::_extract {} {
         set data [_get source_points ""]
         if {$data eq ""} {error "Choose X/Y/Z variables"}
         set points [dict get $data points]
-        set local [_local $points $frame]
+        if {$mode in {slab_projection trajectory_projection}} {set local [_local $points $frame]}
         set sourceRows [dict get $data rows]
         if {$mode eq "slab_projection"} {
-            set tolerance [_get slab_tolerance]
-            if {![string is double -strict $tolerance] || $tolerance < 0} {error "Slab tolerance must be nonnegative"}
+            set tolerance [dict get $inputs slab_tolerance]
             for {set i 0} {$i < [llength $local]} {incr i} {
                 set q [lindex $local $i]
                 if {abs([lindex $q 2]) > $tolerance} continue
@@ -506,19 +782,14 @@ proc ::GX::SectionProfile::_extract {} {
                 lappend segments 0
             }
         } elseif {$mode eq "trajectory_intersection"} {
-            set result [_geometry trajectory_plane_intersections [_array $points] [_array [dict get $frame origin]] [_array [dict get $frame normal]]]
-            foreach key {points source_row_pairs} {if {![dict exists $result $key]} {error "Trajectory intersection omitted $key"}}
-            set original [dict get $result points]
-            set local [_local $original $frame]
-            foreach q $local {lappend triples [list [lindex $q 0] [lindex $q 1]]}
-            set rowEnds {}
-            foreach pair [dict get $result source_row_pairs] {
-                lappend rows [lindex $sourceRows [expr {[lindex $pair 0]-1}]]
-                lappend rowEnds [lindex $sourceRows [expr {[lindex $pair 1]-1}]]
+            set crossings [_trajectoryCrossings $points $sourceRows $frame]
+            set original [dict get $crossings points]
+            set rows [dict get $crossings rows]
+            set extraColumns [dict get $crossings extra_columns]
+            foreach q [_local $original $frame] {
+                lappend segments [llength $triples]
+                lappend triples [lrange $q 0 1]
             }
-            for {set i 0} {$i < [llength $triples]} {incr i} {lappend segments $i}
-            dict set extraColumns source_row_end $rowEnds
-            if {[dict exists $result fraction]} {dict set extraColumns crossing_fraction [dict get $result fraction]}
         } else {error "Choose a point-cloud slab projection or trajectory operation"}
     } elseif {$type eq "mesh"} {
         if {$mode ne "intersection"} {error "Meshes use actual plane intersection"}
@@ -553,18 +824,20 @@ proc ::GX::SectionProfile::_extract {} {
         foreach q $local {lappend triples [list [lindex $q 0] [lindex $q 1]]}
         set rows [lrepeat [llength $triples] -1]
         set segments [lrepeat [llength $triples] 0]
-        _set slice_scalar [dict get $result scalar]
-        _set slice_scalar_name [expr {[dict exists $result field_name] ? [dict get $result field_name] : "scalar"}]
+        set scalar [dict get $result scalar]
+        set scalarName [expr {[dict exists $result field_name] ? [dict get $result field_name] : "scalar"}]
     }
     if {![llength $triples]} {error "The chosen plane/mode produced no output points"}
     if {[llength $triples] != [llength $original] || [llength $triples] != [llength $segments]} {error "Section point/identity lengths differ"}
     set output [dict create source $source frame $frame mode $mode uv $triples xyz $original source_rows $rows segment_id $segments \
         extra_columns $extraColumns output_kind [expr {$type eq "volume" ? "scalar_field_2d" : "profile_points_2d"}]]
     if {$type eq "volume"} {
-        if {[llength [_get slice_scalar]] != [llength $triples]} {error "Volume slice scalar/point lengths differ"}
-        dict set output scalar [_get slice_scalar]
-        dict set output scalar_name [_get slice_scalar_name]
+        if {[llength $scalar] != [llength $triples]} {error "Volume slice scalar/point lengths differ"}
+        dict set output scalar $scalar
+        dict set output scalar_name $scalarName
     }
+    if {$source ne [_currentSource] || $inputs ne [_extractionInputs] || $generation != [_get generation]} {error "Extraction inputs changed. Extract a new profile."}
+    dict set output inputs $inputs
     _set output $output
     _preview $output
     _status "Extracted [llength $triples] $mode points"
@@ -596,19 +869,46 @@ proc ::GX::SectionProfile::_preview {output} {
 }
 proc ::GX::SectionProfile::_publish {} {
     set output [_get output ""]
+    set generation [_get generation]
     if {$output eq ""} {error "Extract a section or projection before publication"}
     set id [string trim [_get output_id]]
     if {$id eq ""} {error "Output Dataset ID is required"}
     set source [dict get $output source]
+    set inputs [dict get $output inputs]
+    if {[catch {_currentSource} current] || $current ne $source || [catch {_extractionInputs} settings] || $inputs ne $settings || $generation != [_get generation]} {
+        if {$generation == [_get generation]} {_invalidateOutput}
+        error "Section inputs changed. Refresh the source and extract a new profile before publication."
+    }
     set sourceId [dict get $source id]
     set frame [dict get $output frame]
     set mode [dict get $output mode]
     set payload [dict get $source payload]
-    set session [::GX::sessionInspectionCurrentSession]
+    set session [dict get $source session]
     set definition [dict create dataset_id $id contract table.generic storage csv replace_owned 1 \
         producer_version 1.0.0 source "3D Section/Profile Viewer" \
         source_dataset_ids [list $sourceId] \
-        provenance "Source Dataset $sourceId SHA-256 [dict get $payload sha256]; $mode; plane mode [_get plane_mode]"]
+        provenance "Source Dataset $sourceId SHA-256 [dict get $payload sha256]; $mode; plane mode [dict get $inputs plane_mode]"]
+    set metadata [dict create \
+        section.source_dataset_id $sourceId \
+        section.source_sha256 [dict get $payload sha256] \
+        section.source_format [dict get $payload format] \
+        section.x_variable_id [dict get $inputs x_variable_id] \
+        section.y_variable_id [dict get $inputs y_variable_id] \
+        section.z_variable_id [dict get $inputs z_variable_id] \
+        section.plane_mode [dict get $inputs plane_mode] \
+        section.plane_interaction_source [dict get $inputs plane_interaction_source] \
+        section.origin [_formatVec [dict get $frame origin]] \
+        section.normal [_formatVec [dict get $frame normal]] \
+        section.u_axis [_formatVec [dict get $frame u_axis]] \
+        section.v_axis [_formatVec [dict get $frame v_axis]] \
+        section.offset [dict get $inputs offset] \
+        section.extraction_mode $mode]
+    dict for {angle value} [dict get $inputs angles] {dict set metadata section.$angle $value}
+    if {[dict exists $inputs slab_tolerance]} {dict set metadata section.slab_tolerance [dict get $inputs slab_tolerance]}
+    dict set metadata section.output_kind [dict get $output output_kind]
+    if {[dict get $output output_kind] eq "scalar_field_2d"} {dict set metadata section.scalar_name [dict get $output scalar_name]}
+    dict set definition structured_metadata $metadata
+    dict set definition expected_source_revisions $sourceId [dict get $source revision]
     set plan [::GX::datasetPublicationV2Prepare $session viewer.section_profile $definition]
     set writer ""
     try {
@@ -635,39 +935,23 @@ proc ::GX::SectionProfile::_publish {} {
         if {[dict get $output output_kind] eq "scalar_field_2d"} {dict set data scalar [dict get $output scalar]}
         dict for {column values} [dict get $output extra_columns] {dict set data $column $values}
         ::GX::datasetPublicationV2Append $writer row $data
+        if {$source ne [_currentSource] || $inputs ne [_extractionInputs] || $generation != [_get generation]} {
+            if {$generation == [_get generation]} {_invalidateOutput}
+            error "Section inputs changed before publication. Extract a new profile."
+        }
         set result [::GX::datasetPublicationV2Finalize $writer]
     } on error {error options} {
         if {$writer ne ""} {catch {::GX::datasetPublicationV2Abort $writer}}
         return -options $options $error
     }
-    set metadata [dict create \
-        section.source_dataset_id $sourceId \
-        section.source_sha256 [dict get $payload sha256] \
-        section.source_format [dict get $payload format] \
-        section.x_variable_id [_get x_variable_id] \
-        section.y_variable_id [_get y_variable_id] \
-        section.z_variable_id [_get z_variable_id] \
-        section.plane_mode [_get plane_mode] \
-        section.plane_interaction_source [_get plane_interaction_source controls] \
-        section.origin [_formatVec [dict get $frame origin]] \
-        section.normal [_formatVec [dict get $frame normal]] \
-        section.u_axis [_formatVec [dict get $frame u_axis]] \
-        section.v_axis [_formatVec [dict get $frame v_axis]] \
-        section.offset [_get offset 0] \
-        section.azimuth [_get azimuth 0] \
-        section.elevation [_get elevation 0] \
-        section.roll [_get roll 0] \
-        section.slab_tolerance [_get slab_tolerance 0] \
-        section.extraction_mode $mode]
-    dict set metadata section.output_kind [dict get $output output_kind]
-    if {[dict get $output output_kind] eq "scalar_field_2d"} {dict set metadata section.scalar_name [dict get $output scalar_name]}
-    ::GX::datasetMetadataWrite $session $id $metadata
-    _status "Published Dataset $id"
+    if {$generation == [_get generation]} {_status "Published Dataset $id"}
     return $result
 }
 proc ::GX::SectionProfile::_status {message} {_set status $message}
 proc ::GX::SectionProfile::_invoke {command} {
+    set lifetime [_get lifetime]
     if {[catch {uplevel #0 [list {*}$command]} error options]} {
+        if {$lifetime != [_get lifetime]} return
         _status $error
         set detail [expr {[dict exists $options -errorinfo] ? [dict get $options -errorinfo] : $error}]
         tk_messageBox -parent [_get window] -icon error -title "Section/Profile Viewer" \
@@ -688,11 +972,13 @@ proc ::GX::SectionProfile::_widget {} {
     }
     ttk::frame $w.source
     ttk::label $w.source.label -text "Source Dataset"
-    ttk::combobox $w.source.dataset -textvariable ::GX::SectionProfile::state(dataset_id) -values [_datasetIds] -state readonly -width 40
+    ttk::combobox $w.source.dataset -textvariable ::GX::SectionProfile::state(dataset_id) -postcommand {::GX::SectionProfile::_refreshSources 0} -state readonly -width 40
     bind $w.source.dataset <<ComboboxSelected>> {::GX::SectionProfile::_invoke ::GX::SectionProfile::_sourceChanged}
-    ttk::button $w.source.refresh -text Refresh -command {::GX::SectionProfile::_invoke ::GX::SectionProfile::_sourceChanged}
+    ttk::button $w.source.refresh -text Refresh -command {::GX::SectionProfile::_invoke ::GX::SectionProfile::_refreshSources}
     ttk::button $w.source.native -text "Open in Native 3D" -command {::GX::SectionProfile::_invoke ::GX::SectionProfile::_openNative}
     pack $w.source.label $w.source.dataset $w.source.refresh $w.source.native -side left -padx 5
+    ttk::button $w.source.extrusion -text {Profile to extruded STL…} -command [list ::GX::SectionProfile::_invoke ::GX::SectionExtrusion::open]
+    pack $w.source.extrusion -side right -padx 5
     pack $w.source -fill x -padx 8 -pady 8
     ttk::frame $w.vars
     foreach axis {x y z} {
@@ -737,15 +1023,17 @@ proc ::GX::SectionProfile::_widget {} {
     grid $w.plane.position -row 2 -column 0 -columnspan 7 -sticky ew -pady 4
     foreach axis {azimuth elevation roll} {
         $w.plane.adjust.$axis configure -command ::GX::SectionProfile::_scheduleOrientation
-        bind $w.plane.adjust.${axis}value <Return> {::GX::SectionProfile::_invoke ::GX::SectionProfile::_orientPlane}
-        bind $w.plane.adjust.${axis}value <FocusOut> {::GX::SectionProfile::_invoke ::GX::SectionProfile::_orientPlane}
+        set entry $w.plane.adjust.${axis}value
+        bind $entry <FocusIn> [list ::GX::SectionProfile::_orientationEntry $axis enter]
+        bind $entry <Return> [list ::GX::SectionProfile::_invoke [list ::GX::SectionProfile::_orientationEntry $axis apply]]
+        bind $entry <FocusOut> [list ::GX::SectionProfile::_invoke [list ::GX::SectionProfile::_orientationEntry $axis leave]]
     }
     ttk::frame $w.plane.actions
     foreach {name label command} {
         reset Reset {::GX::SectionProfile::_applyPlane XY}
         flip {Flip normal} {::GX::SectionProfile::_flipPlane}
         center {Center on selection} {::GX::SectionProfile::_centerPlane}
-        offset {Apply offset} {::GX::SectionProfile::_offsetPlane [::GX::SectionProfile::_get offset 0]}
+        offset {Apply offset} {::GX::SectionProfile::_applyOffset}
         orient {Apply orientation} {::GX::SectionProfile::_orientPlane}
         dataset {Use Dataset plane} {::GX::SectionProfile::_applyPlane dataset_plane}
     } {
@@ -790,17 +1078,25 @@ proc ::GX::SectionProfile::_widget {} {
     pack $w.output.idlabel $w.output.id $w.output.publish $w.output.status -side left -padx 6
     pack $w.output -fill x -padx 8 -pady 8
     bind $w <Destroy> [list ::GX::SectionProfile::_destroyed $w %W]
+    trace add variable ::GX::currentSession {write unset} ::GX::SectionProfile::_sessionChanged
+    foreach key {plane_mode extraction_mode slab_tolerance origin normal} {
+        trace add variable ::GX::SectionProfile::state($key) write [list ::GX::SectionProfile::_draftChanged $key]
+    }
     _subscribeNative
     return $w
 }
 proc ::GX::SectionProfile::viewerDispatch {action scene} {
     if {$action ni {open rerender}} {error "Section/Profile viewer action must be open or rerender"}
+    set opening [expr {[_get window] eq {}}]
     set w [_widget]
+    set ids [_refreshSources 0]
     if {[dict exists $scene open_context dataset_id]} {
         set id [dict get $scene open_context dataset_id]
-        if {$id in [_datasetIds]} {_set dataset_id $id; _sourceChanged}
-    } elseif {[_get dataset_id] eq "" && [llength [_datasetIds]] == 1} {
-        _set dataset_id [lindex [_datasetIds] 0]
+        if {$id in $ids} {_set dataset_id $id; _sourceChanged}
+    } elseif {[_get dataset_id] ne {}} {
+        _sourceChanged
+    } elseif {$opening && [llength $ids] == 1} {
+        _set dataset_id [lindex $ids 0]
         _sourceChanged
     }
     return $w
@@ -810,6 +1106,20 @@ proc ::GX::SectionProfile::viewerDispatch {action scene} {
 
 proc ::GX::SectionProfile::_destroyed {owner actual} {
     if {$actual ne $owner} return
+    variable state
+    incr state(lifetime)
     _unsubscribeNative
+    trace remove variable ::GX::currentSession {write unset} ::GX::SectionProfile::_sessionChanged
+    foreach key {plane_mode extraction_mode slab_tolerance origin normal} {
+        trace remove variable ::GX::SectionProfile::state($key) write [list ::GX::SectionProfile::_draftChanged $key]
+    }
+    _cancelPlaneTimers
     _set window {}
+    set axes [list [_get x_variable_id] [_get y_variable_id] [_get z_variable_id]]
+    _clearSource
+    foreach axis {x y z} value $axes {_set ${axis}_variable_id $value}
 }
+
+source [file join [file dirname [info script]] extrusion_workspace.tcl]
+source [file join [file dirname [info script]] extrusion.tcl]
+source [file join [file dirname [info script]] native_primitive_input.tcl]

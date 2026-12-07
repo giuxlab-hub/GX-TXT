@@ -51,6 +51,64 @@ Tcl_Obj *snapshotIdentity(Tcl_Interp *ip, const std::string &name) {
     for (unsigned i = 0; i < 9; ++i) put(ip, out, keys[i], Tcl_NewWideIntObj(values[i]));
     return out;
 }
+
+bool previewJournalClean(int root) {
+    // Enumerate with an independent descriptor so each scan starts at zero.
+    const int fd = ::openat(root, ".", O_RDONLY | O_DIRECTORY | O_CLOEXEC);
+    if (fd < 0) return false;
+    DIR *entries = ::fdopendir(fd);
+    if (!entries) { ::close(fd); return false; }
+    bool clean = true;
+    for (;;) {
+        errno = 0;
+        const auto *entry = ::readdir(entries);
+        if (!entry) {
+            clean = errno == 0;
+            break;
+        }
+        const char *name = entry->d_name;
+        if (std::strncmp(name, "txn-", 4) == 0 || std::strncmp(name, "stage-", 6) == 0 ||
+            std::strncmp(name, "project-gate-", 13) == 0) {
+            clean = false;
+            break;
+        }
+    }
+    ::closedir(entries);
+    return clean;
+}
+
+int previewReadFence(Tcl_Interp *ip, Tcl_Obj *sessionObj, Tcl_Obj *ids) {
+    const auto session = nativePath(sessionObj);
+    const auto lockPath = session + "/metadata/.dataset_transactions/authority.lock";
+    const auto replacement = ".gxtxt-session-" + snapshotDigest(session) + ".replacement";
+    auto authority = namedSource(lockPath);
+    Descriptor lock(::openat(authority.parent.get(), authority.leaf.c_str(),
+                             O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC));
+    struct stat held {}, parent {};
+    if (lock.get() < 0 || ::fstat(lock.get(), &held) != 0 ||
+        ::flock(lock.get(), LOCK_SH | LOCK_NB) != 0 || ::fstat(authority.parent.get(), &parent) != 0)
+        throw std::runtime_error("Dataset Preview could not acquire the original read fence");
+    ordinary(held, std::numeric_limits<std::size_t>::max());
+    auto current = [&]() {
+        auto named = namedSource(lockPath);
+        auto sessionName = namedSource(session);
+        struct stat root {}, marker {};
+        return ::fstatat(sessionName.parent.get(), replacement.c_str(), &marker, AT_SYMLINK_NOFOLLOW) != 0 &&
+               errno == ENOENT && ::fstat(named.parent.get(), &root) == 0 && same(parent, root) &&
+               same(held, namedStat(named, std::numeric_limits<std::size_t>::max())) &&
+               previewJournalClean(named.parent.get());
+    };
+    if (!current()) throw std::runtime_error("Dataset Preview read fence requires recovery or has changed");
+    // Only the fixed, synchronous CORE capture runs under the original lock.
+    // It may inspect data but cannot yield, perform recovery or change ownership.
+    Tcl_Obj *command = Tcl_NewStringObj("::GX::PlotSourceWatch::captureCached", -1);
+    Tcl_IncrRefCount(command);
+    Tcl_Obj *const args[] = {command, sessionObj, ids};
+    const int status = Tcl_EvalObjv(ip, 3, args, TCL_EVAL_DIRECT | TCL_EVAL_GLOBAL);
+    Tcl_DecrRefCount(command);
+    if (status == TCL_OK && !current()) throw std::runtime_error("Dataset Preview read fence changed during capture");
+    return status;
+}
 #endif
 int snapshotCacheCommand(ClientData data, Tcl_Interp *ip, int objc, Tcl_Obj *const objv[]) {
     auto &cache = *static_cast<SnapshotCache *>(data);
@@ -94,12 +152,19 @@ int snapshotCacheCommand(ClientData data, Tcl_Interp *ip, int objc, Tcl_Obj *con
             Tcl_SetObjResult(ip,status()); return TCL_OK;
         }
 #if defined(__linux__)
+        if (op == "preview_read_fence") {
+            if (objc != 4) throw std::runtime_error("Dataset Preview read fence expects a Session and Dataset IDs");
+            return previewReadFence(ip, objv[2], objv[3]);
+        }
         if (op == "identity") {
             if (objc != 3) throw std::runtime_error("Document identity expects its CORE-owned path");
             Tcl_SetObjResult(ip,snapshotIdentity(ip,nativePath(objv[2]))); return TCL_OK;
         }
         if (op == "read") {
-            if (objc != 4) throw std::runtime_error("Document cached read expects its CORE-owned path and SHA-256 or registry marker");
+            int includePayload = 1;
+            if ((objc != 4 && objc != 5) ||
+                (objc == 5 && Tcl_GetBooleanFromObj(ip,objv[4],&includePayload) != TCL_OK))
+                throw std::runtime_error("Document cached read expects its CORE-owned path, SHA-256 and optional includePayload Boolean");
             const auto name = nativePath(objv[2]); const std::string expected = Tcl_GetString(objv[3]);
             if (!expected.empty() && (expected.size()!=64 || expected.find_first_not_of("0123456789abcdef")!=std::string::npos))
                 throw std::runtime_error("Invalid expected Document SHA-256");
@@ -129,7 +194,7 @@ int snapshotCacheCommand(ClientData data, Tcl_Interp *ip, int objc, Tcl_Obj *con
                 auto *out=Tcl_NewDictObj();put(ip,out,"cache_hit",Tcl_NewBooleanObj(0));
                 put(ip,out,"identity",Tcl_NewStringObj(entry.identity.data(),static_cast<int>(entry.identity.size())));
                 put(ip,out,"sha256",Tcl_NewStringObj(entry.sha.data(),static_cast<int>(entry.sha.size())));
-                put(ip,out,"bytes",Tcl_NewByteArrayObj(reinterpret_cast<const unsigned char *>(entry.bytes.data()),static_cast<int>(entry.bytes.size())));
+                if(includePayload)put(ip,out,"bytes",Tcl_NewByteArrayObj(reinterpret_cast<const unsigned char *>(entry.bytes.data()),static_cast<int>(entry.bytes.size())));
                 if(entry.accounted<=cache.budget){cache.trim(entry.accounted);cache.retained+=entry.accounted;cache.entries.emplace(key,std::move(entry));}
                 Tcl_SetObjResult(ip,out);return TCL_OK;
             }
@@ -137,7 +202,7 @@ int snapshotCacheCommand(ClientData data, Tcl_Interp *ip, int objc, Tcl_Obj *con
             auto *out=Tcl_NewDictObj();put(ip,out,"cache_hit",Tcl_NewBooleanObj(1));
             put(ip,out,"identity",Tcl_NewStringObj(found->second.identity.data(),static_cast<int>(found->second.identity.size())));
             put(ip,out,"sha256",Tcl_NewStringObj(found->second.sha.data(),static_cast<int>(found->second.sha.size())));
-            put(ip,out,"bytes",Tcl_NewByteArrayObj(reinterpret_cast<const unsigned char *>(found->second.bytes.data()),static_cast<int>(found->second.bytes.size())));
+            if(includePayload)put(ip,out,"bytes",Tcl_NewByteArrayObj(reinterpret_cast<const unsigned char *>(found->second.bytes.data()),static_cast<int>(found->second.bytes.size())));
             Tcl_SetObjResult(ip,out);return TCL_OK;
         }
 #endif

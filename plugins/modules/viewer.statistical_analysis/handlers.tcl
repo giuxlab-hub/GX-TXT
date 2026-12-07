@@ -1,29 +1,30 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-namespace eval ::GX::StatisticalAnalysisViewer {variable root [file dirname [info script]];variable state}
-proc ::GX::StatisticalAnalysisViewer::apiInfo {} {return [dict create api_id STATISTICAL_ANALYSIS_VIEWER_API_v1 api_version 1 scope {headless_service optional_gui} execution_owner MODULE_TARGETED_ANALYSIS_API_v1]}
-proc ::GX::StatisticalAnalysisViewer::providers {} {
-    set result {}
-    foreach id $::GX::moduleOrder {if {[string match analysis.statistics.* $id] && [::GX::moduleField $id kind {}] eq {analysis}} {lappend result [dict merge [::GX::moduleAnalysisCapabilities $id] [dict create name [::GX::moduleField $id name] analysis_visible [::GX::moduleIsEnabled $id] fields [::GX::configurationModuleFields $id]]]}}
-    return $result
-}
-proc ::GX::StatisticalAnalysisViewer::submit {module request} {return [::GX::moduleAnalysisSubmit viewer.statistical_analysis $module $request]}
-proc ::GX::StatisticalAnalysisViewer::status {module run} {return [::GX::moduleAnalysisStatus viewer.statistical_analysis $module $run]}
-proc ::GX::StatisticalAnalysisViewer::cancel {module run} {return [::GX::moduleAnalysisCancel viewer.statistical_analysis $module $run]}
-proc ::GX::StatisticalAnalysisViewer::design {} {variable root;return [::GX::viewerGuiDesignRead [file join $root gui design.tcldict]]}
-proc ::GX::StatisticalAnalysisViewer::handlers {} {set result {};foreach id {initialize source_changed method_changed run cancel inspect preview plot settings} {dict set result $id [dict create command ::GX::StatisticalAnalysisViewer::action]};return $result}
+# Script Bridge operation policy: handlers.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
+source [file join [file dirname [info script]] api workspace.tcl]
+# Script Bridge exclusion (open): Creates/raises live Tk widgets and acts on owning-thread Viewer state; a worker Bridge has no authorized Tk/window execution context.
 proc ::GX::StatisticalAnalysisViewer::open {{context {}}} {
     if {![::GX::viewerProviderEnabled viewer.statistical_analysis statistical_analysis]} {error {Statistical Viewer graphical presentation is disabled}}
     set w .gxtxt_statistical_analysis
     if {[winfo exists $w]} {raise $w;return $w}
-    ::GX::viewerGuiDesignCompose [design] $w viewer.statistical_analysis statistical_analysis runtime [handlers] $context
-    action $w method_changed
+    # Seed the new form before the History owner captures or restores it.
+    set form [design]
+    set module {}
+    foreach item [dict get $form components] {
+        if {[dict get $item id] eq {method}} {set module [dict get $item properties default];break}
+    }
+    set components {}
+    foreach item [dict get $form components] {
+        set id [dict get $item id]
+        set key [string range $id 6 end]
+        if {[string match param_* $id] && [info exists ::GX::moduleCfg($module,$key)]} {
+            dict set item properties default $::GX::moduleCfg($module,$key)
+        }
+        lappend components $item
+    }
+    dict set form components $components
+    ::GX::viewerGuiDesignCompose $form $w viewer.statistical_analysis statistical_analysis runtime [handlers] $context
     return $w
-}
-proc ::GX::StatisticalAnalysisViewer::workspaceOpen {context} {return [::GX::viewerGuiDesignWorkspaceOpen viewer.statistical_analysis statistical_analysis [design] runtime [handlers] $context]}
-proc ::GX::StatisticalAnalysisViewer::table {variables} {
-    set rows {};set n 0
-    foreach variable $variables {lappend rows [dict create id row[incr n] values [dict create variable $variable]]}
-    return [dict create api_id REPEATABLE_CONFIG_API_v1 rows $rows]
 }
 proc ::GX::StatisticalAnalysisViewer::action {w action} {
     variable state
@@ -40,11 +41,31 @@ proc ::GX::StatisticalAnalysisViewer::action {w action} {
                 if {![string match param_* $id]} continue
                 set key [string range $id 6 end]
                 ::GX::viewerGuiDesignComponentVisible $w $id [expr {$key in $keys}]
-                if {$action ne {initialize} && $key in $keys && [info exists ::GX::moduleCfg($module,$key)]} {::GX::viewerGuiDesignValueSet $w $id $::GX::moduleCfg($module,$key)}
+                if {$key ni $keys} continue
+                if {[::GX::moduleConfigField $module $key type {}] eq {choice}} {
+                    set options [::GX::splitList [::GX::moduleConfigField $module $key values {}]]
+                    set selected [dict get $values $id]
+                    if {$action eq {method_changed} || $selected ni $options} {
+                        set selected [::GX::moduleConfigField $module $key default {}]
+                        if {[info exists ::GX::moduleCfg($module,$key)] && $::GX::moduleCfg($module,$key) in $options} {
+                            set selected $::GX::moduleCfg($module,$key)
+                        }
+                    }
+                    set presentation [dict create default [::GX::moduleConfigField $module $key default {}] \
+                        label [::GX::moduleConfigField $module $key label [dict get $component properties label]]]
+                    ::GX::viewerGuiDesignChoicesSet $w $id $options $presentation
+                    ::GX::viewerGuiDesignValueSet $w $id $selected
+                } elseif {$action eq {method_changed} && [info exists ::GX::moduleCfg($module,$key)]} {
+                    ::GX::viewerGuiDesignValueSet $w $id $::GX::moduleCfg($module,$key)
+                }
             }
             set reason [::GX::moduleField $module config_hint {}]
             ::GX::viewerGuiDesignTextSet $w report "[::GX::moduleField $module name]\n$reason\nSelect the scientific Dataset and stable Variable IDs. Analysis-page visibility does not control this authorized service call."
             if {[dict get $values dataset] ne {}} {action $w source_changed}
+            set saved [::GX::viewerGuiDesignContextGet $w]
+            if {[dict exists $saved run_id] && [dict exists $saved module_id] && [dict get $saved module_id] eq $module} {
+                poll $w $module [dict get $saved run_id]
+            }
         }
         source_changed {
             set ids {};foreach variable [::GX::datasetVariableSchemaV3 [dict get $values dataset]] {if {[dict get $variable enabled]} {lappend ids [dict get $variable variable_id]}}
@@ -62,12 +83,24 @@ proc ::GX::StatisticalAnalysisViewer::action {w action} {
                     set variables [::GX::splitList $value];if {$variables ne {}} {dict set request tables $key [table $variables]}
                 } else {dict set request config $key $value}
             }
-            set receipt [submit $module $request];set state($w,receipt) $receipt
+            set journal [dict exists $::GX::ScientificHistory::viewers $w]
+            if {$journal && (![::GX::scientificHistoryViewerEditable $w] || ![::GX::scientificHistoryViewerPrepareEdit $w])} {
+                error {Return to editable History before starting an analysis}
+            }
+            set receipt [submit $module $request]
+            set state($w,receipt) $receipt
             ::GX::viewerGuiDesignContextSet $w [dict create module_id $module run_id [dict get $receipt run_id]]
+            if {$journal} {::GX::scientificHistoryViewerRecordOperation $w {Admit statistical run}}
             ::GX::viewerGuiDesignTextSet $w report "Started exactly $module. Run-tab selections remain unchanged.\n$receipt"
             after 350 [list ::GX::StatisticalAnalysisViewer::poll $w $module [dict get $receipt run_id]]
         }
-        cancel {if {[info exists state($w,receipt)]} {cancel [dict get $state($w,receipt) module_id] [dict get $state($w,receipt) run_id]}}
+        cancel {
+            set saved [::GX::viewerGuiDesignContextGet $w]
+            if {[dict exists $saved run_id] && [dict exists $saved module_id]} {
+                # The running Job retains its admitting provider when the editor changes method.
+                cancel [dict get $saved module_id] [dict get $saved run_id]
+            }
+        }
         inspect {::GX::viewerGuiDesignTextSet $w report [::GX::sessionInspectionResults $::GX::currentSession]}
         plot {
             ::GX::viewerGuiDesignSourceSet $w scatter [dict create dataset_id [dict get $values dataset] x_variable_id [dict get $values x_variable] y_variable_id [dict get $values y_variable] display_budget 4096]
@@ -86,10 +119,18 @@ proc ::GX::StatisticalAnalysisViewer::action {w action} {
 }
 proc ::GX::StatisticalAnalysisViewer::poll {w module run} {
     if {![winfo exists $w] || ![::GX::viewerGuiDesignGuard $w]} return
-    set receipt [status $module $run]
+    set context [::GX::viewerGuiDesignContextGet $w]
+    if {![dict exists $context run_id] || [dict get $context run_id] ne $run ||
+        ![dict exists $context module_id] || [dict get $context module_id] ne $module ||
+        [dict get [::GX::viewerGuiDesignValues $w] method] ne $module} return
+    if {[catch {status $module $run} receipt]} {
+        ::GX::viewerGuiDesignTextSet $w report "Run $run ($module) is unavailable in this Session.\n$receipt"
+        return
+    }
     ::GX::viewerGuiDesignTextSet $w report "[::GX::moduleField $module name]\n$receipt"
     if {[dict get $receipt state] eq {RUNNING}} {after 500 [list ::GX::StatisticalAnalysisViewer::poll $w $module $run]} else {::GX::refreshResults}
 }
+# Script Bridge exclusion (dispatch): Native Viewer backend lifecycle receives CORE-resolved scene/private-module context after viewerBackendEnsure; transported dictionaries cannot supply that host authority.
 proc ::GX::StatisticalAnalysisViewer::dispatch {operation scene} {return [open [::GX::datasetPublicationV2DictDefault $scene open_context {}]]}
 ::GX::viewerBackendRegister gxtxt_statistical_analysis ::GX::StatisticalAnalysisViewer::dispatch
 

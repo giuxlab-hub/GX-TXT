@@ -37,3 +37,36 @@ handlers.tcl. Safe Preview does not run science. Generated runtime callbacks cal
 the same installed public science owners. Official release descriptors retain the
 headless API declarations; a generated connector is not a new numerical engine.
 See docs/reports/DEV106_ACCEPTANCE.md for measured Debian scope and remaining limits.
+
+## Python and Octave public service
+
+The provider-owned Script Bridge registration exposes
+`SIGNAL_ANALYSIS_VIEWER_API_v1@1`: `apiInfo`, `design`, `handlers`, `methods`,
+`submit`, `status` and `cancel`. Both languages use the existing shared Bridge
+registry and normal installed module activation. `apiInfo` returns an integer
+API version; method IDs and declarative design/handler metadata are inert data.
+A returned command-name string supplies no callback or invocation authority.
+`submit` accepts the existing Dataset parameter dictionary; `status` and `cancel`
+accept the authoritative Scientific Execution Job ID. Existing Session/source,
+Job and provider checks apply unchanged. These wrappers add no executor, Numeric
+implementation, source reader or Job state.
+
+```python
+info = gxtxt_api_call("SIGNAL_ANALYSIS_VIEWER_API_v1", "apiInfo", [])
+methods = gxtxt_api_call("SIGNAL_ANALYSIS_VIEWER_API_v1", "methods", [])
+```
+
+```octave
+info = gxtxt_api_call('SIGNAL_ANALYSIS_VIEWER_API_v1', 'apiInfo', {});
+methods = gxtxt_api_call('SIGNAL_ANALYSIS_VIEWER_API_v1', 'methods', {});
+```
+
+The public headless owner is `api/service.tcl`; `api/workspace.tcl` registers
+the existing Workspace callback without loading GUI handlers. The GUI entrypoint
+`api/viewer.tcl` loads the original handlers through normal Viewer backend
+admission, and a Workspace open loads them only when restoring the live view. Graphical enablement remains separate from service access.
+`open`, `workspaceOpen` and `dispatch` remain host-only: they create live Tk
+windows or consume native Viewer/Workspace lifecycle contexts on the owning GUI
+thread. A worker process cannot supply that context with transported data.
+Their precise exclusions are recorded beside the owning procedures. No public
+service call creates a GUI merely to read metadata or construct a request.

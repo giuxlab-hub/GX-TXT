@@ -14,6 +14,9 @@ function W=pd_2d_graph_window(cfg,graph,V)
       W=struct('enabled',true,'x_min',xmin,'x_max',xmax,'display_unit',unit,'source','core_axes');return;
     endif
   endif
+  % A declared CORE state owns automatic/inherited bounds too. Do not crop
+  % source rows through stale PlotSpec bounds before the renderer ignores them.
+  if(core_axis_state_declared(cfg,graph)),return;endif
   if(nargin<3||!isstruct(V)||!isfield(V,'enabled')||!V.enabled||!isfield(V,'axes')||!isfield(V.axes,'x')),return;endif
   A=V.axes.x;xmin=NaN;xmax=NaN;unit='';
   if(isfield(A,'min')),xmin=parse_num(A.min);endif

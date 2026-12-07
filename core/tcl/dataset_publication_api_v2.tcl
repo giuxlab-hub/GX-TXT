@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: dataset_publication_api_v2.script_bridge_policy.json (exact source mapping, no added authority).
 # GX-TXT Dataset Publication API v2
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Backend-neutral, transactional dataset creation over Dataset Variable Schema v3.
@@ -7,10 +8,12 @@ namespace eval ::GX {
     variable datasetWriterProviderCommand
     variable datasetWriterProviderCaps
     variable datasetWriterProviderVersion
+    variable datasetWriterProviderObjectFormat
     variable datasetPublicationPlan
     variable datasetPublicationPlanCounter 0
     variable datasetPublicationWriter
     variable datasetPublicationWriterCounter 0
+    variable datasetPublicationProfileCarriers {}
     variable csvWriterState
     variable csvWriterCounter 0
     variable hdf5WriterState
@@ -18,6 +21,7 @@ namespace eval ::GX {
     array set datasetWriterProviderCommand {}
     array set datasetWriterProviderCaps {}
     array set datasetWriterProviderVersion {}
+    array set datasetWriterProviderObjectFormat {}
     array set datasetPublicationPlan {}
     array set datasetPublicationWriter {}
     array set csvWriterState {}
@@ -25,13 +29,14 @@ namespace eval ::GX {
 }
 
 proc ::GX::datasetWriterCapabilityNames {} {
-    return {complete_variable range_write append_write hyperslab_write multidimensional groups implicit_axis typed_numeric managed_binary_write deferred_resource_write sequential_chunks human_readable}
+    return {complete_variable range_write append_write hyperslab_write multidimensional groups implicit_axis typed_numeric managed_binary_write deferred_resource_write sequential_chunks human_readable complete_object}
 }
 
-proc ::GX::datasetWriterProviderRegister {provider commandPrefix capabilities version} {
+proc ::GX::datasetWriterProviderRegister {provider commandPrefix capabilities version {objectFormat {}}} {
     variable datasetWriterProviderCommand
     variable datasetWriterProviderCaps
     variable datasetWriterProviderVersion
+    variable datasetWriterProviderObjectFormat
     set provider [string tolower [string trim $provider]]
     if {![regexp {^[a-z][a-z0-9_.-]*$} $provider]} { error "Invalid dataset writer provider ID: $provider" }
     if {![llength $commandPrefix]} { error "Dataset writer provider $provider requires a command" }
@@ -41,9 +46,23 @@ proc ::GX::datasetWriterProviderRegister {provider commandPrefix capabilities ve
         if {$name ni [datasetWriterCapabilityNames]} { error "Unknown dataset writer capability: $name" }
         dict set normalized $name [expr {$value ? 1 : 0}]
     }
+    if {[dict get $normalized complete_object]} {
+        if {[lsort [dict keys $objectFormat]] ne {contract extension format media_type}} {error {An object writer requires its trusted contract, extension, format and media_type}}
+        foreach field {contract format} {
+            set value [dict get $objectFormat $field]
+            if {[string length $value]>128 || ![regexp {^[A-Za-z][A-Za-z0-9_.-]*$} $value]} {error "Invalid object writer $field"}
+        }
+        if {![regexp {^\.[a-z][a-z0-9]{0,15}$} [dict get $objectFormat extension]] ||
+            [string length [dict get $objectFormat media_type]]>128 ||
+            ![regexp {^[a-z][a-z0-9.+-]*/[a-z][a-z0-9.+-]*$} [dict get $objectFormat media_type]]} {error {Invalid object writer storage identity}}
+        dict for {name enabled} $normalized {
+            if {$enabled && $name ni {complete_object managed_binary_write}} {error {An object writer cannot advertise numeric Variable capabilities}}
+        }
+    } elseif {$objectFormat ne {}} {error {Object storage identity requires complete_object capability}}
     set datasetWriterProviderCommand($provider) $commandPrefix
     set datasetWriterProviderCaps($provider) $normalized
     set datasetWriterProviderVersion($provider) $version
+    set datasetWriterProviderObjectFormat($provider) $objectFormat
     return $provider
 }
 
@@ -136,6 +155,17 @@ proc ::GX::datasetPublicationV2SelectProvider_before_storage_policy {request req
     return [dict create provider $best reason $reason]
 }
 
+# Call under the publication authority's Session lease at review and commit.
+# Tokens come from datasetRevisionToken and have no caller-defined fields.
+proc ::GX::_datasetPublicationV2CheckSourceRevisions {session definition} {
+    if {![dict exists $definition expected_source_revisions]} return
+    set sources [datasetPublicationV2DictDefault $definition source_dataset_ids {}]
+    dict for {id expected} [dict get $definition expected_source_revisions] {
+        datasetPublicationV2ValidateId dataset $id
+        if {$id ni $sources} {error "Revision expectation requires declared source Dataset '$id'"}
+        if {[datasetRevisionToken $id $session] ne $expected} {error "Source Dataset '$id' revision changed before publication"}
+    }
+}
 proc ::GX::datasetPublicationV2Prepare {session moduleId definition} {
     if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::datasetPublicationV2Prepare $session $moduleId $definition]}
     variable currentSession
@@ -157,7 +187,8 @@ proc ::GX::datasetPublicationV2Prepare {session moduleId definition} {
         _datasetMetadataPortableSerialize [dict get $definition structured_metadata]
     }
     set currentSession $session
-    loadDatasetRegistry $session
+    if {![_datasetRegistryMetadataViewActive $session]} {loadDatasetRegistry $session}
+    _datasetPublicationV2CheckSourceRevisions $session $definition
     set replaceOwned [expr {[dict exists $definition replace_owned] && [string is true -strict [dict get $definition replace_owned]]}]
     set existing [datasetField $datasetId id ""]
     if {$existing ne ""} {
@@ -187,13 +218,17 @@ proc ::GX::datasetPublicationV2Prepare {session moduleId definition} {
         dict set selection reason "automatic same-owner replacement retains canonical provider $retained"
     }
     set provider [dict get $selection provider]
-    set extension [expr {$provider eq "hdf5" ? "h5" : "csv"}]
+    set objectFormat $::GX::datasetWriterProviderObjectFormat($provider)
+    if {$objectFormat ne {} && [dict get $objectFormat contract] ne $contract} {error {The object writer's installed contract differs from the requested Dataset contract}}
+    if {$contract eq {mathematical.function} && $objectFormat eq {}} {error {Mathematical function Datasets require an admitted binary object writer}}
+    set extension [expr {$objectFormat ne {} ? [string range [dict get $objectFormat extension] 1 end] : ($provider eq "hdf5" ? "h5" : "csv")}]
     # An owned Dataset may have been renamed while its immutable payload path
     # stayed in place. Reuse that canonical path for replacement by default.
     set defaultTarget [expr {$existing ne "" ? [datasetField $datasetId path ""] : [file join datasets publications "${datasetId}.${extension}"]}]
     set target [datasetPublicationV2DictDefault $definition relative_path $defaultTarget]
     set target [datasetPublicationV2SafeRelative $target]
-    if {[string tolower [file extension $target]] ni [expr {$provider eq "hdf5" ? {.h5 .hdf5} : {.csv}}]} { error "Publication target extension is incompatible with provider $provider" }
+    set extensions [expr {$objectFormat ne {} ? [list [dict get $objectFormat extension]] : ($provider eq "hdf5" ? {.h5 .hdf5} : {.csv})}]
+    if {[string tolower [file extension $target]] ni $extensions} { error "Publication target extension is incompatible with provider $provider" }
     set final [file normalize [file join $session $target]]
     if {[string first "${session}/" "${final}/"] != 0} { error "Publication target escapes the session" }
     if {$existing ne ""} {
@@ -209,6 +244,10 @@ proc ::GX::datasetPublicationV2Prepare {session moduleId definition} {
     }
     set datasetPublicationPlan($plan,operation) [expr {$existing eq {} ? "creating" : "replacing"}]
     set datasetPublicationPlan($plan,expected_revision) [expr {$existing eq {} ? {} : [datasetRevisionToken $datasetId $session]}]
+    set datasetPublicationPlan($plan,object_format) $objectFormat
+    if {$objectFormat ne {}} {
+        set datasetPublicationPlan($plan,object_provider_binding) [list $::GX::datasetWriterProviderCommand($provider) $::GX::datasetWriterProviderCaps($provider) $datasetWriterProviderVersion($provider) $objectFormat]
+    }
     return $plan
 }
 
@@ -236,30 +275,56 @@ proc ::GX::datasetPublicationV2SetPlanMetadata {plan metadata} {
 }
 
 proc ::GX::datasetPublicationV2OpenWriter {plan} {
+    return [_datasetPublicationV2OpenWriter $plan 1]
+}
+proc ::GX::_datasetPublicationV2OpenWriter {plan observe {hdf5Series {}}} {
     variable datasetPublicationPlan
     variable datasetPublicationWriter
     variable datasetPublicationWriterCounter
     variable datasetWriterProviderCommand
     datasetPublicationV2RequirePlan $plan
     if {$datasetPublicationPlan($plan,status) ne "prepared"} { error "Publication plan is not available for opening" }
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {_datasetPublicationV2ObjectProviderCheck $plan}
     set final $datasetPublicationPlan($plan,final_path)
     set temp [file join [file dirname $final] ".[file tail $final].[pid].[clock clicks].partial"]
-    if {[info commands ::GX::resourceManagementObserve] ne {}} {
+    if {$observe && [info commands ::GX::resourceManagementObserve] ne {}} {
         set options [dict create category temporary session $datasetPublicationPlan($plan,session) recovery_required 1 lifetime publication owner_pid [pid]]
         if {[info exists ::env(GXTXT_JOB_ID)]} {dict set options job $::env(GXTXT_JOB_ID)}
         catch {resourceManagementObserve $temp dataset_publication $options}
     }
-    datasetPublicationStageTrack $datasetPublicationPlan($plan,session) $temp
     set provider $datasetPublicationPlan($plan,provider)
+    set session $datasetPublicationPlan($plan,session)
     set context [dict create temp_path $temp dataset_id $datasetPublicationPlan($plan,dataset_id) contract $datasetPublicationPlan($plan,contract)]
+    set knownWorker {}
+    if {$provider eq {hdf5} && $hdf5Series ne {}} {
+        # The series process already exists. Record both owners before OPEN
+        # can modify the reserved inode, using one durable registration.
+        lassign $hdf5Series transport knownWorker
+        if {![string is entier -strict $knownWorker] || [pid $transport] ne [list $knownWorker]} {
+            error {Cannot identify the HDF5 series publication worker}
+        }
+        dict set context writer_series $hdf5Series
+    }
+    datasetPublicationStageTrack $session $temp $knownWorker
+    if {$knownWorker ne {}} {file lstat $temp reserved}
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {
+        dict set context definition $datasetPublicationPlan($plan,definition)
+    }
     if {[catch {set providerToken [uplevel #0 [list {*}$datasetWriterProviderCommand($provider) open {} $context]]} failure options]} {
         catch {file delete -force -- $temp}
         catch {datasetPublicationStageTrack $datasetPublicationPlan($plan,session) $temp {} 1}
         return -options $options $failure
     }
-    set worker {}
-    if {$provider eq "hdf5"} {set worker $::GX::hdf5WriterState($providerToken,pid)}
-    datasetPublicationStageTrack $datasetPublicationPlan($plan,session) $temp $worker
+    if {$knownWorker eq {}} {
+        set worker {}
+        if {$provider eq {hdf5}} {set worker $::GX::hdf5WriterState($providerToken,pid)}
+        datasetPublicationStageTrack $session $temp $worker
+    } elseif {[catch {file lstat $temp opened}] || $opened(type) ne {file} ||
+        $opened(dev) != $reserved(dev) || $opened(ino) != $reserved(ino)} {
+        # The recovery owner keeps the original inode pin for inspection.
+        catch {uplevel #0 [list {*}$datasetWriterProviderCommand($provider) abort $providerToken]}
+        error {HDF5 series changed the reserved publication file}
+    }
     set writer "publication-writer#[incr datasetPublicationWriterCounter]"
     foreach {key value} [list status open plan $plan provider $provider provider_token $providerToken temp_path $temp dimension_ids {} variable_ids {}] { set datasetPublicationWriter($writer,$key) $value }
     set datasetPublicationPlan($plan,status) open
@@ -292,6 +357,7 @@ proc ::GX::datasetPublicationV2ProviderCall {writer operation args} {
 proc ::GX::datasetPublicationV2DeclareDimension {writer dimensionId size {options {}}} {
     variable datasetPublicationWriter
     datasetPublicationV2RequireWriter $writer
+    if {[dict get [datasetPublicationV2WriterCapabilities $writer] complete_object]} {error {Binary object Datasets do not have numeric dimensions}}
     set dimensionId [datasetPublicationV2ValidateId dimension $dimensionId]
     if {$dimensionId in $datasetPublicationWriter($writer,dimension_ids)} { error "Duplicate dimension_id $dimensionId" }
     if {![string is integer -strict $size] || $size < 0} { error "Dimension size must be an integer >= 0" }
@@ -302,11 +368,11 @@ proc ::GX::datasetPublicationV2DeclareDimension {writer dimensionId size {option
     return $dimensionId
 }
 
-proc ::GX::datasetPublicationV2DeclareVariable {writer variableId spec} {
+proc ::GX::_datasetPublicationV2VariableDefinition {writer variableId spec} {
     variable datasetPublicationWriter
-    datasetPublicationV2RequireWriter $writer
+    if {[dict get [datasetPublicationV2WriterCapabilities $writer] complete_object]} {error {Binary object Datasets do not have numeric Variables}}
     set variableId [datasetPublicationV2ValidateId variable $variableId]
-    if {$variableId in $datasetPublicationWriter($writer,variable_ids)} { error "Duplicate variable_id $variableId" }
+    if {[info exists datasetPublicationWriter($writer,variable,$variableId)]} { error "Duplicate variable_id $variableId" }
     set dimensionIds [datasetSchemaV3SplitIds [datasetPublicationV2DictDefault $spec dimension_ids ""]]
     set rank [datasetPublicationV2DictDefault $spec rank [llength $dimensionIds]]
     if {![string is integer -strict $rank] || $rank < 0 || [llength $dimensionIds] != $rank} { error "Variable $variableId has an invalid rank/dimension_ids combination" }
@@ -371,11 +437,44 @@ proc ::GX::datasetPublicationV2DeclareVariable {writer variableId spec} {
     if {$rank > 1 && ![dict get $caps multidimensional]} { error "Provider $datasetPublicationWriter($writer,provider) does not support multidimensional variables" }
     if {[dict get $normalized group_id] ne "" && ![dict get $caps groups]} { error "Provider $datasetPublicationWriter($writer,provider) does not support logical groups" }
     if {$axisKind eq "uniform" && ![dict get $caps implicit_axis]} { error "Provider $datasetPublicationWriter($writer,provider) does not support implicit axes" }
-    set locator [datasetPublicationV2ProviderCall $writer declare_variable $normalized]
+    return $normalized
+}
+
+proc ::GX::_datasetPublicationV2RegisterVariable {writer normalized locator} {
+    variable datasetPublicationWriter
+    set variableId [dict get $normalized variable_id]
     dict set normalized storage_locator $locator
     lappend datasetPublicationWriter($writer,variable_ids) $variableId
     set datasetPublicationWriter($writer,variable,$variableId) $normalized
     return $variableId
+}
+
+proc ::GX::datasetPublicationV2DeclareVariable {writer variableId spec} {
+    datasetPublicationV2RequireWriter $writer
+    set normalized [_datasetPublicationV2VariableDefinition $writer $variableId $spec]
+    set locator [datasetPublicationV2ProviderCall $writer declare_variable $normalized]
+    return [_datasetPublicationV2RegisterVariable $writer $normalized $locator]
+}
+
+proc ::GX::_datasetPublicationV2DeclareHdf5Variables {writer specs} {
+    variable datasetPublicationWriter
+    datasetPublicationV2RequireWriter $writer
+    if {$datasetPublicationWriter($writer,provider) ne {hdf5}} {
+        error {Grouped declaration requires an HDF5 writer}
+    }
+    set definitions {}
+    set seen {}
+    foreach spec $specs {
+        set definition [_datasetPublicationV2VariableDefinition $writer [dict get $spec variable_id] [dict get $spec schema]]
+        set id [dict get $definition variable_id]
+        if {[dict exists $seen $id]} {error "Duplicate variable_id $id"}
+        dict set seen $id 1
+        lappend definitions $definition
+    }
+    set locators [datasetPublicationV2ProviderCall $writer declare_variables $definitions]
+    foreach definition $definitions locator $locators {
+        _datasetPublicationV2RegisterVariable $writer $definition $locator
+    }
 }
 
 proc ::GX::datasetPublicationV2DeclareUniformCoordinate {writer variableId dimensionId origin step {spec {}}} {
@@ -409,7 +508,9 @@ proc ::GX::datasetPublicationV2ValidateResource {values} {
     return $resource
 }
 proc ::GX::datasetPublicationV2ResourceFields {values} {
-    set r [datasetPublicationV2ValidateResource $values]
+    return [_datasetPublicationV2EncodeResource [datasetPublicationV2ValidateResource $values]]
+}
+proc ::GX::_datasetPublicationV2EncodeResource {r} {
     set fields {}
     foreach key {version dtype endian order shape count byte_count resource_id resource_root} {lappend fields [datasetB64Encode [dict get $r $key]]}
     return [join $fields \t]
@@ -538,6 +639,30 @@ proc ::GX::datasetPublicationV2WriteVariable {writer variableId values {shape ""
     set payload [datasetPublicationV2ValuesPayload $shape $values]
     datasetPublicationV2ValidateTypedValues $variable $values
     return [datasetPublicationV2ProviderCall $writer write_variable $variableId $payload]
+}
+
+proc ::GX::_datasetPublicationV2WriteHdf5Resources {writer items} {
+    variable datasetPublicationWriter
+    datasetPublicationV2RequireWriter $writer
+    if {$datasetPublicationWriter($writer,provider) ne {hdf5}} {
+        error {Grouped managed resource writes require an HDF5 writer}
+    }
+    set commands {}
+    foreach item $items {
+        lassign $item variableId shape values
+        if {![info exists datasetPublicationWriter($writer,variable,$variableId)]} {error "Unknown variable_id $variableId"}
+        set variable $datasetPublicationWriter($writer,variable,$variableId)
+        if {[dict get $variable axis_kind] eq {uniform}} {error {Implicit uniform coordinates do not accept stored values}}
+        if {![datasetPublicationV2IsResource $values] || [dict get $variable dtype] eq {string}} {
+            error {Grouped numeric writes require a managed resource and a numeric variable}
+        }
+        set shape [datasetPublicationV2Shape $shape]
+        if {[datasetPublicationV2Shape [dict get $variable shape]] ne $shape} {error "Complete variable shape mismatch for $variableId"}
+        if {[datasetPublicationV2Shape [dict get $values shape]] ne $shape} {error "Resource shape mismatch for $variableId"}
+        set resource [datasetPublicationV2ValidateResource $values]
+        lappend commands [list $variableId $shape $resource]
+    }
+    datasetPublicationV2ProviderCall $writer write_resources $commands
 }
 
 # Additive bounded pipelining on existing HDF5 contexts. The caller retains
@@ -679,15 +804,37 @@ proc ::GX::datasetPublicationV2RegistryFields {writer sha integritySeconds} {
     set media [expr {$provider eq "hdf5" ? "application/x-hdf5" : "text/csv"}]
     set base [list kind $datasetPublicationPlan($plan,contract) contract $datasetPublicationPlan($plan,contract) format $format storage_kind [expr {$provider eq "hdf5" ? "binary" : "text"}] media_type $media path $datasetPublicationPlan($plan,target_relative) columns [join $variables {;}] variables [join $variables {;}] units [join $units {;}] semantic_roles [join $roles {;}] source_module $datasetPublicationPlan($plan,module_id) source [datasetPublicationV2DictDefault $definition source ""] provenance [datasetPublicationV2DictDefault $definition provenance ""] producer_module $datasetPublicationPlan($plan,module_id) producer_version [datasetPublicationV2DictDefault $definition producer_version ""] source_dataset_ids [join [datasetPublicationV2DictDefault $definition source_dataset_ids {}] {;}] source_variable_ids [join [datasetPublicationV2DictDefault $definition source_variable_ids {}] {;}] requested_storage_provider $datasetPublicationPlan($plan,requested_provider) storage_provider $provider storage_provider_version $datasetPublicationPlan($plan,provider_version) storage_selection_reason $datasetPublicationPlan($plan,selection_reason) publication_api_version 2 variable_schema_api_version 3 canonical_access_api_version 2 canonical_sha256 $sha sha256 $sha integrity_algorithm sha256 integrity_seconds $integritySeconds row_count $rowCount sample_count $rowCount var_count [llength $variables] created_at [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"] immutable 0 notes [datasetPublicationV2DictDefault $definition notes ""]]
     if {$provider eq "csv"} { lappend base canonical_delimiter comma }
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {
+        set objectFormat $datasetPublicationPlan($plan,object_format)
+        foreach field {format media_type} {dict set base $field [dict get $objectFormat $field]}
+        dict set base storage_kind binary
+        dict set base variable_schema_api_version {}
+        dict set base representation_kind complete_object
+        dict set base object_byte_count [file size $datasetPublicationPlan($plan,final_path)]
+        dict for {field value} $datasetPublicationWriter($writer,object_metadata) {dict set base $field $value}
+    }
     return [concat $base $fields]
 }
 
 proc ::GX::datasetPublicationV2Finalize {writer} {
     variable datasetPublicationWriter
     variable datasetPublicationPlan
+    set sealed [_datasetPublicationV2Seal $writer]
+    set session $datasetPublicationPlan($datasetPublicationWriter($writer,plan),session)
+    return [datasetAuthorityTransaction $session ::GX::_datasetPublicationV2Commit {*}$sealed]
+}
+
+# Close and hash the staged carrier before taking the transaction's writer lease.
+proc ::GX::_datasetPublicationV2Seal {writer} {
+    variable datasetPublicationWriter
+    variable datasetPublicationPlan
     variable datasetRegistry
     datasetPublicationV2RequireWriter $writer
-    if {![llength $datasetPublicationWriter($writer,variable_ids)]} { error "Publication has no variables" }
+    set plan $datasetPublicationWriter($writer,plan)
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {
+        _datasetPublicationV2ObjectProviderCheck $plan
+        if {![info exists datasetPublicationWriter($writer,object_written)]} {error {Publication has no complete object}}
+    } elseif {![llength $datasetPublicationWriter($writer,variable_ids)]} { error "Publication has no variables" }
     foreach variableId $datasetPublicationWriter($writer,variable_ids) {
         set variable $datasetPublicationWriter($writer,variable,$variableId)
         foreach field {coordinate_variable_ids component_ids} {
@@ -701,20 +848,22 @@ proc ::GX::datasetPublicationV2Finalize {writer} {
     set session $datasetPublicationPlan($datasetPublicationWriter($writer,plan),session)
     set datasetId $datasetPublicationPlan($datasetPublicationWriter($writer,plan),dataset_id)
     set providerResult [datasetPublicationV2ProviderCall $writer finalize]
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {set datasetPublicationWriter($writer,object_metadata) [dict get $providerResult object_metadata]}
     if {![file isfile $temp]} { set datasetPublicationWriter($writer,status) failed; error "Provider did not produce a publication object" }
     set hashStart [clock microseconds]
     if {[catch {set sha [sha256File $temp]} failure options]} { set datasetPublicationWriter($writer,status) failed; catch {file delete -force -- $temp}; return -options $options "Publication integrity failure: $failure" }
     set integritySeconds [format %.6f [expr {([clock microseconds]-$hashStart)/1000000.0}]]
-    return [datasetAuthorityTransaction $session ::GX::_datasetPublicationV2Commit $writer $sha $integritySeconds $providerResult]
+    return [list $writer $sha $integritySeconds $providerResult]
 }
-proc ::GX::_datasetPublicationV2Commit {writer sha integritySeconds providerResult} {
+proc ::GX::_datasetPublicationV2Commit {writer sha integritySeconds providerResult {acquisitionProvenance {}}} {
     variable datasetPublicationWriter;variable datasetPublicationPlan;variable datasetRegistry
     set plan $datasetPublicationWriter($writer,plan)
     set session $datasetPublicationPlan($plan,session)
     set datasetId $datasetPublicationPlan($plan,dataset_id)
     set final $datasetPublicationPlan($plan,final_path)
     set temp $datasetPublicationWriter($writer,temp_path)
-    loadDatasetRegistry $session
+    if {![_datasetRegistryMetadataViewActive $session]} {loadDatasetRegistry $session}
+    _datasetPublicationV2CheckSourceRevisions $session $datasetPublicationPlan($plan,definition)
     if {$datasetPublicationPlan($plan,operation) eq "creating"} {
         if {[datasetField $datasetId id {}] ne {} || [file exists $final]} {error "Dataset '$datasetId' was created concurrently"}
     } else {
@@ -724,35 +873,180 @@ proc ::GX::_datasetPublicationV2Commit {writer sha integritySeconds providerResu
         _datasetNamespaceRequireModuleWrite $session $datasetPublicationPlan($plan,module_id) $datasetId
         if {[datasetField $datasetId path {}] ne $datasetPublicationPlan($plan,target_relative)} {error {Dataset publication target changed}}
     }
-    datasetAuthorityEnlist $final
-    datasetAuthorityEnlist [datasetRegistryPath $session]
-    datasetAuthorityFault before_place
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {
+        _datasetPublicationV2ObjectProviderCheck $plan
+        # The installed content owner checks current source/admission authority
+        # inside the original Dataset transaction, before any final placement.
+        datasetPublicationV2ProviderCall $writer precommit
+        _datasetPublicationV2ObjectProviderCheck $plan
+    }
     set definition $datasetPublicationPlan($plan,definition)
     lassign [_datasetMetadataPath $session $datasetId] metadataRelative metadataPath
-    datasetAuthorityEnlist $metadataPath
+    # Cover the carrier, Registry and sidecar with one durable journal entry
+    # group before placing the new carrier.
+    _datasetAuthorityEnlistMany [list $final [datasetRegistryPath $session] $metadataPath]
+    datasetAuthorityFault before_place
+    # This validated writer owns exactly one Dataset. Nested metadata saves
+    # share its target only for the lifetime of the original Authority lease.
+    variable datasetRegistryWriteScope
+    set priorScope $datasetRegistryWriteScope
+    set create $datasetPublicationPlan($plan,operation)
+    set publishOnce [expr {$create eq {creating} && $datasetPublicationPlan($plan,object_format) eq {} &&
+        $priorScope eq {} && [_datasetRegistryMetadataViewActive $session]}]
+    if {!$publishOnce} {
+        set datasetRegistryWriteScope [list $::GX::datasetAuthorityChannel [list $datasetId]]
+    }
     try {
         # The durable undo preimage exists before this atomic replacement. A
         # crash cannot permanently remove the last complete owned payload.
         file rename -force -- $temp $final
         datasetAuthorityFault after_place
-        datasetRegister $datasetId [datasetPublicationV2RegistryFields $writer $sha $integritySeconds]
-        saveDatasetRegistry $session
-        datasetAuthorityFault after_registry
-        set statisticalSchema {}
-        foreach variableId $datasetPublicationWriter($writer,variable_ids) {lappend statisticalSchema $datasetPublicationWriter($writer,variable,$variableId)}
-        set publicationMetadata [::GX::StatisticsV1::sealPublicationBindings [datasetPublicationV2DictDefault $definition structured_metadata {}] $statisticalSchema $sha]
-        _datasetMetadataPublicationWrite $session $datasetId [_scientificPublicationMetadata $session $datasetId $publicationMetadata [datasetPublicationV2DictDefault $definition source_dataset_ids {}] [expr {$datasetPublicationPlan($plan,operation) eq "replacing"}]] $datasetPublicationPlan($plan,module_id) [dict keys $publicationMetadata]
-        _datasetFrameworkMetadataUpdate $session $datasetId [dict create dataset_namespace [dict get $definition dataset_namespace]]
+        datasetRegister $datasetId [concat [datasetPublicationV2RegistryFields $writer $sha $integritySeconds] $acquisitionProvenance]
+        if {$publishOnce} {
+            _datasetRegistrySaveIds $session [list $datasetId] {} \
+                [list ::GX::_datasetPublicationV2WriteSealedMetadata $session $datasetId $writer $sha]
+            datasetAuthorityFault after_registry
+        } else {
+            saveDatasetRegistry $session
+            datasetAuthorityFault after_registry
+            _datasetRegistryWithMetadataWrites $session [list $datasetId] {
+                _datasetPublicationV2WriteSealedMetadata $session $datasetId $writer $sha
+            }
+        }
         datasetAuthorityFault after_metadata
+        # Match the normal Registry reader's effective Variable roles after
+        # the final write. The stored declarations keep their original origin.
+        if {[llength [info commands ::GX::semanticRegistryInfer]]} {
+            datasetSchemaInferSemantics $datasetId
+        }
     } on error {failure options} {
         set datasetPublicationWriter($writer,status) failed
         catch {file delete -force -- $temp}
         return -options $options "Publication commit failure: $failure"
+    } finally {
+        set datasetRegistryWriteScope $priorScope
     }
     datasetPublicationStageTrack $session $temp {} 1
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {catch {datasetPublicationV2ProviderCall $writer committed}}
     set datasetPublicationWriter($writer,status) finalized
     set plan $datasetPublicationWriter($writer,plan); set datasetPublicationPlan($plan,status) finalized
     return [dict create dataset_id $datasetId path $datasetPublicationPlan($plan,target_relative) storage_provider $datasetPublicationWriter($writer,provider) sha256 $sha integrity_seconds $integritySeconds provider_diagnostics $providerResult]
+}
+
+proc ::GX::_datasetPublicationV2WriteSealedMetadata {session id writer sha {originVariable {}}} {
+    variable datasetPublicationWriter
+    variable datasetPublicationPlan
+    set plan $datasetPublicationWriter($writer,plan)
+    set definition $datasetPublicationPlan($plan,definition)
+    set schema {}
+    foreach variableId $datasetPublicationWriter($writer,variable_ids) {
+        lappend schema $datasetPublicationWriter($writer,variable,$variableId)
+    }
+    set metadata [::GX::StatisticsV1::sealPublicationBindings [datasetPublicationV2DictDefault $definition structured_metadata {}] $schema $sha]
+    set originSlot {}
+    if {$originVariable ne {}} {
+        upvar 1 $originVariable groupedOrigin
+        set originSlot groupedOrigin
+    }
+    _datasetMetadataPublicationWrite $session $id [_scientificPublicationMetadata $session $id $metadata \
+        [datasetPublicationV2DictDefault $definition source_dataset_ids {}] [expr {$datasetPublicationPlan($plan,operation) eq "replacing"}] $originSlot] \
+        $datasetPublicationPlan($plan,module_id) [dict keys $metadata]
+    set namespace [dict get $definition dataset_namespace]
+    if {[datasetPublicationV2DictDefault [datasetPrivateMetadataRead $session $id] _gxtxt.framework.dataset_namespace {}] ne $namespace} {
+        _datasetFrameworkMetadataUpdate $session $id [dict create dataset_namespace $namespace] {} 0
+    }
+}
+
+proc ::GX::_datasetPublicationV2InitializeNumericMetadata {session ids sealed {initializeAuxiliary {}}} {
+    if {$initializeAuxiliary ne {}} {{*}$initializeAuxiliary}
+    set groupedOrigin {}
+    foreach item $sealed id $ids {
+        lassign $item writer sha
+        _datasetPublicationV2WriteSealedMetadata $session $id $writer $sha groupedOrigin
+    }
+}
+
+# Prepared independent numeric creates share the original undo journal and
+# Registry owner. Source validation still precedes every final placement.
+proc ::GX::_datasetPublicationV2CommitNumericCreates {session sealed {acquisitionProvenance {}} {auxiliary {}}} {
+    variable datasetPublicationWriter
+    variable datasetPublicationPlan
+    if {![_datasetRegistryMetadataViewActive $session]} {error {Grouped publication requires the current Dataset authority lease}}
+    set admitted {}
+    set targets {}
+    set resources [list [datasetRegistryPath $session]]
+    set pins {}
+    lassign $auxiliary auxiliaryIds initializeAuxiliary
+    if {$auxiliary ne {} && (![llength $auxiliaryIds] ||
+        [llength $initializeAuxiliary]!=6 ||
+        [lrange $initializeAuxiliary 0 2] ne [list ::GX::_acquisitionHandlerWriteOutputMetadata $session $auxiliaryIds])} {
+        error {Combined Acquisition registration is incomplete}
+    }
+    foreach id $auxiliaryIds {
+        if {[datasetField $id id {}] ne $id || [dict exists $::GX::datasetAuthorityBaseline $id]} {
+            error "Dataset '$id' is not a new auxiliary publication"
+        }
+    }
+    foreach item $sealed {
+        lassign $item writer sha integritySeconds
+        datasetPublicationV2RequireWriter $writer
+        set plan $datasetPublicationWriter($writer,plan)
+        set id $datasetPublicationPlan($plan,dataset_id)
+        set final $datasetPublicationPlan($plan,final_path)
+        set temp $datasetPublicationWriter($writer,temp_path)
+        if {$datasetPublicationPlan($plan,session) ne $session ||
+            $datasetPublicationPlan($plan,operation) ne {creating} ||
+            $datasetPublicationPlan($plan,object_format) ne {} ||
+            [datasetField $id id {}] ne {} || [file exists $final] ||
+            [dict exists $admitted $id] || [dict exists $targets $final] || [dict exists $pins $temp]} {
+            error "Dataset '$id' is not an independent new numeric publication"
+        }
+        _datasetPublicationV2CheckSourceRevisions $session $datasetPublicationPlan($plan,definition)
+        lassign [_datasetMetadataPath $session $id] relative metadata
+        dict set admitted $id $temp
+        dict set targets $final 1
+        lappend resources $final $metadata
+        dict set pins $temp $sha
+    }
+    set hashes [sha256FilesExact [dict keys $pins]]
+    dict for {path sha} $pins {
+        if {[dict get $hashes $path] ne $sha} {error {A sealed numeric publication changed before placement}}
+    }
+    _datasetAuthorityEnlistMany $resources
+    datasetAuthorityFault before_place
+    set ids [dict keys $admitted]
+    set profileCarriers {}
+    foreach item $sealed id $ids {
+        lassign $item writer sha integritySeconds
+        set plan $datasetPublicationWriter($writer,plan)
+        file rename -- [dict get $admitted $id] $datasetPublicationPlan($plan,final_path)
+        datasetAuthorityFault after_place
+        datasetRegister $id [concat [datasetPublicationV2RegistryFields $writer $sha $integritySeconds] $acquisitionProvenance]
+        if {$datasetPublicationWriter($writer,provider) eq {hdf5} &&
+            $::GX::datasetWriterProviderCommand(hdf5) eq {::GX::hdf5DatasetWriter}} {
+            dict set profileCarriers $id [list $datasetPublicationPlan($plan,final_path) $sha]
+        }
+    }
+    # The catalog can read just the declared profile columns of these exact
+    # freshly sealed carriers. The proof expires with this Registry write.
+    variable datasetPublicationProfileCarriers
+    set priorProfileCarriers $datasetPublicationProfileCarriers
+    set datasetPublicationProfileCarriers [list $session $::GX::datasetAuthorityChannel $profileCarriers]
+    try {
+        set allIds [concat $auxiliaryIds $ids]
+        _datasetRegistrySaveIds $session $allIds {} \
+            [list ::GX::_datasetPublicationV2InitializeNumericMetadata $session $ids $sealed $initializeAuxiliary]
+    } finally {set datasetPublicationProfileCarriers $priorProfileCarriers}
+    datasetAuthorityFault after_registry
+    datasetAuthorityFault after_metadata
+    datasetAuthorityRequest UNSTAGE_MOVED [_datasetAuthorityPathPacket [dict keys $pins]]
+    foreach item $sealed id $ids {
+        set writer [lindex $item 0]
+        if {[llength [info commands ::GX::semanticRegistryInfer]]} {datasetSchemaInferSemantics $id}
+        set datasetPublicationWriter($writer,status) finalized
+        set datasetPublicationPlan($datasetPublicationWriter($writer,plan),status) finalized
+    }
+    return $ids
 }
 
 proc ::GX::datasetPublicationV2Abort {writer} {
@@ -763,7 +1057,11 @@ proc ::GX::datasetPublicationV2Abort {writer} {
     if {$datasetPublicationWriter($writer,status) eq "finalized"} { error "Cannot abort a finalized publication writer" }
     if {$datasetPublicationWriter($writer,status) eq "aborted"} { return }
     set provider $datasetPublicationWriter($writer,provider)
-    catch {uplevel #0 [list {*}$datasetWriterProviderCommand($provider) abort $datasetPublicationWriter($writer,provider_token)]}
+    set plan $datasetPublicationWriter($writer,plan)
+    if {$datasetPublicationPlan($plan,object_format) ne {}} {
+        set command [lindex $datasetPublicationPlan($plan,object_provider_binding) 0]
+    } else {set command $datasetWriterProviderCommand($provider)}
+    catch {uplevel #0 [list {*}$command abort $datasetPublicationWriter($writer,provider_token)]}
     catch {file delete -force -- $datasetPublicationWriter($writer,temp_path)}
     set plan $datasetPublicationWriter($writer,plan)
     catch {datasetPublicationStageTrack $datasetPublicationPlan($plan,session) $datasetPublicationWriter($writer,temp_path) {} 1}
@@ -797,7 +1095,7 @@ proc ::GX::datasetPublicationV2PublishSeries {session moduleId request} {
     set definition [dict create dataset_id [dict get $request dataset_id] contract [dict get $request contract]]
     dict set definition expected_rows $n
     dict set definition estimated_numeric_bytes [expr {$n*16}]
-    foreach field {storage structured_metadata dataset_namespace producer_version source source_dataset_ids source_variable_ids provenance notes replace_owned} {
+    foreach field {storage structured_metadata dataset_namespace producer_version source source_dataset_ids expected_source_revisions source_variable_ids provenance notes replace_owned} {
         if {[dict exists $request $field]} {dict set definition $field [dict get $request $field]}
     }
     set plan [datasetPublicationV2Prepare $session $moduleId $definition]
@@ -828,7 +1126,8 @@ proc ::GX::datasetPublicationV2PublishSeries {session moduleId request} {
 }
 
 proc ::GX::datasetPublicationV2CsvQuote {value} {
-    if {[regexp {[",\r\n]} $value]} { return "\"[string map {\" \"\"} $value]\"" }
+    # An unquoted empty or whitespace-only field can be mistaken for a blank CSV record.
+    if {[string trim $value] eq {} || [regexp {[",\r\n]} $value]} { return "\"[string map {\" \"\"} $value]\"" }
     return $value
 }
 
@@ -899,12 +1198,46 @@ proc ::GX::csvDatasetWriter {operation token args} {
 }
 
 proc ::GX::datasetPublicationV2Hdf5Read {channel} { return [hdf5ProviderReadLine $channel] }
+proc ::GX::_datasetPublicationV2Hdf5Start {options} {
+    variable scriptDir
+    set helper [file join $scriptDir core python gxtxt_hdf5_writer.py]
+    if {![file isfile $helper]} {error {HDF5 writer helper is missing}}
+    set channel [open [list | [runtimeToolRequired python] -u $helper {*}$options] r+]
+    fconfigure $channel -encoding utf-8 -translation lf -buffering line
+    try {
+        set ready [datasetPublicationV2Hdf5Read $channel]
+        if {[lindex $ready 1] ne {READY}} {error {HDF5 writer did not become ready}}
+        return [list $channel [lindex $ready 2]]
+    } on error {message options} {
+        catch {close $channel}
+        return -options $options $message
+    }
+}
 proc ::GX::datasetPublicationV2EncodeValues {values} { return [datasetB64Encode [join $values "\u001f"]] }
 proc ::GX::datasetPublicationV2Hdf5Locator {variable} {
     set group [dict get $variable group_id]; set parts {data}
     if {$group ne ""} { foreach item [split $group .] { lappend parts [regsub -all {[^A-Za-z0-9_-]} $item _] } }
     lappend parts [regsub -all {[^A-Za-z0-9_.-]} [dict get $variable variable_id] _]
     return "/[join $parts /]"
+}
+
+proc ::GX::_datasetPublicationV2Hdf5CreateCommand {variable locator} {
+    set chunks [dict get $variable chunks]
+    if {$chunks eq "" && [string first * [dict get $variable maxshape]] >= 0} {
+        set chunks [string map {* 1} [dict get $variable maxshape]]
+    }
+    set fields [list $locator [dict get $variable dtype] [dict get $variable shape] [dict get $variable maxshape] $chunks [dict get $variable variable_id] [dict get $variable name] [dict get $variable unit] [dict get $variable semantic_role] [dict get $variable dimension_ids] [dict get $variable coordinate_role] [dict get $variable axis_kind] [dict get $variable axis_origin] [dict get $variable axis_step] [dict get $variable group_id]]
+    set encoded [lmap field $fields {datasetB64Encode $field}]
+    return "CREATE\t[join $encoded \t]"
+}
+proc ::GX::_datasetPublicationV2Hdf5Batch {channel commands} {
+    set count [llength $commands]
+    if {$count==0} return
+    if {$count>32} {error {HDF5 control batch exceeds 32 operations}}
+    puts $channel "BATCH\t$count\n[join $commands \n]"
+    flush $channel
+    set reply [datasetPublicationV2Hdf5Read $channel]
+    if {[lrange $reply 1 end] ne [list BATCHED $count]} {error {Incomplete HDF5 batch acknowledgement}}
 }
 
 proc ::GX::hdf5DatasetWriter {operation token args} {
@@ -931,26 +1264,63 @@ proc ::GX::hdf5DatasetWriter {operation token args} {
             return $result
         }
         open {
-            set context [lindex $args 0]; set helper [file join $scriptDir core python gxtxt_hdf5_writer.py]
-            if {![file isfile $helper]} { error "HDF5 writer helper is missing" }
-            set python [runtimeToolRequired python]
-            if {[catch {set channel [open [list | $python -u $helper --file [dict get $context temp_path]] r+]} failure]} { error "HDF5 writer could not start: $failure" }
-            fconfigure $channel -encoding utf-8 -translation lf -buffering line
-            if {[catch {set ready [datasetPublicationV2Hdf5Read $channel]} failure]} { catch {close $channel}; error $failure }
-            if {[lindex $ready 1] ne "READY"} { catch {close $channel}; error "HDF5 writer did not become ready" }
-            set token "hdf5-writer#[incr hdf5WriterCounter]"; set hdf5WriterState($token,channel) $channel; set hdf5WriterState($token,pid) [lindex $ready 2]
+            set context [lindex $args 0]
+            set path [dict get $context temp_path]
+            set series [datasetPublicationV2DictDefault $context writer_series {}]
+            if {$series eq {}} {
+                lassign [_datasetPublicationV2Hdf5Start [list --file $path]] channel pid
+            } else {
+                lassign $series channel pid
+                # Each carrier has its own CORE-delegated numeric resource
+                # root, even when the previous item used another filesystem.
+                set scope [expr {[info exists ::env(GXTXT_BRIDGE_WORKSPACE)] ? $::env(GXTXT_BRIDGE_WORKSPACE) : {}}]
+                puts $channel "OPEN\t[datasetB64Encode $path]\t[datasetB64Encode $scope]"
+                flush $channel
+                if {[lindex [datasetPublicationV2Hdf5Read $channel] 1] ne {OPENED}} {error {HDF5 carrier did not open}}
+            }
+            set token "hdf5-writer#[incr hdf5WriterCounter]"
+            foreach {key value} [list channel $channel pid $pid series $series] {set hdf5WriterState($token,$key) $value}
             return $token
         }
         declare_variable {
             set variable [lindex $args 0]
-            if {[dict get $variable axis_kind] eq "uniform"} { return "" }
-            set locator [datasetPublicationV2Hdf5Locator $variable]; set chunks [dict get $variable chunks]
-            if {$chunks eq "" && [string first * [dict get $variable maxshape]] >= 0} { set chunks [string map {* 1} [dict get $variable maxshape]] }
-            set fields [list $locator [dict get $variable dtype] [dict get $variable shape] [dict get $variable maxshape] $chunks [dict get $variable variable_id] [dict get $variable name] [dict get $variable unit] [dict get $variable semantic_role] [dict get $variable dimension_ids] [dict get $variable coordinate_role] [dict get $variable axis_kind] [dict get $variable axis_origin] [dict get $variable axis_step] [dict get $variable group_id]]
-            set encoded {}; foreach field $fields { lappend encoded [datasetB64Encode $field] }
-            puts $hdf5WriterState($token,channel) "CREATE\t[join $encoded \t]"; flush $hdf5WriterState($token,channel); datasetPublicationV2Hdf5Read $hdf5WriterState($token,channel)
+            if {[dict get $variable axis_kind] eq {uniform}} {return {}}
+            set locator [datasetPublicationV2Hdf5Locator $variable]
+            set channel $hdf5WriterState($token,channel)
+            puts $channel [_datasetPublicationV2Hdf5CreateCommand $variable $locator]
+            flush $channel
+            datasetPublicationV2Hdf5Read $channel
             set hdf5WriterState($token,locator,[dict get $variable variable_id]) $locator
             return $locator
+        }
+        declare_variables {
+            set variables [lindex $args 0]
+            set commands {}
+            set locators {}
+            foreach variable $variables {
+                set locator {}
+                if {[dict get $variable axis_kind] ne {uniform}} {
+                    set locator [datasetPublicationV2Hdf5Locator $variable]
+                    lappend commands [_datasetPublicationV2Hdf5CreateCommand $variable $locator]
+                }
+                lappend locators $locator
+            }
+            _datasetPublicationV2Hdf5Batch $hdf5WriterState($token,channel) $commands
+            foreach variable $variables locator $locators {
+                if {$locator ne {}} {set hdf5WriterState($token,locator,[dict get $variable variable_id]) $locator}
+            }
+            return $locators
+        }
+        write_resources {
+            set commands {}
+            foreach item [lindex $args 0] {
+                lassign $item variableId shape resource
+                set locator [datasetB64Encode $hdf5WriterState($token,locator,$variableId)]
+                set dimensions [datasetB64Encode [join $shape {;}]]
+                lappend commands "RWRITE\t$locator\t$dimensions\t[_datasetPublicationV2EncodeResource $resource]"
+            }
+            _datasetPublicationV2Hdf5Batch $hdf5WriterState($token,channel) $commands
+            return
         }
         write_variable {
             lassign $args variableId payload; set channel $hdf5WriterState($token,channel); set locator $hdf5WriterState($token,locator,$variableId)
@@ -962,7 +1332,7 @@ proc ::GX::hdf5DatasetWriter {operation token args} {
         write_range {
             lassign $args variableId start values; set channel $hdf5WriterState($token,channel); set prefix "[datasetB64Encode $hdf5WriterState($token,locator,$variableId)]\t$start"
             if {[datasetPublicationV2IsResource $values]} {puts $channel "RRANGE\t$prefix\t[datasetPublicationV2ResourceFields $values]"
-            } elseif {[datasetPublicationV2IsBinaryBlock $values]} { puts $channel "BRANGE\t$prefix\t[join [datasetPublicationV2BinaryFields $values] \t]" } else { puts $channel "RANGE\t$prefix\t[datasetPublicationV2EncodeValues $values]" }
+            } elseif {[datasetPublicationV2IsBinaryBlock $values]} { puts $channel "BRANGE\t$prefix\t[join [datasetPublicationV2BinaryFields $values] \t]" } else { puts $channel "RANGE\t$prefix\t[datasetPublicationV2EncodeValues $values]\t[llength $values]" }
             flush $channel; datasetPublicationV2Hdf5Read $channel; return
         }
         append {
@@ -988,7 +1358,11 @@ proc ::GX::hdf5DatasetWriter {operation token args} {
         }
         finalize {
             set channel $hdf5WriterState($token,channel); puts $channel VALIDATE; flush $channel; datasetPublicationV2Hdf5Read $channel
-            set result [hdf5DatasetWriter diagnostics $token]; puts $channel CLOSE; flush $channel; datasetPublicationV2Hdf5Read $channel; catch {close $channel}
+            set result [hdf5DatasetWriter diagnostics $token]
+            puts $channel CLOSE
+            flush $channel
+            datasetPublicationV2Hdf5Read $channel
+            if {$hdf5WriterState($token,series) eq {}} {close $channel}
             foreach name [array names hdf5WriterState "$token,*"] { unset hdf5WriterState($name) }
             return $result
         }
@@ -996,7 +1370,8 @@ proc ::GX::hdf5DatasetWriter {operation token args} {
             if {[info exists hdf5WriterState($token,channel)]} {
                 set channel $hdf5WriterState($token,channel)
                 if {[info exists hdf5WriterState($token,pending)]} {catch {datasetPublicationV2Hdf5Read $channel};unset hdf5WriterState($token,pending)}
-                catch {puts $channel CLOSE; flush $channel; datasetPublicationV2Hdf5Read $channel};catch {close $channel}
+                catch {puts $channel CLOSE; flush $channel; datasetPublicationV2Hdf5Read $channel}
+                if {$hdf5WriterState($token,series) eq {}} {catch {close $channel}}
             }
             foreach name [array names hdf5WriterState "$token,*"] { unset hdf5WriterState($name) }
             return
@@ -1028,7 +1403,8 @@ proc ::GX::datasetPublicationV2BatchPreflight {session moduleId requests} {
     if {![file isdirectory $session]} {error {Batch publication Session is missing}}
     datasetPublicationV2ValidateId module $moduleId
     if {[llength $requests]<1||[llength $requests]>64} {error {Review 1..64 separate Dataset outputs}}
-    set currentSession $session;loadDatasetRegistry $session
+    set currentSession $session
+    if {![_datasetRegistryMetadataViewActive $session]} {loadDatasetRegistry $session}
     set ids {};set targets {}
     foreach request $requests {
         datasetPublicationV2ValidateId module [datasetPublicationV2DictDefault $request publication_module $moduleId]
@@ -1125,3 +1501,14 @@ proc ::GX::_datasetProducerPublishBatchV1 {capability session request} {
 
 source [file join [file dirname [info script]] dataset_publication_managed_columns_v2.tcl]
 source [file join [file dirname [info script]] dataset_publication_managed_variables_v2.tcl]
+source [file join [file dirname [info script]] dataset_binary_object_v1.tcl]
+
+# Fixed typed-transport query; no new public operation or writer authority.
+proc ::GX::_datasetPublicationV2DeclaredWriteShape {writer variableId} {
+    variable datasetPublicationWriter
+    datasetPublicationV2RequireWriter $writer
+    if {$variableId ni $datasetPublicationWriter($writer,variable_ids)} { error "Unknown variable_id $variableId" }
+    set variable $datasetPublicationWriter($writer,variable,$variableId)
+    if {[dict get $variable axis_kind] eq "uniform"} { error "Implicit uniform coordinates do not accept stored values" }
+    return [datasetPublicationV2Shape [dict get $variable shape]]
+}

@@ -274,8 +274,19 @@ proc ::GX::unitRegistryLoadCore {} {
         set kind [expr {$symbol in {FS dB dBFS ppm pH} ? "opaque" : "intrinsic"}]
         unitRegistryRegister $symbol [dict create conversion_kind $kind description "CORE unit"]
     }
+    variable unitDefinitions
+    dict for {quantity symbols} [unitSpatialSymbols] {
+        foreach symbol $symbols {
+            if {![info exists unitDefinitions($symbol)]} {
+                unitRegistryRegister $symbol [dict create conversion_kind intrinsic description "CORE $quantity unit"]
+            }
+        }
+    }
     unitRegistryRegister 1 [dict create label Dimensionless conversion_kind intrinsic description {Explicit dimensionless physical coordinate or ratio}]
+    unitRegistryRegister rad [dict create label Radian conversion_kind opaque description {Plane angle in radians}]
+    unitRegistryRegister deg [dict create label Degree conversion_kind scale canonical_unit rad scale [expr {acos(-1.0)/180.0}] description {Plane angle, one degree equals pi/180 radians}]
     unitRegistryRegister px [dict create label {Source pixel} conversion_kind opaque description {Uncalibrated raster coordinate; no implicit conversion to physical length}]
+    unitRegistryRegister in [dict create label Inch conversion_kind scale canonical_unit m scale 0.0254 description {International inch, exactly 0.0254 metres}]
     unitRegistryRegister mol/L [dict create conversion_kind opaque description "Molar concentration base for explicit relations"]
     unitRegistryRegister mmol/L [dict create conversion_kind scale canonical_unit mol/L scale 0.001 description "Millimolar concentration"]
     unitRegistryRegister °C [dict create label Celsius conversion_kind affine canonical_unit K scale 1 offset 273.15 description "Celsius temperature"]
@@ -314,10 +325,11 @@ proc ::GX::unitTclCompatible {a b} {
     set A [unitRegistryDefinition $a]; set B [unitRegistryDefinition $b]
     if {[dict get $A canonical_unit] ne ""} { set a [dict get $A canonical_unit] }
     if {[dict get $B canonical_unit] ne ""} { set b [dict get $B canonical_unit] }
+    if {$a eq $b} {return 1}
     return [unitTclCompatible_before_unit_registry $a $b]
 }
 proc ::GX::unitRegistryIntrinsicScale {unit} {
-    set unit [string trim [string map [list "µ" u "μ" u "Ω" Ohm "·" *] $unit]]
+    set unit [unitTclNormalizeExpression $unit]
     if {$unit eq "" || $unit in {1 dimensionless}} {return 1.0}
     unitTclDimensionKey $unit
     if {[unitTclSemanticKey $unit] ne ""} {error "Semantic units require an explicit conversion relation"}
@@ -329,7 +341,7 @@ proc ::GX::unitRegistryIntrinsicScale {unit} {
         if {[regexp {^1($|[*/])} [string range $unit $pos end]]} {incr pos;set sign 1;continue}
         regexp {^([A-Za-z]+)(?:\^([+-]?[0-9]+))?} [string range $unit $pos end] whole symbol power
         if {$power eq ""} {set power 1}
-        set factor [lindex [unitTclSingle $symbol] 0]
+        set factor [lindex [unitTclSingle $symbol [expr {$symbol eq $unit}]] 0]
         set scale [expr {$scale*pow($factor,$power*$sign)}]
         incr pos [string length $whole]
     }
@@ -490,6 +502,31 @@ proc ::GX::plotEnv {{moduleId ""}} {
 proc ::GX::unitRegistryArithmeticPlan {operator leftUnit rightUnit {exponent 1}} {
     if {$operator ni {+ - * / ^ < > <= >= == !=}} {error {Unsupported unit arithmetic operator}}
     foreach name {leftUnit rightUnit} {if {[set $name] eq {}} {set $name 1}}
+    # Plane angle is explicitly registered as a semantic coordinate with
+    # radian/degree conversion. The older SI factor parser has no rad base.
+    # Admit only elementary homogeneous angular operations, preserving the
+    # coordinate label; do not extend the compound SI unit grammar here.
+    set la [expr {$leftUnit in {rad deg}}];set ra [expr {$rightUnit in {rad deg}}]
+    if {$la||$ra} {
+        set ld [expr {$leftUnit in {1 dimensionless}}];set rd [expr {$rightUnit in {1 dimensionless}}]
+        if {$operator in {+ - < > <= >= == !=} && $la && $ra} {
+            set plan [unitRegistryAffinePlan $rightUnit $leftUnit]
+            if {![dict get $plan affine]||[dict get $plan offset]!=0} {error {Angle arithmetic requires a homogeneous angular conversion}}
+            return [dict create output_unit [expr {$operator in {+ -}?$leftUnit:1}] left_scale 1.0 right_scale [dict get $plan scale] dimension_key [expr {$operator in {+ -}?{angle}:1}]]
+        }
+        if {$operator eq {*} && (($la&&$rd)||($ld&&$ra))} {
+            return [dict create output_unit [expr {$la?$leftUnit:$rightUnit}] left_scale 1.0 right_scale 1.0 dimension_key angle]
+        }
+        if {$operator eq {/} && $la && $rd} {
+            return [dict create output_unit $leftUnit left_scale 1.0 right_scale 1.0 dimension_key angle]
+        }
+        if {$operator eq {/} && $la && $ra} {
+            set plan [unitRegistryAffinePlan $rightUnit $leftUnit]
+            if {![dict get $plan affine]||[dict get $plan offset]!=0} {error {Angle ratio requires a homogeneous angular conversion}}
+            return [dict create output_unit 1 left_scale 1.0 right_scale [dict get $plan scale] dimension_key 1]
+        }
+        error {Unsupported angular arithmetic: use compatible angles or dimensionless scaling; compound angle units are not supported}
+    }
     set left [_unitDifferentialBasis $leftUnit];set right [_unitDifferentialBasis $rightUnit]
     foreach basis [list $left $right] {if {[dict get $basis affine_offset]!=0} {error {Absolute affine unit arithmetic requires explicit physical transformation before calculation}}}
     if {$operator in {+ - < > <= >= == !=}} {
@@ -514,4 +551,55 @@ proc ::GX::unitRegistryArithmeticPlan {operator leftUnit rightUnit {exponent 1}}
     }
     set output [join $labels *];if {$output eq {}} {set output 1}
     return [dict create output_unit $output dimension_key [expr {[llength $keys]?[join $keys ,]:1}] left_scale [dict get $left scale] right_scale [dict get $right scale]]
+}
+
+# Additive rational-power plan over the same original registered unit basis.
+# Only representable integral base-dimension exponents are returned; no unit
+# string from mathematical data registers a definition or changes this owner.
+proc ::GX::unitRegistryRationalPowerPlan {unit numerator denominator} {
+    if {![string is entier -strict $numerator] || $numerator < -16 || $numerator > 16 ||
+        ![string is entier -strict $denominator] || $denominator < 1 || $denominator > 16} {
+        error {Unit rational powers require numerator -16..16 and denominator 1..16}
+    }
+    set basis [_unitDifferentialBasis $unit]
+    if {[dict get $basis affine_offset]!=0 || [dict get $basis scale]<=0} {
+        error {Unit rational powers require positive homogeneous coordinates; transform absolute affine values explicitly}
+    }
+    set dimensions {};set key [dict get $basis dimension_key]
+    if {$key ne {1}} {
+        foreach term [split $key ,] {
+            lassign [split $term :] base power
+            set product [expr {$power*$numerator}]
+            if {$product % $denominator != 0} {
+                error {Rational unit power has dimensions outside the supported integral-exponent unit grammar}
+            }
+            dict set dimensions $base [expr {$product/$denominator}]
+        }
+    }
+    set labels {};set keys {}
+    foreach base [lsort [dict keys $dimensions]] {
+        set power [dict get $dimensions $base]
+        if {!$power} continue
+        lappend keys "$base:$power"
+        lappend labels [expr {$power==1?$base:"$base^$power"}]
+    }
+    set output [expr {[llength $labels]?[join $labels *]:1}]
+    # Generated units must be consumable by the original bounded Unit owner.
+    # A short compound input can expand into several long base exponents.
+    set outputBasis [_unitDifferentialBasis $output]
+    set outputKey [expr {[llength $keys]?[join $keys ,]:1}]
+    if {[dict get $outputBasis dimension_key] ne $outputKey ||
+        [dict get $outputBasis scale]!=1 || [dict get $outputBasis affine_offset]!=0} {
+        error {Generated rational-power unit is not an original base coordinate}
+    }
+    set exponent [expr {double($numerator)/$denominator}]
+    set scale [_unitFiniteValue [expr {pow([dict get $basis scale],$exponent)}]]
+    if {$scale<=0} {error {Rational unit-power scale is not representable}}
+    return [dict create schema gxtxt.rational_unit_power_plan.v1 source_unit $unit \
+        numerator $numerator denominator $denominator output_unit $output \
+        dimension_key [expr {[llength $keys]?[join $keys ,]:1}] \
+        argument_to_base_scale [dict get $basis scale] result_scale $scale \
+        argument_offset 0.0 dimension_arithmetic exact_integral \
+        scale_arithmetic binary64 coordinate_semantics homogeneous_quantity \
+        value_domain_checked 0]
 }

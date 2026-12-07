@@ -18,6 +18,7 @@ struct gx3de_d3d_state {
     ComPtr<ID3D11BlendState> blend;
     uint32_t width=0,height=0;
     std::string adapter;
+    uint64_t dedicated_vram_bytes=0;
 };
 static std::string gx3de_d3d_error(const char* where,HRESULT hr) {
     char code[32];std::snprintf(code,sizeof code,"0x%08lX",static_cast<unsigned long>(hr));
@@ -62,6 +63,7 @@ static bool gx3de_d3d_initialize(gx3de_d3d_state& s,gx3de_target* t) {
         DXGI_ADAPTER_DESC info{};if(SUCCEEDED(adapter->GetDesc(&info))) {
             char buffer[256]{};WideCharToMultiByte(CP_UTF8,0,info.Description,-1,buffer,sizeof buffer,nullptr,nullptr);
             s.adapter=buffer;
+            s.dedicated_vram_bytes=info.DedicatedVideoMemory;
         }
     }
     if(t->native_kind==GX3DE_NATIVE_WINDOW_WIN32) {
@@ -186,6 +188,7 @@ static gx3de_result gx3de_d3d_render(gx3de_target* target) {
             if(!gx3de_d3d_targets(*state,target))return GX3DE_UNSUPPORTED;
         }
         auto& s=*state;
+        if(!renderer_admit_gpu_estimate(target,s.dedicated_vram_bytes))return GX3DE_RANGE;
         s.context->OMSetRenderTargets(1,s.rtv.GetAddressOf(),s.dsv.Get());
         s.context->IASetInputLayout(s.layout.Get());s.context->VSSetShader(s.vs.Get(),nullptr,0);
         s.context->PSSetShader(s.ps.Get(),nullptr,0);s.context->RSSetState(s.raster.Get());
@@ -210,14 +213,17 @@ static gx3de_result gx3de_d3d_render(gx3de_target* target) {
             for(auto* object:vp->view->scene->objects) {
                 if(!object->visible||object->opacity<=0)continue;
                 Mesh extracted;
+                std::shared_ptr<const Mesh> cached;
                 const Mesh* mesh=nullptr;
                 if(object->mesh){std::string error;
-                    mesh=renderer_display_mesh(target,object,error);
+                    cached=renderer_display_mesh(target,object,error);
+                    mesh=cached.get();
                     if(!mesh){target->diagnostic="D3D11 display LOD failed: "+error;
                         return GX3DE_DEGENERATE;}}
 #ifdef GX3DE_WITH_OCCT
                 else if(object->brep) {std::string error;
-                    mesh=renderer_brep_display_mesh(target,object,error);
+                    cached=renderer_brep_display_mesh(target,object,error);
+                    mesh=cached.get();
                     if(!mesh) {
                         target->diagnostic="D3D11 B-Rep tessellation failed: "+error;
                         return GX3DE_DEGENERATE;

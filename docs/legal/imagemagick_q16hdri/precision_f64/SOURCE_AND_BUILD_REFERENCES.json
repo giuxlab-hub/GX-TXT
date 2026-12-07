@@ -1,0 +1,63 @@
+{
+  "build_source_receipt_sha256": "da05940c05c9925c81649ab7a937614b36f6b28de4476f3dac1ae75c4696beb9",
+  "debian_quilt": {
+    "sha256": "4ab5e32a172da4a244afa140570d1c48fd48d5c7a64dfce6704917f30081c9f3",
+    "size": 366728
+  },
+  "debian_source_url": "https://sources.debian.org/src/imagemagick/8%3A7.1.1.43%2Bdfsg1-1%2Bdeb13u12/",
+  "modified_sources": {
+    "MagickCore/enhance.c": "855df58a92de2639b5927488728f5006ba84ba65ab0e04f1540cf0377c10f1e8",
+    "MagickCore/magick-config.h": "48e53d10c8a71d97699f31fbee10f93b2af4c514e032236be44f00be908b1e08",
+    "MagickCore/magick-type.h": "f3289ab53f0cbaa2f04cb6ce86260267e64216d899c325b6d6a88ad0ee9bf011",
+    "MagickCore/module.h": "43109d422d9bc031efa8d30b5f34ab19016a2ed8cdf00e50a87e08af286e5a9d",
+    "MagickCore/quantum-export.c": "64fbe97c4ed2ebc8ef7338992fbc5dc7eb3d05c543e1edcb109289c115ec97ce",
+    "MagickCore/quantum-import.c": "d024790c7626bcab030dff35d4c4a9f6dc19f46e368183dd52cfe36c29284046",
+    "configure.ac": "7f686b90ad71d25bcf2e78cac15a3a8cdbd196ffa7127cd78f1867de55b21592"
+  },
+  "modulate_affine_successor": {
+    "build_receipt_sha256": "653404b199bcce06a2b537fc938bb593bb772d03b13cec0e167bb89dfc76b6ab",
+    "patch_sha256": "e159a854d89ecaeb3581d1dc44ab1ea3a28723f463751640ec9440bef3d0b9aa",
+    "predecessor_framework": "9db4f189c53fb5864b284e1807f211cf99cef688",
+    "qualification": "Static isolated build only; actual public test and independent confirmation pending; no numerical tolerances changed.",
+    "scope": "One original ModulateHSL pure-saturation affine branch; same configured original F64 ABI, all prior source modifications preserved.",
+    "source_postimage_inventory_sha256": "5ee9c9514ee7069652dafec57526818de98fd681b5098cd2ef326779efc8eaf2",
+    "source_postimage_sha256": "284b664e9fd423c5115b4aa7491dc19c7d8d53ca480d6ef407f7ff7a0b215110",
+    "source_preimage_sha256": "96f726cdeb0acaffb59b15555ebd2c6c4c836c07fb1e35ca210c998945592740",
+    "used_header_opens": "UNKNOWN; source/config/compiler argv recorded, not observed header opens"
+  },
+  "not_claimed": "Rebuilt engine is NOT signed original binary, runtime precision/engine/119W untested; source used-header opens UNKNOWN.",
+  "orig_archive": {
+    "sha256": "bcb4f3c78a930a608fa4889f889edbcb384974246ad9407fce1858f2c0607bfe",
+    "size": 10501740
+  },
+  "original234patch_commit": "ec3130ced09464b1122637931b2d906c7972d577",
+  "original_source_receipt_sha256": "005d5d248ad2a2a85b57ff4350fe6153b62e0493a80d6ff250c96b9948126f33",
+  "reviewed_patch_sha256": "b08cdd5b40db16d8857a361d1db72b87bf2364964c55a42194557bc388c7ee3b",
+  "sigmoid_stable_successor": {
+    "build_receipt_sha256": "fa4ee7d2e03b26b7036369da0e5c0418d565b3b67e158374f4cc237bf3b9f50e",
+    "patch_sha256": "652cabc5dc93780aea9565ec7cfe724ef3c8abcee874ed528c7847abfe3e8c45",
+    "predecessor_framework": "cc8ab72457c39b949eec4683e638ff6cd51f4b92",
+    "qualification": "Static isolated build only; actual public test and independent confirmation pending; no numerical tolerances changed.",
+    "scope": "Existing normalizedforward sigmoid uses stableexpm1/sign-selectedlogistic evaluation; same F64 ABI andacceptedmodulatebranch preserved, originalinverse/outsideparameterfallback.",
+    "source_postimage_inventory_sha256": "b269b4909244c0ae16a36af22b4e7a29eb953a88eb1f61a3baca313dd958cb72",
+    "source_postimage_sha256": "855df58a92de2639b5927488728f5006ba84ba65ab0e04f1540cf0377c10f1e8",
+    "source_preimage_sha256": "284b664e9fd423c5115b4aa7491dc19c7d8d53ca480d6ef407f7ff7a0b215110",
+    "used_header_opens": "UNKNOWN; source/config/compiler argv recorded, not observed header opens"
+  },
+  "signedzero_successor": {
+    "authority_sha256": "90653773e8edba1f4db50dc27c063a03abff7b3ce40a67c9d2c78dffddf91f37",
+    "build_receipt_sha256": "cd543dd5dffe8e9641b9f949443a9ce0edf158925227a0472ad7166feb7f354e",
+    "full_source_postimage_inventory_sha256": "80124cb3ce6a23fca3c8b3bdd5e05f3092f993c20c17fcb634681659c4a68a76",
+    "not_claimed": "No reader/image/engine/query/regression success; old strict signedzero failure remains, next execution separate authority",
+    "patch_sha256": "cc1611fde11daf554568f818bdf82ab9c19a440beee75125bf1d44234d19def3",
+    "predecessor_candidate": "935f80b112de539cd1236d4dd54317126f0f966a",
+    "scope": "One original exporter function zero/default-scale branch+datednotice only; other five modified source files unchanged; no ABI/source7 change",
+    "source_postimage_sha256": "64fbe97c4ed2ebc8ef7338992fbc5dc7eb3d05c543e1edcb109289c115ec97ce",
+    "source_preimage_sha256": "d8a15031f603d3c282f6bacbd877e8aa87b571ad76eea2e892c10f829e7d4e46"
+  },
+  "source_commit": "e2b14d44421b0b94f8388635ba2b8ea5431995b0",
+  "source_commit_role": "e2 reviewed six-source baseline; exact signedzero successor working-source postimage and patch below, not unmodified e2 bytes",
+  "stage3_qualified_delivery_sha256": "e465d57335b6c18615c3f3e66e933a80f15a9cf07d666b40a55775b37ef8393c",
+  "stage3_raw_observer_failure_preserved_sha256": "2caa10a616dae1459bb6ac8619b35eec1ba13f36b4084ff4f05fdd1983ab87b2",
+  "upstream": "https://imagemagick.org/"
+}

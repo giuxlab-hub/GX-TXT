@@ -1,0 +1,14 @@
+schema gxtxt.viewer_design.v1
+title {Electronic Component Editor}
+module_id viewer.electronic_component_editor
+provider_id electronic_component_editor
+version 1.0.0
+geometry 1040x780
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {}
+components {
+    {id library_controls type panel parent toolbar properties {} layout {row 0 column 0 weight 1 sticky ew}}
+    {id component_form type panel parent canvas properties {} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id editor_status type label parent footer properties {wraplength 900} layout {row 0 column 0 weight 1 sticky ew padding 8}}
+}

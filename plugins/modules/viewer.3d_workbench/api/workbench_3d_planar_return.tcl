@@ -1,14 +1,43 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The existing3D Workspace owner alone commits accepted profiles and History.
-proc ::GX::Workbench3D::planarEditSelected {mode} {
-    variable document;variable scene;variable model;variable tokens;variable guiHost;variable planarHosts
+proc ::GX::Workbench3D::planarEditFromPanel {mode} {
+    variable status
+    try {
+        return [planarEditSelected $mode 1]
+    } on error {message options} {
+        set status $message
+        set parent $::GX::Engine3D::window
+        if {![winfo exists $parent]} {set parent .}
+        tk_messageBox -parent $parent -icon error -message $message
+    }
+}
+proc ::GX::Workbench3D::planarEditSelected {mode {legacy 0}} {
+    variable busy;variable planarHosts
+    workspacePrepare Close
+    # The source export is a Workbench operation. Planar creation then opens
+    # the reference viewer, which closes this host through its normal guards.
+    set busy 1
+    try {
+        lassign [_planarCaptureSource $mode $legacy] origin destinationHost path unit plane
+    } finally {
+        set busy 0
+    }
+    set planar [::GX::native3DPlanarCreate $path $unit $plane 1e-8 [dict create origin_workspace $origin mode $mode]]
+    if {$destinationHost ne {}} {dict set planarHosts $planar $destinationHost}
+    set ::GX::PlanarGUI::document $planar
+    return [::GX::viewerOpen viewer.curve_workbench curve_workbench [dict create workspace_id new workspace_name "3D [dict get $origin document_id] $mode" planar_document $planar planar_mode $mode]]
+}
+proc ::GX::Workbench3D::_planarCaptureSource {mode legacy} {
+    variable document;variable scene;variable model;variable tokens;variable guiHost
     if {$mode ni {section projection}} {error {Choose section or projection}}
     set id [selected]
     if {![dict exists $model objects $id]} {error {Select one actual3D body}}
     checkpoint
     set origin [::GX::native3DPlanarOriginReceipt $document $id]
     set destinationHost {}
-    if {$guiHost ne {} && [dict get $guiHost document_id] eq $document &&
+    if {$legacy} {
+        set destinationHost [dict create legacy 1 document_id $document generation [dict get $origin generation] session_token [::GX::interactiveDocumentSessionToken]]
+    } elseif {$guiHost ne {} && [dict get $guiHost document_id] eq $document &&
         [dict get $guiHost generation] eq [dict get $origin generation] &&
         [dict get $guiHost session_token] eq [::GX::interactiveDocumentSessionToken] &&
         [winfo exists [dict get $guiHost parent]] &&
@@ -22,26 +51,42 @@ proc ::GX::Workbench3D::planarEditSelected {mode} {
             set mesh [call mesh [dict create object_token $object linear_deflection .01 angular_deflection .3 weld_tolerance 1e-8 max_triangles 1000000 max_output_bytes 134217728]]
             set derived [dict get $mesh object_token];set object $derived
         }
+        set plane [dict create origin [split $::GX::Engine3D::planeOrigin {;}] normal [split $::GX::Engine3D::planeNormal {;}] u_axis [split $::GX::Engine3D::planeU {;}]]
+        if {$legacy && $mode eq {projection}} {
+            # Verify that the requested editable source boundary exists before
+            # the shared reference viewer has to replace the legacy window.
+            try {
+                set projected [call projection_profile [dict create object_token $object plane $plane tolerance 1e-8]]
+            } on error {message options} {
+                if {[string match {*Boundary projection needs 1..4096 actual source boundary contours*} $message]} {
+                    error {The selected body has no editable source boundary for orthogonal projection. Use a body with an open surface boundary or choose a section.}
+                }
+                return -options $options $message
+            }
+            call profile_delete [dict create profile_token [dict get $projected profile_token]]
+        }
         set resource [::GX::native3DGeometryExportResource $scene $object vtp [millimeters]]
         set path [file join $::GX::currentSession [::GX::_native3DPlanarArtifact $resource]]
-        set plane [dict create origin [split $::GX::Engine3D::planeOrigin {;}] normal [split $::GX::Engine3D::planeNormal {;}] u_axis [split $::GX::Engine3D::planeU {;}]]
         ::GX::native3DPlanarOriginValidate $origin
     } finally {if {$derived ne {}} {call delete [dict create object_token $derived]}}
-    set planar [::GX::native3DPlanarCreate $path [dict get $model working_unit] $plane 1e-8 [dict create origin_workspace $origin mode $mode]]
-    if {$destinationHost ne {}} {dict set planarHosts $planar $destinationHost}
-    set ::GX::PlanarGUI::document $planar
-    return [::GX::viewerOpen viewer.curve_workbench curve_workbench [dict create workspace_id new workspace_name "3D $document $mode" planar_document $planar planar_mode $mode]]
+    return [list $origin $destinationHost $path [dict get $model working_unit] $plane]
 }
 proc ::GX::Workbench3D::_planarRestoreHost {planar destination generation} {
     variable planarHosts;variable document;variable scene;variable module;variable provider
     if {![dict exists $planarHosts $planar]} {return [dict create status not_requested]}
-    set host [dict get $planarHosts $planar];set parent [dict get $host parent]
+    set host [dict get $planarHosts $planar]
     # A closed/recreated component or a new Session is never a return target.
     if {[dict get $host session_token] ne [::GX::interactiveDocumentSessionToken] ||
-        [dict get $host document_id] ne $destination || [dict get $host generation] ne $generation ||
-        ![winfo exists $parent] || [winfo id $parent] ne [dict get $host incarnation]} {
+        [dict get $host document_id] ne $destination || [dict get $host generation] ne $generation} {
         dict unset planarHosts $planar
         return [dict create status expired]
+    }
+    if {![dict exists $host legacy]} {
+        set parent [dict get $host parent]
+        if {![winfo exists $parent] || [winfo id $parent] ne [dict get $host incarnation]} {
+            dict unset planarHosts $planar
+            return [dict create status expired]
+        }
     }
     # Acceptance has already activated exactly this canonical owner. Do not
     # replace another active editor or bypass its normal owner/lifetime checks.
@@ -49,6 +94,10 @@ proc ::GX::Workbench3D::_planarRestoreHost {planar destination generation} {
         [::GX::Engine3D::ownerModule] ne $module || [::GX::Engine3D::ownerProvider] ne $provider ||
         [dict get [::GX::interactiveDocumentRead $destination] generation] ne $generation} {
         error {The accepted planar destination is not the active 3D owner; reopen it explicitly}
+    }
+    if {[dict exists $host legacy]} {
+        set window [open [dict create workspace_id $destination]]
+        return [dict create status restored window $window]
     }
     set mounted [guiMount $parent [dict create workspace_id $destination]]
     pack $mounted -fill both -expand 1
@@ -65,7 +114,7 @@ proc ::GX::Workbench3D::planarCopyResource {reference} {
     } finally {::GX::interactiveDocumentResourceCloseReader $reader;if {$writer ne {}} {::GX::interactiveDocumentResourceAbort $writer}}
 }
 proc ::GX::Workbench3D::planarAcceptResult {planar origin accepted} {
-    variable document;variable model;variable scene;variable profileTokens;variable profile
+    variable document;variable model;variable scene;variable profileTokens;variable profile;variable planarHosts
     if {[dict get $origin session_origin] ne [::GX::sessionOriginRead] || [dict get $origin plane] ne [dict get $accepted plane]} {error {Planar return Session or working-plane frame changed}}
     set destination [dict get $origin document_id]
     set signature [::GX::datasetStorageSha256Text $::GX::currentSession $accepted]
@@ -100,7 +149,9 @@ proc ::GX::Workbench3D::planarAcceptResult {planar origin accepted} {
         catch {::GX::interactiveDocumentResourceCollect $document}
         return -options $opts $message
     }
-    ::GX::Engine3D::rerender
+    # Opening the legacy presentation attaches the sidebar while it builds
+    # its window. A generic rerender before that would create a bare host.
+    if {![dict exists $planarHosts $planar legacy]} {::GX::Engine3D::rerender}
     set presentation [_planarRestoreHost $planar $destination [dict get $origin generation]]
     return [dict create status committed document_id $document profile_id $result planar_document_id $planar transaction_scope destination_owner_only original_body_preserved 1 presentation $presentation]
 }

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:operator:retained-reference:v2",
+  "$comment": "Reference to the containing complete retained carrier projection. This is not the old metadata state_sha256 identity. Exact carrier/profile/source/Unit/dependency/type/evaluator authority must precede use.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Id"
+    },
+    "operator_id": {
+      "const": "gxtxt.math.retained.reference.v2"
+    },
+    "operator_schema_sha256": {
+      "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Sha256"
+    },
+    "children": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 0,
+      "items": false
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state_projection_sha256": {
+          "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Sha256"
+        }
+      },
+      "required": [
+        "state_projection_sha256"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "operator_id",
+    "operator_schema_sha256",
+    "children",
+    "attributes"
+  ]
+}

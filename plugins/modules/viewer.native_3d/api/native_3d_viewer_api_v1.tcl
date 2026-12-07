@@ -1,8 +1,12 @@
+# Script Bridge retained worker value policy: native_3d_viewer_api_v1.script_bridge_policy.json; original owner/event bodies unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Native process adapter for Viewer Provider API v1.
 namespace eval ::GX::Native3D {
     variable worker ""
     variable host ""
+    variable hostGeneration 0
+    variable hostDocument {}
+    variable cameraRestorePending 0
     variable hostCommand {}
     variable hostReady 0
     variable hostSoftware 0
@@ -72,6 +76,9 @@ namespace eval ::GX::Native3D {
     variable workingPlane [dict create]
     variable pendingWorkingPlaneEchoes {}
     variable interactionSubscribers {}
+    variable modelBinding {}
+    variable hostBindings {}
+    variable pendingLayerBindings {}
     variable latestPick [dict create]
     variable operationStartedMs 0
     variable previewReadyMs 0
@@ -149,6 +156,7 @@ proc ::GX::Native3D::startHost {command {software 0} {retry 0}} {
     set hostGraphicsFailure 0
     set hostQuitAcknowledged 0
     if {!$retry} {
+        set ::GX::Native3D::cameraRestorePending 0
         set hostRetried 0
         set hostStartupCommands {}
     }
@@ -157,6 +165,11 @@ proc ::GX::Native3D::startHost {command {software 0} {retry 0}} {
     # Capture graphics initialization diagnostics from VTK/Mesa as well as the
     # normal JSON protocol.  The child is still the production renderer.
     set host [processOpen [concat $command [list 2>@1]] r+ [hostEnvironment $hostSoftware]]
+    incr ::GX::Native3D::hostGeneration
+    set ::GX::Native3D::hostDocument $::GX::Native3D::documentId
+    set ::GX::Native3D::hostBindings {}
+    set ::GX::Native3D::pendingLayerBindings {}
+    if {!$::GX::Native3D::sceneOnly} {dict set ::GX::Native3D::hostBindings primary $::GX::Native3D::modelBinding}
     fileevent $host readable ::GX::Native3D::hostReadable
     return $host
 }
@@ -223,7 +236,28 @@ proc ::GX::Native3D::unsubscribeInteraction {callback} {
     set index [lsearch -exact $interactionSubscribers $callback]
     if {$index >= 0} {set interactionSubscribers [lreplace $interactionSubscribers $index $index]}
 }
+proc ::GX::Native3D::_datasetBinding {id sha {coordinates {}}} {
+    return [dict create dataset_id $id sha256 $sha session_token [::GX::interactiveDocumentSessionToken] \
+            revision [::GX::datasetRevisionToken $id $::GX::currentSession] coordinates $coordinates]
+}
 proc ::GX::Native3D::notifyInteraction {event} {
+    variable hostBindings
+    set binding {}
+    if {[dict get $event event] eq "pick"} {
+        if {[dict exists $event actor_kind]} {
+            switch -- [dict get $event actor_kind] {
+                primary {set key primary}
+                layer {set key [list layer [dict get $event source]]}
+                default {set key {}}
+            }
+            if {[dict exists $hostBindings $key]} {set binding [dict get $hostBindings $key]}
+        }
+    } else {
+        # A scene-wide plane has a single scientific owner only in an unambiguous scene.
+        set sources [lsort -unique [dict values $hostBindings]]
+        if {[llength $sources] == 1} {set binding [lindex $sources 0]}
+    }
+    dict set event dataset_binding $binding
     variable interactionSubscribers
     foreach callback $interactionSubscribers {
         if {[catch {uplevel #0 [list {*}$callback $event]} problem]} {
@@ -995,6 +1029,8 @@ proc ::GX::Native3D::removeScientificLayer {} {
     ::GX::viewerLayerRemove viewer.native_3d native_3d $id
     ::GX::sessionPersistenceCommit
     send "LAYER_REMOVE $id"
+    dict unset ::GX::Native3D::hostBindings [list layer $id]
+    dict unset ::GX::Native3D::pendingLayerBindings $id
     set ::GX::Native3D::selectedScientificLayer ""
     refreshScientificLayers
 }
@@ -1142,7 +1178,9 @@ proc ::GX::Native3D::sendDatasetLayer {layerId details {primitive points}} {
         lappend columns $column
     }
     set pathHex [::binary encode hex [encoding convertto utf-8 $path]]
+    set binding [_datasetBinding $dataset [dict get $payload sha256] [dict get $details coordinates]]
     send "ADD_DATASET_POINTS $layerId $pathHex [join $columns { }] $primitive"
+    dict set ::GX::Native3D::pendingLayerBindings $layerId $binding
 }
 
 proc ::GX::Native3D::addDatasetPoints {dataset x y z {scalar ""} {vectors {"" "" ""}}} {
@@ -1255,6 +1293,8 @@ proc ::GX::Native3D::openSource {path {makePortable 0} {expected ""} {datasetId 
             error "Dataset '$datasetId' no longer matches its selected payload."
         }
     }
+    set ::GX::Native3D::modelBinding {}
+    if {$datasetId ne ""} {set ::GX::Native3D::modelBinding [_datasetBinding $datasetId $expected]}
     set selectedDatasetId $datasetId
     set source $path
     set session [file normalize $::GX::currentSession]
@@ -1309,6 +1349,9 @@ proc ::GX::Native3D::openScene {scene} {
     set sceneOnly 1
     set sceneRestoring 1
     set pendingScene $scene
+    set ::GX::Native3D::projection [dict get $scene view projection]
+    set ::GX::Native3D::lighting [dict get $scene view lighting]
+    set ::GX::Native3D::backgroundRgb [dict get $scene view background_rgb]
     set ::GX::Native3D::layerEvents [dict create]
     set ::GX::Native3D::status running
     set ::GX::Native3D::progress "Opening scientific 3D scene..."
@@ -1342,6 +1385,14 @@ proc ::GX::Native3D::renderSceneLayers {} {
             set radius [dict get $layer radius_array]
             set radiusHex "-"
             if {$radius ne ""} {set radiusHex [::binary encode hex [encoding convertto utf-8 $radius]]}
+            set binding {}
+            if {[dict get $layer source_mode] eq "dataset"} {
+                set dataset [dict get $layer dataset_id]
+                set payload [::GX::sessionInspectionDatasetPayload $dataset]
+                if {[dict get $payload path] ne $path} {error "Native 3D layer no longer matches its Dataset"}
+                set binding [_datasetBinding $dataset [dict get $payload sha256]]
+            }
+            dict set ::GX::Native3D::pendingLayerBindings $id $binding
             send "ADD_SCIENTIFIC $id $pathHex [dict get $layer kind] $scalarHex $vectorHex $levels $radiusHex [dict get $layer tube_radius]"
         } elseif {$format eq "csv" && [dict get $layer kind] in {points trajectory}} {
             set dataset [dict get $layer dataset_id]
@@ -1374,7 +1425,9 @@ proc ::GX::Native3D::renderSceneLayers {} {
         foreach field {camera_position camera_target camera_up} {
             lappend camera {*}[split [dict get $view $field] {;}]
         }
-        lappend camera 1 30 [dict get $view projection]
+        set height [dict get $view orthographic_height]
+        set parallelScale [expr {$height>0?double($height)/2.:1.}]
+        lappend camera $parallelScale 30 [dict get $view projection]
         send "SET_CAMERA [join $camera { }]"
     }
     set sceneRestoring 0
@@ -1611,6 +1664,21 @@ proc ::GX::Native3D::openPreviewHost {stage} {
     startHost [list [binary gx3d-host] $stage preview]
 }
 
+proc ::GX::Native3D::_restorableCamera {saved} {
+    foreach key {camera_position camera_target camera_up parallel_scale view_angle_deg} {
+        if {![dict exists $saved $key] || [dict get $saved $key] eq {}} {return {}}
+    }
+    set position [_cameraCoordinates [dict get $saved camera_position]]
+    set target [_cameraCoordinates [dict get $saved camera_target]]
+    set up [_cameraCoordinates [dict get $saved camera_up]]
+    set scale [dict get $saved parallel_scale]
+    set angle [dict get $saved view_angle_deg]
+    set projection [::GX::datasetPublicationV2DictDefault $saved projection perspective]
+    # Early Workspaces used this entire default pose as a placeholder.
+    if {![::GX::datasetPublicationV2DictDefault $saved camera_recorded 0] && $position eq {0.0 0.0 1.0} && $target eq {0.0 0.0 0.0} &&
+            $up eq {0.0 1.0 0.0} && $scale == 1 && $angle == 30 && $projection eq "perspective"} {return {}}
+    return [list {*}$position {*}$target {*}$up $scale $angle $projection]
+}
 proc ::GX::Native3D::openHost {} {
     variable host
     variable cacheKey
@@ -1635,9 +1703,14 @@ proc ::GX::Native3D::openHost {} {
         error "Native display cache is incomplete."
     }
     set lod [expr {$requestedLod eq "auto" ? [recommendedLod $cache] : $requestedLod}]
-    startHost [list [binary gx3d-host] $cache $lod]
+    set camera {}
     if {$documentId ne ""} {
         set saved [dict get [::GX::Native3D::_workspaceRead $documentId] payload]
+        set camera [_restorableCamera $saved]
+    }
+    startHost [list [binary gx3d-host] $cache $lod]
+    set ::GX::Native3D::cameraRestorePending [expr {$camera ne {}}]
+    if {$documentId ne ""} {
         if {[dict exists $saved visible]} { set ::GX::Native3D::visible [dict get $saved visible] }
         if {[dict exists $saved opacity]} { set ::GX::Native3D::opacity [dict get $saved opacity] }
         if {[dict exists $saved lighting]} { set ::GX::Native3D::lighting [dict get $saved lighting] }
@@ -1653,22 +1726,7 @@ proc ::GX::Native3D::openHost {} {
             send "BACKGROUND [join [split [dict get $saved background_rgb] {;}] { }]"
         }
         if {$::GX::Native3D::clippingEnabled} { clipChanged }
-        set legacyPlaceholder [expr {
-            [dict get $saved camera_position] eq {0;0;1} &&
-            [dict get $saved camera_target] eq {0;0;0} &&
-            [dict get $saved parallel_scale] eq {1}
-        }]
-        if {!$legacyPlaceholder && [dict get $saved camera_position] ne "" &&
-            [dict get $saved camera_target] ne "" && [dict get $saved camera_up] ne "" &&
-            [dict get $saved parallel_scale] ne "" && [dict get $saved view_angle_deg] ne ""} {
-            set camera {}
-            foreach field {camera_position camera_target camera_up} {
-                foreach component [split [dict get $saved $field] {;}] { lappend camera $component }
-            }
-            lappend camera [dict get $saved parallel_scale] [dict get $saved view_angle_deg] \
-                [dict get $saved projection]
-            send "SET_CAMERA [join $camera { }]"
-        }
+        if {$camera ne {}} {send "SET_CAMERA [join $camera { }] restore"}
         if {[dict exists $saved vtu_layers]} {
             dict for {layerId details} [dict get $saved vtu_layers] {
                 sendVtuLayer $layerId $details
@@ -1764,7 +1822,9 @@ proc ::GX::Native3D::hostReadable {} {
     variable benchmarkSequenceEvent
     variable screenshotEvent
     if {$host eq ""} return
-    while {[gets $host line] >= 0} {
+    set channel $host
+    set generation $::GX::Native3D::hostGeneration
+    while {$generation == $::GX::Native3D::hostGeneration && $host eq $channel && [gets $channel line] >= 0} {
         lappend ::GX::Native3D::hostEventsRaw $line
         if {[llength $::GX::Native3D::hostEventsRaw] > 100} {
             set ::GX::Native3D::hostEventsRaw [lrange $::GX::Native3D::hostEventsRaw end-99 end]
@@ -1803,7 +1863,16 @@ proc ::GX::Native3D::hostReadable {} {
             benchmark { set benchmarkEvent $line }
             benchmark_sequence { set benchmarkSequenceEvent $line }
             screenshot { set screenshotEvent $line }
-            layer_ready { dict set ::GX::Native3D::layerEvents [eventValue $line id] $line }
+            layer_ready {
+                set id [eventValue $line id]
+                dict set ::GX::Native3D::layerEvents $id $line
+                set binding {}
+                if {[dict exists $::GX::Native3D::pendingLayerBindings $id]} {
+                    set binding [dict get $::GX::Native3D::pendingLayerBindings $id]
+                    dict unset ::GX::Native3D::pendingLayerBindings $id
+                }
+                dict set ::GX::Native3D::hostBindings [list layer $id] $binding
+            }
             pattern_ready {
                 set patternId [eventValue $line id]
                 dict set ::GX::Native3D::patternEvents $patternId $line
@@ -1824,12 +1893,20 @@ proc ::GX::Native3D::hostReadable {} {
                 }
             }
             pick {
+                set actorKind [eventValue $line actor_kind]
+                set ::GX::Native3D::selectedCellId {}
+                set selection {}
                 if {[regexp {"cell_id":([0-9]+)} $line -> cell]} {
-                    set ::GX::Native3D::selectedCellId $cell
-                    set selection "Selected source cell: $cell"
+                    if {$actorKind in {{} primary}} {
+                        set ::GX::Native3D::selectedCellId $cell
+                        set selection "Selected source cell: $cell"
+                    } elseif {$actorKind eq "layer"} {
+                        set selection "Selected layer [eventValue $line source], cell $cell"
+                    }
                 }
                 set picked [dict create event pick position [eventVector $line position] normal [eventVector $line normal] cell_id [eventNumber $line cell_id] point_id [eventNumber $line point_id] source [eventValue $line source]]
                 set ::GX::Native3D::latestPick $picked
+                dict set picked actor_kind $actorKind
                 notifyInteraction $picked
             }
             plane {
@@ -1839,7 +1916,11 @@ proc ::GX::Native3D::hostReadable {} {
                     notifyInteraction $plane
                 }
             }
-            camera { saveCamera $line }
+            camera {
+                if {[catch {saveCamera $line} problem]} {
+                    set progress "Native 3D camera update failed: $problem"
+                }
+            }
             error {
                 set ::GX::Native3D::patternPending [dict create]
                 set ::GX::Native3D::repeatPending [dict create]
@@ -1857,7 +1938,8 @@ proc ::GX::Native3D::hostReadable {} {
             }
         }
     }
-    if {[eof $host]} {
+    if {$host ne $channel || $generation != $::GX::Native3D::hostGeneration} return
+    if {[eof $channel]} {
         fileevent $host readable {}
         set closeFailed [catch {close $host} closeReason]
         set host ""
@@ -1891,10 +1973,17 @@ proc ::GX::Native3D::hostReadable {} {
 }
 
 proc ::GX::Native3D::saveCamera {line} {
+    variable projection
     variable documentId
     variable session
-    if {$::GX::currentSession ne $session ||
+    set generation $::GX::Native3D::hostGeneration
+    set owner $documentId
+    if {$owner ne $::GX::Native3D::hostDocument || $::GX::currentSession ne $session ||
         ($documentId eq "" && (!$::GX::Native3D::sceneOnly || $::GX::Native3D::sceneRestoring))} return
+    if {$::GX::Native3D::cameraRestorePending} {
+        if {[eventNumber $line restored] ne "1"} return
+        set ::GX::Native3D::cameraRestorePending 0
+    }
     foreach {field pattern} {
         camera_position {"position":\[([^]]+)\]}
         camera_target {"target":\[([^]]+)\]}
@@ -1903,26 +1992,31 @@ proc ::GX::Native3D::saveCamera {line} {
         if {![regexp -- $pattern $line -> value]} return
         set values [split $value ,]
         if {[llength $values] != 3} return
-        set $field [join $values {;}]
+        set $field [_cameraCoordinates $values]
     }
-    set projection [eventValue $line projection]
-    if {$projection ni {perspective orthographic}} return
+    set nextProjection [eventValue $line projection]
+    if {$nextProjection ni {perspective orthographic}} return
     foreach field {parallel_scale view_angle_deg} {
         set pattern [format {"%s":([-+0-9.eE]+)} $field]
         if {![regexp -- $pattern $line -> value] || ![string is double -strict $value] || $value <= 0} return
         set $field $value
     }
     if {$documentId ne ""} {
-        set state [dict get [::GX::Native3D::_workspaceRead $documentId] payload]
-        foreach field {camera_position camera_target camera_up projection parallel_scale view_angle_deg} {
+        set state [dict get [::GX::Native3D::_workspaceRead $owner] payload]
+        if {$generation != $::GX::Native3D::hostGeneration || $owner ne $documentId || $session ne $::GX::currentSession} return
+        dict set state camera_recorded 1
+        dict set state projection $nextProjection
+        foreach field {camera_position camera_target camera_up parallel_scale view_angle_deg} {
             dict set state $field [set $field]
         }
-        ::GX::Native3D::_workspaceUpdate $documentId $state
+        ::GX::Native3D::_workspaceUpdate $owner $state
+        if {$generation != $::GX::Native3D::hostGeneration || $owner ne $documentId || $session ne $::GX::currentSession} return
     }
     ::GX::viewerSceneSet viewer.native_3d native_3d [dict merge \
         [::GX::viewerSceneGet viewer.native_3d native_3d] [dict create \
-        camera_position $camera_position camera_target $camera_target \
-        camera_up $camera_up projection $projection]]
+        camera_position [join $camera_position {;}] camera_target [join $camera_target {;}] \
+        camera_up [join $camera_up {;}] projection $nextProjection orthographic_height [expr {2.*$parallel_scale}]]]
+    set projection $nextProjection
     ::GX::sessionPersistenceCommit
 }
 
@@ -2076,6 +2170,8 @@ proc ::GX::Native3D::setLayerPresentation {layerId fields} {
 proc ::GX::Native3D::removeLayer {layerId} {
     ::GX::viewerLayerRemove viewer.native_3d native_3d $layerId
     send "LAYER_REMOVE $layerId"
+    dict unset ::GX::Native3D::hostBindings [list layer $layerId]
+    dict unset ::GX::Native3D::pendingLayerBindings $layerId
     ::GX::sessionPersistenceCommit
 }
 proc ::GX::Native3D::screenshot {path} {
@@ -2168,18 +2264,17 @@ proc ::GX::Native3D::backend {action scene} {
         ([dict exists $scene open_context scene_only] && [dict get $scene open_context scene_only]))} {
         return [openScene $scene]
     }
-    if {[dict size [dict get $scene layers]] && ![llength [::GX::nativeWorkspaceQuery native_3d viewer.native_3d]]} {
-        return [openScene $scene]
-    }
-    if {$action eq "open" && [dict exists $scene open_context source_path]} {
-        return [openSource [dict get $scene open_context source_path] 0]
-    }
-    set docs [::GX::nativeWorkspaceQuery native_3d viewer.native_3d]
     if {[dict exists $scene open_context workspace_id]} {
         set requested [dict get $scene open_context workspace_id]
         set metadata [::GX::nativeWorkspaceMetadata $requested]
         if {[dict get $metadata provider_id] ne {native_3d} || [dict get $metadata module_id] ne {viewer.native_3d}} {error {Foreign Native3D Workspace identity}}
         set docs [list $metadata]
+    } else {
+        set docs [::GX::_nativeWorkspaceQueryIfPresent native_3d viewer.native_3d]
+        if {[dict size [dict get $scene layers]] && ![llength $docs]} {return [openScene $scene]}
+        if {$action eq "open" && [dict exists $scene open_context source_path]} {
+            return [openSource [dict get $scene open_context source_path] 0]
+        }
     }
     if {[llength $docs]} {
         set recent [lindex $docs end]

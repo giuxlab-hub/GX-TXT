@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native_plot_display_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Session-free presentation adapter for the existing public Plot v4 native owner.
 namespace eval ::GX::NativePlotDisplay {variable widgets {}}

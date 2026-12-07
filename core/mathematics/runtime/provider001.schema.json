@@ -1,0 +1,621 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "definition": {
+      "$ref": "#/$defs/domain"
+    },
+    "admitted_evaluation": {
+      "$ref": "#/$defs/domain"
+    },
+    "training": {
+      "$ref": "#/$defs/domain"
+    },
+    "held_validation": {
+      "$ref": "#/$defs/domain"
+    },
+    "requested_query_or_sample": {
+      "$ref": "#/$defs/domain"
+    }
+  },
+  "required": [
+    "definition",
+    "admitted_evaluation",
+    "training",
+    "held_validation"
+  ],
+  "$defs": {
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "registry_context_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "quantity_semantics": {
+          "enum": [
+            "linear",
+            "angle",
+            "frequency",
+            "angular_frequency",
+            "affine",
+            "opaque"
+          ]
+        },
+        "base_dimensions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": -64,
+            "maximum": 64
+          },
+          "minItems": 7,
+          "maxItems": 7
+        }
+      },
+      "required": [
+        "unit_id",
+        "registry_context_sha256",
+        "quantity_semantics"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "declared",
+            "source",
+            "derived",
+            "unknown"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:source-reference:v1"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "method_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "kind",
+        "sources",
+        "statement"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "source"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "kind": {
+                "const": "derived"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          },
+          "then": {
+            "required": [
+              "method_id"
+            ],
+            "properties": {
+              "sources": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bound": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "finite"
+            },
+            "value": {
+              "allOf": [
+                {
+                  "$ref": "urn:gxtxt:p012:scalar-value:v1"
+                },
+                {
+                  "not": {
+                    "properties": {
+                      "kind": {
+                        "const": "complex"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "value"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "negative_infinity",
+                "positive_infinity"
+              ]
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        }
+      ]
+    },
+    "interval": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "lower": {
+          "$ref": "#/$defs/bound"
+        },
+        "upper": {
+          "$ref": "#/$defs/bound"
+        },
+        "lower_closed": {
+          "type": "boolean"
+        },
+        "upper_closed": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "symbol_id",
+        "lower",
+        "upper",
+        "lower_closed",
+        "upper_closed"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "lower": {
+                "properties": {
+                  "kind": {
+                    "const": "negative_infinity"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "lower_closed": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "upper": {
+                "properties": {
+                  "kind": {
+                    "const": "positive_infinity"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "upper_closed": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "region": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "intervals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interval"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "intervals": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/interval"
+                },
+                "minItems": 1,
+                "maxItems": 32
+              }
+            },
+            "required": [
+              "intervals"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 64
+        }
+      },
+      "required": [
+        "intervals",
+        "exclusions"
+      ]
+    },
+    "coordinate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "unit": {
+          "$ref": "#/$defs/unit"
+        },
+        "role": {
+          "enum": [
+            "independent",
+            "bound_index",
+            "state",
+            "generalized_coordinate",
+            "generalized_velocity",
+            "time",
+            "family_control"
+          ]
+        }
+      },
+      "required": [
+        "symbol_id",
+        "unit",
+        "role"
+      ]
+    },
+    "representation": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cartesian_regions"
+            },
+            "regions": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/region"
+              },
+              "minItems": 1,
+              "maxItems": 512
+            }
+          },
+          "required": [
+            "kind",
+            "regions"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "finite_points"
+            },
+            "coordinate_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "allOf": [
+                    {
+                      "$ref": "urn:gxtxt:p012:scalar-value:v1"
+                    },
+                    {
+                      "not": {
+                        "properties": {
+                          "kind": {
+                            "const": "complex"
+                          }
+                        },
+                        "required": [
+                          "kind"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 32
+              },
+              "minItems": 1,
+              "maxItems": 65536
+            }
+          },
+          "required": [
+            "kind",
+            "coordinate_order",
+            "points"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "convex_hull_resource"
+            },
+            "source": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "coordinate_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "vertex_count": {
+              "type": "integer",
+              "minimum": 2,
+              "maximum": 65536
+            },
+            "classification_owner_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "coordinate_order",
+            "vertex_count",
+            "classification_owner_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "predicate_guard"
+            },
+            "predicate_node_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "meaning": {
+              "enum": [
+                "declared_formal_condition",
+                "admitted_exact_guard",
+                "numeric_filter_only"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "predicate_node_id",
+            "meaning"
+          ]
+        }
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "mathematical_definition",
+            "declared_admission",
+            "observed_axis_bounds",
+            "convex_hull",
+            "independent_held_observations",
+            "requested_queries",
+            "not_established"
+          ]
+        },
+        "qualified_statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:source-reference:v1"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      },
+      "required": [
+        "kind",
+        "qualified_statement",
+        "sources"
+      ]
+    },
+    "domain": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "domain_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "coordinates": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/coordinate"
+              },
+              "minItems": 1,
+              "maxItems": 32
+            },
+            "coordinate_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 32,
+              "uniqueItems": true
+            },
+            "frame_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "orientation": {
+              "enum": [
+                "direct",
+                "y_of_x",
+                "x_of_y",
+                "r_of_theta",
+                "parametric",
+                "multivariate"
+              ]
+            },
+            "representation": {
+              "$ref": "#/$defs/representation"
+            },
+            "coverage": {
+              "$ref": "#/$defs/coverage"
+            },
+            "origin": {
+              "$ref": "#/$defs/origin"
+            }
+          },
+          "required": [
+            "status",
+            "domain_id",
+            "coordinates",
+            "coordinate_order",
+            "frame_id",
+            "orientation",
+            "representation",
+            "coverage",
+            "origin"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "not_declared",
+                "not_applicable",
+                "not_requested",
+                "unresolved"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "origin": {
+              "$ref": "#/$defs/origin"
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "origin"
+          ]
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:domains:v1",
+  "title": "SCI P012 domains design proposal",
+  "$comment": "Design data only. Structural validity is not mathematical truth, canonical source admission, provider availability or runtime acceptance."
+}

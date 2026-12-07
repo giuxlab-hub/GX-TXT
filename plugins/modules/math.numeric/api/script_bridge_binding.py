@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 from gxtxt_script_bridge_server import BridgeError, NumericArray
 from gxtxt_script_bridge_server import CallbackRef
+from gxtxt_cell_v1 import CellArray, cell_shape
 import importlib.util
 from pathlib import Path
+from numbers import Real
 
 _callback_module = None
 _callback_query_module = None
@@ -67,6 +69,7 @@ REGISTRATION = {
         "model_export": {"name":"model_export","summary":"Export standalone Python/Octave functions and LaTeX from saved model state","argument_convention":"model, export options including name and domain","result_convention":"python, octave, latex and metadata_json text"},
         "positive_translation": {"name":"positive_translation","summary":"Resolve the canonical reversible additive coordinate translation","argument_convention":"finite numeric values, optional mode and delta","result_convention":"mapped values, exact additive constants, bounds and algorithm identity"},
         "uniform_grid": {"name":"uniform_grid","summary":"Create a public Numeric uniform query grid","argument_convention":"minimum, maximum, count or step, optional mode","result_convention":"grid and actual spacing metadata"},
+        "expression_program": {"name":"expression_program","summary":"Describe the dimensionally checked CORE expression without evaluating it","argument_convention":"expression, symbol units, output unit","result_convention":"ordered postfix tokens with arity and the original dimensional receipt"},
         "expression_dimensions": {"name":"expression_dimensions","summary":"Public CORE dimensional validation and parameter-unit inference","argument_convention":"expression, symbol_units, optional output_unit and unknown_parameter_ids","result_convention":"versioned CORE dimensions and symbol-scale receipt without evaluating scientific data"},
         "generalized_least_squares": {"name":"generalized_least_squares","summary":"Linear-design GLS with full observation covariance and explicit singular constraints","argument_convention":"design, response, covariance, optional policy","result_convention":"Coefficients, full covariance, exact source identity and whitened residual facts"},
         "polynomial_gls": {"name":"polynomial_gls","summary":"Centered polynomial GLS with full observation covariance","argument_convention":"x, y, degree, covariance, optional policy","result_convention":"Physical and scaled coefficients/covariance with retained GLS meaning"},
@@ -120,6 +123,9 @@ REGISTRATION = {
         "power_level": {"name":"power_level","summary":"RMS and level of nonnegative powers","argument_convention":"power, optional reference_rms options","result_convention":"Power, RMS, finite level or undefined zero marker"},
         "spectral_features": {"name":"spectral_features","summary":"Descriptive spectral distribution","argument_convention":"frequency, values, optional options","result_convention":"Captured scalar descriptors and distribution vectors"},
         "statistics": {"name": "statistics", "summary": "Public descriptive statistics and conditional sampling SEM", "argument_convention": "values, optional options", "result_convention": "Raw Numeric summary for CORE interpretation"},
+        "statistics_summary": {"name": "statistics_summary", "summary": "Bounded selected population facts", "argument_convention": "typed values, optional contract_version1 options", "result_convention": "gxtxt.numeric.statistics_summary.v1"},
+        "histogram_summary": {"name": "histogram_summary", "summary": "Exact native or bounded histogram facts", "argument_convention": "typed values, optional native or explicit bounded domain options", "result_convention": "gxtxt.numeric.histogram_summary.v1 with typed uint64 counts"},
+        "histogram": {"name": "histogram", "summary": "Existing explicit-edge histogram", "argument_convention": "values, optional edges and options", "result_convention": "Existing Numeric histogram fields"},
         "weighted_statistics": {"name": "weighted_statistics", "summary": "Weighted summary with explicit relative or inverse-variance semantics", "argument_convention": "values, weights, optional options", "result_convention": "Raw Numeric summary for CORE interpretation"},
         "quantiles": {"name": "quantiles", "summary": "Type-7 sample quantiles", "argument_convention": "values, probabilities, optional options", "result_convention": "Values with exact probability order and estimator definition"},
         "weighted_quantiles": {"name": "weighted_quantiles", "summary": "Weighted empirical-CDF quantiles", "argument_convention": "values, weights, probabilities, optional options", "result_convention": "Values with exact probability order and estimator definition"},
@@ -130,6 +136,8 @@ REGISTRATION = {
         "matrix_svd": {"name": "matrix_svd", "summary": "Public economy SVD with rank and condition diagnostics", "argument_convention": "matrix, optional options", "result_convention": "Numeric U, singular values, V and dimensions"},
         "reduce_summary": {"name":"reduce_summary","summary":"Scalar or per-axis summary","argument_convention":"values and optional dimension","result_convention":"count sum mean minimum maximum and actual shape"},
         "reduce_accumulate": {"name":"reduce_accumulate","summary":"Accumulate a scalar summary state","argument_convention":"state and values","result_convention":"combined count sum mean minimum maximum"},
+        "adaptive_window_accumulate": {"name":"adaptive_window_accumulate","summary":"Accumulate exact time-window reductions on an irregular coordinate","argument_convention":"edges, empty or prior state, time vector, real sample matrix, absolute zero-based row offset","result_convention":"bounded versioned accumulator with original source brackets and carried endpoint"},
+        "adaptive_window_finalize": {"name":"adaptive_window_finalize","summary":"Finalize fully covered adaptive coordinate windows","argument_convention":"one accumulator state","result_convention":"time-weighted min/max/PP/mean/RMS/integrals with exact source brackets"},
         "matrix_statistics": {"name": "matrix_statistics", "summary": "Public per-axis matrix descriptive statistics", "argument_convention": "matrix, optional dimension option", "result_convention": "Numeric count and indexed moment vectors"},
         "pca_summary": {"name": "pca_summary", "summary": "PCA moments and ratios from existing SVD magnitudes", "argument_convention": "singular values, observation count, optional centered flag", "result_convention": "Ordered component fact columns for CORE interpretation"},
         "propagate_uncertainty": {"name": "propagate_uncertainty", "summary": "First-order measurement uncertainty propagation with independent or correlated inputs", "argument_convention": "Jacobian, standard uncertainties or covariance, optional options", "result_convention": "Numeric output covariance, standard uncertainties and propagation provenance for CORE interpretation"},
@@ -201,6 +209,7 @@ _ARGUMENTS = {
     "fit_region_compose": [("recipe", "bounded regional recipe struct")],
     "fit_region_selection": [("model", "frozen regional model"), ("predictors", "physical predictor vector")],
     "fit_model_catalog": [],
+    "expression_program": [("expression","controlled grammar text"),("symbol_units","explicit unit map"),("output_unit","declared linear output unit")],
     "expression_dimensions": [("expression", "controlled grammar text"),("symbol_units", "explicit unit map"),("output_unit", "optional target unit"),("unknown_parameter_ids", "optional parameter IDs to infer")],
     "generalized_least_squares": [("design","finite floating matrix"),("response","finite floating vector"),("covariance","finite symmetric matrix"),("options","struct")],
     "polynomial_gls": [("x","finite floating vector"),("y","finite floating vector"),("degree","integer0..63"),("covariance","finite symmetric matrix"),("options","struct")],
@@ -232,6 +241,9 @@ _ARGUMENTS = {
     "fit_formula_compose": [("recipe", "bounded formula and units declaration")],
     "fit_model_compose": [("recipe", "bounded component recipe struct")],
     "statistics": [("values", "numeric vector"), ("options", "struct")],
+    "statistics_summary": [("values", "typed numeric vector"), ("options", "contract version1 struct")],
+    "histogram_summary": [("values", "typed numeric vector"), ("options", "native or explicit bounded domain struct")],
+    "histogram": [("values", "numeric vector"), ("edges", "optional numeric vector"), ("options", "struct")],
     "weighted_statistics": [("values", "numeric vector"), ("weights", "numeric vector"), ("options", "struct")],
     "quantiles": [("values", "numeric vector"), ("probabilities", "probability vector"), ("options", "struct")],
     "weighted_quantiles": [("values", "numeric vector"), ("weights", "numeric vector"), ("probabilities", "probability vector"), ("options", "struct")],
@@ -242,6 +254,8 @@ _ARGUMENTS = {
     "matrix_svd": [("matrix", "numeric matrix"), ("options", "struct")],
     "reduce_summary": [("values", "numeric array"), ("options", "struct")],
     "reduce_accumulate": [("state", "summary or empty"), ("values", "numeric vector")],
+    "adaptive_window_accumulate": [("edges", "strictly increasing numeric window edges"), ("state", "accumulator or empty"), ("time", "numeric coordinate vector"), ("values", "real samples by channels matrix"), ("offset", "absolute zero-based row offset")],
+    "adaptive_window_finalize": [("state", "adaptive window accumulator struct")],
     "matrix_statistics": [("matrix", "numeric matrix"), ("options", "struct")],
     "signal_snr": [("signal", "numeric vector"), ("noise", "numeric vector"), ("options", "struct")],
     "signal_spectrum_quality": [("signal", "real vector"), ("sample_rate", "positive scalar"), ("options", "struct")],
@@ -319,10 +333,22 @@ for _name, _fields in _ARGUMENTS.items():
                                for name, kind in _fields]
     if _name in ("weighted_statistics", "weighted_quantiles"):
         next(field for field in _operation["arguments"] if field["name"] == "weights")["required"] = True
+    if _name == "histogram":
+        next(field for field in _operation["arguments"] if field["name"] == "edges")["required"] = False
     if _name == "residual_sequence":
         next(field for field in _operation["arguments"] if field["name"] == "options")["required"] = True
     if _name == "dataset_expression":
         next(field for field in _operation["arguments"] if field["name"] == "options")["required"] = True
+    # These owners require explicit physical reference/layout/export/estimator
+    # settings. Discovery must not advertise a default the dispatcher refuses.
+    if _name in ("log_response_retransform", "model_export", "surface_residuals",
+                 "surface_fit", "complex_from_polar", "fit_bootstrap_prepare"):
+        next(field for field in _operation["arguments"] if field["name"] == "options")["required"] = True
+    # Cross estimators and correlation require two actual source sequences;
+    # the second operand is not the optional operand of a unary array mask.
+    if _name in ("signal_cross_psd", "signal_coherence", "signal_frf_h1",
+                 "signal_frf_h2", "signal_correlation"):
+        next(field for field in _operation["arguments"] if field["name"] == "second")["required"] = True
     if _name == "expression_dimensions":
         for field in _operation["arguments"]:
             if field["name"] in ("output_unit", "unknown_parameter_ids"):
@@ -348,8 +374,12 @@ def _activate(host):
     host.call("::GX::modulePublicApiActivate", "math.numeric", "NUMERIC_API_v1")
 
 
-def _adapt(host, raw, result_types, prefix=""):
-    fields = host.as_dict(raw)
+def _adapt(host, raw, result_types, prefix="", cell_shapes=None, array_shapes=None):
+    if cell_shapes is None:
+        cell_shapes = host.as_dict(host.call("::GX::NumericAPIv1::_resultCellShapes"))
+    if array_shapes is None:
+        array_shapes = host.as_dict(host.call("::GX::NumericAPIv1::_resultArrayShapes"))
+    fields = raw if isinstance(raw, dict) else host.as_dict(raw)
     out = {}
     for key, value in fields.items():
         path = prefix + key
@@ -359,7 +389,8 @@ def _adapt(host, raw, result_types, prefix=""):
         elif kind == "boolean":
             out[key] = str(value).lower() in ("1", "true", "yes", "on")
         elif kind == "vector":
-            out[key] = NumericArray(host.as_list(value))
+            shape = [int(d) for d in host.as_list(array_shapes[path])] if path in array_shapes else None
+            out[key] = NumericArray(host.as_list(value), shape)
         elif kind == "matrix":
             rows = [host.as_list(row) for row in host.as_list(value)]
             count = len(rows)
@@ -372,18 +403,60 @@ def _adapt(host, raw, result_types, prefix=""):
             shape = [int(x) for x in host.as_list(tensor["shape"])]
             values = [float(x) for x in host.as_list(tensor["values"])]
             out[key] = NumericArray(values, shape)
+        elif kind in ("complex_number", "complex_vector", "complex_matrix", "complex_tensor"):
+            parts = host.as_dict(value)
+            if kind == "complex_number":
+                real, imaginary, shape = [parts["real"]], [parts["imaginary"]], [1, 1]
+            elif kind == "complex_vector":
+                real = host.as_list(parts["real"])
+                imaginary = host.as_list(parts["imaginary"])
+                shape = ([int(d) for d in host.as_list(array_shapes[path])]
+                         if path in array_shapes else [len(real), 1])
+            elif kind == "complex_matrix":
+                real_rows = [host.as_list(row) for row in host.as_list(parts["real"])]
+                imaginary_rows = [host.as_list(row) for row in host.as_list(parts["imaginary"])]
+                rows = len(real_rows)
+                columns = len(real_rows[0]) if rows else 0
+                if (any(len(row) != columns for row in real_rows) or len(imaginary_rows) != rows or
+                        any(len(row) != columns for row in imaginary_rows)):
+                    raise BridgeError("GXTXT:ScriptBridge:Transport", "complex result components have unequal matrix shapes")
+                real = [real_rows[r][c] for c in range(columns) for r in range(rows)]
+                imaginary = [imaginary_rows[r][c] for c in range(columns) for r in range(rows)]
+                shape = [rows, columns]
+            else:
+                shape = [int(x) for x in host.as_list(parts["shape"])]
+                real = host.as_list(parts["real"])
+                imaginary = host.as_list(parts["imaginary"])
+            if len(real) != len(imaginary):
+                raise BridgeError("GXTXT:ScriptBridge:Transport", "complex result components have unequal lengths")
+            # Original INI complex kinds are split components. Reuse the same
+            # typed complex128 descriptor codec as the existing bulk channel;
+            # this is representation conversion, not another numerical owner.
+            out[key] = NumericArray([complex(float(re), float(im)) for re, im in zip(real, imaginary)],
+                                    shape, dtype="complex128")
         elif kind == "string":
             out[key] = str(value)
         elif kind == "struct":
-            out[key] = _adapt(host, value, result_types, path + ".")
+            out[key] = _adapt(host, value, result_types, path + ".", cell_shapes, array_shapes)
         elif kind == "cell":
             items = []
             for i, item in enumerate(host.as_list(value), 1):
                 child = f"{path}.item{i}"
                 types = {"value" + name[len(child):]: item_kind for name, item_kind in result_types.items()
                          if name == child or name.startswith(child + ".")}
-                items.append(_adapt(host, {"value": item}, types)["value"])
-            out[key] = items
+                shapes = {"value" + name[len(child):]: shape for name, shape in cell_shapes.items()
+                          if name == child or name.startswith(child + ".")}
+                arrays = {"value" + name[len(child):]: shape for name, shape in array_shapes.items()
+                          if name == child or name.startswith(child + ".")}
+                items.append(_adapt(host, {"value": item}, types, cell_shapes=shapes,
+                                    array_shapes=arrays)["value"])
+            if path in cell_shapes:
+                try:
+                    out[key] = CellArray(items, [int(d) for d in host.as_list(cell_shapes[path])])
+                except (TypeError, ValueError) as exc:
+                    raise BridgeError("GXTXT:ScriptBridge:Transport", f"invalid numerical cell shape: {exc}") from exc
+            else:
+                out[key] = items
         else:
             raise BridgeError("GXTXT:ScriptBridge:Transport", f"numerical result field {key} has no supported type")
     return out
@@ -414,8 +487,99 @@ REGISTRATION['operations']['replicate_xy_summary'] = {'name':'replicate_xy_summa
 
 REGISTRATION['operations']['interpolate'] = {'name':'interpolate','summary':'Existing Numeric interpolation kernel','arguments':[{'name':k,'kind':'numeric array or options','required':k!='options'} for k in ('X','Y','query','options')],'result_contract':'xq/yq with kernel and extrapolation receipt'}
 
+
+_surface_source_snapshots = {}
+
+
+def _load_surface_adapter(name):
+    """Load a fixed sibling adapter owned by this registered Numeric provider."""
+    path = Path(__file__).with_name("script_bridge_" + name + ".py")
+    # Compile the original held bytes, so a later scientific consumer can
+    # distinguish actual loaded code from a newer file at the same pathname.
+    from gxtxt_mathematical_worker_v1 import read_regular, identity
+    before = path.stat(follow_symlinks=False)
+    source = read_regular(path, 1048576)
+    if identity(path.stat(follow_symlinks=False)) != identity(before):
+        raise RuntimeError("Numeric surface source changed during original loading")
+    spec = importlib.util.spec_from_file_location("gxtxt_numeric_surface_" + name, path)
+    module = importlib.util.module_from_spec(spec)
+    exec(compile(source, str(path), 'exec'), module.__dict__)
+    import hashlib
+    _surface_source_snapshots[name] = {
+        'path': str(path), 'sha256': hashlib.sha256(source).hexdigest(),
+        'physical_version': identity(before),
+    }
+    duplicates = set(module.OPERATIONS).intersection(REGISTRATION["operations"])
+    if duplicates:
+        raise RuntimeError("Numeric surface registration collision: " + ", ".join(sorted(duplicates)))
+    REGISTRATION["operations"].update(module.OPERATIONS)
+    return module
+
+
+_metadata_surface = _load_surface_adapter("metadata")
+_operative_surface = _load_surface_adapter("operative")
+_raw_surface = _load_surface_adapter("raw")
+
+
+REGISTRATION['operations']['koren_static_evaluate'] = {
+    'name': 'koren_static_evaluate',
+    'summary': 'Evaluate the original fixed 6BX7-GT Koren evaluator',
+    'arguments': [
+        {'name':'points_xy','kind':'N-by-2 finite float64 V_ak and V_gk voltages','required':True},
+        {'name':'timeout_ms','kind':'bounded integer deadline from 1 to 30000 milliseconds','required':True},
+    ],
+    'result_contract':'Ordered milliamperes and an exact training-hull flag per point; original evaluator and output custody.',
+    'unit_behavior':'Inputs are V_ak[V], V_gk[V]; outputs are I_a[mA]. Out-of-hull flags do not establish accuracy.',
+}
+
+
+REGISTRATION['operations']['koren_static_parameter_study'] = {
+    'name': 'koren_static_parameter_study',
+    'summary': 'Study changes in static plate current with the two electrode voltages held fixed',
+    'arguments': [
+        {'name': 'points_xy', 'kind': 'N-by-2 binary64 array of V_ak and V_gk in V', 'required': True},
+        {'name': 'study', 'kind': 'local_sensitivity or sweep with parameter_id and values', 'required': True},
+        {'name': 'timeout_ms', 'kind': 'integer deadline from 1 to 30000 milliseconds', 'required': True},
+    ],
+    'argument_convention': 'points_xy, study, timeout_ms',
+    'result_contract': 'Ordered model probes, source hashes, numerical resolution and optional local Jacobian.',
+    'unit_behavior': 'Current in mA, derivatives per normalized native coefficient, dimensionless elasticity.',
+}
+
+
 def invoke(host, operation, args):
+    _validate_explicit_cell_nodes(args)
+    if operation == 'koren_static_parameter_study':
+        if len(args) != 3:
+            raise BridgeError('GXTXT:Koren:Arguments', 'Supply voltage pairs, parameter study and a deadline.')
+        _activate(host)
+        host.call('::GX::NumericAPIv1::requireCapability', 'static_koren_parameter_study')
+        from gxtxt_koren_parameter_study_v1 import evaluate
+        return evaluate(host, *args)
+    if operation == 'koren_static_evaluate':
+        if len(args) != 2:
+            raise BridgeError('GXTXT:Koren:Arguments', 'The fixed Koren evaluator requires points and a deadline.')
+        _activate(host)
+        host.call('::GX::NumericAPIv1::requireCapability','static_koren_6bx7')
+        from gxtxt_koren_static_actor_v1 import evaluate
+        return evaluate(host, *args)
+    if operation in _metadata_surface.OPERATIONS:
+        return _metadata_surface.invoke(host, operation, args)
+    if operation in _raw_surface.OPERATIONS:
+        return _raw_surface.invoke(host, operation, args, _adapt, _operative_surface)
+    if operation in _operative_surface.OPERATIONS:
+        _activate(host)
+        return _operative_surface.invoke(host, operation, args, _adapt)
+    if operation == "foundation" and args and args[0] in ("equations", "variational"):
+        _activate(host)
+        host.call("::GX::NumericAPIv1::requireCapability", "mathematical_foundation")
+        return _operative_surface.invoke_foundation(host, args, _adapt)
+    if operation == "foundation" and len(args) in (5, 6) and all(isinstance(value, str) for value in args[:2]):
+        _activate(host)
+        _operative_surface.guard_foundation(host, args[0], args[1], args[2])
     if operation == 'interpolate' and len(args) in (3,4):
+        _activate(host)
+        host.call("::GX::NumericAPIv1::_validateOperationOptions", operation, args[3] if len(args) == 4 else {})
         from gxtxt_scientific_binary_v1 import call
         return call(host, 'gxtxt_numeric_v1', [operation, *[_numeric_argument(v) for v in args]])
     if operation == 'replicate_xy_summary' and len(args) in (3,4):
@@ -430,6 +594,12 @@ def invoke(host, operation, args):
         minimum = 3 if operation == "expression_evaluate" else 1
         if len(args) not in (minimum, minimum + 1) or (len(args) == minimum + 1 and not isinstance(args[-1], dict)):
             raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Bounded expressions require their declared typed operands and optional options structure")
+        from gxtxt_scientific_binary_v1 import call
+        return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(value) for value in args]])
+    if operation == "expression_program":
+        if (len(args) != 3 or not isinstance(args[0], str)
+                or not isinstance(args[1], dict) or not isinstance(args[2], str)):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "expression_program requires expression text, symbol units and a target unit")
         from gxtxt_scientific_binary_v1 import call
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(value) for value in args]])
     if operation == "expression_dimensions":
@@ -468,6 +638,8 @@ def invoke(host, operation, args):
             operands = [host.session, *args[:3], _dataset_options(host, args[0], args[3] if len(args) == 4 else {})] if valid else []
         if not valid:
             raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"Invalid {operation} arguments")
+        if operation == "smooth":
+            host.call("::GX::NumericAPIv1::_validateOperationOptions", operation, args[2] if len(args) == 3 else {})
         from gxtxt_scientific_binary_v1 import call
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in operands]])
     if operation in ("baseline", "dataset_baseline"):
@@ -479,6 +651,8 @@ def invoke(host, operation, args):
             operands = [host.session, *args[:3], _dataset_options(host, args[0], args[3] if len(args) == 4 else {})] if valid else []
         if not valid:
             raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"Invalid {operation} arguments")
+        if operation == "baseline":
+            host.call("::GX::NumericAPIv1::_validateOperationOptions", operation, args[-1] if len(args) in (3, 5) else {})
         from gxtxt_scientific_binary_v1 import call
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in operands]])
     if operation == "model_export":
@@ -497,10 +671,26 @@ def invoke(host, operation, args):
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(value) for value in args]])
     if operation == "dataset_nonlinear_fit" and len(args) in (5, 6):
         args = [*args[:5], _dataset_options(host, args[0], args[5] if len(args) == 6 else {})]
+    if operation in ("statistics_summary", "histogram_summary"):
+        if len(args) not in (1, 2) or (len(args) == 2 and not isinstance(args[1], dict)):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Summary requires typed values and optional options")
+        from gxtxt_scientific_binary_v1 import call
+        return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in args]])
+    if operation == "histogram":
+        if not 1 <= len(args) <= 3 or (len(args) == 3 and not isinstance(args[2], dict)):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Histogram requires values, optional edges and options")
+        adapted = list(args)
+        if len(adapted) == 2 and isinstance(adapted[1], dict):
+            adapted.insert(1, [])
+        host.call("::GX::NumericAPIv1::_validateOperationOptions", operation, adapted[2] if len(adapted) == 3 else {})
+        from gxtxt_scientific_binary_v1 import call
+        return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in adapted]])
     if operation in ("reduce_summary", "signal_periodogram", "signal_welch", "signal_asd", "signal_cross_psd", "signal_coherence", "signal_frf_h1", "signal_frf_h2", "window_metrics", "signal_correlation", "event_period", "pulse_timing", "fft_spectrum_quality", "harmonic_peak_quality", "harmonic_components", "signal_snr", "signal_spectrum_quality", "signal_summary", "replicate_summary", "local_cloud_fit", "welch_aggregate", "power_level", "spectral_features", "statistics", "weighted_statistics", "quantiles", "weighted_quantiles", "hypothesis_test", "one_way_anova", "resampling_summary", "mad", "propagate_uncertainty", "pca_summary", "matrix_svd", "matrix_statistics", "nonlinear_evaluate"):
         minimum = {"reduce_summary": 1, "signal_periodogram": 2, "signal_welch": 2, "signal_asd": 2, "signal_cross_psd": 3, "signal_coherence": 3, "signal_frf_h1": 3, "signal_frf_h2": 3, "window_metrics": 2, "signal_correlation": 2, "event_period": 1, "pulse_timing": 2, "fft_spectrum_quality": 2, "harmonic_peak_quality": 2, "harmonic_components": 4, "signal_snr": 2, "signal_spectrum_quality": 2, "signal_summary": 1, "replicate_summary": 2, "local_cloud_fit": 3, "welch_aggregate": 2, "power_level": 1, "spectral_features": 2, "statistics": 1, "weighted_statistics": 2, "quantiles": 2, "weighted_quantiles": 3, "hypothesis_test": 3, "one_way_anova": 2, "resampling_summary": 2, "mad": 1, "propagate_uncertainty": 2, "pca_summary": 2, "matrix_svd": 1, "matrix_statistics": 1, "nonlinear_evaluate": 2}[operation]
         if len(args) not in (minimum, minimum + 1) or (len(args) > minimum and not isinstance(args[-1], dict)):
             raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"Invalid {operation} arguments")
+        if operation in ("statistics", "mad", "quantiles"):
+            host.call("::GX::NumericAPIv1::_validateOperationOptions", operation, args[-1] if len(args) > minimum else {})
         from gxtxt_scientific_binary_v1 import call
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in args]])
     if operation in ("digitization_uncertainty", "digitization_covariance"):
@@ -552,6 +742,14 @@ def invoke(host, operation, args):
         expected = 0 if operation in ("fit_model_catalog", "fit_region_catalog") else 2 if operation == "fit_region_selection" else 1
         if len(args) != expected or (expected and not isinstance(args[0], dict)):
             raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"Invalid {operation} arguments")
+        from gxtxt_scientific_binary_v1 import call
+        return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in args]])
+    if operation in ("adaptive_window_accumulate", "adaptive_window_finalize"):
+        expected = 5 if operation == "adaptive_window_accumulate" else 1
+        if len(args) != expected:
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Invalid adaptive window operation arguments")
+        _activate(host)
+        host.call("::GX::NumericAPIv1::requireCapability", "adaptive_window_reductions")
         from gxtxt_scientific_binary_v1 import call
         return call(host, "gxtxt_numeric_v1", [operation, *[_numeric_argument(v) for v in args]])
     if operation == "reduce_accumulate":
@@ -720,10 +918,48 @@ def invoke(host, operation, args):
     return _adapt(host, raw, result_types)
 
 
+def _validate_explicit_cell_nodes(value):
+    """Validate optional generic cell metadata before Tcl scalar coercion."""
+    if isinstance(value, dict):
+        if "shape" in value and "items" in value and "kind" in value:
+            kind = value["kind"]
+            if not isinstance(kind, str):
+                raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Typed cell kind must be text")
+            if kind == "cell":
+                items, shape = value["items"], value["shape"]
+                try:
+                    if not isinstance(items, (list, tuple)):
+                        raise ValueError("cell items must be an ordered list")
+                    if isinstance(shape, NumericArray):
+                        import math
+                        if shape.dtype == "bool":
+                            raise ValueError("cell dimensions cannot be boolean")
+                        dimensions = list(shape.values)
+                        if any(isinstance(d, bool) or not isinstance(d, Real) or
+                               not math.isfinite(d) or d != int(d) for d in dimensions):
+                            raise ValueError("cell dimensions must be finite integers")
+                        shape = [int(d) for d in dimensions]
+                    cell_shape(shape, len(items))
+                except (TypeError, ValueError, OverflowError) as exc:
+                    raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", str(exc)) from exc
+        for item in value.values():
+            _validate_explicit_cell_nodes(item)
+    elif isinstance(value, (list, tuple)):
+        if isinstance(value, CellArray):
+            try:
+                value.validated_shape()
+            except ValueError as exc:
+                raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", str(exc)) from exc
+        for item in value:
+            _validate_explicit_cell_nodes(item)
+
+
 def _numeric_argument(value):
     """Preserve existing native vectors and scalar/model option contracts."""
     if isinstance(value, (str, NumericArray, int, float, bool)):
         return value
+    if isinstance(value, CellArray):
+        return CellArray([_numeric_argument(v) for v in value], value.validated_shape())
     if isinstance(value, dict):
         return {key: _numeric_argument(v) for key, v in value.items()}
     if isinstance(value, (list, tuple)) and value and all(isinstance(v, str) for v in value):

@@ -1,62 +1,15 @@
-# Unified document extraction — preview
+# Unified Documents 1.1.0
 
-This preview provides PDF consultation, canonical image ROI tools and read-only
-table consultation in one window. A current Session and compatible existing
-Datasets are required. No Dataset is created by selecting or opening a source.
+Requires the DEV112-P004 cumulative framework for authoritative review/publication guards. The framework compatibility identity remains 0.9.8.10-dev-112.
 
-## PDF
+Select a canonical PDF/image Dataset and use Open source. The bounded selector exposes the full identity in its drop-down; source status shows page, dimensions, SHA and job state. Page, DPI and Zoom remain adjacent. Recognition settings opens language, PSM and PDF-method options.
 
-Choose an existing PDF Dataset in **PDF consultation**, then **Open PDF**. Source
-selection only stages the choice; it does not open or replace a binding. The
-existing CORE PDF reader opens it using its normal page, zoom, Fit page, Fit width
-and pan controls. This preview does not add PDF-page raster conversion or PDF ROI OCR.
-Choose the empty selection, then **Open PDF**, to release the binding. A missing or changed source is checked
-by the existing canonical owner.
+The Tools control independently hides or shows the icon palette directly above the existing preview. Hiding it retains the live image, region, current tool, pan and zoom. Hover an icon for its action; native View commands expose the same operations. Region and Pan visibly indicate the active mode. Middle-mouse pans. Escape cancels a region gesture and restores its previous region.
 
-## Image ROI
+OCR prioritizes editable recognized text. Run OCR, Copy text and Publish text remain visible; Options opens workflow/scope/output identity. Tables similarly keeps Extract table/Publish table available, with engine/header/columns/index/output under Options. Double-click a cell, or use F2/Return on the focused cell, to edit. Enter commits and Escape cancels. Tab and Shift+Tab commit and move to the next or previous cell. Review provenance identifies retained drafts. A draft retained after a source/page change can be published only after returning to its original current source/page/SHA. Oversize text refuses commit/publication without truncation; correct the editor below the 4 MiB UTF-8 limit.
 
-Choose an existing raster Dataset in **Image ROI**. Selection only stages the
-choice and leaves the current ROI scene in place. **Save the existing Workspace
-before starting or replacing a scene.** Then use **Start new ROI scene**: every
-explicit action requests a separate ROI Document owner, even for the same source.
-The current view may be replaced; this preview does not offer an idempotent
-rebind or a guarded dirty-scene disposition dialog. Reopen saved ROI work through
-its Workspace rather than starting a new scene. **Select**,
-**Rectangle**, **Polygon** and **Pan** use the shared native image controller;
-the Image menu exposes the same actions. Rectangle drag and polygon clicks are
-drafts until accepted. **Finish polygon** or Return accepts a valid polygon;
-**Cancel draft** or Escape cancels it. **Delete ROI** changes the selected ROI
-through the existing Document and History owners. **Fit image** fits the view.
-The coordinate system remains source pixels (`px`); no physical calibration is
-inferred. ROI edits do not rewrite original image bytes or publish a Dataset.
+Images/PDF publication remains source-dependent. Outputs are canonical Session Datasets; original scientific sources are never changed. History, Workspace and Help use the framework owners. Save/Open preserves reviewed data and control visibility. Native File/View/OCR/Tables/Export menus and keyboard traversal expose common actions. Ctrl+O opens source, Ctrl+R renders, Ctrl+0 fits, Ctrl+Shift+R selects Region, Ctrl+Shift+P selects Pan, Ctrl+Shift+O runs OCR and Ctrl+Shift+T copies review text.
 
-## Table consultation
+This Viewer reuses the original public CORE OCR/Table providers. It introduces no OCR algorithm or accuracy claim, private plugin dependency, Canvas, scheduler or History owner.
 
-Choose a compatible existing table Dataset in **Table consultation**, then
-**Open table**. Source selection only stages the choice; it does not bind or
-publish automatically. The shared read-only pager shows 100 rows per page with Source
-row, scrollbars and Go to row. Canonical variable names, data types and units
-remain with their Dataset. This preview does not edit cells or infer a schema.
-
-## Workspace and History
-
-The normal Workspace menu saves this preview's declared interface state through
-the existing owner. History records supported image ROI changes. Source revision,
-Session and Document guards apply. These controls require a current Session.
-Saved workspaces from PDF OCR or either Table Extractor retain their original
-module/provider; there is no automatic legacy-workspace conversion here.
-
-## Extraction remains available in the existing Viewers
-
-Use the existing PDF OCR, Generic OCR and Table Extractor Viewers for text
-recognition, language/PSM/DPI selection, native/OCR/Auto extraction, editable
-table review, text/image/table publication and searchable PDF production. Their
-packages, public entries and saved workspaces remain available. This preview
-does not replace them and does not claim complete functionality or GUI parity.
-
-Typed extraction, editable review/publication, whole searchable-PDF processing,
-legacy-workspace migration, and safe same-source rebind/source-switch disposition
-have separate project-bound CORE requests.
-Real original/candidate GUI comparison and measured responsiveness are pending
-MAIN scheduling. Current developer checks cover source policy, compiled event
-plans and package export; they do not establish OCR accuracy or GUI acceptance.
+The source strip places the bounded canonical Source selector beside Page, DPI and Zoom, followed immediately by Open source, Refresh sources, Tools and Recognition settings icons. Full selected Dataset identity remains visible in the opened-source information and canonical Dataset inspection. At larger startup font sizes or DPI, the existing supported native minimum preserves all controls; fonts are not reduced. Collapsing Tools or Recognition settings preserves the live preview and scientific state.

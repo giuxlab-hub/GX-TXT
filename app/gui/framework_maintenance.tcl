@@ -155,9 +155,54 @@ proc ::GX::frameworkMaintenanceCacheBuild parent {
     _maintenanceGuiButton $parent.actions preview {Preview cleanup} ::GX::frameworkMaintenanceCachePlan
     _maintenanceGuiButton $parent.actions confirm {Confirm selected cleanup…} ::GX::frameworkMaintenanceCacheCommit
     $parent.actions.confirm state disabled
+    ttk::labelframe $parent.graphics -text {Persistent graphics cache} -padding 6
+    pack $parent.graphics -fill x -pady 4
+    set row 0
+    foreach {id key} {graphics.cache.disk_mib limit graphics.cache.retention_days expiration} {
+        set ::GX::MaintenanceUI::ui($key) [configurationGet $id]
+        ttk::label $parent.graphics.label_$key -text [dict get [configurationFields] $id label]
+        ttk::entry $parent.graphics.$key -width 12 -textvariable ::GX::MaintenanceUI::ui($key)
+        grid $parent.graphics.label_$key -row $row -column 0 -sticky w -padx 4
+        grid $parent.graphics.$key -row $row -column 1 -sticky w -padx 4
+        incr row
+    }
+    ttk::frame $parent.graphics.controls
+    grid $parent.graphics.controls -row $row -column 0 -columnspan 2 -sticky w
+    _maintenanceGuiButton $parent.graphics.controls save {Save cache settings} ::GX::_maintenanceGraphicsCacheSave
+    _maintenanceGuiButton $parent.graphics.controls measure {Measure graphics cache} [list ::GX::_maintenanceGraphicsCacheAction inspect]
+    _maintenanceGuiButton $parent.graphics.controls prune {Apply cache policy now} [list ::GX::_maintenanceGraphicsCacheAction prune]
+    _maintenanceGuiButton $parent.graphics.controls clear {Clear graphics cache…} [list ::GX::_maintenanceGraphicsCacheAction clear]
     _maintenanceGuiTree $parent {category Category state State owner_pid {Owner PID} bytes Bytes count Files eligible Eligible path Path}
     _maintenanceGuiText $parent
     _maintenanceGuiReport {policy {Only verified released reconstructible caches or owned disposable temporary allocations can be selected. Scientific/native Workspace data, active leases and unowned paths are protected. Unknown reference counts remain unknown.}}
+}
+proc ::GX::_maintenanceGraphicsCacheSave {} {
+    set changes {}
+    foreach {id key} {graphics.cache.disk_mib limit graphics.cache.retention_days expiration} {
+        lappend changes [dict create id $id scope user value $::GX::MaintenanceUI::ui($key)]
+    }
+    if {[catch {configurationCommit $changes} reason]} {
+        set ::GX::MaintenanceUI::ui(status) $reason
+        return
+    }
+    set ::GX::MaintenanceUI::ui(status) {Graphics cache settings saved.}
+}
+proc ::GX::_maintenanceGraphicsCacheAction {action} {
+    if {$action eq {clear} && ![_maintenanceGuiConfirm {Clear the graphics cache} {Remove the derived graphics cache entries that are currently idle?}]} return
+    set generation $::GX::MaintenanceUI::generation
+    set ::GX::MaintenanceUI::ui(status) {Working on the graphics cache…}
+    if {[catch {_graphicsCacheRequest $action [list ::GX::_maintenanceGraphicsCacheDone $generation]} reason]} {
+        _maintenanceGraphicsCacheDone $generation 1 $reason
+    }
+}
+proc ::GX::_maintenanceGraphicsCacheDone {generation code result} {
+    if {$generation!=$::GX::MaintenanceUI::generation} return
+    if {$code} {set ::GX::MaintenanceUI::ui(status) $result;return}
+    set items [dict get $result entries]
+    set mib [format %.2f [expr {[dict get $result bytes]/1048576.0}]]
+    set removed [dict get $result removed_entries]
+    set busy [dict get $result busy]
+    set ::GX::MaintenanceUI::ui(status) "Graphics cache has $items entries using $mib MiB. Removed $removed. Skipped $busy in use or recently changed."
 }
 proc ::GX::frameworkMaintenanceCacheInspect {} {
     _maintenanceGuiInvalidatePreview

@@ -120,4 +120,5 @@ proc ::GX::plotsToolbarOrganize {} {
     grid configure $b -sticky ew
     bind $b <Configure> +[list ::GX::plotsToolbarPrimaryLayout $b $primary]
     after idle [list ::GX::plotsToolbarPrimaryLayout $b $primary]
+    plotSettingsGuiInstall
 }

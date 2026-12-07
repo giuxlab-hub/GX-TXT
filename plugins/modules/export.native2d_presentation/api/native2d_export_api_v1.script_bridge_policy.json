@@ -1,0 +1,132 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/export.native2d_presentation/api/native2d_export_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native2d_presentation",
+      "operation": "svg",
+      "owner_symbol": "::GX::Native2DExport::svg",
+      "source": {
+        "path": "plugins/modules/export.native2d_presentation/api/native2d_export_api_v1.tcl",
+        "line": 22,
+        "sha256": "13a8da2789888d896e6718bbdd442893fc3541708e0d10ec8f8fc246869831b4",
+        "body_sha256": "599ab2c9fe5b1a3a3ba4d4285c99d5619d8f489d7df7977d37d846ce5b708984",
+        "owner_symbol": "::GX::Native2DExport::svg"
+      },
+      "body_sha256": "599ab2c9fe5b1a3a3ba4d4285c99d5619d8f489d7df7977d37d846ce5b708984",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns the existing renderer's SVG vector bytes for an actual native presentation snapshot captured from this execution's existing Native2D scene. Clipped device-pixel paths, grid, style and text remain the original snapshot/render owner; this is not exact canonical scientific materialization. The adapter holds the canonical native Workbench Document generation/revision/SHA, checks its registered scientific owner and scene/Session lifetime before and after snapshot/render, and invokes workbenchExtensionInvoke for the actual module/action parameter contract. The renderer executable and temporary input/output paths are fixed by the installed owner; scripts supply neither snapshots nor paths/callbacks. Both actual Python/Octave calls return typed uint8 bytes while preserving the Document revision; stale/foreign scene/forged snapshot/parameter/scale/extra-argument cases refuse.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native2d_presentation",
+        "operation": "svg",
+        "evidence": [
+          {
+            "path": "plugins/modules/export.native2d_presentation/api/script_bridge_binding.py",
+            "line": 34,
+            "sha256": "1f5371982dcd2953159f129cd7ca777d616aff0e386ddf5e4010888bd4764bf5",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/tcl/native2d_presentation_v1.tcl",
+            "line": 204,
+            "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd",
+            "body_sha256": "bc0f190aae7b040334e8d3fcf3a0a1d1ea2642ab160773ed7f669598bc0dabfb",
+            "owner_symbol": "::GX::native2DPresentationSnapshot"
+          },
+          {
+            "path": "core/tcl/workbench_extension_api_v1.tcl",
+            "line": 175,
+            "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+            "body_sha256": "683fe8dae7c7c2af4d9c878643f49bfe23871ec8398ac1a9a0c30c151e675c02",
+            "owner_symbol": "::GX::workbenchExtensionInvoke",
+            "source_version": "CURRENT_SOURCE"
+          },
+          {
+            "path": "plugins/modules/export.native2d_presentation/api/native2d_export_api_v1.tcl",
+            "line": 4,
+            "sha256": "13a8da2789888d896e6718bbdd442893fc3541708e0d10ec8f8fc246869831b4",
+            "body_sha256": "e28195573913380c82cc0d186bb91467043fa033e0057b561571f83e332d7012",
+            "owner_symbol": "::GX::Native2DExport::_render"
+          },
+          {
+            "path": "plugins/modules/export.native2d_presentation/runtime/native2d_export.py",
+            "line": 150,
+            "sha256": "5d7de5a67897343345a8f93dc5e0356d37a9e3310de7d1213ce8099c232c3c72",
+            "match": "def main():"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_export_after01/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native2d_presentation",
+      "operation": "png",
+      "owner_symbol": "::GX::Native2DExport::png",
+      "source": {
+        "path": "plugins/modules/export.native2d_presentation/api/native2d_export_api_v1.tcl",
+        "line": 23,
+        "sha256": "13a8da2789888d896e6718bbdd442893fc3541708e0d10ec8f8fc246869831b4",
+        "body_sha256": "58c99795d7dd8cf4ecacdd6e931b64c12c7a851a5d32df5dc10f43c4027e3a08",
+        "owner_symbol": "::GX::Native2DExport::png"
+      },
+      "body_sha256": "58c99795d7dd8cf4ecacdd6e931b64c12c7a851a5d32df5dc10f43c4027e3a08",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns the existing renderer's complete PNG bytes from the same current native presentation snapshot, with the declared scale normalized by Workbench extension admission (0.25..4) and the original renderer's64million pixel budget. No screenshot/widget or alternative raster algorithm is used. The adapter holds the canonical native Workbench Document generation/revision/SHA, checks its registered scientific owner and scene/Session lifetime before and after snapshot/render, and invokes workbenchExtensionInvoke for the actual module/action parameter contract. The renderer executable and temporary input/output paths are fixed by the installed owner; scripts supply neither snapshots nor paths/callbacks. Both actual Python/Octave calls return typed uint8 bytes while preserving the Document revision; stale/foreign scene/forged snapshot/parameter/scale/extra-argument cases refuse.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native2d_presentation",
+        "operation": "png",
+        "evidence": [
+          {
+            "path": "plugins/modules/export.native2d_presentation/api/script_bridge_binding.py",
+            "line": 34,
+            "sha256": "1f5371982dcd2953159f129cd7ca777d616aff0e386ddf5e4010888bd4764bf5",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/tcl/native2d_presentation_v1.tcl",
+            "line": 204,
+            "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd",
+            "body_sha256": "bc0f190aae7b040334e8d3fcf3a0a1d1ea2642ab160773ed7f669598bc0dabfb",
+            "owner_symbol": "::GX::native2DPresentationSnapshot"
+          },
+          {
+            "path": "core/tcl/workbench_extension_api_v1.tcl",
+            "line": 175,
+            "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+            "body_sha256": "683fe8dae7c7c2af4d9c878643f49bfe23871ec8398ac1a9a0c30c151e675c02",
+            "owner_symbol": "::GX::workbenchExtensionInvoke",
+            "source_version": "CURRENT_SOURCE"
+          },
+          {
+            "path": "plugins/modules/export.native2d_presentation/api/native2d_export_api_v1.tcl",
+            "line": 4,
+            "sha256": "13a8da2789888d896e6718bbdd442893fc3541708e0d10ec8f8fc246869831b4",
+            "body_sha256": "e28195573913380c82cc0d186bb91467043fa033e0057b561571f83e332d7012",
+            "owner_symbol": "::GX::Native2DExport::_render"
+          },
+          {
+            "path": "plugins/modules/export.native2d_presentation/runtime/native2d_export.py",
+            "line": 150,
+            "sha256": "5d7de5a67897343345a8f93dc5e0356d37a9e3310de7d1213ce8099c232c3c72",
+            "match": "def main():"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_export_after01/RESULT.json"
+      },
+      "independent_acceptance": false
+    }
+  ]
+}

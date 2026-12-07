@@ -1285,3 +1285,12 @@ Catalog/source presence is not GUI, physical model or installed acceptance;
 MAIN separately qualifies actual first-click kinds/pins/wiring/Properties,
 History/save-reopen and normal/narrow visual/performance parity. Fuse physics
 and manual fuse simulation remain unsupported.
+
+
+The Script Bridge `api_info` operation takes no arguments and returns the complete
+original discovery dictionary. Nested metadata remains dictionaries, command and
+field names remain ordered text arrays, versions/limits are integers, and flags
+are logical values. Listed commands and source-relative documentation names are
+data; reading metadata executes none of those actions and grants no GUI, process,
+publication, callback or native receiver authority. The CAD metadata getter keeps
+the original installed native adapter activation/capability checks and errors.

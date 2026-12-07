@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_sprite_scene_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Optional GUI-host presentation. The C geometry engine remains authoritative.
 namespace eval ::GX::Native2DSprite {variable hosts {};variable pending {}}

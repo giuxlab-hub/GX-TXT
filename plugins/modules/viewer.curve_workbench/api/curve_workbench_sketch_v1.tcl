@@ -150,7 +150,7 @@ proc ::GX::CurveWorkbench::_seriesOpen {w} {
     set ids [_cadTargets $w];_coordinatePlaneAdmit $w $ids
     lassign [_coordinateUnits [_record $w [lindex $ids 0]]] xUnit yUnit
     foreach id $ids {if {[_bulkRecord [_record $w $id]]} {error "Convert an explicit exact range to Native before creating an editable Workbench series"}}
-    set fields [dict create column_y [dict create type number label "Column step: native Y ($yUnit; optional basis)"] row_x [dict create type number label "Row step: native X ($xUnit; optional basis)"] name {type string label {Series name}} circular {type boolean label {Circular series (otherwise rectangular)}} rows {type integer min 1 max 10000 label {Rectangular rows}} columns {type integer min 1 max 10000 label {Rectangular columns}} spacing_x [dict create type number label "Column spacing: native X ($xUnit)"] spacing_y [dict create type number label "Row spacing: native Y ($yUnit)"] positions {type integer min 2 max 10000 label {Circular positions, including position zero}} angle_step {type number label {Numeric plane angular step (degrees)}} pivot_x [dict create type number label "Circular pivot: native X ($xUnit)"] pivot_y [dict create type number label "Circular pivot: native Y ($yUnit)"] rotate_geometry {type boolean label {Rotate geometry around circular pivot}} include_origin {type boolean label {Also create a copy at source position zero}}]
+    set fields [dict create column_y [dict create type number label "Column step: native Y ($yUnit; optional basis)"] row_x [dict create type number label "Row step: native X ($xUnit; optional basis)"] name {type string label {Series name}} circular {type boolean label {Circular series (otherwise rectangular)}} rows {type integer min 1 label {Rectangular rows}} columns {type integer min 1 label {Rectangular columns}} spacing_x [dict create type number label "Column spacing: native X ($xUnit)"] spacing_y [dict create type number label "Row spacing: native Y ($yUnit)"] positions {type integer min 2 label {Circular positions, including position zero}} angle_step {type number label {Numeric plane angular step (degrees)}} pivot_x [dict create type number label "Circular pivot: native X ($xUnit)"] pivot_y [dict create type number label "Circular pivot: native Y ($yUnit)"] rotate_geometry {type boolean label {Rotate geometry around circular pivot}} include_origin {type boolean label {Also create a copy at source position zero}}]
     ::GX::uiFieldFormCreate $w.series "Native2D series — originals preserved; one undo action" $fields [dict create column_y 0 row_x 0 name series circular 0 rows 2 columns 2 spacing_x 5 spacing_y 5 positions 4 angle_step 90 pivot_x 0 pivot_y 0 rotate_geometry 1 include_origin 0] [list ::GX::CurveWorkbench::_seriesReviewedApply $w $st($w,token) $ids [_coordinateControlKey $w $ids]] $w
 }
 proc ::GX::CurveWorkbench::_seriesReviewedApply {w token ids key values} {
@@ -168,7 +168,9 @@ proc ::GX::CurveWorkbench::_seriesApply {w token ids values} {
     dict set parameters pivot [list [dict get $values pivot_x] [dict get $values pivot_y]]
     set nativeIds {};set map {}
     foreach id $ids {set native [dict get [_record $w $id] native];lappend nativeIds $native;dict set map $native $id}
-    set receipt [::GX::Native2D::core series $st($w,scene) $nativeIds $parameters]
+    set limits [dict create object_budget [::GX::configurationGet viewers.native2d.series_objects] \
+        point_budget [::GX::configurationGet viewers.native2d.series_points]]
+    set receipt [::GX::Native2D::core series $st($w,scene) $nativeIds [dict merge $parameters $limits]]
     set before [_snapshotIds $w {}];set results {};set ordinal 0
     try {
         foreach native [dict get $receipt object_ids] sourceNative [dict get $receipt source_ids] {

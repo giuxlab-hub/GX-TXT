@@ -140,7 +140,17 @@ rename ::GX::loadManifestDialog ::GX::loadManifestDialog_before_session081
 proc ::GX::loadManifestDialog {} {
     if {![sessionInstrumentResolveEdits]} return
     set before [sessionInstrumentModel]
-    set result [loadManifestDialog_before_session081]
+    # The explicit Configuration action keeps its intent even when the chosen
+    # file is the current Session's own Manifest. Path equality cannot infer it.
+    set hadIntent [info exists ::GX::importerConfigurationLoad]
+    if {$hadIntent} {set priorIntent $::GX::importerConfigurationLoad}
+    set ::GX::importerConfigurationLoad 1
+    try {
+        set result [loadManifestDialog_before_session081]
+    } finally {
+        if {$hadIntent} {set ::GX::importerConfigurationLoad $priorIntent
+        } else {unset -nocomplain ::GX::importerConfigurationLoad}
+    }
     if {$before ne [sessionInstrumentModel]} {sessionInstrumentCloseNotes}
     return $result
 }

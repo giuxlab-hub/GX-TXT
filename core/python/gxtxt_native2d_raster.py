@@ -21,8 +21,67 @@ def png_info(raw):
     if not w or not h or w*h>MAX_PIXELS or color not in (0,2,3,4,6) or depth not in ((1,2,4,8,16) if color in (0,3) else (8,16)):raise ValueError('Unsupported or oversized PNG resource')
     return w,h,depth,color
 
+def fixed_effect(parameters):
+    """Only reviewed RGB operations; alpha remains unchanged by filters."""
+    effect=parameters['effect']
+    radius=float(parameters.get('effect_radius',1))
+    brightness=float(parameters.get('brightness',0));contrast=float(parameters.get('contrast',0))
+    if not math.isfinite(radius) or not 0<=radius<=16:raise ValueError('Filter radius must be0..16 source pixels')
+    if not all(math.isfinite(v) and -100<=v<=100 for v in (brightness,contrast)):raise ValueError('Brightness/contrast must be-100..100 percent')
+    operations={'negate':['-channel','RGB','-negate','+channel'],
+        'grayscale':['-colorspace','Gray','-colorspace','sRGB'],
+        'blur':(['-channel','RGB','-blur','0x'+number(radius),'+channel'] if radius else []),
+        'sharpen':(['-channel','RGB','-sharpen','0x'+number(radius),'+channel'] if radius else []),
+        'brightness_contrast':['-channel','RGB','-brightness-contrast',number(brightness)+'x'+number(contrast),'+channel']}
+    if effect not in operations:raise ValueError('Unknown fixed raster filter')
+    return operations[effect]
+
+
+def run_canvas(c,manifest):
+    operation=c.parameters['operation']
+    if operation not in ('canvas_filter','canvas_flatten'):raise ValueError('Unknown managed Canvas raster operation')
+    limits=['-limit','memory','256MiB','-limit','map','512MiB','-limit','disk','1GiB','-limit','thread','1','-limit','time','120']
+    details={}
+    if operation=='canvas_filter':
+        arguments=fixed_effect(c.parameters)
+        raw=c.inputs[manifest['source_alias']]
+        source_info=png_info(raw)
+        if hashlib.sha256(raw).hexdigest()!=manifest['source_sha256']:raise ValueError('Canvas original raster SHA mismatch')
+        source=c.scratch/'canvas-filter-source.png';source.write_bytes(raw)
+        output=c.output/'raster.png'
+        c.run('magick',limits+['PNG:'+str(source),'-colorspace','sRGB','-alpha','on',*arguments,'-depth','8','-define','png:color-type=6','PNG32:'+str(output)])
+        details=dict(source_sha256=manifest['source_sha256'],source_bit_depth=source_info[2],source_color_type=source_info[3],filter=c.parameters['effect'],
+            filter_parameters={key:c.parameters.get(key,default) for key,default in [('effect_radius',1),('brightness',0),('contrast',0)]},
+            filter_channels='RGB; source alpha preserved',radius_unit='source pixel',brightness_contrast_unit='percent')
+        width,height=source_info[:2]
+    else:
+        from native2d_canvas_render_v1 import materialize
+        native_output,details=materialize(c,manifest)
+        native_info=png_info(native_output.read_bytes());width,height=native_info[:2]
+        details['native_png_color_type']=native_info[3]
+        # Cairo may losslessly encode an all-opaque ARGB surface as RGB PNG.
+        # Fix the published physical channel/depth contract through the existing
+        # approved pixel tool; native mixed composition is already complete.
+        output=c.output/'raster.png'
+        c.run('magick',limits+['PNG:'+str(native_output),'-alpha','on','-depth','8','-define','png:color-type=6','PNG32:'+str(output)])
+    raw=output.read_bytes();actual=png_info(raw)
+    if actual[:2]!=(width,height) or actual[2:]!=(8,6):raise ValueError('Canvas output must be full declared extent RGBA8 PNG')
+    provenance=dict(schema='gxtxt.native2d.canvas_raster_export.v1',operation=operation,
+        document_id=manifest['document_id'],document_generation=manifest['document_generation'],document_revision=manifest['document_revision'],
+        canvas_id=manifest['canvas_id'],width=width,height=height,output_sha256=hashlib.sha256(raw).hexdigest(),
+        output_bit_depth=8,output_color_type=6,colorspace='sRGB',alpha='straight RGBA in PNG; native Cairo uses premultiplied display intermediates',
+        original_sources_modified=False,scientific_precision_preserved=False,
+        precision_policy='Explicit derived RGBA8 sRGB display composition/filter. Original16-bit/float/radiometric values are NOT preserved in this derivative; original managed source bytes and SHAs remain unchanged.',
+        source_manifest_sha256=hashlib.sha256(c.inputs['composition']).hexdigest(),details=details)
+    if operation=='canvas_filter':provenance['imagemagick_version']=c.run('magick',['-version'])['stdout'][:4096]
+    (c.output/'raster-provenance.json').write_text(json.dumps(provenance,indent=2)+'\n')
+    c.publish_output('raster.png','raster','png');c.publish_output('raster-provenance.json','provenance','json')
+    c.summary(dict(validation='validated_structure',width=width,height=height,rgba=True,output_sha256=provenance['output_sha256'],original_sources_modified=False,scientific_precision_preserved=False))
+
+
 def run(c):
     manifest=tdict(c.inputs['composition'].decode('utf-8'))
+    if manifest.get('schema')=='gxtxt.native2d.canvas_raster.v1':return run_canvas(c,manifest)
     if manifest.get('schema')!='gxtxt.native2d.raster_composition.v1':raise ValueError('Unknown raster composition schema')
     width=int(float(manifest['width']));height=int(float(manifest['height']))
     if width<1 or height<1 or width*height>MAX_PIXELS:raise ValueError('Raster canvas exceeds pixel bounds')
@@ -89,9 +148,10 @@ def run(c):
                 im(['PNG:'+str(item),'PNG:'+str(mpath),'-compose','DstIn','-composite','PNG:'+str(item)])
             im(['PNG:'+str(canvas),'PNG:'+str(item),'-compose',blend,'-composite','PNG64:'+str(canvas)])
         if operation=='effect':
-            effect_args={'negate':['-channel','RGB','-negate','+channel'],'grayscale':['-colorspace','Gray','-colorspace','sRGB'],'blur':['-blur','0x'+number(c.parameters['effect_radius'])]}
-            if effect not in effect_args:raise ValueError('Unknown fixed ROI effect')
-            edited=c.scratch/'edited.png';im(['PNG:'+str(canvas),*effect_args[effect],'PNG:'+str(edited)])
+            # Preserve the original ROI-effect alpha semantics for old callers.
+            effect_args={'negate':['-channel','RGB','-negate','+channel'],'grayscale':['-colorspace','Gray','-colorspace','sRGB'],'blur':['-blur','0x'+number(c.parameters['effect_radius'])]}.get(effect)
+            if effect_args is None:effect_args=fixed_effect(c.parameters)
+            edited=c.scratch/'edited.png';im(['PNG:'+str(canvas),*effect_args,'PNG:'+str(edited)])
             im(['PNG:'+str(canvas),'PNG:'+str(edited),'PNG:'+str(roi_path),'-compose','Over','-composite','-depth','16','PNG32:'+str(output)])
         elif operation=='extract':
             alpha=c.scratch/'roi-alpha.png';im(['PNG:'+str(roi_path),'-alpha','copy','PNG:'+str(alpha)])

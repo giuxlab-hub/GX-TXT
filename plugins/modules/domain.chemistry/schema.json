@@ -22,7 +22,10 @@
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
         "chemical/x-mdl-sdfile": "molecular.structure"
-      }
+      },
+      "compatible_schema_sha256": [
+        "d687997b7fd8befa14559209a95d5263b99a0c0637e668d8dbdbb30e2ad65b86"
+      ]
     },
     "chemistry.structure": {
       "library_type": "molecular.structures",
@@ -65,7 +68,13 @@
         "molecular.structures",
         "chemistry.records"
       ],
-      "validator": "api/structure_validation.py"
+      "validator": "api/structure_validation.py",
+      "compatible_schema_sha256": [
+        "d687997b7fd8befa14559209a95d5263b99a0c0637e668d8dbdbb30e2ad65b86"
+      ],
+      "manual_resource_roles": {
+        "molecular_structure": "chemical/x-mdl-sdfile"
+      }
     },
     "chemistry.safety_claim": {
       "library_type": "chemistry.records",
@@ -96,7 +105,10 @@
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
         "chemical/x-mdl-sdfile": "molecular.structure"
-      }
+      },
+      "compatible_schema_sha256": [
+        "d687997b7fd8befa14559209a95d5263b99a0c0637e668d8dbdbb30e2ad65b86"
+      ]
     },
     "chemistry.spectrum_reference": {
       "library_type": "chemistry.records",
@@ -117,7 +129,10 @@
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
         "chemical/x-mdl-sdfile": "molecular.structure"
-      }
+      },
+      "compatible_schema_sha256": [
+        "d687997b7fd8befa14559209a95d5263b99a0c0637e668d8dbdbb30e2ad65b86"
+      ]
     }
   },
   "relations": {

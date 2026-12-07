@@ -77,23 +77,114 @@ proc ::GX::datasetNamespaceCreate {session value} {
     datasetCatalogObserve $session namespace
     return $value
 }
+# A declared Namespace and its optional explicit sharing rule are one Manifest entry.
+proc ::GX::_datasetNamespaceManifestEntries {parsed} {
+    set entries {}
+    set count [datasetPublicationV2DictDefault $parsed dataset_organization.namespace_count 0]
+    if {![string is integer -strict $count] || $count < 0 || $count > 10000} {
+        error {Invalid Dataset namespace count in Session Manifest}
+    }
+    for {set i 1} {$i <= $count} {incr i} {
+        set key dataset_namespace.$i.name
+        if {![dict exists $parsed $key]} {error "Missing $key in Session Manifest"}
+        set name [datasetNamespaceNormalize [dict get $parsed $key]]
+        set rule [list declared]
+        set shared dataset_namespace.$i.shared_input_producers
+        if {[dict exists $parsed $shared]} {lappend rule [splitList [dict get $parsed $shared]]}
+        dict set entries $name $rule
+    }
+    return $entries
+}
+
+proc ::GX::_datasetNamespaceUseEntries {entries} {
+    variable cfg
+    set cfg(dataset_namespace_created) [lsort -dictionary [dict keys $entries]]
+    set cfg(dataset_namespace_shared_inputs) {}
+    dict for {name rule} $entries {
+        if {[llength $rule] == 2} {dict set cfg(dataset_namespace_shared_inputs) $name [lindex $rule 1]}
+    }
+}
+
+# Compare local edits with the declarations originally loaded by this window.
+proc ::GX::_datasetNamespaceMergeEntries {path remote} {
+    variable cfg
+    set base {}
+    if {[info exists cfg(dataset_namespace_manifest_base)]} {
+        lassign $cfg(dataset_namespace_manifest_base) basePath entries
+        if {$basePath eq [file normalize $path]} {set base $entries}
+    }
+    set local {}
+    foreach name $cfg(dataset_namespace_created) {
+        set name [datasetNamespaceNormalize $name]
+        set rule [list declared]
+        if {[dict exists $cfg(dataset_namespace_shared_inputs) $name]} {
+            lappend rule [dict get $cfg(dataset_namespace_shared_inputs) $name]
+        }
+        dict set local $name $rule
+    }
+    set merged $remote
+    foreach name [lsort -unique [concat [dict keys $local] [dict keys $base]]] {
+        set before [datasetPublicationV2DictDefault $base $name {}]
+        set desired [datasetPublicationV2DictDefault $local $name {}]
+        if {$desired eq $before} continue
+        set saved [datasetPublicationV2DictDefault $remote $name {}]
+        if {$saved ne $before && $saved ne $desired} {
+            return -code error -errorcode {GX NAMESPACE MANIFEST_CONFLICT} \
+                "Namespace '$name' changed in both windows. Reload the saved Session and review its sharing rule before saving."
+        }
+        if {$desired eq {}} {dict unset merged $name} else {dict set merged $name $desired}
+    }
+    if {[dict size $merged] > 10000} {error {The Session Manifest supports at most 10,000 declared Namespaces.}}
+    return $merged
+}
+
+# Inside the ordinary Project/Manifest transaction the existing Manifest reader
+# has already validated and pinned this generation, including its Namespace entries.
+proc ::GX::_datasetNamespacePrepareManifestWrite {path} {
+    variable cfg
+    variable plotVariantManifestSnapshot
+    set normalized [file normalize $path]
+    if {[file exists $path] && [lindex [datasetPublicationV2DictDefault $plotVariantManifestSnapshot identity {}] 0] ne [file dirname [file dirname $normalized]]} {
+        error {Cannot verify the Session Manifest before saving Namespace declarations. Reopen the Session and retry.}
+    }
+    set remote [datasetPublicationV2DictDefault $plotVariantManifestSnapshot namespace_entries {}]
+    set merged [_datasetNamespaceMergeEntries $normalized $remote]
+    _datasetNamespaceUseEntries $merged
+    set cfg(dataset_namespace_manifest_base) [list $normalized $merged]
+}
+
 proc ::GX::datasetNamespaceList {{session {}}} {
     variable currentSession;variable cfg
     if {$session eq {}} {set session $currentSession}
+    # This public owner also validates scientific Namespace operations. Its
+    # fresh locked reads must not depend on an asynchronous presentation cache.
+    if {$session ne {} && ![datasetAuthorityActive $session]} {
+        return [datasetAuthorityTransaction $session ::GX::datasetNamespaceList $session]
+    }
+    return [_datasetNamespaceListOwned $session 0]
+}
+
+proc ::GX::_datasetNamespaceListOwned {session readSavedDeclarations} {
+    variable currentSession;variable cfg
+    if {$session ne {} && ![datasetAuthorityActive $session]} {error {Namespace listing requires the Dataset authority.}}
     set namespaces [list base pending [datasetNamespaceCurrentGet $session]]
-    if {$session ne {}&&$currentSession ne {}&&[file normalize $session] eq [file normalize $currentSession]&&[info exists cfg(dataset_namespace_created)]} {
-        foreach item $cfg(dataset_namespace_created) {lappend namespaces [datasetNamespaceNormalize $item]}
-    } elseif {$session ne {}&&[file isfile [file join $session metadata manifest.ini]]} {
-        set parsed [parseIni [file join $session metadata manifest.ini]]
-        set count [datasetPublicationV2DictDefault $parsed dataset_organization.namespace_count 0]
-        if {![string is integer -strict $count]||$count<0||$count>10000} {error {Invalid Dataset namespace count in Session Manifest}}
-        for {set i 1} {$i<=$count} {incr i} {
-            set key dataset_namespace.$i.name
-            if {![dict exists $parsed $key]} {error "Missing $key in Session Manifest"}
-            lappend namespaces [datasetNamespaceNormalize [dict get $parsed $key]]
+    if {$session ne {}} {
+        set path [file join $session metadata manifest.ini]
+        set current [expr {$currentSession ne {} && [file normalize $session] eq [file normalize $currentSession] && [info exists cfg(dataset_namespace_created)]}]
+        if {$current && !$readSavedDeclarations} {
+            foreach name $cfg(dataset_namespace_created) {lappend namespaces [datasetNamespaceNormalize $name]}
+        } else {
+            set entries {}
+            if {[file isfile $path]} {set entries [_datasetNamespaceManifestEntries [parseIni $path]]}
+            if {$current} {set entries [_datasetNamespaceMergeEntries $path $entries]}
+            lappend namespaces {*}[dict keys $entries]
         }
     }
-    foreach item [dict get [datasetCatalogSnapshot $session] datasets] {lappend namespaces [dict get $item namespace]}
+    if {$session ne {}} {
+        foreach id [datasetRegistryIds] {
+            lappend namespaces [_datasetNamespaceFromMetadata $session [_datasetMetadataReadRegistered $session $id]]
+        }
+    }
     set result {}
     foreach namespace $namespaces {
         set prefix {}

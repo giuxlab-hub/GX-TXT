@@ -1,0 +1,91 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDiagnosticsCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Validates the live STDERR form, queues its bounded requests and delivers results back into the exact Development Viewer incarnation. The host diagnostics callbacks, form queue and GUI lifetime cannot be supplied as ordinary worker values.",
+      "owner_symbol": "::GX::viewerGuiDesignDiagnosticsCommand",
+      "owner_signature": "window form value",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+        "line": 144,
+        "end_line": 193,
+        "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+        "body_sha256": "fe103eb78ca19adbdc6b6416ee0b38fa6f77aa97f84c2cf867e6ed06b36c66c5"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+          "line": 144,
+          "end_line": 193,
+          "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+          "body_sha256": "fe103eb78ca19adbdc6b6416ee0b38fa6f77aa97f84c2cf867e6ed06b36c66c5",
+          "symbol": "::GX::viewerGuiDesignDiagnosticsCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+          "line": 51,
+          "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+          "source_text": "if {![dict exists $::GX::ViewerDevelopment::windows $window] || ![winfo exists $window]} return",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignTextRuns",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Configures and replaces styled runs in the actual declared read-only log widget after a live Viewer guard. The text widget, palette/tag operations and GUI event-loop ownership are host-only resources.",
+      "owner_symbol": "::GX::viewerGuiDesignTextRuns",
+      "owner_signature": "window component value",
+      "source": {
+        "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+        "line": 208,
+        "end_line": 220,
+        "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+        "body_sha256": "15c689248f242299280772cf1b94ef49df4bea04eeef24da57d84a6429b9c546"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+          "line": 208,
+          "end_line": 220,
+          "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+          "body_sha256": "15c689248f242299280772cf1b94ef49df4bea04eeef24da57d84a6429b9c546",
+          "symbol": "::GX::viewerGuiDesignTextRuns"
+        },
+        {
+          "path": "core/tcl/viewer_gui_diagnostics_v1.tcl",
+          "line": 210,
+          "sha256": "de88c51a5397f047b0ccf1067f33d2be1b61be91ccf06fac8b2ee9de66b2e8ee",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

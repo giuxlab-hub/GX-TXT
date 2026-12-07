@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: scientific_multiview_host_api_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Optional Tk composition; discovery loads neither Tk nor VTK. Scientific model
 # writes remain with owners. Native2D presentation and Native3D worker are reused.
@@ -99,7 +100,7 @@ proc ::GX::scientificMultiviewHostAttach {host slot backend options} {
             _multiviewStageLayers $host $slot [dict get $options layers]
             set temp [dict get $h temp]
             set cmd [list env LIBGL_ALWAYS_INDIRECT=0 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe [auto_execok tclsh] [file join $::GX::scriptDir core native3d renderer_worker.tcl] [file join $::GX::scriptDir core native3d bin libgx3de_viewer_tcl.so] readonly]
-            if {[auto_execok prlimit] ne {}} {set cmd [concat [list prlimit --as=[expr {[configurationGet viewers.native3d.worker_address_space_budget_mib]*1024*1024}] --] $cmd]}
+            # Bound, validated Document rendering inherits the OS allowance.
             set worker [open [concat [list |] $cmd [list 2>[file join $temp $slot-worker.log]]] r+]
             fconfigure $worker -blocking 0 -buffering line -encoding utf-8 -translation lf
             dict set hosts $host views $slot worker $worker

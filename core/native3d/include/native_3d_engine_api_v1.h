@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: native_3d_engine_api_v1.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #ifndef NATIVE_3D_ENGINE_API_V1_H
 #define NATIVE_3D_ENGINE_API_V1_H
@@ -288,7 +291,7 @@ typedef struct gx3de_mesh_import_spec {
     uint32_t format;
     const char *path_utf8;
     uint64_t max_source_bytes; /* 0 selects the documented 256 MiB limit */
-    uint64_t max_memory_bytes; /* 0: 4096 MiB; explicit: 32..1048576 MiB */
+    uint64_t max_memory_bytes; /* 0 selects the default 4096 MiB */
     uint64_t reserved[3];
 } gx3de_mesh_import_spec;
 typedef enum gx3de_scientific_kind {
@@ -316,7 +319,7 @@ typedef struct gx3de_scientific_import_spec {
     uint32_t struct_size;
     uint32_t format; /* VTP, VTU or VTI */
     const char *path_utf8;
-    uint64_t max_source_bytes; /* 0 selects 256 MiB */
+    uint64_t max_source_bytes; /* 0 uses the engine source budget */
     uint64_t reserved[4];
 } gx3de_scientific_import_spec;
 typedef struct gx3de_scientific_cell_input {
@@ -355,7 +358,7 @@ typedef struct gx3de_scientific_image_spec {
     double direction[9]; /* row-major, invertible */
     const gx3de_scientific_array_input *arrays;
     uint64_t array_count;
-    uint64_t max_data_bytes; /* zero selects 256 MiB input budget */
+    uint64_t max_data_bytes; /* zero uses the engine decoded-byte budget */
     uint64_t reserved[3];
 } gx3de_scientific_image_spec;
 typedef struct gx3de_scientific_unstructured_spec {
@@ -367,7 +370,7 @@ typedef struct gx3de_scientific_unstructured_spec {
     uint64_t cell_count;
     const gx3de_scientific_array_input *arrays;
     uint64_t array_count;
-    uint64_t max_data_bytes; /* zero selects 256 MiB input budget */
+    uint64_t max_data_bytes; /* zero uses the engine decoded-byte budget */
     uint64_t reserved[3];
 } gx3de_scientific_unstructured_spec;
 typedef struct gx3de_scientific_info {
@@ -505,10 +508,12 @@ typedef enum gx3de_graphics_execution {
 typedef enum gx3de_shadow_policy {
     GX3DE_SHADOW_OFF=0, GX3DE_SHADOW_OPAQUE_ONLY=1, GX3DE_SHADOW_FULL=2
 } gx3de_shadow_policy;
+#define GX3DE_GPU_BUDGET_AUTO INT64_MAX
 /* Engine-owned default for all present and future targets. Geometry LOD is a
  * display choice; source objects and Session state remain unchanged. Worker
  * limits are returned for framework process supervision, not enforced by the
- * in-process renderer. gpu_budget_bytes=0 means unlimited. */
+ * in-process renderer. The automatic GPU budget is 75% of the dedicated
+ * capacity reported by the active adapter. A zero budget is unlimited. */
 typedef struct gx3de_graphics_policy {
     uint32_t struct_size,execution,normal_lod,interaction_lod_enabled;
     uint32_t interaction_lod,interaction_active,export_supersampling,shadow_policy;
@@ -531,7 +536,7 @@ typedef struct gx3de_render_resource_info {
     uint32_t gpu_accounting; /* ESTIMATED on OpenGL; no exact GPU allocation query */
     uint32_t measured_accounting; /* UNAVAILABLE when driver allocation is unknown */
     uint32_t budget_enforced;
-    uint64_t gpu_budget_bytes; /* zero disables this explicit limit */
+    uint64_t gpu_budget_bytes; /* resolved budget; zero when no limit is active */
     uint64_t gpu_estimated_bytes; /* conservative preflight, last attempt */
     uint64_t gpu_measured_bytes; /* zero unless a backend reports measurement */
     uint64_t last_rejected_estimate_bytes;
@@ -979,6 +984,8 @@ GX3DE_API gx3de_result gx3de_engine_create(gx3de_engine **out);
 GX3DE_API void gx3de_engine_destroy(gx3de_engine *engine);
 GX3DE_API gx3de_result gx3de_engine_set_cache_namespace(gx3de_engine *engine,const char *namespace_utf8);
 GX3DE_API gx3de_result gx3de_engine_cache_stats(gx3de_engine *engine,gx3de_cache_stats *out);
+/* Per-entry disk-cache allocation. Zero leaves the corresponding cache unbounded. */
+GX3DE_API gx3de_result gx3de_engine_disk_cache_payload_limits_set(gx3de_engine *engine,uint64_t mesh_bytes,uint64_t scientific_bytes);
 GX3DE_API gx3de_result gx3de_engine_set_mesh_cache_root(gx3de_engine *engine,const char *path_utf8); /* NULL disables */
 GX3DE_API gx3de_result gx3de_engine_disk_cache_stats(gx3de_engine *engine,gx3de_disk_cache_stats *out);
 /* Repeat derived data uses <mesh-cache-root>/repeats and independent stats. */
@@ -1401,6 +1408,31 @@ GX3DE_API gx3de_result gx3de_target_geometry_get(gx3de_target *target,gx3de_targ
 GX3DE_API gx3de_result gx3de_viewport_rect_set(gx3de_viewport *viewport,uint32_t x,uint32_t y,uint32_t width,uint32_t height);
 GX3DE_API gx3de_result gx3de_target_render_quality_set(gx3de_target *target,const gx3de_render_quality *quality);
 GX3DE_API gx3de_result gx3de_target_render_quality_get(gx3de_target *target,gx3de_render_quality *quality);
+/* Cache limits apply across all targets of an engine. Zero leaves that limit unbounded. */
+GX3DE_API gx3de_result gx3de_engine_display_lod_cache_set(gx3de_engine *engine,uint64_t entries,uint64_t bytes);
+/* Zero chooses the available hardware concurrency. One prepares serially. */
+GX3DE_API gx3de_result gx3de_engine_lod_preparation_workers_set(gx3de_engine *engine,uint64_t workers);
+/* RGBA buffer bytes per target. Zero removes the configured memory budget. */
+GX3DE_API gx3de_result gx3de_engine_texture_budgets_set(gx3de_engine *engine,uint64_t encoded_bytes,uint64_t decoded_bytes);
+GX3DE_API gx3de_result gx3de_engine_scientific_display_budgets_set(gx3de_engine *engine,
+    uint64_t input_elements,uint64_t surface_elements,uint64_t volume_points,
+    uint64_t tube_lines,uint64_t tube_points,uint64_t sphere_glyphs,uint64_t vector_glyphs);
+/* Scientific input budgets. Zero removes the configured limit for that field. */
+GX3DE_API gx3de_result gx3de_engine_scientific_source_budgets_set(gx3de_engine* engine,
+    uint64_t encoded_bytes,uint64_t decoded_bytes,uint64_t points,uint64_t cells,
+    uint64_t cell_references,uint64_t arrays,uint64_t components);
+GX3DE_API gx3de_result gx3de_engine_framebuffer_budget_set(gx3de_engine *engine,uint64_t bytes);
+/* Glyph instance capacity per draw. Zero selects an adaptive hardware width. */
+GX3DE_API gx3de_result gx3de_engine_glyph_batch_instances_set(gx3de_engine *engine,uint64_t requested);
+/* Shadow-map resolution (zero uses the normal automatic size) and depth
+ * peeling work limit (zero has no maximum). Both use the backend int range. */
+GX3DE_API gx3de_result gx3de_engine_pass_resources_set(gx3de_engine *engine,
+    uint64_t shadow_map_side,uint64_t maximum_peels);
+/* Per-viewport overlay resource limits. Zero permits all representable data. */
+GX3DE_API gx3de_result gx3de_engine_overlay_resources_set(gx3de_engine *engine,
+    uint64_t markers,uint64_t measurements,uint64_t gizmos,uint64_t segments);
+GX3DE_API gx3de_result gx3de_engine_brep_display_budgets_set(gx3de_engine *engine,
+    uint64_t triangles,uint64_t bytes);
 GX3DE_API gx3de_result gx3de_engine_graphics_policy_set(gx3de_engine *engine,const gx3de_graphics_policy *policy);
 GX3DE_API gx3de_result gx3de_engine_graphics_policy_get(gx3de_engine *engine,gx3de_graphics_policy *policy);
 /* Return the target's effective policy, including explicit target quality/GPU overrides. */
@@ -1414,6 +1446,9 @@ GX3DE_API gx3de_result gx3de_target_render_stats_get(gx3de_target *target,gx3de_
 GX3DE_API gx3de_result gx3de_target_gpu_budget_set(gx3de_target *target,uint64_t bytes);
 GX3DE_API gx3de_result gx3de_target_render_resource_info_get(gx3de_target *target,
     gx3de_render_resource_info *out);
+/* Defer OpenGL pixel transfer until pixels are requested. Native windows
+ * defer by default. Transparent scientific matte capture remains eager. */
+GX3DE_API gx3de_result gx3de_target_defer_readback_set(gx3de_target *target,uint32_t enabled);
 GX3DE_API gx3de_result gx3de_target_render(gx3de_target *target);
 /* Selective presentation refresh for one already-rendered object. Reuses every
  * unrelated mapper, camera, selection and target. Scene must match its last
@@ -1433,6 +1468,8 @@ GX3DE_API gx3de_result gx3de_target_render_diagnostics(gx3de_target *target,char
  * buffer returns GX3DE_RANGE and required_bytes. */
 GX3DE_API gx3de_result gx3de_target_read_rgba(gx3de_target *target,uint8_t *pixels,uint64_t capacity,uint64_t *required_bytes);
 GX3DE_API gx3de_result gx3de_target_write_png(gx3de_target *target,const char *path_utf8);
+/* Lossless GUI transport of the existing RGBA frame using fast PNG encoding. */
+GX3DE_API gx3de_result gx3de_target_write_presentation_png(gx3de_target *target,const char *path_utf8);
 GX3DE_API gx3de_result gx3de_view_render_rgba(gx3de_view *view,uint32_t width,uint32_t height,uint8_t *pixels,uint64_t capacity,uint64_t *required_bytes);
 /* Render at factor times the requested physical resolution and box-filter to
  * RGBA8. factor is 1..4; both intermediate and output obey the 256 MiB pixel

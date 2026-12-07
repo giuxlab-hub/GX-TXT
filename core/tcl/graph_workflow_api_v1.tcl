@@ -77,6 +77,66 @@ proc ::GX::modulePublicApiActivate {moduleId apiId} {
     pluginRuntimeNoteLoaded $moduleId
     return $entry
 }
+# Shared trusted-module callback/source capture. This is not a client grant:
+# only original public activation may issue it; consumers retain it privately.
+proc ::GX::modulePublicApiCallbacksCapture {module api callbacks runtimeFiles} {
+    set issued [datasetPrivateMetadataContext]
+    if {[dict get $issued module_id] ne $module || ![dict exists $::GX::DatasetPrivate::owners [dict get $issued capability]] || [dict get $::GX::DatasetPrivate::owners [dict get $issued capability]] ne $module} {error {Callback capture requires the actual public API module context}}
+    if {![info exists ::GX::modulePublicApiActivated($module,$api)]} {error {Public API callback owner has not entered original activation}}
+    set file [file normalize [moduleField $module descriptor {}]];set root [file dirname $file];set data [parseIni $file]
+    if {$api ni [modulePublicApiIds $module]} {error {Callback owner does not declare this public API}}
+    set ownerNamespace [descriptorValue $data public_api.$api namespace {}]
+    if {![regexp {^::[A-Za-z][A-Za-z0-9_:]*$} $ownerNamespace]} {error {Public callback owner requires its declared namespace}}
+    set entry [descriptorValue $data public_api.$api entrypoint {}]
+    set version [descriptorValue $data public_api.$api api_version {}]
+    if {![string is integer -strict $version] || $version<1 || $entry eq {}} {error {Public callback owner requires its actual API/version/entrypoint}}
+    set sources {};set definitions {}
+    foreach rel [concat [list [file tail $file] $entry] $runtimeFiles] {
+        if {[file pathtype $rel] ne {relative} || {..} in [file split $rel]} {error {Public callback sources must be module-relative}}
+        set path [file normalize [file join $root $rel]]
+        if {[string first "$root/" "$path/"]!=0 || [file type $path] ne {file}} {error {Public callback source is outside its ordinary module owner}}
+        dict set sources $path [dict create identity [_modulePublicApiFileIdentity $path]]
+    }
+    set hashes [sha256FilesExact [dict keys $sources]]
+    dict for {path source} $sources {
+        if {[_modulePublicApiFileIdentity $path] ne [dict get $source identity]} {error {Public callback source changed during original capture}}
+        dict set sources $path sha256 [dict get $hashes $path]
+    }
+    foreach prefix $callbacks {
+        set name [lindex $prefix 0]
+        if {![llength $prefix] || ![string match ${ownerNamespace}::* $name] || ![llength [info procs $name]]} {error {Public callbacks must be literal Tcl procedures in their actual API namespace}}
+        dict set definitions $name [_modulePublicApiProcIdentity $name]
+    }
+    return [dict create schema gxtxt.module_public_api_callbacks.v1 module_id $module api_id $api api_version $version descriptor $file entrypoint [file normalize [file join $root $entry]] sources $sources definitions $definitions]
+}
+proc ::GX::modulePublicApiCallbacksCurrent {stamp} {
+    if {[dict get $stamp schema] ne {gxtxt.module_public_api_callbacks.v1}} {error {Invalid public callback owner capture}}
+    set module [dict get $stamp module_id];set api [dict get $stamp api_id]
+    if {![info exists ::GX::modulePublicApiActivated($module,$api)] || [file normalize [moduleField $module descriptor {}]] ne [dict get $stamp descriptor] || $::GX::modulePublicApiActivated($module,$api) ni [list loading [dict get $stamp entrypoint]]} {error {Public callback module activation changed}}
+    set sources [dict get $stamp sources]
+    dict for {path source} $sources {
+        if {[_modulePublicApiFileIdentity $path] ne [dict get $source identity]} {error {Public callback runtime source changed}}
+    }
+    # Check every exact SHA on every call, using the existing shared batch
+    # hasher rather than one subprocess per file in each GUI availability check.
+    set hashes [sha256FilesExact [dict keys $sources]]
+    dict for {path source} $sources {
+        if {[_modulePublicApiFileIdentity $path] ne [dict get $source identity] || [dict get $hashes $path] ne [dict get $source sha256]} {error {Public callback runtime source changed}}
+    }
+    dict for {name definition} [dict get $stamp definitions] {
+        if {![llength [info procs $name]] || [_modulePublicApiProcIdentity $name] ne $definition} {error {Public callback procedure changed after original capture}}
+    }
+    return 1
+}
+proc ::GX::_modulePublicApiFileIdentity {path} {
+    file lstat $path st
+    if {$st(type) ne {file}} {error {Public callback source is not an ordinary file}}
+    return [list $st(dev) $st(ino) $st(size) $st(mtime) $st(ctime) $st(mode)]
+}
+proc ::GX::_modulePublicApiProcIdentity {name} {
+    set defaults {};foreach arg [info args $name] {if {[info default $name $arg value]} {dict set defaults $arg $value}}
+    return [list [info args $name] $defaults [info body $name]]
+}
 # plot.dataset multi-panel: activate provider-owned Graph configuration controls through the public extension hook.
 proc ::GX::moduleGraphConfigExtensionsActivate {moduleId} {
     set descriptor [moduleField $moduleId descriptor ""]
@@ -238,7 +298,13 @@ proc ::GX::graphUseStateKey {moduleId graphId {variantId ""}} {
 proc ::GX::graphUseStateGet {moduleId graphId {variantId ""}} {
     variable graphUseState
     set key [graphUseStateKey $moduleId $graphId $variantId]
-    return [expr {[info exists graphUseState($key)] ? ($graphUseState($key) ? 1 : 0) : 1}]
+    if {[info exists graphUseState($key)]} {return [expr {$graphUseState($key) ? 1 : 0}]}
+    # Saved Dataset Plot variants follow the selected family until they are
+    # explicitly included or excluded via Use. Direct rendering remains independent.
+    if {$moduleId eq {plot.dataset} && $variantId ne {}} {
+        return [expr {[moduleGraphIsEnabled $moduleId $graphId] && [graphUseStateGet $moduleId $graphId]}]
+    }
+    return 1
 }
 proc ::GX::graphUseStateSet {moduleId graphId variantId value} {
     variable graphUseState
@@ -624,27 +690,38 @@ proc ::GX::loadManifestV2_before_temporal_set_v1 {path} {
             set key [string trim $key]
             if {$key eq ""} continue
             axisOverrideEnsure $key {}
-            foreach {field default} {enabled 1 time_unit inherit x_unit inherit y_unit inherit y2_unit inherit align_ylabels inherit ylabel_x "" x_min "" x_max "" x_step "" x_format inherit y_min "" y_max "" y_step "" y_format inherit y2_min "" y2_max "" y2_step "" y2_format inherit xgrid inherit ygrid inherit ygrid_source inherit grid_color "" layout_auto 1 layout_ylabel_allow_negative 0 layout_margin_left "" layout_margin_right "" layout_margin_top "" layout_margin_bottom "" layout_gap "" layout_ylabel_dist ""} {
-                set name "plot.axis.$key.$field"
-                set axisOverride($key,$field) [expr {[dict exists $d $name] ? [dict get $d $name] : $default}]
-            }
-            set panels {}
-            set panelCount [expr {[dict exists $d "plot.axis.$key.panel_count"] ? [dict get $d "plot.axis.$key.panel_count"] : 0}]
-            if {![string is integer -strict $panelCount] || $panelCount < 0} { set panelCount 0 }
-            if {$panelCount > 32} { set panelCount 32 }
-            for {set panelIndex 1} {$panelIndex <= $panelCount} {incr panelIndex} {
-                set name "plot.axis.$key.panel${panelIndex}_name"
-                if {![dict exists $d $name] || [string trim [dict get $d $name]] eq ""} continue
-                set panel [dict get $d $name]
-                lappend panels $panel
-                foreach {field default} {y_min "" y_max "" y_step "" y_format inherit y2_min "" y2_max "" y2_step "" y2_format inherit xgrid inherit ygrid inherit ygrid_source inherit grid_color "" ylabel_x ""} {
-                    set name "plot.axis.$key.panel${panelIndex}_$field"
-                    set axisOverride($key,$panel,$field) [expr {[dict exists $d $name] ? [dict get $d $name] : $default}]
-                }
-            }
-            set axisOverride($key,panels) $panels
+            array set axisOverride [_graphAxisManifestFields $d $key]
         }
     }
+    dict for {key value} [_graphUseManifestRecords $d] {
+        graphUseStateSet {*}$key $value
+    }
+}
+proc ::GX::_graphAxisManifestFields {d key} {
+    set fields {}
+    foreach {field default} {enabled 1 time_unit inherit x_unit inherit y_unit inherit y2_unit inherit align_ylabels inherit ylabel_x "" x_min "" x_max "" x_step "" x_format inherit y_min "" y_max "" y_step "" y_format inherit y2_min "" y2_max "" y2_step "" y2_format inherit xgrid inherit ygrid inherit ygrid_source inherit grid_color "" layout_auto 1 layout_ylabel_allow_negative 0 layout_margin_left "" layout_margin_right "" layout_margin_top "" layout_margin_bottom "" layout_gap "" layout_ylabel_dist ""} {
+        set name "plot.axis.$key.$field"
+        dict set fields $key,$field [expr {[dict exists $d $name] ? [dict get $d $name] : $default}]
+    }
+    set panels {}
+    set panelCount [expr {[dict exists $d "plot.axis.$key.panel_count"] ? [dict get $d "plot.axis.$key.panel_count"] : 0}]
+    if {![string is integer -strict $panelCount] || $panelCount < 0} { set panelCount 0 }
+    if {$panelCount > 32} { set panelCount 32 }
+    for {set panelIndex 1} {$panelIndex <= $panelCount} {incr panelIndex} {
+        set name "plot.axis.$key.panel${panelIndex}_name"
+        if {![dict exists $d $name] || [string trim [dict get $d $name]] eq ""} continue
+        set panel [dict get $d $name]
+        lappend panels $panel
+        foreach {field default} {y_min "" y_max "" y_step "" y_format inherit y2_min "" y2_max "" y2_step "" y2_format inherit xgrid inherit ygrid inherit ygrid_source inherit grid_color "" ylabel_x ""} {
+            set name "plot.axis.$key.panel${panelIndex}_$field"
+            dict set fields $key,$panel,$field [expr {[dict exists $d $name] ? [dict get $d $name] : $default}]
+        }
+    }
+    dict set fields $key,panels $panels
+    return $fields
+}
+proc ::GX::_graphUseManifestRecords {d} {
+    set records {}
     set count [expr {[dict exists $d graph_use.count] ? [dict get $d graph_use.count] : 0}]
     if {![string is integer -strict $count] || $count < 0} { error "Invalid graph_use.count." }
     for {set i 1} {$i <= $count} {incr i} {
@@ -655,8 +732,9 @@ proc ::GX::loadManifestV2_before_temporal_set_v1 {path} {
         set moduleId [dict get $d "${p}module_id"]
         set graphId [dict get $d "${p}graph_id"]
         set variantId [expr {[dict exists $d "${p}variant_id"] ? [dict get $d "${p}variant_id"] : ""}]
-        graphUseStateSet $moduleId $graphId $variantId [dict get $d "${p}use"]
+        dict set records [list $moduleId $graphId $variantId] [dict get $d "${p}use"]
     }
+    return $records
 }
 proc ::GX::refreshGraphs {} {
     variable ui
@@ -701,13 +779,60 @@ proc ::GX::setAllGraphs {value} {
         set values [$t item $row -values]; lset values 0 [expr {$value ? "YES" : "NO"}]; $t item $row -values $values
     }
 }
+# A descriptor explicitly listing a graph's companion .status.ini opts in
+# to the producer's graph_status v1 availability receipt. Other output
+# contracts remain unchanged. Bug 233 / P012 manual micropatch.
+proc ::GX::moduleGraphStatusPairs {moduleId} {
+    set declared [splitList [moduleField $moduleId outputs ""]]
+    set pairs [dict create]
+    foreach graphId [moduleGraphIds $moduleId] {
+        set artifact [string trim [moduleGraphField $moduleId $graphId file ""]]
+        if {[file extension $artifact] ne ".png"} continue
+        set receipt "[file rootname $artifact].status.ini"
+        if {$receipt in $declared} {
+            dict set pairs $graphId [list $artifact $receipt]
+        }
+    }
+    return $pairs
+}
 proc ::GX::moduleExpectedOutputs {moduleId} {
     set out [splitList [moduleField $moduleId outputs ""]]
-    foreach graphId [scheduledModuleGraphIds $moduleId] {
+    set selected [scheduledModuleGraphIds $moduleId]
+    dict for {graphId pair} [moduleGraphStatusPairs $moduleId] {
+        if {$graphId in $selected} continue
+        foreach name $pair {
+            set keep 0
+            foreach active $selected {
+                set artifact [string trim [moduleGraphField $moduleId $active file ""]]
+                if {$name eq $artifact || $name eq "[file rootname $artifact].status.ini"} {set keep 1; break}
+            }
+            if {!$keep} {set out [lsearch -all -inline -not -exact $out $name]}
+        }
+    }
+    foreach graphId $selected {
         set file [string trim [moduleGraphField $moduleId $graphId file ""]]
         if {$file ne "" && $file ni $out} { lappend out $file }
     }
     return [join $out ";"]
+}
+# Bind the receipt to the exact graph, artifact and current invocation.
+# The standalone runner consumes this inert runtime section, never code.
+proc ::GX::writeModuleGraphStatusContract {fd moduleId selected {variantId ""}} {
+    set pairs [moduleGraphStatusPairs $moduleId]
+    if {![dict size $pairs]} return
+    puts $fd "\n\[graph_status_contract\]"
+    putKV $fd api_version 1
+    putKV $fd count [dict size $pairs]
+    set i 0
+    dict for {graphId pair} $pairs {
+        incr i
+        lassign $pair artifact receipt
+        putKV $fd graph_id.$i $graphId
+        putKV $fd artifact.$i $artifact
+        putKV $fd receipt.$i $receipt
+        putKV $fd enabled.$i [expr {$graphId in $selected}]
+        putKV $fd variant_id.$i [expr {$graphId in $selected ? $variantId : ""}]
+    }
 }
 proc ::GX::graphUseRewriteRuntime {path moduleId} {
     set provider [activeModuleGraphIds $moduleId]
@@ -729,7 +854,9 @@ proc ::GX::graphUseRewriteRuntime {path moduleId} {
     }
     if {!$injected} { error "$moduleId runtime does not expose a graph_provider enabled field." }
     set fd [open $path w]; fconfigure $fd -encoding utf-8 -translation lf
-    puts -nonewline $fd [join $out "\n"]; close $fd
+    puts -nonewline $fd [join $out "\n"]
+    writeModuleGraphStatusContract $fd $moduleId $effective
+    close $fd
 }
 proc ::GX::writeStandardRuntimeConfig_before_dataset_access_v2 {moduleId} {
     if {[llength [moduleGraphIds $moduleId]]} {
@@ -738,7 +865,8 @@ proc ::GX::writeStandardRuntimeConfig_before_dataset_access_v2 {moduleId} {
         # when its older PlotSpec/cache does not contain the same stable ID.
         moduleSeriesEditorExtensionsActivate $moduleId
         if {$moduleId eq "plot.dataset" &&
-            [llength [info commands ::GX::PlotDatasetAPIv2::reconcilePersistentPlots]]} {
+            [llength [info commands ::GX::PlotDatasetAPIv2::reconcilePersistentPlots]] &&
+            [lsearch -glob [scheduledModuleGraphIds $moduleId] plot.dataset.xy*] >= 0} {
             ::GX::PlotDatasetAPIv2::reconcilePersistentPlots
         }
     }
@@ -786,9 +914,9 @@ proc ::GX::plotVariantWriteRuntime {moduleId graphId variantId} {
     putKV $fd provider_enabled $provider
     putKV $fd variant_enabled $variant
     putKV $fd use $use
-    # Existing Plot Module semantics keep a variant independent from the base
-    # Graph Provider enabled flag. Its own enabled flag and USE control work.
+    # Explicit USE overrides the default family selection for scheduled work.
     putKV $fd effective [expr {$variant && $use}]
+    writeModuleGraphStatusContract $fd $moduleId [list $graphId] $variantId
     close $fd
     return $result
 }

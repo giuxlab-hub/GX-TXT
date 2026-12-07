@@ -18,11 +18,12 @@ def prepare(record,environment):
 def inspect(record):
     directory=Path(record['output_dir'])/'debug';path=directory/'state.json'
     if directory.is_symlink() or path.is_symlink():raise ValueError('Unsafe debugger state path')
-    if not path.is_file():return dict(state='STARTING' if record['state'] in ('QUEUED','PREPARING','RUNNING') else record['state'],source_sha256=record['source_sha256'],sequence=0,capabilities=capabilities(record['language']))
+    if not path.is_file():return dict(state='STARTING' if record['state'] in ('QUEUED','PREPARING','RUNNING') else record['state'],job_state=record['state'],source_sha256=record['source_sha256'],sequence=0,capabilities=capabilities(record['language']))
     if path.stat().st_size>2097152:raise ValueError('Debugger state exceeded 2 MiB')
     result=json.loads(path.read_text())
     if result.get('source_sha256')!=record['source_sha256']:raise ValueError('Debugger source revision mismatch')
     if record['state'] in ('COMPLETED','FAILED','CANCELLED','INTERRUPTED'):result['state']=record['state']
+    result['job_state']=record['state']
     result['capabilities']=capabilities(record['language'])
     return result
 

@@ -12,21 +12,9 @@ namespace eval ::GX {
 # -----------------------------------------------------------------------------
 
 proc ::GX::unitTclPrefixScale {p} {
-    switch -- $p {
-        "" {return 1.0}
-        da {return 1e1}
-        G {return 1e9}
-        M {return 1e6}
-        k {return 1e3}
-        h {return 1e2}
-        d {return 1e-1}
-        c {return 1e-2}
-        m {return 1e-3}
-        u {return 1e-6}
-        n {return 1e-9}
-        p {return 1e-12}
-        default {error "Unknown unit prefix '$p'"}
-    }
+    set exponents [unitSpatialPrefixExponents]
+    if {![dict exists $exponents $p]} {error "Unknown unit prefix '$p'"}
+    return [expr {pow(10.0,[dict get $exponents $p])}]
 }
 
 proc ::GX::unitTclBaseDims {base} {
@@ -44,22 +32,129 @@ proc ::GX::unitTclBaseDims {base} {
         mol {return [dict create mol 1]}
         m {return [dict create m 1]}
         g {return [dict create g 1]}
+        N {return [dict create g 1 m 1 s -2]}
+        Pa {return [dict create g 1 m -1 s -2]}
+        C {return [dict create A 1 s 1]}
+        S {return [dict create A 1 V -1]}
+        Wb {return [dict create V 1 s 1]}
+        T {return [dict create V 1 s 1 m -2]}
         default {error "Unknown base unit '$base'"}
     }
 }
 
-proc ::GX::unitTclSingle {sym} {
+# Decimal exponents of the SI prefixes. Normalize both micro glyphs to u for parsing.
+proc ::GX::unitSpatialPrefixExponents {} {
+    return {Q 30 R 27 Y 24 Z 21 E 18 P 15 T 12 G 9 M 6 k 3 h 2 da 1 {} 0 d -1 c -2 m -3 u -6 n -9 p -12 f -15 a -18 z -21 y -24 r -27 q -30}
+}
+
+proc ::GX::unitSpatialSymbols {} {
+    set groups [dict create length {} area {} volume {}]
+    foreach prefix [concat [dict keys [unitSpatialPrefixExponents]] {µ μ}] {
+        set metre "${prefix}m"
+        dict lappend groups length $metre
+        foreach suffix {² ^2 2} {dict lappend groups area "$metre$suffix"}
+        foreach suffix {³ ^3 3} {dict lappend groups volume "$metre$suffix"}
+        dict lappend groups volume "${prefix}L" "${prefix}l"
+    }
+    return $groups
+}
+
+# Flatten grouped integer-power expressions into the existing unit grammar.
+# Keep prefix-bearing symbols and their signed exponents, so both dimension
+# and scale consumers see exactly the same expression. No evaluation of input.
+proc ::GX::_unitTclGroupedFactors {unit cursorName depth} {
+    upvar 1 $cursorName cursor
+    if {$depth>12} {error {Unit grouping exceeds the supported nesting limit}}
+    set factors {};set sign 1;set length [string length $unit]
+    while {1} {
+        if {$cursor >= $length} {error "Unsupported unit expression '$unit'"}
+        set rest [string range $unit $cursor end]
+        if {[string index $rest 0] eq "("} {
+            incr cursor
+            set atom [_unitTclGroupedFactors $unit cursor [expr {$depth+1}]]
+            if {[string index $unit $cursor] ne ")"} {error "Unbalanced unit expression '$unit'"}
+            incr cursor
+        } elseif {[regexp {^(1|[A-Za-z]+)} $rest symbol]} {
+            incr cursor [string length $symbol]
+            set atom [list [list $symbol 1]]
+        } else {error "Unsupported unit expression '$unit'"}
+        set power 1
+        if {[string index $unit $cursor] eq "^"} {
+            incr cursor
+            if {![regexp {^[+-]?[0-9]{1,3}} [string range $unit $cursor end] exponent]} {error "Invalid integer unit exponent in '$unit'"}
+            incr cursor [string length $exponent]
+            scan $exponent %d power
+            if {abs($power)>64} {error {Unit exponent exceeds supported grouping bound}}
+        }
+        foreach factor $atom {
+            lassign $factor symbol exponent
+            set exponent [expr {$exponent*$power*$sign}]
+            if {abs($exponent)>64} {error {Expanded unit exponent exceeds supported grouping bound}}
+            lappend factors [list $symbol $exponent]
+        }
+        if {[llength $factors]>64} {error {Unit grouping exceeds supported factor count}}
+        set next [string index $unit $cursor]
+        if {$next eq {} || $next eq ")"} {return $factors}
+        if {$next ni {* /}} {error "Unsupported unit expression '$unit'"}
+        set sign [expr {$next eq "/"?-1:1}]
+        incr cursor
+    }
+}
+proc ::GX::_unitTclFlattenGroups {unit} {
+    if {[string length $unit]>128} {error {Unit grouping exceeds the supported expression length}}
+    set cursor 0;set labels {}
+    foreach factor [_unitTclGroupedFactors $unit cursor 0] {
+        lassign $factor symbol exponent
+        # Do not cancel unknown or semantic factors: the existing authority
+        # must still validate every symbol, even a zero exponent.
+        if {$symbol eq "1"} {lappend labels 1} else {lappend labels "$symbol^$exponent"}
+    }
+    if {$cursor != [string length $unit]} {error "Unbalanced unit expression '$unit'"}
+    return [join $labels *]
+}
+proc ::GX::unitTclNormalizeExpression {unit} {
+    set unit [string trim [string map {µ u μ u Ω Ohm · *} $unit]]
+    # Compact exponents apply to a whole metre token, including within a rate.
+    set metre {(^|[*/])((?:da|[QRYZEPTGMkhdcmunpfazyrq])?m)}
+    foreach {power glyph} {2 ² 3 ³} {
+        regsub -all [format {%s[%s%s](?=$|[*/])} $metre $power $glyph] $unit [format {\1\2^%s} $power] unit
+    }
+    if {[string first "(" $unit]>=0 || [string first ")" $unit]>=0} {
+        return [_unitTclFlattenGroups $unit]
+    }
+    return $unit
+}
+
+proc ::GX::unitTclSingle {sym {standalone 0}} {
     set sym [string map [list "µ" u "μ" u "Ω" Ohm] $sym]
     if {$sym eq "min"} {return [list 60.0 s [unitTclBaseDims s]]}
     if {$sym eq "h"} {return [list 3600.0 s [unitTclBaseDims s]]}
     if {$sym eq "day"} {return [list 86400.0 s [unitTclBaseDims s]]}
-    set bases {A V s Hz Ohm F H W J K mol m g}
-    if {[lsearch -exact $bases $sym] >= 0} {return [list 1.0 $sym [unitTclBaseDims $sym]]}
-    foreach p {da G M k h d c m u n p} {
-        if {[string length $sym] <= [string length $p]} continue
-        if {[string range $sym 0 [expr {[string length $p]-1}]] ne $p} continue
-        set b [string range $sym [string length $p] end]
-        if {[lsearch -exact $bases $b] >= 0} {return [list [unitTclPrefixScale $p] $b [unitTclBaseDims $b]]}
+    set bases {A V s Hz Ohm F H W J K mol m g N Pa C S Wb T}
+    # Exact symbols take precedence over prefix splitting.
+    set prefix {}
+    set base $sym
+    if {$base ni $bases && $base ni {L l}} {
+        set base {}
+        foreach p [dict keys [unitSpatialPrefixExponents]] {
+            if {$p eq {} || ![string equal -length [string length $p] $sym $p]} continue
+            set candidate [string range $sym [string length $p] end]
+            if {$candidate in $bases || $candidate in {L l}} {
+                set base $candidate
+                set prefix $p
+                break
+            }
+        }
+    }
+    if {$base in {L l}} {
+        # The litre is exactly one cubic decimetre, including in compound units.
+        return [list [expr {[unitTclPrefixScale $prefix]*1e-3}] L [dict create m 3]]
+    }
+    if {$base ne {}} {
+        set scale [unitTclPrefixScale $prefix]
+        # Mechanical dimensions use grams as the mass basis.
+        if {$base in {N Pa}} {set scale [expr {$scale*1e3}]}
+        return [list $scale $base [unitTclBaseDims $base]]
     }
     error "Unknown unit '$sym'"
 }
@@ -71,7 +166,7 @@ proc ::GX::unitTclSemanticKey {unit} {
 }
 
 proc ::GX::unitTclDimensionKey {unit} {
-    set unit [string trim [string map [list "µ" u "μ" u "Ω" Ohm "·" *] $unit]]
+    set unit [unitTclNormalizeExpression $unit]
     if {$unit eq "" || $unit in {1 dimensionless}} {return "1"}
     set sem [unitTclSemanticKey $unit]
     if {$sem ne ""} {return "semantic:$sem"}
@@ -89,7 +184,7 @@ proc ::GX::unitTclDimensionKey {unit} {
         if {![regexp {^([A-Za-z]+)(?:\^([+-]?[0-9]+))?} $rest whole sym pw]} {error "Unsupported unit expression '$unit'"}
         if {$pw eq ""} {set pw 1}
         set pw [expr {$pw * $sign}]
-        lassign [unitTclSingle $sym] scale base bd
+        lassign [unitTclSingle $sym [expr {$sym eq $unit}]] scale base bd
         dict for {k v} $bd {
             set cur [expr {[dict exists $dims $k] ? [dict get $dims $k] : 0}]
             set nv [expr {$cur + $v*$pw}]
@@ -110,7 +205,7 @@ proc ::GX::unitTclCompatible_before_unit_registry {a b} {
 }
 
 proc ::GX::unitSelectorCandidates_before_unit_registry {} {
-    return {ns us ms s min h day pA nA uA mA A kA MA GA pV nV uV mV V kV MV GV pHz nHz uHz mHz Hz kHz MHz GHz pF nF uF mF F nH uH mH H pW nW uW mW W kW MW GW pJ nJ uJ mJ J kJ MJ GJ pm nm um mm cm m km pg ng ug mg g kg K mol Ohm kOhm MOhm FS dB dBFS ppm pH}
+    return {nN uN mN N kN Pa hPa kPa MPa GPa C mC uC nC S mS uS Wb mWb uWb T mT uT ns us ms s min h day pA nA uA mA A kA MA GA pV nV uV mV V kV MV GV pHz nHz uHz mHz Hz kHz MHz GHz pF nF uF mF F nH uH mH H pW nW uW mW W kW MW GW pJ nJ uJ mJ J kJ MJ GJ pm nm um mm cm m km pg ng ug mg g kg K mol Ohm kOhm MOhm FS dB dBFS ppm pH}
 }
 
 proc ::GX::unitDisplayChoicesForSource {sourceUnit {includeInherit 0}} {
@@ -226,7 +321,10 @@ proc ::GX::plot3dAxisFieldDefaults {} {
 proc ::GX::plot3dAspectValidate {mode ratio {allowInherit 1}} {
     set mode [string tolower [string trim $mode]]
     set choices {auto xy_equal data_equal manual}
-    if {$allowInherit} {lappend choices inherit}
+    if {$allowInherit} {
+        lappend choices inherit
+        if {$mode eq ""} {set mode inherit}
+    }
     if {$mode ni $choices} {error "3D aspect mode must be [join $choices {, }]."}
     set ratio [string trim $ratio]
     if {$mode eq "manual" && $ratio eq ""} {error "Manual 3D aspect requires X;Y;Z values."}
@@ -262,7 +360,22 @@ proc ::GX::plotMetadataAxisUnit {path which} {
         y2 {set key "overlay_axis.1.y_source_unit"}
         default {return ""}
     }
-    return [expr {[dict exists $d $key] ? [dict get $d $key] : ""}]
+    if {[dict exists $d $key]} {return [dict get $d $key]}
+    # Native XYZ PNGs do not contain legacy pixel/axes calibration metadata.
+    # Resolve units from the exact retained source instead of disabling their
+    # ordinary unit controls or inventing 2D selection calibration for a 3D PNG.
+    if {$which in {x y z c} && ![catch {
+        set graph [graphResourceRefForPath $path]
+        if {[dict get $graph kind] ne {provider} || [dict get $graph module_id] ne {plot.dataset} || [dict get $graph graph_id] ne {plot.dataset.xyz}} {error {No native XYZ source}}
+        modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
+        if {![::GX::PlotDatasetAPIv4::isOwned $graph]} {error {No native v4 source}}
+        set role [expr {$which eq {c}?{color}:$which}]
+        set binding [plotVariantBindingGet plot.dataset plot.dataset.xyz [dict get $graph variant_id] $role]
+        if {$binding eq {} && $which eq {c}} {set binding [plotVariantBindingGet plot.dataset plot.dataset.xyz [dict get $graph variant_id] z]}
+        set variable [datasetVariableV3ById [dict get $binding dataset_id] [dict get $binding variable_id]]
+        set unit [dict get $variable unit]
+    }]} {return $unit}
+    return ""
 }
 
 # Global defaults for common 3D/color presentation. They are intentionally
@@ -290,7 +403,11 @@ proc ::GX::plotEnv_before_unit_registry {{moduleId ""}} {
         plot_color_unit GXTXT_PLOT_COLOR_UNIT
         plot_color_min GXTXT_PLOT_COLOR_MIN
         plot_color_max GXTXT_PLOT_COLOR_MAX
-    } {if {[info exists cfg($key)]} {set out [envListReplace $out $env $cfg($key)]}}
+    } {
+        # The existing module resolver may already have supplied this field.
+        # Add global fallback only when no resolved entry exists, including zero.
+        if {[info exists cfg($key)] && [lsearch -glob $out "$env=*"]<0} {set out [envListReplace $out $env $cfg($key)]}
+    }
     return $out
 }
 
@@ -352,8 +469,17 @@ proc ::GX::loadManifestV2_before_variable_ids {path} {
     }
     foreach gk $graphKeys {
         axisOverrideEnsure $gk {}
-        foreach {f def} [plot3dAxisFieldDefaults] {set dk "plot.axis3d.$gk.$f"; if {[dict exists $d $dk]} {set axisOverride($gk,$f) [dict get $d $dk]}}
+        array set axisOverride [_plot3dAxisManifestFields $d $gk]
     }
+}
+
+proc ::GX::_plot3dAxisManifestFields {d key} {
+    set fields {}
+    foreach {field default} [plot3dAxisFieldDefaults] {
+        set name "plot.axis3d.$key.$field"
+        if {[dict exists $d $name]} {dict set fields $key,$field [dict get $d $name]}
+    }
+    return $fields
 }
 
 # Runtime transport extends the existing [axis.<graph>] section additively.
@@ -373,6 +499,9 @@ proc ::GX::appendAxisRuntimeSections {fd id} {
             set v [expr {[info exists axisOverride($graph,$field)] ? $axisOverride($graph,$field) : $def}]; putKV $fd $field $v
         }
         foreach {field def} [plot3dAxisFieldDefaults] {set v [expr {[info exists axisOverride($graph,$field)] ? $axisOverride($graph,$field) : $def}]; putKV $fd $field $v}
+        dict for {field environment} [moduleGraphicsEnvMap] {
+            if {[info exists axisOverride($graph,graphics_$field)]} {putKV $fd graphics_env.$environment $axisOverride($graph,graphics_$field)}
+        }
         set panels [expr {[info exists axisOverride($graph,panels)] ? $axisOverride($graph,panels) : {}}]
         putKV $fd panel_count [llength $panels]
         set pi 0
@@ -387,7 +516,6 @@ proc ::GX::appendAxisRuntimeSections {fd id} {
 
 # Add global common 3D/color controls without altering the historical dialog.
 proc ::GX::globalGraphicsDialog {} {
-    variable cfg
     ::GX::globalGraphicsDialog_v0933_before_3d
     set w .globalgfx
     if {![winfo exists $w]} return
@@ -396,43 +524,48 @@ proc ::GX::globalGraphicsDialog {} {
     ttk::labelframe $w.plot3d -text "3D view and color defaults"
     grid $w.plot3d -row $r -column 0 -columnspan 3 -sticky ew -padx 10 -pady 6
     foreach c {1 3 5} {grid columnconfigure $w.plot3d $c -weight 1}
-    ttk::label $w.plot3d.azl -text "Azimuth"; ttk::entry $w.plot3d.az -textvariable ::GX::cfg(plot_3d_azimuth) -width 10
-    ttk::label $w.plot3d.ell -text "Elevation"; ttk::entry $w.plot3d.el -textvariable ::GX::cfg(plot_3d_elevation) -width 10
-    ttk::label $w.plot3d.prl -text "Projection"; ttk::combobox $w.plot3d.pr -textvariable ::GX::cfg(plot_3d_projection) -values {orthographic perspective} -state readonly -width 13
+    ttk::label $w.plot3d.azl -text "Azimuth"; ttk::entry $w.plot3d.az -textvariable ::GX::globalGraphicsDraft(plot_3d_azimuth) -width 10
+    ttk::label $w.plot3d.ell -text "Elevation"; ttk::entry $w.plot3d.el -textvariable ::GX::globalGraphicsDraft(plot_3d_elevation) -width 10
+    ttk::label $w.plot3d.prl -text "Projection"; ttk::combobox $w.plot3d.pr -textvariable ::GX::globalGraphicsDraft(plot_3d_projection) -values {orthographic perspective} -state readonly -width 13
     grid $w.plot3d.azl -row 0 -column 0 -sticky e -padx 3; grid $w.plot3d.az -row 0 -column 1 -sticky w -padx 3
     grid $w.plot3d.ell -row 0 -column 2 -sticky e -padx 3; grid $w.plot3d.el -row 0 -column 3 -sticky w -padx 3
     grid $w.plot3d.prl -row 0 -column 4 -sticky e -padx 3; grid $w.plot3d.pr -row 0 -column 5 -sticky w -padx 3
-    ttk::label $w.plot3d.cml -text "Colormap"; ttk::entry $w.plot3d.cm -textvariable ::GX::cfg(plot_colormap) -width 14
-    ttk::label $w.plot3d.cbl -text "Colorbar"; ttk::combobox $w.plot3d.cb -textvariable ::GX::cfg(plot_colorbar_visible) -values {0 1} -state readonly -width 6
-    ttk::label $w.plot3d.cul -text "Color unit"; ttk::combobox $w.plot3d.cu -textvariable ::GX::cfg(plot_color_unit) -values [unitDisplayChoicesForSource "" 0] -width 12
+    ttk::label $w.plot3d.cml -text "Colormap"; ttk::entry $w.plot3d.cm -textvariable ::GX::globalGraphicsDraft(plot_colormap) -width 14
+    ttk::label $w.plot3d.cbl -text "Colorbar"; ttk::combobox $w.plot3d.cb -textvariable ::GX::globalGraphicsDraft(plot_colorbar_visible) -values {0 1} -state readonly -width 6
+    ttk::label $w.plot3d.cul -text "Color unit"; ttk::combobox $w.plot3d.cu -textvariable ::GX::globalGraphicsDraft(plot_color_unit) -values [unitDisplayChoicesForSource "" 0] -width 12
     grid $w.plot3d.cml -row 1 -column 0 -sticky e -padx 3 -pady 3; grid $w.plot3d.cm -row 1 -column 1 -sticky w -padx 3
     grid $w.plot3d.cbl -row 1 -column 2 -sticky e -padx 3; grid $w.plot3d.cb -row 1 -column 3 -sticky w -padx 3
     grid $w.plot3d.cul -row 1 -column 4 -sticky e -padx 3; grid $w.plot3d.cu -row 1 -column 5 -sticky w -padx 3
-    ttk::label $w.plot3d.cl -text "Colorbar label"; ttk::entry $w.plot3d.ce -textvariable ::GX::cfg(plot_colorbar_label) -width 28
-    ttk::label $w.plot3d.cminl -text "CLim min"; ttk::entry $w.plot3d.cmin -textvariable ::GX::cfg(plot_color_min) -width 10
-    ttk::label $w.plot3d.cmaxl -text "CLim max"; ttk::entry $w.plot3d.cmax -textvariable ::GX::cfg(plot_color_max) -width 10
+    ttk::label $w.plot3d.cl -text "Colorbar label"; ttk::entry $w.plot3d.ce -textvariable ::GX::globalGraphicsDraft(plot_colorbar_label) -width 28
+    ttk::label $w.plot3d.cminl -text "CLim min"; ttk::entry $w.plot3d.cmin -textvariable ::GX::globalGraphicsDraft(plot_color_min) -width 10
+    ttk::label $w.plot3d.cmaxl -text "CLim max"; ttk::entry $w.plot3d.cmax -textvariable ::GX::globalGraphicsDraft(plot_color_max) -width 10
     grid $w.plot3d.cl -row 2 -column 0 -sticky e -padx 3; grid $w.plot3d.ce -row 2 -column 1 -columnspan 2 -sticky ew -padx 3
     grid $w.plot3d.cminl -row 2 -column 3 -sticky e -padx 3; grid $w.plot3d.cmin -row 2 -column 4 -sticky w -padx 3
     grid $w.plot3d.cmaxl -row 2 -column 5 -sticky e -padx 3; grid $w.plot3d.cmax -row 2 -column 6 -sticky w -padx 3
     ttk::label $w.plot3d.aml -text "3D aspect"
-    ttk::combobox $w.plot3d.am -textvariable ::GX::cfg(plot_3d_aspect_mode) -values {auto xy_equal data_equal manual} -state readonly -width 13
+    ttk::combobox $w.plot3d.am -textvariable ::GX::globalGraphicsDraft(plot_3d_aspect_mode) -values {auto xy_equal data_equal manual} -state readonly -width 13
     ttk::label $w.plot3d.arl -text "Manual X;Y;Z"
-    ttk::entry $w.plot3d.ar -textvariable ::GX::cfg(plot_3d_aspect_ratio) -width 18
+    ttk::entry $w.plot3d.ar -textvariable ::GX::globalGraphicsDraft(plot_3d_aspect_ratio) -width 18
     grid $w.plot3d.aml -row 3 -column 0 -sticky e -padx 3; grid $w.plot3d.am -row 3 -column 1 -sticky w -padx 3
     grid $w.plot3d.arl -row 3 -column 2 -sticky e -padx 3; grid $w.plot3d.ar -row 3 -column 3 -columnspan 2 -sticky w -padx 3
 }
 
 # Extend global validation to the new framework-owned 3D/color defaults.
 proc ::GX::globalGraphicsApply {{rerender 0}} {
-    variable cfg
-    if {[catch {plot3dAspectValidate $cfg(plot_3d_aspect_mode) $cfg(plot_3d_aspect_ratio) 0} err]} {
+    variable globalGraphicsDraft
+    if {[info exists globalGraphicsDraft(plot_width_px)]} {
+        upvar #0 ::GX::globalGraphicsDraft settings
+    } else {
+        upvar #0 ::GX::cfg settings
+    }
+    if {[catch {plot3dAspectValidate $settings(plot_3d_aspect_mode) $settings(plot_3d_aspect_ratio) 0} err]} {
         tk_messageBox -parent .globalgfx -icon error -message $err; return
     }
     foreach f {plot_3d_azimuth plot_3d_elevation plot_color_min plot_color_max} {
-        set v [string trim $cfg($f)]; if {$v eq ""} continue
-        if {![string is double -strict $v]} {tk_messageBox -parent .globalgfx -icon error -message "$f must be numeric or blank."; return}
+        set v [string trim $settings($f)]; if {$v eq ""} continue
+        if {![string is double -strict $v] || [catch {expr {abs($v)<Inf}} finite] || !$finite} {tk_messageBox -parent .globalgfx -icon error -message "$f must be finite and numeric or blank."; return}
     }
-    if {[string trim $cfg(plot_color_min)] ne "" && [string trim $cfg(plot_color_max)] ne "" && $cfg(plot_color_min) >= $cfg(plot_color_max)} {
+    if {[string trim $settings(plot_color_min)] ne "" && [string trim $settings(plot_color_max)] ne "" && $settings(plot_color_min) >= $settings(plot_color_max)} {
         tk_messageBox -parent .globalgfx -icon error -message "Color limit min must be lower than max."; return
     }
     ::GX::globalGraphicsApply_v0933_before_3d_validation $rerender
@@ -440,12 +573,13 @@ proc ::GX::globalGraphicsApply {{rerender 0}} {
 
 # Extend module graphics UI with the same inherited 3D/color fields.
 proc ::GX::moduleGraphicsDialog {id} {
-    variable moduleGraphicsOverride
     moduleGraphicsEnsure $id
     set w .modulegfx; catch {destroy $w}; toplevel $w; wm title $w "Module graphics override - [moduleField $id name $id]"; wm transient $w .
-    grid columnconfigure $w 1 -weight 1
-    ttk::checkbutton $w.en -text "Override global graphics for this module" -variable ::GX::moduleGraphicsOverride($id,enabled); grid $w.en -row 0 -column 0 -columnspan 3 -sticky w -padx 8 -pady {8 5}
-    ttk::label $w.note -text "Blank or inherit = use Global graphics. 3D view/color defaults are framework-owned and inherited like the existing common graphics fields." -wraplength 760 -justify left; grid $w.note -row 1 -column 0 -columnspan 3 -sticky ew -padx 8 -pady {0 6}
+    moduleGraphicsDraftBegin $w $id
+    set body [scrollableDialogBody $w]
+    grid columnconfigure $body 1 -weight 1
+    ttk::checkbutton $body.en -text "Override global graphics for this module" -variable ::GX::moduleGraphicsDraft($id,enabled); grid $body.en -row 0 -column 0 -columnspan 3 -sticky w -padx 8 -pady {8 5}
+    ttk::label $body.note -text "Blank or inherit = use Global graphics. 3D view/color defaults are framework-owned and inherited like the existing common graphics fields." -wraplength 760 -justify left; grid $body.note -row 1 -column 0 -columnspan 3 -sticky ew -padx 8 -pady {0 6}
     set r 2
     foreach spec {
         {"Output width [px]" width_px entry} {"Output height [px]" height_px entry} {"Output DPI" dpi entry}
@@ -459,25 +593,25 @@ proc ::GX::moduleGraphicsDialog {id} {
         {"3D aspect" aspect_mode {inherit auto xy_equal data_equal manual}} {"Manual aspect X;Y;Z" aspect_ratio entry}
         {"Colormap" colormap entry} {"Colorbar visible" colorbar_visible {inherit 0 1}} {"Colorbar label" colorbar_label entry} {"Color display unit" color_unit entry} {"CLim min" color_min entry} {"CLim max" color_max entry}
     } {
-        lassign $spec label field kind; ttk::label $w.l$r -text $label
-        if {$kind eq "entry"} {ttk::entry $w.e$r -textvariable ::GX::moduleGraphicsOverride($id,$field) -width 18} else {ttk::combobox $w.e$r -textvariable ::GX::moduleGraphicsOverride($id,$field) -values $kind -state readonly -width 18}
-        ttk::label $w.h$r -text "inherit global" -foreground #666666
-        grid $w.l$r -row $r -column 0 -sticky e -padx 5 -pady 2; grid $w.e$r -row $r -column 1 -sticky w -padx 5 -pady 2; grid $w.h$r -row $r -column 2 -sticky w -padx 5 -pady 2; incr r
+        lassign $spec label field kind; ttk::label $body.l$r -text $label
+        if {$kind eq "entry"} {ttk::entry $body.e$r -textvariable ::GX::moduleGraphicsDraft($id,$field) -width 18} else {ttk::combobox $body.e$r -textvariable ::GX::moduleGraphicsDraft($id,$field) -values $kind -state readonly -width 18}
+        ttk::label $body.h$r -text "inherit global" -foreground #666666
+        grid $body.l$r -row $r -column 0 -sticky e -padx 5 -pady 2; grid $body.e$r -row $r -column 1 -sticky w -padx 5 -pady 2; grid $body.h$r -row $r -column 2 -sticky w -padx 5 -pady 2; incr r
     }
-    ttk::frame $w.b; ttk::button $w.b.save -text Save -command [list ::GX::moduleGraphicsSave $w $id]; ttk::button $w.b.cancel -text Cancel -command [list destroy $w]; pack $w.b.save $w.b.cancel -side left -padx 4; grid $w.b -row $r -column 0 -columnspan 3 -pady 8
-    bind $w <Escape> [list destroy $w]; catch {wm geometry $w 700x850}
+    ttk::frame $w.b; ttk::button $w.b.save -text Save -command [list ::GX::moduleGraphicsSave $w $id]; ttk::button $w.b.cancel -text Cancel -command [list destroy $w]; pack $w.b.save $w.b.cancel -side left -padx 4
+    plotDialogFormPresent $w $w.b
 }
 
 proc ::GX::moduleGraphicsSave {w id} {
-    variable moduleGraphicsOverride
-    if {[catch {plot3dAspectValidate $moduleGraphicsOverride($id,aspect_mode) $moduleGraphicsOverride($id,aspect_ratio)} err]} {
+    moduleGraphicsEditArray $id settings
+    if {[catch {plot3dAspectValidate $settings($id,aspect_mode) $settings($id,aspect_ratio)} err]} {
         tk_messageBox -parent $w -icon error -message $err; return
     }
     foreach f {view_azimuth view_elevation color_min color_max} {
-        set v [string trim $moduleGraphicsOverride($id,$f)]; if {$v eq "" || $v eq "inherit"} continue
-        if {![string is double -strict $v]} {tk_messageBox -parent $w -icon error -message "$f must be numeric or inherit/blank."; return}
+        set v [string trim $settings($id,$f)]; if {$v eq "" || $v eq "inherit"} continue
+        if {![string is double -strict $v] || [catch {expr {abs($v)<Inf}} finite] || !$finite} {tk_messageBox -parent $w -icon error -message "$f must be finite and numeric or inherit/blank."; return}
     }
-    set cmin [string trim $moduleGraphicsOverride($id,color_min)]; set cmax [string trim $moduleGraphicsOverride($id,color_max)]
+    set cmin [string trim $settings($id,color_min)]; set cmax [string trim $settings($id,color_max)]
     if {$cmin ni {"" inherit} && $cmax ni {"" inherit} && $cmin >= $cmax} {
         tk_messageBox -parent $w -icon error -message "color_min must be lower than color_max."; return
     }
@@ -618,11 +752,19 @@ proc ::GX::axisConfigDialog_before_level_scale {} {
             if {[string trim $axisOverride($gk,x_step)] ne ""} {set ui(axisEdit,x_step) $axisOverride($gk,x_step)}
         }
     }]} {}
+    set ui(axisEditXYZ) 0
+    if {![catch {set identity [graphResourceRefForPath $p]}] && [dict exists $identity graph_id] && [dict get $identity graph_id] eq {plot.dataset.xyz}} {set ui(axisEditXYZ) 1}
     set ui(axisEdit,grid_mode) [gridModeFromXY $ui(axisEdit,xgrid) $ui(axisEdit,ygrid)]
     set ui(axisEditGraphKey) $gk
     set ui(axisEditPanelCount) 0
     foreach f {time_unit x_unit y_unit y2_unit align_ylabels x_format y_format y2_format xgrid ygrid ygrid_source x_scale y_scale y2_scale xy_aspect_mode z_unit z_format z_scale zgrid projection aspect_mode colormap colorbar_visible color_unit} {if {[string trim $ui(axisEdit,$f)] eq ""} {set ui(axisEdit,$f) inherit}}
-    ttk::label $body.title -text "Axes/grid override for: [file tail $p]\nPlot ID: $gk\nDisplay-unit conversion changes only presentation; canonical dataset values are never modified." -justify left; grid $body.title -row 0 -column 0 -sticky ew -padx 8 -pady 7
+    foreach field {y2_unit y2_min y2_max y2_step y2_format y2_scale y2_label} {set ui(axisEditOriginalY2,$field) [string trim $ui(axisEdit,$field)]}
+    set ui(axisEditOriginalXYAspect) [string trim $ui(axisEdit,xy_aspect_mode)]
+    set heading "Axes/grid override for: [file tail $p]\nPlot ID: $gk\nDisplay-unit conversion changes only presentation; canonical dataset values are never modified."
+    if {$ui(axisEditXYZ) && ![catch {graphRendererOwnerForPath $p} renderer] && $renderer eq {legacy}} {
+        append heading "\nGNUplot hardcopy uses orthographic projection.\nPerspective is supported in the interactive 3D view."
+    }
+    ttk::label $body.title -text $heading -justify left; grid $body.title -row 0 -column 0 -sticky ew -padx 8 -pady 7
     ttk::checkbutton $body.en -text "Use plot-specific configuration" -variable ::GX::ui(axisEditEnabled); grid $body.en -row 1 -column 0 -sticky w -padx 8 -pady 3
     set xu [plotMetadataAxisUnit $p x]; set yu [plotMetadataAxisUnit $p y]; set y2u [plotMetadataAxisUnit $p y2]; set zu [plotMetadataAxisUnit $p z]; set cu [plotMetadataAxisUnit $p c]
     ttk::labelframe $body.axes -text "Axes"
@@ -636,6 +778,9 @@ proc ::GX::axisConfigDialog_before_level_scale {} {
         ttk::combobox $body.axes.sc$r -textvariable ::GX::ui(axisEdit,${pre}_scale) -values {inherit linear log} -state readonly -width 10
         grid $body.axes.n$r -row $r -column 0 -sticky w -padx 3 -pady 2; grid $body.axes.u$r -row $r -column 1 -sticky ew -padx 3; grid $body.axes.mn$r -row $r -column 2 -sticky ew -padx 3; grid $body.axes.mx$r -row $r -column 3 -sticky ew -padx 3; grid $body.axes.st$r -row $r -column 4 -sticky ew -padx 3; grid $body.axes.fm$r -row $r -column 5 -sticky ew -padx 3; grid $body.axes.sc$r -row $r -column 6 -sticky ew -padx 3
     }
+    if {$ui(axisEditXYZ)} {
+        foreach widget {u3 mn3 mx3 st3 fm3 sc3} {$body.axes.$widget state disabled}
+    }
     ttk::combobox $body.axes.xminor -textvariable ::GX::ui(axisEdit,x_minor_grid) -values {Off Auto} -state readonly -width 10
     grid $body.axes.xminor -row 1 -column 7 -sticky ew -padx 3
     if {$ui(axisSharedXRef) eq ""} {$body.axes.xminor state disabled}
@@ -644,6 +789,7 @@ proc ::GX::axisConfigDialog_before_level_scale {} {
     ttk::label $body.axes.xyal -text "2D XY data aspect"
     ttk::combobox $body.axes.xya -textvariable ::GX::ui(axisEdit,xy_aspect_mode) -values {inherit auto xy_equal} -state readonly -width 12
     grid $body.axes.xyal -row 6 -column 0 -sticky e -padx 3 -pady 3; grid $body.axes.xya -row 6 -column 1 -sticky w -padx 3
+    if {$ui(axisEditXYZ)} {$body.axes.xya state disabled}
     ttk::labelframe $body.view -text "3D view"
     grid $body.view -row 3 -column 0 -sticky ew -padx 8 -pady 4
     foreach c {1 3 5} {grid columnconfigure $body.view $c -weight 1}
@@ -709,8 +855,48 @@ proc ::GX::axisConfigResetUi {w} {
     }
 }
 
+proc ::GX::plotNumericTickFormatValidate {value {name {Numeric tick format}}} {
+    set value [string trim $value]
+    if {$value in {{} auto inherit}} {return $value}
+    if {[string bytelength $value] > 64 || ![regexp {^([^%\x00\r\n]|%%)*%[-+ #0]*([0-9]{1,2})?(\.[0-9]{1,2})?[eEfFgG]([^%\x00\r\n]|%%)*$} $value]} {
+        error "$name must contain one bounded floating-point conversion, for example %.2f, or be auto/inherit."
+    }
+    return $value
+}
+
 proc ::GX::axisConfigSave {w gk path rerender} {
     variable ui; variable axisOverride
+    # Admit the whole draft before the original save closes or commits it.
+    if {[catch {
+        if {[info exists ui(axisEditXYZ)] && $ui(axisEditXYZ) && $ui(axisEditGraphKey) eq $gk} {
+            foreach field {y2_unit y2_min y2_max y2_step y2_format y2_scale y2_label} {
+                set value [string trim $ui(axisEdit,$field)]
+                if {$value ne $ui(axisEditOriginalY2,$field) && $value ni {{} auto inherit}} {error {XYZ plots have no secondary Y axis. Use the X, Y and Z controls.}}
+            }
+            set aspect [string trim $ui(axisEdit,xy_aspect_mode)]
+            if {$aspect ne $ui(axisEditOriginalXYAspect) && $aspect ni {{} auto inherit}} {error {XYZ plots use the 3D Aspect control; 2D XY data aspect is unavailable.}}
+        }
+        foreach field {x_min x_max x_step y_min y_max y_step y2_min y2_max y2_step z_min z_max z_step ylabel_x view_azimuth view_elevation color_min color_max} {
+            set value [string trim $ui(axisEdit,$field)]
+            if {$value ni {{} auto inherit} && (![string is double -strict $value] || [catch {expr {$value-$value == 0.0}} finite] || !$finite)} {error "$field must be finite numeric or blank/inherited."}
+        }
+        foreach prefix {x y y2 z} {
+            plotNumericTickFormatValidate $ui(axisEdit,${prefix}_format) "$prefix numeric tick format"
+        }
+        for {set panel 1} {$panel <= $ui(axisEditPanelCount)} {incr panel} {
+            foreach field {y_min y_max y_step y2_min y2_max y2_step ylabel_x} {
+                if {[info exists ui(axisEditPanel,$panel,$field)]} {
+                    set value [string trim $ui(axisEditPanel,$panel,$field)]
+                    if {$value ni {{} auto inherit} && (![string is double -strict $value] || [catch {expr {$value-$value == 0.0}} finite] || !$finite)} {error "Panel $panel $field must be finite numeric or blank/inherited."}
+                }
+            }
+            foreach field {y_format y2_format} {
+                if {[info exists ui(axisEditPanel,$panel,$field)]} {
+                    plotNumericTickFormatValidate $ui(axisEditPanel,$panel,$field) "Panel $panel $field"
+                }
+            }
+        }
+    } message]} {tk_messageBox -parent $w -icon error -message $message;return}
     if {[string trim $ui(axisEdit,background)] ni {"" transparent} &&
         ![regexp {^#[0-9A-Fa-f]{6}$} [string trim $ui(axisEdit,background)]]} {
         tk_messageBox -parent $w -icon error -message "Plot background must be #RRGGBB, transparent, or blank to inherit."
@@ -718,13 +904,17 @@ proc ::GX::axisConfigSave {w gk path rerender} {
     }
     set sharedRef [expr {[info exists ui(axisSharedXRef)] ? $ui(axisSharedXRef) : ""}]
     if {$sharedRef ne ""} {
-        set sharedFields [dict create scale [string tolower $ui(axisEdit,x_scale)] \
+        # The original GUI offers inherit; the shared PlotSpec owner expresses
+        # inherited scale by absence and resolves it through its normal defaults.
+        set sharedScale [string tolower $ui(axisEdit,x_scale)]
+        if {$sharedScale eq {inherit}} {set sharedScale {}}
+        set sharedFields [dict create scale $sharedScale \
             major_step [string trim $ui(axisEdit,x_step)] minor_grid [string tolower $ui(axisEdit,x_minor_grid)]]
         if {[catch {
             set sharedFields [dict merge $sharedFields [axisTickDraftFields $w]]
             ::GX::PlotDatasetAPIv2::_sharedXAxisFieldsApply [::GX::PlotDatasetAPIv2::loadSpec $sharedRef 1] $sharedFields
         } message]} {tk_messageBox -parent $w -icon error -message $message;return}
-        if {[dict get $sharedFields scale] ni {linear log} ||
+        if {[dict get $sharedFields scale] ni {{} linear log} ||
             [dict get $sharedFields minor_grid] ni {off auto} ||
             ([dict get $sharedFields major_step] ne "" &&
             (![string is double -strict [dict get $sharedFields major_step]] || [dict get $sharedFields major_step] <= 0))} {
@@ -733,6 +923,36 @@ proc ::GX::axisConfigSave {w gk path rerender} {
         }
     }
     if {$ui(axisEdit,xy_aspect_mode) ni {inherit auto xy_equal}} {tk_messageBox -parent $w -icon error -message "2D aspect must be inherit, auto, or xy_equal."; return}
+    if {$sharedRef ne {} && $ui(axisEdit,xy_aspect_mode) eq {xy_equal}} {
+        if {[catch {
+            # Both existing renderers require linear scientific coordinates
+            # for equal numeric aspect. Admit this before closing the draft.
+            set proposed [::GX::PlotDatasetAPIv2::_sharedXAxisFieldsApply [::GX::PlotDatasetAPIv2::loadSpec $sharedRef 1] $sharedFields]
+            foreach panel [dict get $proposed panels] {
+                foreach axis {x y_left} prefix {x y} {
+                    set scale linear
+                    if {[dict exists $panel axes $axis scale]} {set scale [dict get $panel axes $axis scale]}
+                    if {$ui(axisEdit,${prefix}_scale) in {linear log}} {set scale $ui(axisEdit,${prefix}_scale)}
+                    if {$scale eq {log}} {error {Equal numeric aspect requires linear X and Left Y axes. Choose auto for logarithmic axes.}}
+                }
+            }
+            modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
+            if {[::GX::PlotDatasetAPIv4::isOwned $sharedRef]} {
+                set proposed [::GX::PlotDatasetAPIv4::loadSpec $sharedRef]
+                dict set proposed native_presentation axes xy_aspect_mode xy_equal
+                set panels {}
+                foreach panel [dict get $proposed panels] {
+                    dict set proposed native_presentation panels [dict get $panel id] xy_aspect_mode xy_equal
+                    foreach prefix {x y} axis {x y_left} {
+                        if {$ui(axisEdit,${prefix}_scale) in {linear log}} {dict set panel axes $axis scale $ui(axisEdit,${prefix}_scale)}
+                    }
+                    lappend panels $panel
+                }
+                dict set proposed panels $panels
+                ::GX::PlotDatasetAPIv4::_validateNative2DAspect $proposed
+            }
+        } message]} {tk_messageBox -parent $w -icon error -message $message;return}
+    }
     foreach pre {x y y2 z} {
         if {$ui(axisEdit,${pre}_scale) ni {inherit linear log}} {tk_messageBox -parent $w -icon error -message "$pre scale must be inherit, linear, or log."; return}
         if {$ui(axisEdit,${pre}_scale) eq "log"} {

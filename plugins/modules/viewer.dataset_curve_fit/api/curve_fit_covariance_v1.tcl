@@ -140,8 +140,7 @@ proc ::GX::DatasetCurveFit::_covarianceSettings {w} {
     set fields [dict create source [dict create type choice label {Full observation covariance Variable} values [dict keys $choices]] rows [dict create type boolean label {Both matrix axes match every original source row in its original order}] covariance_semantics [dict create type choice label {Covariance scale} values {absolute relative_scale}] singular_policy [dict create type choice label {Zero-variance covariance modes} values {reject exact_constraints}] gaussian [dict create type boolean label {Declare correlated Gaussian errors for marginal coefficient intervals}]]
     set values [dict create source $selected rows [expr {$current ne {}}] covariance_semantics $semantics singular_policy $policy gaussian [string match correlated_gaussian_* $state($w,noiseModel)]]
     ::GX::uiFieldFormCreate $w.covariance {Correlated observation covariance} $fields $values [list ::GX::DatasetCurveFit::_covarianceApply $w $state($w,activeSource) $choices] $w
-    ttk::label $w.covariance.note -text {Use an N × N real covariance array in squared response units, with N matching all original source rows (maximum 2048). Filters and point selection select both axes. Absolute means supplied measurement covariance; relative_scale estimates one common multiplier. Exact constraints make zero-variance modes exact equations. Independent sigma/precision and unpropagated preprocessing cannot be combined with this declaration.} -wraplength 560
-    pack $w.covariance.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.covariance {Use an N × N real covariance array in squared response units, with N matching all original source rows (maximum 2048). Filters and point selection select both axes. Absolute means supplied measurement covariance; relative_scale estimates one common multiplier. Exact constraints make zero-variance modes exact equations. Independent sigma/precision and unpropagated preprocessing cannot be combined with this declaration.}
 }
 proc ::GX::DatasetCurveFit::_covarianceApply {w owner choices values} {
     variable state
@@ -167,7 +166,7 @@ proc ::GX::DatasetCurveFit::_covarianceApply {w owner choices values} {
 }
 proc ::GX::DatasetCurveFit::_covarianceDetails {w} {
     variable state
-    set result $state($w,preview);_validateCovarianceMetadata $result
+    set result [_diagnosticReport $w];_validateCovarianceMetadata $result
     set binding [dict get $result covariance_binding]
     set text "Covariance: [dict get $binding dataset_id] / [dict get $binding variable_id]\nResponse: [dict get $binding source_dataset_id] / [dict get $binding response_variable_id]\nOriginal rows: [dict get $binding original_count]\nBoth axes use the same captured original source rows.\nCovariance units: [dict get $binding covariance_unit]\n\n"
     append text [::GX::StatisticsV1::glsReport [dict get $result statistical_results training context gls]]

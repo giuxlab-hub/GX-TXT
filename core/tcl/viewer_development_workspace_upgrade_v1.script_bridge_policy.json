@@ -1,0 +1,77 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_development_workspace_upgrade_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_review",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Combines an exact author source snapshot with the current canonical Workspace stamp and Session token, then stores its guarded completion context in the host review table. A worker-supplied review string cannot replace that project/Session/callback lifetime.",
+      "owner_symbol": "::GX::viewerDevelopmentWorkspaceReview",
+      "owner_signature": "project id callback",
+      "source": {
+        "path": "core/tcl/viewer_development_workspace_upgrade_v1.tcl",
+        "line": 168,
+        "end_line": 182,
+        "sha256": "eeb729761e624646de4d9dbc021e00b631ad076cc37f3ea47762c59aa2ea67be",
+        "body_sha256": "07a729b9748056c741e2c639164663d6d4667591608df21c5ad5b201daa6dad4"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_workspace_upgrade_v1.tcl",
+          "line": 168,
+          "end_line": 182,
+          "sha256": "eeb729761e624646de4d9dbc021e00b631ad076cc37f3ea47762c59aa2ea67be",
+          "body_sha256": "07a729b9748056c741e2c639164663d6d4667591608df21c5ad5b201daa6dad4",
+          "symbol": "::GX::viewerDevelopmentWorkspaceReview"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_upgrade",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Consumes a live host-issued workspaceReviews record after project/source/Session/stamp guards, duplicates the Workspace through canonical export/import/update and consumes the review. That process-local review authority cannot be reconstructed from a worker token.",
+      "owner_symbol": "::GX::viewerDevelopmentWorkspaceUpgrade",
+      "owner_signature": "project reviewId",
+      "source": {
+        "path": "core/tcl/viewer_development_workspace_upgrade_v1.tcl",
+        "line": 209,
+        "end_line": 235,
+        "sha256": "eeb729761e624646de4d9dbc021e00b631ad076cc37f3ea47762c59aa2ea67be",
+        "body_sha256": "3058426ba362098ceb769ae347aa2dafefe8cb06546523862be521d70c1aa690"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_workspace_upgrade_v1.tcl",
+          "line": 209,
+          "end_line": 235,
+          "sha256": "eeb729761e624646de4d9dbc021e00b631ad076cc37f3ea47762c59aa2ea67be",
+          "body_sha256": "3058426ba362098ceb769ae347aa2dafefe8cb06546523862be521d70c1aa690",
+          "symbol": "::GX::viewerDevelopmentWorkspaceUpgrade"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

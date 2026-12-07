@@ -185,3 +185,5 @@ refuses projected schemas; the Browser omits them from writable schema choices.
 Normal Manager package update/removal owns their lifecycle. Search, exact scoped
 inspection and relation queries reuse the existing domain operations and guards;
 this addition grants no Script/native mutation or filesystem capability.
+
+For Manual entry, the chemistry.structure provider declares the molecular_structure file role for an original SDF. Preview and Save verify the selected bytes and SHA-256 through the domain validator. The optional boolean resource_summary on manual_prepare returns resource metadata without the base64 bodies after validation. Records → Resources opens the saved original in Molecule Viewer.

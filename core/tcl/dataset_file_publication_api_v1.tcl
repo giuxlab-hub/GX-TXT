@@ -46,7 +46,7 @@ proc ::GX::datasetFilePublicationPlace {staged final} {
 
 proc ::GX::datasetFilePublicationCommitRegistry {session datasetId fields} {
     datasetRegister $datasetId $fields
-    saveDatasetRegistry $session
+    _datasetRegistrySaveOne $session $datasetId
 }
 
 proc ::GX::datasetFilePublicationRegistryFields {moduleId request target sha storageKind sourceIds} {

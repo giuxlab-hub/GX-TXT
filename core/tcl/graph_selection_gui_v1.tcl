@@ -236,6 +236,11 @@ proc ::GX::GraphSelectionGui::beginPointPick {} {
     }
     if {![llength [currentSeriesIds]]} { tk_messageBox -message "Choose at least one series."; return }
     if {$picking} { cancelPick }
+    if {[catch {::GX::plotRegionGeometry $path 0} failure]} {
+        set status "Point picking requires full XY calibration for one primary 2D panel. Use graphical X-range selection for shared-X plots."
+        tk_messageBox -parent .graphselection -icon error -message "$status\n\n$failure"
+        return
+    }
     set mode point
     catch {::GX::plotRegionCancelPick}
     catch {::GX::cancelLegendPick}
@@ -261,8 +266,11 @@ proc ::GX::GraphSelectionGui::pickClick {x y} {
     variable picking
     if {!$picking || [::GX::currentGraphPath] ne $path} { cancelPick; return }
     set selected [currentSeriesIds]
-    if {[catch {set geom [::GX::plotRegionGeometry $path]} failure]} {
-        cancelPick; tk_messageBox -icon error -message $failure; return
+    if {[catch {set geom [::GX::plotRegionGeometry $path 0]} failure]} {
+        cancelPick
+        set status "Point picking requires full XY calibration for one primary 2D panel. Use graphical X-range selection for shared-X plots."
+        tk_messageBox -parent .graphselection -icon error -message "$status\n\n$failure"
+        return
     }
     set best {}
     set bestDistance 145.0

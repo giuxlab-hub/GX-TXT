@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: curve_workbench_ui.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # UI construction has one owner. Initialize feature state in dependency order,
 # then build each surface once. Builders never call preceding UI versions.
 proc ::GX::CurveWorkbench::_sketchOpenReviewCheck {guard {checkParent 1}} {
@@ -163,6 +165,8 @@ proc ::GX::CurveWorkbench::_initWorkbenchState {w} {
     set st($w,coordinateSubscription) [::GX::datasetCatalogSubscribe [list ::GX::CurveWorkbench::_coordinateCatalogChanged $w]]
     set st($w,comparisonEnabled) 0;set st($w,comparisonConfig) {};set st($w,comparisonRecord) {};set st($w,comparisonText) {Comparison inactive}
     set st($w,constructionPlaces) {};set st($w,chainReferences) {};set st($w,moreControls) 0
+    # Restoring measurements can initialize the Native selection canvas before menus exist.
+    set st($w,selectionTarget) local
     foreach key {constraintTool dimRefs dimSpec dimAnnotation dimExisting annotationDrag selectedRelationship hoverRelationship markerRegions} {set st($w,$key) {}}
     set st($w,showConstraints) 1;set st($w,showDimensions) 1;set st($w,dimForced) {};set st($w,dimDriven) 0
     set st($w,canvasTool) select;set st($w,placements) {};set st($w,toolPreview) {};set st($w,previewDefinition) {};set st($w,handleDrag) {};set st($w,snapCandidate) {};set st($w,sketchSelection) {};set st($w,sketchUnit) mm

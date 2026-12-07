@@ -383,6 +383,7 @@ proc ::GX::acquisitionHandlerFileTypes {moduleId} {
 
 proc ::GX::acquisitionHandlerSourceStoragePolicy {moduleId} {
     variable cfg
+    if {[acquisitionHandlerSectionField $moduleId require_external_raw 0] eq {1}} {return reference}
     set policy [expr {[info exists cfg(acquisition_source_storage)] ? $cfg(acquisition_source_storage) : "copy"}]
     if {$policy ni {copy reference}} {error "Source storage must be Copy or Keep/reference."}
     if {$policy eq "reference" && [acquisitionHandlerSectionField $moduleId supports_external_raw 0] ne "1"} {
@@ -391,11 +392,59 @@ proc ::GX::acquisitionHandlerSourceStoragePolicy {moduleId} {
     return $policy
 }
 
+proc ::GX::acquisitionHandlerSourceStamp {moduleId path policy} {
+    # Header-only sources can be reviewed without reading unselected payload.
+    # The descriptor opts in explicitly, and only reference mode allows it.
+    if {$policy eq {reference}} {
+        foreach pattern [splitList [acquisitionHandlerSectionField $moduleId source_identity_patterns {}]] {
+            if {![string match -nocase $pattern [file tail $path]]} continue
+            file stat $path info
+            if {$info(type) ne {file}} {error {Acquisition source must be a regular file}}
+            return [list identity $info(dev) $info(ino) $info(size) $info(mtime) $info(ctime)]
+        }
+    }
+    return [list sha256 [sha256File $path]]
+}
+
+proc ::GX::_acquisitionDigestWorkers {count} {
+    set policy [parallelExecutionResolveWorkers $count {kind process} {workers auto}]
+    # The Runtime acquisition budget also bounds shared hash workers.
+    return [expr {min([dict get $policy resolved], [configurationGet acquisition.max_jobs],
+        max(1,[configurationGet acquisition.ram_mib]/2))}]
+}
+proc ::GX::_acquisitionExactHashes {paths} {
+    # Keep argv and the framed result bounded per subprocess. Retain the
+    # configured concurrency for independent large files in each packet.
+    set jobs [_acquisitionDigestWorkers [llength $paths]]
+    set result {}
+    for {set at 0} {$at<[llength $paths]} {incr at 64} {
+        set result [dict merge $result [sha256FilesExact [lrange $paths $at [expr {$at+63}]] $jobs]]
+    }
+    return $result
+}
+proc ::GX::_acquisitionHandlerSourceStamps {moduleId paths policy} {
+    if {$policy ne {copy} || [llength $paths]<2} {
+        return [lmap path $paths {acquisitionHandlerSourceStamp $moduleId $path $policy}]
+    }
+    foreach path $paths {
+        if {![file isfile $path]} {error {Acquisition source must be a regular file}}
+    }
+    set hashes [_acquisitionExactHashes $paths]
+    return [lmap path $paths {list sha256 [dict get $hashes $path]}]
+}
+
 proc ::GX::acquisitionHandlerRawIntegrity {datasetId} {
     set policy [datasetField $datasetId source_storage_policy copy]
     set path [datasetField $datasetId source_raw ""]
     if {$policy ne "reference"} {return [dict create status OK policy copy path $path]}
     if {$path eq "" || ![file isfile $path]} {return [dict create status {SOURCE MISSING} policy reference path $path]}
+    set identity [datasetField $datasetId source_reference_identity {}]
+    if {$identity ne {}} {
+        file stat $path info
+        set actual [list identity $info(dev) $info(ino) $info(size) $info(mtime) $info(ctime)]
+        return [dict create status [expr {$actual eq $identity ? {REFERENCE IDENTITY MATCHED} : {SOURCE CHANGED}}] \
+            policy reference path $path expected_sha256 {} actual_sha256 {} size_bytes $info(size) mtime $info(mtime)]
+    }
     set expected [datasetField $datasetId source_sha256 ""]
     set actual [sha256File $path]
     set status [expr {$expected ne "" && [string equal -nocase $expected $actual] ? "OK" : "SOURCE MODIFIED"}]
@@ -428,6 +477,9 @@ proc ::GX::acquisitionHandlerSafeDatasetPath {session outputDir rel} {
     set outn [file normalize $outputDir]
     if {[string first "$outn/" "$abs/"] != 0} { error "Acquisition handler dataset path escapes the framework output directory: $rel" }
     if {![file isfile $abs]} { error "Acquisition handler declared dataset file does not exist: $abs" }
+    if {[file type [file join $outputDir $rel]] ne {file}} {
+        error "Acquisition handler output must be a regular file owned by the import: $rel"
+    }
     set root [file normalize $session]
     if {[string first "$root/" "$abs/"] != 0} { error "Acquisition handler dataset is outside the session: $abs" }
     return [list $abs [string range $abs [expr {[string length $root]+1}] end]]
@@ -441,6 +493,10 @@ proc ::GX::acquisitionHandlerDeclaredSchemaFields {moduleId ds path} {
     set declared [dict get $ds variable_schema]
     if {![llength $declared]} { error "$moduleId: variable_schema must not be empty." }
     set csv [expr {[string tolower [dict get $ds format]] eq "csv"}]
+    set declaredTypes [datasetPublicationV2DictDefault $ds declared_value_types 0]
+    if {![string is boolean -strict $declaredTypes] || ($declaredTypes && !$csv)} {
+        error "$moduleId: declared_value_types must be a boolean and applies only to canonical CSV."
+    }
     if {$csv && [dict exists $ds storage_kind] && [string tolower [dict get $ds storage_kind]] eq "binary"} {
         error "$moduleId: a canonical CSV cannot declare binary storage_kind."
     }
@@ -494,7 +550,7 @@ proc ::GX::acquisitionHandlerDeclaredSchemaFields {moduleId ds path} {
         if {$csv && [dict exists $byColumn $column]} { error "$moduleId: duplicate source_column '$column'." }
         set canonical [expr {[dict exists $item canonical] ? [dict get $item canonical] :
             ([dict exists $item name] ? [dict get $item name] : ($csv ? [lindex $headers [expr {$column-1}]] : $id))}]
-        if {![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} $canonical]} { error "$moduleId: invalid canonical variable name '$canonical'." }
+        if {![datasetCanonicalNameAllowed $canonical]} {error "$moduleId: invalid canonical variable name '$canonical'."}
         if {$canonical in $seenNames} { error "$moduleId: duplicate canonical variable '$canonical'." }
         lappend seenNames $canonical
         if {$csv && $canonical ne [lindex $headers [expr {$column-1}]]} {
@@ -549,6 +605,9 @@ proc ::GX::acquisitionHandlerDeclaredSchemaFields {moduleId ds path} {
         }
         set normalized [dict merge $item [dict create variable_id $id canonical $canonical source_column $column \
             dtype $dtype value_kind $valueKind rank $rank shape $shape dimension_ids $dimensionIds]]
+        if {$declaredTypes && (![dict exists $item dtype] || ![dict exists $item value_kind])} {
+            error "$moduleId: '$id' needs explicit dtype and value_kind when declared_value_types is enabled."
+        }
         dict set byColumn $column $normalized
     }
     set fields [list var_count [llength $declared] variable_schema_api_version 3]
@@ -575,6 +634,9 @@ proc ::GX::acquisitionHandlerDeclaredSchemaFields {moduleId ds path} {
             lappend fields "${prefix}$field" [expr {[dict exists $item $field] ? [dict get $item $field] : $default}]
         }
         if {[dict exists $item display_label]} { lappend fields "${prefix}display_label" [dict get $item display_label] }
+        # A producer that owns the declared types uses the same resolution
+        # marker as the schema editor. Other producers retain legacy inference.
+        if {$declaredTypes} {lappend fields "${prefix}value_inferred" 1}
         lappend names [dict get $item canonical]
         lappend units [expr {[dict exists $item unit] ? [dict get $item unit] : ""}]
         lappend roles [expr {[dict exists $item semantic_role] ? [dict get $item semantic_role] : ""}]
@@ -583,9 +645,53 @@ proc ::GX::acquisitionHandlerDeclaredSchemaFields {moduleId ds path} {
     return $fields
 }
 
-proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash outputDir result} {
-    if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::acquisitionHandlerRegisterResult $moduleId $session $rawRel $rawHash $outputDir $result]}
-    variable datasetRegistry
+# Same-owner file replacement uses the existing acquisition and Dataset
+# transaction. The caller must pin the reviewed full Dataset revision.
+proc ::GX::_acquisitionFileReplacement {module session dataset} {
+    if {![dict exists $dataset replace_revision]} {return {}}
+    set id [dict get $dataset dataset_id]
+    set handler [acquisitionHandlerLoadModule $module]
+    if {![acquisitionHandlerHasCapability $handler owned_file_replacement] ||
+        [datasetField $id source_module {}] ne $module ||
+        [datasetField $id acquisition_handler_api_version {}] ne {1} ||
+        [string is true -strict [datasetField $id immutable 0]] ||
+        [datasetField $id contract {}] ne [dict get $dataset contract] ||
+        [datasetField $id format {}] ne [dict get $dataset format] ||
+        [datasetField $id storage_kind {}] ne [dict get $dataset storage_kind]} {
+        error "Acquisition cannot replace an incompatible or unowned Dataset '$id'."
+    }
+    if {[dict get $dataset replace_revision] ne [datasetRevisionToken $id $session]} {
+        error "Dataset '$id' changed since enrichment was reviewed."
+    }
+    set relative [datasetField $id path {}]
+    if {[lindex [file split $relative] 0] ne {datasets} || [llength [file split $relative]] < 2} {
+        error "Dataset '$id' has no replaceable canonical file."
+    }
+    set suffix [file join {*}[lrange [file split $relative] 1 end]]
+    lassign [acquisitionHandlerSafeDatasetPath $session [file join $session datasets] $suffix] path ignored
+    if {[file type $path] ne {file}} {error "Dataset '$id' canonical file is unavailable."}
+    return $suffix
+}
+
+proc ::GX::_acquisitionHandlerWriteOutputMetadata {session ids datasets structuredByIndex moduleId} {
+    set index -1
+    foreach id $ids {
+        incr index
+        if {![dict exists $structuredByIndex $index]} continue
+        set additions [dict get $structuredByIndex $index]
+        set metadata $additions
+        if {[dict exists [lindex $datasets $index] replace_revision]} {
+            set metadata [dict merge [datasetMetadataRead $session $id] $additions]
+        }
+        _datasetMetadataPublicationWrite $session $id $metadata $moduleId [dict keys $additions]
+    }
+}
+
+proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash outputDir result {acquisitionProvenance {}} {pendingMetadataVariable {}}} {
+    if {![datasetAuthorityActive $session]} {
+        if {$pendingMetadataVariable ne {}} {error {Combined Acquisition registration requires the original held transaction}}
+        return [datasetAuthorityTransaction $session ::GX::acquisitionHandlerRegisterResult $moduleId $session $rawRel $rawHash $outputDir $result $acquisitionProvenance]
+    }
     if {[catch {dict size $result}]} { error "$moduleId: import_proc must return a dict." }
     if {![dict exists $result datasets]} { error "$moduleId: import_proc result must contain a datasets list." }
     set datasets [dict get $result datasets]
@@ -596,7 +702,6 @@ proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash out
     set structuredByIndex [dict create]
     set usesStructuredMetadata 0
     set schemaByIndex [dict create]
-    set usesDeclaredSchema 0
     set index -1
     foreach ds $datasets {
         incr index
@@ -620,25 +725,12 @@ proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash out
             }
             lassign [acquisitionHandlerSafeDatasetPath $session $outputDir [dict get $ds path]] abs unused
             dict set schemaByIndex $index [acquisitionHandlerDeclaredSchemaFields $moduleId $ds $abs]
-            set usesDeclaredSchema 1
         }
     }
 
-    set priorRegistry {}
-    set registryPath ""
-    set registryBackup ""
-    set registryExisted 0
-    if {$usesStructuredMetadata || $usesDeclaredSchema} {
-        set priorRegistry [array get datasetRegistry]
-        set registryPath [datasetRegistryPath $session]
-        set registryExisted [file isfile $registryPath]
-        set registryBackup [format "%s.acquisition-metadata.%s.%s.backup" $registryPath [pid] [clock clicks]]
-        if {$registryExisted} { file copy -force -- $registryPath $registryBackup }
-    }
-
     set ids {}
-    set metadataPaths {}
     set index -1
+    set createsOnly [_datasetRegistryMetadataViewActive $session]
     if {[catch {
         foreach ds $datasets {
             incr index
@@ -650,7 +742,13 @@ proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash out
             set format [string trim [dict get $ds format]]
             set id [acquisitionHandlerValidateDatasetId $id "$moduleId returned Dataset ID"]
             if {[llength $declared] && [lsearch -exact $declared $contract] < 0} { error "$moduleId: returned contract '$contract' is not declared in \[outputs\] datasets=." }
-            if {[datasetField $id id ""] ne ""} { error "$moduleId: dataset ID '$id' already exists in the current session." }
+            set replacement [_acquisitionFileReplacement $moduleId $session $ds]
+            if {$replacement eq {} && [datasetField $id id ""] ne ""} {
+                error "$moduleId: dataset ID '$id' already exists in the current session."
+            }
+            if {$replacement ne {} && [dict get $ds path] ne $replacement} {
+                error {Replacement must retain the canonical Dataset path.}
+            }
             lassign [acquisitionHandlerSafeDatasetPath $session $outputDir [dict get $ds path]] abs sessionRel
             set sha [sha256File $abs]
             set vars [dict get $ds variables]
@@ -667,44 +765,41 @@ proc ::GX::acquisitionHandlerRegisterResult {moduleId session rawRel rawHash out
                 source_module $moduleId source [dict get $ds source] provenance [dict get $ds provenance] \
                 source_raw $rawRel source_sha256 $rawHash canonical_sha256 $sha sha256 $sha \
                 acquisition_handler_api_version 1 created_at [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"] immutable 0 notes $notes]
+            if {$replacement ne {}} {
+                set createsOnly 0
+                foreach retained {source_raw source_sha256 created_at notes} {
+                    lappend fields $retained [datasetField $id $retained {}]
+                }
+            }
             if {[dict exists $schemaByIndex $index]} { set fields [concat $fields [dict get $schemaByIndex $index]] }
-            datasetRegister $id $fields
+            datasetRegister $id [concat $fields $acquisitionProvenance]
             if {[dict exists $schemaByIndex $index]} {
-                foreach variable [datasetVariableSchemaV3 $id] { datasetSchemaV3ValidateVariable $id $variable }
+                datasetVariableSchemaV3 $id
             }
             lappend ids $id
         }
 
+        if {$pendingMetadataVariable ne {} && (!$usesStructuredMetadata || !$createsOnly || [dict exists $result dataset_group])} {
+            error {Combined Acquisition registration requires independent new outputs with structured metadata}
+        }
         if {$usesStructuredMetadata} {
-            # datasetMetadataWrite intentionally requires a registered Dataset.
-            # Commit the registrations first, then let Dataset Metadata API v1
-            # validate, persist and attach each sidecar.
-            saveDatasetRegistry $session
-            set index -1
-            foreach id $ids {
-                incr index
-                if {![dict exists $structuredByIndex $index]} continue
-                lappend metadataPaths [_datasetMetadataPublicationWrite $session $id [dict get $structuredByIndex $index] $moduleId [dict keys [dict get $structuredByIndex $index]]]
+            set initialize [list ::GX::_acquisitionHandlerWriteOutputMetadata $session $ids $datasets $structuredByIndex $moduleId]
+            if {$pendingMetadataVariable ne {}} {
+                upvar 1 $pendingMetadataVariable pendingMetadata
+                set pendingMetadata $initialize
+            } elseif {$createsOnly} {
+                _datasetRegistrySaveIds $session $ids {} $initialize
+            } else {
+                _datasetRegistrySaveIds $session $ids
+                _datasetRegistryWithMetadataWrites $session $ids $initialize
             }
         }
     } failure options]} {
-        if {$usesStructuredMetadata || $usesDeclaredSchema} {
-            foreach path $metadataPaths {
-                if {[_datasetDeletePathWithin $path [file join $session metadata datasets]]} {
-                    catch {file delete -force -- $path}
-                }
-            }
-            array unset datasetRegistry *
-            array set datasetRegistry $priorRegistry
-            if {$registryExisted && [file isfile $registryBackup]} {
-                catch {file rename -force -- $registryBackup $registryPath}
-            } elseif {!$registryExisted} {
-                catch {file delete -force -- $registryPath}
-            }
-        }
+        # The enclosing Dataset authority already owns every before-image.
+        # Abort its transaction even if a nested caller handles this error.
+        set ::GX::datasetAuthorityFailure $failure
         return -options $options $failure
     }
-    if {$registryBackup ne ""} { catch {file delete -force -- $registryBackup} }
     if {[dict exists $result dataset_group]} {
         set declaration [dict get $result dataset_group]
         set groupedIds {}
@@ -1117,7 +1212,6 @@ proc ::GX::genericCsvBatchRender {} {
     }
     if {![info exists ui(genericBatchInner)] || ![winfo exists $ui(genericBatchInner)]} return
     set p $ui(genericBatchInner)
-    set imported [genericCsvBatchImportedIds]
     foreach child [winfo children $p] { destroy $child }
     foreach {col txt} {0 Use 1 {Source file} 2 {} 3 {Dataset ID} 4 Contract 5 {Other / custom contract} 6 Status 7 Preview 8 Variables 9 {}} {
         if {$txt ne ""} { ttk::label $p.h$col -text $txt; grid $p.h$col -row 0 -column $col -sticky w -padx 3 -pady 2 }
@@ -1172,7 +1266,12 @@ proc ::GX::acquisitionHandlerRefreshBatchLabel_v089 {} {
         pack $box.bar.storageLabel $box.bar.copy $box.bar.reference -side left -padx 4
     }
     set supported [expr {[acquisitionHandlerCurrentModuleIsPlugin] && [acquisitionHandlerSectionField $cfg(acquisition_module) supports_external_raw 0] eq "1"}]
-    $box.bar.reference state [expr {$supported ? "!disabled" : "disabled"}]
+    set required [expr {$supported && [acquisitionHandlerSectionField $cfg(acquisition_module) require_external_raw 0] eq {1}}]
+    set ::GX::ui(acquisition_required_storage) reference
+    set storageVariable [expr {$required ? {::GX::ui(acquisition_required_storage)} : {::GX::cfg(acquisition_source_storage)}}]
+    foreach radio [list $box.bar.copy $box.bar.reference] {$radio configure -variable $storageVariable}
+    $box.bar.copy state [expr {$required ? "disabled" : "!disabled"}]
+    $box.bar.reference state [expr {$supported && !$required ? "!disabled" : "disabled"}]
     if {!$supported} {set cfg(acquisition_source_storage) copy}
     catch {genericCsvBatchRender}
 }
@@ -1654,7 +1753,7 @@ proc ::GX::acquisitionHandlerAsyncFinalize_atomic_v09781 {ok payload} {
             }
             set ids [acquisitionHandlerRegisterResult $moduleId $session [dict get $ctx raw_rel] \
                 [dict get $ctx raw_hash] [file join $session datasets] $result]
-            saveDatasetRegistry $session
+            _datasetRegistrySaveIds $session $ids
             writeManifest [file join $session metadata manifest.ini]
             }
         } failure]
@@ -1729,6 +1828,8 @@ proc ::GX::genericCsvBatchPreflightRows {rows {session ""}} {
                 dict set paths $rel $i
             }
         } else {
+            set h $genericCsvBatch($i,header_rows)
+            if {![string is integer -strict $h] || $h < 0} {error "Batch row $i: Header rows must be a nonnegative integer."}
             set rel [file join datasets "${id}.csv"]
             if {$session ne "" && [file exists [file join $session $rel]]} {
                 error "Batch row $i: dataset payload destination already exists: $rel"
@@ -1754,7 +1855,13 @@ proc ::GX::acquisitionHandlerBatchRowDiagnostic {row} {
     variable genericCsvBatchResult
     if {![info exists genericCsvBatchResult($row,status)] || $genericCsvBatchResult($row,status) ne {Failed}} return
     set parent [expr {[winfo exists .top] ? {.top} : {.}}]
-    tk_messageBox -parent $parent -icon error -title {Import source details} -message "Source row $row\n\n$genericCsvBatchResult($row,message)"
+    variable genericCsvBatch
+    set path $genericCsvBatch($row,path)
+    set dataset $genericCsvBatch($row,dataset_id)
+    set reason [string trim $genericCsvBatchResult($row,message)]
+    if {$reason eq {}} {set reason {The importer returned no diagnostic.}}
+    tk_messageBox -parent $parent -icon error -title {Import source details} \
+        -message "Import failed for [file tail $path]" -detail "File: $path\nDataset: $dataset\n\n$reason"
 }
 
 proc ::GX::genericCsvBatchRowStatus_before_import_queue {row} {
@@ -1784,11 +1891,360 @@ proc ::GX::genericCsvBatchValidate {} {
     genericCsvBatchPreflightRows $rows
 }
 
-proc ::GX::_acqBatchExecuteRows {session rows} {
+namespace eval ::GX::CsvBatchPreparation {
+    variable replies {}; variable wake 0; variable current {}; variable parallel 0; variable visual 0
+    variable publication {}
+}
+
+proc ::GX::_genericCsvBatchSessionCurrent {session token} {
+    expr {$::GX::currentSession ne {} && [file normalize $::GX::currentSession] eq $session &&
+        ![catch {interactiveDocumentSessionToken} current] && $current eq $token}
+}
+
+proc ::GX::_genericCsvConversionCommand {input output token headerRows mappings} {
+    set helper [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
+    set command [list [runtimeToolRequired python] $helper --input $input --output $output --delimiter $token --header-rows $headerRows]
+    foreach mapping $mappings {lappend command --map $mapping}
+    return $command
+}
+
+proc ::GX::_genericCsvWaveReply {row reply} {
+    dict set ::GX::CsvBatchPreparation::replies $row $reply
+    incr ::GX::CsvBatchPreparation::wake
+}
+
+proc ::GX::_genericCsvPrepareJob {allocation converter key} {
+    set command [list env GXTXT_RESOURCE_LEASE=[dict get $allocation id] GXTXT_RESOURCE_ROOT=[resourceManagementRoot] \
+        [lindex $converter 0] -B [file join $::GX::scriptDir core python acquisition_worker_envelope.py] \
+        parser --own-process-group -- {*}$converter]
+    return [scriptJobAsync $command {} [list ::GX::_genericCsvWaveReply $key] \
+        {timeout_ms 3600000 max_bytes 16384 process_group 1 ui_lifetime 1 label {CSV conversion}}]
+}
+
+proc ::GX::_genericCsvPreparedProduct {directory row plan output} {
+    if {![regexp {(?m)^source_sha256=([a-f0-9]{64})$} $output -> sourceHash] ||
+        ![regexp {(?m)^canonical_sha256=([a-f0-9]{64})$} $output -> canonicalHash]} {return {}}
+    set product [dict create plan $plan path [file join $directory "canonical-$row.csv"] \
+        source_sha256 $sourceHash canonical_sha256 $canonicalHash output $output]
+    if {[regexp {(?m)^numeric_inventory_sha256=([a-f0-9]{64})$} $output -> inventoryHash]} {
+        dict set product inventory_sha256 $inventoryHash
+    }
+    return $product
+}
+
+proc ::GX::_genericCsvPrepareWave {session rows token budget {onlySmall 0}} {
+    variable genericCsvBatch
+    variable genericCsvBatchVar
+    variable genericCsvBatchVarCount
+    variable ::GX::CsvBatchPreparation::replies
+    set plans {};set reserved 0
+    set smallCandidates {}
+    foreach row $rows {
+        if {[info exists genericCsvBatch($row,importer_definition)] && $genericCsvBatch($row,importer_definition) ne {}} continue
+        if {[catch {
+            set src [file normalize $genericCsvBatch($row,path)]
+            set size [file size $src]
+        }] || ![file isfile $src] || $size==0 || ($onlySmall && $size>=1048576) ||
+            ($size<1048576 && [llength $rows]<4)} continue
+        if {[catch {
+            genericCsvBatchEnsureVariables $row
+            genericCsvBatchValidateVariables $row
+            set headerRows $genericCsvBatch($row,header_rows)
+            set delimiter [csvDelimiter $src $genericCsvBatch($row,delimiter) $headerRows]
+        }]} continue
+        set mappings {};set columns {};set headerBytes 0
+        for {set j 1} {$j <= $genericCsvBatchVarCount($row)} {incr j} {
+            if {!$genericCsvBatchVar($row,$j,enabled)} continue
+            set column $genericCsvBatchVar($row,$j,source_column)
+            set name [string trim $genericCsvBatchVar($row,$j,canonical)]
+            lappend mappings "$column=$name"
+            dict set columns $column 1
+            incr headerBytes [expr {2*[string bytelength $name]+3}]
+        }
+        if {[dict size $columns]!=[llength $mappings]} continue
+        # Single-use mapped columns cannot expand beyond twice the source
+        # plus the generated header. Reserve parser buffers per worker.
+        set bytes [expr {2*$size+$headerBytes}]
+        set format [expr {$delimiter eq {,} ? {comma} : ($delimiter eq {;} ? {semicolon} : {tab})}]
+        set plan [list $src $format $headerRows $mappings]
+        if {$size<1048576} {
+            dict set smallCandidates $row [list $plan $bytes]
+        } elseif {$reserved+$bytes+16777216<=$budget} {
+            dict set plans $row $plan
+            incr reserved [expr {$bytes+16777216}]
+        }
+    }
+
+    # A wave of small files shares one codec interpreter and buffer
+    # reservation. Mixed waves retain the measured large-file preparation.
+    set small {};set request {}
+    if {[dict size $plans]==0 && [dict size $smallCandidates]>=4} {
+        set smallReserved [expr {$reserved+16777216}]
+        dict for {row candidate} $smallCandidates {
+            lassign $candidate plan bytes
+            lassign $plan src format headers mappings
+            set fields [list $row $src $format $headers {*}$mappings]
+            set line [join [lmap field $fields {
+                binary encode base64 -maxlen 0 [encoding convertto utf-8 $field]
+            }] "\t"]
+            set cost [expr {$bytes+[string bytelength $line]+16385}]
+            if {$smallReserved+$cost>$budget} continue
+            incr smallReserved $cost
+            dict set small $row $plan
+            append request $line "\n"
+        }
+    }
+    if {[dict size $small]>=4} {
+        set reserved $smallReserved
+    } else {
+        set small {};set request {}
+    }
+    if {[dict size $plans]+[dict size $small]<2 || [catch {
+        set allocation [resourceManagementAllocate acquisition_publication [dict create kind directory \
+            session $session lifetime computation descendant_lease 1 expected_bytes $reserved storage_preference memory_preferred]]
+    }]} {return {}}
+    if {!$::GX::CsvBatchPreparation::visual} {
+        set ::GX::CsvBatchPreparation::visual 1
+        _acquisitionManagedUiBusy 1
+    }
+    set directory [dict get $allocation path]
+    set jobs {};set replies {};set products {}
+    if {$small ne {}} {
+        if {![catch {
+            set packet [file join $directory small-wave.request]
+            set fd [open $packet {WRONLY CREAT EXCL}]
+            try {
+                fconfigure $fd -encoding ascii -translation lf
+                puts -nonewline $fd $request
+            } finally {close $fd}
+            set helper [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
+            set converter [list [runtimeToolRequired python] $helper --prepare-small-wave $packet]
+            dict set jobs small [_genericCsvPrepareJob $allocation $converter small]
+        }]} {
+            # Count files represented by the single shared lane for progress.
+            set sharedRows [dict size $small]
+        }
+    }
+    dict for {row plan} $plans {
+        lassign $plan src format headers mappings
+        set path [file join $directory "canonical-$row.csv"]
+        if {[catch {
+            set converter [_genericCsvConversionCommand $src $path $format $headers $mappings]
+            dict set jobs $row [_genericCsvPrepareJob $allocation [list {*}$converter --prepare --prepare-inventory] $row]
+        }]} continue
+    }
+    set reported -1
+    set total [dict size $jobs]
+    while {[dict size $replies]<$total} {
+        if {[acquisitionHandlerCancelRequested] || ![_genericCsvBatchSessionCurrent $session $token]} {
+            if {$reported ne {cancelled}} {
+                set reported cancelled
+                set ::GX::acquisitionHandlerCancelFlag 1
+                dict for {row job} $jobs {if {![dict exists $replies $row]} {scriptJobRequestCancel $job}}
+                _acquisitionManagedUiProgress [dict create mode indeterminate message {Cancelling CSV conversions}]
+            }
+        } elseif {[dict size $replies]!=$reported} {
+            set reported [dict size $replies]
+            set extra [expr {[info exists sharedRows] ? $sharedRows-1 : 0}]
+            set completed [expr {$reported+([dict exists $replies small] ? $extra : 0)}]
+            set fileCount [expr {$total+$extra}]
+            _acquisitionManagedUiProgress [dict create mode determinate current $completed total $fileCount \
+                message "Converting CSV files — $completed of $fileCount completed"]
+        }
+        set timer [after 50 {incr ::GX::CsvBatchPreparation::wake}]
+        vwait ::GX::CsvBatchPreparation::wake
+        after cancel $timer
+    }
+    dict for {row reply} $replies {
+        if {![dict get $reply ok]} continue
+        if {$row eq {small}} {
+            dict for {smallRow plan} $small {
+                if {[catch {
+                    set fd [open [file join $directory "receipt-$smallRow.txt"] r]
+                    try {set output [read $fd 16385]} finally {close $fd}
+                }] || [string length $output]>16384} continue
+                set product [_genericCsvPreparedProduct $directory $smallRow $plan $output]
+                if {$product ne {}} {dict set products $smallRow $product}
+            }
+        } else {
+            set output [dict get $reply result diagnostic_tail]
+            set product [_genericCsvPreparedProduct $directory $row [dict get $plans $row] $output]
+            if {$product ne {}} {dict set products $row $product}
+        }
+    }
+    set replies {}
+    return [dict create id [dict get $allocation id] products $products]
+}
+
+# Verify the converter's exact digests without rehashing known equal streams.
+# The shared worker opens the original and every private copy, pins their
+# identities for the whole wave, and compares each replica byte for byte.
+proc ::GX::_genericCsvVerifyPreparedWave {checks} {
+    if {![llength $checks]} {return}
+    set paths [concat {*}[lmap check $checks {lrange $check 0 2}]]
+    set jobs [_acquisitionDigestWorkers [llength $paths]]
+    set total 0
+    foreach path [lsort -unique $paths] {incr total [file size $path]}
+    set sourceError {CSV source changed after parallel conversion; outputs were not committed}
+    set canonicalError {Prepared canonical CSV changed before publication; outputs were not committed}
+    if {$jobs>1 && $total>=67108864} {
+        set request {}
+        set roles {}
+        foreach check $checks {
+            lassign $check raw source canonical sourceHash canonicalHash
+            set raw [binary encode base64 -maxlen 0 [encoding convertto utf-8 $raw]]
+            set source [binary encode base64 -maxlen 0 [encoding convertto utf-8 $source]]
+            set canonical [binary encode base64 -maxlen 0 [encoding convertto utf-8 $canonical]]
+            if {$sourceHash eq $canonicalHash} {
+                append request "$sourceHash $source $raw $canonical\n"
+                lappend roles {source source canonical}
+            } else {
+                append request "$sourceHash $source $raw\n$canonicalHash $canonical\n"
+                lappend roles {source source} {canonical}
+            }
+        }
+        # The existing publication worker can perform the same exact check.
+        # Keep its descriptors and result within the current Dataset lease.
+        set mismatches [datasetAuthorityRequest VERIFY_COPY_GROUPS "$jobs\n$request"]
+        if {[llength $mismatches] != [llength $roles]} {error {Invalid acquisition verification frame}}
+        foreach mismatch $mismatches members $roles {
+            if {![string is integer -strict $mismatch] || $mismatch< -1 || $mismatch>=[llength $members]} {
+                error {Invalid acquisition verification member}
+            }
+            if {$mismatch == -1} continue
+            if {[lindex $members $mismatch] eq {canonical}} {error $canonicalError}
+            error $sourceError
+        }
+        return
+    }
+    set hashes [_acquisitionExactHashes $paths]
+    foreach check $checks {
+        lassign $check raw source canonical sourceHash canonicalHash
+        if {[dict get $hashes $raw] ne $sourceHash || [dict get $hashes $source] ne $sourceHash} {error $sourceError}
+        if {[dict get $hashes $canonical] ne $canonicalHash} {error $canonicalError}
+    }
+}
+
+proc ::GX::_genericCsvRowRelativeFiles {id source} {
+    list [file join raw $id [file tail $source]] [file join datasets "$id.csv"]
+}
+
+proc ::GX::_genericCsvStagePreparedCopies {session rows products} {
+    variable genericCsvBatch
+    if {[dict size $products] != [llength $rows]} {return {}}
+    set inputs {};set total 0
+    foreach row $rows {
+        set prepared [dict get $products $row]
+        set raw [lindex [dict get $prepared plan] 0]
+        set canonical [dict get $prepared path]
+        if {[catch {
+            set eligible [expr {$raw eq [file normalize $genericCsvBatch($row,path)] &&
+                [file isfile $raw] && [file type $canonical] eq {file}}]
+            set bytes [expr {[file size $raw]+[file size $canonical]}]
+        }] || !$eligible} {return {}}
+        incr total $bytes
+        dict set inputs $row [list $raw $canonical]
+    }
+    if {$total<67108864} {return {}}
+    set workers [_acquisitionDigestWorkers [dict size $inputs]]
+    if {$workers<2} {return {}}
+    set metadata [list [datasetRegistryPath $session]]
+    set packet {}
+    dict for {row files} $inputs {
+        set id [acquisitionHandlerValidateDatasetId [string trim $genericCsvBatch($row,dataset_id)] "Batch row $row Dataset ID"]
+        if {[datasetField $id id {}] ne {}} {return {}}
+        set targets [lmap relative [_genericCsvRowRelativeFiles $id [lindex $files 0]] {file join $session $relative}]
+        foreach target $targets {
+            if {[file exists $target]} {return {}}
+        }
+        lappend metadata [lindex [_datasetMetadataPath $session $id] 1]
+        set prepared [dict get $products $row]
+        set fields [lmap file [concat $files $targets] {
+            binary encode base64 -maxlen 0 [encoding convertto utf-8 $file]
+        }]
+        lappend fields [dict get $prepared source_sha256] [dict get $prepared canonical_sha256]
+        append packet [join $fields] "\n"
+    }
+    set request "publication $workers\n[_datasetAuthorityPathPacket $metadata]\n\n$packet"
+    set paths [split [datasetAuthorityRequest SCRATCH_COPIES $request] "\n"]
+    if {[llength $paths] != [dict size $inputs]} {error {Invalid prepared copy receipt}}
+    set scratch {}
+    foreach row [dict keys $inputs] path $paths {
+        dict set scratch $row [encoding convertfrom utf-8 [binary decode base64 $path]]
+    }
+    return $scratch
+}
+
+# The ordinary row importer validates, hashes and registers each row. During
+# a grouped publication it collects private file placements and defers the
+# Registry save until every row in the wave has passed those same checks.
+proc ::GX::_genericCsvPublishWaveOwned {session rows products} {
+    variable ::GX::CsvBatchPreparation::current
+    variable ::GX::CsvBatchPreparation::publication
+    set publication [dict create channel $::GX::datasetAuthorityChannel session $session \
+        ids {} placements {} digest_checks {} directories {} inventory_candidates {} inventories {}]
+    set results {}
+    try {
+        dict set publication staged [_genericCsvStagePreparedCopies $session $rows $products]
+        foreach row $rows {
+            set current [list $session $row [datasetPublicationV2DictDefault $products $row {}]]
+            dict set results $row [genericCsvBatchImportRowToSession $session $row]
+        }
+        set ids [dict get $publication ids]
+        if {[llength $ids] != [llength $rows]} {error {Expected one CSV Dataset per batch row}}
+        _genericCsvVerifyPreparedWave [dict get $publication digest_checks]
+        set candidates {}
+        dict for {id evidence} [dict get $publication inventory_candidates] {
+            set stage [dict get $evidence staged_canonical]
+            # Rename preserves device, inode, size and mtime on the original
+            # mount. If publication had to copy it, let the normal reader scan.
+            if {![catch {_datasetAccessPathStamp $stage} stamp]} {
+                dict set evidence staged_identity [lrange $stamp 0 3]
+                dict set candidates $id $evidence
+            }
+        }
+        set metadata [list [datasetRegistryPath $session]]
+        foreach id $ids {lappend metadata [lindex [_datasetMetadataPath $session $id] 1]}
+        file mkdir {*}[dict keys [dict get $publication directories]]
+        # A complete set of prepared inventories keeps the Registry phase
+        # short. Synchronize its payloads together with the Registry at commit.
+        # Otherwise start payload writeback while the file scans are running.
+        set overlapWriteback [expr {[dict size $candidates] != [llength $ids]}]
+        _datasetAuthorityEnlistMany $metadata [dict get $publication placements] $overlapWriteback
+        dict set publication inventories $candidates
+        _datasetRegistrySaveIds $session $ids
+        return $results
+    } finally {
+        set current {}
+        set publication {}
+    }
+}
+
+proc ::GX::_genericCsvSmallWaveRows {rows at width budget} {
+    variable genericCsvBatch
+    # Small files share one worker. Group their commits as well, while
+    # keeping time between progress updates bounded by rows and input bytes.
+    set size 0
+    set selected {}
+    foreach row [lrange $rows $at [expr {$at+max(32,$width)-1}]] {
+        if {([info exists genericCsvBatch($row,importer_definition)] &&
+            $genericCsvBatch($row,importer_definition) ne {}) ||
+            [catch {file size $genericCsvBatch($row,path)} bytes] ||
+            $bytes<1 || $bytes>=1048576} break
+        incr size $bytes
+        if {$size>8388608 || 2*$size+16777216>$budget} break
+        lappend selected $row
+    }
+    if {[llength $selected]<4 || [llength $selected]<=$width} {return {}}
+    return $selected
+}
+
+proc ::GX::_acqBatchExecuteRows {session rows {retirementVariable {}}} {
     variable genericCsvBatch
     variable genericCsvBatchCount
     variable genericCsvBatchResult
     variable acquisitionHandlerBatchLastReport
+    if {$retirementVariable ne {}} {upvar 1 $retirementVariable retirement}
     array unset genericCsvBatchResult *
     set summary [dict create imported 0 failed 0 skipped 0]
     set entries {}
@@ -1800,23 +2256,153 @@ proc ::GX::_acqBatchExecuteRows {session rows} {
         }
     }
     set logLines {}
-    foreach i $rows {
-        if {[catch {
-            set line [genericCsvBatchImportRowToSession $session $i]
-            if {![acquisitionHandlerCurrentModuleIsPlugin]} { saveDatasetRegistry $session }
-        } err]} {
-            genericCsvBatchRecord $i Failed $err
-            dict incr summary failed
-            lappend entries [dict create row $i status Failed message $err]
-            lappend logLines "Batch row $i FAILED: $err"
-            continue
-        }
-        genericCsvBatchRecord $i Imported $line
-        dict incr summary imported
-        lappend entries [dict create row $i status Imported message $line]
-        lappend logLines "Batch row $i IMPORTED: $line"
+    set cleanupWarnings {}
+    set cancelled 0
+    set visited 0
+    set jobs [configurationGet acquisition.max_jobs]
+    set session [file normalize $session]
+    set parallel [expr {$jobs>1 && [llength $rows]>1 && $::GX::cfg(acquisition_module) eq {acq.generic_csv} &&
+        !$::GX::acquisitionHandlerAsyncActive && ![datasetAuthorityActive] &&
+        $::GX::currentSession ne {} && [file normalize $::GX::currentSession] eq $session &&
+        ![catch {interactiveDocumentSessionToken} token]}]
+    set width [expr {$parallel ? $jobs : max(1,[llength $rows])}]
+    set budget [expr {[configurationGet acquisition.ram_mib]*524288}]
+    if {$parallel} {
+        set ::GX::CsvBatchPreparation::parallel 1
+        set ::GX::acquisitionHandlerAsyncActive 1
+        set ::GX::acquisitionHandlerCancelFlag 0
     }
-    set acquisitionHandlerBatchLastReport [dict create summary $summary rows $entries session $session]
+    try {
+        for {set at 0} {$at<[llength $rows]} {set at $next} {
+            set selected [lrange $rows $at [expr {$at+$width-1}]]
+            set wave {}
+            if {$parallel && ![acquisitionHandlerCancelRequested] && [_genericCsvBatchSessionCurrent $session $token]} {
+                set expanded [_genericCsvSmallWaveRows $rows $at $width $budget]
+                if {$expanded eq {}} {
+                    set wave [_genericCsvPrepareWave $session $selected $token $budget]
+                } else {
+                    set wave [_genericCsvPrepareWave $session $expanded $token $budget 1]
+                    set ready [datasetPublicationV2DictDefault $wave products {}]
+                    # If allocation, conversion or source eligibility changes,
+                    # keep foreground inline work within the original wave.
+                    if {[dict size $ready]==[llength $expanded]} {set selected $expanded}
+                }
+            }
+            set next [expr {$at+[llength $selected]}]
+            try {
+                set products [datasetPublicationV2DictDefault $wave products {}]
+                set committed {}
+                if {$parallel} {
+                    if {!$::GX::CsvBatchPreparation::visual} {
+                        set ::GX::CsvBatchPreparation::visual 1
+                        _acquisitionManagedUiBusy 1
+                    }
+                    _acquisitionManagedUiProgress [dict create mode determinate current $visited total [llength $rows] \
+                        message "Publishing CSV files — $visited of [llength $rows] processed"]
+                    if {[info commands winfo] ne {}} {
+                        # Yield only before taking the writer lease. A user can
+                        # cancel or leave without running callbacks inside a
+                        # transaction that has unpublished Registry rows.
+                        update idletasks
+                        after idle {incr ::GX::CsvBatchPreparation::wake}
+                        vwait ::GX::CsvBatchPreparation::wake
+                    }
+                }
+                if {$parallel && [llength $selected]>1 && ![acquisitionHandlerCancelRequested] &&
+                    $::GX::cfg(acquisition_module) eq {acq.generic_csv} && [_genericCsvBatchSessionCurrent $session $token]} {
+                    set builtIn 1
+                    foreach row $selected {
+                        if {[info exists genericCsvBatch($row,importer_definition)] &&
+                            $genericCsvBatch($row,importer_definition) ne {}} {set builtIn 0;break}
+                        # A large source sent through the streaming fallback
+                        # keeps its own lease. Do not run several full serial
+                        # conversions inside one foreground transaction.
+                        if {![dict exists $products $row] &&
+                            ([catch {file size $genericCsvBatch($row,path)} bytes] || $bytes>=1048576)} {
+                            set builtIn 0
+                            break
+                        }
+                    }
+                    if {$builtIn} {
+                        # A failed wave rolls back under the original Authority.
+                        # Retry it row by row to retain the queue's partial success
+                        # and row-specific diagnostics for malformed inputs.
+                        catch {set committed [datasetAuthorityTransaction $session \
+                            ::GX::_genericCsvPublishWaveOwned $session $selected $products]}
+                    }
+                }
+                foreach i $selected {
+                    if {![dict exists $committed $i] && $parallel && ([acquisitionHandlerCancelRequested] || ![_genericCsvBatchSessionCurrent $session $token])} {
+                        set cancelled 1
+                        if {[_genericCsvBatchSessionCurrent $session $token]} {genericCsvBatchRecord $i Skipped {Acquisition cancelled}}
+                        dict incr summary skipped
+                        lappend entries [dict create row $i status Skipped message {Acquisition cancelled or Session changed}]
+                        continue
+                    }
+                    if {$parallel && ![dict exists $committed $i]} {
+                        _acquisitionManagedUiProgress [dict create mode determinate current $visited total [llength $rows] \
+                            message "Publishing CSV files — $visited of [llength $rows] processed"]
+                        update idletasks
+                    }
+                    incr visited
+                    if {[dict exists $committed $i]} {
+                        set line [dict get $committed $i]
+                    } elseif {[catch {
+                        set product [datasetPublicationV2DictDefault $products $i {}]
+                        set ::GX::CsvBatchPreparation::current [list $session $i $product]
+                        try {set line [genericCsvBatchImportRowToSession $session $i]} finally {
+                            set ::GX::CsvBatchPreparation::current {}
+                        }
+                    } err]} {
+                        genericCsvBatchRecord $i Failed $err
+                        dict incr summary failed
+                        lappend entries [dict create row $i status Failed message $err]
+                        lappend logLines "Batch row $i FAILED: $err"
+                        continue
+                    }
+                    genericCsvBatchRecord $i Imported $line
+                    dict incr summary imported
+                    lappend entries [dict create row $i status Imported message $line]
+                    lappend logLines "Batch row $i IMPORTED: $line"
+                }
+            } finally {
+                if {$wave ne {}} {
+                    set resource [dict get $wave id]
+                    # Return each reservation before admitting another wave.
+                    # A synchronous owner can join the final Resource worker
+                    # after saving the Manifest without dispatching callbacks.
+                    if {$next>=[llength $rows] && $retirementVariable ne {} && [info commands winfo] eq {} &&
+                        ![catch {open [list | {*}[resourceManagementCommand] retire_acquisition resource_id $resource 2>@1] r} pipe]} {
+                        set retirement [list $pipe $resource]
+                    } elseif {$next<[llength $rows] || [info commands winfo] eq {} ||
+                        [catch {resourceManagementAsync retire_acquisition [list resource_id $resource] \
+                            [list ::GX::_genericCsvRetirementNotice $resource]}]} {
+                        set code [catch {resourceManagementCall retire_acquisition resource_id $resource} output]
+                        set warning [_genericCsvRetirementNotice $resource $code $output]
+                        if {$warning ne {}} {
+                            lappend cleanupWarnings $warning
+                            lappend logLines $warning
+                        }
+                    }
+                }
+            }
+        }
+    } finally {
+        if {$parallel} {
+            set ::GX::CsvBatchPreparation::parallel 0
+            set ::GX::acquisitionHandlerAsyncActive 0
+            set ::GX::acquisitionHandlerCancelFlag 0
+            if {$::GX::CsvBatchPreparation::visual} {
+                set ::GX::CsvBatchPreparation::visual 0
+                _acquisitionManagedUiBusy 0
+                set status [expr {$cancelled ? {cancelled} : {finished}}]
+                _acquisitionManagedUiProgress [dict create mode determinate current 1 total 1 \
+                    message "CSV acquisition $status — [dict get $summary imported] imported, [dict get $summary failed] failed, [dict get $summary skipped] skipped"]
+            }
+        }
+    }
+    set acquisitionHandlerBatchLastReport [dict create summary $summary rows $entries session $session cancelled $cancelled]
+    if {[llength $cleanupWarnings]} {dict set acquisitionHandlerBatchLastReport cleanup_warnings $cleanupWarnings}
     return $logLines
 }
 
@@ -1824,10 +2410,52 @@ proc ::GX::genericCsvBatchRunRows {session rows} {
     return [_acqBatchExecuteRows $session $rows]
 }
 
+proc ::GX::_genericCsvRetirementNotice {resource code output} {
+    if {!$code && ![catch {dict get $output result} result]} {
+        if {$result in {removed already_removed}} {return {}}
+        set output [datasetPublicationV2DictDefault $output reason $result]
+    }
+    set reason [string trim $output]
+    if {$reason eq {}} {set reason {No cleanup result was returned}}
+    set message "Temporary CSV workspace $resource remains in Resource Management ($reason)"
+    catch {guiLog $message}
+    return $message
+}
+
+proc ::GX::_genericCsvBatchWaitForRetirement {retirement} {
+    if {$retirement eq {}} {return {}}
+    lassign $retirement pipe resource
+    set output {}
+    set code [catch {
+        try {set output [read $pipe]} finally {close $pipe}
+    } reason]
+    if {$code && [string trim $output] eq {}} {set output $reason}
+    return [_genericCsvRetirementNotice $resource $code $output]
+}
+
+proc ::GX::_genericCsvBatchRunAndSave {session rows token elideUnchanged} {
+    variable acquisitionHandlerBatchLastReport
+    set retirement {}
+    try {
+        set logLines [_acqBatchExecuteRows $session $rows retirement]
+        if {$token eq {} || [_genericCsvBatchSessionCurrent $session $token]} {
+            writeManifest [file join $session metadata manifest.ini] $elideUnchanged
+        }
+    } finally {
+        set warning [_genericCsvBatchWaitForRetirement $retirement]
+    }
+    if {$warning ne {}} {
+        lappend logLines $warning
+        dict lappend acquisitionHandlerBatchLastReport cleanup_warnings $warning
+    }
+    return $logLines
+}
+
 proc ::GX::genericCsvBatchImportSync {} {
     variable cfg
     variable genericCsvBatch
     variable currentSession
+    if {$::GX::CsvBatchPreparation::parallel} {error {CSV acquisition is already active}}
     genericCsvBatchValidate
     set rows [genericCsvBatchEnabledRows]
     set cfg(session_mode) analysis_only
@@ -1838,8 +2466,10 @@ proc ::GX::genericCsvBatchImportSync {} {
     set session [makeSession]
     datasetRegistryClear
     genericCsvBatchPreflightRows $rows $session
-    set logLines [genericCsvBatchRunRows $session $rows]
-    writeManifest [file join $session metadata manifest.ini]
+    set token {}
+    if {$currentSession ne {} && [file normalize $currentSession] eq $session} {catch {set token [interactiveDocumentSessionToken]}}
+    set logLines [_genericCsvBatchRunAndSave $session $rows $token 0]
+    if {$token ne {} && ![_genericCsvBatchSessionCurrent $session $token]} {return $session}
     set logPath [file join $session logs pipeline.log]
     file mkdir [file dirname $logPath]
     set log [open $logPath a]
@@ -1855,6 +2485,7 @@ proc ::GX::genericCsvBatchImportSync {} {
 proc ::GX::genericCsvBatchImportIntoCurrentSessionSync_before_import_queue {} {
     variable genericCsvBatchEnabled
     variable currentSession
+    if {$::GX::CsvBatchPreparation::parallel} {error {CSV acquisition is already active}}
     if {!$genericCsvBatchEnabled} { error "Enable 'Use batch table' before importing batch datasets." }
     if {$currentSession eq "" || ![file isdirectory $currentSession]} {
         error "Create or open a session before importing additional batch datasets."
@@ -1862,10 +2493,12 @@ proc ::GX::genericCsvBatchImportIntoCurrentSessionSync_before_import_queue {} {
     loadDatasetRegistry $currentSession
     set rows [genericCsvBatchPendingEnabledRows]
     if {![llength $rows]} { return $currentSession }
-    genericCsvBatchPreflightRows $rows $currentSession
-    set logLines [genericCsvBatchRunRows $currentSession $rows]
-    writeManifest [file join $currentSession metadata manifest.ini]
-    set logPath [file join $currentSession logs pipeline.log]
+    set session [file normalize $currentSession]
+    set token [interactiveDocumentSessionToken]
+    genericCsvBatchPreflightRows $rows $session
+    set logLines [_genericCsvBatchRunAndSave $session $rows $token 1]
+    if {![_genericCsvBatchSessionCurrent $session $token]} {return $session}
+    set logPath [file join $session logs pipeline.log]
     file mkdir [file dirname $logPath]
     set log [open $logPath a]
     fconfigure $log -encoding utf-8 -translation lf
@@ -1918,7 +2551,7 @@ proc ::GX::_acquisitionCsvRecipeRegenerate {datasetId input output mappings} {
     if {$sourceHash ne [datasetField $datasetId source_sha256 {}]} {error {CSV recipe reconstruction requires its exact reviewed RAW SHA}}
     set command [importerBuilderCommand $definition $input $output]
     if {[catch {exec {*}$command 2>@1} report]} {error "Canonical recipe regeneration failed for $datasetId: $report"}
-    if {[sha256File $input] ne $sourceHash || [sha256File [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]] ne [dict get $effective parser_sha256]} {error {CSV reconstruction source/parser changed during execution}}
+    if {[sha256File $input] ne $sourceHash || [sha256File [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv_v3.py]] ne [dict get $effective parser_sha256]} {error {CSV reconstruction source/parser changed during execution}}
     datasetRegister $datasetId [list importer_regenerated_config_json [dict get $effective effective_config_json] \
         importer_regenerated_config_sha256 [dict get $effective effective_config_sha256] \
         importer_regenerated_source_sha256 $sourceHash importer_regenerated_parser_sha256 [dict get $effective parser_sha256]]
@@ -1937,7 +2570,7 @@ proc ::GX::_acquisitionCsvReviewedDefinition {row} {
     set captured $genericCsvBatch($row,importer_snapshot)
     set current [importerBuilderDescribe $id]
     if {[dict get $current file_sha256] ne [dict get $captured file_sha256]} {error {Queued CSV recipe changed; reselect the importer to review the new definition}}
-    if {[sha256File [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]] ne [dict get $captured parser_sha256]} {error {CSV parser changed since queue review; reselect the importer}}
+    if {[sha256File [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv_v3.py]] ne [dict get $captured parser_sha256]} {error {CSV parser changed since queue review; reselect the importer}}
     set d [dict get $captured definition]
     set pattern [dict get $d match_regex]
     if {$pattern ne {} && ![regexp -- $pattern [file tail $genericCsvBatch($row,path)]]} {error {Queued source does not match its reviewed CSV recipe}}
@@ -1978,8 +2611,7 @@ proc ::GX::genericCsvBatchImportRowToSession_v089_before_grouping {session i} {
     set id [acquisitionHandlerValidateDatasetId [string trim $genericCsvBatch($i,dataset_id)] "Batch row $i Dataset ID"]
     if {[datasetField $id id ""] ne ""} { error "Batch row $i: Dataset ID '$id' already exists." }
     set kind [genericCsvBatchResolvedContract $i]
-    set rawRel [file join raw $id [file tail $src]]
-    set dataRel [file join datasets "${id}.csv"]
+    lassign [_genericCsvRowRelativeFiles $id $src] rawRel dataRel
     set rawDst [file join $session $rawRel]
     set dataDst [file join $session $dataRel]
     foreach dst [list $rawDst $dataDst] {
@@ -1991,74 +2623,164 @@ proc ::GX::genericCsvBatchImportRowToSession_v089_before_grouping {session i} {
         set recipe [_acquisitionCsvReviewedDefinition $i]
         set builder [dict get $recipe effective definition]
     }
-    set txnRoot [file join $session .acquisition-txn]
-    file mkdir $txnRoot
-    set txn [file join $txnRoot [format "csv-%s-%s-%s" $id [pid] [clock clicks]]]
-    file mkdir $txn
-    set priorRegistry [array get datasetRegistry]
-    set registryPath [datasetRegistryPath $session]
-    set registryExisted [file isfile $registryPath]
-    if {$registryExisted} { file copy -- $registryPath [file join $txn registry.snapshot] }
+    lassign $::GX::CsvBatchPreparation::current selectedSession selectedRow prepared
+    if {$selectedSession ne $session || $selectedRow ne $i || $builderId ne {} || [lindex [datasetPublicationV2DictDefault $prepared plan {}] 0] ne $src} {
+        set prepared {}
+    }
+    set managed [expr {[info commands ::GX::datasetAuthorityActive] ne {} && [datasetAuthorityActive $session]}]
+    variable ::GX::CsvBatchPreparation::publication
+    set grouped [expr {$managed && $publication ne {} && [dict get $publication channel] eq $::GX::datasetAuthorityChannel}]
+    set preStaged [expr {$grouped && $prepared ne {} && [dict exists $publication staged $i]}]
+    if {$preStaged} {
+        set txn [dict get $publication staged $i]
+    } elseif {$managed} {
+        set txn [datasetAuthorityRequest SCRATCH]
+    } else {
+        set txnRoot [file join $session .acquisition-txn]
+        file mkdir $txnRoot
+        set txn [file join $txnRoot [format "csv-%s-%s-%s" $id [pid] [clock clicks]]]
+        file mkdir $txn
+        set priorRegistry [array get datasetRegistry]
+        set registryPath [datasetRegistryPath $session]
+        set registryExisted [file isfile $registryPath]
+        if {$registryExisted} { file copy -- $registryPath [file join $txn registry.snapshot] }
+    }
     set moved {}
     set rc [catch {
         set stageRaw [file join $txn source]
         set stageData [file join $txn canonical.csv]
-        file copy -- $src $stageRaw
-        set srcHash [sha256File $stageRaw]
-        if {[sha256File $src] ne $srcHash} {error {CSV source changed while its RAW snapshot was copied}}
+        if {!$preStaged} {file copy -- $src $stageRaw}
+        if {$prepared eq {}} {
+            set initialHashes [_acquisitionExactHashes [list $stageRaw $src]]
+            set srcHash [dict get $initialHashes $stageRaw]
+            if {[dict get $initialHashes $src] ne $srcHash} {error {CSV source changed while its RAW snapshot was copied}}
+        } else {
+            # The worker already pinned the complete input. The final
+            # comparison checks both the owned RAW and the original source.
+            set srcHash [dict get $prepared source_sha256]
+        }
         if {$builderId ne {}} {
             set effectivePacket [importerBuilderEffectiveSnapshot $builder $stageRaw]
             set resolved [dict get $effectivePacket effective_delimiter]
             set token [expr {$resolved eq {,} ? {comma} : ($resolved eq {;} ? {semicolon} : ($resolved eq "\t" ? {tab} : $resolved))}]
             set canonicalToken [expr {$token eq {whitespace} ? {comma} : $token}]
         } else {
-            set delim [csvDelimiter $stageRaw $genericCsvBatch($i,delimiter)]
+            set delim [csvDelimiter $stageRaw $genericCsvBatch($i,delimiter) $genericCsvBatch($i,header_rows)]
             set token [expr {$delim eq "," ? "comma" : ($delim eq ";" ? "semicolon" : "tab")}]
             set canonicalToken $token
+            set stagedHeaders [headersFromCsv $stageRaw $token $genericCsvBatch($i,header_rows)]
+            if {[llength $stagedHeaders] != $genericCsvBatchVarCount($i)} {error {CSV headers changed while preparing the import; review the variable mapping again.}}
+            for {set j 1} {$j <= $genericCsvBatchVarCount($i)} {incr j} {
+                if {!$genericCsvBatchVar($i,$j,enabled)} continue
+                set col $genericCsvBatchVar($i,$j,source_column)
+                if {$col < 1 || $col > [llength $stagedHeaders] || [lindex $stagedHeaders $col-1] ne $genericCsvBatchVar($i,$j,original_header)} {
+                    error {CSV headers changed while preparing the import; review the variable mapping again.}
+                }
+            }
         }
-        set helper [file join $scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
+        set mappings {}
         if {$builderId ne ""} {
             set effectiveBuilder $builder
             if {[dict get $effectiveBuilder delimiter] eq "auto"} { dict set effectiveBuilder delimiter $token }
             set cmd [importerBuilderCommand $effectiveBuilder $stageRaw $stageData]
-        } else {
-            set cmd [list [runtimeToolResolve python] $helper --input $stageRaw --output $stageData \
-                --delimiter $token --header-rows $genericCsvBatch($i,header_rows)]
         }
         set vars {}; set varMeta {}
         for {set j 1} {$j <= $genericCsvBatchVarCount($i)} {incr j} {
             foreach f [datasetInspectionVarFields] { lappend varMeta var${j}_$f $genericCsvBatchVar($i,$j,$f) }
             if {!$genericCsvBatchVar($i,$j,enabled)} continue
             set canon [string trim $genericCsvBatchVar($i,$j,canonical)]
-            if {$builderId eq ""} { lappend cmd --map "$genericCsvBatchVar($i,$j,source_column)=$canon" }
+            if {$builderId eq ""} { lappend mappings "$genericCsvBatchVar($i,$j,source_column)=$canon" }
             lappend vars $canon
         }
-        if {[catch {exec {*}$cmd 2>@1} out]} { error "Batch row $i ($id): canonical CSV conversion failed: $out" }
+        set adopted 0
+        if {$builderId eq {} && $prepared ne {} &&
+            [dict get $prepared plan] eq [list $src $token $genericCsvBatch($i,header_rows) $mappings]} {
+            set path [dict get $prepared path]
+            if {[file exists $path] && [file type $path] eq {file}} {
+                if {$grouped && !$preStaged} {
+                    # The normal row retry must still validate these exact
+                    # worker bytes after any journal rollback of the wave.
+                    file copy -- $path $stageData
+                } elseif {!$grouped} {
+                    file rename -- $path $stageData
+                }
+                set out [dict get $prepared output]
+                set adopted 1
+            }
+        }
+        if {!$adopted} {
+            if {$preStaged} {file delete -- $stageData}
+            if {$builderId eq {}} {
+                set cmd [_genericCsvConversionCommand $stageRaw $stageData $token $genericCsvBatch($i,header_rows) $mappings]
+            }
+            if {[catch {exec {*}$cmd 2>@1} out]} {error "Batch row $i ($id): canonical CSV conversion failed: $out"}
+        }
         if {![regexp {(?m)^rows=([0-9]+)$} [string trim $out] -> rowCount]} {
             error "Batch row $i ($id): canonical CSV conversion did not report its row count."
         }
         if {![regexp {(?m)^kinds=([a-z;]+)$} [string trim $out] -> kinds]} {
             error "Batch row $i ($id): canonical CSV conversion did not report column types."
         }
-        if {[sha256File $stageRaw] ne $srcHash || ![file isfile $src] || [sha256File $src] ne $srcHash} {error {CSV source changed during conversion; outputs were not committed}}
-        if {$builderId ne {} && [sha256File $helper] ne [dict get $effectivePacket parser_sha256]} {error {CSV parser changed during conversion; outputs were not committed}}
+        # These private products and the original have independent pins.
+        # Batch the exact digests under the configured acquisition policy.
+        if {![file isfile $src]} {error {CSV source changed during conversion; outputs were not committed}}
+        if {$grouped && $adopted} {
+            set canonHash [dict get $prepared canonical_sha256]
+            dict lappend publication digest_checks [list $stageRaw $src $stageData $srcHash $canonHash]
+        } else {
+            set finalHashes [_acquisitionExactHashes [list $stageRaw $src $stageData]]
+            if {[dict get $finalHashes $stageRaw] ne $srcHash || [dict get $finalHashes $src] ne $srcHash} {
+                set phase [expr {$prepared eq {} ? {during conversion} : {after parallel conversion}}]
+                error "CSV source changed $phase; outputs were not committed"
+            }
+            set canonHash [dict get $finalHashes $stageData]
+            if {$adopted && $canonHash ne [dict get $prepared canonical_sha256]} {
+                error {Prepared canonical CSV changed before publication; outputs were not committed}
+            }
+        }
+        if {$builderId ne {} && [sha256File [file join $scriptDir plugins modules acq.generic_csv runtime canonicalize_csv_v3.py]] ne [dict get $effectivePacket parser_sha256]} {error {CSV parser changed during conversion; outputs were not committed}}
         set inferredKinds [split $kinds {;}]
         if {[llength $inferredKinds] != [llength $vars]} {error "Batch row $i ($id): inferred column count differs from canonical columns."}
         set activeColumn -1
         for {set j 1} {$j <= $genericCsvBatchVarCount($i)} {incr j} {
+            if {$builderId eq {} && [info exists genericCsvBatchVar($i,$j,display_label)]} {
+                lappend varMeta var${j}_display_label $genericCsvBatchVar($i,$j,display_label)
+            }
             if {!$genericCsvBatchVar($i,$j,enabled)} continue
             incr activeColumn
-            if {[lindex $inferredKinds $activeColumn] eq "text"} {
+            set inferredKind [lindex $inferredKinds $activeColumn]
+            if {$builderId eq {}} {
+                foreach {field value} [genericCsvColumnFields $inferredKind $genericCsvBatchVar($i,$j,unit)] {
+                    lappend varMeta var${j}_$field $value
+                }
+                if {![info exists genericCsvBatchVar($i,$j,display_label)] && $genericCsvBatchVar($i,$j,original_header) ne $genericCsvBatchVar($i,$j,canonical)} {
+                    lappend varMeta var${j}_display_label [genericCsvDisplayLabel $genericCsvBatchVar($i,$j,original_header)]
+                }
+            } elseif {$inferredKind eq "text"} {
                 lappend varMeta var${j}_value_kind text var${j}_dtype string var${j}_value_inferred 1
             }
         }
-        set canonHash [sha256File $stageData]
-        file mkdir [file dirname $rawDst]
-        file mkdir [file dirname $dataDst]
-        file rename -- $stageRaw $rawDst
-        lappend moved $rawDst
-        file rename -- $stageData $dataDst
-        lappend moved $dataDst
+        if {!$grouped} {file mkdir [file dirname $rawDst] [file dirname $dataDst]}
+        if {$managed} {
+            set publications {}
+            foreach stage [list $stageRaw $stageData] target [list $rawDst $dataDst] hash [list $srcHash $canonHash] {
+                lappend publications [join [list \
+                    [binary encode base64 -maxlen 0 [encoding convertto utf-8 $stage]] \
+                    [binary encode base64 -maxlen 0 [encoding convertto utf-8 $target]] $hash]]
+            }
+            if {$grouped} {
+                dict set publication directories [file dirname $rawDst] 1
+                dict set publication directories [file dirname $dataDst] 1
+                foreach placement $publications {dict lappend publication placements $placement}
+            } else {
+                datasetAuthorityRequest PUBLISH_NEW [join $publications "\n"]
+            }
+        } else {
+            file rename -- $stageRaw $rawDst
+            lappend moved $rawDst
+            file rename -- $stageData $dataDst
+            lappend moved $dataDst
+        }
         set fields [list kind $kind format csv path $dataRel row_count $rowCount columns [join $vars ,] variables [join $vars ,] \
             var_count $genericCsvBatchVarCount($i) source_header_rows $genericCsvBatch($i,header_rows) \
             source_delimiter $token canonical_delimiter $canonicalToken source_module acq.generic_csv \
@@ -2082,9 +2804,18 @@ proc ::GX::genericCsvBatchImportRowToSession_v089_before_grouping {session i} {
             dict for {key value} [importerBuilderMetadataFromText $builder $src [dict get $effectivePacket header_text]] {lappend fields $key $value}
         }
         datasetRegister $id [concat $fields $varMeta]
-        saveDatasetRegistry $session
+        if {$grouped} {
+            dict lappend publication ids $id
+            if {$adopted && [dict exists $prepared inventory_sha256]} {
+                dict set publication inventory_candidates $id [dict create \
+                    path "[dict get $prepared path].inventory" sha256 [dict get $prepared inventory_sha256] \
+                    staged_canonical $stageData canonical $dataDst canonical_sha256 $canonHash]
+            }
+        } else {
+            _datasetRegistrySaveOne $session $id
+        }
     } failure options]
-    if {$rc} {
+    if {$rc && !$managed} {
         foreach path [lreverse $moved] { catch {file delete -- $path} }
         array unset datasetRegistry *
         array set datasetRegistry $priorRegistry
@@ -2094,7 +2825,7 @@ proc ::GX::genericCsvBatchImportRowToSession_v089_before_grouping {session i} {
             catch {file delete -- $registryPath}
         }
     }
-    catch {file delete -force -- $txn}
+    if {!$managed} {catch {file delete -force -- $txn}}
     if {$rc} { return -options $options $failure }
     return "Dataset: $id | contract: $kind | variables: [join $vars ,] | source: $src"
 }
@@ -2207,17 +2938,29 @@ proc ::GX::genericCsvBatchAddMultiple {} {
     if {![llength $paths]} return
     set hid [acquisitionHandlerLoadModule $cfg(acquisition_module)]
     if {[acquisitionHandlerHasCapability $hid multi_file_group]} {
-        foreach g [acquisitionHandlerGroupSources $cfg(acquisition_module) $paths] {
-            if {![dict exists $g source_paths] || ![llength [dict get $g source_paths]]} continue
-            set sp [dict get $g source_paths]
-            set row [genericCsvBatchAdd [lindex $sp 0]]
-            set ::GX::genericCsvBatch($row,source_paths) $sp
-            if {[dict exists $g dataset_id] && [string trim [dict get $g dataset_id]] ne ""} { set ::GX::genericCsvBatch($row,dataset_id) [dict get $g dataset_id] }
-            if {[dict exists $g label]} { set ::GX::genericCsvBatch($row,source_group_label) [dict get $g label] }
-        }
-        catch {genericCsvBatchRender}; return
+        return [acquisitionHandlerQueueGroupedSources $cfg(acquisition_module) $paths]
     }
     foreach p $paths { genericCsvBatchAdd $p }
+}
+
+# Group-capable importers may normalize an explicitly selected directory into
+# regular source files before the existing queue and RAW staging take ownership.
+proc ::GX::acquisitionHandlerQueueGroupedSources {moduleId paths} {
+    variable genericCsvBatch
+    set added 0
+    foreach group [acquisitionHandlerGroupSources $moduleId $paths] {
+        if {![dict exists $group source_paths] || ![llength [dict get $group source_paths]]} continue
+        set sources [dict get $group source_paths]
+        set row [genericCsvBatchAdd [lindex $sources 0]]
+        set genericCsvBatch($row,source_paths) $sources
+        if {[dict exists $group dataset_id] && [string trim [dict get $group dataset_id]] ne ""} {
+            set genericCsvBatch($row,dataset_id) [dict get $group dataset_id]
+        }
+        if {[dict exists $group label]} {set genericCsvBatch($row,source_group_label) [dict get $group label]}
+        incr added
+    }
+    catch {genericCsvBatchRender}
+    return $added
 }
 
 # Import grouped rows through the N-source primitive.
@@ -2490,7 +3233,7 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
     variable moduleCfg
     variable datasetRegistry
     if {[catch {dict size $dispatchOptions}] || [string bytelength $dispatchOptions]>65536} {error {Invalid bounded Acquisition dispatch options}}
-    foreach key [dict keys $dispatchOptions] {if {$key ni {source_provenance destination_namespace}} {error "Unknown Acquisition dispatch option '$key'"}}
+    foreach key [dict keys $dispatchOptions] {if {$key ni {source_provenance destination_namespace handler_options}} {error "Unknown Acquisition dispatch option '$key'"}}
     if {$dispatchOptions ne {} && $::GX::DatasetPrivate::activeContext ne {}} {error {Acquisition source dispatch requires user/admin authority}}
     set libraryProvenance [datasetPublicationV2DictDefault $dispatchOptions source_provenance {}]
     if {[catch {dict size $libraryProvenance} size] || $size>64} {error {Library source provenance requires at most 64 fields}}
@@ -2504,6 +3247,9 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
         if {[lindex [split $destination /] 0] eq {pending}} {error {Pending is not a canonical acquisition destination}}
     }
     set hid [acquisitionHandlerLoadModule $moduleId]
+    set handlerOptions [datasetPublicationV2DictDefault $dispatchOptions handler_options {}]
+    if {$handlerOptions ne {} && ([acquisitionHandlerSectionField $moduleId review_options_proc {}] eq {} ||
+        [catch {dict size $handlerOptions}])} {error {This importer does not accept document review options}}
     set session [file normalize $session]
     if {![file isdirectory $session]} { error "$moduleId: target session does not exist: $session" }
     if {$::GX::currentSession eq {} || [file normalize $::GX::currentSession] ne $session} {error {Import target must be the selected validated Session}}
@@ -2522,7 +3268,13 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
     set storagePolicy [acquisitionHandlerSourceStoragePolicy $moduleId]
 
     # Inspection and handler preflight are read-only and precede all session writes.
-    set inspectionHashes [lmap path $norm {sha256File $path}]
+    set managedStamps [datasetPublicationV2DictDefault $::GX::AcquisitionManaged::worker source_stamps {}]
+    set useManagedStamps [expr {[lrange $managedStamps 0 4] eq [list $moduleId $session $proposedId $norm $storagePolicy]}]
+    if {$useManagedStamps} {
+        set inspectionStamps [lindex $managedStamps 5]
+    } else {
+        set inspectionStamps [_acquisitionHandlerSourceStamps $moduleId $norm $storagePolicy]
+    }
     set inspect [acquisitionHandlerInspectSources $moduleId $norm]
     if {[dict exists $inspect recognized] && ![dict get $inspect recognized]} {
         error [_acquisitionHandlerUnrecognizedReason $moduleId $inspect]
@@ -2550,26 +3302,41 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
     file mkdir [file join $txn datasets]
     set stagedRaws {}; set rawHashes {}; set moved {}; set ids {}
     _acquisitionManagedStageTrack $txn
-    set priorRegistry [array get datasetRegistry]
-    set registryPath [datasetRegistryPath $session]
-    set registryExisted [file isfile $registryPath]
-    set registrySnapshot [file join $txn registry.snapshot]
-    if {$registryExisted} { file copy -- $registryPath $registrySnapshot }
-    set metadataDir [file join $session metadata datasets]
-    set priorMetadata [glob -nocomplain -directory $metadataDir *]
+    set numericAllocation {}
+    set numericOutput [file join $txn datasets]
+    # The original Dataset lease journals the canonical payloads, Registry
+    # and sidecars. Keep the local preimages only for the historical fallback.
+    set journaled [datasetAuthorityActive $session]
+    if {!$journaled} {
+        set priorRegistry [array get datasetRegistry]
+        set registryPath [datasetRegistryPath $session]
+        set registryExisted [file isfile $registryPath]
+        set registrySnapshot [file join $txn registry.snapshot]
+        if {$registryExisted} {file copy -- $registryPath $registrySnapshot}
+        set metadataDir [file join $session metadata datasets]
+        set priorMetadata [glob -nocomplain -directory $metadataDir *]
+    }
     set status [catch {
-        foreach src $norm rel $rawRels inspectedHash $inspectionHashes {
+        foreach src $norm rel $rawRels reviewed $inspectionStamps {
             if {$storagePolicy eq "reference"} {
                 set dst $src
+                set stamp [acquisitionHandlerSourceStamp $moduleId $dst $storagePolicy]
             } else {
                 set dst [file join $txn $rel]
                 file mkdir [file dirname $dst]
-                file copy -- $src $dst
+                if {![file isfile $src]} {error {Acquisition source is no longer a regular file}}
+                set expected [lindex $reviewed 1]
+                # Always verify the staged bytes against the exact review
+                # digest. The managed owner checks the original again before
+                # commit, so its intermediate copy needn't rehash the source.
+                set postCopyCheck [expr {$useManagedStamps ? {} : $expected}]
+                set publication [filePublicationPublishBundle [list [dict create id document destination $dst \
+                    expected_sha256 $expected writer [list ::GX::_filePublicationCopyWriter $src $postCopyCheck]]] create_only]
+                set stamp [list sha256 [dict get $publication files document sha256]]
             }
             lappend stagedRaws $dst
-            set rawHash [sha256File $dst]
-            if {![string equal -nocase $rawHash $inspectedHash]} {error {Acquisition source changed after inspection; no outputs were committed}}
-            lappend rawHashes $rawHash
+            if {$stamp ne $reviewed} {error {Acquisition source changed after inspection; no outputs were committed}}
+            lappend rawHashes [expr {[lindex $stamp 0] eq {sha256} ? [lindex $stamp 1] : {}}]
         }
         set cfgDict [dict create]
         foreach key [moduleConfigKeys $moduleId] {
@@ -2578,14 +3345,53 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
         set request [dict create api_version 1 module_id $moduleId handler_id $hid \
             source_path [lindex $norm 0] source_paths $norm raw_path [lindex $stagedRaws 0] \
             raw_paths $stagedRaws session_path $session output_dir [file join $txn datasets] \
-            dataset_id $proposedId contract $proposedContract config $cfgDict variables $variableMap inspection $inspect]
+            dataset_id $proposedId contract $proposedContract config $cfgDict variables $variableMap inspection $inspect \
+            handler_options $handlerOptions]
         dict for {k v} [acquisitionHandlerRequestCallbacks $moduleId] { dict set request $k $v }
+        set prepared [datasetPublicationV2DictDefault $::GX::AcquisitionManaged::worker prepared_worker {}]
+        set preparedAllocation [datasetPublicationV2DictDefault $prepared numeric_allocation {}]
+        if {$useManagedStamps && $storagePolicy eq {reference} && $preparedAllocation ne {}} {
+            set numericAllocation $preparedAllocation
+            _acquisitionManagedResourceTrack $numericAllocation
+            set numericOutput [file join [dict get $numericAllocation path] arrays]
+            file mkdir $numericOutput
+            dict set request numeric_output_dir [_acquisitionVolatileNumericRoot $session $numericAllocation]
+        } elseif {$useManagedStamps && $storagePolicy eq {reference} && $prepared eq {} &&
+            [acquisitionHandlerHasCapability $hid volatile_numeric_buffers]} {
+            set estimated [expr {2*[file size [lindex $stagedRaws 0]]}]
+            if {$estimated >= 33554432 && $estimated <= 524288*[configurationGet acquisition.ram_mib] &&
+                ![catch {resourceManagementAllocate acquisition_publication [dict create kind directory session $session \
+                    lifetime computation expected_bytes $estimated storage_preference memory_preferred]} candidate]} {
+                if {[datasetPublicationV2DictDefault $candidate allocation_medium {}] eq {memory}} {
+                    set numericAllocation $candidate
+                    _acquisitionManagedResourceTrack $numericAllocation
+                    set numericOutput [file join [dict get $numericAllocation path] arrays]
+                    file mkdir $numericOutput
+                    dict set request numeric_output_dir $numericOutput
+                } else {
+                    resourceManagementCall retire_acquisition resource_id [dict get $candidate id]
+                }
+            }
+        }
         set importProc [acquisitionHandlerField $hid import_proc ""]
-        set result [uplevel #0 [list $importProc $request]]
+        if {[catch {uplevel #0 [list $importProc $request]} result importOptions]} {
+            if {$numericAllocation eq {} || ![string match -nocase {*no space left on device*} $result] ||
+                [_acquisitionManagedWorkerCancel]} {return -options $importOptions $result}
+            # The opted-in parser writes only provisional buffers. If the
+            # memory tier fills during parsing, re-enter it on ordinary staging.
+            resourceManagementCall retire_acquisition resource_id [dict get $numericAllocation id]
+            if {$numericAllocation eq $preparedAllocation} {
+                dict unset ::GX::AcquisitionManaged::worker prepared_worker
+            }
+            set numericAllocation {}
+            set numericOutput [file join $txn datasets]
+            dict unset request numeric_output_dir
+            set result [uplevel #0 [list $importProc $request]]
+        }
         if {$importToken ne [interactiveDocumentSessionToken] || [file normalize $::GX::currentSession] ne $session} {error {Session changed during import; no outputs were committed}}
         if {$storagePolicy eq "reference"} {
-            foreach source $norm expected $rawHashes {
-                if {![file isfile $source] || ![string equal -nocase [sha256File $source] $expected]} {
+            foreach source $norm expected $inspectionStamps {
+                if {![file isfile $source] || [acquisitionHandlerSourceStamp $moduleId $source $storagePolicy] ne $expected} {
                     error "$moduleId: external RAW source changed during import: $source"
                 }
             }
@@ -2602,8 +3408,9 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
         }
         set preparedPlans {}
         if {[dict exists $result prepared_publications]} {
-            if {[dict get $result datasets] ne {}} {error {Acquisition must choose file outputs or prepared numeric Publication, not both}}
-            set preparedPlans [acquisitionPreparedPublicationsPreflight $moduleId $session [file join $txn datasets] [dict get $result prepared_publications]]
+            if {[dict get $result datasets] ne {} && ![acquisitionHandlerHasCapability $hid mixed_publication]} {error {Acquisition must choose file outputs or prepared numeric Publication, not both}}
+            set preparedPlans [acquisitionPreparedPublicationsPreflight $moduleId $session $numericOutput \
+                [dict get $result prepared_publications] $numericAllocation]
         }
         set publicationCallbacks [acquisitionHandlerRequestCallbacks $moduleId]
         if {[dict exists $result prepared_buffers_consumable]} {
@@ -2611,7 +3418,8 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
             if {![string is boolean -strict $consume]} {error {prepared_buffers_consumable must be boolean}}
             if {$consume} {
                 if {$preparedPlans eq {} || ![acquisitionHandlerHasCapability $hid consumable_prepared_buffers]} {error {Producer did not declare consumable prepared buffers}}
-                dict set publicationCallbacks prepared_consumable_root [file join $txn datasets]
+                dict set publicationCallbacks prepared_consumable_root $numericOutput
+                if {$numericAllocation ne {}} {dict set publicationCallbacks volatile_workspace $numericAllocation}
             }
         }
         if {$libraryProvenance ne {}} {
@@ -2627,70 +3435,158 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
             }
             dict set result datasets $normalized
         }
-        set seenIds {}; set finalPayloads {}
+        set seenIds {}; set finalPayloads {}; set sidecarPaths {}; set published {}; set replaced {}; set priorFingerprints {}
         foreach ds [dict get $result datasets] {
             if {[catch {dict size $ds}] || ![dict exists $ds dataset_id] || ![dict exists $ds path]} {
                 error "$moduleId: returned dataset requires dataset_id and path."
             }
             set id [acquisitionHandlerValidateDatasetId [dict get $ds dataset_id] "$moduleId returned Dataset ID"]
-            if {[lsearch -exact $seenIds $id] >= 0 || [datasetField $id id ""] ne ""} {
+            set replacement [_acquisitionFileReplacement $moduleId $session $ds]
+            if {$replacement ne {} && $id ne [datasetPublicationV2DictDefault $handlerOptions target_dataset {}]} {
+                error {Acquisition replacement was not selected in the request.}
+            }
+            if {$id in $seenIds || ($replacement eq {} && [datasetField $id id ""] ne "")} {
                 error "$moduleId: duplicate or existing Dataset ID '$id'."
             }
             lassign [_datasetMetadataPath $session $id] unused metadataPath
-            if {[file exists $metadataPath]} {
+            if {$replacement eq {} && [file exists $metadataPath]} {
                 error "$moduleId: metadata destination already exists: $metadataPath"
             }
             lappend seenIds $id
             lassign [acquisitionHandlerSafeDatasetPath $session [file join $txn datasets] [dict get $ds path]] staged unused
+            if {$replacement ne {}} {
+                dict set ds path $replacement
+                lappend replaced $id
+                dict set priorFingerprints $id [datasetField $id canonical_sha256 {}]
+            }
             set final [file normalize [file join $session datasets [dict get $ds path]]]
-            if {[file exists $final] || [lsearch -exact $finalPayloads $final] >= 0} {
+            if {($replacement eq {} && [file exists $final]) || $final in $finalPayloads} {
                 error "$moduleId: dataset payload destination already exists: $final"
             }
             lappend finalPayloads $final
+            lappend sidecarPaths $metadataPath
+            lappend published $ds
         }
         if {![llength $finalPayloads] && $preparedPlans eq {}} { error "$moduleId: import_proc returned no datasets." }
+        set placements $finalPayloads
+        if {$storagePolicy eq "copy"} {set placements [concat $finalRaws $placements]}
+        foreach final $placements {file mkdir [file dirname $final]}
+        # The source's validated payload, sidecar and control paths share
+        # the same durable undo barrier. Their original owners still install
+        # each authoritative resource and can append later dependencies.
+        set journalPaths [concat $placements $sidecarPaths [list [datasetRegistryPath $session]]]
+        if {[dict exists $result dataset_group] || [llength $replaced]} {
+            lappend journalPaths [_datasetGroupPath $session]
+        }
+        if {$useManagedStamps && [dict exists $::GX::AcquisitionManaged::worker receipt]} {
+            lappend journalPaths [dict get $::GX::AcquisitionManaged::worker receipt]
+        }
+        _datasetAuthorityEnlistMany $journalPaths
         if {$storagePolicy eq "copy"} {
             foreach staged $stagedRaws final $finalRaws {
-                file mkdir [file dirname $final]
-                datasetAuthorityEnlist $final
                 file rename -- $staged $final
                 lappend moved $final
             }
         }
         foreach ds [dict get $result datasets] final $finalPayloads {
             set staged [file join $txn datasets [dict get $ds path]]
-            file mkdir [file dirname $final]
-            datasetAuthorityEnlist $final
-            file rename -- $staged $final
-            lappend moved $final
-        }
-        if {$preparedPlans ne {}} {
-            set ids [acquisitionPublishPrepared $moduleId $session $preparedPlans $libraryProvenance $publicationCallbacks]
-        } else {
-            set ids [acquisitionHandlerRegisterResult $moduleId $session [lindex $rawRels 0] \
-                [lindex $rawHashes 0] [file join $session datasets] $result]
-        }
-        foreach id $ids {
-            datasetRegister $id [list source_count [llength $norm] source_raw_list [join $rawRels {;}] \
-                source_sha256_list [join $rawHashes {;}] acquisition_capabilities [join [acquisitionHandlerCapabilities $hid] {;}] \
-                source_storage_policy $storagePolicy source_original_path [lindex $norm 0] \
-                source_size_bytes [file size [lindex $norm 0]] source_mtime [file mtime [lindex $norm 0]] \
-                source_module $moduleId source_raw [lindex $rawRels 0] source_sha256 [lindex $rawHashes 0]]
-            if {[acquisitionHandlerField $hid runtime {}] eq {managed_cpp}} {
-                set sourceKind [dict get $result source_kind]
-                if {$sourceKind ni {text binary}} {error {Native Acquisition lost its captured source kind}}
-                datasetRegister $id [list source_kind $sourceKind]
+            if {[dict get $ds dataset_id] in $replaced} {
+                file rename -force -- $staged $final
+            } else {
+                file rename -- $staged $final
+                lappend moved $final
             }
         }
-        # Namespace/metadata owners may refresh the persisted Registry inside
-        # this same lock. Publish the Acquisition provenance before those
-        # nested owner operations so they cannot reload an earlier v2 record.
-        saveDatasetRegistry $session
-        if {$preparedPlans ne {} && [dict exists $result dataset_group]} {
+        set common [list acquisition_capabilities [join [acquisitionHandlerCapabilities $hid] {;}] source_module $moduleId]
+        set imported [concat $common [list source_count [llength $norm] source_raw_list [join $rawRels {;}] \
+            source_sha256_list [join $rawHashes {;}] source_storage_policy $storagePolicy source_original_path [lindex $norm 0] \
+            source_size_bytes [file size [lindex $norm 0]] source_mtime [file mtime [lindex $norm 0]] \
+            source_raw [lindex $rawRels 0] source_sha256 [lindex $rawHashes 0]]]
+        if {[lindex $inspectionStamps 0 0] eq {identity}} {
+            lappend imported source_reference_identity [lindex $inspectionStamps 0]
+        }
+        if {[acquisitionHandlerField $hid runtime {}] eq {managed_cpp}} {
+            set sourceKind [dict get $result source_kind]
+            if {$sourceKind ni {text binary}} {error {Native Acquisition lost its captured source kind}}
+            lappend common source_kind $sourceKind
+            lappend imported source_kind $sourceKind
+        }
+        dict set result datasets $published
+        set registeredAuxiliary [expr {![llength $published]}]
+        foreach ds $published {
+            if {[dict exists $ds structured_metadata]} {set registeredAuxiliary 1; break}
+        }
+        # The managed source keeps its final exact guard. Independent new
+        # outputs can receive that same provenance in their first snapshots.
+        set publishProvenance [expr {$useManagedStamps && ![llength $replaced] && $registeredAuxiliary &&
+            ([llength $preparedPlans] <= 1 || [_acquisitionPreparedMayGroup $session $preparedPlans])}]
+        set initialProvenance [expr {$publishProvenance ? $imported : {}}]
+        set pendingMetadata {}
+        if {[llength $published]} {
+            # The grouped writer already owns the same lease and journals.
+            # Delay this new-file snapshot until its numeric outputs are ready.
+            set combine [expr {$publishProvenance && [_acquisitionPreparedMayGroup $session $preparedPlans]}]
+            set pendingSlot [expr {$combine ? {pendingMetadata} : {}}]
+            set ids [acquisitionHandlerRegisterResult $moduleId $session [lindex $rawRels 0] \
+                [lindex $rawHashes 0] [file join $session datasets] [dict remove $result dataset_group] $initialProvenance $pendingSlot]
+        }
+        if {$preparedPlans ne {}} {
+            if {$registeredAuxiliary && [_datasetRegistryMetadataViewActive $session]} {
+                foreach id $ids {
+                    datasetSchemaEnsure $session $id
+                    datasetSchemaEnsureV3 $session $id
+                }
+                dict set publicationCallbacks registry_projected 1
+            }
+            if {$publishProvenance} {
+                dict set publicationCallbacks acquisition_registry_provenance $initialProvenance
+            }
+            if {$pendingMetadata ne {}} {
+                dict set publicationCallbacks acquisition_auxiliary_registration [list $ids $pendingMetadata]
+            }
+            lappend ids {*}[acquisitionPublishPrepared $moduleId $session $preparedPlans $libraryProvenance $publicationCallbacks]
+        }
+        if {!$publishProvenance} {
+            foreach id $ids {
+                if {$id in $replaced} {
+                    set priorPaths [splitList [datasetField $id source_raw_list {}]]
+                    set priorHashes [splitList [datasetField $id source_sha256_list {}]]
+                    datasetRegister $id [concat $common [list source_count [expr {[llength $priorPaths]+[llength $rawRels]}] \
+                        source_raw_list [join [concat $priorPaths $rawRels] {;}] source_sha256_list [join [concat $priorHashes $rawHashes] {;}]]]
+                } else {
+                    datasetRegister $id $imported
+                }
+            }
+            # The prepared writer has committed new schemas and their profiles.
+            # Save only the new provenance fields so inferred roles cannot trigger
+            # another scientific profile build. Replacement paths can change content.
+            if {[llength $preparedPlans] && ![llength $replaced]} {
+                _datasetRegistrySaveIds $session $ids [dict keys $imported]
+            } else {
+                _datasetRegistrySaveIds $session $ids
+            }
+        }
+        if {[dict exists $result dataset_group]} {
             set declaration [dict get $result dataset_group]
-            set groupedIds [lmap member [dict get $declaration members] {dict get $member dataset_id}]
-            if {[lsort $groupedIds] ne [lsort $ids]} {error {Prepared Acquisition Group must contain exactly its actual outputs}}
-            datasetGroupCreate $session $declaration
+            if {[acquisitionHandlerHasCapability $hid related_group]} {
+                set groupOutputs $ids
+                if {[dict exists $declaration expected_revision]} {
+                    foreach id $replaced {
+                        if {[datasetGroupForDataset $session $id] eq [dict get $declaration group_id]} {
+                            set index [lsearch -exact $groupOutputs $id]
+                            set groupOutputs [lreplace $groupOutputs $index $index]
+                        }
+                    }
+                }
+                _datasetGroupAcquisitionCommit $session $moduleId $declaration $groupOutputs
+            } else {
+                set groupedIds [lmap member [dict get $declaration members] {dict get $member dataset_id}]
+                if {[lsort $groupedIds] ne [lsort $ids]} {error {Acquisition Group must contain exactly its actual outputs}}
+                datasetGroupCreate $session $declaration
+            }
+        }
+        if {$priorFingerprints ne {}} {
+            _datasetGroupAcquisitionRefreshOwned $session $moduleId $priorFingerprints
         }
         if {$destination ne {}} {
             if {[dict exists $result dataset_group]} {
@@ -2701,10 +3597,9 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
                 foreach id $ids {datasetNamespaceSet $session $id $destination}
             }
         }
-        saveDatasetRegistry $session
         }
     } failure options]
-    if {$status} {
+    if {$status && !$journaled} {
         foreach path [lreverse $moved] { catch {file delete -- $path} }
         foreach path [glob -nocomplain -directory $metadataDir *] {
             if {[lsearch -exact $priorMetadata $path] < 0} { catch {file delete -- $path} }
@@ -2717,6 +3612,12 @@ proc ::GX::acquisitionHandlerImportSourcesToSession {moduleId session sourcePath
         }
     }
     catch {file delete -force -- $txn}
+    if {$numericAllocation ne {}} {
+        resourceManagementCall retire_acquisition resource_id [dict get $numericAllocation id]
+        if {$numericAllocation eq $preparedAllocation} {
+            file delete -- [dict get $::GX::AcquisitionManaged::worker prepared_resource_receipt]
+        }
+    }
     if {$status} { return -options $options $failure }
     acquisitionHandlerApplyInstrumentSuggestions $inspect
     if {[catch {acquisitionHandlerReceiptSave $session $moduleId $norm $ids} receiptError]} {guiLog "Import succeeded; operation receipt unavailable: $receiptError"}
@@ -2743,7 +3644,9 @@ proc ::GX::acquisitionHandlerReceiptSave {session module sources outputs} {
     set directory [file join $session metadata acquisitions]
     foreach parent [list [file join $session metadata] $directory] {if {![catch {file type $parent} type] && $type eq {link}} {error {Import receipt destination contains a symlink}}}
     file mkdir $directory
-    resourceLifecycleWriteBytes [file join $directory $id.tcldict] [encoding convertto utf-8 $receipt]
+    set path [file join $directory $id.tcldict]
+    if {[datasetAuthorityActive $session]} {datasetAuthorityEnlist $path}
+    resourceLifecycleWriteBytes $path [encoding convertto utf-8 $receipt]
     return $receipt
 }
 source [file join [file dirname [info script]] acquisition_publication_v1.tcl]

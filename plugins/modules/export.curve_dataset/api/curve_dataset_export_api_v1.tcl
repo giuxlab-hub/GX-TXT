@@ -1,3 +1,4 @@
+# Script Bridge operation policy: curve_dataset_export_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # No row/filter evaluator or renderer access. CORE owns the exact selected view,
 # original-row identities, schema validation and atomic create-only publication.

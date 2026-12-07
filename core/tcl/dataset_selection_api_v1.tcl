@@ -49,6 +49,7 @@ proc ::GX::datasetSelectionCreateMembers {session members {producer {}}} {
     datasetSelectionLoadRegistry $session
     set id [datasetSelectionNextId]
     set fields [dict merge [dict create type members members $normalized member_count [llength $normalized] created_at [clock format [clock seconds] -format %Y-%m-%dT%H:%M:%S%z]] $producer]
+    dict set fields source_generations [::GX::PortableNamespace::selectionGenerations $session $fields]
     # Only publication provenance keys are accepted; callers cannot overwrite
     # the resource's type, identity, or validated members through this argument.
     foreach key [dict keys $producer] {if {$key ni {producer_module producer_graph producer_variant}} {error "Unknown Selection producer field '$key'"}}
@@ -65,7 +66,11 @@ proc ::GX::datasetSelectionCreateMembers {session members {producer {}}} {
 }
 
 proc ::GX::datasetSelectionMembers {session id {operation ""}} {
+    set session [_sessionInspectionRequire $session]
     set selection [sessionInspectionSelection $id $session]
+    if {[::GX::PortableNamespace::selectionRequiresReview $session $selection]} {
+        error "Dataset Selection '$id' belongs to a prior Dataset revision. Create a new Selection against the replacement."
+    }
     if {[dict get $selection type] eq "members"} {
         set members [dict get $selection members]
     } else {
@@ -159,8 +164,9 @@ proc ::GX::datasetSelectionSaveRegistry {{session ""}} {
     puts $fd "\[dataset_selection_api\]"; putKV $fd api_version 1; putKV $fd ids [join [datasetSelectionIds] ";"]
     foreach id [datasetSelectionIds] {
         puts $fd "\n\[dataset_selection.$id\]"
-        foreach f {api_version id type members member_count source_dataset_id source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
-            putKV $fd $f [datasetSelectionField $id $f ""]
+        foreach f {api_version id type members member_count source_dataset_id source_generations source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
+            set value [datasetSelectionField $id $f ""]
+            if {$f ne {source_generations} || $value ne {}} {putKV $fd $f $value}
         }
     }
     close $fd
@@ -185,7 +191,7 @@ proc ::GX::datasetSelectionLoadRegistry {{session ""}} {
     }
     foreach id $ids {
         set fields {}
-        foreach f {api_version id type members member_count source_dataset_id source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
+        foreach f {api_version id type members member_count source_dataset_id source_generations source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
             set k "dataset_selection.$id.$f"
             if {[dict exists $d $k]} { lappend fields $f [dict get $d $k] }
         }
@@ -207,6 +213,7 @@ proc ::GX::datasetSelectionMatchesBinding {id moduleId graphId variantId typ xme
         [datasetSelectionField $id producer_variant ""] ne $variantId ||
         [datasetSelectionField $id type ""] ne $typ} { return 0 }
 
+    if {[datasetSelectionSourceIsStale $id]} {return 0}
     set mode [expr {[dict exists $xmeta binding_mode] ? [dict get $xmeta binding_mode] : "single_source"}]
     if {$mode eq "shared_display"} {
         set expected [lsort -unique [dict get $xmeta binding_tokens]]
@@ -438,6 +445,7 @@ proc ::GX::datasetSelectionFromPlotRegion {moduleId graphId png {editingId ""}} 
         if {$ymin > $ymax} { set q $ymin; set ymin $ymax; set ymax $q }
         lappend fields y_variable [dict get $ymeta variable] y_variable_id [dict get $ymeta variable_id] y_unit [dict get $ymeta unit] y_min [format %.17g $ymin] y_max [format %.17g $ymax]
     }
+    lappend fields source_generations [::GX::PortableNamespace::selectionGenerations $currentSession $fields]
     variable datasetSelection
     set before [array get datasetSelection]
     if {[catch {
@@ -452,8 +460,19 @@ proc ::GX::datasetSelectionFromPlotRegion {moduleId graphId png {editingId ""}} 
     return $id
 }
 
+proc ::GX::datasetSelectionSourceIsStale {id} {
+    variable currentSession
+    if {$currentSession eq {}} {return 0}
+    set selection [dict create id $id]
+    foreach field {source_dataset_id source_generations x_bindings members} {
+        dict set selection $field [datasetSelectionField $id $field {}]
+    }
+    return [::GX::PortableNamespace::selectionRequiresReview $currentSession $selection]
+}
+
 proc ::GX::datasetSelectionDescription {id} {
     set typ [datasetSelectionField $id type ""]
+    if {[datasetSelectionSourceIsStale $id]} {return "$id — prior Dataset revision (stale)"}
     if {$typ eq "members"} {return "$id — [datasetSelectionField $id member_count] source members (Dataset rows)"}
     set mode [datasetSelectionField $id x_coordinate_space "source"]
     if {$mode eq "display" && [datasetSelectionField $id x_binding_count 0] > 1} {
@@ -501,6 +520,7 @@ proc ::GX::datasetSelectionCompatibleIds {moduleId configKey} {
 }
 
 proc ::GX::datasetSelectionValidateConfig {moduleId configKey} {
+    if {![moduleConfigFieldActive $moduleId $configKey]} {return {}}
     variable moduleCfg
     set value [expr {[info exists moduleCfg($moduleId,$configKey)] ? [string trim $moduleCfg($moduleId,$configKey)] : ""}]
     set required [expr {[moduleConfigField $moduleId $configKey required 0] ? 1 : 0}]
@@ -509,6 +529,9 @@ proc ::GX::datasetSelectionValidateConfig {moduleId configKey} {
         return ""
     }
     if {[datasetSelectionField $value id ""] eq ""} { error "$moduleId: unknown Dataset Selection '$value'." }
+    if {[datasetSelectionSourceIsStale $value]} {
+        error "$moduleId: Dataset Selection '$value' belongs to a prior Dataset revision. Select a current binding."
+    }
     if {[lsearch -exact [datasetSelectionCompatibleIds $moduleId $configKey] $value] < 0} {
         error "$moduleId: Dataset Selection '$value' is incompatible with the dataset/source configured for '$configKey'."
     }
@@ -570,7 +593,7 @@ proc ::GX::writeStandardRuntimeConfig_v092_before_repeatable_config {id} {
         puts $fd "\n\[selection.$key\]"; putKV $fd api_version 1; putKV $fd id $sid
         if {$sid eq ""} { putKV $fd enabled 0; continue }
         putKV $fd enabled 1
-        foreach f {type members member_count source_dataset_id source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant} { putKV $fd $f [datasetSelectionField $sid $f ""] }
+        foreach f {type members member_count source_dataset_id source_generations source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant} { putKV $fd $f [datasetSelectionField $sid $f ""] }
     }
     close $fd
     return $p
@@ -583,7 +606,7 @@ proc ::GX::manifestStringV2_v092_before_repeatable_config {} {
     append out "\n\[dataset_selection_api\]\n"; appendKV out version 1; appendKV out ids [join [datasetSelectionIds] ";"]
     foreach id [datasetSelectionIds] {
         append out "\n\[dataset_selection.$id\]\n"
-        foreach f {api_version id type members member_count source_dataset_id source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} { appendKV out $f [datasetSelectionField $id $f ""] }
+        foreach f {api_version id type members member_count source_dataset_id source_generations source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} { appendKV out $f [datasetSelectionField $id $f ""] }
     }
     return $out
 }
@@ -600,7 +623,7 @@ proc ::GX::loadManifestV2_v092_before_repeatable_config {path} {
     set ids [expr {[dict exists $d dataset_selection_api.ids] ? [splitList [dict get $d dataset_selection_api.ids]] : {}}]
     foreach id $ids {
         set fields {}
-        foreach f {api_version id type members member_count source_dataset_id source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
+        foreach f {api_version id type members member_count source_dataset_id source_generations source_role x_variable x_variable_id x_unit x_min x_max x_coordinate_space x_display_unit x_display_min x_display_max x_binding_count x_bindings y_variable y_variable_id y_unit y_min y_max producer_module producer_graph producer_variant created_at updated_at} {
             set k "dataset_selection.$id.$f"; if {[dict exists $d $k]} { lappend fields $f [dict get $d $k] }
         }
         if {[llength $fields]} { datasetSelectionRegister $id $fields }

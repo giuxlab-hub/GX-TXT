@@ -39,3 +39,7 @@ Live registered callback queries use declared two-sided numerical differences
 with explicit unavailable masks and share the existing bounded local root owner.
 They are exposed to both Python and Octave Script Jobs; no automatic derivative
 or statistical uncertainty is claimed for opaque callback code.
+
+## Version1.65 selected summaries
+
+`statistics_summary` and `histogram_summary` expose versioned bounded facts through NUMERIC_API_v1. Histogram bins and masks compose the existing public Numeric operations; float means use the supplied C++17 precision adapter and population standard deviation reuses the public residual C binding. See NUMERIC_API_v1.md for exact types, nonfinite/empty behavior, native build requirements and resource limits. Existing operations retain their defaults.

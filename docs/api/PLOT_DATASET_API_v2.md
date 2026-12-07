@@ -310,7 +310,8 @@ limits, without changing data, units or bounds. Explicit stored tick positions
 and labels take priority over `major_step`; an explicit major step disables the
 automatic subdivision-label fallback.
 
-For 2D plots, `axis.x.major_step` is a positive number or blank. On a log10 X
+For 2D plots, `axis.x.major_step`, `axis.y_left.major_step` and
+`axis.y_right.major_step` are positive numbers or blank. On a log10
 axis, `1` places major ticks one decade apart (`0.01`, `0.1`, `1`, `10`, ...);
 on a linear axis it is a linear display-unit step. `axis.x.minor_grid` is
 `off` or `auto`; log10 `auto` draws light dotted subdivisions at `2` through
@@ -892,3 +893,20 @@ Graph Series row filters and `graphSeriesExpandGroups` remain public Tcl Graph
 Series API capabilities. A script may render and rerender a Plot Dataset graph
 after a provider has configured its Graph Series; the bridge currently does
 not register Graph Series mutation operations.
+
+Historical XYZ `deriveSpec` and `loadSpec` reconstruct `cartesian_3d` from the
+existing canonical Variant config and Dataset/Variable bindings, including when
+`derive_if_missing=0`; they never derive 2D panels for an XYZ reference.
+`saveSpec` validates the complete XYZ specification before applying those same
+owners and committing the original Session manifest. Its trusted Tcl result is
+the existing canonical manifest path; registered Python/Octave `save_spec` retains
+integer `1`. An explicit top-level title takes precedence over config.title.
+Existing unrelated XYZ sidecar bytes remain untouched. `readPlot` preserves its
+original 3D raw record and scientific source identity.
+
+The historical Octave 2D renderer requires at least one enabled Left-axis series
+while an enabled Right-axis series remains. API create/apply/save and original
+Series/Source editors refuse disabling, moving or removing the last Left series
+before committing any source or presentation changes; the editor retains the
+draft. Disable Right series first or keep an enabled Left series. Native Plot v4
+continues to support Right-only sources, including newly created specifications.

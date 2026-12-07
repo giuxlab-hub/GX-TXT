@@ -1,0 +1,1276 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+  "source_sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+  "operations": [
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "sampleCatalog",
+      "source_surface_id": "decb0bbb5ad11a7ddc86b9d7f8d232374b51513f098be7031f9975d3920f21a6",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::sampleCatalog",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "raw_signature": "",
+      "request_contract": "no arguments",
+      "result_contract": "All seven ordered original ID\u2192Unicode label strings, no hidden fields or sample computation",
+      "effects_and_lifetime": "Pure original Tcl value function. Fixed module activation only; no Dataset/Document/Session/file/native/GUI/process/scientific kernel authority required by body.",
+      "owner_limits": "No arguments; bounded original seven-entry catalog",
+      "edge_contract": "Exact keys circular_arc/noisy_arc/quadratic_bezier/cubic_bezier/pchip_step/smoothing_wave/fourier_wave in original order; labels preserve B\u00e9zier accents. No sampleDescriptor geometry generation implied.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "sampleCatalog",
+        "arguments": [],
+        "result_contract": "All original ordered sample ID to Unicode label fields; no sample computation",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "match": "def _sample_catalog(",
+          "source_version": "CURRENT_SOURCE",
+          "line": 105,
+          "end_line": 105,
+          "anchor_sha256": "c828a12e50686e12633a516d16037fd0b0325becdd4f1be8e42618ec01900cf9",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+            "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+            "match": "def invoke(",
+            "line": 141,
+            "end_line": 141,
+            "anchor_sha256": "39e73f6ee855cc229aff7aeb76d01525cee00605dd1888949dfa821e8a6acac7",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+          },
+          {
+            "path": "plugins/modules/viewer.dataset_curve_fit/module.ini",
+            "line": 52,
+            "sha256": "bfd7f91dc1bf0f090f483c88cc8443e9d0e184bd0db1d8d9f94e242ef3991b6f",
+            "match": "[public_api.DATASET_CURVE_FIT_API_v1]"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "Exact original owner and source value semantics; typed value forms and frontend transport profiles explicitly qualified, no full cross-language transport alias.",
+      "transport_profile": "CURRENT_SOURCE_QUALIFIED_GENERIC_RESOURCE_ROUTE: newly built/admitted Host::script_bridge generic53 selects generic=true and transfers complete controls through the original ScalarBroker/ResourceManager, captured GUI/Session/source scope and immutable ordinary Job snapshot. The former48KiB complete-request,8192-node and data-NUL checks are finite/default form or legacy context-v1 restrictions, not global caps on this resource route. SDK/control nesting64 and original public codec per-argument depth32, typed Cell/shape validation, resource admission and native3s CPU/256MiB address-space/1MiB file-size budgets remain. The1MiB root receipt check admits a small manifest; the original result reader validates the full owned logical result file by length/SHA. Internal context-v2 commits the complete owning typed receipt tree, including original outer/inner request fields and length-bearing UTF-8/NUL text/keys; it is no script pointer/callback grant. Existing precompiled context-v1 clients retain their finite small-value behavior. Failures return errors, not truncation; there is no unlimited physical-size guarantee. The fixed original sample catalog has seven fields already covered by its recorded finite compiled fixture; no catalog owner/body/schema change is proposed. Historical finite compiled Pure3 receipts and their source context remain historical. Generic owner typed/NUL/Cell/binary and Numeric compose-to-fit receipts establish only their recorded fixtures, not direct compiled full8MiB Pure3 TSV qualification. Existing ordinary Python/Octave8MiB ASCII TSV and finite Unicode/NUL receipts keep their exact source/fixture scope. Full cross-language owner-domain qualification and final C/W06 remain independent; managed ndarray membership alone supplies no text/list reconstruction.",
+      "transport_evidence": [
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "if(depth>64||(++nodes>8192&&!generic))",
+          "reference_purpose": "CURRENT_SHARED_DEPTH64_AND_FINITE_ONLY_NODE_BOUND",
+          "line": 140,
+          "end_line": 140,
+          "anchor_sha256": "1b5d1945cf2c308a7e222c46c756ed5ac23ace3e6e6abd96d4d4406952cd5a35",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "if(!generic&&value.kind==WorkspaceValue::Kind::text",
+          "reference_purpose": "CURRENT_FINITE_ONLY_DATA_NUL_CHECK",
+          "line": 143,
+          "end_line": 143,
+          "anchor_sha256": "1b00376f8637eba53f09980031caeb239c9d25ec471fc351d2d8bab10afbabd8",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "if(!generic&&encoded.size()>49152)",
+          "reference_purpose": "CURRENT_FINITE_ONLY_INLINE_REQUEST_BOUND",
+          "line": 162,
+          "end_line": 162,
+          "anchor_sha256": "5eadff7d3ca535092d794e9bb9dcb795a7214a13f343d6f5ddb082ea79bc9ae1",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "client_request(1,action,request,actions,sizeof(actions)/sizeof(*actions),true)",
+          "reference_purpose": "CURRENT_GENERIC_SCRIPT_BRIDGE_SELECTS_GENERIC_MODE",
+          "line": 182,
+          "end_line": 182,
+          "anchor_sha256": "f890e0ceead8e5d200bf9160f411759e3e54ba71af97dc0d7d2916b9e3f22f93",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 281,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+          "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 276,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "return decode_client_request(raw,error,maximum_bytes=None,maximum_nodes=None)",
+            "reference_purpose": "CURRENT_CAPTURED_GENERIC_DECODE_WITH_ORIGINAL_TYPED_VALIDATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 150,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def begin(self,total,purpose='generic'):",
+          "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 145,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def begin(self,total,purpose='generic'):",
+            "reference_purpose": "CURRENT_ORIGINAL_RESOURCE_MANAGER_FULL_CONTROL_RESERVATION",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose='generic' and closed generic/input_text tracking. This cited generic profile retains original validate_scope, positive exact byte count and total+65536 descendant-lease allocation. ScalarBroker permits generic only for admitted shared Bridge methods; input_text requires separate captured method and GUI value_set admission. No source/runtime/API alias or grant is inferred."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 171,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def seal(self,token):",
+          "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+          "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical.",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 166,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def seal(self,token):",
+            "reference_purpose": "CURRENT_CONTIGUOUS_CONTROL_LENGTH_SHA_SEAL",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba",
+            "current_source_semantic_qualification": "Earlier e703 adds purpose metadata only when purpose is non-generic. The original generic domain still seals the same descriptor+scope after unchanged contiguous byte count and SHA checks; current source is qualified by original captured broker admission, not a user dictionary marker. Prior runtime epochs remain historical."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 283,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def snapshot_request(descriptor,scope,output,action):",
+          "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 278,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def snapshot_request(descriptor,scope,output,action):",
+            "reference_purpose": "CURRENT_CAPTURED_SCOPE_AND_IMMUTABLE_JOB_SNAPSHOT",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 371,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def retain_result(output,receipt):",
+          "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 366,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def retain_result(output,receipt):",
+            "reference_purpose": "CURRENT_LOGICAL_RESULT_INLINE_OR_OWNED_FULL_FILE_AND_ROOT_MANIFEST",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 123,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "path.stat().st_size > 1048576",
+          "reference_purpose": "CURRENT_SMALL_ROOT_RECEIPT_BOUND_NOT_WHOLE_LOGICAL_RESULT"
+        },
+        {
+          "path": "core/python/viewer_bridge_request_v1.py",
+          "line": 127,
+          "sha256": "57be906f0a36db4f0141f0336f1397ed62e657687976d07336c516d48374f32a",
+          "match": "value=result_value(root,value)",
+          "reference_purpose": "CURRENT_RESOLVE_COMPLETE_OWNED_RESULT_AFTER_ROOT_READ"
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 379,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def result_value(output,value):",
+          "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 374,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def result_value(output,value):",
+            "reference_purpose": "CURRENT_FULL_RETAINED_FILE_LENGTH_SHA_AND_DECODE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/python/viewer_bridge_control_v1.py",
+          "line": 390,
+          "sha256": "dd79d22e476ea391801f09ff9d5ba477b2437fcfe2a75416beaa4a05a553c319",
+          "match": "def node_records(value,parent=0",
+          "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/viewer_bridge_control_v1.py",
+            "line": 385,
+            "sha256": "8965f5181bfc63817911af251ab12e503b97a6feafda8897aa32f6d6be8d7236",
+            "match": "def node_records(value,parent=0",
+            "reference_purpose": "CURRENT_COMPLETE_TYPED_NODE_STREAM_WITH_LENGTH_BEARING_UTF8_AND_CELL_SHAPE",
+            "source_commit": "411dca7227f2634562c9bfca1757d400a2adf8ba"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "int gxtxt_viewer_script_bridge_context_v2(",
+          "reference_purpose": "CURRENT_INTERNAL_OWNING_THREAD_CONTEXT_V2_NOT_PUBLIC_SCRIPT_GRANT",
+          "line": 269,
+          "end_line": 269,
+          "anchor_sha256": "cb27c724e643c84ad17f371b7a5cf4e0b0356364fc48e5d46d0ead085251da54",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/development/sdk/trusted_adapter_v1.cpp",
+          "sha256": "3783fd5cb4edbab45fd1454fc84e365185775dbc2932cdb4252e4120ead5e812",
+          "match": "gx::workspace_context.fields[\"script_bridge_result\"]=std::move(bridge_pending)",
+          "reference_purpose": "CURRENT_ATOMIC_COMPLETE_RECEIPT_SUBTREE_COMMIT",
+          "line": 279,
+          "end_line": 279,
+          "anchor_sha256": "c195cc09ffb113edef746cddabf75cf4f2e233892c3b1892f974c3cd1cdbc275",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/python/gxtxt_viewer_native_worker.py",
+          "sha256": "1458b16c1e97420174b0ed5c2cf16be3f155a1313b126465259a882fbc15cfa3",
+          "match": "return dict(cpu_seconds=3, address_space_bytes=256*1024**2",
+          "reference_purpose": "CURRENT_UNCHANGED_NATIVE_EXECUTION_BUDGETS",
+          "line": 104,
+          "end_line": 104,
+          "anchor_sha256": "534fdd0d5e89399304bf8fb1f28a8646664a51872a13e405161636c00907d15b",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "docs/api/CPP_SCRIPT_BRIDGE_FRONTEND_v1.md",
+          "line": 86,
+          "sha256": "bc70869d45c4402df1f3cc2683f9e0cbece634c53f0f91905d1d5f45afacb1de",
+          "match": "Existing precompiled context-v1 clients retain their small-value behavior;",
+          "reference_purpose": "CURRENT_LEGACY_CLIENT_COMPATIBILITY_SCOPE"
+        }
+      ],
+      "historical_transport": {
+        "transport_profile": "OPEN_FULL_CONTRACT_TRANSPORT_GAP: generic C++48KiB complete control,8192nodes/depth64/noNUL and1MiB retained JSON. The actual bounded compiled profile covers all seven catalog fields and five finite exact-owner packets only. Actual8MiB ASCII TSV decode/encode passed separately in Python/Octave, not generic C++; other Unicode source-domain fixtures are finite. Unbounded encoder/full8MiB decoder domains are not declared full-language/full-payload aliases. Managed ndarray membership is not text/list reconstruction.",
+        "scope": "Original finite transport source justification and finite runtime qualification only; no claim about current generic resource/context-v2 implementation",
+        "previous_citation": [
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 117,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(depth>64||++nodes>8192)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 120,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "Typed client text must not contain NUL",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/development/sdk/trusted_adapter_v1.cpp",
+            "line": 139,
+            "sha256": "b019c5b19c003887719427aa83ef59140dd97ff5c4f6dc1a31e60d6f72e72860",
+            "match": "if(encoded.size()>49152)",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_job_v1.py",
+            "line": 71,
+            "sha256": "b86354d5b4f50fc0a063fa2e3e28638c4a7172e7847f07618c4b46ca5ada849f",
+            "match": "if len(raw)>1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_bridge_request_v1.py",
+            "line": 123,
+            "sha256": "607f8e8236159eb97dd96a5b39b0f8b2d8575cbbc141ea430bc9d924fec1e13c",
+            "match": "path.stat().st_size > 1048576",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          {
+            "path": "core/python/viewer_canvas_request_v1.py",
+            "line": 22,
+            "sha256": "e81ad004e63ad7f40c270b0d9dbb2947dcb95086302f675ac652d0fee1ffa390",
+            "match": "len(raw.encode('utf-8')) > 49152",
+            "pinned_git_commit": "d7afa427efcbabb3ba815fa7e92a338d73f91429",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        ]
+      },
+      "runtime_qualification": "Author both-client exact source-owner profile and bounded compiled SDK entry/dispatch\u2192original decoder/validator/generic runner/live Bridge. Installed Viewer admission/Supervisor lifecycle and independent validation not executed or claimed.",
+      "scope": "New pure source-first intake beyond original179; does not close broader Scientific61/Worksheet/Fitter method obligations or union closure.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 260,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::sampleCatalog",
+        "body_sha256": "7a930fcdccb6737c020f27f777180d3871b1e40615c55c0cf6d88b93968f40df",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 260,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::sampleCatalog",
+          "body_sha256": "7a930fcdccb6737c020f27f777180d3871b1e40615c55c0cf6d88b93968f40df",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 260,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::sampleCatalog",
+            "body_sha256": "7a930fcdccb6737c020f27f777180d3871b1e40615c55c0cf6d88b93968f40df",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 260,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::sampleCatalog",
+              "body_sha256": "7a930fcdccb6737c020f27f777180d3871b1e40615c55c0cf6d88b93968f40df"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "accept",
+      "source_surface_id": "23be12702edf427aa69dbbcc636c91377c7d281d5b6e3eb8d0a9c01116aa39c3",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::accept",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "4b36164f26b0120fc6481304a39a0790c7474d48da3e9e7369793b969a50769e",
+      "raw_signature": "key {name {}}",
+      "request_contract": {
+        "raw_signature": "key {name {}}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "original public name text; original trimming and validation apply",
+            "required": false,
+            "default": ""
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original execution-scoped accepted native object ID",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "The original owner validates loaded source, unchanged selection, unaccepted preview, statistics and convergence, then creates an accepted object in its own scene. The lease grants only its original new/close lifetime; returned native integer is meaningful within that lease and is not a raw cross-owner handle.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "accept",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "accept",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "accept",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 21,
+                "end_line": 21,
+                "source_segment_sha256": "ea4ddd71a35784ae87717c97a7c96a29cf59a0016ea9c9b609bffc270f7ed704",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 894,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::accept",
+        "body_sha256": "8da4113a57794578d6f5743a117949898dd85b07725ea2eea534679c4cbdd46b",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 894,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::accept",
+          "body_sha256": "8da4113a57794578d6f5743a117949898dd85b07725ea2eea534679c4cbdd46b",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 894,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::accept",
+            "body_sha256": "8da4113a57794578d6f5743a117949898dd85b07725ea2eea534679c4cbdd46b",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 894,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::accept",
+              "body_sha256": "8da4113a57794578d6f5743a117949898dd85b07725ea2eea534679c4cbdd46b"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "loadSample",
+      "source_surface_id": "a2333fb925bc57453b39b22547c6b6ad7ca38b9e359a639e448f71b847be7b70",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::loadSample",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "8790595f496642ab5b25b51d918ceefc045a976015e18eca1d5f70feb1b428bb",
+      "raw_signature": "key sampleId",
+      "request_contract": {
+        "raw_signature": "key sampleId",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "sample_id",
+            "kind": "one original sampleCatalog ID string",
+            "required": true
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original execution-scoped source native object ID",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original deterministic samplePoints and _replaceSource run inside the lease original scenes; old source token/selection disposal and Workspace capture remain original. The native object return is execution-scoped, not a general geometry capability.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "loadSample",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "loadSample",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "loadSample",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 25,
+                "end_line": 25,
+                "source_segment_sha256": "25cb2bdf937ffa3359255bef0b180637b3636ee8a57c8ecb685961c7afee7b3e",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 383,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::loadSample",
+        "body_sha256": "360ed216e9028fa6216c13a9845a0f8774fbe94ac898ce5ae31ebee65810bfbe",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 383,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::loadSample",
+          "body_sha256": "360ed216e9028fa6216c13a9845a0f8774fbe94ac898ce5ae31ebee65810bfbe",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 383,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::loadSample",
+            "body_sha256": "360ed216e9028fa6216c13a9845a0f8774fbe94ac898ce5ae31ebee65810bfbe",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 383,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::loadSample",
+              "body_sha256": "360ed216e9028fa6216c13a9845a0f8774fbe94ac898ce5ae31ebee65810bfbe"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "preview",
+      "source_surface_id": "0f28eaaf5a8ffc8fb7ce5b8c5956c3add0eff5b2a378cfdde3902e9ec8cfe3bf",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::preview",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "8d0349c270246b7d986761a9ea0e810799a374e45ecffdc84609e066f828996e",
+      "raw_signature": "key model scope domainSpec {degree 2} {initial {}} {options {}}",
+      "request_contract": {
+        "raw_signature": "key model scope domainSpec {degree 2} {initial {}} {options {}}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "model",
+            "kind": "original Numeric/Fitter model identity string",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "kind": "original source point scope all or selected",
+            "required": true
+          },
+          {
+            "name": "domain",
+            "kind": "source string or original min/max/count range, with optional parameter prefix",
+            "required": true
+          },
+          {
+            "name": "degree",
+            "kind": "original integer polynomial degree or model order",
+            "required": false,
+            "default": 2
+          },
+          {
+            "name": "initial",
+            "kind": "original ordered numeric initial parameter vector or empty",
+            "required": false,
+            "default": []
+          },
+          {
+            "name": "options",
+            "kind": "complete original owner-validated option dictionary",
+            "required": false,
+            "default": {}
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Complete original preview; native IDs belong only to this lease",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner validates source/selection/Session, exact rows, options and statistical assumptions, and delegates existing workers to Numeric. Full unchanged result is available as source_tcl_utf8; the nested convenience projection is not claimed as complete typed schema equivalence. Native result fields belong to this lease; no scene authority can be forged by passing them to another owner.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "preview",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "preview",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "preview",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 27,
+                "end_line": 27,
+                "source_segment_sha256": "866c002be5c630c0599b69395edb76ddd6eee2bcb90944214b8b7e26a4c5aa0b",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 730,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::preview",
+        "body_sha256": "3a4ae6ab0922f3d2d672ea0a94a1567e9988f172705b44fd5c118f43ee29f9d3",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 730,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::preview",
+          "body_sha256": "3a4ae6ab0922f3d2d672ea0a94a1567e9988f172705b44fd5c118f43ee29f9d3",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 730,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::preview",
+            "body_sha256": "3a4ae6ab0922f3d2d672ea0a94a1567e9988f172705b44fd5c118f43ee29f9d3",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 730,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::preview",
+              "body_sha256": "3a4ae6ab0922f3d2d672ea0a94a1567e9988f172705b44fd5c118f43ee29f9d3"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "publishFitDataset",
+      "source_surface_id": "f3b05f5f89dd5169d9b9d2dcdfa366b223761c5c68a3c487e829659f0e8b3d71",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::publishFitDataset",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "21ca78e9feda3f063f9485e510c60be57c70b7dbf4508cd96ca1f947cad826fa",
+      "raw_signature": "key name {fitId \"\"}",
+      "request_contract": {
+        "raw_signature": "key name {fitId \"\"}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "original public name text; original trimming and validation apply",
+            "required": true
+          },
+          {
+            "name": "fit_id",
+            "kind": "accepted native integer ID or logical fit ID string, or empty for current preview",
+            "required": false,
+            "default": ""
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original canonical fit publication receipt",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner uses this lease preview or retained accepted record and current Session, validates metadata, opens canonical Dataset Publication writer/readers, appends owned fitted geometry/prediction pages and closes/aborts through its original handlers. No arbitrary publication path or module context is supplied by a client.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "publishFitDataset",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "publishFitDataset",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "publishFitDataset",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 28,
+                "end_line": 28,
+                "source_segment_sha256": "b48f19957cca49703054ac92ddc11accd085b9a7cf55ea418467fdf8be9b5ae5",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 1755,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::publishFitDataset",
+        "body_sha256": "6eebbce3e08ded9c23c9fadb6f8c479a28eff98260f5c79a36cb223acbdcae22",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 1755,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::publishFitDataset",
+          "body_sha256": "8f05034c68da3e65dd7d1538741b720dbab82866dffb7b8fa5a8d658a893f1fa",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 1755,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::publishFitDataset",
+            "body_sha256": "8f05034c68da3e65dd7d1538741b720dbab82866dffb7b8fa5a8d658a893f1fa",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 1755,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::publishFitDataset",
+              "body_sha256": "8f05034c68da3e65dd7d1538741b720dbab82866dffb7b8fa5a8d658a893f1fa"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "publishSampleDataset",
+      "source_surface_id": "fb58e7a7721106f50b7fa05de88503ee904d406dd48e59e6cd0437ccf90fbc2c",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::publishSampleDataset",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "8dc73b78a4b03e7e96e745b8468ae751eafdfeac045cf3b6601c673fcd296a50",
+      "raw_signature": "sampleId name",
+      "request_contract": {
+        "raw_signature": "sampleId name",
+        "typed_arguments": [
+          {
+            "name": "sample_id",
+            "kind": "one original sampleCatalog ID string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "original public name text; original trimming and validation apply",
+            "required": true
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original deterministic sample publication receipt",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original fixed deterministic samplePoints/descriptor publisher uses current Session, nonempty trimmed public name, fixed scientific producer viewer.dataset_curve_fit and canonical Dataset Namespace/Publication Prepare/Open/Declare/Append/Finalize with original Abort cleanup. It does not accept a caller producer/path and does not impersonate a private Module context.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "publishSampleDataset",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "publishSampleDataset",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "publishSampleDataset",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 19,
+                "end_line": 19,
+                "source_segment_sha256": "8bba0f1d4c2079b011427fe899d3eed5a4d53f2537b81654fd159f25af4d7bac",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 1903,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::publishSampleDataset",
+        "body_sha256": "378dac8d411ae54029e956f8ef3f38497e60abf9e21bbe715d247a6cd2f73660",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 1892,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::publishSampleDataset",
+          "body_sha256": "378dac8d411ae54029e956f8ef3f38497e60abf9e21bbe715d247a6cd2f73660",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 1892,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::publishSampleDataset",
+            "body_sha256": "378dac8d411ae54029e956f8ef3f38497e60abf9e21bbe715d247a6cd2f73660",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 1892,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::publishSampleDataset",
+              "body_sha256": "378dac8d411ae54029e956f8ef3f38497e60abf9e21bbe715d247a6cd2f73660"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "sampleDescriptor",
+      "source_surface_id": "c85ad55fdb5806bbc27377578b95c15c8002046ccdc4ec823be6ee258102d71c",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::sampleDescriptor",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "original_definition_sha256": "2502d43d10c5869bd3574f0afc690d97caab37a94c576f2401a05404c63ebe0f",
+      "raw_signature": "sampleId",
+      "request_contract": {
+        "raw_signature": "sampleId",
+        "typed_arguments": [
+          {
+            "name": "sample_id",
+            "kind": "one original sampleCatalog ID string",
+            "required": true
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Complete original sample metadata without generating samples",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original deterministic metadata owner validates one of its exact seven sample IDs and returns full axes, generator parameters, producer metadata, Numeric model provenance and expected-result constraints. The typed facet explicitly declares text versus numeric scalars/vectors/matrices from this source schema; no sample generation, fitting or Dataset publication occurs.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "sampleDescriptor",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "DATASET_CURVE_FIT_API_v1",
+            "operation": "sampleDescriptor",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "registered_map": {
+              "map": "SPECS",
+              "operation": "sampleDescriptor",
+              "definition": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 14,
+                "end_line": 34,
+                "source_segment_sha256": "3b6ff2b8b6fd9f1d462b447478e0b9616ffc892e1af6d001afcc28ca8d3555c8",
+                "hash_convention": "python_ast_node_source_utf8"
+              },
+              "entry_value": {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 18,
+                "end_line": 18,
+                "source_segment_sha256": "3a5fe5eed17d156c9455ced027d64f239dde429fd28503b954efb212ca4ff401",
+                "hash_convention": "python_ast_node_source_utf8"
+              }
+            },
+            "dispatch": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+                "sha256": "a97db6dbb9c2d89f999cc162c04e6b0a465f544989059e5b928d51867a5d0a1b",
+                "line": 141,
+                "end_line": 386,
+                "source_segment_sha256": "e7028f00f473d5fb8d49ab619108ec223e4f4738f73c233917b9efcff5aea50e",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "delegate": [
+              {
+                "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+                "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b",
+                "line": 220,
+                "end_line": 266,
+                "source_segment_sha256": "1ccaf8ee445f3188c56ce18c9d460ff7bc010169d65fb25b646606f6cb04d164",
+                "hash_convention": "python_ast_node_source_utf8",
+                "symbol": "invoke"
+              }
+            ],
+            "registration_linkage": "Original scientific43 OPERATIONS comprehension from SPECS and exact original membership/delegation branch."
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+        "line": 263,
+        "sha256": "d2857ecf8a2ee011d55a4639c4cb668914140b2d09d0fd1d5a492150940dc3e8",
+        "owner_symbol": "::GX::DatasetCurveFit::sampleDescriptor",
+        "body_sha256": "a5c1cf4a7c99e4564816c724db3a8e733bbd0e7246ef1a1cfbd58c684a70aaf0",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+          "line": 263,
+          "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+          "owner_symbol": "::GX::DatasetCurveFit::sampleDescriptor",
+          "body_sha256": "a5c1cf4a7c99e4564816c724db3a8e733bbd0e7246ef1a1cfbd58c684a70aaf0",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+            "line": 263,
+            "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+            "owner_symbol": "::GX::DatasetCurveFit::sampleDescriptor",
+            "body_sha256": "a5c1cf4a7c99e4564816c724db3a8e733bbd0e7246ef1a1cfbd58c684a70aaf0",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.tcl",
+              "line": 263,
+              "sha256": "3ae105b0013aff5ab06755aea25018b246a28ffbd76da1eddb2899e023294340",
+              "owner_symbol": "::GX::DatasetCurveFit::sampleDescriptor",
+              "body_sha256": "a5c1cf4a7c99e4564816c724db3a8e733bbd0e7246ef1a1cfbd58c684a70aaf0"
+            },
+            "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+          },
+          "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+        },
+        "coverage_qualification": "Current composed source only. Historical runtime evidence retains its original lineage; current independent science and GUI acceptance remains required."
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/viewer.dataset_curve_fit/api/dataset_curve_fit_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "f0b5e1819bc92eea669d277dcd22fe93ffdb7a3547ddce2f555cf3ed866ae4d1",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule.",
+  "gxcf013_lifecycle_scope": {
+    "correction": "Diagnostic pre-computation allocates its original empty Document owner without recording a busy History state.",
+    "existing_owner": "::GX::DatasetCurveFit::_ensureDocumentOwner",
+    "final_successful_UI_save": "Existing _saveState remains after _operationEnd.",
+    "History_Session_Document_guards_changed": false,
+    "CORE_changed": false,
+    "public_signatures_decisions_and_transport_unchanged": true,
+    "post_fix_GUI_TECH_SCI_acceptance": "pending; source reconciliation is not runtime or scientific acceptance"
+  }
+}

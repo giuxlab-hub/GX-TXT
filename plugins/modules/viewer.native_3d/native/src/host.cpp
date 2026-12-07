@@ -28,6 +28,7 @@
 #include <vtkPolyData.h>
 #include <vtkPolyDataMapper.h>
 #include <vtkProperty.h>
+#include <vtkPropPicker.h>
 #include <vtkRenderWindow.h>
 #include <vtkRenderWindowInteractor.h>
 #include <vtkRenderer.h>
@@ -52,6 +53,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <iomanip>
+#include <limits>
 #include <cmath>
 #include <mutex>
 #include <map>
@@ -215,6 +218,7 @@ struct Host {
     struct ScientificLayer {
         vtkSmartPointer<vtkActor> surface;
         vtkSmartPointer<vtkActor> vectors;
+        int dataset_cell_dimension{-1};
     };
     std::map<std::string, ScientificLayer> scientific_layers;
     std::optional<gx3d_repeat::Proposal> repeat_proposal;
@@ -393,16 +397,21 @@ struct Host {
         std::cout << "{\"event\":\"lod\",\"name\":\"" << name << "\",\"triangles\":" << triangles
                   << ",\"instances\":" << instances << "}" << std::endl;
     }
-    void camera_event() {
+    void camera_event(bool restored = false) {
         auto* camera = renderer->GetActiveCamera();
         double p[3], t[3], u[3];
         camera->GetPosition(p); camera->GetFocalPoint(t); camera->GetViewUp(u);
-        std::cout << "{\"event\":\"camera\",\"position\":[" << p[0] << ',' << p[1] << ',' << p[2]
+        // The retained Viewer scene must round-trip the actual native pose.
+        const auto precision = std::cout.precision();
+        std::cout << std::setprecision(std::numeric_limits<double>::max_digits10)
+                  << "{\"event\":\"camera\"" << (restored ? ",\"restored\":1" : "")
+                  << ",\"position\":[" << p[0] << ',' << p[1] << ',' << p[2]
                   << "],\"target\":[" << t[0] << ',' << t[1] << ',' << t[2]
                   << "],\"up\":[" << u[0] << ',' << u[1] << ',' << u[2]
                   << "],\"projection\":\"" << (camera->GetParallelProjection() ? "orthographic" : "perspective")
                   << "\",\"parallel_scale\":" << camera->GetParallelScale()
                   << ",\"view_angle_deg\":" << camera->GetViewAngle() << "}" << std::endl;
+        std::cout.precision(precision);
     }
     void preset(const std::string& name) {
         auto* camera = renderer->GetActiveCamera();
@@ -670,6 +679,34 @@ struct Host {
                   << ",\"primitive\":\"" << json_text(primitive)
                   << "\",\"vector\":\"" << json_text(vector) << "\"}" << std::endl;
     }
+    vtkSmartPointer<vtkCellPicker> pick_dataset_primitive(int x, int y, bool& on_primitive) {
+        on_primitive = false;
+        const auto eligible = [](const auto& entry) {
+            return entry.second.dataset_cell_dimension >= 0 && entry.second.surface->GetVisibility();
+        };
+        if (std::none_of(scientific_layers.begin(),scientific_layers.end(),eligible)) return nullptr;
+
+        // Only the frontmost rendered actor can claim a visible line or point pixel.
+        vtkNew<vtkPropPicker> raster;
+        if (!raster->Pick(x,y,0,renderer)) return nullptr;
+        auto selected = std::find_if(scientific_layers.begin(),scientific_layers.end(),
+            [&](const auto& entry) { return eligible(entry) && entry.second.surface == raster->GetActor(); });
+        if (selected == scientific_layers.end()) return nullptr;
+        on_primitive = true;
+        const auto& layer = selected->second;
+        auto* property = layer.surface->GetProperty();
+        double width = layer.dataset_cell_dimension == 0 ? property->GetPointSize() : property->GetLineWidth();
+        auto* size = renderer->GetSize();
+        double diagonal = std::hypot(size[0],size[1]);
+        if (diagonal <= 0) return nullptr;
+        auto geometric = vtkSmartPointer<vtkCellPicker>::New();
+        geometric->PickFromListOn();
+        geometric->AddPickList(layer.surface);
+        // Half the drawn width and pixel rounding, expressed as a viewport fraction.
+        geometric->SetTolerance((width * 0.5 + 1.0) / diagonal);
+        if (!geometric->Pick(x,y,0,renderer) || geometric->GetCellId() < 0) return nullptr;
+        return geometric;
+    }
     void add_dataset_points(const std::string& value) {
         std::istringstream input(value);
         std::string id, path_hex, extra;
@@ -750,6 +787,7 @@ struct Host {
         ScientificLayer layer;
         layer.surface = vtkSmartPointer<vtkActor>::New();
         layer.surface->SetMapper(layer_mapper);
+        layer.dataset_cell_dimension = primitive == "points" ? 0 : 1;
         layer.surface->GetProperty()->SetPointSize(4.0);
         if (primitive == "trajectory") layer.surface->GetProperty()->SetLineWidth(3.0);
         layer.surface->GetProperty()->SetColor(0.1,0.8,1.0);
@@ -1360,7 +1398,13 @@ struct Host {
             std::string kind, extra;
             for (double& item : number) if (!(input >> item) || !std::isfinite(item))
                 throw std::runtime_error("invalid saved camera vector");
-            if (!(input >> kind) || (input >> extra) || (kind != "perspective" && kind != "orthographic") ||
+            if (!(input >> kind)) throw std::runtime_error("missing saved camera projection");
+            bool restore = false;
+            if (input >> extra) {
+                if (extra != "restore" || (input >> extra)) throw std::runtime_error("invalid camera command suffix");
+                restore = true;
+            }
+            if ((kind != "perspective" && kind != "orthographic") ||
                 number[9] <= 0 || number[10] <= 0 ||
                 (number[0] == number[3] && number[1] == number[4] && number[2] == number[5]))
                 throw std::runtime_error("invalid saved camera state");
@@ -1371,7 +1415,7 @@ struct Host {
             camera->SetParallelScale(number[9]);
             camera->SetViewAngle(number[10]);
             camera->SetParallelProjection(kind == "orthographic");
-            renderer->ResetCameraClippingRange(); window->Render(); camera_event();
+            renderer->ResetCameraClippingRange(); window->Render(); camera_event(restore);
         } else if (verb == "MODE") {
             if (value != "surface" && value != "wireframe" && value != "surface_edges")
                 throw std::runtime_error("invalid display mode");
@@ -1626,18 +1670,38 @@ public:
                 host->camera_event();
             } else if (event == vtkCommand::LeftButtonPressEvent) {
                 int* xy=host->interactor->GetEventPosition();
-                if (host->picker->Pick(xy[0],xy[1],0,host->renderer)) {
-                    double* position=host->picker->GetPickPosition();
-                    double* normal=host->picker->GetPickNormal();
-                    const auto* picked=host->picker->GetActor();
+                bool on_primitive = false;
+                auto hit = host->pick_dataset_primitive(xy[0],xy[1],on_primitive);
+                if (!on_primitive && host->picker->Pick(xy[0],xy[1],0,host->renderer))
+                    hit = host->picker.GetPointer();
+                if (hit) {
+                    double* position=hit->GetPickPosition();
+                    const auto* picked=hit->GetActor();
                     std::string source="primary";
-                    for (const auto& layer : host->scientific_layers)
-                        if (picked == layer.second.surface.GetPointer()) source=layer.first;
-                    std::cout << "{\"event\":\"pick\",\"cell_id\":" << host->picker->GetCellId()
-                              << ",\"point_id\":" << host->picker->GetPointId()
+                    const char* actor_kind = "display";
+                    if (picked == host->actor.GetPointer() ||
+                        (host->repeat_accepted && picked == host->repeat_actor.GetPointer()) ||
+                        std::any_of(host->glyph_actors.begin(), host->glyph_actors.end(),
+                            [picked](const auto& actor) { return picked == actor.GetPointer(); })) {
+                        actor_kind = "primary";
+                    }
+                    for (const auto& layer : host->scientific_layers) {
+                        if (picked == layer.second.surface.GetPointer()) {
+                            if (layer.second.dataset_cell_dimension >= 0 && !on_primitive) return;
+                            source = layer.first;
+                            actor_kind = "layer";
+                            break;
+                        }
+                    }
+                    std::cout << "{\"event\":\"pick\",\"cell_id\":" << hit->GetCellId()
+                              << ",\"point_id\":" << hit->GetPointId()
                               << ",\"position\":[" << position[0] << ',' << position[1] << ',' << position[2]
-                              << "],\"normal\":[" << normal[0] << ',' << normal[1] << ',' << normal[2]
-                              << "],\"source\":\"" << json_text(source) << "\"}" << std::endl;
+                              << "],\"normal\":[";
+                    if (!on_primitive) {
+                        const auto* normal = hit->GetPickNormal();
+                        std::cout << normal[0] << ',' << normal[1] << ',' << normal[2];
+                    }
+                    std::cout << "],\"actor_kind\":\"" << actor_kind << "\",\"source\":\"" << json_text(source) << "\"}" << std::endl;
                 }
             } else if (event == vtkCommand::KeyPressEvent) {
                 const std::string key = host->interactor->GetKeySym();

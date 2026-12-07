@@ -1,7 +1,9 @@
+# Script Bridge operation policy: document_edit_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Subordinate of document_source_api_v1. Dataset/File Publication and managed
 # resources retain all persistence, transaction, permission and blob ownership.
 namespace eval ::GX::DocumentSource {variable editors {};variable editorSerial 0}
+source [file join [file dirname [info script]] document_mount_prepare_v1.tcl]
 proc ::GX::documentSourceApiInfo {} {
     return [dict create api_id DOCUMENT_SOURCE_API_v1 api_version 1 operations {describe read write} \
         host_operations {documentEditorMount documentEditorCommand markupRenderStringToWidget markdownNavigationContext markupNavigationInspect markupNavigationFollow} text_bytes_max 4194304 \
@@ -111,7 +113,17 @@ proc ::GX::_datasetDocumentAssetOwnerCloseForImport {owner} {
 # carrier retires. This is an ordinary existing resource-owner payload, with no
 # Markdown body, byte copy, serialized capability or new retention registry.
 proc ::GX::datasetDocumentAssetOwnerRetain {capability assets {owner {}}} {
-    if {$owner eq {} && $assets eq {}} {return {}}
+    return [_datasetDocumentAssetOwnerRetain $capability $assets $owner {}]
+}
+# The writable resource map follows the current draft. Its saved baseline can
+# retain older immutable versions of the same logical image independently.
+proc ::GX::_documentEditorRetainAssets {capability owner draft baseline} {
+    _documentAssetsValidate $draft
+    set retained [datasetPublicationV2DictDefault $baseline assets {}]
+    return [_datasetDocumentAssetOwnerRetain $capability $retained $owner [dict create assets $draft]]
+}
+proc ::GX::_datasetDocumentAssetOwnerRetain {capability assets owner activeMap} {
+    if {$owner eq {} && $assets eq {} && [datasetPublicationV2DictDefault $activeMap assets {}] eq {}} {return {}}
     set actor [_documentActor $capability]
     if {[catch {dict size $assets} count] || $count>64} {error {Editor retention is bounded to64 draft/baseline image references}}
     set total 0
@@ -120,13 +132,13 @@ proc ::GX::datasetDocumentAssetOwnerRetain {capability assets {owner {}}} {
         set bytes [dict get $checked size_bytes];incr total $bytes
         if {$bytes>4194304 || $total>33554432} {error {Editor retention exceeds its two-snapshot image budget}}
     }
-    if {$owner eq {} && $assets eq {}} {return {}}
     set created [expr {$owner eq {}}]
     if {$created} {set owner [datasetDocumentAssetOwnerCreate $capability {operation document_draft_retain}]}
     try {
         _datasetDocumentAssetOwnerValidate $actor $owner
         set document [dict get $owner document_id]
         set payload [dict get [interactiveDocumentRead $document] payload]
+        set payload [dict merge $payload $activeMap]
         dict set payload retained_assets $assets
         interactiveDocumentUpdate $document $payload
         return $owner
@@ -298,11 +310,16 @@ proc ::GX::documentEditorMount {parent options} {
     set baseline {};set text [dict get $options initial];set assets [dict get $options assets]
     set id [dict get $options dataset_id]
     if {$id ne {}} {
-        set baseline [datasetDocumentDescribe $id [dict create capability [dict get $options capability]]]
-        set read [datasetDocumentRead $id]
-        if {[dict get $options mode] eq {editable}} {set read [datasetDocumentRead $id 4194304];if {![dict get $read complete]} {error {Document exceeds the complete editable4MiB bound}}}
+        set prepared [::GX::DocumentMount::binding $parent $options]
+        if {$prepared ne {}} {
+            set baseline [dict get $prepared baseline];set read [dict get $prepared read]
+        } else {
+            set baseline [datasetDocumentDescribe $id [dict create capability [dict get $options capability]]]
+            set read [datasetDocumentRead $id]
+            if {[dict get $options mode] eq {editable}} {set read [datasetDocumentRead $id 4194304];if {![dict get $read complete]} {error {Document exceeds the complete editable4MiB bound}}}
+            if {[datasetRevisionToken $id] ne [dict get $baseline revision]} {error {Document changed before mounting}}
+        }
         set text [dict get $read source];set assets [dict get $baseline assets]
-        if {[datasetRevisionToken $id] ne [dict get $baseline revision]} {error {Document changed before mounting}}
     }
     if {![winfo exists $parent]} {ttk::frame $parent}
     dict set editors $handle [dict create parent $parent options $options baseline $baseline baseline_text $text \
@@ -324,7 +341,10 @@ proc ::GX::documentEditorMount {parent options} {
             dict set editors $handle source $source
         } elseif {$pane eq {associated_source}} {
             if {$id eq {} || ![llength [info commands ::GX::sourceNoteSource]]} {set message {No associated source is available.}
-            } elseif {[catch {set associated [sourceNoteSource $id]} message]} {
+            } elseif {[catch {
+                set local [::GX::DocumentMount::associatedSource $parent]
+                if {$local ne {}} {set associated [dict get $local source]} else {set associated [sourceNoteSource $id]}
+            } message]} {
                 set message "Associated source unavailable: $message"
             } else {
                 if {[dict get $associated state] eq {current}} {
@@ -333,7 +353,18 @@ proc ::GX::documentEditorMount {parent options} {
                     dict set editors $handle source $source;set message {}
                 } else {set message [dict get $associated diagnostic]}
             }
-            if {$message ne {}} {ttk::label $parent.unavailable -text $message -wraplength 500;pack $parent.unavailable -fill both -expand 1 -padx 12 -pady 12}
+            if {$message ne {}} {
+                # Keep the diagnostic viewport usable beside other document panes.
+                # It is presentation only, never a source or rendered document.
+                text $parent.unavailable -wrap word -exportselection 0 -takefocus 1
+                $parent.unavailable insert end $message
+                $parent.unavailable configure -state disabled
+                ttk::scrollbar $parent.unavailableScroll -command [list $parent.unavailable yview]
+                $parent.unavailable configure -yscrollcommand [list $parent.unavailableScroll set]
+                pack $parent.unavailableScroll -side right -fill y
+                pack $parent.unavailable -fill both -expand 1
+                uiTextEditingAttach [winfo toplevel $parent] [list $parent.unavailable]
+            }
         } elseif {$pane in {rendered metadata}} {
             text $parent.content -wrap word -state disabled -exportselection 0
             ttk::scrollbar $parent.scroll -command [list $parent.content yview]
@@ -363,7 +394,7 @@ proc ::GX::documentEditorMount {parent options} {
         bind $parent.navigationStatus <Configure> [list $parent.navigationStatus configure -wraplength %w]
     }
     bind $parent <Destroy> +[list ::GX::_documentEditorDestroyed $handle %W]
-    if {[dict get $options mode] eq {editable} && [dict size $assets]} {dict set editors $handle asset_owner [datasetDocumentAssetOwnerRetain [dict get $options capability] $assets]}
+    if {[dict get $options mode] eq {editable} && [dict size $assets]} {dict set editors $handle asset_owner [_documentEditorRetainAssets [dict get $options capability] {} $assets $baseline]}
     return $handle
 }
 proc ::GX::_documentEditorNavigationMessage {handle message} {
@@ -375,6 +406,8 @@ proc ::GX::_documentEditorNavigationContext {handle} {
     set record [_documentEditorRecord $handle];set baseline [dict get $record baseline]
     if {![dict exists $baseline dataset_id] || [dict get $baseline dataset_id] eq {}} {return {}}
     set options [dict create status_command [list ::GX::_documentEditorNavigationMessage $handle]]
+    set prepared [::GX::DocumentMount::navigation $handle $options]
+    if {$prepared ne {}} {return $prepared}
     if {[catch {set context [markdownNavigationContext dataset [dict get $baseline dataset_id] $options]} reason]} {
         # Source/Session loss removes navigation authority, never the user's
         # visible editable draft or its normal source/Undo lifecycle.
@@ -503,10 +536,7 @@ proc ::GX::documentEditorCommand {handle operation {request {}}} {
             set destination [datasetPublicationV2DictDefault $request destination_id {}]
             if {$destination ne {}} {datasetPublicationV2ValidateId dataset $destination}
             if {$saved ne {} && [dict exists $saved assets]} {_documentAssetsValidate [dict get $saved assets]}
-            set retained {};set serial 0
-            dict for {name reference} $assets {dict set retained draft[incr serial] $reference}
-            if {$saved ne {} && [dict exists $saved assets]} {dict for {name reference} [dict get $saved assets] {dict set retained baseline[incr serial] $reference}}
-            set owner [datasetDocumentAssetOwnerRetain [dict get $options capability] $retained [dict get $record asset_owner]]
+            set owner [_documentEditorRetainAssets [dict get $options capability] [dict get $record asset_owner] $assets $saved]
             dict set editors $handle asset_owner $owner
             sourceSurfaceSet $source $restored
             dict set editors $handle assets $assets;dict set editors $handle baseline $saved
@@ -547,7 +577,7 @@ proc ::GX::documentEditorCommand {handle operation {request {}}} {
         new {
             if {!$editable} {error {Document is read-only}}
             if {[_documentEditorDirty $record $text] && ![datasetPublicationV2DictDefault $request discard_confirmed 0]} {error {Unsaved document draft; review Save/Discard/Cancel before New}}
-            dict set editors $handle asset_owner [datasetDocumentAssetOwnerRetain [dict get $options capability] {} [dict get $record asset_owner]]
+            dict set editors $handle asset_owner [_documentEditorRetainAssets [dict get $options capability] [dict get $record asset_owner] {} {}]
             sourceSurfaceSet $source {};dict set editors $handle baseline {};dict set editors $handle baseline_text {};dict set editors $handle assets {}
             markupSourceChanged $source
         }
@@ -558,7 +588,7 @@ proc ::GX::documentEditorCommand {handle operation {request {}}} {
             set read [datasetDocumentRead [dict get $request dataset_id] 4194304]
             if {![dict get $read complete]} {error {Document exceeds the complete editable4MiB bound}}
             if {[datasetRevisionToken [dict get $request dataset_id]] ne [dict get $description revision]} {error {Document changed before opening}}
-            set retained [datasetDocumentAssetOwnerRetain [dict get $options capability] [dict get $description assets] [dict get $record asset_owner]]
+            set retained [_documentEditorRetainAssets [dict get $options capability] [dict get $record asset_owner] [dict get $description assets] $description]
             sourceSurfaceSet $source [dict get $read source]
             dict set editors $handle asset_owner $retained
             dict set editors $handle baseline $description;dict set editors $handle baseline_text [dict get $read source]
@@ -567,6 +597,9 @@ proc ::GX::documentEditorCommand {handle operation {request {}}} {
         }
         save_existing - publish_new {
             if {!$editable} {error {Document is read-only}}
+            if {$operation eq {save_existing} && $id eq {}} {
+                error {This draft has no associated Dataset to update.}
+            }
             set save [dict create mode [expr {$operation eq {save_existing}?{replace_existing}:{new}}] \
                 dataset_id [expr {$operation eq {save_existing}?$id:[dict get $request dataset_id]}] text $text \
                 expected_session [dict get $record session] assets [dict get $record assets]]

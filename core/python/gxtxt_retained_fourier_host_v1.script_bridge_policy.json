@@ -1,0 +1,169 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_retained_fourier_host_v1.py",
+  "source_sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext___init__",
+      "owner_symbol": "FourierContext.__init__",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.__init__",
+        "source_version": "CURRENT_SOURCE",
+        "line": 26,
+        "end_line": 75,
+        "body_sha256": "34fd02a6444ed41642cfe40e652ce7c5d86363be163362a017ea4b064cbe81e7",
+        "definition_sha256": "23586392951c94f9357ed471124ee9eb2d9c52466afe14b59439a91579062752",
+        "function_sha256": "23586392951c94f9357ed471124ee9eb2d9c52466afe14b59439a91579062752",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext__make_owner",
+      "owner_symbol": "FourierContext._make_owner",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext._make_owner",
+        "source_version": "CURRENT_SOURCE",
+        "line": 77,
+        "end_line": 79,
+        "body_sha256": "d3b179a637df361166e337ea73128ab43070befbe041ea2096f2e30ddb64bdd1",
+        "definition_sha256": "d81922f41e766702e49a588c455969f07e5e82dfc59d3b508dd326fb569b898a",
+        "function_sha256": "d81922f41e766702e49a588c455969f07e5e82dfc59d3b508dd326fb569b898a",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext_admit_function",
+      "owner_symbol": "FourierContext.admit_function",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.admit_function",
+        "source_version": "CURRENT_SOURCE",
+        "line": 131,
+        "end_line": 141,
+        "body_sha256": "5762586ba8bbaab43d3066eedbedb4c4e055b6a2b5715e4fc4ff206c246289c2",
+        "definition_sha256": "f0d4761a52ca7ea2548f5c0ac5c3cd38b9f62abac4b4958ed291310b4e084caf",
+        "function_sha256": "f0d4761a52ca7ea2548f5c0ac5c3cd38b9f62abac4b4958ed291310b4e084caf",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext_bind_publication",
+      "owner_symbol": "FourierContext.bind_publication",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.bind_publication",
+        "source_version": "CURRENT_SOURCE",
+        "line": 143,
+        "end_line": 146,
+        "body_sha256": "d0ac223c2a3e67c442212a1c3621b0a269223a58a02d80d69cac64fc99b0c03b",
+        "definition_sha256": "324e68bbe5a0c0976115146986fce0026fb1c98a937a52d27c699c517f003aa6",
+        "function_sha256": "324e68bbe5a0c0976115146986fce0026fb1c98a937a52d27c699c517f003aa6",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext_construct",
+      "owner_symbol": "FourierContext.construct",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.construct",
+        "source_version": "CURRENT_SOURCE",
+        "line": 90,
+        "end_line": 108,
+        "body_sha256": "56a972134ebcad509f2ce1245646f8e3be20ab483d2dd443dcd2f2b1e1a76dda",
+        "definition_sha256": "cdf65864366c8e245f17aece3b066ddcc8db964335aae42701ee8bbfc7f9c001",
+        "function_sha256": "cdf65864366c8e245f17aece3b066ddcc8db964335aae42701ee8bbfc7f9c001",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext_decode_function",
+      "owner_symbol": "FourierContext.decode_function",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.decode_function",
+        "source_version": "CURRENT_SOURCE",
+        "line": 110,
+        "end_line": 129,
+        "body_sha256": "a7624a6cd7bd5c8f100cc2011bab28bad57dbd46950313d3e2d23faf015a6316",
+        "definition_sha256": "4863482f7f064300d392a25b58adc544aa4b5fc416817ea41a8243da68a8aa61",
+        "function_sha256": "4863482f7f064300d392a25b58adc544aa4b5fc416817ea41a8243da68a8aa61",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_fourier_context_FourierContext_description",
+      "owner_symbol": "FourierContext.description",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Requires the installed Fourier Function provider and the original registered Function host context.",
+      "source": {
+        "path": "core/python/gxtxt_retained_fourier_host_v1.py",
+        "sha256": "78a9f1535bc51c01fb0111462396e26fbe8012ac074eeada714093cb41813fce",
+        "owner_symbol": "FourierContext.description",
+        "source_version": "CURRENT_SOURCE",
+        "line": 81,
+        "end_line": 88,
+        "body_sha256": "e101b1f5bd972952d4d831b233105e1f5095669c9c9546a67d0676e1b84137bb",
+        "definition_sha256": "a9848835928810c9afd55785cc38ce9219cb990ba1bfd4672dc821147f994efb",
+        "function_sha256": "a9848835928810c9afd55785cc38ce9219cb990ba1bfd4672dc821147f994efb",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      }
+    }
+  ]
+}

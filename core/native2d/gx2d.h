@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: gx2d.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 #ifndef GX2D_H
 #define GX2D_H
 
@@ -399,8 +402,7 @@ GX2D_API gx2d_status gx2d_copy_affine_objects(gx2d_scene *, const gx2d_id *,
     size_t, const double matrix[6], gx2d_id *, size_t, size_t *);
 /* Copy series retain native definitions and preserve sources. Rectangular
  * positions use rows*columns; circular positions use count and radians.
- * include_origin=0 omits position zero. Maximum 10,000 result objects and
- * 8,000,000 copied display vertices; the complete operation is atomic. */
+ * include_origin=0 omits position zero. The complete operation is atomic. */
 typedef struct {
     int circular, include_origin, rotate_geometry;
     size_t rows, columns, positions;
@@ -409,6 +411,20 @@ typedef struct {
 } gx2d_series_spec;
 GX2D_API gx2d_status gx2d_series_create(gx2d_scene *,const gx2d_id *,size_t,
     const gx2d_series_spec *,gx2d_id *objects,gx2d_id *sources,size_t capacity,size_t *count);
+GX2D_API gx2d_status gx2d_series_create_bounded(gx2d_scene *,const gx2d_id *,size_t,
+    const gx2d_series_spec *,size_t object_budget,size_t point_budget, /* 0 is unlimited */
+    gx2d_id *objects,gx2d_id *sources,size_t capacity,size_t *count);
+/* Rectangular series with an affine frame and optional exact host translations
+ * in that frame. Otherwise the two basis vectors define the translations. */
+typedef struct {
+    gx2d_point basis[2];
+    double frame[6];
+    const gx2d_point *translations;
+    size_t translation_count;
+} gx2d_lattice_spec;
+GX2D_API gx2d_status gx2d_lattice_series_create(gx2d_scene *,const gx2d_id *,size_t,
+    const gx2d_series_spec *,const gx2d_lattice_spec *,
+    size_t object_budget,size_t point_budget,gx2d_id *objects,gx2d_id *sources,size_t capacity,size_t *count);
 GX2D_API gx2d_status gx2d_reflection_matrix(gx2d_point axis_a, gx2d_point axis_b,
     double matrix[6]);
 GX2D_API gx2d_status gx2d_rotation_matrix(gx2d_point pivot, double radians, double matrix[6]);
@@ -425,6 +441,8 @@ GX2D_API gx2d_status gx2d_gizmo_hit(const gx2d_scene *, gx2d_point device,
 GX2D_API gx2d_status gx2d_gizmo_parameters(const gx2d_scene *, gx2d_gizmo_handle,
     gx2d_point start_device, gx2d_point current_device, gx2d_gizmo_delta *);
 GX2D_API gx2d_status gx2d_delete_object(gx2d_scene *, gx2d_id);
+/* Delete a set atomically. Missing IDs can be skipped explicitly. */
+GX2D_API gx2d_status gx2d_delete_objects(gx2d_scene *,const gx2d_id *,size_t,int ignore_missing);
 GX2D_API gx2d_status gx2d_object_ids(const gx2d_scene *, gx2d_id *, size_t, size_t *);
 GX2D_API gx2d_status gx2d_kind_of(const gx2d_scene *, gx2d_id, gx2d_kind *);
 GX2D_API gx2d_status gx2d_get_style(const gx2d_scene *, gx2d_id, gx2d_style *);
@@ -710,6 +728,16 @@ GX2D_API gx2d_status gx2d_grid_set(gx2d_scene *, const gx2d_grid *);
 GX2D_API gx2d_status gx2d_presentation_set(gx2d_scene *, const gx2d_grid *, gx2d_color background, gx2d_aspect_mode);
 /* Bounded/clipped device primitives. Presentation suppression never changes
  * logical spacing. Native snap uses round-half-away-from-zero in grid space. */
+typedef struct {
+    size_t cartesian_lines_per_axis;
+    size_t polar_rings;
+    size_t polar_radials;
+    size_t polar_ring_segments;
+} gx2d_grid_limits;
+/* Zero means unbounded for line, ring and radial counts. Ring resolution
+ * must remain positive. Presentation limits never change snapping. */
+GX2D_API gx2d_status gx2d_grid_limits_get(const gx2d_scene *,gx2d_grid_limits *);
+GX2D_API gx2d_status gx2d_grid_limits_set(gx2d_scene *, const gx2d_grid_limits *);
 GX2D_API gx2d_status gx2d_grid_render(const gx2d_scene *, gx2d_grid_segment *, size_t capacity, size_t *count);
 GX2D_API gx2d_status gx2d_grid_snap(const gx2d_scene *, gx2d_point world, unsigned axes, gx2d_point *snapped); /* 1 X,2 Y,3 both */
 GX2D_API gx2d_status gx2d_grid_translation(const gx2d_scene *, gx2d_point pivot, gx2d_point proposed_delta, unsigned axes, gx2d_point *snapped_delta);
@@ -735,6 +763,9 @@ GX2D_API gx2d_status gx2d_polar_grid_render(const gx2d_scene *, gx2d_grid_segmen
 GX2D_API gx2d_display_accumulator *gx2d_display_begin(size_t logical_rows, size_t budget, uint64_t source_row_base);
 GX2D_API gx2d_status gx2d_display_push(gx2d_display_accumulator *, size_t start, const gx2d_point *, size_t count);
 GX2D_API gx2d_status gx2d_display_push_rows(gx2d_display_accumulator *, size_t start, const gx2d_point *, const uint64_t *source_rows, size_t count);
+/* Retain the completed sample so multiple readers can share its selection.
+ * An incomplete stream returns GX2D_BUSY and remains available for pushing. */
+GX2D_API gx2d_status gx2d_display_prepare(gx2d_display_accumulator *);
 GX2D_API gx2d_status gx2d_display_result(const gx2d_display_accumulator *, gx2d_point *, uint64_t *source_rows, size_t capacity, size_t *count, size_t *finite_rows, gx2d_rect *full_bounds);
 GX2D_API gx2d_status gx2d_display_breaks(const gx2d_display_accumulator *, size_t *break_indices, size_t capacity, size_t *count);
 GX2D_API gx2d_status gx2d_display_mark_break(gx2d_display_accumulator *);

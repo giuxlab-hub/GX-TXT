@@ -1,0 +1,58 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.interface_builder/api/builder.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "VIEWER_INTERFACE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interface_builder",
+      "operation": "dispatch",
+      "provider_version": "1.2.13",
+      "decision": "HOST_ONLY",
+      "reason": "Routes the host Viewer lifecycle action to the actual Interface Builder authoring desktop. Its source/design editor and Preview callback lifetimes are trusted host authoring resources, not portable worker data.",
+      "owner_symbol": "::GX::InterfaceBuilder::dispatch",
+      "owner_signature": "operation scene",
+      "source": {
+        "path": "plugins/modules/viewer.interface_builder/api/builder.tcl",
+        "line": 1084,
+        "end_line": 1084,
+        "sha256": "10fd332a61bbe48f66ec1a7d3b2d633e8c068e077f7f5e948ae5d5ff0bd01549",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.interface_builder/api/builder.tcl",
+          "line": 929,
+          "end_line": 1083,
+          "sha256": "10fd332a61bbe48f66ec1a7d3b2d633e8c068e077f7f5e948ae5d5ff0bd01549",
+          "body_sha256": "7900b0fa5896a982d691ffbd3770e6edee226a95421703b48971c6f72f3f5f50",
+          "symbol": "::GX::InterfaceBuilder::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "VIEWER_INTERFACE_BUILDER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.interface_builder",
+      "operation": "open",
+      "provider_version": "1.2.13",
+      "decision": "HOST_ONLY",
+      "reason": "Opens the actual Interface Builder desktop with its live design editor and Preview host. The existing authoring GUI widgets, source paths and callback lifetime cannot be granted through an ordinary worker scientific capability.",
+      "owner_symbol": "::GX::InterfaceBuilder::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.interface_builder/api/builder.tcl",
+        "line": 929,
+        "end_line": 1083,
+        "sha256": "10fd332a61bbe48f66ec1a7d3b2d633e8c068e077f7f5e948ae5d5ff0bd01549",
+        "body_sha256": "7900b0fa5896a982d691ffbd3770e6edee226a95421703b48971c6f72f3f5f50"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

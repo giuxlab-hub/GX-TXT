@@ -1,3 +1,4 @@
+# Script Bridge exact operation policy: engine.script_bridge_policy.json; original owners unchanged.
 # Scientific Image Inspector: one validated ImageMagick adapter (no shell).
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SII {
@@ -231,8 +232,26 @@ proc ::GX::SII::number {value low high integer} {
     } else {
         if {![string is double -strict $value]} {error "Expected finite number; got '$value'"}
     }
-    if {$value < $low || $value > $high || $value != $value} {error "Value $value outside [$low, $high]"}
+    if {$value < $low || $value > $high || $value != $value} {error [format {Value %s outside [%s, %s]} $value $low $high]}
     return $value
+}
+proc ::GX::SII::quickAdjustmentOperations {values} {
+    # One original manual-adjustment recipe owner for legacy and typed Viewers.
+    # Preserve the original floor(x+.5), formatting and no-op omission rules.
+    if {[lsort [dict keys $values]] ne {brightness contrast degrees gamma}} {error {Manual adjustments require brightness, contrast, gamma and degrees}}
+    foreach {name low high} {brightness -100 100 contrast -100 100 gamma 0.1 4 degrees -180 180} {
+        number [dict get $values $name] $low $high 0
+    }
+    set b [expr {int(floor([dict get $values brightness]+0.5))}]
+    set c [expr {int(floor([dict get $values contrast]+0.5))}]
+    set g [format %.3f [dict get $values gamma]]
+    set r [format %.2f [dict get $values degrees]]
+    set operations {}
+    # As before, applyPreset/validateSteps perform actual backend admission.
+    if {$b!=0 || $c!=0} {lappend operations [list brightness_contrast [dict create brightness $b contrast $c]]}
+    if {$g!=1} {lappend operations [list gamma [dict create gamma $g]]}
+    if {$r!=0} {lappend operations [list rotate [dict create degrees $r]]}
+    return $operations
 }
 proc ::GX::SII::geometry {text} {
     # Strict numeric syntax, no ImageMagick substitutions or flags.
@@ -319,6 +338,22 @@ proc ::GX::SII::validateSteps {steps} {
     }
     return $clean
 }
+proc ::GX::SII::_miffDirectInputArgs {input} {
+    # Floating MIFF palette indices pass through the engine's index Quantum
+    # transfer. Expand indexed pixels first; this changes storage, not samples,
+    # colorspace or alpha. Direct scientific rasters keep their original path.
+    # Full decode is necessary: PNG ping can report DirectClass before its
+    # actual palette cache has been populated.
+    set raw [string trim [run [list [magickPath] identify {*}[limits] -format {%r\n%[channels]} $input]]]
+    set fields [split [string map [list {\n} "\n"] $raw] "\n"]
+    if {[llength $fields]!=2} {error {Unexpected MIFF input storage traits}}
+    lassign $fields storage channels
+    set storage [lindex $storage 0]
+    if {$storage eq {DirectClass}} {return {}}
+    set channels [string tolower [lindex $channels 0]]
+    if {$storage ne {PseudoClass} || ![regexp {^[a-z]+$} $channels]} {error {Unknown MIFF input storage traits}}
+    return [list -type [expr {[string match *a $channels]?{TrueColorAlpha}:{TrueColor}}]]
+}
 proc ::GX::SII::processFile {path steps output {format miff}} {
     set steps [validateSteps $steps]
     if {$format ni {miff png16 tiff16 tiff32f}} {error "Unsupported output format"}
@@ -340,18 +375,20 @@ proc ::GX::SII::processFile {path steps output {format miff}} {
                 }
                 set args [list \( +clone -crop "${w}x${h}+${x}+${y}" +repage {*}$args \) -geometry "+${x}+${y}" -compose Copy -composite]
             }
-            set cmd [list [magickPath] {*}[limits] $previous {*}$args -define quantum:format=floating-point MIFF:$intermediate]
+            set cmd [list [magickPath] {*}[limits] $previous {*}[_miffDirectInputArgs $previous] {*}$args -define quantum:format=floating-point -depth 32 MIFF:$intermediate]
             run $cmd 35000
             if {![file isfile $intermediate]} {error "ImageMagick did not produce a processing stage"}
             set previous $intermediate
         }
         set outargs {}
         switch -- $format {
-            png16 {set outargs [list -depth 16 PNG:$output]}
+            png16 {set outargs [list -depth 16 -define png:bit-depth=16 PNG:$output]}
             tiff16 {set outargs [list -depth 16 -compress Zip TIFF:$output]}
             tiff32f {set outargs [list -define quantum:format=floating-point -depth 32 -compress Zip TIFF:$output]}
-            miff {set outargs [list -define quantum:format=floating-point MIFF:$output]}
+            miff {set outargs [list {*}[_miffDirectInputArgs $previous] -define quantum:format=floating-point -depth 32 MIFF:$output]}
         }
+        # Use the original normalized transfer for every stage. The managed
+        # P006 F64 cache preserves float inputs without a separate scale domain.
         set cmd [list [magickPath] {*}[limits] $previous {*}$outargs]
         run $cmd 35000
         if {![file isfile $output] || [file size $output] == 0} {error "ImageMagick did not produce the expected output"}
@@ -380,13 +417,27 @@ proc ::GX::SII::stats {source {roi {}} {channel All}} {
     set chanargs {}
     if {$channel eq "Gray"} {set chanargs {-colorspace Gray}}
     if {$channel in {R G B A}} {set chanargs [list -channel $channel -separate]}
-    set fmt {minimum=%[fx:minima]\nmaximum=%[fx:maxima]\nmean=%[fx:mean]\nstddev=%[fx:standard_deviation]\nmedian=%[fx:median]\nrms=%[fx:root_mean_square]\nskewness=%[fx:skewness]\nkurtosis=%[fx:kurtosis]\nentropy=%[entropy]\nunique_colors=%k}
-    set result [run [list [magickPath] {*}[limits] [frame0 $source] {*}[regionArgs $roi] {*}$chanargs -format $fmt info:] 35000]
+    set fmt {minimum=%[fx:minima]\nmaximum=%[fx:maxima]\nmean=%[fx:mean]\nstddev=%[fx:standard_deviation]\nmedian=%[fx:median]\nskewness=%[skewness]\nkurtosis=%[kurtosis]\nentropy=%[entropy]\nunique_colors=%k\n}
+    # Read the selected pixels once. Native properties provide skew/kurtosis;
+    # RMS is sqrt(mean(x*x)), not a derivation from rounded/channel-averaged SD.
+    # The in-memory square follows the original channel/ROI and tool limits.
+    set result [run [list [magickPath] {*}[limits] [frame0 $source] {*}[regionArgs $roi] {*}$chanargs \
+        -format $fmt -write info: -evaluate Pow 2 -format {rms=%[fx:sqrt(mean)]} info:] 35000]
     set d {}
     foreach line [split [string map [list {\n} "\n"] $result] \n] {
         if {[regexp {^([a-z_]+)=(.*)$} $line -> k val]} {dict set d $k $val}
     }
-    return $d
+    set ordered {}
+    foreach key {minimum maximum mean stddev median rms skewness kurtosis entropy unique_colors} {
+        if {![dict exists $d $key]} {error "Native statistics omitted '$key'"}
+        set value [dict get $d $key]
+        if {![string is double -strict $value] ||
+            [catch {expr {double($value)==double($value) && abs(double($value))<Inf}} finite] || !$finite} {
+            error "Native statistics returned an invalid '$key'"
+        }
+        dict set ordered $key $value
+    }
+    return $ordered
 }
 proc ::GX::SII::histogram {source {channel Gray} {roi {}}} {
     if {$channel ni {Gray R G B A}} {error "Unsupported histogram channel"}
@@ -425,7 +476,7 @@ proc ::GX::SII::pixel {source x y} {
     number $y 0 1000000 1
     set info [inspectFile $source]
     if {$x >= [dict get $info width] || $y >= [dict get $info height]} {error "Pixel outside image bounds"}
-    return [run [list [magickPath] {*}[limits] [frame0 $source] -crop "1x1+${x}+${y}" +repage txt:-] 30000]
+    return [run [list [magickPath] {*}[limits] [frame0 $source] -crop "1x1+${x}+${y}" +repage -precision 17 txt:-] 30000]
 }
 
 # Public headless processing entrypoint: only a canonical Dataset ID is accepted.
@@ -493,4 +544,17 @@ proc ::GX::SII::publish {sourceId steps outputId {format tiff16} {manifest {}}} 
     } finally {
         catch {file delete -- $temp}
     }
+}
+
+# Original GUI channel renderer, shared unchanged by managed image clients.
+# Display projection only: no analysis ROI and no scientific source mutation.
+proc ::GX::SII::channelPreviewFile {source output {channel All}} {
+    if {$channel ni {All Gray R G B A}} {error {Unsupported original channel preview}}
+    set chosen $channel
+    if {$chosen eq {All}} {set chosen RGB}
+    set args {}
+    if {$chosen eq {Gray}} {set args {-colorspace Gray}}
+    if {$chosen ni {Gray RGB}} {set args [list -channel $chosen -separate]}
+    run [list [magickPath] {*}[limits] [frame0 $source] {*}$args -thumbnail {1000x800>} -depth 8 PNG:$output] 35000
+    return $output
 }

@@ -1,0 +1,70 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_plot_series_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotSeries",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Edits the series/panels of the Plot bound to the live Viewer form using its actual selected series/panel controls. The raw form/window ownership and GUI selection state are not inert Plot-model edits.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotSeries",
+      "owner_signature": "window form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+        "line": 68,
+        "end_line": 179,
+        "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+        "body_sha256": "19a84e20c46a950790f46e1421b262646c052a94d32b06661d99535020581e57"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+          "line": 68,
+          "end_line": 179,
+          "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+          "body_sha256": "19a84e20c46a950790f46e1421b262646c052a94d32b06661d99535020581e57",
+          "symbol": "::GX::viewerGuiDesignPlotSeries"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+          "line": 72,
+          "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $component] || [dict get $::GX::ViewerGui::instances $window bindings $component kind] ne {plot}} {error {Bind the canonical Plot before editing its series}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+          "line": 73,
+          "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings $component];set spec [dict get $binding spec]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+          "line": 170,
+          "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+          "source_text": "set restoring [dict get $::GX::ViewerGui::instances $window restoring]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_series_v1.tcl",
+          "line": 171,
+          "sha256": "e23076be4bcd641ea1bd94c34790a926e9c44674f64366d45b8d4dfcc9d82df0",
+          "source_text": "dict set ::GX::ViewerGui::instances $window restoring 1",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

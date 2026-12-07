@@ -1,0 +1,45 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_preview_source_request_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiSelectDataset",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body activates the global Dataset Browser selection, checks the Session token and refreshes live Preview. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiSelectDataset",
+      "source": {
+        "path": "core/tcl/dataset_preview_source_request_v1.tcl",
+        "line": 35,
+        "sha256": "67ed56d1c6d51acbc06d9f6cea7a65369f413f62abd4ab9d8997db9494ea70e6"
+      },
+      "body_sha256": "ab059a48e3fc9d22b0a405da760b495a8ff19d88d77897db2134279bd6a8c0b5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "datasetPreviewGuiSourceRequest",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body replaces live Preview source preparation, selects its Tk notebook pane and refreshes the mount. The common _datasetPreviewGuiRequire validates window incarnation, enabled module, descriptor hash, current canonical source and trusted guard; its opaque mount/callback authority is tied to the actual host lifetime. A script-facing scientific data route must preserve those owners rather than serialize the Tk mount.",
+      "owner_symbol": "::GX::datasetPreviewGuiSourceRequest",
+      "source": {
+        "path": "core/tcl/dataset_preview_source_request_v1.tcl",
+        "line": 47,
+        "sha256": "67ed56d1c6d51acbc06d9f6cea7a65369f413f62abd4ab9d8997db9494ea70e6"
+      },
+      "body_sha256": "4ac4f8a82e31968bf6e17451c7aaa5cff74c6ccaef61a914be6b9277df03dd5b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

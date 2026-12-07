@@ -2,6 +2,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX {variable datasetPreviewPageState}
 proc ::GX::datasetPreviewPage {session datasetId {options {}}} {
+    return [_datasetPreviewPage $session $datasetId $options {}]
+}
+proc ::GX::_datasetPreviewPage {session datasetId options snapshotColumns {nativeTable 0}} {
     set start [tableStreamOption $options start 0]
     set count [tableStreamOption $options count 100]
     set selected [tableStreamOption $options variable_ids {}]
@@ -9,32 +12,47 @@ proc ::GX::datasetPreviewPage {session datasetId {options {}}} {
         if {![string is entier -strict $value] || $value<0} {error "Preview $name must be a nonnegative integer"}
     }
     if {$count<1 || $count>1000} {error "Preview count must be between 1 and 1000"}
-    set access [datasetAccessOpen $session $datasetId]
-    try {set metadata [datasetAccessMetadata $access]} finally {datasetAccessClose $access}
-    set variables [dict get $metadata variables]
-    set byId [dict create]
-    foreach variable $variables {dict set byId [dict get $variable variable_id] $variable}
-    if {![llength $selected]} {
-        foreach variable $variables {
-            if {[dict get $variable rank]==1} {lappend selected [dict get $variable variable_id]}
-            if {[llength $selected]>=32} break
+    if {$nativeTable} {
+        set access [_datasetPreviewLiveTableAccess $session $datasetId]
+    } else {
+        set access [datasetAccessOpen $session $datasetId]
+    }
+    try {
+        set metadata [datasetAccessMetadata $access]
+        set variables [dict get $metadata variables]
+        set byId [dict create]
+        foreach variable $variables {dict set byId [dict get $variable variable_id] $variable}
+        if {$snapshotColumns ne {}} {
+            foreach variable $variables {
+                if {[dict get $variable rank]==1} {lappend selected [dict get $variable variable_id]}
+                if {[llength $selected]>=$snapshotColumns} break
+            }
         }
+        if {![llength $selected]} {
+            foreach variable $variables {
+                if {[dict get $variable rank]==1} {lappend selected [dict get $variable variable_id]}
+                if {[llength $selected]>=32} break
+            }
+        }
+        if {![llength $selected]} {return [dict create available 0 reason "Dataset has no table-shaped variables"]}
+        set columns {}
+        foreach id $selected {
+            if {![dict exists $byId $id]} {error "Dataset $datasetId has no variable $id"}
+            set variable [dict get $byId $id]
+            set label [dict get $variable display_label]
+            if {$label eq ""} {set label [dict get $variable canonical]}
+            if {$label eq ""} {set label $id}
+            lappend columns [dict merge $variable [dict create label $label]]
+        }
+        set total [dict get $metadata row_count]
+        if {$total>=0 && $start>0 && $start>=$total} {error "Preview source row is outside Dataset $datasetId ($total rows)"}
+        set rangeCount [expr {$total<0 ? $count : min($count,$total-$start)}]
+        set stream [_tableStreamOpenDataset $session $datasetId $selected $count [dict create start $start count $rangeCount numeric_transport values] $access]
+        set access {}
+    } finally {
+        if {$access ne {}} {datasetAccessClose $access}
     }
-    if {![llength $selected]} {return [dict create available 0 reason "Dataset has no table-shaped variables"]}
-    set columns {}
-    foreach id $selected {
-        if {![dict exists $byId $id]} {error "Dataset $datasetId has no variable $id"}
-        set variable [dict get $byId $id]
-        set label [dict get $variable display_label]
-        if {$label eq ""} {set label [dict get $variable canonical]}
-        if {$label eq ""} {set label $id}
-        lappend columns [dict merge $variable [dict create label $label]]
-    }
-    set total [dict get $metadata row_count]
-    if {$total>=0 && $start>$total} {error "Preview source row is outside Dataset $datasetId ($total rows)"}
-    set rangeCount [expr {$total<0 ? $count : min($count,$total-$start)}]
-    set stream [tableStreamOpenDataset $session $datasetId $selected $count [dict create start $start count $rangeCount numeric_transport values]]
-    try {set chunk [tableStreamNext $stream]} finally {tableStreamClose $stream}
+    try {set chunk [tableStreamNext $stream]} finally {_tableStreamDispose $stream}
     set rows {};set sourceRows {}
     for {set r 0} {$r<[dict get $chunk row_count]} {incr r} {
         set row {}
@@ -47,14 +65,7 @@ proc ::GX::datasetPreviewPage {session datasetId {options {}}} {
 proc ::GX::datasetPreviewTableSnapshot {session datasetId {maxRows ""} {maxColumns ""}} {
     if {$maxRows eq ""} {set maxRows [previewSetting table_rows]}
     if {$maxColumns eq ""} {set maxColumns [previewSetting table_columns]}
-    set handle [datasetAccessOpen $session $datasetId]
-    try {set metadata [datasetAccessMetadata $handle]} finally {datasetAccessClose $handle}
-    set selected {}
-    foreach variable [dict get $metadata variables] {
-        if {[dict get $variable rank]==1} {lappend selected [dict get $variable variable_id]}
-        if {[llength $selected]>=$maxColumns} break
-    }
-    return [datasetPreviewPage $session $datasetId [dict create count [expr {min(1000,max(1,$maxRows))}] variable_ids $selected]]
+    return [_datasetPreviewPage $session $datasetId [dict create count [expr {min(1000,max(1,$maxRows))}]] $maxColumns]
 }
 proc ::GX::datasetPreviewTableCurrent {parent} {
     variable datasetPreviewPageState
@@ -81,7 +92,7 @@ proc ::GX::datasetPreviewTableCopy {parent {section data}} {
     # Copy the retained observation only while its existing scientific source
     # identity is current. Never silently copy a previous Session/schema/source.
     if {![dict exists $state copy_source_identity] ||
-        [catch {datasetViewerScientificIdentity [dict get $state dataset_id]} identity] ||
+        [catch {_datasetPreviewTableSource $parent [dict get $state dataset_id]} identity] ||
         $identity ne [dict get $state copy_source_identity]} {
         $parent.status configure -text {Dataset source changed or is unavailable. Refresh or reopen the table before copying.}
         return 0
@@ -98,19 +109,122 @@ proc ::GX::datasetPreviewTableCopy {parent {section data}} {
     if {$count>0} {$parent.status configure -text "Copied $count selected data row(s)."}
     return $count
 }
-proc ::GX::datasetPreviewTableRefresh {parent {delta 0}} {
+proc ::GX::_datasetPreviewTableSource {parent id} {
+    if {$parent eq {.top.nb.preview.live.panes.table.inspector} && [datasetProviderFor $id] ne {remote}} {
+        return [datasetPreviewCacheSource $id]
+    }
+    return [datasetViewerScientificIdentity $id]
+}
+proc ::GX::_datasetPreviewTableCached {session id options {parent {}} {source {}}} {
+    if {[datasetProviderFor $id] eq {remote}} {return [datasetPreviewPage $session $id $options]}
+    if {$source eq {}} {set source [datasetPreviewCacheSource $id]}
+    return [datasetPreviewDerivedCache $session preview.standard_table $id [list canonical_table_page_v1 $source $options] \
+        [list _datasetPreviewTablePrepareCached $session $id $options $parent $source]]
+}
+proc ::GX::_datasetPreviewTablePrepareCached {session id options parent source} {
+    incr ::GX::PreviewCache::tableMisses
+    set page [_datasetPreviewRetainedPage $parent $session $id $options]
+    if {[datasetPreviewCacheSource $id] ne $source} {error {Dataset changed while preparing the table page}}
+    return $page
+}
+# The retained table and its Pages button each request their own provider read.
+proc ::GX::_datasetPreviewRetainedPage {parent session id options} {
+    set task [info coroutine]
+    if {$parent in {.top.nb.preview.live.panes.table.inspector .top.nb.preview.actions} && $task ne {} &&
+        [llength [info commands ::GX::_datasetAuthorityConfirmCurrentProjection]] &&
+        [llength [info commands ::GX::PlotSourceWatch::taskCurrent]] &&
+        ![catch {
+            if {[trace info execution ::GX::PlotSourceWatch::taskCurrent] ne {} ||
+                [trace info command ::GX::PlotSourceWatch::taskCurrent] ne {}} {error {Observed native renderer}}
+            ::GX::ScientificRead::eligible {
+                currentSession DocumentSessionScope::identity DocumentSessionScope::epoch DocumentSessionScope::token
+                datasetStorageProviderCommand PreviewLive::active PreviewLive::renderTasks PreviewLive::epoch
+            }
+            ::GX::ScientificRead::guardSynchronous $session
+            # Traces on an absent array element are invisible to array names.
+            # Inspect the fixed elements without touching their values.
+            foreach field {storage_provider format media_type} {
+                if {[trace info variable ::GX::datasetRegistry($id,$field)] ne {}} {error {Observed Dataset provider field}}
+            }
+            foreach provider {csv hdf5} {
+                if {[trace info variable ::GX::datasetStorageProviderCommand($provider)] ne {}} {error {Observed storage provider}}
+            }
+            set current [::GX::PlotSourceWatch::taskCurrent $task]
+            if {$current} {
+                set entry [dict get $::GX::PreviewLive::renderTasks $task]
+                set current [expr {[dict get $entry id] eq $id &&
+                    ![dict exists $entry result remote_unverified] &&
+                    (![dict exists $entry result current] || [dict get $entry result current]) &&
+                    $::GX::currentSession ne {} &&
+                    [file normalize $session] eq [file normalize $::GX::currentSession]}]
+            }
+        }] && $current} {
+        return [_datasetPreviewPage $session $id $options {} 1]
+    }
+    return [datasetPreviewPage $session $id $options]
+}
+proc ::GX::_datasetPreviewLiveTableAccess {session id} {
+    variable datasetStorageProviderCommand
+    set session [file normalize $session]
+    # Recheck after validating page options. Only a freshly confirmed
+    # projection can supply the descriptor for the original provider opener.
+    if {[file isdirectory $session] && [_datasetAuthorityConfirmCurrentProjection $session]} {
+        # Resolve historical format-based bindings with the original owner.
+        # Both present and absent provider-field observers were checked.
+        set provider [datasetProviderFor $id]
+        if {$provider in {csv hdf5} && [info exists datasetStorageProviderCommand($provider)] &&
+            $datasetStorageProviderCommand($provider) eq "::GX::${provider}StorageProvider"} {
+            return [_datasetAccessOpenResolved $session $id [_datasetAccessDescriptorLoaded $session $id]]
+        }
+    }
+    return [datasetAccessOpen $session $id]
+}
+proc ::GX::datasetPreviewTableRefresh {parent {delta 0} {requireRow 0}} {
     variable datasetPreviewPageState
     if {![datasetPreviewTableCurrent $parent]} {return 0}
     set state $datasetPreviewPageState($parent)
     set start [expr {max(0,[dict get $state start]+$delta*[dict get $state count])}]
-    if {[catch {
-        set page [datasetPreviewPage [dict get $state session] [dict get $state dataset_id] [dict create start $start count [dict get $state count] variable_ids [dict get $state variable_ids]]]
-        set copyIdentity [datasetViewerScientificIdentity [dict get $state dataset_id]]
-    } reason]} {
+    tailcall _datasetPreviewTableLoad $parent $start $requireRow
+}
+proc ::GX::_datasetPreviewTableLoad {parent start requireRow} {
+    variable datasetPreviewPageState
+    if {![datasetPreviewTableCurrent $parent]} {return 0}
+    set state $datasetPreviewPageState($parent)
+    dict incr state load_generation
+    set generation [dict get $state load_generation]
+    set widgetId [winfo id $parent]
+    set datasetPreviewPageState($parent) $state
+    set failed [catch {
+        set id [dict get $state dataset_id]
+        set session [dict get $state session]
+        set request [dict create start $start count [dict get $state count] variable_ids [dict get $state variable_ids]]
+        set copyIdentity [_datasetPreviewTableSource $parent $id]
+        if {$parent eq {.top.nb.preview.live.panes.table.inspector} && [datasetProviderFor $id] ne {remote}} {
+            set misses $::GX::PreviewCache::tableMisses
+            set page [_datasetPreviewTableCached $session $id $request $parent $copyIdentity]
+            if {$misses == $::GX::PreviewCache::tableMisses} {incr ::GX::PreviewCache::tableHits}
+        } else {
+            set page [_datasetPreviewRetainedPage $parent $session $id $request]
+        }
+        if {$requireRow && [dict get $page available] && ![llength [dict get $page source_rows]]} {
+            error "Preview source row is outside Dataset [dict get $state dataset_id] ([dict get $page row_count] rows)"
+        }
+        if {[_datasetPreviewTableSource $parent $id] ne $copyIdentity} {error {Dataset changed while restoring the table page}}
+    } reason options]
+    if {![datasetPreviewTableCurrent $parent] || [winfo id $parent] ne $widgetId ||
+        [dict get $datasetPreviewPageState($parent) load_generation] != $generation} {return 0}
+    if {$failed} {
+        if {[datasetPublicationV2DictDefault $options -errorcode {}] eq {GXTXT SCIENTIFIC_READ BUSY}} {
+            # Retry once the original read retires. A newer page request or
+            # closed widget invalidates this continuation.
+            set callback [list ::GX::_datasetPreviewTableAfterRead $parent $widgetId $generation $start $requireRow]
+            if {![::GX::ScientificRead::afterActiveRelease $session $callback]} {after idle [list {*}$callback {}]}
+            $parent.status configure -text $reason
+            return 0
+        }
         $parent.status configure -text $reason
         return 0
     }
-    if {![datasetPreviewTableCurrent $parent]} {return 0}
     if {![dict get $page available]} {$parent.status configure -text [dict get $page reason];return 0}
     $parent.tree delete [$parent.tree children {}]
     set ids {};foreach column [dict get $page columns] {lappend ids [dict get $column variable_id]}
@@ -145,7 +259,15 @@ proc ::GX::datasetPreviewTableRefresh {parent {delta 0}} {
     foreach sourceRow [dict get $page source_rows] row [dict get $page rows] {$parent.tree insert {} end -id "row.$sourceRow" -text $sourceRow -values $row}
     set total [dict get $page row_count]
     if {$total<0} {set total unknown}
-    $parent.status configure -text "Dataset: [dict get $page dataset_id] · Storage: [dict get $page storage_provider] · Rows [expr {$start+1}]–[expr {$start+[dict get $page count]}] of $total"
+    set sourceRows [dict get $page source_rows]
+    if {[llength $sourceRows]} {
+        set range "Rows [lindex $sourceRows 0]–[lindex $sourceRows end] of $total"
+    } elseif {$total eq "0"} {
+        set range {No data rows (0 rows)}
+    } else {
+        set range "No rows at this position (total: $total)"
+    }
+    $parent.status configure -text "Dataset: [dict get $page dataset_id] · Storage: [dict get $page storage_provider] · $range"
     $parent.nav.previous configure -state [expr {[dict get $page has_previous] ? "normal" : "disabled"}]
     $parent.nav.next configure -state [expr {[dict get $page has_next] ? "normal" : "disabled"}]
     dict set state start $start
@@ -155,6 +277,13 @@ proc ::GX::datasetPreviewTableRefresh {parent {delta 0}} {
     set datasetPreviewPageState($parent) $state
     datasetPreviewTableSchemaRefresh $parent $page
     return 1
+}
+proc ::GX::_datasetPreviewTableAfterRead {parent widgetId generation start requireRow reason} {
+    variable datasetPreviewPageState
+    if {![datasetPreviewTableCurrent $parent] || [winfo id $parent] ne $widgetId ||
+        [dict get $datasetPreviewPageState($parent) load_generation]!=$generation} {return}
+    if {$reason ne {}} {$parent.status configure -text $reason;return}
+    _datasetPreviewTableLoad $parent $start $requireRow
 }
 proc ::GX::datasetPreviewTableSchemaRefresh {parent page} {
     set tree $parent.schema.tree
@@ -196,12 +325,10 @@ proc ::GX::datasetPreviewTableInspect {parent} {
     return [dict merge [dict get $state page] [dict create status ready read_only 1 selected_source_rows $selected schema_visible [expr {[winfo manager $parent.schema] ne {}}]]]
 }
 proc ::GX::datasetPreviewTableGoto {parent} {
-    variable datasetPreviewPageState;variable datasetPreviewGoto
+    variable datasetPreviewGoto
     if {![datasetPreviewTableCurrent $parent]} return
     if {![string is entier -strict $datasetPreviewGoto($parent)] || $datasetPreviewGoto($parent)<1} {$parent.status configure -text "Enter a positive source row number";return}
-    set before $datasetPreviewPageState($parent)
-    dict set datasetPreviewPageState($parent) start [expr {$datasetPreviewGoto($parent)-1}]
-    if {![datasetPreviewTableRefresh $parent]} {set datasetPreviewPageState($parent) $before}
+    _datasetPreviewTableLoad $parent [expr {$datasetPreviewGoto($parent)-1}] 1
 }
 proc ::GX::datasetPreviewOpenSelectedTable {{surface preview}} {
     variable csvPreviewDatasetChoice;variable variableDatasetChoice

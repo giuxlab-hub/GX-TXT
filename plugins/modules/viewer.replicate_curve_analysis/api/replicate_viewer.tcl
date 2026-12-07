@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: replicate_viewer.script_bridge_policy.json
+# Exact operation policies below are source evidence; runtime admission remains with the shared registry.
 # First scientific consumer of the public Viewer GUI integration manifest.
 namespace eval ::GX::ReplicateViewer {variable state;variable input}
 ::GX::modulePublicApiActivate curve.replicate_analysis CURVE_REPLICATE_ANALYSIS_API_v1
@@ -19,8 +21,33 @@ proc ::GX::ReplicateViewer::safe {w method args} {
 }
 proc ::GX::ReplicateViewer::capture {w} {
     variable state
-    if {[winfo exists $w.body.canvas.plot]} {rememberView $w}
+    if {[winfo exists $w.body.canvas.plot] &&
+        ([dict exists $state($w,payload) result] || [dict exists $state($w,payload) result_resource])} {rememberView $w}
     return [dict remove $state($w,payload) history]
+}
+# The editable form can contain incomplete scientific inputs. Keep it in the
+# Workspace without replacing the request that produced an adopted result.
+proc ::GX::ReplicateViewer::requestInputs {request} {
+    set frame [dict get $request reference_frame]
+    return [dict create analysis_id [dict get $request analysis_id] method [dict get $request method] \
+        design [dict get $request design] grid_points [::GX::datasetPublicationV2DictDefault $request grid_points 200] frame [dict get $frame id] x_unit [dict get $frame x_unit] \
+        y_unit [dict get $frame y_unit] verified [expr {[dict get $frame declaration] eq {explicit_user_verified}}]]
+}
+proc ::GX::ReplicateViewer::formInputs {w} {
+    variable input
+    set values {}
+    foreach key {analysis_id method design grid_points frame x_unit y_unit verified} {dict set values $key $input($w,$key)}
+    return $values
+}
+proc ::GX::ReplicateViewer::setFormInputs {w values} {
+    variable input
+    dict for {key value} $values {set input($w,$key) $value}
+}
+proc ::GX::ReplicateViewer::captureWorkspace {w} {
+    set payload [capture $w]
+    set values [formInputs $w]
+    if {![_sourceDictEqual $values [requestInputs [dict get $payload request]]]} {dict set payload draft_inputs $values}
+    return $payload
 }
 proc ::GX::ReplicateViewer::resultValue {payload} {
     if {![dict exists $payload result_resource]} {return [dict get $payload result]}
@@ -43,7 +70,21 @@ proc ::GX::ReplicateViewer::storeResult {w payload result} {
     if {[dict exists $payload result]} {dict unset payload result}
     dict set payload result_resource $reference;return $payload
 }
-proc ::GX::ReplicateViewer::restore {w payload} {variable state;unset -nocomplain state($w,ticket) state($w,rejectedTicket);set state($w,payload) $payload;refresh $w}
+proc ::GX::ReplicateViewer::restore {w payload} {
+    variable state
+    set prior [requestInputs [dict get $state($w,payload) request]]
+    if {[_sourceDictEqual [formInputs $w] $prior]} {setFormInputs $w [requestInputs [dict get $payload request]]}
+    unset -nocomplain state($w,ticket) state($w,rejectedTicket)
+    # Publishing and zooming do not add scientific History steps. Restore their
+    # saved references only when the scientific checkpoint matches exactly.
+    if {[info exists state($w,savedCheckpoint)] && [_sourceDictEqual $payload $state($w,savedCheckpoint)]} {
+        foreach key {published_dataset plot_ref view_axes} {
+            if {[dict exists $state($w,saved) $key]} {dict set payload $key [dict get $state($w,saved) $key]}
+        }
+    }
+    set state($w,payload) $payload
+    refresh $w
+}
 proc ::GX::ReplicateViewer::historyCommit {w record} {variable state;dict set state($w,payload) history $record}
 proc ::GX::ReplicateViewer::historyValidate {record} {if {[dict get $record workbench_id] ne "viewer.replicate_curve_analysis"} {error {History belongs to another Viewer}};return 1}
 proc ::GX::ReplicateViewer::historyCapture {w} {return [::GX::scientificHistoryViewerRecord $w]}
@@ -76,7 +117,27 @@ proc ::GX::ReplicateViewer::change {w payload description {expectedSourcePayload
     return 1
 }
 proc ::GX::ReplicateViewer::current {w} {variable state;return $state($w,id)}
-proc ::GX::ReplicateViewer::dirty {w} {variable state;return [expr {[capture $w] ne $state($w,saved)}]}
+proc ::GX::ReplicateViewer::workspaceForComparison {payload} {
+    if {![dict exists $payload view_axes]} {return $payload}
+    # Match the native restore rule, including receipts predating requested_limits.
+    # The rendered limits, plot rectangle and tick layout depend on the canvas.
+    set axes {}
+    foreach axis [dict get $payload view_axes] {
+        set limitKey [expr {[dict exists $axis requested_limits] ? {requested_limits} : {limits}}]
+        set limits [dict get $axis $limitKey]
+        set view [dict remove $axis limits requested_limits plot_rect ticks]
+        dict set view limits [lmap bound $limits {expr {double($bound)}}]
+        lappend axes [lsort -stride 2 -index 0 $view]
+    }
+    dict set payload view_axes $axes
+    return $payload
+}
+proc ::GX::ReplicateViewer::dirty {w} {
+    variable state
+    set current [workspaceForComparison [captureWorkspace $w]]
+    set saved [workspaceForComparison $state($w,saved)]
+    return [expr {![_sourceDictEqual $current $saved]}]
+}
 proc ::GX::ReplicateViewer::prepare {w action} {variable state;guard $w;if {$state($w,busy) && $action ne "query"} {error {Cancel or finish the current study before switching Workspace}};return 1}
 proc ::GX::ReplicateViewer::discard {w} {destroy $w}
 proc ::GX::ReplicateViewer::close {w} {safe $w closeWorkspace}
@@ -92,7 +153,7 @@ proc ::GX::ReplicateViewer::metadataAdvanced {w before after} {
 proc ::GX::ReplicateViewer::save {w} {
     variable state;guard $w
     ::GX::scientificHistoryViewerFlush $w
-    set payload [capture $w];dict set payload history [::GX::scientificHistoryViewerRecord $w]
+    set payload [captureWorkspace $w];dict set payload history [::GX::scientificHistoryViewerRecord $w]
     if {$state($w,id) eq {}} {set item [::GX::sessionWorkspaceCreate replicate_consensus [::GX::sessionWorkspaceAvailableName $state($w,workspaceName)] $payload]} else {
         set expected [dict create id $state($w,id) generation $state($w,generation) revision $state($w,revision)]
         set item [::GX::sessionWorkspaceUpdate $state($w,id) $payload $expected]
@@ -100,8 +161,11 @@ proc ::GX::ReplicateViewer::save {w} {
     set state($w,id) [dict get $item workspace_id];set state($w,generation) [dict get $item generation];set state($w,revision) [dict get $item revision]
     ::GX::scientificHistoryViewerBindDocument $w $state($w,id)
     ::GX::scientificHistoryViewerFlush $w 30000 0
-    set state($w,saved) [capture $w]
-    $w.footer.status configure -text {Workspace saved; scientific sources remain unchanged}
+    set state($w,saved) [dict remove $payload history]
+    set state($w,savedCheckpoint) [::GX::scientificHistoryState [dict get $payload history]]
+    set message {Workspace saved; scientific sources remain unchanged}
+    if {[dict exists $payload draft_inputs]} {append message {. Draft settings are pending Analyze.}}
+    $w.footer.status configure -text $message
     return $state($w,id)
 }
 proc ::GX::ReplicateViewer::open {{context {}}} {
@@ -115,16 +179,25 @@ proc ::GX::ReplicateViewer::open {{context {}}} {
     set id [::GX::datasetPublicationV2DictDefault $context workspace_id {}]
     if {$id ni {{} new}} {set item [::GX::sessionWorkspaceGet $id];set payload [dict get $item payload];set state($w,id) $id;set state($w,generation) [dict get $item generation];set state($w,revision) [dict get $item revision]}
     set state($w,workspaceName) [::GX::datasetPublicationV2DictDefault $context workspace_name {Replicate study}]
-    set state($w,payload) $payload;set state($w,saved) [dict remove $payload history];set state($w,busy) 0
-    set commands [dict create sources {label {Add source…} default Ctrl+o} analyze {label Analyze default F5} cancel {label Cancel} publish {label {Publish results}} graph {label {Publish Graph}} save {label Save default Ctrl+s} undo {label Undo default Ctrl+z} redo {label Redo default Ctrl+y} fit {label {Fit all}} edit_source {label {Edit selected source…}} remove_source {label {Remove selected source}} zoom_in {label {Zoom in}} zoom_out {label {Zoom out}} digitizer_source {label {Add Digitizer source…}}]
+    set state($w,saved) [dict remove $payload history]
+    if {[dict exists $payload history]} {set state($w,savedCheckpoint) [::GX::scientificHistoryState [dict get $payload history]]}
+    set form [requestInputs [dict get $payload request]]
+    if {[dict exists $payload draft_inputs]} {
+        set form [dict merge $form [dict get $payload draft_inputs]]
+        dict set state($w,saved) draft_inputs $form
+    }
+    setFormInputs $w $form
+    dict unset payload draft_inputs
+    set state($w,payload) $payload;set state($w,busy) 0
+    set commands [dict create sources {label {Add source…} default Ctrl+o} analyze {label Analyze default F5} cancel {label Cancel} publish {label {Publish results}} graph {label {Publish Graph}} save {label Save default Ctrl+s} undo {label Undo default Ctrl+z} redo {label Redo default Ctrl+y} fit {label {Fit all}} edit_source {label {Edit selected source…}} remove_source {label {Remove selected source}} zoom_in {label {Zoom in}} zoom_out {label {Zoom out}} digitizer_source {label {Add Digitizer source…}} appearance {label {Graph appearance…}}]
     ::GX::viewerCommandCatalogRegister viewer.replicate_curve_analysis $commands
     set handlers {}
-    foreach {id method args} {sources sourceDialog {} analyze analyze {} cancel cancel {} publish publish {} graph publishGraph {} save save {} undo navigate undo redo navigate redo fit fit {} edit_source editSource {} remove_source removeSource {} zoom_in zoom 1.25 zoom_out zoom 0.8 digitizer_source digitizerDialog {}} {dict set handlers $id [dict create command [list [namespace current]::safe $w $method {*}$args] enabled [list [namespace current]::enabled $w $id]]}
+    foreach {id method args} {sources sourceDialog {} analyze analyze {} cancel cancel {} publish publish {} graph publishGraph {} save save {} undo navigate undo redo navigate redo fit fit {} edit_source editSource {} remove_source removeSource {} zoom_in zoom 1.25 zoom_out zoom 0.8 digitizer_source digitizerDialog {} appearance appearanceDialog {}} {dict set handlers $id [dict create command [list [namespace current]::safe $w $method {*}$args] enabled [list [namespace current]::enabled $w $id]]}
     set manifest [dict create schema gxtxt.viewer_gui_manifest.v1 viewer_id viewer.replicate_curve_analysis provider_id replicate_consensus window $w title {Replicate / Consensus Curves} handlers $handlers guard [list [namespace current]::guard $w] workspace [callbacks $w] history [dict create document_id $state($w,id) capture [list [namespace current]::capture $w] restore [list [namespace current]::restore $w] commit [list [namespace current]::historyCommit $w] guard [list [namespace current]::guard $w]]]
     if {[dict exists $payload history]} {dict set manifest history_record [dict get $payload history]}
     dict set manifest canvas {api_id PLOT_DATASET_API_v4}
     dict set manifest toolbar_actions {sources analyze cancel undo redo fit zoom_in zoom_out save}
-    dict set manifest menus [list [dict create label Sources actions {sources digitizer_source edit_source remove_source}] [dict create label Study actions {analyze cancel - publish graph}] [dict create label Edit actions {undo redo}] [dict create label View actions {fit zoom_in zoom_out}]]
+    dict set manifest menus [list [dict create label Sources actions {sources digitizer_source edit_source remove_source}] [dict create label Study actions {analyze cancel - publish graph}] [dict create label Edit actions {undo redo}] [dict create label View actions {fit zoom_in zoom_out - appearance}]]
     dict set manifest context_actions {edit_source remove_source - fit zoom_in zoom_out - analyze publish graph save}
     dict set manifest inspector_width 330
     set slots [::GX::viewerGuiCompose $manifest]
@@ -132,31 +205,35 @@ proc ::GX::ReplicateViewer::open {{context {}}} {
     set study [::GX::uiFieldViewerSection $p study {Scientific study}]
     set frame [::GX::uiFieldViewerSection $p frameSection {Physical reference frame}]
     set sources [::GX::uiFieldViewerSection $p sourceSection {Source observations}]
+    set graphDisplay [::GX::uiFieldViewerSection $p graphSection {Graph display}]
     ttk::label $p.heading -text {Scientific study};pack $p.heading -anchor w
     pack forget $p.heading
     foreach {key label values} {method Method {yx xy_path} design {Study design} {repeatability calibration_sensitivity hierarchical}} {
-        set input($w,$key) [dict get $payload request $key]
         ::GX::uiFieldComponentCreate $p.l$key label [dict create text $label wraplength 0] {} {};::GX::uiFieldComponentCreate $p.$key combobox [dict create choices $values] [namespace current]::input($w,$key) {}
         pack $p.l$key $p.$key -in $study -fill x -pady 3
         ::GX::uiFieldSelectorWithinViewer $p.$key $w
     }
-    foreach {key label default} {analysis_id {Unique analysis ID} {} frame {Common physical frame ID} {} x_unit {X reference unit} mm y_unit {Y reference unit} mm} {
-        set value $default
-        if {$key eq "analysis_id"} {set value [dict get $payload request analysis_id]} elseif {$key eq "frame"} {set value [dict get $payload request reference_frame id]} else {set value [dict get $payload request reference_frame $key]}
-        set input($w,$key) $value;::GX::uiFieldComponentCreate $p.l$key label [dict create text $label wraplength 0] {} {};::GX::uiFieldComponentCreate $p.$key entry {} [namespace current]::input($w,$key) {};pack $p.l$key $p.$key -in [expr {$key eq "analysis_id"?$study:$frame}] -fill x -pady 2
+    foreach {key label} {analysis_id {Unique analysis ID} grid_points {Consensus sample count (3–2048)} frame {Common physical frame ID} x_unit {X reference unit} y_unit {Y reference unit}} {
+        ::GX::uiFieldComponentCreate $p.l$key label [dict create text $label wraplength 0] {} {};::GX::uiFieldComponentCreate $p.$key entry {} [namespace current]::input($w,$key) {};pack $p.l$key $p.$key -in [expr {$key in {analysis_id grid_points}?$study:$frame}] -fill x -pady 2
     }
-    set input($w,verified) [expr {[dict get $payload request reference_frame declaration] eq "explicit_user_verified"}]
+    ttk::label $p.gridNote -text {Y(X): samples span the common X interval. XY path: samples span normalized arc length from 0 to 1.} -wraplength 250 -justify left
+    pack $p.gridNote -in $study -fill x -pady 2
     ::GX::uiFieldComponentCreate $p.verified checkbutton {label {I verified a common physical frame}} [namespace current]::input($w,verified) {};pack $p.verified -in $frame -anchor w -pady 5
     ::GX::uiFieldComponentCreate $p.sources list {height 6} {} {};pack $p.sources -in $sources -fill x
     ::GX::viewerGuiSelectionAttach $w $p.sources
     ::GX::viewerGuiContextMount $w $p.sources
     ::GX::uiFieldComponentCreate $p.remove action {label {Remove selected source}} {} [list ::GX::viewerCommandInvoke $w remove_source];pack $p.remove -in $sources -fill x -pady 3
+    ttk::label $p.graphNote -text {Choose which retained curves to show after analysis. Display choices do not change the scientific result.} -wraplength 250 -justify left
+    pack $p.graphNote -in $graphDisplay -fill x
+    ::GX::uiFieldComponentCreate $p.graphAppearance action {label {Graph appearance…}} {} [list ::GX::viewerCommandInvoke $w appearance]
+    pack $p.graphAppearance -in $graphDisplay -fill x -pady 3
     ::GX::uiFieldComponentCreate $p.assumptions label {wraplength 250 text {XY paths require an explicit common start landmark, direction and normalized physical source arc-length correspondence. Shared calibrations are sensitivity studies. Missing uncertainty is not zero.}} {} {};pack $p.assumptions -fill x -pady 6
     ::GX::uiFieldComponentCreate $p.report log {height 10 width 28} {} {};pack $p.report -fill x
     $w.footer.status configure -text {Add exact source observations, verify their physical frame, then Analyze. Wheel: zoom · Middle drag: pan · Double click: fit}
     wm protocol $w WM_DELETE_WINDOW [list [namespace current]::close $w]
     bind $w <Destroy> +[list [namespace current]::destroyed $w %W]
     refresh $w
+    if {[dict exists $state($w,saved) draft_inputs]} {$w.footer.status configure -text {Workspace opened with draft settings pending Analyze. Any retained result uses the last analyzed request.}}
     return $w
 }
 proc ::GX::ReplicateViewer::enabled {w action} {
@@ -179,6 +256,13 @@ proc ::GX::ReplicateViewer::refresh {w} {
     if {[dict exists $state($w,payload) result] || [dict exists $state($w,payload) result_resource]} {draw $w [resultValue $state($w,payload)]} else {
         catch {destroy $w.body.canvas.plot}
         catch {destroy $w.body.inspector.scroll.content.visibility}
+        set report $p.report
+        $report configure -state normal
+        $report delete 1.0 end
+        $report configure -state disabled
+        if {[string match {Study * · * consensus points · original sources retained} [$w.footer.status cget -text]]} {
+            $w.footer.status configure -text {No current result. Analyze the current study to view qualifications.}
+        }
     }
     ::GX::viewerGuiActionsRefresh $w
     publishGui $w
@@ -299,16 +383,24 @@ proc ::GX::ReplicateViewer::sourceAccept {w} {
 }
 proc ::GX::ReplicateViewer::removeSource {w} {variable state;if {$state($w,busy)} {error {Cancel or finish the current study before editing sources}};set selected [lindex [$w.body.inspector.scroll.content.sources curselection] 0];if {$selected eq {}} return;set payload $state($w,payload);dict set payload request traces [lreplace [dict get $payload request traces] $selected $selected];change $w $payload {Remove selected source}}
 proc ::GX::ReplicateViewer::analyze {w} {
-    variable state;variable input
+    variable state
+    set form [formInputs $w]
     set request [dict get $state($w,payload) request]
-    foreach key {analysis_id method design} {dict set request $key $input($w,$key)}
-    dict set request reference_frame [dict create id $input($w,frame) x_unit $input($w,x_unit) y_unit $input($w,y_unit) declaration [expr {$input($w,verified)?"explicit_user_verified":"unverified"}]]
+    set count [dict get $form grid_points]
+    if {![regexp {^[0-9]{1,10}$} $count] || [scan $count %d count] != 1 || $count < 3 || $count > 2048} {
+        error {Consensus sample count must be an integer from 3 to 2048.}
+    }
+    dict set request grid_points $count
+    foreach key {analysis_id method design} {dict set request $key [dict get $form $key]}
+    dict set request reference_frame [dict create id [dict get $form frame] x_unit [dict get $form x_unit] \
+        y_unit [dict get $form y_unit] declaration [expr {[dict get $form verified] ? "explicit_user_verified" : "unverified"}]]
     if {[dict get $request method] eq "xy_path"} {dict set request correspondence anchored_source_arclength}
     _validateRequestBindings $request
     set request [::GX::Replicate::preflight $request]
     _validateRequestBindings $request
     set payload $state($w,payload);set expected [dict remove $payload history];dict set payload request $request
     if {![change $w $payload {Configure scientific study} $expected]} return
+    if {[_sourceDictEqual [formInputs $w] $form]} {setFormInputs $w [requestInputs $request]}
     _validateRequestBindings $request
     set state($w,busy) 1;::GX::viewerCommandToolbarRefresh $w
     if {[catch {set ticket [::GX::Replicate::submit $request]} message options]} {set state($w,busy) 0;::GX::viewerCommandToolbarRefresh $w;return -options $options $message}
@@ -381,11 +473,91 @@ proc ::GX::ReplicateViewer::cancel {w} {
 proc ::GX::ReplicateViewer::navigate {w direction} {::GX::scientificHistoryViewerNavigate $w $direction}
 proc ::GX::ReplicateViewer::fit {w} {if {[winfo exists $w.body.canvas.plot]} {::GX::PlotDatasetAPIv4::widgetView $w.body.canvas.plot fit;rememberView $w}}
 proc ::GX::ReplicateViewer::zoom {w factor} {::GX::PlotDatasetAPIv4::widgetView $w.body.canvas.plot zoom main $factor .5 .5;rememberView $w}
+proc ::GX::ReplicateViewer::appearanceDefaults {} {
+    return [dict create x_grid major y_grid major grid_color #E2E7ED background #FFFFFF \
+        x_direction normal y_direction normal legend_placement inside \
+        consensus_color #0072B2 consensus_style solid consensus_width 2.0]
+}
+proc ::GX::ReplicateViewer::appearanceDialog {w} {
+    variable state
+    set values [dict merge [appearanceDefaults] [::GX::datasetPublicationV2DictDefault $state($w,payload) appearance {}]]
+    set fields {}
+    foreach {key label options} {
+        x_grid {X grid lines} {none major minor both}
+        y_grid {Y grid lines} {none major minor both}
+        x_direction {X axis direction} {normal reverse}
+        y_direction {Y axis direction} {normal reverse}
+        legend_placement {Legend placement} {inside below above left right none}
+        consensus_style {Consensus line style} {solid dashed dotted dashdot}
+    } {dict set fields $key [dict create label $label type choice values $options]}
+    foreach {key label} {grid_color {Grid color (#RRGGBB)} background {Background color (#RRGGBB)} consensus_color {Consensus color (#RRGGBB)}} {
+        dict set fields $key [dict create label $label type string required 1]
+    }
+    dict set fields consensus_width [dict create label {Consensus line width} type number min 0.5 max 6 required 1]
+    set d $w.appearance
+    ::GX::uiFieldFormCreate $d {Graph appearance} $fields $values [list [namespace current]::appearanceApply $w $d] $w
+    ::GX::uiFieldFormNote $d {Grid, axis direction, legend and line style affect this Workspace display only. Minor lines use the native tick subdivisions. Scientific sampling and published Graphs are unchanged.}
+}
+# External horizontal legends use two columns so source labels remain readable
+# in a typical Workspace. Native layout still rejects an inadequate viewport.
+proc ::GX::ReplicateViewer::appearanceLegend {values} {
+    set placement [dict get $values legend_placement]
+    set legend [dict create placement $placement]
+    if {$placement in {above below}} {dict set legend layout wrapped;dict set legend columns 2}
+    return $legend
+}
+proc ::GX::ReplicateViewer::appearancePreflight {w values payload} {
+    variable state
+    set path $w.body.canvas.plot
+    if {![winfo exists $path] || ![info exists state($w,view_model)]} return
+    set width [winfo width $path];set height [winfo height $path]
+    if {$width<2 || $height<2} {error {The Plot is not mapped; enlarge the Workspace and retry Graph appearance.}}
+    set model $state($w,view_model)
+    dict set model native_presentation legend [appearanceLegend $values]
+    set panels [dict get $model panels];set panel [lindex $panels 0]
+    dict set panel axes x direction [dict get $values x_direction]
+    dict set panel axes left direction [dict get $values y_direction]
+    lset panels 0 $panel;dict set model panels $panels
+    set token [::gx::native2d::plot_v4 create $model]
+    try {
+        if {[dict exists $payload view_axes]} {::gx::native2d::plot_v4 restore $token [dict get $payload view_axes]}
+        dict for {id ignored} [dict get $payload hidden] {::gx::native2d::plot_v4 visibility $token main $id 0}
+        ::gx::native2d::plot_v4 draw $token $width $height
+    } on error {message options} {
+        return -options $options "Graph appearance cannot be displayed: $message"
+    } finally {::gx::native2d::plot_v4 destroy $token}
+}
+proc ::GX::ReplicateViewer::appearanceApply {w d values} {
+    variable state
+    guard $w
+    foreach key {grid_color background consensus_color} {
+        if {![regexp {^#[0-9A-Fa-f]{6}$} [dict get $values $key]]} {error "$key must be a color in #RRGGBB form"}
+    }
+    set previous [dict merge [appearanceDefaults] [::GX::datasetPublicationV2DictDefault $state($w,payload) appearance {}]]
+    if {[_sourceDictEqual $previous $values]} {destroy $d;return}
+    set payload $state($w,payload)
+    dict set payload appearance $values
+    # Preserve requested physical limits when only an axis direction changes.
+    if {[dict exists $payload view_axes]} {
+        set adjusted {}
+        foreach axis [dict get $payload view_axes] {
+            if {[dict get $axis axis] eq {x}} {dict set axis direction [dict get $values x_direction]}
+            if {[dict get $axis axis] eq {left}} {dict set axis direction [dict get $values y_direction]}
+            lappend adjusted $axis
+        }
+        dict set payload view_axes $adjusted
+    }
+    appearancePreflight $w $values $payload
+    if {![change $w $payload {Change Graph appearance}]} {error {Return History to the latest state before changing appearance.}}
+    destroy $d
+    $w.footer.status configure -text {Graph appearance updated; scientific data are unchanged.}
+}
 proc ::GX::ReplicateViewer::draw {w result} {
+    set appearance [dict merge [appearanceDefaults] [::GX::datasetPublicationV2DictDefault $::GX::ReplicateViewer::state($w,payload) appearance {}]]
     set columns [dict get $result columns];set points {};set bounds {Inf Inf -Inf -Inf}
     foreach x [dict get $columns x_mean] y [dict get $columns y_mean] {lappend points [list $x $y];foreach index {0 1 2 3} value [list $x $y $x $y] {lset bounds $index [expr {$index<2?min([lindex $bounds $index],$value):max([lindex $bounds $index],$value)}]}}
-    set series [dict create id consensus label Consensus axis left kind line style {color #0072B2 line_width 2 marker none} points $points breaks {} full_bounds $bounds row_count [llength $points]]
-    set axes [dict create x [dict create label "X ([dict get $result units x_mean])"] left [dict create label "Y ([dict get $result units y_mean])"]]
+    set series [dict create id consensus label Consensus axis left kind line style [dict create color [dict get $appearance consensus_color] line_style [dict get $appearance consensus_style] line_width [dict get $appearance consensus_width] marker none] points $points breaks {} full_bounds $bounds row_count [llength $points]]
+    set axes [dict create x [dict create label "X ([dict get $result units x_mean])" direction [dict get $appearance x_direction]] left [dict create label "Y ([dict get $result units y_mean])" direction [dict get $appearance y_direction]]]
     set allSeries [list $series]
     set index 0
     dict for {key trace} [::GX::datasetPublicationV2DictDefault $result original_traces {}] {
@@ -418,10 +590,14 @@ proc ::GX::ReplicateViewer::draw {w result} {
         }
     }
     dict set ::GX::ReplicateViewer::state($w,payload) visibility_initialized 1
-    set model [dict create title {Replicate / Consensus} panels [list [dict create id main axes $axes series $allSeries annotations {}]] native_presentation [dict create schema GXTXT_NATIVE_GRAPH_PRESENTATION_v1 graphics {} axes {} panels {} layout {} legend {placement inside}]]
+    set presentation [dict create schema GXTXT_NATIVE_GRAPH_PRESENTATION_v1 \
+        graphics [dict create background [dict get $appearance background]] \
+        axes [dict create xgrid [dict get $appearance x_grid] ygrid [dict get $appearance y_grid] grid_color [dict get $appearance grid_color]] \
+        panels {} layout {} legend [appearanceLegend $appearance]]
+    set model [dict create title {Replicate / Consensus} panels [list [dict create id main axes $axes series $allSeries annotations {}]] native_presentation $presentation]
     set ::GX::ReplicateViewer::state($w,view_model) $model
     set p $w.body.inspector.scroll.content
-    if {![winfo exists $p.visibility]} {ttk::labelframe $p.visibility -text {Retained curve visibility};pack $p.visibility -fill x -pady 4}
+    if {![winfo exists $p.visibility]} {ttk::frame $p.visibility;pack $p.visibility -in $p.graphSection -fill x -pady 4}
     foreach child [winfo children $p.visibility] {destroy $child}
     set i 0
     foreach series $allSeries {
@@ -451,9 +627,23 @@ proc ::GX::ReplicateViewer::publishGraph {w} {
     variable state
     if {![dict exists $state($w,payload) published_dataset]} {publish $w}
     set id [dict get $state($w,payload) published_dataset]
-    set spec [::GX::PlotDatasetAPIv4::newSpec -title {Replicate / Consensus study}]
-    dict set spec panels [list [dict create id main axes {} annotations {} series [list [dict create id consensus dataset_id $id x_variable_id x_mean y_variable_id y_mean axis left kind line label Consensus]]]]
-    set ref [::GX::PlotDatasetAPIv4::createPlotFromSpec $spec variant]
+    set source [::GX::sessionInspectionDatasetPayload $id]
+    if {[info exists state($w,pendingGraph)] && [dict get $state($w,pendingGraph) source] eq $source} {
+        set ref [dict get $state($w,pendingGraph) ref]
+        ::GX::PlotDatasetAPIv4::readPlot $ref
+    } else {
+        set spec [::GX::PlotDatasetAPIv4::newSpec -title {Replicate / Consensus study}]
+        dict set spec panels [list [dict create id main axes {} annotations {} series [list [dict create id consensus dataset_id $id x_variable_id x_mean y_variable_id y_mean axis left kind line label Consensus]]]]
+        set ref [::GX::PlotDatasetAPIv4::createPlotFromSpec $spec variant]
+        set state($w,pendingGraph) [dict create source $source ref $ref]
+    }
+    # The PlotSpec and the Session's Variant registration have distinct owners.
+    # Keep the previous Workspace reference until the Session commits.
+    if {[catch {::GX::sessionPersistenceCommit} message options]} {
+        return -options $options "Graph Variant is staged but its Session registration could not be saved: $message. Retry Publish Graph to save this Variant."
+    }
+    guard $w
+    unset state($w,pendingGraph)
     dict set state($w,payload) plot_ref $ref
     $w.footer.status configure -text "Published native editable Plot v4 Graph: $ref"
     return $ref
@@ -484,7 +674,19 @@ proc ::GX::ReplicateViewer::rememberView {w} {
     variable state
     if {[catch {guard $w}]} return
     set receipt [::GX::PlotDatasetAPIv4::widgetReceipt $w.body.canvas.plot]
-    if {[dict exists $receipt axes]} {dict set state($w,payload) view_axes [dict get $receipt axes]}
+    if {[dict exists $receipt axes]} {
+        # History capture can occur after a direction edit but before the
+        # retained widget is redrawn. Keep the physical limits while recording
+        # the direction of the newly accepted appearance, not the old frame.
+        set appearance [dict merge [appearanceDefaults] [::GX::datasetPublicationV2DictDefault $state($w,payload) appearance {}]]
+        set axes {}
+        foreach axis [dict get $receipt axes] {
+            if {[dict get $axis axis] eq {x}} {dict set axis direction [dict get $appearance x_direction]}
+            if {[dict get $axis axis] eq {left}} {dict set axis direction [dict get $appearance y_direction]}
+            lappend axes $axis
+        }
+        dict set state($w,payload) view_axes $axes
+    }
 }
 
 proc ::GX::ReplicateViewer::editSource {w} {
@@ -528,7 +730,7 @@ proc ::GX::ReplicateViewer::publishGui {w} {
     dict set design origin [dict create module viewer.replicate_curve_analysis provider replicate_consensus scope main_viewer_interface]
     set components {};set widgets {};set values {};set handlers {};set bindings {}
     dict for {id descriptor} [::GX::viewerCommandCatalog viewer.replicate_curve_analysis] {
-        dict set handlers $id [dict create arguments {window action} effect [expr {$id in {fit zoom_in zoom_out undo redo} ? {presentation} : {mutating}}] label [dict get $descriptor label] default [::GX::datasetPublicationV2DictDefault $descriptor default {}] available [::GX::viewerCommandEnabled $w $id]]
+        dict set handlers $id [dict create arguments {window action} effect [expr {$id in {fit zoom_in zoom_out undo redo appearance} ? {presentation} : {mutating}}] label [dict get $descriptor label] default [::GX::datasetPublicationV2DictDefault $descriptor default {}] available [::GX::viewerCommandEnabled $w $id]]
     }
     lappend components [dict create id commands type command_toolbar parent toolbar properties [dict create actions [dict get $manifest toolbar_actions]] layout {}]
     dict set widgets commands $w.toolbar
@@ -537,7 +739,7 @@ proc ::GX::ReplicateViewer::publishGui {w} {
     lappend components [dict create id context_commands type context_menu parent canvas properties [dict create actions [dict get $manifest context_actions]] layout {}]
     dict set widgets context_commands $w.context
     set p $w.body.inspector.scroll.content
-    foreach {id actual title} {study study {Scientific study} physical_frame frameSection {Physical reference frame} observations sourceSection {Source observations}} {
+    foreach {id actual title} {study study {Scientific study} physical_frame frameSection {Physical reference frame} observations sourceSection {Source observations} graph_display graphSection {Graph display}} {
         lappend components [dict create id $id type section parent inspector properties [dict create title $title padding 8] layout {manager pack fill x pady 5}]
         dict set widgets $id $p.$actual
     }
@@ -545,6 +747,7 @@ proc ::GX::ReplicateViewer::publishGui {w} {
         method Method combobox study {yx xy_path}
         design {Study design} combobox study {repeatability calibration_sensitivity hierarchical}
         analysis_id {Unique analysis ID} entry study {}
+        grid_points {Consensus sample count (3–2048)} entry study {}
         frame {Common physical frame ID} entry physical_frame {}
         x_unit {X reference unit} entry physical_frame {}
         y_unit {Y reference unit} entry physical_frame {}
@@ -560,6 +763,9 @@ proc ::GX::ReplicateViewer::publishGui {w} {
         verified checkbutton physical_frame [dict create label {I verified a common physical frame} default $input($w,verified)] {manager pack anchor w pady 5} $p.verified \
         source_list list observations [dict create items [$p.sources get 0 end] height 6] {manager pack fill x} $p.sources \
         remove_source action observations {label {Remove selected source} action remove_source} {manager pack fill x pady 3} $p.remove \
+        grid_note label study [dict create text [$p.gridNote cget -text] wraplength 250] {manager pack fill x pady 2} $p.gridNote \
+        graph_note label graph_display [dict create text [$p.graphNote cget -text] wraplength 250] {manager pack fill x} $p.graphNote \
+        graph_appearance action graph_display {label {Graph appearance…} action appearance} {manager pack fill x pady 3} $p.graphAppearance \
         assumptions label inspector [dict create text [$p.assumptions cget -text] wraplength 250] {manager pack fill x pady 6} $p.assumptions \
         result_report log inspector [dict create text [$p.report get 1.0 end-1c] height 10 width 28] {manager pack fill x} $p.report \
         scientific_view plot canvas {empty_style blank} {manager pack fill both expand 1} $w.body.canvas \
@@ -571,7 +777,7 @@ proc ::GX::ReplicateViewer::publishGui {w} {
     }
     dict set values verified $input($w,verified);dict set values source_list [$p.sources curselection]
     if {[winfo exists $p.visibility]} {
-        lappend components [dict create id visibility type section parent inspector properties {title {Retained curve visibility} padding 0} layout {manager pack fill x pady 4}]
+        lappend components [dict create id visibility type section parent graph_display properties {title {Retained curve visibility} padding 0} layout {manager pack fill x pady 4}]
         dict set widgets visibility $p.visibility;set i 0
         foreach series [dict get [lindex [dict get $state($w,view_model) panels] 0] series] {
             incr i;set id visible_$i;set key [dict get $series id]

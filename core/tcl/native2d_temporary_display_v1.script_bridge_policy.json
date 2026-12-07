@@ -1,0 +1,273 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_temporary_display_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "cancel",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves host widget drag state, cancels the native drag and emits/schedules GUI presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayCancel",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 101,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "b85037f830e495650fcf7081c9f452247493cf5cc23fd96e3264cdac78fa42b1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk frame/Canvas/buttons and installs native presentation, pointer/Destroy bindings and a trusted callback. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayCreate",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 6,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "df13b4868fe37a2c2a593f51100983cddb16feef39d6fad0e032f538c3cbe19b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "destroy",
+      "decision": "HOST_ONLY",
+      "reason": "This operation destroys the existing Tk widget whose Destroy binding retires native scene/timer state. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayDestroy",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 135,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "d36ff07a956ce3146b3cb4630be4aaf96382cfe07c3231d0f22107139c593e21",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "inspect",
+      "decision": "HOST_ONLY",
+      "reason": "This operation returns scene/object/drag/events belonging to the process-local host widget registry. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayInspect",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 123,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "072649a9307203901ad45018cbb16b7e3a9a91a5222a72bba3ac58f6a9439c41",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "mode",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes the host widget-keyed edit mode and cancels an active host drag. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayMode",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 67,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "9f01146762c84fb17cba4f8423b12dfd3ecea1c2847b36639c54946cd8ff839c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "navigate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host widget record, changes its native scene view and emits/schedules GUI presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayNavigate",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 106,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "6b8441f4f5e080eed26fd06165546be9471f5912066de0a9f88ee647e134b80f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "reset",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host widget record, replaces its synthetic native scene and reconnects its live viewport/presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayReset",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 34,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "f70dc566cdd5fa1ce32ee2fc125a949c293f3058d5cd5666ee8c16e0d8cd595d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk frame/Canvas/buttons and installs native presentation, pointer/Destroy bindings and a trusted callback. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayCreate",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 6,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "df13b4868fe37a2c2a593f51100983cddb16feef39d6fad0e032f538c3cbe19b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayInspect",
+      "decision": "HOST_ONLY",
+      "reason": "This operation returns scene/object/drag/events belonging to the process-local host widget registry. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayInspect",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 123,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "072649a9307203901ad45018cbb16b7e3a9a91a5222a72bba3ac58f6a9439c41",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayReset",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host widget record, replaces its synthetic native scene and reconnects its live viewport/presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayReset",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 34,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "f70dc566cdd5fa1ce32ee2fc125a949c293f3058d5cd5666ee8c16e0d8cd595d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayMode",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes the host widget-keyed edit mode and cancels an active host drag. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayMode",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 67,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "9f01146762c84fb17cba4f8423b12dfd3ecea1c2847b36639c54946cd8ff839c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayNavigate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host widget record, changes its native scene view and emits/schedules GUI presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayNavigate",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 106,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "6b8441f4f5e080eed26fd06165546be9471f5912066de0a9f88ee647e134b80f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayCancel",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves host widget drag state, cancels the native drag and emits/schedules GUI presentation. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayCancel",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 101,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "b85037f830e495650fcf7081c9f452247493cf5cc23fd96e3264cdac78fa42b1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_TEMPORARY_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DTemporaryDisplayDestroy",
+      "decision": "HOST_ONLY",
+      "reason": "This operation destroys the existing Tk widget whose Destroy binding retires native scene/timer state. The exact API argument identifies a live host Tk widget and process-local synthetic presentation state, not a portable scientific resource; ordinary worker context has no ownership of that GUI object.",
+      "owner_symbol": "::GX::native2DTemporaryDisplayDestroy",
+      "source": {
+        "path": "core/tcl/native2d_temporary_display_v1.tcl",
+        "line": 135,
+        "sha256": "df95593910cb1a07d7f2a40bfce557a3136d312be00effe2aa50d8363d30b791"
+      },
+      "body_sha256": "d36ff07a956ce3146b3cb4630be4aaf96382cfe07c3231d0f22107139c593e21",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

@@ -36,7 +36,7 @@ proc ::GX::coreUiSurfaceBuildModulesControls {} {
     set host .top.nb.modules
     if {![llength [info commands winfo]] || ![winfo exists $host]} return
     catch {destroy $host.surfaces}
-    ttk::labelframe $host.surfaces -text "Optional CORE workspace surfaces"
+    ttk::labelframe $host.surfaces -text "Optional CORE workspace surfaces (saved immediately)"
     if {[winfo exists $host.cards]} {
         pack $host.surfaces -before $host.cards -fill x -padx 12 -pady 4
     } else {grid $host.surfaces -row 4 -column 0 -columnspan 2 -sticky ew -padx 5 -pady 4}

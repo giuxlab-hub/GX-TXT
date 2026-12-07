@@ -1,0 +1,160 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/export.curve_dataset/api/curve_dataset_export_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "CURVE_DATASET_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.curve_dataset",
+      "operation": "apiInfo",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The existing exact module registration reads the fixed original API/version/module metadata and copies its operations/scientific-authority lists with typed version. The new publish dispatch leaves the entire prior apiInfo handler AST unchanged; actual public Python/Octave metadata remains valid. No GUI, context impersonation or scientific operation is inferred from metadata.",
+      "owner_symbol": "::GX::CurveDatasetExport::apiInfo",
+      "source": {
+        "path": "plugins/modules/export.curve_dataset/api/curve_dataset_export_api_v1.tcl",
+        "line": 85,
+        "sha256": "8d8b0343cef0c3fb9fcc555d8fc393003d86ff66bbd392654b66c32fb4c2621e",
+        "owner_symbol": "::GX::CurveDatasetExport::apiInfo",
+        "body_sha256": "22ccce8cae9cd7c592edfef58a428c009eb44b16d47ae6a347a01718899e10d3"
+      },
+      "body_sha256": "22ccce8cae9cd7c592edfef58a428c009eb44b16d47ae6a347a01718899e10d3",
+      "authority_evidence": [],
+      "guarded_public_alternative": {
+        "api_id": "CURVE_DATASET_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.curve_dataset",
+        "operation": "apiInfo",
+        "evidence": [
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 7,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 73,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "def invoke("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native_export_resource6/RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false,
+      "raw_contract_boundary": []
+    },
+    {
+      "api_id": "CURVE_DATASET_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.curve_dataset",
+      "operation": "publish",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The script projection requires the actual runtime Module export.curve_dataset, its original capability/assigned namespace, an actual saved viewer.curve_viewer/curve_viewer/gxtxt.curve_viewer.viewer Document, held generation/revision/SHA, and the exact single selected visible canonical record. Caller rows, request/descriptor/context, callbacks and other producers are not admitted. The adapter captures the real saved request/frozen descriptor and Session, verifies the original Curve Source, and invokes only its fixed nonmutating Workbench Extension under that actual producer. Original source pages, schema/units/nonfinite/order, create-only Publication and int64 original source-row continuity remain authoritative, with Document/Session checks before/after and original precommit guards. Real actual-source replacement, duplicate output, hidden record, stale/foreign receipts and foreign runtime producer were refused.",
+      "owner_symbol": "::GX::CurveDatasetExport::publish",
+      "source": {
+        "path": "plugins/modules/export.curve_dataset/api/curve_dataset_export_api_v1.tcl",
+        "line": 6,
+        "sha256": "8d8b0343cef0c3fb9fcc555d8fc393003d86ff66bbd392654b66c32fb4c2621e",
+        "owner_symbol": "::GX::CurveDatasetExport::publish",
+        "body_sha256": "c54b9c94d974d8fc93acbf279525086d29c98ba0e04369e9cd565c816db42eaa"
+      },
+      "body_sha256": "c54b9c94d974d8fc93acbf279525086d29c98ba0e04369e9cd565c816db42eaa",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/workbench_extension_api_v1.tcl",
+          "line": 175,
+          "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+          "owner_symbol": "::GX::workbenchExtensionInvoke",
+          "body_sha256": "683fe8dae7c7c2af4d9c878643f49bfe23871ec8398ac1a9a0c30c151e675c02",
+          "source_version": "CURRENT_SOURCE"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 459,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "owner_symbol": "::GX::CurveViewer::_publicationContext",
+          "body_sha256": "562494878db503065a59cd80925b6030f81907e490a08b3912b7cba14f5b10cd"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 537,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "owner_symbol": "::GX::CurveViewer::_payload",
+          "body_sha256": "7365b9de780c5896f1d32d01bdaf7d925befc3ae8741fc9fe4c9a43cbc0c0986"
+        },
+        {
+          "path": "plugins/modules/export.curve_dataset/module.ini",
+          "line": 21,
+          "sha256": "10c2a4eb82a107d1c889f1b959175bcc532f4ca3d8dedd0a5efb87955e92f628",
+          "match": "workbenches=viewer.curve_viewer"
+        },
+        {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 12,
+          "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+          "owner_symbol": "::GX::curveSourceValidateSnapshot",
+          "body_sha256": "d6bbbf2a1ab0118aa34a939f8ba7550e293d8c153522ed7cd67e3e4e199904cf",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/curve_source_api_v1.tcl",
+            "line": 12,
+            "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3",
+            "owner_symbol": "::GX::curveSourceValidateSnapshot",
+            "body_sha256": "d6bbbf2a1ab0118aa34a939f8ba7550e293d8c153522ed7cd67e3e4e199904cf"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "CURVE_DATASET_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.curve_dataset",
+        "operation": "publish",
+        "evidence": [
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 7,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 73,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 24,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "def _publish("
+          },
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 25,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "if host.module_id != 'export.curve_dataset':"
+          },
+          {
+            "path": "plugins/modules/export.curve_dataset/api/script_bridge_binding.py",
+            "line": 62,
+            "sha256": "d0d1bfd3d4751e54d770cd3aa8c50223aca0538df24eef2402a220ed2a597b92",
+            "match": "host.call('::GX::_datasetPrivateWithModule'"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native_export_resource6/RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false,
+      "raw_contract_boundary": [
+        "context: fixed Workbench Extension dictionary with actual viewer.curve_viewer Document revision/generation and frozen exact Curve Source selection/request/descriptor/Session token",
+        "parameters: create-only dataset_id, optional display_name"
+      ]
+    }
+  ]
+}

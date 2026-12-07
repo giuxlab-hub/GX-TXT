@@ -1,0 +1,8 @@
+RC filter
+* SPDX-License-Identifier: GPL-3.0-only
+.param Rval=1k Cval=100n Twice={2 * Rval}
+V1 IN 0 AC 1
+R1 IN OUT {Rval}
+C1 OUT 0 {Cval}
+.ac dec 100 10 1Meg
+.end

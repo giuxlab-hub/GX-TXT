@@ -14,6 +14,11 @@ DTYPES = {name: np.dtype(name).newbyteorder('<').str for name in (
     'bool', 'int8', 'uint8', 'int16', 'uint16', 'int32', 'uint32',
     'int64', 'uint64', 'float32', 'float64', 'complex64', 'complex128')}
 
+def envelope_buffer_shape(shape, version):
+    """Return the v2 storage dimensions for a logical numeric array."""
+    return [1, 1] if version == 2 and shape == [] else shape
+
+
 def shape_checked(shape, itemsize=8):
     if not isinstance(shape, (list, tuple)) or not 1 <= len(shape) <= 16:
         raise ValueError("binary shape must have 1..16 dimensions")
@@ -84,10 +89,29 @@ def write_buffer(root, array):
     array=np.asarray(array)
     dtype=array.dtype.name
     if dtype not in DTYPES: raise ValueError('unsupported binary dtype')
-    array=np.asarray(array,dtype=DTYPES[dtype]);shape=list(array.shape) or [1,1]
+    array=np.asarray(array,dtype=DTYPES[dtype]);shape=envelope_buffer_shape(list(array.shape), 2)
     if len(shape)==1:shape.append(1)
     count=shape_checked(shape,array.dtype.itemsize);name=uuid.uuid4().hex+'.bin';path=Path(root)/name
-    with path.open('xb') as stream:stream.write(array.tobytes(order='F'))
+    created=None
+    try:
+        with path.open('xb') as stream:
+            created=os.fstat(stream.fileno())
+            stream.write(array.tobytes(order='F'))
+    except BaseException as error:
+        # No descriptor was issued. Retire only this newly allocated file;
+        # an allocation/write/close failure must not retain a partial buffer.
+        if created is not None:
+            try:
+                current=path.stat(follow_symlinks=False)
+                if (current.st_dev,current.st_ino)==(created.st_dev,created.st_ino):
+                    path.unlink()
+                else:
+                    error.add_note('The failed buffer name changed owner before cleanup')
+            except FileNotFoundError:
+                pass
+            except OSError as cleanup_error:
+                error.add_note('Partial buffer cleanup failed: '+str(cleanup_error))
+        raise
     return dict(version=2,dtype=dtype,endian='little',order='F',shape=shape,count=count,byte_count=count*array.dtype.itemsize,resource_id=name)
 
 def native(value):
@@ -98,7 +122,17 @@ def native(value):
     if kind=='empty':return np.empty((0,1))
     if kind=='text':return str(value['value'])
     if kind=='struct':return {k:native(v) for k,v in value['fields'].items()}
-    if kind=='cell':return [native(v) for v in value['items']]
+    if kind=='cell':
+        from gxtxt_cell_v1 import CellArray, cell_shape
+        dimensions = value.get('shape')
+        if isinstance(dimensions, NumericArray):
+            raw_dimensions = dimensions.values.tolist()
+            if dimensions.dtype == 'bool' or any(not math.isfinite(x) or x != int(x) for x in raw_dimensions):
+                raise ValueError('cell shape requires nonnegative integer dimensions')
+            dimensions = [int(x) for x in raw_dimensions]
+        shape = cell_shape(dimensions, len(value['items'])) if 'shape' in value else None
+        items = [native(v) for v in value['items']]
+        return CellArray(items, shape) if shape is not None else items
     if kind=='uniform':
         count=value['count']
         if isinstance(count,float) and math.isfinite(count) and count.is_integer():count=int(count)
@@ -162,7 +196,11 @@ class Worker:
         if isinstance(value,np.ndarray):
             d=write_buffer(self.root,value);self.stats['input_binary_bytes']+=d['byte_count'];return {'kind':'binary','descriptor':d}
         if isinstance(value,dict):return {'kind':'struct','fields':{k:self.pack(v) for k,v in value.items()}}
-        if isinstance(value,(list,tuple)):return {'kind':'cell','items':[self.pack(x) for x in value]}
+        if isinstance(value,(list,tuple)):
+            from gxtxt_cell_v1 import CellArray
+            result={'kind':'cell','items':[self.pack(x) for x in value]}
+            if isinstance(value,CellArray):result['shape']=list(value.validated_shape())
+            return result
         if isinstance(value,str):return {'kind':'text','value':value}
         if isinstance(value,(bool,int,float,np.generic)):return {'kind':'number','value':str(value) if not isinstance(value,bool) else str(int(value))}
         raise ValueError('unsupported scientific transport value')
@@ -178,7 +216,11 @@ class Worker:
                 return ResourceNumericArray.from_descriptor(self.output_root, d)
             array=read_buffer(self.root,d);return NumericArray(array.ravel(order='F'),d['shape'])
         if k=='struct':return {key:self.unpack(v) for key,v in value['fields'].items()}
-        if k=='cell':return [self.unpack(x) for x in value['items']]
+        if k=='cell':
+            from gxtxt_cell_v1 import CellArray, cell_shape
+            shape=cell_shape(value['shape'],len(value['items'])) if 'shape' in value else None
+            items=[self.unpack(x) for x in value['items']]
+            return CellArray(items,shape) if shape is not None else items
         if k=='text':return value['value']
         if k=='logical':return bool(value['value'])
         if k=='number':return float(value['value'])

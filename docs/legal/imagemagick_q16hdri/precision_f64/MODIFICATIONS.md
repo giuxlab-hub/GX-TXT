@@ -1,0 +1,9 @@
+# Modified original ImageMagick source
+
+Six reviewed files from authenticated Debian source+234original patches were modified privately at e2b14d: Q16 range65535 retained, Quantumdouble/F32transfer precision path, distinctQ16HDRIF64 cache ABI/signature. Exact six postimages and reviewed patch accompany this notice. Original notices/licenses remain. This is a rebuilt private candidate, not unmodified signed Debian engine binaries or scientific precision acceptance. No seventh engine source change.
+
+2026-11-05 signed-zero successor: original PopQuantumFloatPixel only, private F64 zero/default-scale branch omits neutral zero-offset addition while retaining multiplication/cast. Exact successor source/patch and build receipts accompany the original six-file patch. Original935 and four-word failure preserved; no runtime precision or broad acceptance claim.
+
+2026-11-08 pure-saturation successor: original ModulateHSL uses an equivalent affine calculation for unchanged hue/lightness on in-gamut RGB, avoiding the RGB/HSL/RGB rounding excursion at a final binary32 tie. HDRI overshoot is retained; other and nonfinite paths retain the original conversion. Exact enhance.c postimage/patch and isolated configured build are pinned. Static build only; public scientific/independent qualification pending. Previous source/patches and failed evidence remain unchanged.
+
+2026-11-08 sigmoid stability successor: the existing normalized forward ScaledSigmoidal calculation uses an equivalent expm1/sign-selected logistic expression to avoid cancellation of tiny HDRI values. Finite inputs and the original public center domain are handled; inverse and outside-domain fallback stay unchanged. The accepted saturation branch is preserved. Exact source/patch/one-TU build are pinned. Static build only; public and independent scientific qualification pending. Previous source stages and failed evidence remain unchanged.

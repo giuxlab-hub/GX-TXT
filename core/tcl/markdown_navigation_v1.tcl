@@ -1,3 +1,4 @@
+# Script Bridge operation policy: markdown_navigation_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Subordinate of the one GX-Markup renderer. UI lifetimes, never a source store.
 namespace eval ::GX::MarkupNavigation {variable views {};variable status;array set status {}}
@@ -194,7 +195,10 @@ proc ::GX::markupNavigationBegin {w context} {
     bind $tag <ButtonPress-1> [list ::GX::_markupNavigationPress $w %x %y %s]
     bind $tag <ButtonRelease-1> [list ::GX::_markupNavigationRelease $w %x %y]
     bind $tag <Tab> "[list ::GX::_markupNavigationFocus $w 1];break"
-    bind $tag <Shift-Tab> "[list ::GX::_markupNavigationFocus $w -1];break"
+    # X11 commonly reports the reverse Tab gesture as ISO_Left_Tab.
+    foreach sequence {<Shift-Tab> <ISO_Left_Tab>} {
+        bind $tag $sequence "[list ::GX::_markupNavigationFocus $w -1];break"
+    }
     foreach sequence {<Return> <KP_Enter>} {bind $tag $sequence "[list ::GX::_markupNavigationEnter $w];break"}
     $w tag configure gx_link_focus -background #d9eaff
 }
@@ -261,7 +265,7 @@ proc ::GX::_markupNavigationRelease {w x y} {
     # Native Text bindings keep selection/copy. Only a same-link non-drag
     # release activates; pressing a link is never itself navigation authority.
     if {$tag eq {} || ($state & 1) || hypot($x-$sx,$y-$sy)>4 || [_markupNavigationAt $w $x $y] ne $tag || [llength [$w tag ranges sel]]} return
-    _markupNavigationActivate $w [dict get $view links $tag]
+    _markupNavigationActivate $w [dict get $view links $tag] $tag
 }
 proc ::GX::_markupNavigationFocus {w direction} {
     set view [_markupNavigationView $w];set links [dict keys [dict get $view links]]
@@ -279,7 +283,7 @@ proc ::GX::_markupNavigationFocus {w direction} {
 }
 proc ::GX::_markupNavigationEnter {w} {
     set view [_markupNavigationView $w];set tag [dict get $view focused]
-    if {$tag ne {} && [dict exists $view links $tag]} {_markupNavigationActivate $w [dict get $view links $tag]}
+    if {$tag ne {} && [dict exists $view links $tag]} {_markupNavigationActivate $w [dict get $view links $tag] $tag}
 }
 proc ::GX::_markupNavigationStatus {w message} {
     set ::GX::MarkupNavigation::status($w) $message
@@ -343,7 +347,13 @@ proc ::GX::markupNavigationFollow {w target} {
         return [dict create status refused message $message]
     }
 }
-proc ::GX::_markupNavigationActivate {w target} {
+proc ::GX::_markupNavigationActivate {w target {tag {}}} {
+    set view [_markupNavigationView $w]
+    if {[dict exists $view manual_images $tag]} {
+        lassign [dict get $view manual_images $tag] parent path caption
+        documentationBrowserManualImageOpen $parent $path $caption $w
+        return
+    }
     set result [markupNavigationFollow $w $target]
     if {[dict get $result status] ne {refused}} return
     set context [dict get [_markupNavigationView $w] context]

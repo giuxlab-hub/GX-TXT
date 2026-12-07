@@ -307,7 +307,8 @@ endfunction
 function out=constrained_action(objective,x0,constraints,opts)
   if(!isa(objective,'function_handle')||!isstruct(constraints)),error('GXTXT:Numeric:InvalidArguments','objective handle and constraint struct required');endif
   finite_numeric(x0,'initial point');if(!isreal(x0)),error('GXTXT:Numeric:InvalidOperand','optimization point must be real');endif
-  pkg('load','optim');x0=x0(:);n=numel(x0);lb=option(constraints,'lower',-Inf(n,1));ub=option(constraints,'upper',Inf(n,1));
+  % Both SQP and fminsearch are supplied by Octave itself.
+  x0=x0(:);n=numel(x0);lb=option(constraints,'lower',-Inf(n,1));ub=option(constraints,'upper',Inf(n,1));
   lb=lb(:);ub=ub(:);if(numel(lb)!=n||numel(ub)!=n||any(lb>ub)),error('GXTXT:Numeric:DimensionMismatch','invalid bounds');endif
   Aeq=option(constraints,'Aeq',zeros(0,n));beq=option(constraints,'beq',zeros(0,1));A=option(constraints,'A',zeros(0,n));b=option(constraints,'b',zeros(0,1));
   if(columns(Aeq)!=n||columns(A)!=n||rows(Aeq)!=numel(beq)||rows(A)!=numel(b)),error('GXTXT:Numeric:DimensionMismatch','invalid linear constraint shape');endif

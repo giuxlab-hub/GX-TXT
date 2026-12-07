@@ -22,15 +22,20 @@ proc ::GX::CurveWorkbench::_parameterRecalculate {w token} {
     }
     try {
         ::GX::parameterApplyDimensions $token $st($w,scene) $expressions
-        foreach id [dict keys $st($w,curves)] {
-            set record [_record $w $id]
-            if {![dict exists $record sketch_definition]} continue
-            _syncSamples $w $id
-            # Re-evaluating restored dimensions is not an edit when the retained
-            # geometry and every other record field are unchanged. Gesture/edit
-            # callers retain _syncSamples' normal edited=1 semantics.
-            if {[dict remove $record edited] eq [dict remove [_record $w $id] edited]} {
-                dict set st($w,curves) $id edited [dict get $record edited]
+        # With no bound dimensions, the Native check changes no scientific
+        # geometry. Reopening may reconstruct display points with different
+        # rounding, which must never become a new History operation.
+        if {$expressions ne {}} {
+            foreach id [dict keys $st($w,curves)] {
+                set record [_record $w $id]
+                if {![dict exists $record sketch_definition]} continue
+                _syncSamples $w $id
+                # Re-evaluating restored dimensions is not an edit when the retained
+                # geometry and every other record field are unchanged. Gesture/edit
+                # callers retain _syncSamples' normal edited=1 semantics.
+                if {[dict remove $record edited] eq [dict remove [_record $w $id] edited]} {
+                    dict set st($w,curves) $id edited [dict get $record edited]
+                }
             }
         }
         _constraintCapture $w;_selectionScene $w

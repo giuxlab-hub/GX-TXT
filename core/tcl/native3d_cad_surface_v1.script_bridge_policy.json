@@ -1,0 +1,243 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_cad_surface_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native3DGuiHostSurface",
+      "owner_symbol": "::GX::native3DGuiHostSurface",
+      "source": {
+        "path": "core/tcl/native3d_cad_surface_v1.tcl",
+        "line": 12,
+        "end_line": 12,
+        "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+        "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066",
+      "decision": "HOST_ONLY",
+      "reason": "The legacy Surface constructor obtains the current Engine3D Canvas and mount/worker/scientific-presentation generation, requires a real live Tk Canvas, installs pointer/key/frame/Destroy bindings and enables the borrowed native projection owner. The returned OO Surface owns that actual GUI lease; a separate process cannot use its name to acquire the existing viewport/camera lifetime. Saved derived display layers and native numerical geometry remain separate data routes.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 48,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "if {![winfo exists $c] || [winfo class $c] ne {Canvas}}"
+        },
+        {
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 55,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "bindtags $c [linsert [bindtags $c] 0 $tag]"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native3DViewportSurface",
+      "owner_symbol": "::GX::native3DViewportSurface",
+      "source": {
+        "path": "core/tcl/native3d_cad_surface_v1.tcl",
+        "line": 11,
+        "end_line": 11,
+        "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+        "body_sha256": "b4d0746351fc881c7b2544b453a5a98d2e06512baf7c8509319b7a2a6337a991",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "b4d0746351fc881c7b2544b453a5a98d2e06512baf7c8509319b7a2a6337a991",
+      "decision": "HOST_ONLY",
+      "reason": "The component Surface constructor requires the current registered Native3D viewport record/widget/generation and an actual Tk Canvas, increments that viewport's projection lease and installs scoped event/frame/Destroy bindings. It returns a borrowed GUI/camera/input owner, not a copied geometric frame or standalone engine. This full component-bound construction is distinct from the headless numerical/profile/QuickOpen data routes.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 48,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "if {![winfo exists $c] || [winfo class $c] ne {Canvas}}"
+        },
+        {
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 55,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "bindtags $c [linsert [bindtags $c] 0 $tag]"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_surface",
+      "decision": "HOST_ONLY",
+      "reason": "The documented facet maps to the exact Native3DSurface::Surface factories/constructor, not an invented numeric surface function. The legacy route borrows the current Engine3D Canvas and mount/worker/scientific-presentation stamp; the component route borrows a registered viewport generation. Construction requires an actual Tk Canvas, increments projection-user leases, installs scoped pointer/key/frame/Destroy bindings and returns an OO adapter. Its guard checks Session/source/frame lifetime, and disposal owns the adapter rather than deleting borrowed scientific 3D geometry.",
+      "owner_symbol": "::GX::native3DGuiHostSurface",
+      "source": {
+        "path": "core/tcl/native3d_cad_surface_v1.tcl",
+        "line": 12,
+        "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+        "owner_symbol": "::GX::native3DGuiHostSurface",
+        "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066"
+      },
+      "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 11,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "owner_symbol": "::GX::native3DViewportSurface",
+          "signature": "proc ::GX::native3DViewportSurface {handle}",
+          "body_sha256": "b4d0746351fc881c7b2544b453a5a98d2e06512baf7c8509319b7a2a6337a991",
+          "definition": "proc ::GX::native3DViewportSurface {handle} {return [::GX::Native3DSurface::Surface new component $handle]}"
+        },
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 37,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "    constructor {backend handle} {"
+        },
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 48,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "        if {![winfo exists $c] || [winfo class $c] ne {Canvas}}"
+        }
+      ],
+      "declaration_evidence": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 184,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 184,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostApiInfo",
+          "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+          "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+          "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 182,
+            "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+            "owner_symbol": "::GX::native3DGuiHostApiInfo",
+            "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+            "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+            "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "native3DGuiHostSurface",
+      "decision": "HOST_ONLY",
+      "reason": "The exact zero-argument factory constructs a legacy Native3DSurface::Surface tied to Engine3D's current real Canvas, mount/worker/presentation generations and Session. The class installs live event/projection bindings and manages a borrowed GUI lease; it is not a portable scene/mesh value and does not create another scientific owner.",
+      "owner_symbol": "::GX::native3DGuiHostSurface",
+      "source": {
+        "path": "core/tcl/native3d_cad_surface_v1.tcl",
+        "line": 12,
+        "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+        "owner_symbol": "::GX::native3DGuiHostSurface",
+        "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066"
+      },
+      "body_sha256": "5e07ead171eda82bc2ace9a6ad76733666d6a63e5b2b44122369503bebc9d066",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 37,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "    constructor {backend handle} {"
+        },
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 48,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "        if {![winfo exists $c] || [winfo class $c] ne {Canvas}}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 6,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433",
+        "owner_symbol": "::GX::native3DGuiHostApiInfoV2",
+        "signature": "proc ::GX::native3DGuiHostApiInfoV2 {}",
+        "body_sha256": "6584ce1825bdc25edb730d114fd39edc99b863e584ba314c97eb6519db4e5f79",
+        "definition": "proc ::GX::native3DGuiHostApiInfoV2 {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v2 api_version 2 operations {create configure bind unbind update navigate camera command pick subscribe unsubscribe inspect release} commands {native3DViewportCreate native3DViewportConfigure native3DViewportBind native3DViewportUnbind native3DViewportUpdate native3DViewportNavigate native3DViewportCamera native3DViewportCommand native3DViewportPick native3DViewportSubscribe native3DViewportUnsubscribe native3DViewportInspect native3DViewportRelease native3DScenePrepare native3DViewportSurface native3DGuiHostSurface} source_kinds {demo scientific managed_artifact cell_field cad_sketch} instance_limit 4 retiring_workers [dict size $::GX::Native3DCanvas::retiring] worker_ownership per_instance renderer NATIVE_3D_ENGINE_API_v1 events $::GX::Native3DCanvas::events demo display_only_RAM scientific_source VIEWER_PROVIDER_API_v1 cell_field_source PLOT_DATASET_API_v4 publication 0]\n}"
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "native3DViewportSurface",
+      "decision": "HOST_ONLY",
+      "reason": "The exact factory accepts an existing Native3D viewport handle; its Surface constructor validates the viewport record/generation and actual Canvas, increments projection users and scopes frame/input/Destroy bindings to that owner. Release disposes the adapter while the borrowed component/scientific scene remains with its original owner. Headless geometry/profile data routes are distinct, not aliases for this GUI constructor.",
+      "owner_symbol": "::GX::native3DViewportSurface",
+      "source": {
+        "path": "core/tcl/native3d_cad_surface_v1.tcl",
+        "line": 11,
+        "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+        "owner_symbol": "::GX::native3DViewportSurface",
+        "body_sha256": "b4d0746351fc881c7b2544b453a5a98d2e06512baf7c8509319b7a2a6337a991"
+      },
+      "body_sha256": "b4d0746351fc881c7b2544b453a5a98d2e06512baf7c8509319b7a2a6337a991",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 37,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "    constructor {backend handle} {"
+        },
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_cad_surface_v1.tcl",
+          "line": 48,
+          "sha256": "d18b5552213db8122b7cce0b5fb36f1a8fbf9bb2cdaf03b04c928afa4b4907e4",
+          "match": "        if {![winfo exists $c] || [winfo class $c] ne {Canvas}}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 6,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433",
+        "owner_symbol": "::GX::native3DGuiHostApiInfoV2",
+        "signature": "proc ::GX::native3DGuiHostApiInfoV2 {}",
+        "body_sha256": "6584ce1825bdc25edb730d114fd39edc99b863e584ba314c97eb6519db4e5f79",
+        "definition": "proc ::GX::native3DGuiHostApiInfoV2 {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v2 api_version 2 operations {create configure bind unbind update navigate camera command pick subscribe unsubscribe inspect release} commands {native3DViewportCreate native3DViewportConfigure native3DViewportBind native3DViewportUnbind native3DViewportUpdate native3DViewportNavigate native3DViewportCamera native3DViewportCommand native3DViewportPick native3DViewportSubscribe native3DViewportUnsubscribe native3DViewportInspect native3DViewportRelease native3DScenePrepare native3DViewportSurface native3DGuiHostSurface} source_kinds {demo scientific managed_artifact cell_field cad_sketch} instance_limit 4 retiring_workers [dict size $::GX::Native3DCanvas::retiring] worker_ownership per_instance renderer NATIVE_3D_ENGINE_API_v1 events $::GX::Native3DCanvas::events demo display_only_RAM scientific_source VIEWER_PROVIDER_API_v1 cell_field_source PLOT_DATASET_API_v4 publication 0]\n}"
+      }
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:retained-evaluation-wire:v1",
+  "title": "Original Script Bridge encoded retained evaluation result",
+  "$comment": "Exact logical receipt and original Numeric result transported through the original typed Bridge. Original ScientificBinary owner separately authenticates array resources; this schema grants no mathematical Dataset authority.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "fields"
+  ],
+  "properties": {
+    "kind": {
+      "const": "struct"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "result"
+      ],
+      "properties": {
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "kind",
+                  "value"
+                ],
+                "properties": {
+                  "kind": {
+                    "enum": [
+                      "string",
+                      "logical",
+                      "integer_scalar",
+                      "numeric_scalar"
+                    ]
+                  },
+                  "value": {
+                    "type": [
+                      "string",
+                      "boolean"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "schema",
+                "provider_id",
+                "provider_version",
+                "profile_id",
+                "profile_sha256",
+                "semantic_rule_id",
+                "rule_source_sha256",
+                "state_projection_sha256",
+                "state_canonical_sha256",
+                "degree",
+                "derived_operations",
+                "original_typed_state_checked",
+                "profile_state_semantics_admitted",
+                "source_backend_and_unit_authority_checked",
+                "registered_execution_performed",
+                "mathematical_dataset_admission",
+                "unit_context_sha256",
+                "backend_closure_sha256",
+                "query_count",
+                "query_values_sha256",
+                "request_raw_sha256",
+                "child_runtime_before_sha256",
+                "child_runtime_after_sha256",
+                "child_runtime_pid"
+              ],
+              "properties": {
+                "original_typed_state_checked": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "logical"
+                    },
+                    "value": {
+                      "const": true
+                    }
+                  }
+                },
+                "profile_state_semantics_admitted": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "logical"
+                    },
+                    "value": {
+                      "const": true
+                    }
+                  }
+                },
+                "registered_execution_performed": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "logical"
+                    },
+                    "value": {
+                      "const": true
+                    }
+                  }
+                },
+                "source_backend_and_unit_authority_checked": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "logical"
+                    },
+                    "value": {
+                      "const": true
+                    }
+                  }
+                },
+                "mathematical_dataset_admission": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "logical"
+                    },
+                    "value": {
+                      "const": false
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "xq",
+                "yq",
+                "degree",
+                "derivative_order"
+              ],
+              "properties": {
+                "xq": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "shape",
+                        "array_id"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "numeric_array"
+                        },
+                        "array_id": {
+                          "type": "string"
+                        },
+                        "shape": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4096
+                          }
+                        },
+                        "values": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 64,
+                          "items": {
+                            "type": "string",
+                            "maxLength": 32
+                          }
+                        },
+                        "binary": {
+                          "type": "object"
+                        },
+                        "binary_path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "oneOf": [
+                        {
+                          "required": [
+                            "values"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "binary"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "binary_path"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "value"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "numeric_scalar"
+                        },
+                        "value": {
+                          "type": "string",
+                          "maxLength": 32,
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "yq": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "shape",
+                        "array_id"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "numeric_array"
+                        },
+                        "array_id": {
+                          "type": "string"
+                        },
+                        "shape": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 2,
+                          "items": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 4096
+                          }
+                        },
+                        "values": {
+                          "type": "array",
+                          "minItems": 1,
+                          "maxItems": 64,
+                          "items": {
+                            "type": "string",
+                            "maxLength": 32
+                          }
+                        },
+                        "binary": {
+                          "type": "object"
+                        },
+                        "binary_path": {
+                          "type": "string",
+                          "maxLength": 4096
+                        }
+                      },
+                      "oneOf": [
+                        {
+                          "required": [
+                            "values"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "binary"
+                          ]
+                        },
+                        {
+                          "required": [
+                            "binary_path"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "kind",
+                        "value"
+                      ],
+                      "properties": {
+                        "kind": {
+                          "const": "numeric_scalar"
+                        },
+                        "value": {
+                          "type": "string",
+                          "maxLength": 32,
+                          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "degree": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "numeric_scalar"
+                    },
+                    "value": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    }
+                  }
+                },
+                "derivative_order": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "value"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "numeric_scalar"
+                    },
+                    "value": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

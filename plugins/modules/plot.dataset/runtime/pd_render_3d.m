@@ -4,22 +4,30 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
   display_groups={};
 % Render framework-native XYZ/C data using Plot 3D API v2.
 % SPDX-License-Identifier: GPL-3.0-or-later
-  pcfg=gxtxt_plot_config();groups=P.groups;ng=numel(groups);ptype=P.plot_type;
+  pcfg=gxtxt_plot_config_for_graph(cfg,graph);groups=P.groups;ng=numel(groups);ptype=P.plot_type;
   xcells=cell(1,ng);ycells=cell(1,ng);zcells=cell(1,ng);for g=1:ng,xcells{g}=groups(g).x;ycells{g}=groups(g).y;zcells{g}=groups(g).z;endfor
+  xmetas=repmat({P.x_meta},1,ng);ymetas=repmat({P.y_meta},1,ng);zmetas=repmat({P.z_meta},1,ng);
+  explicit_series=isfield(P,'series_axes');
+  if(explicit_series)
+    for k=1:ng
+      a=P.series_axes(groups(k).series_axes);
+      xmetas{k}=a.x_meta;ymetas{k}=a.y_meta;zmetas{k}=a.z_meta;
+    endfor
+  endif
   xmode=axis_mode(cfg,graph,'x');ymode=axis_mode(cfg,graph,'y');zmode=axis_mode(cfg,graph,'z');
-  [xdu,~]=pd_common_display_unit(xcells,repmat({P.x_meta},1,ng),xmode,'X axis');
-  [ydu,~]=pd_common_display_unit(ycells,repmat({P.y_meta},1,ng),ymode,'Y axis');
-  [zdu,~]=pd_common_display_unit(zcells,repmat({P.z_meta},1,ng),zmode,'Z axis');
+  [xdu,~]=pd_common_display_unit(xcells,xmetas,xmode,'X axis');
+  [ydu,~]=pd_common_display_unit(ycells,ymetas,ymode,'Y axis');
+  [zdu,~]=pd_common_display_unit(zcells,zmetas,zmode,'Z axis');
 
   zlevel=gxtxt_level_scale_config(cfg,graph,'z');zlevel_label='';
-  color_enabled=false;color_name='';color_meta=struct('unit','');ccells={};
+  color_enabled=false;color_name='';color_meta=struct('unit','');ccells={};cmetas={};
   if(!isempty(P.color_name))
-    color_enabled=true;color_name=P.color_name;color_meta=P.color_meta;ccells=cell(1,ng);for g=1:ng,ccells{g}=groups(g).c;endfor
+    color_enabled=true;color_name=P.color_name;color_meta=P.color_meta;ccells=cell(1,ng);for g=1:ng,ccells{g}=groups(g).c;endfor;cmetas=repmat({color_meta},1,ng);
   elseif(any(strcmp(ptype,{'surface','mesh','trisurf','contour3','heatmap'})))
-    color_enabled=true;color_name=P.z_name;color_meta=P.z_meta;ccells=zcells;
+    color_enabled=true;color_name=P.z_name;color_meta=P.z_meta;ccells=zcells;cmetas=zmetas;
   endif
   cdu='';if(color_enabled)
-    cmode=axis_mode(cfg,graph,'c');[cdu,~]=pd_common_display_unit(ccells,repmat({color_meta},1,ng),cmode,'Color');
+    cmode=axis_mode(cfg,graph,'c');[cdu,~]=pd_common_display_unit(ccells,cmetas,cmode,'Color');
     if(strcmp(ptype,'contour3')&&!strcmp(normunit(cdu),normunit(zdu)))
       error('plot.dataset: contour3 uses Z itself as color; Z display unit (%s) and Color display unit (%s) must match',zdu,cdu);
     endif
@@ -30,7 +38,7 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
   order_mode=lower(strtrim(gxtxt_ini_get(cfg,['plot.' graph '.point_order'],'dataset_order')));if(!any(strcmp(order_mode,{'dataset_order','sort_x'}))),order_mode='dataset_order';endif
   legend_mode=lower(strtrim(gxtxt_ini_get(cfg,['plot.' graph '.legend_content'],'auto')));has_family=!isempty(P.family_name);
   if(strcmp(legend_mode,'auto'))
-    if(has_family),legend_mode='family';elseif(any(strcmp(ptype,{'surface','mesh','contour3','trisurf','heatmap'}))),legend_mode='none';else legend_mode='series';endif
+    if(explicit_series),legend_mode='series';elseif(has_family),legend_mode='family';elseif(any(strcmp(ptype,{'surface','mesh','contour3','trisurf','heatmap'}))),legend_mode='none';else legend_mode='series';endif
   endif
   % A GUI legend edit outranks both automatic colorbar presentation and a
   % module's initial `legend_content=none` choice for a single surface.
@@ -40,14 +48,14 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
   [family_labels,family_unit]=family_catalog_labels(cfg,P);
   handles=[];labels={};xf=1;yf=1;zf=1;cf=1;
   for g=1:ng
-    [xd,~,xfg]=pd_convert_display(groups(g).x,P.x_meta,xdu,'X');[yd,~,yfg]=pd_convert_display(groups(g).y,P.y_meta,ydu,'Y');[zd,~,zfg]=pd_convert_display(groups(g).z,P.z_meta,zdu,'Z');
+    [xd,~,xfg]=pd_convert_display(groups(g).x,xmetas{g},xdu,'X');[yd,~,yfg]=pd_convert_display(groups(g).y,ymetas{g},ydu,'Y');[zd,~,zfg]=pd_convert_display(groups(g).z,zmetas{g},zdu,'Z');
     zlinear=zd;[zd,zlevel_label]=gxtxt_level_scale_apply(zd,zdu,zlevel);
     if(g==1),xf=xfg;yf=yfg;zf=zfg;endif
     cd=[];if(color_enabled)
-      if(strcmp(ptype,'contour3')),cd=zlinear;cfgf=zfg;else [cd,~,cfgf]=pd_convert_display(ccells{g},color_meta,cdu,'Color');endif
+      if(strcmp(ptype,'contour3')),cd=zlinear;cfgf=zfg;else [cd,~,cfgf]=pd_convert_display(ccells{g},cmetas{g},cdu,'Color');endif
       if(g==1),cf=cfgf;endif
     endif
-    if(any(strcmp(ptype,{'line3','scatter3','trisurf'}))&&strcmp(order_mode,'sort_x'))
+    if(any(strcmp(ptype,{'line3','scatter3','trisurf'}))&&strcmp(order_mode,'sort_x')&&!(explicit_series&&groups(g).series_ordered))
       [xd,ord]=sort(xd(:));yd=yd(ord);zd=zd(ord);if(!isempty(cd)),cd=cd(ord);endif
     endif
     h=[];
@@ -63,8 +71,34 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
         h=surface(ax,XX,YY,zeros(size(XX)),cd,'edgecolor','none');
       case 'mesh'
         if(color_enabled),h=gxtxt_plot_mesh(ax,xd,yd,zd,cd);else h=gxtxt_plot_mesh(ax,xd,yd,zd);endif
+        set(h,'linewidth',lw);
       case 'contour3'
-        levels=round(parse_positive(gxtxt_ini_get(cfg,['plot.' graph '.contour_levels'],'12'),12));h=gxtxt_plot_contour3(ax,xd,yd,zd,levels);
+        levels=parse_positive(gxtxt_ini_get(cfg,['plot.' graph '.contour_levels'],'12'),12);
+        if(levels!=fix(levels)),error('GXTXT:Plot3D','Contour levels must be a positive integer');endif
+        h=gxtxt_plot_contour3(ax,xd,yd,zd,levels);
+        set(h,'linewidth',lw);
+        if(!strcmp(zlevel.scale,'linear'))
+          % The contour kernel uses geometric height as its patch scalar.
+          % Keep its level-transformed vertices, but retain physical implicit-Z
+          % color. FS derives its affine calibration from the existing level
+          % owner, without repeating the reference/unit conversion formula.
+          patches=findall(h,'type','patch');
+          if(strcmp(zlevel.scale,'fs')),calibration=gxtxt_level_scale_apply([0 1],zdu,zlevel);endif
+          for patch=patches(:)'
+            if(strcmp(zlevel.scale,'fs'))
+              color=(get(patch,'cdata')-calibration(1))/diff(calibration);
+            else
+              % A magnitude level has no unique signed inverse. Read physical
+              % implicit Z at the original contour kernel's grid-edge vertices
+              % through Octave's gridded scalar interpolation instead.
+              px=get(patch,'xdata');py=get(patch,'ydata');valid=isfinite(px)&isfinite(py);
+              color=nan(size(px)); % Keep the kernel's open-segment NaN break.
+              color(valid)=interp2(xd(:)',yd(:),zlinear,px(valid),py(valid),'linear');
+              if(any(!isfinite(color(valid)))),error('GXTXT:ContourColor','Contour vertices have no finite physical scalar calibration');endif
+            endif
+            set(patch,'cdata',color);
+          endfor
+        endif
       case 'trisurf'
         if(color_enabled),[h,~]=gxtxt_plot_trisurf(ax,xd,yd,zd,cd);else [h,~]=gxtxt_plot_trisurf(ax,xd,yd,zd);endif
     endswitch
@@ -85,8 +119,14 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
       display_groups{end+1}=struct('data',D,'color',fixed,'color_mode',color_mode);
     endif
     if(!strcmp(legend_mode,'none')&&!isempty(h))
-      handles(end+1)=h(1);if(has_family),labels{end+1}=family_label(groups(g).key,g,family_labels,P,cfg,graph,family_unit);else labels{end+1}=series_label(P.z_name,zdu);endif %#ok<AGROW>
-      if(strcmp(legend_mode,'series')&&g==1&&ng>1),handles=handles(1);labels=labels(1);endif
+      handles(end+1)=h(1);
+      if(explicit_series)
+        labels{end+1}=groups(g).series_label;
+      elseif(has_family)
+        labels{end+1}=family_label(groups(g).key,g,family_labels,P,cfg,graph,family_unit);
+      else
+        labels{end+1}=series_label(P.z_name,zdu);
+      endif %#ok<AGROW>
     endif
   endfor
   gxtxt_plot_set_axis_metadata(ax,'x',P.x_name,P.x_meta.unit,xdu,xf,0);gxtxt_plot_set_axis_metadata(ax,'y',P.y_name,P.y_meta.unit,ydu,yf,0);gxtxt_plot_set_axis_metadata(ax,'z',P.z_name,P.z_meta.unit,zdu,zf,0);gxtxt_level_scale_metadata(ax,zlevel,'z');
@@ -119,10 +159,8 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
   if(color_enabled)
     pd_coordinate_axis_metadata(ax,'c',color_meta,cdu);
     cs=gxtxt_plot_color_settings(cfg,graph,pcfg);
-    cb_choice=strtrim(gxtxt_ini_get(cfg,['axis.' graph '.colorbar_visible'],'inherit'));
-    if(any(strcmp(ptype,{'scatter3','surface','mesh','contour3','trisurf','heatmap'}))&&(isempty(cb_choice)||strcmpi(cb_choice,'inherit')))
-      cs.colorbar_visible=true;
-    endif
+    % The shared owner already resolves global/module/Variant and axis choices.
+    % An inherited axis must not turn an effective explicit zero back on.
     auto_cb=axis_label(display_name(color_name),cdu);if(!isempty(strtrim(cs.colorbar_label))),auto_cb=pd_display_axis_label(cs.colorbar_label,color_meta.unit,cdu);endif;gxtxt_plot_apply_color_settings(ax,cs,auto_cb);
     if(cs.colorbar_visible&&is_auto(presentation_value(cfg,graph,'z_label',gxtxt_ini_get(cfg,['plot.' graph '.z_label'],'auto'))))
       zlabel(ax,'');
@@ -156,13 +194,14 @@ function pd_render_3d(outdir,cfg,P,graph,file_name,preview_dir)
     end_unwind_protect
     return;
   endif
+  render_settings_lifetime=pd_render_settings_begin(fig,cfg,graph,pcfg,3);
   target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi);
   fmt=lower(strtrim(gxtxt_ini_get(cfg,['plot.' graph '.extra_format'],'none')));
   if(any(strcmp(fmt,{'svg','pdf'})))
-    [parent,base,~]=fileparts(target);extra=fullfile(parent,[base '.' fmt]);
-    if(strcmp(fmt,'svg')),print(fig,extra,'-dsvg');else print(fig,extra,'-dpdf','-color');endif
+    [parent,base,~]=fileparts(pd_render_settings_output(fig,target));extra=fullfile(parent,[base '.' fmt]);
+    if(strcmp(fmt,'svg')),gxtxt_plot_print(fig,extra,'-dsvg');else gxtxt_plot_print(fig,extra,'-dpdf','-color');endif
   endif
-  close(fig);
+  pd_render_settings_commit(fig);close(fig);
   fprintf('[plot.dataset] rendered 3D graph=%s type=%s file=%s groups=%d xunit=%s yunit=%s zunit=%s cunit=%s\n',graph,ptype,target,ng,xdu,ydu,zdu,cdu);
 endfunction
 
@@ -201,7 +240,11 @@ function value=presentation_value(cfg,graph,field,inherited)
   value=strtrim(inherited);override=strtrim(gxtxt_ini_get(cfg,['axis.' graph '.' field],''));
   if(!isempty(override)&&!strcmpi(override,'inherit')),value=override;endif
 endfunction
-function v=parse_positive(s,d),v=str2double(s);if(!isfinite(v)||v<=0),v=d;endif;endfunction
+function v=parse_positive(s,d)
+  if(isempty(strtrim(s))||strcmpi(strtrim(s),'inherit')),v=d;return;endif
+  v=str2double(s);
+  if(!isfinite(v)||v<=0),error('GXTXT:Plot3D','3D line/marker sizes and contour levels must be finite and positive or inherit');endif
+endfunction
 function v=parse_line_width(s,d),if(isempty(strtrim(s))||strcmpi(strtrim(s),'inherit')),v=d;else v=parse_positive(s,d);endif;endfunction
 function u=normunit(u),u=strrep(strrep(strtrim(u),'µ','u'),'μ','u');endfunction
 

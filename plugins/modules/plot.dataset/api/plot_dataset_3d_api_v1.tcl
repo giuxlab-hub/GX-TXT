@@ -1,4 +1,6 @@
 # GX-TXT Plot Dataset 3D API v1: scientific Plot Variant to shared scene.
+# Script Bridge operation policy: plot_dataset_3d_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::PlotDataset3DAPIv1 {
     variable apiDir [file dirname [file normalize [info script]]]
@@ -70,7 +72,7 @@ proc ::GX::PlotDataset3DAPIv1::_representation {id} {
 
 proc ::GX::PlotDataset3DAPIv1::representations {} {
     set out {}
-    foreach item [::GX::nativeWorkspaceQuery plot_dataset_3d plot.dataset] {
+    foreach item [::GX::_nativeWorkspaceQueryIfPresent plot_dataset_3d plot.dataset] {
         if {[dict get $item format] ne "gxtxt.plot_dataset.interactive_scene"} continue
         lappend out [dict create id [dict get $item id] status [syncStatus [dict get $item id]] \
             plot_ref [dict get [_representation [dict get $item id]] source_plot_reference]]
@@ -100,7 +102,7 @@ proc ::GX::PlotDataset3DAPIv1::_currentRepresentation {state} {
 }
 
 proc ::GX::PlotDataset3DAPIv1::_saveActiveRepresentation {} {
-    foreach item [::GX::nativeWorkspaceQuery plot_dataset_3d plot.dataset] {
+    foreach item [::GX::_nativeWorkspaceQueryIfPresent plot_dataset_3d plot.dataset] {
         if {[dict get $item format] ne "gxtxt.plot_dataset.interactive_scene"} continue
         set id [dict get $item id]
         set state [_representation $id]
@@ -113,7 +115,21 @@ proc ::GX::PlotDataset3DAPIv1::_saveActiveRepresentation {} {
     return ""
 }
 
+# Both retained Plot frontends borrow the same Viewer scene authority. Save
+# and close the active full v4 host before replacing its layers with legacy data.
+proc ::GX::PlotDataset3DAPIv1::_releaseNativePlotHost {} {
+    if {[info exists ::GX::Engine3D::scientificDocumentId] && $::GX::Engine3D::scientificDocumentId ne {}} {
+        ::GX::PlotDatasetAPIv4::_interactiveIdle
+        ::GX::Engine3D::close
+    }
+    if {[info exists ::GX::Native3D::host] && $::GX::Native3D::host ne {}} {
+        ::GX::Native3D::_workspacePrepare {changing a scientific Plot representation}
+        ::GX::Native3D::_workspaceDispose
+        _saveActiveRepresentation
+    }
+}
 proc ::GX::PlotDataset3DAPIv1::activateRepresentation {representationId} {
+    _releaseNativePlotHost
     ::GX::PlotWorkspace3D::activate $representationId
     set state [_representation $representationId]
     _saveActiveRepresentation
@@ -163,6 +179,7 @@ proc ::GX::PlotDataset3DAPIv1::buildScene {plotRef {representationId ""}} {
     set ref [_ref $plotRef]
     set source [_source $ref]
     set sourceRevision [sourceFingerprint $ref]
+    _releaseNativePlotHost
     set previous [dict create]
     if {$representationId ne ""} {
         set previous [_representation $representationId]
@@ -178,7 +195,14 @@ proc ::GX::PlotDataset3DAPIv1::buildScene {plotRef {representationId ""}} {
             set scenePresentation [::GX::viewerSceneGet viewer.native_3d native_3d]
         }
     } else {
-        set scenePresentation [::GX::viewerSceneGet viewer.native_3d native_3d]
+        # A different Plot may use a different scientific coordinate frame.
+        # Keep appearance preferences, but let the original native host fit the
+        # new geometry rather than restoring another source's camera/clip state.
+        set priorView [::GX::viewerSceneGet viewer.native_3d native_3d]
+        set scenePresentation [::GX::viewerSceneDefaults]
+        foreach field {background_rgb background_bottom_rgb background_gradient lighting lighting_ambient lighting_diffuse lighting_specular lighting_direction lighting_color lighting_intensity lighting_lights navigation_cube_visible axes_world axes_size_pixels orientation_indicator_visible} {
+            dict set scenePresentation $field [dict get $priorView $field]
+        }
     }
     set plot [::GX::PlotDatasetAPIv2::readPlot $ref]
     set plotType [dict get $plot config plot_type]
@@ -303,12 +327,20 @@ proc ::GX::PlotDataset3DAPIv1::syncInteractive {representationId} {
     set ref [dict get $state source_plot_reference]
     sourceFingerprint $ref
     set scene [buildScene $ref $representationId]
-    ::GX::viewerOpen viewer.native_3d native_3d [dict create scene_only 1]
+    if {[llength [info commands ::winfo]]} {::GX::viewerOpen viewer.native_3d native_3d [dict create scene_only 1]}
     return $scene
 }
 
 # Ordinary embedded preview: caller-owned temporary files, no persistent scene.
 proc ::GX::PlotDataset3DAPIv1::previewExportCommand {plotRef output} {
+    return [_guardedPreviewExportCommand $plotRef $output 0]
+}
+# Display metadata uses the same Source/cache/config/binding guards. It does
+# not ask the older full-preview converter to calibrate log/reversed geometry.
+proc ::GX::PlotDataset3DAPIv1::_legendMetadataExportCommand {plotRef output} {
+    return [_guardedPreviewExportCommand $plotRef $output 1]
+}
+proc ::GX::PlotDataset3DAPIv1::_guardedPreviewExportCommand {plotRef output metadataOnly} {
     variable apiDir
     set ref [_ref $plotRef]
     set artifacts [::GX::PlotDatasetAPIv2::artifacts $ref]
@@ -383,13 +415,33 @@ proc ::GX::PlotDataset3DAPIv1::previewExportCommand {plotRef output} {
         set value [string trim [::GX::plotVariantGraphicsGet plot.dataset plot.dataset.xyz [dict get $ref variant_id] $field]]
         if {$value ne "" && $value ne "inherit" && [dict exists $graphicsMap $field]} {set envmap [::GX::envListReplace $envmap [dict get $graphicsMap $field] $value]}
     }
-    return [_previewCommand $cache $runtime $output $envmap]
+    set expectation {}
+    if {$metadataOnly} {
+        # Reuse the original prepared-cache expectation format for the extra
+        # Family display intake as well as XYZ. No Source files are rewritten.
+        file mkdir $output;set path [file join $output source_expectation.ini]
+        set fd [open $path w]
+        try {
+            fconfigure $fd -encoding utf-8 -translation lf;puts $fd {[source]}
+            foreach {field value} [list dataset_id [dict get $source dataset_id] sha256 [dict get $source payload sha256] path $sourcePath plot_type [dict get $graph config plot_type] cache_sha256 [::GX::sha256File $cache] runtime_sha256 [::GX::sha256File $runtime]] {::GX::putKV $fd $field $value}
+            foreach role {x y z family color} {
+                set binding [::GX::plotVariantResolvedBinding plot.dataset plot.dataset.xyz [dict get $ref variant_id] $role]
+                if {$binding eq {}} continue
+                set variable [::GX::datasetVariableV3ById [dict get $binding dataset_id] [dict get $binding variable_id]]
+                puts $fd "\n\[variable.$role\]"
+                foreach {field value} [list variable_id [dict get $variable variable_id] name [dict get $variable canonical] unit [dict get $variable unit]] {::GX::putKV $fd $field $value}
+            }
+        } finally {close $fd}
+        set expectation [list $path]
+    }
+    return [_previewCommand $cache $runtime $output $envmap $expectation $metadataOnly]
 }
 
 # Both persistent Plot Variants and immutable producer preparations use this
 # same exporter, scientific renderer and native converter.
-proc ::GX::PlotDataset3DAPIv1::_previewCommand {cache runtime output envmap {expectation {}}} {
+proc ::GX::PlotDataset3DAPIv1::_previewCommand {cache runtime output envmap {expectation {}} {metadataOnly 0}} {
     variable apiDir
+    set envmap [::GX::envListReplace $envmap GXTXT_PLOT_PREVIEW_METADATA_ONLY $metadataOnly]
     set script [file normalize [file join $apiDir .. runtime plot_dataset_preview_export.m]]
     return [concat [list env GXTXT_GRAPHICS_MODE=headless GXTXT_PROGRESS_ENABLED=0] $envmap [list [auto_execok tclsh] \
         [file join $::GX::scriptDir core tcl native3d_plot_prepare_worker.tcl] $::GX::cfg(octave_cmd) $script $cache $runtime $output \

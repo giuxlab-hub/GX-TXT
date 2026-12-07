@@ -14,8 +14,12 @@ proc ::GX::_datasetMetadataRequireContributor {session module id} {
 }
 proc ::GX::_datasetMetadataOriginRecord {session id owner keys {before {}}} {
     if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::_datasetMetadataOriginRecord $session $id $owner $keys $before]}
-    if {$owner ni {User System} && (![string match module:* $owner] || [moduleField [string range $owner 7 end] descriptor {}] eq {})} {error {Invalid authenticated metadata actor}}
     set md [_datasetMetadataReadAll $session $id]
+    set origins [_datasetMetadataOriginProjection $session $md $owner $keys $before]
+    _datasetFrameworkMetadataUpdate $session $id [dict create metadata_origins $origins]
+}
+proc ::GX::_datasetMetadataOriginProjection {session md owner keys before} {
+    if {$owner ni {User System} && (![string match module:* $owner] || [moduleField [string range $owner 7 end] descriptor {}] eq {})} {error {Invalid authenticated metadata actor}}
     set origins [datasetPublicationV2DictDefault $md _gxtxt.framework.metadata_origins {}]
     foreach key $keys {
         if {[_datasetMetadataReserved $key] || ![dict exists $md $key]} continue
@@ -34,7 +38,7 @@ proc ::GX::_datasetMetadataOriginRecord {session id owner keys {before {}}} {
         dict set origins $key [dict create schema_version 2 owner $owner original_contributor $creator last_contributor $owner revision $revision value_sha256 $digest]
     }
     dict for {key record} $origins {if {![dict exists $md $key]} {dict unset origins $key}}
-    _datasetFrameworkMetadataUpdate $session $id [dict create metadata_origins $origins]
+    return $origins
 }
 proc ::GX::datasetMetadataGroups {session id {relation all}} {
     if {$relation ni {all original last}} {error {Metadata grouping relation must be all, original or last}}
@@ -64,8 +68,20 @@ proc ::GX::datasetMetadataGroupLabel {group} {
 }
 proc ::GX::datasetMetadataUserFields {session id} {return [datasetPublicationV2DictDefault [datasetMetadataGroups $session $id original] User {}]}
 proc ::GX::datasetMetadataContributors {session id} {
+    variable datasetMetadataContributorCache
+    if {![info exists datasetMetadataContributorCache]} {set datasetMetadataContributorCache {}}
     set md [_datasetMetadataReadAll $session $id];set result {}
     set origins [datasetPublicationV2DictDefault $md _gxtxt.framework.metadata_origins {}]
+    set projection [list [_datasetMetadataFilter $md 0] $origins]
+    # Exact public values and protected origins determine this projection.
+    # Unrelated private Preview receipts do not change contributor verification.
+    # Reuse only the exact same current projection; avoid
+    # launching a SHA-256 subprocess per field for every Preview GUI context.
+    set cacheKey [list [file normalize $session] $id]
+    if {[dict exists $datasetMetadataContributorCache $cacheKey] &&
+        [dict get $datasetMetadataContributorCache $cacheKey metadata] eq $projection} {
+        return [dict get $datasetMetadataContributorCache $cacheKey result]
+    }
     dict for {key value} $md {
         if {[_datasetMetadataReserved $key]} continue
         set record [dict create original_contributor Unclassified last_contributor Unclassified verified 0]
@@ -76,6 +92,18 @@ proc ::GX::datasetMetadataContributors {session id} {
             dict set record verified 1
         }
         dict set result $key $record
+    }
+    dict unset datasetMetadataContributorCache $cacheKey
+    set cost [string bytelength $projection]
+    if {$cost<=16777216} {
+        set retained $cost
+        dict for {key entry} $datasetMetadataContributorCache {incr retained [dict get $entry cost]}
+        while {[dict size $datasetMetadataContributorCache]>=8 || $retained>16777216} {
+            set oldest [lindex [dict keys $datasetMetadataContributorCache] 0]
+            incr retained -[dict get $datasetMetadataContributorCache $oldest cost]
+            dict unset datasetMetadataContributorCache $oldest
+        }
+        dict set datasetMetadataContributorCache $cacheKey [dict create metadata $projection result $result cost $cost]
     }
     return $result
 }
@@ -98,24 +126,70 @@ proc ::GX::datasetMetadataBoundedValue {value} {
     if {[string length $value]>180} {append preview {… (double-click for full value)}}
     return $preview
 }
-proc ::GX::datasetMetadataPageRefresh {id} {
+proc ::GX::_datasetMetadataPageIdentity {id} {
+    if {![info exists ::GX::currentSession] || $::GX::currentSession eq {} ||
+        ![info exists ::GX::variableDatasetChoice]} {return {}}
+    lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode active
+    if {$mode ne {imported} || $id eq {} || $active ne $id} {return {}}
+    return [list [interactiveDocumentSessionToken] $::GX::currentSession $id]
+}
+proc ::GX::_datasetMetadataPageCurrent {identity} {
     variable ui
-    set f .top.nb.channels.metadata
-    set identity [list [interactiveDocumentSessionToken] $id]
+    expr {[llength $identity] == 3 && [info exists ui(metadataGroups,identity)] &&
+        $ui(metadataGroups,identity) eq $identity &&
+        [_datasetMetadataPageIdentity [lindex $identity 2]] eq $identity}
+}
+proc ::GX::_datasetMetadataPageSelection {mode id} {
+    variable ui
+    lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] activeMode active
+    set imported [expr {$mode eq {imported} && $id ne {}}]
+    set activeImported [expr {$activeMode eq {imported} && $active ne {}}]
+    if {$imported != $activeImported || ($imported && $id ne $active)} {return 0}
+    set identity [expr {$imported ? [_datasetMetadataPageIdentity $id] : {}}]
+    if {$imported && $identity eq {}} {return 0}
     if {![info exists ui(metadataGroups,identity)] || $ui(metadataGroups,identity) ne $identity} {
-        set ui(metadataGroups,identity) $identity
+        set f .top.nb.channels.metadata
+        if {[winfo exists $f.groups]} {destroy $f.groups}
+        if {[winfo exists .gxMetadataValue]} {destroy .gxMetadataValue}
         array unset ui metadataGroup,*
-        set ui(metadataGroup,User) 1
+        set ui(metadataGroups,identity) $identity
+        set ui(metadataGroups,values) {}
+        if {$imported} {set ui(metadataGroup,User) 1}
+        if {[winfo exists $f.table]} {
+            $f.table delete [$f.table children {}]
+            bind $f.table <Double-1> {}
+        }
+        ::GX::MetadataUi::pageStatus [expr {$imported ? "Loading metadata for $id…" : {Activate an imported Dataset to inspect metadata.}}]
     }
-    set groups [datasetMetadataGroups $::GX::currentSession $id]
+    return 1
+}
+proc ::GX::_datasetMetadataGroupRefresh {identity id} {
+    if {![_datasetMetadataPageCurrent $identity]} return
+    datasetMetadataPageRefresh $id
+}
+proc ::GX::datasetMetadataPageRefresh {id} {
+    if {[_datasetMetadataPageIdentity $id] eq {} || ![_datasetMetadataPageSelection imported $id]} return
+    ::GX::MetadataUi::page $id
+}
+proc ::GX::datasetMetadataPageDisplay {id groups} {
+    variable ui
+    if {![winfo exists .top.nb.channels.metadata.table]} return
+    set f .top.nb.channels.metadata
+    set identity [_datasetMetadataPageIdentity $id]
+    if {$identity eq {} || ![_datasetMetadataPageSelection imported $id]} return
     if {![dict exists $groups User] && [dict size $groups] && [array names ui metadataGroup,*] eq {metadataGroup,User}} {set ui(metadataGroup,[lindex [dict keys $groups] 0]) 1}
     if {![winfo exists $f.groups]} {ttk::frame $f.groups;pack $f.groups -after $f.head -fill x}
+    set focusedVariable {};set focusReplacement {}
+    foreach child [winfo children $f.groups] {
+        if {[focus] eq $child} {set focusedVariable [$child cget -variable]}
+    }
     foreach child [winfo children $f.groups] {destroy $child}
     set i 0
     dict for {group fields} $groups {
         if {![info exists ui(metadataGroup,$group)]} {set ui(metadataGroup,$group) 0}
-        ttk::checkbutton $f.groups.g$i -text [datasetMetadataGroupLabel $group] -variable ::GX::ui(metadataGroup,$group) -command [list ::GX::datasetMetadataPageRefresh $id]
+        ttk::checkbutton $f.groups.g$i -text [datasetMetadataGroupLabel $group] -variable ::GX::ui(metadataGroup,$group) -command [list ::GX::_datasetMetadataGroupRefresh $identity $id]
         pack $f.groups.g$i -side left -padx 5
+        if {$focusedVariable eq "::GX::ui(metadataGroup,$group)"} {set focusReplacement $f.groups.g$i}
         incr i
     }
     $f.table delete [$f.table children {}]
@@ -127,17 +201,24 @@ proc ::GX::datasetMetadataPageRefresh {id} {
             dict set ui(metadataGroups,values) $item [list $key $value $group]
         }
     }
-    bind $f.table <Double-1> ::GX::datasetMetadataInspectSelected
+    bind $f.table <Double-1> [list ::GX::datasetMetadataInspectSelected $identity]
+    if {$focusReplacement ne {} && [_datasetMetadataPageCurrent $identity] &&
+        [focus] in [list {} [winfo toplevel $f]]} {focus $focusReplacement}
 }
-proc ::GX::datasetMetadataInspectSelected {} {
+proc ::GX::datasetMetadataInspectSelected {{identity {}}} {
     variable ui
+    if {$identity eq {} && [info exists ui(metadataGroups,identity)]} {set identity $ui(metadataGroups,identity)}
+    if {![_datasetMetadataPageCurrent $identity] || ![info exists ui(metadataGroups,values)]} return
     set tree .top.nb.channels.metadata.table
     set item [lindex [$tree selection] 0]
     if {![dict exists $ui(metadataGroups,values) $item]} return
     lassign [dict get $ui(metadataGroups,values) $item] key value group
     set w .gxMetadataValue;catch {destroy $w};toplevel $w;wm title $w "Metadata — $key"
     lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode datasetId
-    set contributors [datasetMetadataContributors $::GX::currentSession $datasetId]
+    set contributors {}
+    if {$::GX::MetadataUi::cache ne {} && [::GX::MetadataUi::current $::GX::MetadataUi::cache] && [dict get $::GX::MetadataUi::cache dataset_id] eq $datasetId} {
+        set contributors [dict get $::GX::MetadataUi::cache result contributors]
+    }
     set attribution {}
     if {[dict exists $contributors $key]} {set record [dict get $contributors $key];set attribution "Original: [dict get $record original_contributor]; latest: [dict get $record last_contributor]"}
     ttk::label $w.label -text "[datasetMetadataGroupLabel $group] — $key (read-only) $attribution";pack $w.label -anchor w -padx 8 -pady 6
@@ -145,7 +226,13 @@ proc ::GX::datasetMetadataInspectSelected {} {
     ttk::scrollbar $w.scroll -command [list $w.value yview]
     pack $w.scroll -side right -fill y;pack $w.value -fill both -expand 1
     $w.value insert 1.0 $value;$w.value configure -state disabled
-    ttk::button $w.copy -text {Copy full value} -command [list ::GX::datasetMetadataCopyValue $value]
+    ttk::button $w.copy -text {Copy full value} -command [list ::GX::_datasetMetadataCopyCurrentValue $identity $value]
     pack $w.copy -anchor e -padx 8 -pady 6
 }
+proc ::GX::_datasetMetadataCopyCurrentValue {identity value} {
+    if {![_datasetMetadataPageCurrent $identity]} return
+    datasetMetadataCopyValue $value
+}
 proc ::GX::datasetMetadataCopyValue {value} {clipboard clear;clipboard append $value}
+
+source [file join [file dirname [info script]] dataset_metadata_ui_v1.tcl]

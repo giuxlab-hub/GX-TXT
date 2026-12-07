@@ -1,0 +1,250 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_api_v3.tcl",
+  "purpose": "Exact source value documentation; runtime authority remains original registered owner.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v3",
+      "api_version": 3,
+      "provider_id": "plot.dataset",
+      "operation": "newSpec",
+      "source_surface_id": "f679fbd05073c37600a67f19aae20220c8c5be49b249f579a7d1ee07fdcdc494",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The exact generated v3 newSpec activates original v1/v2 before tailcalling original v2 construction with unchanged variadic forwarding. Its added literal registration preserves that facade preflight and complete default/-panel_id/-multi_panel value forms; it does not invent a v1 newSpec or alter deprecated-v3 Viewer admission.",
+      "owner_symbol": "::GX::PlotDatasetAPIv3::newSpec",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v3.tcl",
+        "line": 124,
+        "sha256": "eb533d3dec3fc6c4fbfc9bce665043fb2df4f40b8032e103602f45cb28d9e449"
+      },
+      "body_sha256": "7f89e2a2b50792f90a370a2d06ae337afebb425964bdbfb12db60ae469b761cd",
+      "raw_signature": "args",
+      "generated_declaration": {
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v3.tcl",
+          "line": 92,
+          "sha256": "eb533d3dec3fc6c4fbfc9bce665043fb2df4f40b8032e103602f45cb28d9e449"
+        },
+        "statement_sha256": "2faf968778ddc282f3bbe2d117a75cef191c4e8c80b9145eea3d23d06102e1c4",
+        "declaration": "foreach {name formal actual} {\n    newSpec {args} {{*}$args}\n    validateSpec {spec} {$spec}\n    createPlotFromSpec {spec {kind base} {sourceVariant \"\"}} {$spec $kind $sourceVariant}\n    applySpec {plotRef spec} {$plotRef $spec}\n    saveSpec {plotRef spec} {$plotRef $spec}\n    loadSpec {plotRef {deriveIfMissing 1}} {$plotRef $deriveIfMissing}\n    reconcilePersistentPlots {} {}\n    deriveSpec {plotRef} {$plotRef}\n    removeSpec {plotRef} {$plotRef}\n    readPlot {plotRef} {$plotRef}\n    setSeriesPresentation {plotRef seriesId fields} {$plotRef $seriesId $fields}\n    multiPanelEnabled {plotRef} {$plotRef}\n    setMultiPanel {plotRef state} {$plotRef $state}\n    panelIds {plotRef} {$plotRef}\n    panelInfo {plotRef panelId} {$plotRef $panelId}\n    addPanel {plotRef panelId} {$plotRef $panelId}\n    removePanel {plotRef panelId} {$plotRef $panelId}\n    movePanel {plotRef panelId delta} {$plotRef $panelId $delta}\n    setPanelTitle {plotRef panelId title} {$plotRef $panelId $title}\n    setPanelAxis {plotRef panelId axis fields} {$plotRef $panelId $axis $fields}\n    sharedXAxisGet {plotRef} {$plotRef}\n    sharedXAxisSet {plotRef fields} {$plotRef $fields}\n    setSeriesPanel {plotRef seriesId panelId} {$plotRef $seriesId $panelId}\n    plotRefForArtifact {path} {$path}\n    panelIdsForArtifact {path} {$path}\n    render {plotRef} {$plotRef}\n    rerender {plotRef} {$plotRef}\n    artifacts {plotRef} {$plotRef}\n    openEditor {plotRef} {$plotRef}\n} {\n    set body [format {_v2; tailcall ::GX::PlotDatasetAPIv2::%s %s} $name $actual]\n    proc ::GX::PlotDatasetAPIv3::$name $formal $body\n}\n",
+        "bindings": {
+          "name": "newSpec",
+          "formal": "args",
+          "actual": "{*}$args"
+        },
+        "iteration": 0,
+        "expansion": "Literal original foreach/format expanded statically; product generator/body unchanged."
+      },
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v3",
+        "api_version": 3,
+        "provider_id": "plot.dataset",
+        "operation": "newSpec",
+        "arguments": [
+          {
+            "name": "option_value_pairs",
+            "kind": "zero or more original flat text option/value arguments",
+            "required": false
+          }
+        ],
+        "argument_convention": "Original flat option/value text arguments; no arguments uses all original defaults",
+        "result_contract": "Original newSpec fields through existing _plot_spec and unchanged owner defaults/options/errors; native Octave NUL requires the shared String codec at both endpoints",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+          "line": 161,
+          "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+          "match": "# Exact original option/default value facade;",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "line": 161,
+            "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+            "match": "# Exact original option/default value facade;",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "line": 140,
+              "sha256": "9f7cd355092f72364a44aed5b5db3c555a66e31ea19cf74fe0608b8ab0e09e85",
+              "match": "# Exact original option/default value facade;"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "line": 172,
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def invoke_api(",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "line": 172,
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def invoke_api(",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "line": 151,
+                "sha256": "9f7cd355092f72364a44aed5b5db3c555a66e31ea19cf74fe0608b8ab0e09e85",
+                "match": "def invoke_api("
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "line": 243,
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def invoke(host, operation, args):",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "line": 239,
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def invoke(host, operation, args):",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "line": 209,
+                "sha256": "9f7cd355092f72364a44aed5b5db3c555a66e31ea19cf74fe0608b8ab0e09e85",
+                "match": "def invoke(host, operation, args):"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "line": 21,
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def _plot_spec(",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "line": 21,
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def _plot_spec(",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "line": 10,
+                "sha256": "9f7cd355092f72364a44aed5b5db3c555a66e31ea19cf74fe0608b8ab0e09e85",
+                "match": "def _plot_spec("
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 100,
+            "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+                "line": 94,
+                "sha256": "edc63882345c23ea3c2900d198320bef6189c15a0b541f59b4651feb7cd751c0"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        ]
+      },
+      "target_owner": {
+        "symbol": "::GX::PlotDatasetAPIv2::newSpec",
+        "arguments": "args",
+        "body": "\n    variable schemaId\n    # auto preserves pre-3.2 consumers: more than one panel implies multi-panel\n    # unless the caller explicitly sets the new toggle.\n    array set o {-graph_id plot.dataset.xy -title auto -panel_id main -multi_panel auto}\n    if {[llength $args] % 2} {_error \"newSpec expects option/value pairs\"}\n    foreach {k v} $args {\n        if {![info exists o($k)]} {_error \"unknown newSpec option '$k'\"}\n        set o($k) $v\n    }\n    set panel [dict create id $o(-panel_id) axes [dict create] series {} annotations {}]\n    set spec [dict create schema $schemaId graph_type cartesian_2d graph_id $o(-graph_id) title $o(-title)         defaults [dict create style [dict create]] panels [list $panel] output [dict create]]\n    if {![string equal -nocase [string trim $o(-multi_panel)] auto]} {\n        dict set spec multi_panel [_bool $o(-multi_panel) multi_panel]\n    }\n    return $spec\n",
+        "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02",
+        "declaration": "proc ::GX::PlotDatasetAPIv2::newSpec {args} {\n    variable schemaId\n    # auto preserves pre-3.2 consumers: more than one panel implies multi-panel\n    # unless the caller explicitly sets the new toggle.\n    array set o {-graph_id plot.dataset.xy -title auto -panel_id main -multi_panel auto}\n    if {[llength $args] % 2} {_error \"newSpec expects option/value pairs\"}\n    foreach {k v} $args {\n        if {![info exists o($k)]} {_error \"unknown newSpec option '$k'\"}\n        set o($k) $v\n    }\n    set panel [dict create id $o(-panel_id) axes [dict create] series {} annotations {}]\n    set spec [dict create schema $schemaId graph_type cartesian_2d graph_id $o(-graph_id) title $o(-title)         defaults [dict create style [dict create]] panels [list $panel] output [dict create]]\n    if {![string equal -nocase [string trim $o(-multi_panel)] auto]} {\n        dict set spec multi_panel [_bool $o(-multi_panel) multi_panel]\n    }\n    return $spec\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+          "line": 100,
+          "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 94,
+            "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "edc63882345c23ea3c2900d198320bef6189c15a0b541f59b4651feb7cd751c0"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "generated": false
+      },
+      "bool_owner": {
+        "symbol": "::GX::PlotDatasetAPIv2::_bool",
+        "arguments": "v label",
+        "body": "\n    set q [string tolower [string trim $v]]\n    if {$q in {1 true yes on}} {return 1}\n    if {$q in {0 false no off}} {return 0}\n    _error \"$label must be boolean\"\n",
+        "body_sha256": "71bad30338c5969b9f16c9283543f1467bb4a114d5a0634a85bd7fe1b3599a53",
+        "declaration": "proc ::GX::PlotDatasetAPIv2::_bool {v label} {\n    set q [string tolower [string trim $v]]\n    if {$q in {1 true yes on}} {return 1}\n    if {$q in {0 false no off}} {return 0}\n    _error \"$label must be boolean\"\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+          "line": 78,
+          "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 72,
+            "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 72,
+              "sha256": "edc63882345c23ea3c2900d198320bef6189c15a0b541f59b4651feb7cd751c0"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "generated": false
+      },
+      "facade_preflight": {
+        "symbol": "::GX::PlotDatasetAPIv3::_v2",
+        "arguments": "",
+        "body": "\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v1\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2\n",
+        "body_sha256": "067bbed4f670f544bd9d17000b279cd77273fce77976c07344e10a8595c42957",
+        "declaration": "proc ::GX::PlotDatasetAPIv3::_v2 {} {\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v1\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v3.tcl",
+          "line": 54,
+          "sha256": "eb533d3dec3fc6c4fbfc9bce665043fb2df4f40b8032e103602f45cb28d9e449"
+        },
+        "generated": false
+      },
+      "request_scope": "Zero or more flat TEXT original option/value arguments. Original owner owns finite names, defaults/repeats/order/Boolean/errors. Non-text/Resource/callback values refused. Tcl-looking text is inert; no eval/path/program/source/renderer/Document/native-handle authority.",
+      "result_scope": "Every original schema/graph_type/graph_id/title/defaults.style/panels.id/axes/series/annotations/output and optional integer0/1 multi_panel field via existing _plot_spec. Original text semantics and constructor authority unchanged. Native Octave NUL requires matched shared String codec; exact targeted codec-overlay success is separate from the original base failure and final MAIN composition.",
+      "original_defaults": {
+        "-graph_id": "plot.dataset.xy",
+        "-title": "auto",
+        "-panel_id": "main",
+        "-multi_panel": "auto"
+      },
+      "existing_narrow_projection": {
+        "api_id": "PLOT_DATASET_API_v3",
+        "api_version": 3,
+        "provider_id": "plot.dataset",
+        "operation": "new_spec",
+        "scope": "Unchanged required graph_id/title; not the original noarg/panel/multi_panel/full option-pair contract."
+      },
+      "authority_and_effects": "Original value construction and version-specific activation/native readiness only; no canonical Session/Graph/Document scientific state mutation, native window, renderer or solver. All actual canonical Session file hashes compared equal. Module/normal Bridge runtime context remains original.",
+      "runtime_qualification": "Historical original-base Python59/Octave59 bounded fixture matrix/legacy regression retained; fixture-loaded Octave NUL was not native-input proof. Actual old-base Tcl/Python NUL succeeds while old Octave truncates (failed witness retained). Exact five-file MAIN6280124 overlay, byte-equal817fe48, passes actual original-owner Python15/Octave15 native-NUL/repeated/Unicode/empty/nonNUL Plot cases and TSV encode/decode2 each. All owner/handler ASTs unchanged; metadata-only successor source pins documented. No broad suite replay, full-value closure, installed Viewer/Supervisor or independent acceptance.",
+      "transport_qualification": "NATIVE_OCTAVE_NUL_TARGETED_OVERLAY_PASS_PENDING_FINAL_COHERENT_MAIN: matched shared String codec required. Actual native title/panel/TSV UTF8 bytes, shapes and encoded wire proved with immutable MAIN628/817 five-file overlay; older failed witness remains valid at its old pins. No helper edit/method exclusion/refusal here. Generic C++48KiB/noNUL/8192nodes/depth64/1MiB and original uncapped-text full-domain gap remain separate OPEN; no CELL-transport or whole-language closure claim.",
+      "independent_approval": false
+    }
+  ]
+}

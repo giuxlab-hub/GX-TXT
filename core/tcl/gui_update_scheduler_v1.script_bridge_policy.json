@@ -1,0 +1,200 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/gui_update_scheduler_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerCancel",
+      "decision": "HOST_ONLY",
+      "reason": "This operation cancels host after timers and clears process-local pending state. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerCancel",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 194,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "7d76eb61e28188bfe3a82d5b4f0391e9b84f8ff0a47b8084daebf6f392e116c5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves process-local scheduler state, modifies Tk after timers and host configuration subscriptions. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerConfigure",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 103,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "ea34b4b7fcba21ee6a2c364ab19db4cd72ddfdf4897d502338243fc354c9a769",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires Tk and an existing widget, captures its winfo incarnation and stores a trusted update callback prefix. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerCreate",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 33,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "b8880a1f9952baac62623f5a6608b8f34d1b965723f54ce2c7946faf69253323",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerDescribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads scheduler state whose result still includes the live host owner widget and host configuration/error state. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerDescribe",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 214,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "2c8c33b39e5b65949bf72fd756441672df9bbe9a978d6b763771437b9224b860",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerDispose",
+      "decision": "HOST_ONLY",
+      "reason": "This operation retires host subscriptions/timers and edits bindtags/Destroy bindings on its live widget. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerDispose",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 201,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "acbc357e624d63b6d40efbc3ca63ea60bf32f46529b7332b78a69a4f0d601597",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerFinish",
+      "decision": "HOST_ONLY",
+      "reason": "This operation mutates process-local timer/mode state and flushes the host callback. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerFinish",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 189,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "fbe36091029575aeecc75e4f178005c88137a7951a289f7c8b72266152a845f8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerFlush",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates host widget lifetime and may execute the trusted callback through the host dispatcher. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerFlush",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 180,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "5591e1b25d5522615ea79809fc5f609a8c5e3fde7a729b6c14ee6046514f67db",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "guiUpdateSchedulerRequest",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates the current widget incarnation/guard and arms host after timers for its trusted callback. Its scheduler ID belongs to the GUI interpreter and actual Tk widget/callback lifetime, not a managed worker resource; exposing the raw callback or widget identity is unsupported by the typed scientific transport.",
+      "owner_symbol": "::GX::guiUpdateSchedulerRequest",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 120,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "555e933af1fcb0e047f03419b94ca757659ce5db1713a4ee2f50801c3c7f572c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "guiUpdateSchedulerGraphicsPolicy",
+      "reason": "This exact body only reads the existing declared ui.graphics_profile through Configuration and returns the original profile plus fixed adaptive_ms mapping. It takes no widget, scheduler ID or command prefix and creates no callback/timer/window. The typed route returns those same two scalar data fields for this interpreter; no arbitrary Configuration field/value/default/path selection or settings mutation is introduced. Other Scheduler operations retain their individual live-widget/callback contracts; API-level host_only text is not used to hide this safe method.",
+      "owner_symbol": "::GX::guiUpdateSchedulerGraphicsPolicy",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/gui_update_scheduler_v1.tcl",
+        "line": 49,
+        "sha256": "16a1513ff2716108f8ba7b364dd855640b0834598a5d49d9cf4846252c9df9da"
+      },
+      "body_sha256": "d29f5905abd070702e6db47ad23093cb7552e47cfa276e353f62cd1e8d8b5e7a",
+      "guarded_public_alternative": {
+        "api_id": "GUI_UPDATE_SCHEDULER_API_v1",
+        "api_version": 1,
+        "provider_id": "gui_update_scheduler",
+        "operation": "graphics_policy",
+        "source": {
+          "path": "core/script_bindings/gui_scheduler_metadata.py",
+          "line": 17,
+          "sha256": "9d34c485904c23393a9a6fb8105054a9d7903125c2b457f60c4f441b40e32391",
+          "owner_symbol": "invoke"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/core_ui_metadata6/baseline02/RESULT.json",
+          "sha256": "2de9294d58b1e615e66c24b51fb1b88fcc854f597849f656e6636d3e06973556",
+          "qualification": "Actual prior API/operation absence, both public clients"
+        },
+        {
+          "path": "evidence/core_ui_metadata6/repaired01/RESULT.json",
+          "sha256": "f688826c7a1b56e318643b6461ae394df79044b4f687efb1e7b11d904d024462",
+          "qualification": "Same immutable MAIN plus only two bindings; exact Fast/50, original diagnostics status equality, typed counters/flags/no paths/errors/handles, argument/raw-control refusals, private Configuration unchanged"
+        }
+      ]
+    }
+  ]
+}

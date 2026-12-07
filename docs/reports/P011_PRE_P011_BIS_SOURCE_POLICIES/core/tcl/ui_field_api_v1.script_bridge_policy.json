@@ -1,0 +1,219 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/ui_field_api_v1.tcl",
+  "source_sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+  "operations": [
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldComponentEnabled",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldComponentEnabled",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 397,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldComponentEnabled",
+        "body_sha256": "3d4d3865fe8772e7eb0e0f76a4a791b5664655957d93e53a0d97f2072f7d7599"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldChoicesSet",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldChoicesSet",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 406,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldChoicesSet",
+        "body_sha256": "bd72fff612e5cc7a733b82a16b66289f15fe48105511bbed355ca03fb37e443e"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldFormCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldFormCreate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 466,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldFormCreate",
+        "body_sha256": "3bd6fd0f770f8ac4d52fbcb4f2b0cc6fee7317327c031f1d15fff5d0162aafad"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldFormSectionEnabled",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldFormSectionEnabled",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 555,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldFormSectionEnabled",
+        "body_sha256": "97a25fef07ec7d212615581a1c2aca0515c5187accd2e2bbc481615f405a3599"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorWithinViewer",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldSelectorWithinViewer",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 24,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldSelectorWithinViewer",
+        "body_sha256": "118cc4320e390a83fb442a1d473525479f18abd04296d0d5426276fcbfeb5a4f"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorPost",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldSelectorPost",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 72,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldSelectorPost",
+        "body_sha256": "a8020e5b94f29bd80b8fe13611166d4d375dd9b3ecbd2961237511b8ee75bebf"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorClose",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldSelectorClose",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 53,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldSelectorClose",
+        "body_sha256": "237ed8dba299e392df82b10151d72a38dd159ac39805ea17eddaceeeecfd972d"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldInspectionColumnsFit",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldInspectionColumnsFit",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 840,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldInspectionColumnsFit",
+        "body_sha256": "d8596b58648c45997966e78b23d53732b2570493a77d687705dde945b5755251"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldInspectionColumnsSchedule",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::uiFieldInspectionColumnsSchedule",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 875,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldInspectionColumnsSchedule",
+        "body_sha256": "fc6bbed9a5d47c02da1c4f2c41bcbd13519798646d11ad7395b20afa7d0fe5a2"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "uiFieldFormNote",
+      "owner_symbol": "::GX::uiFieldFormNote",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 535,
+        "sha256": "3831dc13d3b57d4bd38ee0bc85ce85ab63c8c915cea47e36b51f5f606e3760e7",
+        "owner_symbol": "::GX::uiFieldFormNote",
+        "body_sha256": "80b544cb83cf2601f23b505d9fede144fb8111befe99ffd4232c12d1bc7b686e"
+      },
+      "independent_acceptance": false,
+      "reason": "Requires a live original owned field form. Adds only wrapping explanatory prose inside its contained scroll region; no input/Apply/Script/scientific authority is added."
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011 source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P010_PRE_P011_SOURCE_POLICIES/core/tcl/ui_field_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "0b0123be0b4ebc711681fcf5037ec7757ee6438d9edf5462a433b81084e2cc9e",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_diagram_viewport_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Existing Native2D Viewport Host projected from canonical Interactive Documents.
 namespace eval ::GX::Native2DDiagram {variable viewports {};variable field}

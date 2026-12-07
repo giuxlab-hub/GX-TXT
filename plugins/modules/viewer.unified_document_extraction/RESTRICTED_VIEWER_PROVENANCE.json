@@ -1,15 +1,25 @@
 {
   "author_tcl": false,
-  "binary_sha256": "5bf97b191d32bbace7437e282808c26f54f81380cc1b7bc071617b5cbfa6a688",
-  "design_sha256": "5ce2c7d8dc97a614fb7a3388b3404bf5ac55ac4ddbf8a0c6817cd5c8a79ead39",
+  "binary_sha256": "c436a85c516f9a08f118a1b4ae47e0a9bb50d293b78f73b1ad4708d2c2536014",
+  "design_sha256": "76a8e6ef9f334810bfba3262905b1a997257c0e97af267f6e8efdcd305665161",
   "manual_assets": {},
-  "manual_sha256": "acd9eb3d7f2b9957ade3321b4f59e8cd844703f638e8f601d8ab7e7411617b5e",
+  "manual_sha256": "6edf26388878e9b0f0d5c7e4dc2528f74622b14d0459a42f49e44304ea6ed020",
   "module_id": "viewer.unified_document_extraction",
-  "policy_sha256": "b0b8115c624297c86e5eb390d46e5380f2c1494b225c5b8d24a1202dd2f49ca2",
+  "policy_sha256": "e46cf5cb722c77176024be0d1266e78bb23819f780c34d276745cefc6c201d9a",
+  "project_digest_sha256": "f81a5108eaf51194c1865f08749eb514deff5bf48f07356524e5c27fb24b6f71",
   "promotion": "official Plugin Manager only",
   "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
   "schema": "gxtxt.restricted_viewer_candidate.v1",
-  "sdk_sha256": "759849a88f9d615625f0273df021c2bb3f8e6f2c029028a1597a2bd96ac2b1f0",
-  "source_sha256": "d9fa5f7aa40538ceb856e4ad88e0cadbde7095c3f0b3aeba1649b83bd99d84ff",
-  "version": "0.1.1"
+  "sdk_sha256": "c6b78e86e74e10c5af46140fd974b66f1ce610e952d6dd99873362acffb2f984",
+  "source_manifest": [
+    {
+      "bytes": 2882,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "506a395e0c16f347bea25f5b2585dee64b252f823badeaa53a41e9d1a402cdc2"
+    }
+  ],
+  "source_sha256": "506a395e0c16f347bea25f5b2585dee64b252f823badeaa53a41e9d1a402cdc2",
+  "source_tree_sha256": "522336fab1ef0a106e029f44f6b37cd1151dccf64e98983ecf05aed24ef7f50d",
+  "version": "1.2.0"
 }

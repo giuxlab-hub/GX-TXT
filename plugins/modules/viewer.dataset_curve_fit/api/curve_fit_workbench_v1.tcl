@@ -76,8 +76,16 @@ proc ::GX::DatasetCurveFit::_workbenchTransfer {w} {
     if {[llength $selection]!=1} {error {Select one accepted fit to transfer}}
     set record [lindex $state($w,records) [lindex $selection 0]]
     set reference [resultReference $state($w,documentId) [dict get $record fit_curve_id]]
-    set receipt [resultWorkbench $reference "[dict get $record label] — Workbench"]
-    set state($w,status) "Transferred [dict get $receipt representation]: [dict get $receipt reason]"
-    ::GX::CurveWorkbench::openFitTransfer [dict get $receipt workspace_id]
+    set name "[dict get $record label] — Workbench"
+    set receipt [resultWorkbench $reference $name]
+    set id [dict get $receipt workspace_id]
+    if {[catch {::GX::CurveWorkbench::openFitTransfer $id} window options]} {
+        return -options $options "Saved Workbench Workspace '$name' ($id). Opening it failed: $window"
+    }
+    if {$window eq {}} {
+        set state($w,status) "Saved '$name'. The current editor stayed open. Open the saved curve from Session Workspaces."
+    } else {
+        set state($w,status) "Transferred [dict get $receipt representation]: [dict get $receipt reason]"
+    }
     return $receipt
 }

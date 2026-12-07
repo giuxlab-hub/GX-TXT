@@ -1,0 +1,81 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/lib/expression.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "parseExpression",
+      "owner_symbol": "::GX::MathematicsExplorer::parseExpression",
+      "owner_signature": "source",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/expression.tcl",
+        "line": 104,
+        "sha256": "cce95c64e0279df4bb33f01dc75ebe807631d3ca78088f3150d693a6fb51a84e",
+        "body_sha256": "a0490aba2cd3ff2edf0dd4ad3bf61a22fdc90ebdd19245a303afaa18d3cd06bd"
+      },
+      "body_sha256": "a0490aba2cd3ff2edf0dd4ad3bf61a22fdc90ebdd19245a303afaa18d3cd06bd",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Uses original bounded lexer/precedence/parser helpers to return inert AST;32node/24depth constraints and fixed symbol/function vocabulary, no eval or Numeric execution. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Original parser returns AST; adapter converts tags and scalar annotations only, no parsing/evaluation logic.",
+      "raw_contract_scope": "required source text; nested tagged lists, constant finite float / remaining strings",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "parseExpression",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "e7870f709054ce8260b701d17ad6cf2f14955b019b5fc095391f2f055dbab8a6"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2170",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "tokenize",
+      "owner_symbol": "::GX::MathematicsExplorer::tokenize",
+      "owner_signature": "expression",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/expression.tcl",
+        "line": 6,
+        "sha256": "cce95c64e0279df4bb33f01dc75ebe807631d3ca78088f3150d693a6fb51a84e",
+        "body_sha256": "7d91a965fb78f35b6be2bd8b20e4e1ce925196eb34fb2da397776c430f4e255d"
+      },
+      "body_sha256": "7d91a965fb78f35b6be2bd8b20e4e1ce925196eb34fb2da397776c430f4e255d",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Bounded180-character/55-token controlled grammar lexer; returns inert tokens, refuses unsupported characters. Does not eval input. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Original tokenizer; no parser execution during authoring; 180 chars/55 tokens enforced by owner.",
+      "raw_contract_scope": "required expression text; ordered [kind,text] token pairs including end+empty",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "tokenize",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "e7870f709054ce8260b701d17ad6cf2f14955b019b5fc095391f2f055dbab8a6"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2169",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required."
+    }
+  ]
+}

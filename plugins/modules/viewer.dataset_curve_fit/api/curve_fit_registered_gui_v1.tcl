@@ -103,8 +103,9 @@ proc ::GX::DatasetCurveFit::_registeredPoll {w token job} {
         set inspected [::GX::scriptJobInspect $job]
         if {[dict get $inspected callable_validation] ne "verified"} {error {Job result receipt is not verified}}
         set reference [dict get $inspected callable_result result]
+        set reference [_registeredFinalize $reference]
         _registeredAdopt $w $reference $state($w,registeredJobRecipe) $state($w,registeredJobSource)
-    } reason]} {set state($w,status) "Completed Job $job retained its Workspace preview. Import into this viewer stopped: $reason";return}
+    } reason]} {set state($w,status) "Completed Job $job retained its computed output. Import into this viewer stopped: $reason";return}
     set state($w,status) "Registered model preview ready from Job $job. Review parameters and residuals, then accept explicitly."
 }
 proc ::GX::DatasetCurveFit::_registeredAdopt {w reference encoded owner} {
@@ -122,12 +123,25 @@ proc ::GX::DatasetCurveFit::_registeredAdopt {w reference encoded owner} {
     set info [registeredPreviewInfo $reference]
     if {[dict get $info accepted]} {error {The Job preview was already accepted elsewhere}}
     if {![::GX::scientificHistoryViewerPrepareEdit $w]} return
+    _ensureDocumentOwner $w
     _saveState $w
     set report [dict get $info preview];set copied {}
     foreach field [dict keys $report *_resource] {
         set resource [dict get $report $field]
         if {![dict exists $copied $resource]} {dict set copied $resource [::GX::managedResourceCopy $state($w,documentId) $resource]}
         dict set report $field [dict get $copied $resource]
+    }
+    if {[dict exists $report registered_project_snapshot]} {
+        set snapshot [dict get $report registered_project_snapshot]
+        set resource [dict get $snapshot manifest_resource]
+        if {![dict exists $copied $resource]} {dict set copied $resource [::GX::managedResourceCopy $state($w,documentId) $resource]}
+        dict set snapshot manifest_resource [dict get $copied $resource]
+        dict for {path resource} [dict get $snapshot files] {
+            if {![dict exists $copied $resource]} {dict set copied $resource [::GX::managedResourceCopy $state($w,documentId) $resource]}
+            dict set snapshot files $path [dict get $copied $resource]
+        }
+        dict set report registered_project_snapshot $snapshot
+        dict set report registered_source_resource [dict get $snapshot files [dict get $snapshot entrypoint]]
     }
     # The immutable scientific state and parameter order stay unchanged; only
     # public resource ownership is rebound to this independent Workspace.
@@ -144,8 +158,9 @@ proc ::GX::DatasetCurveFit::_registeredAdopt {w reference encoded owner} {
     } on error {message detail} {foreach native $loaded {::GX::Native2D::core delete $state($w,scene) $native};return -options $detail $message}
     dict set report source_id $state($w,source)
     _disposePreview $w
-    set state($w,preview) $report;set state($w,previewAccepted) 0;set state($w,previewFitId) {}
-    _resultPresentation $w;_residualColumns $w $report;set state($w,residualStart) 0;_residualPageUi $w 0
+    set state($w,preview) [_diagnosticFreezePreview $w $report];set state($w,previewAccepted) 0;set state($w,previewFitId) {}
+    _diagnosticTarget $w preview
+    _diagnosticRefresh $w
     $w.actions.accept configure -state normal;$w.actions.publish configure -state normal
     _workspaceCapture $w;_saveState $w;redraw $w
 }

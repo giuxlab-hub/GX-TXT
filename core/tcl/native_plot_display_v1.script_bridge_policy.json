@@ -1,0 +1,102 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native_plot_display_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE_PLOT_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates a native Plot token and Tk surface, stores a callback in a process-local widget registry and installs pointer/Destroy bindings. The path argument is a live Tk widget identity rather than a portable Dataset/Plot resource. The display-only RAM presentation owner requires GUI interpreter lifetime; this does not justify restricting the separately registered scientific Plot APIs.",
+      "owner_symbol": "::GX::nativePlotDisplayCreate",
+      "source": {
+        "path": "core/tcl/native_plot_display_v1.tcl",
+        "line": 6,
+        "sha256": "885b5e5e5c025e1eb8255ec1280b6fe3fbdbb9db3e5fa01eca33a5bfcd7bdfc2"
+      },
+      "body_sha256": "967a357447866784975f2f55aaca910ff396c0bc47569de08f54fc2e03f47707",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_PLOT_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "destroy",
+      "decision": "HOST_ONLY",
+      "reason": "This operation checks and destroys the existing Tk widget, whose Destroy binding retires native resources. The path argument is a live Tk widget identity rather than a portable Dataset/Plot resource. The display-only RAM presentation owner requires GUI interpreter lifetime; this does not justify restricting the separately registered scientific Plot APIs.",
+      "owner_symbol": "::GX::nativePlotDisplayDestroy",
+      "source": {
+        "path": "core/tcl/native_plot_display_v1.tcl",
+        "line": 86,
+        "sha256": "885b5e5e5c025e1eb8255ec1280b6fe3fbdbb9db3e5fa01eca33a5bfcd7bdfc2"
+      },
+      "body_sha256": "6b902ba3d8638550e16da780688503512117cabb271dc63cb51763b735b4b90d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_PLOT_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "hit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation looks up the native Plot token by live widget path and invokes the host selection callback after hit-testing. The path argument is a live Tk widget identity rather than a portable Dataset/Plot resource. The display-only RAM presentation owner requires GUI interpreter lifetime; this does not justify restricting the separately registered scientific Plot APIs.",
+      "owner_symbol": "::GX::nativePlotDisplayHit",
+      "source": {
+        "path": "core/tcl/native_plot_display_v1.tcl",
+        "line": 69,
+        "sha256": "885b5e5e5c025e1eb8255ec1280b6fe3fbdbb9db3e5fa01eca33a5bfcd7bdfc2"
+      },
+      "body_sha256": "5a81c4ca733d6ed77c59ad9f45a5b63ae8c854aee54f1a8b7ca4d816bc863e5f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_PLOT_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "inspect",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads presentation receipts from the host widget-keyed process-local registry. The path argument is a live Tk widget identity rather than a portable Dataset/Plot resource. The display-only RAM presentation owner requires GUI interpreter lifetime; this does not justify restricting the separately registered scientific Plot APIs.",
+      "owner_symbol": "::GX::nativePlotDisplayInspect",
+      "source": {
+        "path": "core/tcl/native_plot_display_v1.tcl",
+        "line": 78,
+        "sha256": "885b5e5e5c025e1eb8255ec1280b6fe3fbdbb9db3e5fa01eca33a5bfcd7bdfc2"
+      },
+      "body_sha256": "3bc51176b17fac3999cdcfb2fce13684504425196313885116ebe8278266d5f0",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_PLOT_DISPLAY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "view",
+      "decision": "HOST_ONLY",
+      "reason": "This operation finds a native Plot token by host widget path, updates its view and schedules drawing on the host event loop. The path argument is a live Tk widget identity rather than a portable Dataset/Plot resource. The display-only RAM presentation owner requires GUI interpreter lifetime; this does not justify restricting the separately registered scientific Plot APIs.",
+      "owner_symbol": "::GX::nativePlotDisplayView",
+      "source": {
+        "path": "core/tcl/native_plot_display_v1.tcl",
+        "line": 47,
+        "sha256": "885b5e5e5c025e1eb8255ec1280b6fe3fbdbb9db3e5fa01eca33a5bfcd7bdfc2"
+      },
+      "body_sha256": "72e410c8aaf0a69358806c3bbadf140c6ae8aa42e4d20f6ea7f6bfe272e2d6e2",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

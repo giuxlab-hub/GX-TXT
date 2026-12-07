@@ -143,7 +143,7 @@ gx3de_result gx3de_gizmo_update(gx3de_gizmo* gizmo,const gx3de_ray* ray,
     auto* scene=gizmo->view->scene;
     auto restore=[&](){for(const auto& entry:gizmo->initial_scene_poses)
         if(std::find(scene->objects.begin(),scene->objects.end(),entry.first)!=scene->objects.end())
-            entry.first->transform=entry.second;};
+            scene_object_set_pose(entry.first,entry.second);};
     gx3de_vec3 point{};
     if(!gizmo_ray_plane(ray,gizmo->pivot,gizmo->drag_normal,point))return GX3DE_DEGENERATE;
     const uint32_t handle=gizmo->active;gx3de_vec3 delta{};double angle=0;
@@ -166,7 +166,7 @@ gx3de_result gx3de_gizmo_update(gx3de_gizmo* gizmo,const gx3de_ray* ray,
         desired_local=product(parent_inverse,desired_world);}
     if(!affine(desired_local))return GX3DE_DEGENERATE;
     const gx3de_mat4 requested_local=desired_local;
-    gizmo->spec.object->transform=desired_local;
+    scene_object_set_pose(gizmo->spec.object,desired_local);
     std::vector<gx3de_constraint*> related;
     auto* moved=gizmo->spec.object;
     try{for(auto* c:scene->constraints){bool touches=c->spec.moving_object==moved||
@@ -208,7 +208,7 @@ gx3de_result gx3de_gizmo_end(gx3de_gizmo* gizmo,uint32_t accept) {
     if(!accept||gizmo->spec.preview_only){auto* scene=gizmo->view->scene;
         for(const auto& entry:gizmo->initial_scene_poses)
             if(std::find(scene->objects.begin(),scene->objects.end(),entry.first)!=scene->objects.end())
-                entry.first->transform=entry.second;}
+                scene_object_set_pose(entry.first,entry.second);}
     gizmo->active=0;gizmo->initial_scene_poses.clear();return GX3DE_OK;
 }
 gx3de_result gx3de_viewport_ray(gx3de_viewport* vp,uint32_t x,uint32_t y,gx3de_ray* out) {

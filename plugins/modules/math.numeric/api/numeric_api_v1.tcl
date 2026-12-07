@@ -9,6 +9,8 @@ namespace eval ::GX::NumericAPIv1 {
     variable apiVersion 1
     variable moduleId math.numeric
     variable lastResultTypes [dict create]
+    variable lastResultCellShapes [dict create]
+    variable lastResultArrayShapes [dict create]
     variable operationCatalogCache [dict create]
     variable foundationCatalogCache [dict create]
 }
@@ -34,11 +36,13 @@ proc ::GX::NumericAPIv1::_descriptorPath {} {
     return $p
 }
 proc ::GX::NumericAPIv1::_descriptor {} {return [::GX::parseIni [_descriptorPath]]}
+# Script Bridge source boundary: Actual owner returns only descriptor capability names; exact list is safe discovery. Use original owner, not generic describe alias.
 proc ::GX::NumericAPIv1::capabilities {} {
     set d [_descriptor]
     return [::GX::splitList [::GX::descriptorValue $d public_api.NUMERIC_API_v1 capabilities ""]]
 }
 proc ::GX::NumericAPIv1::supports {capability} {expr {[lsearch -exact [capabilities] $capability] >= 0}}
+# Script Bridge source boundary: Actual owner applies supports to a supplied capability string and returns1 or its canonical error; safe explicit precondition with no callback/path authority.
 proc ::GX::NumericAPIv1::requireCapability {capability} {if {![supports $capability]} {_error "capability '$capability' is not supported"}; return 1}
 proc ::GX::NumericAPIv1::apiInfo {} {
     variable apiVersion; variable moduleId; _requireFramework
@@ -188,6 +192,8 @@ proc ::GX::NumericAPIv1::callOperation {id operands {options {kind struct fields
         $id invoke [dict create kind cell items $operands] $empty $empty $options]
     variable lastResultTypes
     set lastResultTypes [dict get $result types]
+    variable lastResultCellShapes;set lastResultCellShapes [dict get [dict merge [dict create cell_shapes {}] $result] cell_shapes]
+    variable lastResultArrayShapes;set lastResultArrayShapes [dict get [dict merge [dict create array_shapes {}] $result] array_shapes]
     return [dict get $result values]
 }
 # Canonical identity facade: the public caller supplies Dataset/Variable IDs;
@@ -259,6 +265,10 @@ proc ::GX::NumericAPIv1::_expressionCaptured {document owner sources expectedRow
     dict set result transport [dict get $transported transport]
     return $result
 }
+# Script Bridge captured calls retain catalog context guards: Dataset Session
+# nodes match the CORE-bound Session. file_resource selectors and mesh_section
+# filename operands retain their host path owner; typed data and eligible
+# canonical Document captures use the original public owners.
 proc ::GX::NumericAPIv1::callOperationCaptured {document id operands context {options {kind struct fields {}}} {provenance {}}} {
     ::GX::interactiveDocumentRead $document
     set options [_operationOptions $id $operands $options]
@@ -377,6 +387,7 @@ proc ::GX::NumericAPIv1::modelKinds {id} {
         default {_error "operation '$id' has no declarative model callback contract"}
     }
 }
+# Script Bridge raw contract: Source only constructs fixed modelKinds; _typedDatasetOptions consumes Session/selection context for Dataset branch. Safe fixed declarations remain supported. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::callModelOperation {id model operands {options {kind struct fields {}}}} {
     set allowed [modelKinds $id]
     if {![dict exists $model kind] || [dict get $model kind] ne "struct" || ![dict exists $model fields kind value]} {
@@ -394,8 +405,14 @@ proc ::GX::NumericAPIv1::callModelOperation {id model operands {options {kind st
         $id model [dict create kind cell items $operands] $model $empty $options]
     variable lastResultTypes
     set lastResultTypes [dict get $result types]
+    variable lastResultCellShapes;set lastResultCellShapes [dict get [dict merge [dict create cell_shapes {}] $result] cell_shapes]
+    variable lastResultArrayShapes;set lastResultArrayShapes [dict get [dict merge [dict create array_shapes {}] $result] array_shapes]
     return [dict get $result values]
 }
+# Script Bridge metadata: this zero-argument getter returns the fixed module-owned
+# Octave API directory, as existing public dependency entrypoint discovery does.
+# Descriptor resolution and errors remain owned here; a location string grants
+# no caller-controlled file access or process authority.
 proc ::GX::NumericAPIv1::octaveApiDir {} {
     set descriptor [_descriptorPath]; set d [::GX::parseIni $descriptor]
     set rel [::GX::descriptorValue $d public_api.NUMERIC_API_v1 octave_entrypoint ""]
@@ -404,6 +421,7 @@ proc ::GX::NumericAPIv1::octaveApiDir {} {
     if {![file isfile $p]} {_error "public Octave binding entrypoint is missing"}
     return [file dirname $p]
 }
+# Script Bridge source boundary: Actual owner returns fixed descriptor octave_function text, not caller code or a path. Preserve exact function-name discovery without launch/evaluation.
 proc ::GX::NumericAPIv1::octaveFunction {} {
     set d [_descriptor]; set f [::GX::descriptorValue $d public_api.NUMERIC_API_v1 octave_function ""]
     if {$f eq ""} {_error "public Octave binding function is not declared"}; return $f
@@ -415,6 +433,7 @@ proc ::GX::NumericAPIv1::_octaveCommand {} {
     foreach q {octave-cli octave} {set p [auto_execok $q]; if {$p ne ""} {return $p}}
     return ""
 }
+# Script Bridge source boundary: Actual owner returns executable availability boolean. No command path/process handle leaves owner. Expose exact bool and retain configuration lookup in original helper.
 proc ::GX::NumericAPIv1::octaveAvailable {} {expr {[_octaveCommand] ne ""}}
 proc ::GX::NumericAPIv1::_workerPath {} {
     set descriptor [_descriptorPath]; set p [file normalize [file join [file dirname $descriptor] runtime numeric_worker.m]]
@@ -441,25 +460,105 @@ proc ::GX::NumericAPIv1::_validateOptions {options} {
     if {$options eq ""} {return [dict create]}; if {[catch {dict size $options}]} {_error "options must be a Tcl dict"}
     dict for {k v} $options {if {![regexp {^[A-Za-z][A-Za-z0-9_]*$} $k]} {_error "invalid option name '$k'"}; _safeLine $v "option '$k'"}; return $options
 }
-proc ::GX::NumericAPIv1::_writeRequest {path operation data options selection} {
+
+# Large Worksheet-compatible real vectors use the existing managed Float64
+# resource descriptor v2 and the same provider dispatcher. The INI remains
+# a small typed control envelope, never a second scientific data owner.
+proc ::GX::NumericAPIv1::_bulkArrayEligible {octave operation selection data} {
+    if {![_arraySessionOperationEligible $octave $operation $selection]} {return 0}
+    set large 0
+    dict for {key item} $data {
+        switch -- [dict get $item kind] {
+            vector {
+                set n [llength [dict get $item value]]
+                if {$n>20000} {return 0}
+                if {$n>=4096} {set large 1}
+            }
+            scalar - string {}
+            default {return 0}
+        }
+    }
+    return $large
+}
+proc ::GX::NumericAPIv1::_bulkWriteVector {workspace serial values what} {
+    set n [llength $values]
+    if {$n<4096||$n>20000} {_error {Invalid bounded bulk vector size}}
+    set i 0
+    foreach v $values {
+        if {![string is double -strict $v]} {_error "$what element $i contains a non-numeric value '$v'"}
+        incr i
+    }
+    set id [format %032x.bin $serial]
+    set path [file join $workspace $id]
+    set f [open $path {WRONLY CREAT EXCL} 0600]
+    try {
+        fconfigure $f -translation binary -encoding binary
+        puts -nonewline $f [binary format q* $values]
+    } finally {close $f}
+    ::GX::datasetBinaryResourceValidate [dict create version 2 dtype float64 endian little order F shape "$n;1" count $n byte_count [expr {$n*8}] resource_id $id resource_root $workspace] $n
+    return $id
+}
+proc ::GX::NumericAPIv1::_bulkResultVector {workspace descriptor} {
+    if {[lsort [dict keys $descriptor]] ne {byte_count count dtype endian order resource_id shape version}} {_error {Invalid binary result descriptor}}
+    if {[dict get $descriptor dtype] ne {float64}} {_error {Unexpected bulk result dtype}}
+    set n [dict get $descriptor count];set shape [dict get $descriptor shape]
+    if {![string is integer -strict $n]||$n<4096||$n>20000||[llength $shape]!=2||1 ni $shape} {_error {Invalid bounded bulk result shape}}
+    dict set descriptor shape [join $shape {;}]
+    dict set descriptor resource_root $workspace
+    set descriptor [::GX::datasetBinaryResourceValidate $descriptor $n]
+    set f [open [file join $workspace [dict get $descriptor resource_id]] rb]
+    try {
+        fconfigure $f -translation binary -encoding binary
+        set bytes [read $f [expr {$n*8+1}]]
+        if {[string length $bytes]!=$n*8} {_error {Bulk result byte length changed}}
+    } finally {close $f}
+    binary scan $bytes q* values
+    # Retain exactly the original public decimal/NaN/Inf presentation,
+    # including signed zero; conversion happens once at the Tcl boundary.
+    set values [lmap v $values {
+        if {[string match -nocase *nan* $v]} {set x NaN} elseif {$v==Inf} {set x Inf} elseif {$v==-Inf} {set x -Inf} else {
+            set x [format %.17g $v];if {$x eq {-0}} {set x -0.0}
+        }
+        set x
+    }]
+    return [list $values $shape]
+}
+
+proc ::GX::NumericAPIv1::_writeRequest {path operation data options selection {bulkWorkspace {}}} {
     set f [open $path w]; fconfigure $f -encoding utf-8 -translation lf
-    puts $f {[request]}; puts $f "operation=[_safeLine $operation operation]"; puts $f "api_version=1"; puts $f ""
+    try {
+    puts $f {[request]}; puts $f "operation=[_safeLine $operation operation]"; puts $f "api_version=1"
+    if {$bulkWorkspace ne {}} {puts $f "binary_arrays=2"}
+    puts $f "";set serial 0
     dict for {key item} $data {
         set kind [dict get $item kind]; set value [dict get $item value]; puts $f "\[data.$key\]"; puts $f "kind=$kind"
         switch -- $kind {
             string {puts $f "value=[_safeLine $value "data '$key'"]"}
             scalar {puts $f "value=[_encodeNumber $value "data '$key'"]"}
-            vector {puts $f "value=[_encodeVector $value "data '$key'"]"}
+            vector {
+                if {$bulkWorkspace ne {}&&[llength $value]>=4096} {
+                    puts $f "binary_resource_id=[_bulkWriteVector $bulkWorkspace [incr serial] $value "data '$key'"]"
+                    puts $f "binary_count=[llength $value]"
+                } else {puts $f "value=[_encodeVector $value "data '$key'"]"}
+            }
             matrix {lassign [_matrixShapeAndValues $value "data '$key'"] rows cols flat; puts $f "rows=$rows"; puts $f "cols=$cols"; puts $f "value=$flat"}
-            default {close $f; _error "unsupported internal data kind '$kind'"}
+            default {_error "unsupported internal data kind '$kind'"}
         }
         puts $f ""
     }
     puts $f {[options]}; dict for {k v} $options {puts $f "$k=[_safeLine $v "option '$k'"]"}; puts $f ""
     puts $f {[selection]}; if {$selection eq ""} {puts $f "enabled=0"} else {dict for {k v} $selection {puts $f "$k=[_safeLine $v "selection '$k'"]"}}
-    close $f
+    if {[info exists ::GX::NumericAPIv1::retainedGuard] && $::GX::NumericAPIv1::retainedGuard ne {}} {
+        if {[dict exists $::GX::NumericAPIv1::retainedGuard finite_polynomial]} {_error {Finite runtime scope requires its original typed operation}}
+        if {$operation ne {polynomial_evaluate}} {_error {Retained runtime guard permits only its original polynomial operation}}
+        puts $f "\n\[retained_profile_guard\]"
+        foreach key {backend_path backend_sha256 python_executable control_path expected_functions} {
+            puts $f "$key=[_safeLine [dict get $::GX::NumericAPIv1::retainedGuard $key] {retained runtime control}]"
+        }
+    }
+    } finally {close $f}
 }
-proc ::GX::NumericAPIv1::_parseResult {path} {
+proc ::GX::NumericAPIv1::_parseResult {path {bulkWorkspace {}}} {
     if {![file isfile $path]} {_error "numerical worker produced no response"}; set d [::GX::parseIni $path]; set ok [::GX::descriptorValue $d result ok 0]
     if {$ok ne "1"} {
         set identifier [::GX::descriptorValue $d error identifier GXTXT:Numeric:WorkerError]
@@ -467,26 +566,171 @@ proc ::GX::NumericAPIv1::_parseResult {path} {
         return -code error -errorcode [list GXTXT NUMERIC $identifier] "math.numeric API v1: $message"
     }
     set parsed [::GX::ScientificTransportv1::readResult $path]
+    if {$bulkWorkspace ne {}} {
+        dict for {field value} [dict get $parsed values] {
+            if {[dict get $parsed types $field] ne {struct}||[dict keys $value] ne {gxtxt_numeric_binary_v2}} continue
+            lassign [_bulkResultVector $bulkWorkspace [dict get $value gxtxt_numeric_binary_v2]] values shape
+            dict set parsed values $field $values
+            foreach category {types cell_shapes array_shapes} {
+                if {![dict exists $parsed $category]} continue
+                foreach key [dict keys [dict get $parsed $category]] {
+                    if {$key eq $field||[string first "$field." $key]==0} {dict unset parsed $category $key}
+                }
+            }
+            dict set parsed types $field vector
+            dict set parsed array_shapes $field $shape
+        }
+    }
     variable lastResultTypes;set lastResultTypes [dict get $parsed types]
+    variable lastResultCellShapes;set lastResultCellShapes [dict get [dict merge [dict create cell_shapes {}] $parsed] cell_shapes]
+    variable lastResultArrayShapes;set lastResultArrayShapes [dict get [dict merge [dict create array_shapes {}] $parsed] array_shapes]
     return [dict get $parsed values]
+}
+proc ::GX::NumericAPIv1::_resultArrayShapes {} {
+    variable lastResultArrayShapes
+    return $lastResultArrayShapes
+}
+proc ::GX::NumericAPIv1::_resultCellShapes {} {
+    variable lastResultCellShapes
+    return $lastResultCellShapes
 }
 proc ::GX::NumericAPIv1::resultTypes {} {
     variable lastResultTypes
     return $lastResultTypes
 }
-proc ::GX::NumericAPIv1::_run {operation data {options {}} {selection {}}} {
+proc ::GX::NumericAPIv1::_validateOperationOptions {operation options} {
     if {$operation in {smooth dataset_smooth}} {
         dict for {key value} $options {
             if {$key ni {method window degree robust_iterations nonfinite chunk_rows}} {_error "Unknown smoothing option '$key'"}
         }
     }
-    set options [_validateOptions $options]; set octave [_octaveCommand]; if {$octave eq ""} {_error "GNU Octave executable is unavailable"}
+    return [_validateOptions $options]
+}
+# Reuse the original Octave dispatcher only for small, deterministic array
+# operations in the current synchronous host event. No new public command,
+# executable expression or caller-selected request path is introduced.
+proc ::GX::NumericAPIv1::_arraySessionOperationEligible {octave operation selection} {
+    if {$::tcl_platform(os) ne {Linux} || ($octave ne [auto_execok octave-cli] && $octave ne [auto_execok octave])} {return 0}
+    if {[info exists ::GX::NumericAPIv1::retainedGuard] && $::GX::NumericAPIv1::retainedGuard ne {}} {return 0}
+    return [expr {$selection eq {} && $operation in {array_unary array_binary array_compare array_mask array_select array_where array_reduce}}]
+}
+proc ::GX::NumericAPIv1::_arraySessionEligible {octave operation selection request} {
+    return [expr {[_arraySessionOperationEligible $octave $operation $selection] && [file size $request]<=1048576}]
+}
+proc ::GX::NumericAPIv1::_arraySessionDrain {pipe milliseconds} {
+    set end [expr {[clock milliseconds]+$milliseconds}]
+    while {![eof $pipe] && [clock milliseconds]<$end} {
+        if {[gets $pipe line]<0} {after 2}
+    }
+    return [eof $pipe]
+}
+proc ::GX::NumericAPIv1::_arraySessionClose {} {
+    variable arraySessionPipe;variable arraySessionIdle;variable arraySessionKey;variable arraySessionCount
+    if {[info exists arraySessionIdle]} {after cancel $arraySessionIdle;unset arraySessionIdle}
+    if {![info exists arraySessionPipe]} return
+    set pipe $arraySessionPipe;unset arraySessionPipe
+    unset -nocomplain arraySessionKey arraySessionCount
+    set pids [pid $pipe]
+    catch {chan close $pipe write}
+    if {[catch {_arraySessionDrain $pipe 1000} eof] || !$eof} {
+        # Only the directly owned Octave child of this private pipe.
+        if {[llength $pids]} {catch {exec kill -TERM -- {*}$pids}}
+        if {[catch {_arraySessionDrain $pipe 1000} eof] || !$eof} {
+            if {[llength $pids]} {catch {exec kill -KILL -- {*}$pids}}
+        }
+    }
+    catch {fconfigure $pipe -blocking 1}
+    catch {close $pipe}
+}
+proc ::GX::NumericAPIv1::_arraySessionRead {pipe expected} {
+    set end [expr {[clock milliseconds]+30000}]
+    while {[clock milliseconds]<$end} {
+        if {[gets $pipe line]>=0} {
+            if {$line eq $expected} {return 0}
+            if {[string match {GXTXT_ARRAY_SESSION_V1 * 0} $expected] && $line eq "[string range $expected 0 end-1]1"} {return 1}
+        } elseif {[eof $pipe]} {
+            return -code error -errorcode {GXTXT NUMERIC ArrayWorkerClosed} {The Octave array worker closed before its response}
+        } else {after 2}
+    }
+    return -code error -errorcode {GXTXT NUMERIC ArrayWorkerTimeout} {The Octave array worker exceeded its 30-second request deadline}
+}
+proc ::GX::NumericAPIv1::_arraySessionRequest {octave request response} {
+    variable arraySessionPipe;variable arraySessionKey;variable arraySessionCount;variable arraySessionIdle
+    set worker [_workerPath]
+    set key [list $octave $worker [pwd]]
+    if {[info exists arraySessionPipe] && ($arraySessionKey ne $key || $arraySessionCount>=128)} {_arraySessionClose}
+    try {
+        if {![info exists arraySessionPipe]} {
+            set arraySessionPipe [open [list | $octave --quiet --no-gui $worker --array-session 2>@1] r+]
+            fconfigure $arraySessionPipe -buffering line -blocking 0 -encoding utf-8 -translation lf
+            set arraySessionKey $key;set arraySessionCount 0
+            _arraySessionRead $arraySessionPipe {GXTXT_ARRAY_SESSION_V1 READY}
+        }
+        set serial [incr arraySessionCount]
+        # File names are created by the original _run; no command is evaluated.
+        set frame "$serial\n[_safeLine $request {array request path}]\n[_safeLine $response {array response path}]"
+        set bytes [string length [encoding convertto utf-8 $frame]]
+        if {$bytes>16384} {_error {The Octave array request frame exceeds its bound}}
+        puts -nonewline $arraySessionPipe "[format %08x $bytes]$frame"
+        flush $arraySessionPipe
+        set status [_arraySessionRead $arraySessionPipe "GXTXT_ARRAY_SESSION_V1 $serial 0"]
+        if {![file isfile $response]} {_error {The Octave array worker omitted its result}}
+        if {[info exists arraySessionIdle]} {after cancel $arraySessionIdle}
+        set arraySessionIdle [after idle ::GX::NumericAPIv1::_arraySessionClose]
+        return $status
+    } on error {message opts} {
+        _arraySessionClose
+        return -options $opts $message
+    }
+}
+
+proc ::GX::NumericAPIv1::_run {operation data {options {}} {selection {}}} {
+    set options [_validateOperationOptions $operation $options]; set octave [_octaveCommand]; if {$octave eq ""} {_error "GNU Octave executable is unavailable"}
     variable lastResultTypes; set lastResultTypes [dict create]
-    set reqChan [file tempfile reqPath]; close $reqChan; set rspChan [file tempfile rspPath]; close $rspChan; file delete -force $rspPath
-    _writeRequest $reqPath $operation $data $options $selection; set cmd [list $octave --quiet --no-gui [_workerPath] --request $reqPath --response $rspPath]
-    set failed [catch {exec {*}$cmd 2>@1} output opts]; set parseFailed [catch {set result [_parseResult $rspPath]} parseErr parseOpts]; file delete -force $reqPath $rspPath
+    variable lastResultCellShapes; set lastResultCellShapes [dict create]
+    variable lastResultArrayShapes; set lastResultArrayShapes [dict create]
+    set allocation {};set bulkWorkspace {}
+    if {[_bulkArrayEligible $octave $operation $selection $data]} {
+        set allocation [::GX::resourceManagementAllocate scientific_transport [dict create kind directory session $::GX::currentSession lifetime computation]]
+        set bulkWorkspace [dict get $allocation path]
+        set reqPath [file join $bulkWorkspace request.ini];set rspPath [file join $bulkWorkspace response.ini]
+    } else {
+        set reqChan [file tempfile reqPath]; close $reqChan; set rspChan [file tempfile rspPath]; close $rspChan; file delete -force $rspPath
+    }
+    try {
+        _writeRequest $reqPath $operation $data $options $selection $bulkWorkspace; set cmd [list $octave --quiet --no-gui [_workerPath] --request $reqPath --response $rspPath]
+        if {[info exists ::GX::NumericAPIv1::retainedGuard] && $::GX::NumericAPIv1::retainedGuard ne {}} {
+            _arraySessionClose
+            set cmd [linsert $cmd 3 --no-window-system]
+            set failed [catch {_retainedRunCommand $cmd} output opts]
+            if {$failed && [dict exists $opts -errorcode] && [dict get $opts -errorcode] eq {GXTXT MathematicalProvider BudgetExceeded}} {return -options $opts $output}
+        } elseif {[_arraySessionEligible $octave $operation $selection $reqPath]} {
+            set failed [_arraySessionRequest $octave $reqPath $rspPath]
+            set output {GNU Octave array operation failed}
+        } else {
+            _arraySessionClose
+            set failed [catch {exec {*}$cmd 2>@1} output opts]
+        }
+        set parseFailed [catch {set result [_parseResult $rspPath $bulkWorkspace]} parseErr parseOpts]
+    } finally {
+        if {$allocation eq {}} {file delete -force $reqPath $rspPath} else {
+            ::GX::resourceManagementRelease [dict get $allocation id]
+            ::GX::resourceManagementCleanup [list [dict get $allocation id]]
+        }
+    }
     if {$parseFailed} {return -options $parseOpts $parseErr}
-    if {$failed} {set msg [string trim $output]; if {$msg eq ""} {set msg "GNU Octave process failed"}; _error $msg}; return $result
+    if {$failed} {set msg [string trim $output]; if {$msg eq ""} {set msg "GNU Octave process failed"}; _error $msg}
+    if {[info exists ::GX::NumericAPIv1::retainedGuard] && $::GX::NumericAPIv1::retainedGuard ne {}} {
+        _retainedGuardAdopt $result
+        dict unset result gxtxt_retained_runtime
+        foreach sidecar {lastResultTypes lastResultCellShapes lastResultArrayShapes} {
+            upvar 0 ::GX::NumericAPIv1::$sidecar fields
+            foreach name [dict keys $fields] {
+                if {$name eq {gxtxt_retained_runtime} || [string match {gxtxt_retained_runtime.*} $name]} {dict unset fields $name}
+            }
+        }
+    }
+    return $result
 }
 proc ::GX::NumericAPIv1::_vectorData {args} {set out [dict create]; foreach {name values} $args {dict set out $name [dict create kind vector value $values]}; return $out}
 proc ::GX::NumericAPIv1::_scalarData {name value} {dict create $name [dict create kind vector value [list $value]]}
@@ -572,11 +816,20 @@ proc ::GX::NumericAPIv1::validateMonotonic {x {options {}}} {requireCapability g
 proc ::GX::NumericAPIv1::uniformGrid {start stop spacing {options {}}} {requireCapability uniform_grid; set d [_vectorData start [list $start] stop [list $stop] spacing [list $spacing]]; return [_run uniform_grid $d $options]}
 proc ::GX::NumericAPIv1::commonRange {x1 x2 {options {}}} {requireCapability common_range; return [_run common_range [_vectorData x1 $x1 x2 $x2] $options]}
 proc ::GX::NumericAPIv1::statistics {values {options {}}} {requireCapability descriptive_statistics; return [_run statistics [_vectorData values $values] $options]}
+proc ::GX::NumericAPIv1::statisticsSummary {values {options {kind struct fields {}}}} {
+    requireCapability bounded_summaries
+    return [callOperation statistics_summary [list $values] $options]
+}
+proc ::GX::NumericAPIv1::histogramSummary {values {options {kind struct fields {}}}} {
+    requireCapability bounded_summaries
+    return [callOperation histogram_summary [list $values] $options]
+}
 proc ::GX::NumericAPIv1::_responsiveCommand {command item context} {return $command}
 proc ::GX::NumericAPIv1::_responsiveStatisticsResult {response stdout item context} {
     set values [_parseResult $response]
-    return [dict create values $values types [resultTypes]]
+    return [dict create values $values types [resultTypes] cell_shapes [_resultCellShapes] array_shapes [_resultArrayShapes]]
 }
+# Script Bridge raw contract: progress is passed directly as parallelExecutionExecute progress_command in the owning Tcl interpreter; remote code/CallbackRef must not become a Tcl command prefix. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::statisticsResponsive {values {options {}} {progress {}}} {
     # Host-only event-loop adapter; the exact existing Numeric worker remains
     # the sole computation. CORE owns process lifetime, argv and cancellation.
@@ -602,6 +855,8 @@ proc ::GX::NumericAPIv1::statisticsResponsive {values {options {}} {progress {}}
         }
         set result [dict get $item value]
         variable lastResultTypes;set lastResultTypes [dict get $result types]
+        variable lastResultCellShapes;set lastResultCellShapes [dict get [dict merge [dict create cell_shapes {}] $result] cell_shapes]
+        variable lastResultArrayShapes;set lastResultArrayShapes [dict get [dict merge [dict create array_shapes {}] $result] array_shapes]
         return [dict get $result values]
     } finally {
         catch {::GX::parallelExecutionRelease $runId}
@@ -653,6 +908,17 @@ proc ::GX::NumericAPIv1::linearMatrix {action matrix {other {}} {options {}}} {
     if {$other ne {}} {set data [_mergeData $data [_complexMatrixData b $other]]}
     return [_run linear_matrix $data $options]
 }
+# Shared Bridge foundation preserves numeric mesh_section arrays. Its text-path
+# facet enters advanced_v1 vtk_geometry_file_action, which reads host paths and
+# launches the VTK process. geometry.mesh_smooth and geometry.mesh_remesh also
+# write output_path; geometry.mesh_boolean reads second_path and writes output;
+# geometry.volume_slice reads a host volume. These exact file_resource/path
+# facets require host-owned resources/process authority and are refused by the
+# shared adapter before dispatch. All other data facets retain original owners.
+# equations.solve, equations.multiple_start, equations.continuation and each
+# variational action retain their existing admitted modelKinds declarations.
+# Live client callbacks cannot become Octave function_handle values over the
+# existing data-only process transport; that callback facet remains separate.
 proc ::GX::NumericAPIv1::foundation {family action a b c {options {kind struct fields {}}}} {
     requireCapability mathematical_foundation
     if {$family in {ode constrained equations variational} || ($family eq "calculus" && $action in {gradient jacobian hessian directional})} {
@@ -661,8 +927,14 @@ proc ::GX::NumericAPIv1::foundation {family action a b c {options {kind struct f
     set result [::GX::ScientificTransportv1::call math.numeric gxtxt_numeric_foundation_public_v1 $family $action $a $b $c $options]
     variable lastResultTypes
     set lastResultTypes [dict get $result types]
+    variable lastResultCellShapes;set lastResultCellShapes [dict get [dict merge [dict create cell_shapes {}] $result] cell_shapes]
+    variable lastResultArrayShapes;set lastResultArrayShapes [dict get [dict merge [dict create array_shapes {}] $result] array_shapes]
     return [dict get $result values]
 }
+# Script Bridge captures retain file_resource and mesh_section text-path
+# boundaries. Valid typed data and eligible canonical Document captures retain
+# the original owners. Family, action and Document IDs require text carriers
+# before Tcl conversion, so container coercion cannot bypass their guards.
 proc ::GX::NumericAPIv1::foundationCaptured {document family action a b c context {options {kind struct fields {}}} {provenance {}}} {
     requireCapability mathematical_foundation
     ::GX::interactiveDocumentRead $document
@@ -937,12 +1209,18 @@ proc ::GX::NumericAPIv1::_splitDatasetOptions {session datasetId options} {
 }
 
 
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::integrateDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_calculus; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_integrate [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::cumulativeIntegrateDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_calculus; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_cumulative_integrate [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::differentiateDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_calculus; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_differentiate [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::interpolateDataset {session datasetId xVariableId yVariableId targetX {options {}}} {requireCapability dataset_interpolation; lassign [_splitDatasetOptions $session $datasetId $options] options selection; set d [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]]; dict set d xq [dict create kind vector value $targetX]; return [_run dataset_interpolate $d $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::resampleUniformDataset {session datasetId xVariableId yVariableId step {options {}}} {requireCapability dataset_resampling; lassign [_splitDatasetOptions $session $datasetId $options] options selection; set d [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]]; dict set d step [dict create kind vector value [list $step]]; return [_run dataset_resample_uniform $d $options $selection]}
 # Backward-compatible name from math.numeric 1.0.0.
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::resampleDataset {session datasetId xVariableId yVariableId targetOrStep {options {}}} {
     # Explicit target-grid resampling is selected with options grid=explicit; the
     # legacy/default form interprets the fifth argument as a uniform step.
@@ -951,15 +1229,25 @@ proc ::GX::NumericAPIv1::resampleDataset {session datasetId xVariableId yVariabl
     if {$grid eq "explicit"} {return [resampleExplicitDataset $session $datasetId $xVariableId $yVariableId $targetOrStep $options]}
     return [resampleUniformDataset $session $datasetId $xVariableId $yVariableId $targetOrStep $options]
 }
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::resampleExplicitDataset {session datasetId xVariableId yVariableId targetX {options {}}} {requireCapability dataset_resampling; lassign [_splitDatasetOptions $session $datasetId $options] options selection; set d [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]]; dict set d xq [dict create kind vector value $targetX]; return [_run dataset_resample $d $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::statisticsDataset {session datasetId variableId {options {}}} {requireCapability dataset_statistics; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_statistics [_datasetData $session $datasetId [list variable_id $variableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::reduceSummaryDataset {session datasetId variableId {options {}}} {requireCapability dataset_linear_reductions; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_reduce_summary [_datasetData $session $datasetId [list variable_id $variableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::weightedStatisticsDataset {session datasetId variableId weightVariableId {options {}}} {requireCapability dataset_statistics; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_weighted_statistics [_datasetData $session $datasetId [list variable_id $variableId weight_variable_id $weightVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::gridInfoDataset {session datasetId xVariableId {options {}}} {requireCapability dataset_variables; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_grid_info [_datasetData $session $datasetId [list x_variable_id $xVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::polynomialFitDataset {session datasetId xVariableId yVariableId degree {options {}}} {requireCapability dataset_fitting; lassign [_splitDatasetOptions $session $datasetId $options] options selection; set d [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]]; dict set d degree [dict create kind vector value [list $degree]]; return [_run dataset_polynomial_fit $d $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::smoothDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_smoothing; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_smooth [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::findPeaksDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_peaks; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_find_peaks [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::baselineDataset {session datasetId xVariableId yVariableId {options {}}} {requireCapability dataset_baseline; lassign [_splitDatasetOptions $session $datasetId $options] options selection; return [_run dataset_baseline [_datasetData $session $datasetId [list x_variable_id $xVariableId y_variable_id $yVariableId]] $options $selection]}
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::arrayUnaryDataset {session datasetId variableId name {options {}}} {
     requireCapability dataset_elementwise
     lassign [_splitDatasetOptions $session $datasetId $options] options selection
@@ -967,6 +1255,7 @@ proc ::GX::NumericAPIv1::arrayUnaryDataset {session datasetId variableId name {o
     dict set data name [dict create kind string value $name]
     return [_run dataset_array_unary $data $options $selection]
 }
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::arrayBinaryDataset {session datasetId leftVariableId rightVariableId name {options {}}} {
     requireCapability dataset_elementwise
     lassign [_splitDatasetOptions $session $datasetId $options] options selection
@@ -974,6 +1263,7 @@ proc ::GX::NumericAPIv1::arrayBinaryDataset {session datasetId leftVariableId ri
     dict set data name [dict create kind string value $name]
     return [_run dataset_array_binary $data $options $selection]
 }
+# Script Bridge raw contract: _datasetData normalizes caller session and _selectionForDataset resolves metadata from that path; bridge must bind to CORE current Session, not add foreign filesystem authority. Safe current-Session/data facets use the same owner.
 proc ::GX::NumericAPIv1::arrayScalarDataset {session datasetId variableId scalar name {options {}}} {
     requireCapability dataset_elementwise
     lassign [_splitDatasetOptions $session $datasetId $options] options selection
@@ -981,4 +1271,169 @@ proc ::GX::NumericAPIv1::arrayScalarDataset {session datasetId variableId scalar
     dict set data scalar [dict create kind vector value [list $scalar]]
     dict set data name [dict create kind string value $name]
     return [_run dataset_array_scalar $data $options $selection]
+}
+# Script Bridge source policy: numeric_api_v1.script_bridge_policy.json
+
+# Fixed private scientific freshness check. It issues no client capability and
+# does not alter the historical Numeric operation contracts or algorithms.
+proc ::GX::NumericAPIv1::_retainedSourceCheck {} {
+    variable retainedSourceStamp
+    if {![info exists retainedSourceStamp]} {_error {Retained scientific execution requires original Module activation}}
+    return [::GX::modulePublicApiCallbacksCurrent $retainedSourceStamp]
+}
+proc ::GX::NumericAPIv1::_retainedProfileRead {relative maximum} {
+    if {[file pathtype $relative] ne {relative} || {..} in [file split $relative]} {_error {Installed scientific source is outside its original framework}}
+    return [::GX::MathematicalWorker::_providerCapture [file join $::GX::scriptDir $relative] $maximum]
+}
+proc ::GX::NumericAPIv1::_retainedGuardBegin {provider expectedBackend timeoutMs} {
+    variable retainedGuard; variable retainedGuardSerial
+    _retainedSourceCheck
+    if {[info exists retainedGuard] && $retainedGuard ne {}} {_error {A retained scientific invocation already owns this Numeric context}}
+    if {$::tcl_platform(os) ne {Linux} || ![string is integer -strict $timeoutMs] || $timeoutMs<1 || $timeoutMs>30000} {_error {Retained evaluation requires its bounded original Linux managed deadline}}
+    if {![regexp {^[a-f0-9]{64}$} $expectedBackend]} {_error {Invalid original backend identity}}
+    ::GX::MathematicalWorker::_providerObservation $provider
+    set profiles [::GX::MathematicalWorker::_providerProfiles]
+    set catalog [::GX::nativeWorkspaceDecode [::GX::nativeWorkspaceJsonDecode [encoding convertfrom utf-8 [dict get $profiles catalog_bytes]]]]
+    set rows {}
+    foreach row [dict get $catalog retained_profiles] {
+        if {[dict get $row provider_id] eq $provider} {lappend rows $row}
+    }
+    if {[llength $rows]!=1} {_error {No unique original retained profile}}
+    set row [lindex $rows 0]
+    set captured [_retainedProfileRead [dict get $row path] 65536]
+    if {[dict get $captured sha256] ne [dict get $row sha256]} {_error {Installed retained profile changed}}
+    set profile [::GX::nativeWorkspaceDecode [::GX::nativeWorkspaceJsonDecode [encoding convertfrom utf-8 [dict get $captured bytes]]]]
+    set reference [dict get $profile backend_manifest]
+    if {[dict get $reference sha256] ne $expectedBackend} {_error {Original expected backend differs from the selected profile}}
+    set captured [_retainedProfileRead [dict get $reference path] 1048576]
+    if {[dict get $captured sha256] ne $expectedBackend} {_error {Installed backend profile changed}}
+    set typed [::GX::nativeWorkspaceJsonDecode [encoding convertfrom utf-8 [dict get $captured bytes]]]
+    set backend [::GX::nativeWorkspaceDecode $typed]
+    set functionFields {}
+    dict for {name path} [dict get $backend resolved_functions] {
+        if {![string match {external:octave:*} $path] && [file pathtype $path] eq {relative}} {
+            if {{..} in [file split $path]} {_error {Original function source is outside the framework}}
+            set path [file join $::GX::scriptDir $path]
+        }
+        dict set functionFields $name [list text $path]
+    }
+    set expectedFunctions [::GX::workspaceNative json_encode [list object $functionFields]]
+    set portable [expr {[dict exists $backend runtime_policy] && [dict get $backend runtime_policy] eq {configured-external-runtime.v1}}]
+    set python [expr {$portable ? [::GX::runtimeToolRequired python] : [dict get $backend observer_python]}]
+    if {[file pathtype $python] ne {absolute}} {_error {Original observer requires an exact installed interpreter}}
+    set channel [file tempfile control];close $channel
+    if {[catch {set channel [file tempfile launcher];close $channel} message details]} {
+        file delete -force -- $control "${control}.external-runtime"
+        return -options $details $message
+    }
+    set token retained-numeric-[pid]-[incr retainedGuardSerial]
+    set retainedGuard [dict create token $token backend_path [file join $::GX::scriptDir [dict get $reference path]] \
+        backend_sha256 $expectedBackend python_executable $python control_path $control \
+        expected_functions $expectedFunctions launcher_path $launcher timeout_ms $timeoutMs budget_expired 0 receipt {}]
+    return $token
+}
+proc ::GX::NumericAPIv1::_retainedGuardBudget {token {remaining {}}} {
+    variable retainedGuard
+    _retainedSourceCheck
+    if {![info exists retainedGuard] || ![dict exists $retainedGuard token] || [dict get $retainedGuard token] ne $token} {_error {Retained deadline owner changed}}
+    if {$remaining ne {}} {
+        if {![string is integer -strict $remaining] || $remaining<1 || $remaining>[dict get $retainedGuard timeout_ms]} {_error {Retained deadline cannot be enlarged}}
+        dict set retainedGuard timeout_ms $remaining
+    }
+    return [dict get $retainedGuard budget_expired]
+}
+proc ::GX::NumericAPIv1::_retainedCommandDone {token response} {
+    variable retainedGuard;variable retainedCommandReply
+    if {![info exists retainedGuard] || ![dict exists $retainedGuard token] || [dict get $retainedGuard token] ne $token} {
+        set retainedCommandReply [dict create ok 0 error {Retained command owner changed} error_type owner_changed]
+    } else {set retainedCommandReply $response}
+}
+proc ::GX::NumericAPIv1::_retainedRunCommand {command} {
+    variable retainedGuard;variable retainedCommandReply
+    _retainedSourceCheck
+    # Original CORE argv encoding and launcher establish this child's own
+    # group, then exec the SAME original Octave command without another runner.
+    set text [::GX::_parallelExecutionProcessRequestText $command {} 1]
+    if {[string bytelength $text]>16384} {_error {Original Numeric launcher exceeds16KiB}}
+    set channel [open [dict get $retainedGuard launcher_path] w]
+    try {fconfigure $channel -encoding ascii -translation lf;puts -nonewline $channel $text} finally {close $channel}
+    set helper [file join $::GX::scriptDir core python parallel_process_exec_v1.py]
+    set launch [list [dict get $retainedGuard python_executable] -I -B $helper [dict get $retainedGuard launcher_path]]
+    set retainedCommandReply {}
+    set request {}
+    try {
+        set request [::GX::scriptJobAsync $launch {} [list ::GX::NumericAPIv1::_retainedCommandDone [dict get $retainedGuard token]] \
+            [dict create timeout_ms [dict get $retainedGuard timeout_ms] max_bytes 1048576 process_group 1 ui_lifetime 0 label {Original retained Numeric evaluation}]]
+        while {$retainedCommandReply eq {}} {vwait ::GX::NumericAPIv1::retainedCommandReply}
+        set response $retainedCommandReply
+        if {[dict exists $response error_type] && [dict get $response error_type] eq {timeout}} {
+            dict set retainedGuard budget_expired 1
+            return -code error -errorcode {GXTXT MathematicalProvider BudgetExceeded} {Installed Numeric evaluation exceeded its declared deadline}
+        }
+        if {[dict exists $retainedGuard finite_polynomial] && [dict exists $response error_type] && [dict get $response error_type] in {cancelled closed}} {
+            return -code error -errorcode {GXTXT MathematicalProvider Cancelled} {Installed finite Numeric evaluation was cancelled}
+        }
+        if {[dict exists $response error_type] || ![dict exists $response managed_close_code] || [dict get $response managed_close_code]!=0 ||
+            ![dict exists $response managed_process_status confirmed] || ![dict get $response managed_process_status confirmed]} {_error {Original managed Numeric command did not confirm successful termination}}
+        dict for {child status} [dict get $response managed_process_status wait_statuses] {
+            if {$status!=0 && [dict exists $retainedGuard finite_polynomial]} {
+                return -code error -errorcode {GXTXT MathematicalProvider FiniteChildFailed} {Original managed finite Numeric command failed}
+            }
+            if {$status!=0} {_error {Original managed Numeric command failed}}
+        }
+        # This one-shot numerical owner writes its typed result to rspPath.
+        # Ordinary stdout is diagnostic text, not a managed Tcl-result envelope.
+        return {}
+    } finally {
+        if {$request ne {} && [dict exists $::GX::scriptJobRequests $request]} {
+            ::GX::scriptJobRequestCancel $request cancelled
+            while {[dict exists $::GX::scriptJobRequests $request]} {vwait ::GX::NumericAPIv1::retainedCommandReply}
+        }
+        unset -nocomplain retainedCommandReply
+    }
+}
+proc ::GX::NumericAPIv1::_retainedGuardAdopt {result} {
+    variable retainedGuard
+    _retainedSourceCheck
+    if {![dict exists $result gxtxt_retained_runtime]} {_error {Original Numeric child omitted its runtime proof}}
+    set receipt [dict get $result gxtxt_retained_runtime]
+    foreach key {schema backend_sha256 child_pid before_sha256 after_sha256 executed_source_count loaded_library_count actual_child_runtime_checked} {
+        if {![dict exists $receipt $key]} {_error {Original Numeric runtime proof is incomplete}}
+    }
+    if {[dict get $receipt schema] ne {gxtxt.numeric.retained-runtime-receipt.v1} ||
+        [dict get $receipt backend_sha256] ne [dict get $retainedGuard backend_sha256] ||
+        [dict get $receipt actual_child_runtime_checked] ne {1}} {_error {Original Numeric runtime proof differs from the held invocation}}
+    foreach key {backend_sha256 before_sha256 after_sha256} {
+        if {![regexp {^[a-f0-9]{64}$} [dict get $receipt $key]]} {_error {Invalid original runtime identity}}
+    }
+    foreach {key lower upper} {child_pid 1 2147483647 executed_source_count 1 4096 loaded_library_count 1 4096} {
+        set value [dict get $receipt $key]
+        if {![string is double -strict $value] || $value!=int($value) || $value<$lower || $value>$upper} {_error {Original runtime proof exceeds its bounded contract}}
+    }
+    dict set retainedGuard receipt $receipt
+}
+proc ::GX::NumericAPIv1::_retainedGuardReceipt {token} {
+    variable retainedGuard
+    _retainedSourceCheck
+    if {![info exists retainedGuard] || ![dict exists $retainedGuard token] || [dict get $retainedGuard token] ne $token || [dict get $retainedGuard receipt] eq {}} {_error {No completed runtime proof for the held original invocation}}
+    return [dict get $retainedGuard receipt]
+}
+proc ::GX::NumericAPIv1::_retainedGuardEnd {token} {
+    variable retainedGuard
+    if {![info exists retainedGuard] || ![dict exists $retainedGuard token] || [dict get $retainedGuard token] ne $token} {_error {Retained invocation owner changed}}
+    set control [dict get $retainedGuard control_path]
+    set launcher [dict get $retainedGuard launcher_path]
+    set retainedGuard {}
+    file delete -force -- $control "${control}.external-runtime" $launcher
+    return 1
+}
+# Only original public activation supplies the genuine issuing module context.
+# Historical direct sourcing remains usable, but cannot mint this private stamp.
+if {[info exists ::GX::modulePublicApiActivated(math.numeric,NUMERIC_API_v1)] &&
+    $::GX::modulePublicApiActivated(math.numeric,NUMERIC_API_v1) eq {loading}} {
+    set ::GX::NumericAPIv1::retainedSourceStamp [::GX::modulePublicApiCallbacksCapture \
+        math.numeric NUMERIC_API_v1 [lsort [info procs ::GX::NumericAPIv1::*]] \
+        {api/script_bridge_binding.py api/script_bridge_metadata.py api/script_bridge_operative.py \
+         api/script_bridge_raw.py runtime/numeric_worker.m runtime/gxtxt_numeric_worker_main.m \
+         api/octave/gxtxt_numeric_v1.m runtime/gxtxt_numeric_retained_guard_v1.m}]
 }

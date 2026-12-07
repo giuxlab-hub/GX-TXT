@@ -1,5 +1,10 @@
 # Plotting
 
+In Plots, Use for an unmanaged Session PNG is temporary browser state and resets
+when you leave and reopen the Session. Registered Graph Use is retained when the Session is saved; detached Clones store
+their own Use setting. Clone an unmanaged PNG to preserve a Session-owned copy
+and its selection; no scientific Graph Provider identity is inferred from the PNG.
+
 Plots are derived views of Session data. Graph and Plot Providers declare their available series, axes and interactions. Configure units, ranges, legends and annotations from the Plots page where supported.
 
 Legend placement and entry layout are separate settings. Annotations are non-destructive; saving them records metadata, while exporting or printing creates a rendered result. Rerendering from a module's cache can change presentation without repeating its numerical analysis when that module supports it.

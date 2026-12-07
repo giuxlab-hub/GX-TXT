@@ -24,6 +24,15 @@ Options:
   may contain presentation changes applied before rerender.
 - `kind=base|variant`, `source_variant`, and `render=true|false` control create.
 
+For a rendered `ensure` request, a standard Octave module may set
+`options.module_variant = {module_id, graph_id, variant_id}` to produce the
+registered module-cache variant's PNG. The running module must own that
+variant. The normal plot configuration resolves the image width and height.
+When the provider PNG has different dimensions, the bridge uses the prepared
+Plot Dataset snapshot to render a separate PNG. The bridge publishes the
+module PNG by atomic rename and returns its path in `module_artifact`.
+The usual `artifact` identifies the provider graph.
+
 The returned struct always contains `graph_id`, `variant_id`, `artifact`,
 `output_dir`, `render_cache`, and `summary`.  State is committed through
 `PLOT_DATASET_API_v2` and the Session manifest before rendering.

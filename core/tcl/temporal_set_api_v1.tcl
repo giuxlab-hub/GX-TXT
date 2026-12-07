@@ -72,7 +72,7 @@ proc ::GX::temporalSetRegistryPath {session} {
 }
 
 proc ::GX::temporalSetDefinitionFields {} {
-    return {api_version id type source_dataset_id temporal_variable_id temporal_variable temporal_unit parent_selection_id boundary_policy generator_basis window_size step duration_unit partial_policy label created_at updated_at}
+    return {api_version id type source_dataset_id source_generation temporal_variable_id temporal_variable temporal_unit parent_selection_id boundary_policy generator_basis window_size step duration_unit partial_policy label created_at updated_at}
 }
 
 proc ::GX::temporalSetRegisterRaw {id fields} {
@@ -200,6 +200,10 @@ proc ::GX::temporalSetAxisInfo {id} {
     loadDatasetRegistry $currentSession
     set datasetId [temporalSetField $id source_dataset_id ""]
     if {$datasetId eq "" || [datasetField $datasetId id ""] eq ""} { error "Temporal Set '$id' refers to missing Dataset '$datasetId'." }
+    if {[::GX::PortableNamespace::bindingRequiresReview $currentSession $datasetId temporal_set $id \
+        [temporalSetField $id source_generation {}]]} {
+        error "Temporal Set '$id' belongs to a prior Dataset revision. Review its source binding."
+    }
     set variableId [temporalSetField $id temporal_variable_id ""]
     if {$variableId eq ""} { error "Temporal Set '$id' has no temporal variable identity." }
     if {[catch {set variable [datasetVariableV3ById $datasetId $variableId]} err]} { error "Temporal Set '$id' refers to missing temporal variable '$variableId' in Dataset '$datasetId'." }
@@ -231,6 +235,10 @@ proc ::GX::temporalSetValidateParentSelection {id axisInfo} {
     if {$selectionId eq ""} { return [dict create id ""] }
     datasetSelectionLoadRegistry $currentSession
     if {[datasetSelectionField $selectionId id ""] eq ""} { error "Temporal Set '$id' refers to missing parent Dataset Selection '$selectionId'." }
+    set selection [sessionInspectionSelection $selectionId $currentSession]
+    if {[::GX::PortableNamespace::selectionRequiresReview $currentSession $selection]} {
+        error "Temporal Set '$id' uses Dataset Selection '$selectionId' from a prior Dataset revision."
+    }
     if {[datasetSelectionField $selectionId type ""] ne "x_range"} { error "Temporal Set '$id' parent Dataset Selection '$selectionId' must be type x_range." }
     if {[datasetSelectionField $selectionId x_coordinate_space "source"] ne "source"} { error "Temporal Set '$id' parent Dataset Selection '$selectionId' must use one canonical source coordinate space." }
     set datasetId [dict get $axisInfo dataset_id]
@@ -302,7 +310,10 @@ proc ::GX::temporalSetSaveRegistry {{session ""}} {
         puts $fd "\[temporal_set_api\]"; putKV $fd api_version 1; putKV $fd ids [join [temporalSetIds] ";"]
         foreach id [temporalSetIds] {
             puts $fd "\n\[temporal_set.$id\]"
-            foreach field [temporalSetDefinitionFields] { putKV $fd $field [temporalSetField $id $field ""] }
+            foreach field [temporalSetDefinitionFields] {
+                set value [temporalSetField $id $field ""]
+                if {$field ne {source_generation} || $value ne {}} {putKV $fd $field $value}
+            }
             if {[temporalSetField $id type ""] eq "segment_set"} {
                 set segments [temporalSetOrderedSegments $id]
                 putKV $fd segment_count [llength $segments]
@@ -379,6 +390,8 @@ proc ::GX::temporalSetCreate {definition} {
         set default [expr {$field eq "partial_policy" ? "drop" : ""}]
         lappend fields $field [expr {[dict exists $definition $field] ? [dict get $definition $field] : $default}]
     }
+    loadDatasetRegistry $currentSession
+    lappend fields source_generation [::GX::PortableNamespace::bindingGeneration $currentSession $datasetId]
     temporalSetRegisterRaw $id $fields
     if {$type eq "segment_set"} {
         set segments [expr {[dict exists $definition segments] ? [dict get $definition segments] : {}}]
@@ -415,6 +428,11 @@ proc ::GX::temporalSetUpdate {id changes} {
             if {$field in $immutable || $field ni $allowed} { error "Temporal Set field '$field' is not mutable through API v1." }
             if {$field eq "segments"} continue
             set temporalSet($id,$field) $value
+        }
+        if {[dict exists $changes source_dataset_id] || [dict exists $changes temporal_variable_id]} {
+            loadDatasetRegistry $currentSession
+            set datasetId [temporalSetField $id source_dataset_id {}]
+            set temporalSet($id,source_generation) [::GX::PortableNamespace::bindingGeneration $currentSession $datasetId]
         }
         if {[dict exists $changes segments]} {
             if {[temporalSetField $id type ""] ne "segment_set"} { error "segments are valid only for Temporal Segment Sets." }
@@ -720,16 +738,38 @@ proc ::GX::temporalSetCompatibleIds {moduleId configKey} {
     return $out
 }
 
+# A conditional selector supplies a required resource only for its declared
+# choice. The Session retains that choice's configured ID when another mode runs.
+proc ::GX::_temporalSetRequirement {moduleId configKey} {
+    if {![moduleConfigFieldActive $moduleId $configKey]} {return inactive}
+    variable moduleCfg
+    set condition [moduleConfigField $moduleId $configKey required_only_when {}]
+    if {$condition eq {}} {
+        return [expr {[moduleConfigField $moduleId $configKey required 0] ? "required" : "optional"}]
+    }
+    lassign [split $condition :] field target
+    set choices [splitList [moduleConfigField $moduleId $field values {}]]
+    if {[llength [split $condition :]] != 2 || ![string equal -nocase [moduleConfigField $moduleId $field type {}] choice] || $target ni $choices} {
+        error "$moduleId: invalid required_only_when condition for '$configKey'."
+    }
+    set mode [moduleConfigField $moduleId $field default {}]
+    if {[info exists moduleCfg($moduleId,$field)]} {set mode $moduleCfg($moduleId,$field)}
+    if {$mode ni $choices} {error "$moduleId: choose a valid value for '$field'."}
+    return [expr {$mode eq $target ? "required" : "inactive"}]
+}
+
 proc ::GX::temporalSetValidateConfig {moduleId configKey} {
     variable moduleCfg
+    set requirement [_temporalSetRequirement $moduleId $configKey]
+    if {$requirement eq "inactive"} {return {}}
     set value [expr {[info exists moduleCfg($moduleId,$configKey)] ? [string trim $moduleCfg($moduleId,$configKey)] : ""}]
-    set required [expr {[moduleConfigField $moduleId $configKey required 0] ? 1 : 0}]
-    if {$value eq "" || $value eq "None"} {
-        if {$required} { error "$moduleId: configuration '$configKey' requires a Temporal Set." }
-        return ""
+    if {$value in {{} None}} {
+        if {$requirement eq "required"} {error "$moduleId: configuration '$configKey' requires a Temporal Set."}
+        return {}
     }
-    if {[temporalSetField $value id ""] eq ""} { error "$moduleId: unknown Temporal Set '$value'." }
-    if {[lsearch -exact [temporalSetCompatibleIds $moduleId $configKey] $value] < 0} { error "$moduleId: Temporal Set '$value' is incompatible with the configured source for '$configKey'." }
+    set compatible [temporalSetCompatibleIds $moduleId $configKey]
+    if {[temporalSetField $value id ""] eq ""} {error "$moduleId: unknown Temporal Set '$value'."}
+    if {$value ni $compatible} {error "$moduleId: Temporal Set '$value' is incompatible with the configured source for '$configKey'."}
     temporalSetValidateDefinition $value
     return $value
 }
@@ -746,25 +786,62 @@ proc ::GX::temporalSetWidgetRefresh {moduleId configKey widget} {
     variable moduleCfg
     variable temporalSetWidgetDisplay
     variable temporalSetWidgetPath
-    set temporalSetWidgetPath($moduleId,$configKey) $widget
     if {![winfo exists $widget]} return
+    set temporalSetWidgetPath($moduleId,$configKey) $widget
+    # Keep the controlling choice editable when a saved configuration is invalid.
+    if {[catch {_temporalSetRequirement $moduleId $configKey} requirement]} {
+        $widget configure -state disabled -values {}
+        set temporalSetWidgetDisplay($moduleId,$configKey) $requirement
+        return
+    }
+    if {$requirement eq "inactive"} {
+        $widget configure -state disabled -values {None}
+        set temporalSetWidgetDisplay($moduleId,$configKey) None
+        return
+    }
+    set compatible [temporalSetCompatibleIds $moduleId $configKey]
     set values {None}
-    foreach id [temporalSetCompatibleIds $moduleId $configKey] { lappend values [temporalSetDescription $id] }
-    $widget configure -values $values
+    foreach id $compatible {lappend values [temporalSetDescription $id]}
+    $widget configure -values $values -state readonly
     set current [expr {[info exists moduleCfg($moduleId,$configKey)] ? [string trim $moduleCfg($moduleId,$configKey)] : ""}]
-    if {$current eq "" || $current ni [temporalSetCompatibleIds $moduleId $configKey]} { set temporalSetWidgetDisplay($moduleId,$configKey) None } else { set temporalSetWidgetDisplay($moduleId,$configKey) [temporalSetDescription $current] }
+    if {$current in {{} None}} {
+        set display None
+    } elseif {$current in $compatible} {
+        set display [temporalSetDescription $current]
+    } else {
+        set display "Unavailable: $current — choose a compatible Temporal Set"
+    }
+    set temporalSetWidgetDisplay($moduleId,$configKey) $display
 }
 
+# The Analysis panel enables its whole widget tree during reconstruction.
+# Restore the selector state without reading Datasets or resolving a set.
+proc ::GX::_temporalSetRestoreSelectorState {moduleId} {
+    variable temporalSetWidgetPath
+    foreach name [array names temporalSetWidgetPath "$moduleId,*"] {
+        lassign [split $name ,] owner key
+        set widget $temporalSetWidgetPath($name)
+        if {![winfo exists $widget] || [moduleConfigField $owner $key required_only_when {}] eq {}} continue
+        if {[catch {_temporalSetRequirement $owner $key} requirement] || $requirement eq "inactive"} {
+            $widget state disabled
+        }
+    }
+}
 
-proc ::GX::temporalSetWidgetRefreshAll {} {
+proc ::GX::_temporalSetModeChanged {moduleId configKey widget args} {
+    temporalSetWidgetRefresh $moduleId $configKey $widget
+}
+
+proc ::GX::temporalSetWidgetRefreshAll {{moduleFilter {}}} {
     variable temporalSetWidgetPath
     foreach key [array names temporalSetWidgetPath] {
+        lassign [split $key ,] moduleId configKey
+        if {$moduleFilter ne {} && $moduleFilter ne $moduleId} continue
         set widget $temporalSetWidgetPath($key)
         if {![winfo exists $widget]} {
             unset temporalSetWidgetPath($key)
             continue
         }
-        lassign [split $key ,] moduleId configKey
         temporalSetWidgetRefresh $moduleId $configKey $widget
     }
 }
@@ -794,6 +871,14 @@ proc ::GX::standardConfigWidgetTemporalSet {parent moduleId configKey row} {
     ttk::label $parent.l$row -text [moduleConfigField $moduleId $configKey label $configKey]
     ttk::combobox $parent.w$row -textvariable ::GX::temporalSetWidgetDisplay($moduleId,$configKey) -state readonly -width 68 -postcommand [list ::GX::temporalSetWidgetRefresh $moduleId $configKey $parent.w$row]
     bind $parent.w$row <<ComboboxSelected>> [list ::GX::temporalSetWidgetChanged $moduleId $configKey]
+    set condition [moduleConfigField $moduleId $configKey required_only_when {}]
+    if {$condition ne {}} {
+        set field [lindex [split $condition :] 0]
+        set modeVar ::GX::moduleCfg($moduleId,$field)
+        set callback [list ::GX::_temporalSetModeChanged $moduleId $configKey $parent.w$row]
+        trace add variable $modeVar write $callback
+        bind $parent.w$row <Destroy> +[list trace remove variable $modeVar write $callback]
+    }
     grid $parent.l$row -row $row -column 0 -sticky e -padx 4 -pady 2
     grid $parent.w$row -row $row -column 1 -sticky ew -padx 4 -pady 2
     temporalSetWidgetRefresh $moduleId $configKey $parent.w$row
@@ -807,19 +892,22 @@ proc ::GX::temporalSetRuntimeWriteMember {fd prefix member} {
 # resolution. Regular windows are intentionally not expanded into thousands of
 # INI sections; consumers reconstruct each deterministic member by index.
 proc ::GX::writeStandardRuntimeConfig_before_parallel_octave_binding_v1 {moduleId} {
-    variable moduleCfg
     variable currentSession
+    if {$currentSession eq {} || ![file isdirectory $currentSession]} {
+        return [::GX::writeStandardRuntimeConfig_before_temporal_set_v1 $moduleId]
+    }
+    set sets {}
+    foreach key [moduleConfigKeys $moduleId] {
+        if {[string equal -nocase [moduleConfigField $moduleId $key type string] temporal_set]} {
+            dict set sets $key [temporalSetValidateConfig $moduleId $key]
+        }
+    }
     set path [::GX::writeStandardRuntimeConfig_before_temporal_set_v1 $moduleId]
-    if {$currentSession eq "" || ![file isdirectory $currentSession] || ![file isfile $path]} { return $path }
-    temporalSetLoadRegistry $currentSession
-    set keys {}
-    foreach key [moduleConfigKeys $moduleId] { if {[string tolower [moduleConfigField $moduleId $key type string]] eq "temporal_set"} { lappend keys $key } }
-    if {![llength $keys]} { return $path }
+    if {![dict size $sets] || ![file isfile $path]} {return $path}
     set fd [open $path a]; fconfigure $fd -encoding utf-8 -translation lf
     try {
         puts $fd "\n\[temporal_set_api\]"; putKV $fd api_version 1
-        foreach key $keys {
-            set setId [temporalSetValidateConfig $moduleId $key]
+        dict for {key setId} $sets {
             puts $fd "\n\[temporal_set.$key\]"; putKV $fd api_version 1; putKV $fd id $setId
             if {$setId eq ""} { putKV $fd enabled 0; continue }
             putKV $fd enabled 1

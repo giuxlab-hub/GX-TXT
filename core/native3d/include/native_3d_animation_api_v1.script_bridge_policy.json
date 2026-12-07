@@ -1,0 +1,2592 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/native3d/include/native_3d_animation_api_v1.h",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "scope": "Raw exported native ABI ownership; safe typed logical APIs remain separately assessed.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_active_object_get",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_active_object_get returns or accepts process-local gx3de_animation, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:498 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_active_object_get",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 498,
+        "end_line": 502,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 95,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_active_object_get(gx3de_animation *timeline,gx3de_object **out);"
+        }
+      ],
+      "body_sha256": "5797369e65cf1cb4eb570a8344994bc7031a6e4f067c32b79320838f98515e20",
+      "body_line": 498,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_active_object_get(gx3de_animation* a,gx3de_object** out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->frames",
+          "a->initialized"
+        ],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_advance",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_advance accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:535 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_advance",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 535,
+        "end_line": 548,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 109,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_advance(gx3de_animation *timeline,double elapsed_seconds);"
+        }
+      ],
+      "body_sha256": "df6844e3d44c040b6c1cf92caec184891d7783fbf2b32042cd3c9a086c766b35",
+      "body_line": 535,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_advance(gx3de_animation* a,double elapsed)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_time",
+          "a->frames",
+          "a->loop",
+          "a->ping_direction",
+          "a->range_first",
+          "a->range_last",
+          "a->rate",
+          "a->state"
+        ],
+        "called_symbols": [
+          "clamp",
+          "fmod",
+          "isfinite",
+          "seek"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_camera_key_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_camera_key_set accepts process-local gx3de_animation, gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:512 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_camera_key_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 512,
+        "end_line": 519,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 101,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_camera_key_set(gx3de_animation *timeline,uint64_t frame_index,\n            gx3de_view *view,const gx3de_camera *camera);"
+        }
+      ],
+      "body_sha256": "0770d86ca6d3cbe0fc251030b6cc75e4263a0fa9f4f018adf76c9f684620c488",
+      "body_line": 512,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_camera_key_set(gx3de_animation* a,uint64_t index,gx3de_view* view,const gx3de_camera* camera)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_camera",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 486,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->camera_keys",
+          "a->frames",
+          "a->original_cameras",
+          "a->scene",
+          "camera->struct_size"
+        ],
+        "called_symbols": [
+          "emplace",
+          "end",
+          "find",
+          "gx3de_view_get_camera",
+          "gx3de_view_scene_get",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_cancel",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_cancel accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:549 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_cancel",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 549,
+        "end_line": 549,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 112,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_cancel(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "92b02f5553e3b194115c0f786b06cfa189130d672ce198fd5d3ced170da6efdb",
+      "body_line": 549,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_cancel(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->cancelled"
+        ],
+        "called_symbols": [
+          "store"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_cancel_requested",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_cancel_requested accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:551 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_cancel_requested",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 551,
+        "end_line": 554,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 115,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_cancel_requested(gx3de_animation *timeline,uint32_t *requested);"
+        }
+      ],
+      "body_sha256": "7f135f0524bd12a44b7a794070597a4ddb437618a0ea1eb46c3614ee731e3a6a",
+      "body_line": 551,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_cancel_requested(gx3de_animation* a,uint32_t* requested)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->cancelled"
+        ],
+        "called_symbols": [
+          "load"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_create",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_create returns or accepts process-local gx3de_animation, gx3de_scene pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:303 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_create",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 303,
+        "end_line": 308,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 51,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_create(gx3de_scene *scene,const char *time_unit_utf8,gx3de_animation **out);"
+        }
+      ],
+      "body_sha256": "6a42b9d8c02ea7569d1dd18bfa9008a1f09385af05c2f2df78ba5693743d2d43",
+      "body_line": 303,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_create(gx3de_scene* scene,const char* unit,gx3de_animation** out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_scene"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->scene",
+          "a->unit"
+        ],
+        "called_symbols": [
+          "get",
+          "lock",
+          "push_back",
+          "release",
+          "valid_utf8_text"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_destroy accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:309 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_destroy",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 309,
+        "end_line": 319,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 52,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_destroy(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "6b729837d0018682ba6408d0807f7672de5343afbd8be2a5db5b5551fd72a86c",
+      "body_line": 309,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_destroy(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->layers",
+          "a->original_cameras",
+          "a->original_objects",
+          "a->original_source_visibility"
+        ],
+        "called_symbols": [
+          "begin",
+          "end",
+          "erase",
+          "find",
+          "gx3de_object_destroy",
+          "gx3de_object_set_visible",
+          "gx3de_view_set_camera",
+          "lock",
+          "rbegin",
+          "rend",
+          "restore"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_frame_add",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_frame_add accepts process-local gx3de_animation, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:327 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers. Its callback/loader arguments also execute caller-process function pointers and retain their native user context.",
+      "owner_symbol": "gx3de_animation_frame_add",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 327,
+        "end_line": 340,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 55,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_frame_add(gx3de_animation *timeline,double time_value,\n            gx3de_object *source_object,gx3de_animation_frame_loader loader,void *loader_user,uint64_t *frame_index);"
+        }
+      ],
+      "body_sha256": "598cadc9524b866c2e4d21f689648ed2f9c788887073a86561af85790684d6ca",
+      "body_line": 328,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_frame_add(gx3de_animation* a,double time,gx3de_object* source,\n    gx3de_animation_frame_loader loader,void* user,uint64_t* index)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->initialized",
+          "a->original_source_visibility",
+          "a->range_explicit",
+          "a->range_last",
+          "a->scene"
+        ],
+        "called_symbols": [
+          "back",
+          "empty",
+          "end",
+          "find",
+          "gx3de_object_get_visible",
+          "gx3de_object_scene_get",
+          "gx3de_object_set_visible",
+          "isfinite",
+          "push_back",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_frame_time",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_frame_time accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:495 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_frame_time",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 495,
+        "end_line": 497,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 92,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_frame_time(gx3de_animation *timeline,uint64_t index,double *time_value);"
+        }
+      ],
+      "body_sha256": "53146c3976bf60ba3963333c184adf7919770a71fe2cbd9b0a643855ee5fb71d",
+      "body_line": 495,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_frame_time(gx3de_animation* a,uint64_t index,double* time)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames"
+        ],
+        "called_symbols": [
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_info_get",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_info_get accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:477 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_info_get",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 477,
+        "end_line": 490,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 90,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_info_get(gx3de_animation *timeline,gx3de_animation_info *out);"
+        }
+      ],
+      "body_sha256": "a84f72591ad2fdd7b09921c1d6527b71e3fed7466485ef973c49a2f1abf46281",
+      "body_line": 477,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_info_get(gx3de_animation* a,gx3de_animation_info* out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_animation_info",
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 38,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->current_time",
+          "a->frames",
+          "a->interpolation",
+          "a->layers",
+          "a->loop",
+          "a->max_resident",
+          "a->max_resident_bytes",
+          "a->rate",
+          "a->state",
+          "layer->frames",
+          "out->struct_size"
+        ],
+        "called_symbols": [
+          "back",
+          "count",
+          "empty",
+          "front",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_active_object_get",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_active_object_get returns or accepts process-local gx3de_animation_layer, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:380 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_active_object_get",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 380,
+        "end_line": 386,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 66,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_active_object_get(gx3de_animation_layer *layer,gx3de_object **out);"
+        }
+      ],
+      "body_sha256": "3331acb4c3e72d5f9abd5244a6095586546d413afa406be449dab748270df996",
+      "body_line": 380,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_active_object_get(gx3de_animation_layer* layer,gx3de_object** out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->initialized",
+          "it->second",
+          "layer->frames",
+          "layer->timeline"
+        ],
+        "called_symbols": [
+          "end",
+          "find"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_bind_isosurface",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_bind_isosurface accepts process-local gx3de_animation_layer pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:415 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_bind_isosurface",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 415,
+        "end_line": 421,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 73,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_bind_isosurface(gx3de_animation_layer *layer,\n            gx3de_animation_layer *source,const char *scalar_name_utf8,double value);"
+        }
+      ],
+      "body_sha256": "c979c16797190c0e9ecdb0be8dbaeb2153cc5c215bfd6702fae60187c6267ede",
+      "body_line": 416,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_bind_isosurface(gx3de_animation_layer* layer,\n    gx3de_animation_layer* source,const char* name,double value)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "layer->derived",
+          "layer->isovalue",
+          "layer->scalar_name",
+          "layer->source_layer"
+        ],
+        "called_symbols": [
+          "isfinite",
+          "valid_binding",
+          "valid_utf8_text"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_bind_lines",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_bind_lines accepts process-local gx3de_animation_layer, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:396 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_bind_lines",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 396,
+        "end_line": 408,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 69,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_bind_lines(gx3de_animation_layer *layer,\n            gx3de_animation_layer *source,const gx3de_field_line_spec *spec);"
+        }
+      ],
+      "body_sha256": "ad3acec8c0ce306a009687740a099a2ba87831cc08066c35f2e10db247cc6039",
+      "body_line": 397,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_bind_lines(gx3de_animation_layer* layer,\n    gx3de_animation_layer* source,const gx3de_field_line_spec* spec)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_field_line_spec",
+          "path": "core/native3d/include/native_3d_field_api_v1.h",
+          "line": 36,
+          "sha256": "9361a6338ba5f8f9dac21b7d1c75039780bc1c158933547ed273da866c5a6476"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "layer->derived",
+          "layer->line_spec",
+          "layer->seeds",
+          "layer->source_layer",
+          "spec->seed_count",
+          "spec->seed_kind",
+          "spec->seed_points",
+          "spec->struct_size"
+        ],
+        "called_symbols": [
+          "assign",
+          "move",
+          "valid_binding"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_bind_pathlines",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_bind_pathlines accepts process-local gx3de_animation_layer, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:422 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_bind_pathlines",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 422,
+        "end_line": 445,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 81,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_bind_pathlines(gx3de_animation_layer *layer,\n            gx3de_animation_layer *source,const gx3de_field_pathline_spec *spec);"
+        }
+      ],
+      "body_sha256": "047978aba2b4a8195ae1ed2041129515e517a497222fff13963aec157ee7b73c",
+      "body_line": 423,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_bind_pathlines(gx3de_animation_layer* layer,\n    gx3de_animation_layer* source,const gx3de_field_pathline_spec* spec)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_field_pathline_spec",
+          "path": "core/native3d/include/native_3d_field_api_v1.h",
+          "line": 93,
+          "sha256": "9361a6338ba5f8f9dac21b7d1c75039780bc1c158933547ed273da866c5a6476"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "layer->derived",
+          "layer->pathline_spec",
+          "layer->seeds",
+          "layer->source_layer",
+          "layer->timeline",
+          "source->frames",
+          "spec->max_memory_bytes",
+          "spec->max_output_points",
+          "spec->max_steps_per_seed",
+          "spec->min_vector_magnitude",
+          "spec->seed_count",
+          "spec->seed_points",
+          "spec->struct_size",
+          "spec->time_step",
+          "spec->tube_radius"
+        ],
+        "called_symbols": [
+          "end",
+          "find",
+          "isfinite",
+          "move",
+          "size",
+          "valid_binding"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_bind_slice",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_bind_slice accepts process-local gx3de_animation_layer, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:409 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_bind_slice",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 409,
+        "end_line": 414,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 71,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_bind_slice(gx3de_animation_layer *layer,\n            gx3de_animation_layer *source,const gx3de_field_slice_spec *spec);"
+        }
+      ],
+      "body_sha256": "29d8017c484a0a7f0b4ab988a32b429cf9102d25b84c4ef02592ed3da264dfeb",
+      "body_line": 410,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_bind_slice(gx3de_animation_layer* layer,\n    gx3de_animation_layer* source,const gx3de_field_slice_spec* spec)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_field_slice_spec",
+          "path": "core/native3d/include/native_3d_field_api_v1.h",
+          "line": 71,
+          "sha256": "9361a6338ba5f8f9dac21b7d1c75039780bc1c158933547ed273da866c5a6476"
+        },
+        {
+          "type": "gx3de_vec3",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 170,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "layer->derived",
+          "layer->slice_spec",
+          "layer->source_layer",
+          "spec->struct_size"
+        ],
+        "called_symbols": [
+          "valid_binding"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_create",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_create returns or accepts process-local gx3de_animation, gx3de_animation_layer pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:349 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_create",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 349,
+        "end_line": 356,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 62,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_create(gx3de_animation *timeline,const char *id_utf8,gx3de_animation_layer **out);"
+        }
+      ],
+      "body_sha256": "85e46d504747d89a28c6241290a047cd800fb9d475ca7e73dfc13e2156aaaa8c",
+      "body_line": 349,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_create(gx3de_animation* a,const char* id,gx3de_animation_layer** out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_animation_layer"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->initialized",
+          "a->layers",
+          "layer->id",
+          "layer->timeline"
+        ],
+        "called_symbols": [
+          "get",
+          "move",
+          "push_back",
+          "size",
+          "valid_utf8_text"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_frame_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_frame_set accepts process-local gx3de_animation_layer, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:363 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers. Its callback/loader arguments also execute caller-process function pointers and retain their native user context.",
+      "owner_symbol": "gx3de_animation_layer_frame_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 363,
+        "end_line": 379,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 64,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_frame_set(gx3de_animation_layer *layer,uint64_t frame_index,\n            gx3de_object *source_object,gx3de_animation_frame_loader loader,void *loader_user);"
+        }
+      ],
+      "body_sha256": "bac9043700b1d8e23029762ffabb6ed4285463e4f46d19b08e30a376a7db2bf8",
+      "body_line": 364,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_frame_set(gx3de_animation_layer* layer,uint64_t index,\n    gx3de_object* source,gx3de_animation_frame_loader loader,void* user)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->initialized",
+          "a->original_source_visibility",
+          "a->scene",
+          "layer->derived",
+          "layer->frames",
+          "layer->timeline"
+        ],
+        "called_symbols": [
+          "emplace",
+          "end",
+          "erase",
+          "find",
+          "gx3de_object_get_visible",
+          "gx3de_object_scene_get",
+          "gx3de_object_set_visible",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_layer_id",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_layer_id accepts process-local gx3de_animation_layer pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:357 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_layer_id",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 357,
+        "end_line": 362,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 63,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_layer_id(gx3de_animation_layer *layer,char *buffer,uint64_t capacity,uint64_t *required_bytes);"
+        }
+      ],
+      "body_sha256": "7e69ab77a291ec1358784c5c7c2f1ccaaec894fc92ce3d637b17912417e03fbd",
+      "body_line": 357,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_layer_id(gx3de_animation_layer* layer,char* buffer,uint64_t capacity,uint64_t* required)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation_layer"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "layer->id"
+        ],
+        "called_symbols": [
+          "c_str",
+          "memcpy",
+          "size",
+          "size_t"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_mode_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_mode_set accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:463 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_mode_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 463,
+        "end_line": 467,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 85,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_mode_set(gx3de_animation *timeline,uint32_t interpolation,uint32_t loop_mode,double playback_rate);"
+        }
+      ],
+      "body_sha256": "89f87b516414c89e5e2fb9054c952a78cf92aa7b714947e83d710a2c5f99bc37",
+      "body_line": 463,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_mode_set(gx3de_animation* a,uint32_t interpolation,uint32_t loop,double rate)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->interpolation",
+          "a->loop",
+          "a->rate"
+        ],
+        "called_symbols": [
+          "isfinite"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_object_key_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_object_key_set accepts process-local gx3de_animation, gx3de_object pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:503 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_object_key_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 503,
+        "end_line": 511,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 99,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_object_key_set(gx3de_animation *timeline,uint64_t frame_index,\n            gx3de_object *object,const gx3de_mat4 *local_pose,uint32_t visible,double opacity);"
+        }
+      ],
+      "body_sha256": "f6260a2ec0cedce2a2befab0560501d20084299b82ec5a2984c5aae5ad5aae32",
+      "body_line": 504,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_object_key_set(gx3de_animation* a,uint64_t index,gx3de_object* object,\n    const gx3de_mat4* pose,uint32_t visible,double opacity)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_object"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3de_mat4",
+          "path": "core/native3d/include/native_3d_engine_api_v1.h",
+          "line": 178,
+          "sha256": "3e058833ec054b4361bded0ff04065348d5ec97c15fa68f067fa226051e0b215"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->object_keys",
+          "a->original_objects",
+          "a->scene"
+        ],
+        "called_symbols": [
+          "emplace",
+          "end",
+          "find",
+          "finite_mat",
+          "gx3de_object_scene_get",
+          "isfinite",
+          "size",
+          "snapshot"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_pause",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_pause accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:528 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_pause",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 528,
+        "end_line": 528,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 106,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_pause(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "17ee030449ea36c501495e18b95b412c5811507ad003a43c457f30ea93651b27",
+      "body_line": 528,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_pause(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->state"
+        ],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_play",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_play accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:524 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_play",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 524,
+        "end_line": 527,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 105,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_play(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "9ebccc8b147c46127562e4875a93d0675814508f2b345d4021b87ae3c034220b",
+      "body_line": 524,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_play(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->frames",
+          "a->initialized",
+          "a->range_first",
+          "a->range_last",
+          "a->state"
+        ],
+        "called_symbols": [
+          "empty",
+          "seek"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_playback_range_get",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_playback_range_get accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:473 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_playback_range_get",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 473,
+        "end_line": 476,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 89,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_playback_range_get(gx3de_animation *timeline,uint64_t *first_frame,uint64_t *last_frame);"
+        }
+      ],
+      "body_sha256": "325b23a00618eea07de8f9216476f762b290effcd48189ca6a6e6db49de5203f",
+      "body_line": 473,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_playback_range_get(gx3de_animation* a,uint64_t* first,uint64_t* last)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->range_first",
+          "a->range_last"
+        ],
+        "called_symbols": [
+          "empty"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_playback_range_set",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_playback_range_set accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:468 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_playback_range_set",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 468,
+        "end_line": 472,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 88,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_playback_range_set(gx3de_animation *timeline,uint64_t first_frame,uint64_t last_frame);"
+        }
+      ],
+      "body_sha256": "ec2cf3f6d5eb9b7e9dcc62906750604c1932bb292ec5e16a83e1e3bc34fa46fd",
+      "body_line": 468,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_playback_range_set(gx3de_animation* a,uint64_t first,uint64_t last)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->ping_direction",
+          "a->range_explicit",
+          "a->range_first",
+          "a->range_last"
+        ],
+        "called_symbols": [
+          "empty",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_render_frame_png",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_render_frame_png accepts process-local gx3de_animation, gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:563 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_render_frame_png",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 563,
+        "end_line": 570,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 121,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_render_frame_png(gx3de_animation *timeline,gx3de_view *view,\n            uint64_t frame_index,uint32_t width,uint32_t height,const char *path_utf8);"
+        }
+      ],
+      "body_sha256": "d4d38516328084844b7aecab19e22b407b7d825ac5e6309de845d082b2282a58",
+      "body_line": 564,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_render_frame_png(gx3de_animation* a,gx3de_view* view,uint64_t index,\n    uint32_t width,uint32_t height,const char* path)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->scene"
+        ],
+        "called_symbols": [
+          "gx3de_animation_seek_frame",
+          "gx3de_view_scene_get",
+          "gx3de_view_write_png"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_render_frame_rgba",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_render_frame_rgba accepts process-local gx3de_animation, gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:555 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_render_frame_rgba",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 555,
+        "end_line": 562,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 119,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_render_frame_rgba(gx3de_animation *timeline,gx3de_view *view,\n            uint64_t frame_index,uint32_t width,uint32_t height,uint8_t *pixels,uint64_t capacity,uint64_t *required_bytes);"
+        }
+      ],
+      "body_sha256": "84eb3fb90e028f87ca8068be03fe243ffce81af94bfe86997807b60317dbfbc5",
+      "body_line": 556,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_render_frame_rgba(gx3de_animation* a,gx3de_view* view,uint64_t index,\n    uint32_t width,uint32_t height,uint8_t* pixels,uint64_t capacity,uint64_t* required)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->scene"
+        ],
+        "called_symbols": [
+          "gx3de_animation_seek_frame",
+          "gx3de_view_render_rgba",
+          "gx3de_view_scene_get"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_reset_cancel",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_reset_cancel accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:550 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_reset_cancel",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 550,
+        "end_line": 550,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 113,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_reset_cancel(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "f4ccc5377fa1426a17c821ff9cdaa440b424c94044dbc88df188360b9e04d3c9",
+      "body_line": 550,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_reset_cancel(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->cancelled"
+        ],
+        "called_symbols": [
+          "store"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_seek_frame",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_seek_frame accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:520 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_seek_frame",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 520,
+        "end_line": 522,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 103,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_seek_frame(gx3de_animation *timeline,uint64_t index);"
+        }
+      ],
+      "body_sha256": "bb56246e1dd54bede4f1c9c302d7eb46301cff8121f54d7e22407081b4cde406",
+      "body_line": 520,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_seek_frame(gx3de_animation* a,uint64_t index)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames"
+        ],
+        "called_symbols": [
+          "seek",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_seek_time",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_seek_time accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:523 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_seek_time",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 523,
+        "end_line": 523,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 104,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_seek_time(gx3de_animation *timeline,double time_value);"
+        }
+      ],
+      "body_sha256": "9baf2a3acdbd6eede28af536074b924aa688acd3bcddc6234244d4fc2a7f009b",
+      "body_line": 523,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_seek_time(gx3de_animation* a,double time)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [],
+        "called_symbols": [
+          "seek"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_set_memory_limit",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_set_memory_limit accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:454 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_set_memory_limit",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 454,
+        "end_line": 462,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 84,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_set_memory_limit(gx3de_animation *timeline,uint64_t max_bytes);"
+        }
+      ],
+      "body_sha256": "d8f2034385e0619d9e6d99a8e8bf0f9f1fc0c74f04e0b7658e76ea72b8ff51dd",
+      "body_line": 454,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_set_memory_limit(gx3de_animation* a,uint64_t bytes)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->frames",
+          "a->initialized",
+          "a->layers",
+          "a->max_resident_bytes",
+          "it->second",
+          "layer->frames"
+        ],
+        "called_symbols": [
+          "end",
+          "find",
+          "prune_cache"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_set_resident_limit",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_set_resident_limit accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:446 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_set_resident_limit",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 446,
+        "end_line": 453,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 83,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_set_resident_limit(gx3de_animation *timeline,uint64_t max_frames);"
+        }
+      ],
+      "body_sha256": "2f43c4657ba42122a4c34e32c28311d2fa7c0f335f0439e0d65354e790379397",
+      "body_line": 446,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_set_resident_limit(gx3de_animation* a,uint64_t n)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->frames",
+          "a->initialized",
+          "a->layers",
+          "a->max_resident",
+          "it->second",
+          "layer->frames"
+        ],
+        "called_symbols": [
+          "end",
+          "find",
+          "prune_cache"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_step",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_step accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:531 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_step",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 531,
+        "end_line": 534,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 108,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_step(gx3de_animation *timeline,int32_t direction);"
+        }
+      ],
+      "body_sha256": "0e3653319dd9fa5c11925286ef7e228eecf40b1dc671dc25fc2ded0448e3afe9",
+      "body_line": 531,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_step(gx3de_animation* a,int32_t direction)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->current_frame",
+          "a->frames",
+          "a->range_first",
+          "a->range_last"
+        ],
+        "called_symbols": [
+          "clamp",
+          "empty",
+          "seek"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_stop",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_stop accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:529 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_stop",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 529,
+        "end_line": 530,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 107,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_stop(gx3de_animation *timeline);"
+        }
+      ],
+      "body_sha256": "d0dc41fde2d6836f6cd2bcaa73e20438ec1adade38a45a225e76c2160022fcee",
+      "body_line": 529,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_stop(gx3de_animation* a)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->ping_direction",
+          "a->range_first",
+          "a->state"
+        ],
+        "called_symbols": [
+          "empty",
+          "seek"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_time_add",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_time_add accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:341 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_time_add",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 341,
+        "end_line": 348,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 58,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_time_add(gx3de_animation *timeline,double time_value,uint64_t *frame_index);"
+        }
+      ],
+      "body_sha256": "6a3efee7245823900c4b3760245ab1fb1d15aab49b2daee8f7145dd9c69bb261",
+      "body_line": 341,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_time_add(gx3de_animation* a,double time,uint64_t* index)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->frames",
+          "a->initialized",
+          "a->range_explicit",
+          "a->range_last"
+        ],
+        "called_symbols": [
+          "back",
+          "empty",
+          "isfinite",
+          "push_back",
+          "size"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_time_unit",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_time_unit accepts process-local gx3de_animation pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:491 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_time_unit",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 491,
+        "end_line": 494,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 91,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_time_unit(gx3de_animation *timeline,char *buffer,uint64_t capacity,uint64_t *required_bytes);"
+        }
+      ],
+      "body_sha256": "c3e1cb26cb1eff73be84c9603b7ff79a4bd1cf0acc7d5b88e21e67f42a99f4f5",
+      "body_line": 491,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_time_unit(gx3de_animation* a,char* buffer,uint64_t capacity,uint64_t* required)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->unit"
+        ],
+        "called_symbols": [
+          "c_str",
+          "memcpy",
+          "size",
+          "size_t"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    },
+    {
+      "api_id": "NATIVE_3D_ANIMATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gx3de_animation_write_png_sequence",
+      "decision": "HOST_ONLY",
+      "reason": "gx3de_animation_write_png_sequence accepts process-local gx3de_animation, gx3de_view pointer ownership in its declared C ABI. The exact implementation at core/native3d/src/native_3d_animation_api_v1.cpp:571 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3de_animation_write_png_sequence",
+      "source": {
+        "path": "core/native3d/src/native_3d_animation_api_v1.cpp",
+        "line": 571,
+        "end_line": 579,
+        "sha256": "c744d76f1025f9446338b6df421bf039ffbff85fa00a2d80fa391ed721d65de2"
+      },
+      "declarations": [
+        {
+          "path": "core/native3d/include/native_3d_animation_api_v1.h",
+          "line": 123,
+          "sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf",
+          "signature": "GX3DE_API gx3de_result gx3de_animation_write_png_sequence(gx3de_animation *timeline,gx3de_view *view,\n            uint64_t first_frame,uint64_t frame_count,uint32_t width,uint32_t height,const char *prefix_utf8);"
+        }
+      ],
+      "body_sha256": "f65a280d3dc338fd64a1dd08dc9154c6f4557fd792a4580d9a8ecc2edb7d4565",
+      "body_line": 572,
+      "definition": "GX3DE_API gx3de_result gx3de_animation_write_png_sequence(gx3de_animation* a,gx3de_view* view,\n    uint64_t first,uint64_t count,uint32_t width,uint32_t height,const char* prefix)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3de_animation",
+        "gx3de_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "a->cancelled",
+          "a->frames"
+        ],
+        "called_symbols": [
+          "c_str",
+          "gx3de_animation_render_frame_png",
+          "load",
+          "size",
+          "snprintf",
+          "string",
+          "valid_utf8_text"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+      "public_identity_evidence": {
+        "state": "API_ID_PROVISIONAL_NATIVE_GROUP_VERSION_VERIFIED",
+        "provider": "CORE",
+        "native_group": "GX3DE_API_GROUP_ANIMATION",
+        "native_group_version_macro": "GX3DE_ANIMATION_API_VERSION 1u",
+        "actual_documented_group": "Native 3D Field and Animation API v1",
+        "evidence": [
+          {
+            "source_path": "core/native3d/include/native_3d_animation_api_v1.h",
+            "line": 13,
+            "source_sha256": "e11c971f909170e27ab7002e4ee966000f08d049bdf2402a841d28491b315fdf"
+          },
+          {
+            "source_path": "docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md",
+            "line": 1,
+            "source_sha256": "ca46c265fb533574071e064284be86ab233a0176dc78cfd913ac9df4772ebbf6"
+          }
+        ],
+        "blocker": "No literal owner declaration of separate NATIVE_3D_ANIMATION_API_v1 verified; MAIN must confirm exact public API identity instead of inferring from header stem."
+      },
+      "identity_resolution": "OPEN: exact native group/version is verified; supplied separate API ID remains provisional pending owner/census reconciliation."
+    }
+  ]
+}

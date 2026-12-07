@@ -145,7 +145,7 @@ proc ::GX::DatasetCurveFit::_measurementChoices {w} {
 }
 proc ::GX::DatasetCurveFit::_measurementDetails {w} {
     variable state
-    set result $state($w,preview);_validateMeasurementMetadata $result
+    set result [_diagnosticReport $w];_validateMeasurementMetadata $result
     set binding [dict get $result measurement_binding];set selected [dict get $result measurement_selection]
     set statistics [dict get $result statistical_results training]
     set text "[dict get [_measurementLabels] [dict get $binding kind]]\nColumn: [dict get $binding variable_id]\nUnits: [dict get $binding input_unit] → [dict get $binding value_unit] (scale only)\nMissing values: [dict get $binding nonfinite]\nFit rows: [dict get $selected fit_count] / [dict get $selected input_count]\nOmitted nonfinite: [dict get $selected omitted_nonfinite_count]; zero precision: [dict get $selected zero_precision_count]\n\n"

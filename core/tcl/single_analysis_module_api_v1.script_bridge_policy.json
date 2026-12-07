@@ -1,0 +1,29 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/single_analysis_module_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "MODULE_TARGETED_ANALYSIS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "moduleAnalysisSubmit",
+      "reason": "Admits an installed Viewer into the existing Standard Analysis queue, temporarily edits/restores its host configuration arrays/tables/bindings, starts PreparedQueue and retains targetedAnalysisActive plus a host timer. These queue/process identities belong to the admitting desktop process; a fresh worker cannot own or reconnect that queue by passing caller/module strings. This reason concerns the exact legacy Standard Analysis host interface, not generic managed ScientificExecution or Script Bridge eligibility.",
+      "owner_symbol": "::GX::moduleAnalysisSubmit",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/single_analysis_module_api_v1.tcl",
+        "line": 60,
+        "sha256": "716275ede5835d1ee07b0b5587bd55ac23aa1612f196b04a25aedcf0a3d7e894",
+        "end_line": 138,
+        "body_sha256": "83cadbd0e2d347a4c015753688758af3ba4e60f617bdd3897eef298d809efb7d",
+        "definition_sha256": "49bdb4d7a7c9e80292aa5638e05ff1c90761fd32d123fe460d1739b65d1d3490"
+      },
+      "body_sha256": "83cadbd0e2d347a4c015753688758af3ba4e60f617bdd3897eef298d809efb7d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "definition_sha256": "49bdb4d7a7c9e80292aa5638e05ff1c90761fd32d123fe460d1739b65d1d3490",
+      "owner_signature": "caller module request"
+    }
+  ],
+  "source_sha256": "716275ede5835d1ee07b0b5587bd55ac23aa1612f196b04a25aedcf0a3d7e894"
+}

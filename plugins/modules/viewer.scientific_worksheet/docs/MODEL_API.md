@@ -152,6 +152,10 @@ and returns one bounded base64 typed capture; it never accepts executable Tcl.
 
 ## Publication and virtual-grid reads
 
+`tablePublicationColumns book start end ?headerRow?` returns ordered Worksheet letters, stable `column_<letter>` variable IDs and proposed display names. `publishTableRange book start end datasetId ?options?` publishes the normalized rectangle as a standalone `table.generic` Dataset through Dataset Publication v2. Options are `column_names` (letter to display name), `display_name` and boolean `header_row` (default false). Each selected column has the data role. An enabled heading row supplies names and is excluded from the values. Single-line variable names accept spaces, punctuation and Unicode. One column can hold text, booleans or real numeric scalars plus missing values. The Workspace must already have a persistent identity.
+
+Selection, sheet, source rows, cell kinds, masks and row lineage are retained in Dataset metadata. UTF-8 multiline expressions use the row field `expression_utf8_base64`. If the list contains a multiline formula, `worksheet.formulas_utf8_base64` holds the original Tcl list encoded in UTF-8. Text values can contain LF, commas and quotes. Publication refuses CR or NUL in text before opening a writer because the canonical CSV read path cannot guarantee their exact representation. Empty text and false are distinguished from missing by the mask. Existing formula aliases and Dataset variable IDs keep their public identifier rules.
+
 `publish book mappings first last datasetId ?displayName?` stages scientific
 metadata, captured statistical semantics, exact row-level lineage, cell kinds
 and missing masks *before* CORE Dataset Publication Finalize. Each potentially
@@ -222,3 +226,135 @@ Dev102 extends this same public Workbook owner with multi-seed fill, sparse rang
 styles/merges/sizing, presentation Filter Views and explicit managed Python script
 proposals. See [the versioned extension contracts](../../../../docs/api/SCIENTIFIC_WORKSHEET_DEV102.md)
 and the module manual for working examples, limits and revision guarantees.
+
+
+## Pure TSV values through Script Bridge
+
+`SCIENTIFIC_WORKSHEET_API_v1` version1, provider
+`viewer.scientific_worksheet`, exposes the exact original pure owners
+`tsvEncode(rows)` and `tsvDecode(text)`. Encode accepts either the original
+Tcl rows-list text or an ordered list of rows of text cells. Decode takes one
+text value and returns ordered ragged rows of text cells. Numeric, formula,
+unit, JSON and integer lexemes remain text. No parser, numeric conversion,
+rectangular padding, Document mutation or clipboard/UI authority is added.
+Original quotes/tabs/CR/LF/Unicode/NUL behavior and errors stay with the Tcl
+owner. Empty rows encode as empty text; empty text decodes one empty field,
+so ambiguous empty-row structures are not claimed to round-trip bijectively.
+Trailing newline omits a final empty row; trailing tab retains an empty field.
+
+The decoder's original limit is8MiB measured by Tcl `string bytelength`,
+which is not assumed identical to standard UTF-8 for NUL or supplementary
+Unicode, followed by a20000-cell check. Its original unclosed-quote and
+text-after-closed-quote errors remain unchanged. The encoder has no original
+owner size cap. Each frontend's transport limits remain separate: Python and
+Octave text profiles do not imply an unbounded language-wide guarantee.
+Newly built/admitted generic C++ clients use the original ScalarBroker,
+ResourceManager and ordinary Job snapshot to transfer complete controls. The
+historical48KiB inline,8192-node and data-NUL restrictions remain scoped to
+finite/default forms and legacy context-v1 clients; they are not global caps on
+the managed generic route. SDK/control depth64, original public codec argument
+depth32, typed Cell/shape checks, resource admission and native3s CPU/256MiB
+address-space/1MiB file-size budgets still apply. A small result-root manifest
+can refer to a full owned result file whose length/SHA are validated; its1MiB
+root limit is not a whole logical-result limit. Internal context-v2 reconstructs
+the complete owning typed receipt tree, including original request fields and
+length-bearing UTF-8/NUL text/keys. Old precompiled context-v1 clients retain
+their small-value behavior. Admission/transfer failure returns an error without
+truncation, and there is no unlimited physical-size guarantee.
+
+The earlier finite compiled Pure3 receipts retain their historical source scope.
+The generic owner's current compiled typed/NUL/Cell/binary and Numeric workflow
+receipts cover their recorded fixtures; they are not direct compiled full8MiB
+TSV proof. Existing ordinary Python/Octave8MiB ASCII and finite Unicode/NUL
+receipts retain their recorded source/fixture scope. Full cross-language owner
+domain qualification and final independent C/W06 remain separate. Managed
+ndarray membership alone supplies no replacement text/list reconstruction.
+
+## Exact Worksheet source profiles through Script Bridge
+
+Ordinary Python and Octave use `SCIENTIFIC_WORKSHEET_API_v1` with the original
+ordered Tcl operation names below. Existing operations remain available.
+`gxtxt_api_describe` publishes ordered fields, required flags, original defaults
+and result/context contracts. Omitted optional arguments are omitted at the Tcl
+call, leaving their defaults with the original owner.
+
+| Operations | Arguments and original result |
+| --- | --- |
+| `clipboardCapture`, `clipboardPaste` | `book, first, last` returns the complete typed clipboard; `book, clip, destination` returns the resulting Book, with original styles, merges and relative formulas. |
+| `convertUnit`, `sortRows` | `book, first, last, targetUnit`; `book, first, last, columns, directions`. Return the original Book with CORE units/lineage or row permutation/reference semantics. |
+| `snapshot`, `historySnapshot`, `scientificComparison` | `book`; return the original persisted value or History resource receipt, preserving original branch ordering. |
+| `restoreBookIdentity` | `snapshot, currentBook`; returns the original restored live Book with the current document/runtime identity. |
+| `validateBook`, `refreshBookAuthority`, `prepareSave` | `book, documentCheck=1`; `book`; `book`. Return the complete identity or resulting Book. `documentCheck=0` still checks the Session token. `prepareSave` does not itself persist a Document. |
+| `recalculate` | `book, all=0`; returns address-to-typed-item/error dictionary, not a replacement Book. |
+| `viewportCells`, `viewportRows` | `book, firstRow, firstColumn, rowCount, columnCount`; `book, rowIds, firstColumn, columnCount`. Return original bounded identity/limits/cells receipts, including original styles, errors, merges and presentation truncation. |
+| `operationStatus`, `refreshOperation` | `book, destination`; `book, destination, inputs={}`. Return the complete stored definition or original ordered pair `[updated Book, full captured result]`. Empty inputs reuse the stored definition. |
+| `listDocuments`, `workspaceValidate` | No arguments returns original owner-scoped document records; `payload` performs original inert persisted structural checks and returns integer `1`. |
+| `operationJobSubmit` | `book, operation, inputs, options, model={}`; returns the complete genuine original operation ticket. Requires a saved live Book. |
+| `operationJobStatus`, `operationJobCancel` | `ticket`; returns the original describe/cancellation receipt after retained submission provenance admission. |
+| `operationJobResult`, `operationJobRecover` | `book, ticket`; returns the original captured typed result or recovered ticket with current identity. |
+| `operationJobCollect` | `book, ticket, destination, field, outputWindow={}`; returns the original ordered pair `[updated Book, full captured result]` with the chosen typed result/window. |
+
+Book, clipboard, snapshot, ticket, operation input/options/model and output-window
+values are exact original Tcl UTF-8 strings. Dictionary results remain original
+Tcl UTF-8, preserving all fields, nested empty values, numeric lexemes, units,
+nonfinite kinds, array metadata and managed binary resource references. The
+adapter does not infer JSON types from parseable text or turn resource references
+into copied arrays. Ordered row/column/direction lists can also use ordinary
+Python lists or Octave cells of exact scalar values. The existing typed
+`inspect_cell` facade remains a separate bounded inspection result.
+
+The small `historySnapshot` branch returns before `validateBook`, and can produce
+an inert value from a stale Book. The large branch performs original live
+validation. `snapshot` calls `_flush`, which calls `_upgrade`, before removing
+`_runtime`: input without runtime may receive the current Session token during
+that upgrade. Persisted outputs do not grant live authority. History restoration
+uses only the existing resource reference remapper; opaque embedded text does
+not acquire an additional parser or automatic identity remap.
+
+Raw Tcl Job status/cancel accept a host Job ID directly. Their safe Bridge
+profile admits the real original Worksheet submission flow: same actual Session,
+genuine Supervisor record, original Python registry reference, retained source
+SHA, exact fixed driver, original decoded request and ticket scientific state. Status/cancel retain the
+original independent Job lifetime after Document retirement. It reuses CORE's retained run/file reader. Caller
+paths, ticket fields or a global Job ID do not grant access. Expired or unsafe
+retained source refuses admission. Methods receiving a live Book retain their original generation/revision checks.
+Result/collection also retain the original current-Book guard; recovery preserves the unchanged-state check and can refresh
+its process identity. No separate ticket registry or executor is created.
+
+The original `operationJobSubmit` calls `scriptJobSubmit` with empty options; its
+fixed request preparer admits to the local Script Supervisor. That source route
+cannot request a remote destination. Raw host status/cancel can delegate remote
+references to their existing remote owner; those references are a distinct
+protocol and are not claimed as equivalent Worksheet submissions by this facet.
+
+`workspaceOpen` remains a host GUI operation: its original route reaches
+`UI::open`, which owns a Tk toplevel, event bindings, widget state and close
+lifetime. Existing `load(document_id)` loads the Document as data; it does not
+represent the raw window-returning protocol. The TSV operations retain their
+existing pure-value adapters. Python/Octave receipts do not establish unrestricted
+generic C++ payload-domain parity; transport qualification and independent
+C/W06 acceptance remain separate.
+
+
+## Elementary and bounded symbolic formulas
+
+The safe Worksheet formula catalog includes `pi`, `e`, `deg2rad`,
+`rad2deg`, `sind`, `cosd`, `tand`, `symbolic.product_to_sum`,
+`symbolic.sum_to_product`, `symbolic.trig_expand`,
+`symbolic.power_reduce`, `symbolic.trig_simplify` and
+`symbolic.evaluate`. They are Worksheet-owned formula entries, not new
+public provider operations or Job routes. Their metadata includes
+`worksheet_local_formula 1`, a signature and a directly insertable
+`worksheet_template`. Use existing `setCell`, `value`,
+`functionCatalog` and `functionHelp`. No new persistence schema or
+public API identity is introduced.
+
+Conversions derive their scale from the CORE Unit Registry affine plan,
+check units and finite real operands, and preserve scalar/vector/matrix
+shape. Degree trigonometry delegates to Numeric array unary operations.
+Symbolic transformations use an inert expression tree and a bounded
+vocabulary of real elementary expressions. They return a text cell value;
+`symbolic.evaluate` takes an explicit record of real dimensionless or radian-labelled scalar
+bindings and uses the existing scalar arithmetic contract. It never
+evaluates Tcl, Python or Octave source. See the User Manual for grammar,
+bounds and supported identities.

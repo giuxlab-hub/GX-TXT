@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:scalar-value:v1",
+  "title": "Proposed exact mathematical scalar value",
+  "$comment": "DESIGN PROPOSAL, NOT INSTALLED. Semantic validation must additionally prove finite binary values, reduced rationals, admitted named constants and original Numeric dtype/domain support. No value tag grants evaluation authority.",
+  "oneOf": [
+    {"$ref": "#/$defs/real"},
+    {"$ref": "#/$defs/complex"}
+  ],
+  "$defs": {
+    "integerText": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^(0|-?[1-9][0-9]*)$"},
+    "positiveIntegerText": {"type": "string", "minLength": 1, "maxLength": 4096, "pattern": "^[1-9][0-9]*$"},
+    "integer": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "decimal"],
+      "properties": {"kind": {"const": "integer"}, "decimal": {"$ref": "#/$defs/integerText"}}
+    },
+    "rational": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "numerator", "denominator"],
+      "properties": {"kind": {"const": "rational"}, "numerator": {"$ref": "#/$defs/integerText"}, "denominator": {"$ref": "#/$defs/positiveIntegerText"}},
+      "$comment": "CORE must additionally require gcd(abs(numerator),denominator)=1 and canonical zero denominator=1. Schema checks do not establish these arithmetic conditions."
+    },
+    "binary32": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "bits"],
+      "properties": {"kind": {"const": "binary32"}, "bits": {"type": "string", "pattern": "^[0-9a-f]{8}$"}},
+      "$comment": "Hex is the IEEE-754 bit pattern in most-significant-nibble first notation. Carrier byte order does not alter it. Reject exponent-all-ones values semantically; preserve signed zero."
+    },
+    "binary64": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "bits"],
+      "properties": {"kind": {"const": "binary64"}, "bits": {"type": "string", "pattern": "^[0-9a-f]{16}$"}},
+      "$comment": "Reject IEEE NaN/Infinity bit patterns semantically. A binary literal records stored precision, not experimental certainty or exact symbolic identity."
+    },
+    "decimal": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "coefficient", "exponent", "qualification"],
+      "properties": {
+        "kind": {"const": "decimal"}, "coefficient": {"$ref": "#/$defs/integerText"},
+        "exponent": {"type": "integer", "minimum": -100000, "maximum": 100000},
+        "qualification": {"enum": ["exact", "approximate"]}
+      },
+      "$comment": "Value means coefficient*10^exponent. Canonical semantic normalization removes trailing coefficient zeros, with zero represented by coefficient0/exponent0. Do not round through double."
+    },
+    "namedConstant": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "constant_id"],
+      "properties": {"kind": {"const": "named_constant"}, "constant_id": {"type": "string", "maxLength": 128, "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"}},
+      "$comment": "Installed admitted constant declarations determine mathematical meaning and any qualified numerical approximation; labels are not executable names."
+    },
+    "real": {"oneOf": [{"$ref": "#/$defs/integer"}, {"$ref": "#/$defs/rational"}, {"$ref": "#/$defs/binary32"}, {"$ref": "#/$defs/binary64"}, {"$ref": "#/$defs/decimal"}, {"$ref": "#/$defs/namedConstant"}]},
+    "complex": {
+      "type": "object", "additionalProperties": false, "required": ["kind", "real", "imaginary"],
+      "properties": {"kind": {"const": "complex"}, "real": {"$ref": "#/$defs/real"}, "imaginary": {"$ref": "#/$defs/real"}},
+      "$comment": "Enclosing quantity declares one shared physical unit and component precision. Algebraic representation does not admit complex evaluation in a real-only provider."
+    }
+  }
+}

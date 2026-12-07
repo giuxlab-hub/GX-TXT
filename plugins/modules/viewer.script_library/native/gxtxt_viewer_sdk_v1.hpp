@@ -1,3 +1,4 @@
+// Exact Script Bridge raw-facade policy: gxtxt_viewer_sdk_v1.script_bridge_policy.json; shared generic frontend admission is unchanged.
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Automatically supplied public integration surface. Reviewed C/C++ headers may be included.
 #include <cstdint>
@@ -5,6 +6,10 @@
 #include <string>
 #include <vector>
 namespace gx {
+// Generic Script Bridge arrays may reserve fields["shape"] for flat-F
+// dimensions: an array of exact nonnegative integer values (canonical CELL).
+// Unshaped arrays retain legacy semantics; this metadata grants no authority.
+// Existing members, object layout and Workspace ABI v1 remain unchanged.
 struct WorkspaceValue {
     enum class Kind { null, text, boolean, integer, real, object, array, resource };
     Kind kind = Kind::null;
@@ -39,6 +44,13 @@ struct Event { EventKind kind; unsigned component; double value; };
 struct State { double values[16]; unsigned counter; };
 class Host {
 public:
+    // Generic first-class frontend. API operation admission belongs exclusively
+    // to the shared Script Bridge provider registry, never a C++ operation list.
+    void script_bridge(const char* action, const WorkspaceValue& request) const;
+    const WorkspaceValue* script_bridge_result() const noexcept;
+    // Native tasks use the existing managed Supervisor and a separate worker.
+    void native_job(const char* action, const WorkspaceValue& request) const;
+    const WorkspaceValue* native_job_result() const noexcept;
     void text(unsigned component, const char* value) const;
     void number(unsigned component, double value) const;
     void flag(unsigned component, bool value) const;
@@ -58,6 +70,13 @@ public:
     void scientific_import(unsigned form, unsigned dataset_selector) const;
     void plot_discover(unsigned form) const;
     void plot_bind(unsigned plot, unsigned form) const;
+    void documents_command(unsigned form, const char* operation) const;
+    // Finite commands target one declared native2d Canvas component.
+    void canvas_command(unsigned component, const char* operation, const WorkspaceValue& request) const;
+    const WorkspaceValue* canvas_result() const noexcept;
+    // Finite original-source measurements on one declared Canvas owner.
+    void quantitative_raster_command(unsigned component, const char* operation, const WorkspaceValue& request) const;
+    const WorkspaceValue* quantitative_raster_result() const noexcept;
     void document_bind(unsigned document, unsigned dataset_selector) const;
     void document_command(unsigned document, const char* operation) const;
     void raster_bind(unsigned viewport, unsigned dataset_selector) const;
@@ -68,6 +87,8 @@ public:
     void workbench_command(unsigned form, const char* operation) const;
     // Immutable declared GUI values and typed CORE data for this event only.
     const char* input(unsigned component) const;
+    // Typed input write-back; current UIField normalization and choices apply.
+    void input_text(unsigned component, const std::string& value) const;
     const char* data() const;
     void cad_command(unsigned component, const char* action) const;
     void diagnostics_command(unsigned form, const char* operation, const char* request = "{}") const;
@@ -96,6 +117,12 @@ public:
                                     const WorkspaceValue& request) const;
     const WorkspaceValue* scientific_preview_result() const noexcept;
     void scientific_frame_bind(unsigned viewport, unsigned form) const;
+    // Finite generic comparison requests. CORE owns source reads, Numeric,
+    // Plot preparation and History; the next event exposes a bounded receipt.
+    void comparison_command(unsigned form, const char* operation) const;
+    const WorkspaceValue* comparison_result() const noexcept;
+    void analysis_command(unsigned form, const char* operation) const;
+    const WorkspaceValue* analysis_result() const noexcept;
     void demo(unsigned component, unsigned fixture) const;
     Workspace workspace() const;
 private:

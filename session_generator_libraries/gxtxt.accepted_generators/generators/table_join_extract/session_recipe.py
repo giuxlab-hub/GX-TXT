@@ -61,7 +61,11 @@ def _table(root: Path, recipe: dict, generator_id: str) -> tuple[str, list[tuple
         raise ValueError(f"Canonical source copy differs for {dataset_id}")
     units = recipe.get("units", {})
     roles = recipe.get("roles", {})
-    variable_ids = recipe.get("variable_ids", {})
+    ids_by_column = recipe.get("variable_ids", {})
+    variable_ids = {name: ids_by_column.get(name, f"v{index:04d}")
+                    for index, name in enumerate(columns, 1)}
+    if len(set(variable_ids.values())) != len(columns):
+        raise ValueError(f"Duplicate canonical variable IDs in {source_rel}")
     kinds = []
     for index, _ in enumerate(columns):
         try:
@@ -77,7 +81,7 @@ def _table(root: Path, recipe: dict, generator_id: str) -> tuple[str, list[tuple
         ("contract", recipe.get("kind", "table.generic")), ("format", "csv"),
         ("storage_kind", "text"), ("media_type", "text/csv"),
         ("path", relative), ("columns", ";".join(columns)),
-        ("variables", ";".join(variable_ids.get(name, name) for name in columns)),
+        ("variables", ";".join(variable_ids.values())),
         ("units", ";".join(units.get(name, "") for name in columns)),
         ("semantic_roles", ";".join(roles.get(name, "independent" if name == coordinate else "measured") for name in columns)),
         ("source_module", f"session_generator.{generator_id}"),
@@ -95,14 +99,14 @@ def _table(root: Path, recipe: dict, generator_id: str) -> tuple[str, list[tuple
         kind = kinds[index - 1]
         role = roles.get(name, "independent" if name == coordinate else "measured")
         fields.extend((f"var{index}_{key}", value) for key, value in [
-            ("variable_id", variable_ids.get(name, f"v{index:04d}")), ("enabled", "1"),
+            ("variable_id", variable_ids[name]), ("enabled", "1"),
             ("source_column", str(index)), ("canonical_position", str(index)),
             ("original_header", name), ("canonical", name),
             ("unit", units.get(name, "")), ("semantic_role", role),
             ("semantic_source", "generator"), ("semantic_reason", "Source-owned Session recipe"),
             ("value_kind", kind), ("dtype", "float64" if kind == "number" else "string"),
             ("rank", "1"), ("shape", str(rows)), ("dimension_ids", "row"),
-            ("coordinate_variable_ids", "" if name == coordinate else variable_ids.get(coordinate, coordinate)),
+            ("coordinate_variable_ids", "" if name == coordinate else variable_ids.get(coordinate, "")),
             ("coordinate_role", "coordinate" if name == coordinate else "data"),
             ("axis_kind", "explicit" if name == coordinate else "none"),
             ("axis_origin", ""), ("axis_step", ""), ("axis_count", ""),

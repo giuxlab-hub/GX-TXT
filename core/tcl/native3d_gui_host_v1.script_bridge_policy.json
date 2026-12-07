@@ -1,0 +1,796 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_gui_host_v1.tcl",
+  "source_sha256": "83e7a44edeeff7d0048dec69bf1978d51b72a2a68734f36616e39dadd99a02ce",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "backend",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::Engine3D::backend",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 832,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::Engine3D::backend",
+        "body_sha256": "fe6332f9f2a4b73258b9399a7d1b44d9ccd118f7613915d5a80156e3247671bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 858,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::Engine3D::backend",
+          "body_sha256": "fe6332f9f2a4b73258b9399a7d1b44d9ccd118f7613915d5a80156e3247671bb",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 766,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::Engine3D::backend",
+            "body_sha256": "fe6332f9f2a4b73258b9399a7d1b44d9ccd118f7613915d5a80156e3247671bb"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "close",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::Engine3D::close",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2791,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::Engine3D::close",
+        "body_sha256": "d3430897316dbd144df10c34e2a43ea3b8f39fa01d65fc267c3e4d8e358d4dd2",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 2817,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::Engine3D::close",
+          "body_sha256": "d3430897316dbd144df10c34e2a43ea3b8f39fa01d65fc267c3e4d8e358d4dd2",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 2646,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::Engine3D::close",
+            "body_sha256": "d3430897316dbd144df10c34e2a43ea3b8f39fa01d65fc267c3e4d8e358d4dd2"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "configure",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::Engine3D::configureHost",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 225,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::Engine3D::configureHost",
+        "body_sha256": "90ea67ff3221cf2390a35e5310309a662eb21842d85efd6a744711060a1ea4e5",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 225,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::Engine3D::configureHost",
+          "body_sha256": "90ea67ff3221cf2390a35e5310309a662eb21842d85efd6a744711060a1ea4e5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 223,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::Engine3D::configureHost",
+            "body_sha256": "90ea67ff3221cf2390a35e5310309a662eb21842d85efd6a744711060a1ea4e5"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "mount",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DGuiHostMount",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2890,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostMount",
+        "body_sha256": "485afecbe89dd18a5c579083725c771974d39e045d2fd21363a690813c5c86df",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 2916,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostMount",
+          "body_sha256": "485afecbe89dd18a5c579083725c771974d39e045d2fd21363a690813c5c86df",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 2745,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostMount",
+            "body_sha256": "485afecbe89dd18a5c579083725c771974d39e045d2fd21363a690813c5c86df"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::Engine3D::panel",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2501,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::Engine3D::panel",
+        "body_sha256": "212a073d0f36585842a09231c3a0bfe131f29dbac0928b12b2b63c8c85c10bea",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 2527,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::Engine3D::panel",
+          "body_sha256": "212a073d0f36585842a09231c3a0bfe131f29dbac0928b12b2b63c8c85c10bea",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 2356,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::Engine3D::panel",
+            "body_sha256": "212a073d0f36585842a09231c3a0bfe131f29dbac0928b12b2b63c8c85c10bea"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "resume",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DGuiHostResume",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2918,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostResume",
+        "body_sha256": "56892a5f0a32fa21f4e02f5c8bccccce74768672e45345238d7b503f16675642",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 2944,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostResume",
+          "body_sha256": "56892a5f0a32fa21f4e02f5c8bccccce74768672e45345238d7b503f16675642",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 2773,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostResume",
+            "body_sha256": "56892a5f0a32fa21f4e02f5c8bccccce74768672e45345238d7b503f16675642"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "rpc",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::Engine3D::rpc",
+      "guarded_public_alternative": null,
+      "source_review": "Current source and UTF-8 Tcl procedure-body bytes attested after physical-line list framing repair. Prior hash was historical evidence, not an assertion about the dc1add baseline body. HOST_ONLY authority and runtime non-registration are unchanged.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 338,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::Engine3D::rpc",
+        "body_sha256": "b1802ba69560e03277475c515245eca687f6f6ebf107c4c2245dabd3082bb42c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 364,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::Engine3D::rpc",
+          "body_sha256": "b1802ba69560e03277475c515245eca687f6f6ebf107c4c2245dabd3082bb42c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 362,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::Engine3D::rpc",
+            "body_sha256": "b1802ba69560e03277475c515245eca687f6f6ebf107c4c2245dabd3082bb42c"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "suspend",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DGuiHostSuspend",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2910,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostSuspend",
+        "body_sha256": "b1938a3af7e00d4c138912f7ee189db4fe55788d3f8b8121b30caa0e64457d2a",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 2936,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostSuspend",
+          "body_sha256": "b1938a3af7e00d4c138912f7ee189db4fe55788d3f8b8121b30caa0e64457d2a",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 2765,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostSuspend",
+            "body_sha256": "b1938a3af7e00d4c138912f7ee189db4fe55788d3f8b8121b30caa0e64457d2a"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_inspect",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_inspect",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"document_presentation_inspect\"",
+            "line": 45,
+            "end_line": 45,
+            "anchor_sha256": "ea42fe3b9b6452d3b4b72701a137013413836db9194975f390089018bdc73232",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+            "line": 207,
+            "end_line": 213,
+            "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "5fa98a909406297cd73f25049c88ba852dacf2bea5fd0bfd5d741212da4e77f1",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+            "previous_citation": {
+              "path": "core/tcl/native3d_gui_host_v1.tcl",
+              "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+              "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+              "line": 207,
+              "end_line": 213,
+              "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "5fa98a909406297cd73f25049c88ba852dacf2bea5fd0bfd5d741212da4e77f1",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+              "previous_citation": {
+                "path": "core/tcl/native3d_gui_host_v1.tcl",
+                "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+                "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+                "line": 205,
+                "end_line": 211,
+                "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "5fa98a909406297cd73f25049c88ba852dacf2bea5fd0bfd5d741212da4e77f1",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 207,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+        "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 207,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+          "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 205,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+            "body_sha256": "7f1a39547a34290364cb92af57fa84a863f829365cca33a2f17703aca96d58c4"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_remove",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_remove",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 43,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"document_presentation_remove\"",
+            "source_version": "HISTORICAL_SOURCE_CITATION",
+            "retained_policy": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/native3d_gui_host_v1.script_bridge_policy.json",
+            "current_function_coverage": false,
+            "qualification": "Original rationale citation retained; a unique current semantic anchor was not established. This record is not current source, binding or runtime coverage."
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+            "line": 204,
+            "end_line": 206,
+            "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "94e79c18ecd69c0d7547cc42dd27d33067a22db722bb2078cacf69ed6ec030c8",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+            "previous_citation": {
+              "path": "core/tcl/native3d_gui_host_v1.tcl",
+              "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+              "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+              "line": 204,
+              "end_line": 206,
+              "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "94e79c18ecd69c0d7547cc42dd27d33067a22db722bb2078cacf69ed6ec030c8",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+              "previous_citation": {
+                "path": "core/tcl/native3d_gui_host_v1.tcl",
+                "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+                "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+                "line": 202,
+                "end_line": 204,
+                "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "94e79c18ecd69c0d7547cc42dd27d33067a22db722bb2078cacf69ed6ec030c8",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 204,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+        "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 204,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+          "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 202,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+            "body_sha256": "cf51555b0609173dcc38004247674de1a4f7a0372882d03a914c36629ff17424"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_set",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_set",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 42,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"document_presentation_set\"",
+            "source_version": "HISTORICAL_SOURCE_CITATION",
+            "retained_policy": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/native3d_gui_host_v1.script_bridge_policy.json",
+            "current_function_coverage": false,
+            "qualification": "Original rationale citation retained; a unique current semantic anchor was not established. This record is not current source, binding or runtime coverage."
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+            "line": 187,
+            "end_line": 203,
+            "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "889e1984c09dcdf610ac84c30bef3125ae60e35b4c9e3c4fb03661eda938add9",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+            "previous_citation": {
+              "path": "core/tcl/native3d_gui_host_v1.tcl",
+              "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+              "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+              "line": 187,
+              "end_line": 203,
+              "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "889e1984c09dcdf610ac84c30bef3125ae60e35b4c9e3c4fb03661eda938add9",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+              "previous_citation": {
+                "path": "core/tcl/native3d_gui_host_v1.tcl",
+                "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+                "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+                "line": 185,
+                "end_line": 201,
+                "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "889e1984c09dcdf610ac84c30bef3125ae60e35b4c9e3c4fb03661eda938add9",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 187,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+        "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 187,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+          "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 185,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+            "body_sha256": "444b9aff0fe2e84859c6adb62b2b0dfd506b0b71f332bb379e9fcfc3d9d27989"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "native3DScenePrepare",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DScenePrepare",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+        "api_version": 2,
+        "provider_id": "native3d_gui_host",
+        "operation": "scene_prepare",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "PREPARATION_REGISTRATION = {",
+            "line": 56,
+            "end_line": 56,
+            "anchor_sha256": "c0e13c29a22756b61bb52695ffae08d3928ea40efcaba6b7b84d6ad7d7a20b46",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+          },
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "def _scene_prepare(",
+            "line": 70,
+            "end_line": 70,
+            "anchor_sha256": "248148d7f24169ffb80a6056a898e33b38ab7ffa77eff6a431ba21d94c6b6267",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+          },
+          {
+            "path": "core/tcl/viewer_provider_api_v1.tcl",
+            "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+            "owner_symbol": "::GX::viewerSceneResolve",
+            "line": 642,
+            "end_line": 687,
+            "body_sha256": "7408870254fb1ef8fdb45e2594694b7edd2fdcf6bc97c08cca4d6fca87ed15fc",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "2e3b84a8ade11fe3aa9a4e4fe401ec7363d1fabeb969cb986750adb8df984f7d",
+            "function_sha256_convention": "tcl_proc_full_command_bytes",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+            "previous_citation": {
+              "path": "core/tcl/viewer_provider_api_v1.tcl",
+              "sha256": "f6648ef10e4a36c8de0c9583572334733fb9b7482b9370e16edfcb647ce8caba",
+              "owner_symbol": "::GX::viewerSceneResolve",
+              "line": 591,
+              "end_line": 636,
+              "body_sha256": "338f563b2a65af7420417320dd36bb8250b9ab15fad2fcfe153efa4b0f0dd90d",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "3cf86e2ec583207ccc088ff2438b2311da7fcb24f9c0e0c7157853b37ec01d6a",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v2.tcl",
+            "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+            "owner_symbol": "::GX::_native3DViewportScientificIdentity",
+            "line": 84,
+            "end_line": 96,
+            "body_sha256": "ef75911bf095a3f7821a2be38ab44c41dae0605db16702dafd984866b48056db",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "6fa062ff817e4dddd85e55a15a764050c950dd16dd058aad80b5986492455b16",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority.",
+            "previous_citation": {
+              "path": "core/tcl/native3d_gui_host_v2.tcl",
+              "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+              "owner_symbol": "::GX::_native3DViewportScientificIdentity",
+              "line": 84,
+              "end_line": 96,
+              "body_sha256": "ef75911bf095a3f7821a2be38ab44c41dae0605db16702dafd984866b48056db",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "6fa062ff817e4dddd85e55a15a764050c950dd16dd058aad80b5986492455b16",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+            "owner_symbol": "::GX::native3DScenePrepare",
+            "line": 618,
+            "end_line": 667,
+            "body_sha256": "f77bf89694ef4308fa08f0ee87798df7f66db3d1d2ce5d70162f26e8b6e2e16c",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "9dda546f6f666343ea35a651c91c153cfa3ed5d9cb3178c3eca0f95f683d324e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+            "previous_citation": {
+              "path": "core/tcl/native3d_gui_host_v1.tcl",
+              "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+              "owner_symbol": "::GX::native3DScenePrepare",
+              "line": 644,
+              "end_line": 693,
+              "body_sha256": "f77bf89694ef4308fa08f0ee87798df7f66db3d1d2ce5d70162f26e8b6e2e16c",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "9dda546f6f666343ea35a651c91c153cfa3ed5d9cb3178c3eca0f95f683d324e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+              "previous_citation": {
+                "path": "core/tcl/native3d_gui_host_v1.tcl",
+                "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+                "owner_symbol": "::GX::native3DScenePrepare",
+                "line": 569,
+                "end_line": 607,
+                "body_sha256": "b291383c52bdc0eb84ac81a5708468dd58a12564ac6882c65e0ebd6bebfb0aaa",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "c7e12e023219aa250a744b021038c2628cfd77acc9e9779482cfc0283e87d7af",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/public_after02/RESULT.json"
+      },
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 618,
+        "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+        "owner_symbol": "::GX::native3DScenePrepare",
+        "body_sha256": "f77bf89694ef4308fa08f0ee87798df7f66db3d1d2ce5d70162f26e8b6e2e16c",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v1.tcl",
+          "line": 644,
+          "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+          "owner_symbol": "::GX::native3DScenePrepare",
+          "body_sha256": "f77bf89694ef4308fa08f0ee87798df7f66db3d1d2ce5d70162f26e8b6e2e16c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 569,
+            "sha256": "f8b74c3a0bef99fd204d998a477cae7064476e75ed71dd2e60f0333737177dd6",
+            "owner_symbol": "::GX::native3DScenePrepare",
+            "body_sha256": "b291383c52bdc0eb84ac81a5708468dd58a12564ac6882c65e0ebd6bebfb0aaa"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/native3d_gui_host_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "57c7848ee77d5896622b9b6ba0952cbf02b715ad394bd288e90804d1478549e3",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule.",
+  "core_graph_service_current_facet": {
+    "owner_symbol": "::GX::Engine3D::setHostIdentity",
+    "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+    "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+    "source": {
+      "path": "core/tcl/native3d_gui_host_v1.tcl",
+      "sha256": "cd0d7cbd7e2569ee0edf3d798a4851b9c71707886668741bf75b77ef252edb8d",
+      "owner_symbol": "::GX::Engine3D::setHostIdentity",
+      "source_version": "CURRENT_SOURCE",
+      "line": 216,
+      "end_line": 224,
+      "body_sha256": "fd05a75f8ef9cb9563a5ad44d3d15cb02a319068306326a76b5a5f0f2223bad4",
+      "definition_sha256": "a35ae9f171e559ce987a0f2a64d3987c831a002ded8919d5d028371bd6546686",
+      "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+      "definition_sha256_convention": "tcl_proc_full_command_bytes",
+      "previous_citation": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "sha256": "07299d792255795f2aecc2a48086e71c907a66e279c6ef85fae8fb489d13ad53",
+        "owner_symbol": "::GX::Engine3D::setHostIdentity",
+        "source_version": "CURRENT_SOURCE",
+        "line": 216,
+        "end_line": 224,
+        "body_sha256": "fd05a75f8ef9cb9563a5ad44d3d15cb02a319068306326a76b5a5f0f2223bad4",
+        "definition_sha256": "a35ae9f171e559ce987a0f2a64d3987c831a002ded8919d5d028371bd6546686",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      }
+    },
+    "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+  }
+}

@@ -1,0 +1,419 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:nested-polynomial-evaluation-wire:v1",
+  "title": "Ordered samples and source receipt digests for the installed nested polynomial Function",
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "true": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "logical"
+        },
+        "value": {
+          "const": true
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer_scalar"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_scalar"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+        }
+      }
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "shape",
+        "array_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_array"
+        },
+        "array_id": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "values": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "binary": {
+          "type": "object"
+        },
+        "binary_path": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "values"
+          ]
+        },
+        {
+          "required": [
+            "binary"
+          ]
+        },
+        {
+          "required": [
+            "binary_path"
+          ]
+        }
+      ]
+    },
+    "numeric": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vector"
+        },
+        {
+          "$ref": "#/$defs/number"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "fields"
+  ],
+  "properties": {
+    "kind": {
+      "const": "struct"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "result"
+      ],
+      "properties": {
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "registered_execution_performed",
+                "source_definition_sha256",
+                "profile_sha256",
+                "unit_context_sha256",
+                "query_values_sha256",
+                "result_values_sha256",
+                "fit_extrapolated_positions",
+                "intermediate_unit",
+                "ordered_operand_receipts"
+              ],
+              "properties": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "const": "gxtxt.nested-polynomial.evaluation.v1"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "registered_execution_performed": {
+                  "$ref": "#/$defs/true"
+                },
+                "source_definition_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "profile_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "unit_context_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "query_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "result_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "fit_extrapolated_positions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "items"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 4096,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "value"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "integer_scalar"
+                          },
+                          "value": {
+                            "type": "string",
+                            "pattern": "^(0|[1-9][0-9]{0,3})$"
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "intermediate_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "ordered_operand_receipts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "items"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 2,
+                      "maxItems": 2,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "fields"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "struct"
+                          },
+                          "fields": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "dataset_id",
+                              "provider_id",
+                              "revision_sha256",
+                              "carrier_sha256",
+                              "definition_sha256",
+                              "source_profile_sha256",
+                              "execution_profile_sha256",
+                              "unit_context_sha256",
+                              "values_sha256",
+                              "query_sha256",
+                              "original_receipt_sha256"
+                            ],
+                            "properties": {
+                              "dataset_id": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "provider_id": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "revision_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "carrier_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "definition_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "source_profile_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "execution_profile_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "unit_context_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "values_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "query_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "original_receipt_sha256": {
+                                "$ref": "#/$defs/digest"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "coordinate_unit",
+                "unit",
+                "xq",
+                "yq"
+              ],
+              "properties": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "const": "gxtxt.nested-polynomial.binary64-result.v1"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "coordinate_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "xq": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "yq": {
+                  "$ref": "#/$defs/numeric"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

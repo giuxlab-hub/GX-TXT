@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_development_workspace_upgrade_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Explicit reviewed copy in existing Development/Workspace owners. Never relax
 # ordinary exact-snapshot opening or evaluate authored migration code.
 namespace eval ::GX::ViewerDevelopment {variable workspaceReviews {};variable reviewSerial 0;variable reviewResponses}

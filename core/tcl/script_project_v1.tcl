@@ -1,18 +1,25 @@
+# Script Bridge source contract scope: script_project_v1.script_bridge_policy.json (exact operations; no added runtime authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Subordinate of SCRIPT_EXECUTION_API_v1; no independent Registry or Job owner.
 proc ::GX::scriptProjectCommand {operation args} {
     return [list [runtimeToolResolve python] -B [file join $::GX::scriptDir core python script_project.py] $operation {*}$args]
 }
-proc ::GX::scriptProjectVerify {root} {return [exec {*}[scriptProjectCommand verify $root]]}
+proc ::GX::_scriptProjectRead {operation arguments {payload {}}} {
+    if {[llength [info commands ::GX::_scriptLibraryHostReadPending]] && [_scriptLibraryHostReadPending]} {
+        return [_scriptLibraryHostReadProcess $operation $arguments $payload]
+    }
+    return [exec {*}[scriptProjectCommand $operation {*}$arguments] << $payload]
+}
+proc ::GX::scriptProjectVerify {root} {return [_scriptProjectRead verify [list $root]]}
 proc ::GX::scriptRegistryReadChosenSource {path} {
     # Trusted host chooser only. No Script Bridge/native producer operation
     # grants arbitrary file reads; the admitted Library keeps this path in CORE.
     if {[file pathtype $path] ne {absolute} || [regexp {[\x00]} $path]} {error {Choose an absolute ordinary source file}}
-    return [exec {*}[scriptProjectCommand read_external $path]]
+    return [_scriptProjectRead read_external [list $path]]
 }
 proc ::GX::scriptProjectCopy {root destination} {return [exec {*}[scriptProjectCommand copy $root $destination]]}
 proc ::GX::scriptRegistryProjectFiles {metadata} {
-    return [exec {*}[scriptProjectCommand read [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]
+    return [_scriptProjectRead read [list [file dirname [dict get $metadata project_manifest]] [dict get $metadata project_sha256]]]
 }
 proc ::GX::scriptProjectWrite {dir language entrypoint files} {
     if {[catch {dict size $files}]} {error {Project sources must be path-to-UTF-8-text dictionary}}

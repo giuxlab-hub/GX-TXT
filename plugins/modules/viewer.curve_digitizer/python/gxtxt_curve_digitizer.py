@@ -49,7 +49,7 @@ STARTUP_TIMEOUT_SECONDS = 45.0
 RPC_TIMEOUT_SECONDS = 120.0
 CONFIG_FORMAT = "gxtxt.curve_digitizer.configuration"
 CONFIG_VERSION = "1.0"
-PLUGIN_VERSION = "2.0.25"
+PLUGIN_VERSION = "2.0.28"
 SERIES_COLORS = ("#d62728", "#1f77b4", "#2ca02c", "#9467bd", "#ff7f0e", "#17becf", "#e377c2", "#8c564b", "#bcbd22")
 CORNER_LABELS = {"bottom_left": "BL", "bottom_right": "BR", "top_left": "TL", "top_right": "TR"}
 EDGE_MODES = {
@@ -439,6 +439,7 @@ class CurveDigitizerApp(StrokeWidthUI, ExclusionControls):
         self.dataset_namespaces: list[str] = []
         self.catalog_session_token: str = ""
         self.catalog_revision: int | None = None
+        self.catalog_pending = False
         self.catalog_request_id: str | None = None
         self.catalog_request_kind: str = ""
         self.catalog_check_ms = 5000
@@ -3846,6 +3847,7 @@ class CurveDigitizerApp(StrokeWidthUI, ExclusionControls):
         self.units.clear()
         self.roles.clear()
         self.catalog_revision = None
+        self.catalog_pending = False
         self.catalog_session_token = ""
         self.catalog_request_id = None
         self.settings_request_id = None
@@ -3896,7 +3898,7 @@ class CurveDigitizerApp(StrokeWidthUI, ExclusionControls):
 
     def _scheduled_catalog_check(self):
         if self.root.winfo_exists():
-            self.check_dataset_catalog()
+            self.check_dataset_catalog(force=self.catalog_pending)
             self.root.after(self.catalog_check_ms, self._scheduled_catalog_check)
 
     def _poll_catalog_reply(self):
@@ -3926,6 +3928,12 @@ class CurveDigitizerApp(StrokeWidthUI, ExclusionControls):
                 self._begin_session_rebootstrap()
                 return
             revision = int(revision_text)
+            projection = next((values[0] for tag, values in records
+                               if tag == "PROJECTION" and len(values) == 1), "ready")
+            self.catalog_pending = projection in {"loading", "refreshing", "busy"}
+            if projection != "ready":
+                self.catalog_diag.set(f"Dataset catalog {projection}. Keeping current image choices.")
+                return
             changed = catalog_token != self.catalog_session_token or revision != self.catalog_revision
             if kind == "CATALOG_REV" and changed:
                 # Ask CORE for a complete authoritative snapshot only on change.
@@ -6696,7 +6704,8 @@ def main():
         startup = ttk.Frame(root, padding=24)
         startup.pack(fill="both", expand=True)
         ttk.Label(startup, text="Connecting to the GX-TXT Session…", font=("TkDefaultFont", 11, "bold")).pack(anchor="w")
-        ttk.Label(startup, text="Loading image references and saved digitizer configurations.", wraplength=540).pack(anchor="w", pady=12)
+        startup_status = tk.StringVar(value="Loading image references and saved digitizer configurations.")
+        ttk.Label(startup, textvariable=startup_status, wraplength=540).pack(anchor="w", pady=12)
         ttk.Button(startup, text="Cancel", command=root.destroy).pack(anchor="e")
         root.update_idletasks()
         if os.name == "nt":
@@ -6709,17 +6718,45 @@ def main():
         rpc = RpcClient(root)
         rpc.notify("STARTING")
         request_id = rpc.begin("BOOTSTRAP")
-        deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
+        started = time.monotonic()
+        slow = False
+        token_request = None
+        delayed_payload = None
+
+        def session_token(payload):
+            entries = [fields for kind, fields in parse_records(payload) if kind == "SESSION"]
+            if len(entries) != 1 or len(entries[0]) != 1 or not entries[0][0]:
+                raise RpcError("GX-TXT did not return a single Session identity during startup.")
+            return entries[0][0]
 
         def finish_startup():
+            nonlocal slow, token_request, delayed_payload
             try:
-                payload = rpc.poll_response(request_id)
+                payload = rpc.poll_response(token_request or request_id)
+                elapsed = time.monotonic() - started
                 if payload is None:
-                    if time.monotonic() >= deadline:
-                        raise RpcError(f"GX-TXT did not reply to BOOTSTRAP within {STARTUP_TIMEOUT_SECONDS:g} seconds. "
-                                       "Inspect curve_digitizer_host.log for the last completed startup step.")
+                    if elapsed >= rpc.timeout:
+                        pending = "Session identity check" if token_request else "BOOTSTRAP"
+                        raise RpcError(f"GX-TXT did not complete the {pending} within the "
+                                       f"{rpc.timeout:g}-second startup request limit. Inspect curve_digitizer_host.log.")
+                    if not slow and elapsed >= STARTUP_TIMEOUT_SECONDS:
+                        slow = True
+                        LOG.warning("Still waiting for BOOTSTRAP request %s", request_id)
+                        startup_status.set("GX-TXT is still loading the Session catalog. "
+                                           "You can wait here or cancel opening Curve Digitalizer.")
                     root.after(50, finish_startup)
                     return
+                if token_request is not None:
+                    if session_token(payload) != session_token(delayed_payload):
+                        raise RpcError("Session changed while the catalog was loading. Reopen Curve Digitalizer.")
+                    payload = delayed_payload
+                elif slow or elapsed >= STARTUP_TIMEOUT_SECONDS:
+                    delayed_payload = payload
+                    token_request = rpc.begin("SESSION_TOKEN")
+                    startup_status.set("Checking that the loaded catalog belongs to the active Session…")
+                    root.after(0, finish_startup)
+                    return
+                rpc.notify("BUILDING\t" + request_id)
                 LOG.info("Bootstrap complete; constructing the viewer")
                 startup.destroy()
                 app = CurveDigitizerApp(root, rpc, bootstrap_payload=payload)

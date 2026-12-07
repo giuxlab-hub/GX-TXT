@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Declare the dimensionless predictor unit `1` for both generated Datasets.
+- Configure the initial weighted linear fit for `analysis.regression` using the measurement standard uncertainty in volts.
+
 ## 1.0.0 - 2026-09-23
 
 - Initial portable Weighted Regression Session Generator.

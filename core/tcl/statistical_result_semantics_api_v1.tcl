@@ -156,7 +156,7 @@ proc ::GX::StatisticsV1::apiInfo {} {
         tcl_provider_adapter fromProviderColumns \
         operations {profile_eligibility profile_settings profile_plan profile_interpretation profile_report digitization_interpretation digitization_fit_plan digitization_report gls_interpretation gls_report fit_suggestions fit_suggestions_report physical_plausibility physical_plausibility_report derived_properties_plan derived_properties_interpretation derived_properties_report residual_sequence_interpretation nested_f_plan nested_f_interpretation bootstrap_settings bootstrap_plan bootstrap_interpretation influence_plan influence_interpretation log_response_plan log_response_interpretation model_selection_plan model_comparison prediction_interpretation prediction_inference_plan numeric_data_fields resource_field_elements store_columns bind_resource_columns resource_binding_table table_csv_rows bind_columns binding_table api_info models model quantities numeric_field_map numeric_fields numeric_model numeric_field_elements from_numeric from_native_comparison from_numeric_table from_numeric_columns interpret interpret_table table_select table_values table_report table_rows validate validated_result report solver_report ini_report scalar_rows parameter_report parameter_ini_report parameter_rows parameter_correlation_report feature parameter_inference_plan with_parameter_uncertainty publication_metadata} \
         statuses {value not_applicable unavailable undefined error} \
-        conditional_parameter_units_schema gxtxt.conditional_parameter_units.v1 residual_sequence_schema gxtxt.residual_sequence_interpretation.v1 numerical_authority NUMERIC_API_v1 schema gxtxt.statistical_result.v1 table_schema gxtxt.statistical_result.table.v1 column_binding_schema gxtxt.statistical_result.column_binding.v1 resource_binding_schema gxtxt.statistical_result.resource_binding.v1]
+        conditional_parameter_units_schema gxtxt.conditional_parameter_units.v1 curve_parameter_metadata_schema gxtxt.curve_parameter_metadata.v1 residual_sequence_schema gxtxt.residual_sequence_interpretation.v1 numerical_authority NUMERIC_API_v1 schema gxtxt.statistical_result.v1 table_schema gxtxt.statistical_result.table.v1 column_binding_schema gxtxt.statistical_result.column_binding.v1 resource_binding_schema gxtxt.statistical_result.resource_binding.v1]
 }
 proc ::GX::StatisticsV1::registerModel {owner id descriptor} {
     variable models
@@ -321,6 +321,14 @@ proc ::GX::StatisticsV1::numericFields {result} {
             if {$profile eq "comparison"} {set quantity centered_comparison_score}
         }
         set item [dict get $result quantities $quantity]
+        if {[dict exists $result context gls] && $operation in {generalized_least_squares polynomial_gls}} {
+            # The covariance rank counts stochastic modes. The objective uses
+            # whitened residuals even when the response has a physical unit.
+            switch -- $field {
+                covariance_rank {set item [dict get $result context gls quantities effective_n]}
+                objective {set item [dict get $result context gls quantities objective]}
+            }
+        }
         set unit [dict get $item unit];set display $unit
         if {$unit in {count dimensionless}} {set display 1} elseif {[llength $unit]==3&&[lindex $unit 0] eq "power"} {set display "[lindex $unit 1]^[lindex $unit 2]"}
         # Vectors and matrices retain their kind and structured unit identities.
@@ -819,7 +827,8 @@ proc ::GX::StatisticsV1::_validateRegionalFit {facts numerical parameters} {
 proc ::GX::StatisticsV1::interpret {request} {return [_interpretRequest $request]}
 proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {validatedDescriptor {}}} {
     variable quantities
-    _keys $request {model_id context numerical provenance parameters parameter_uncertainty solver_receipt} request
+    _keys $request {model_id context numerical provenance parameters parameter_uncertainty solver_receipt solver_semantics_version} request
+    if {[dict exists $request solver_semantics_version]&&[dict get $request solver_semantics_version] ne "1"} {_error {Unsupported solver semantics version}}
     foreach key {model_id context numerical provenance} {if {![dict exists $request $key]} {_error "Request requires $key"}}
     if {$validatedDescriptor eq {}} {
         set descriptor [model [dict get $request model_id]]
@@ -833,7 +842,7 @@ proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {val
     set profile [dict get $descriptor profile]
     set context [dict get $request context];set numerical [dict get $request numerical]
     _keys $numerical [concat [dict keys $quantities] {p free_parameter_count response_variance converged quantile_probabilities distribution_variance tail_tolerance input_count output_count component_count total_component_variance relative_floor harmonic_orders}] numerical
-    _keys $context {orientation residual_sign comparison_metric comparison_direction x_unit y_unit z_unit radial_unit x_variable_id y_variable_id weight_unit weight_semantics noise_model has_intercept constraints covariance_scaling coefficient_space translation smoother_dof_convention zero_normal_sign_policy sample_role solver method assumptions loss sampling_model mean_se_model quantile_definition alternative confidence approximation effect_name ci_status group_index inference mad_scale output_ids output_units output_index input_kind input_semantics exclude_dc asd_unit psd_unit power_unit reference_rms zero_policy averaging peak_policy variance_correction insufficient_policy mode component_method normalization sample_rate fundamental_hz fundamental_bin signal_zero noise_zero window detrend fundamental_mode guard_bins track_harmonics exclude_dc_bins spur_search level_floor component_level_floor timing_operation peak_resolved spectral_operation sidedness family link cluster_ids initialization empty_cluster_policy iteration_limit convergence_evidence fit_geometry regional_fit baseline_correction smoother_predictor_unit response_transform smoothing conditional_parameter_units gls implicit complex rational surface knot_spline} context
+    _keys $context {orientation residual_sign comparison_metric comparison_direction x_unit y_unit z_unit radial_unit x_variable_id y_variable_id weight_unit weight_semantics noise_model has_intercept constraints covariance_scaling coefficient_space translation smoother_dof_convention zero_normal_sign_policy sample_role solver method assumptions loss sampling_model mean_se_model quantile_definition alternative confidence approximation effect_name ci_status group_index inference mad_scale output_ids output_units output_index input_kind input_semantics exclude_dc asd_unit psd_unit power_unit reference_rms zero_policy averaging peak_policy variance_correction insufficient_policy mode component_method normalization sample_rate fundamental_hz fundamental_bin signal_zero noise_zero window detrend fundamental_mode guard_bins track_harmonics exclude_dc_bins spur_search level_floor component_level_floor timing_operation peak_resolved spectral_operation sidedness family link cluster_ids initialization empty_cluster_policy iteration_limit convergence_evidence fit_geometry regional_fit baseline_correction smoother_predictor_unit response_transform smoothing conditional_parameter_units gls implicit complex rational surface knot_spline curve_parameter_metadata} context
     if {[dict exists $context response_transform]} {
         _validateLogResponseContext $context
         foreach assumption [_logResponseContextAssumptions $context] {if {[lsearch -exact [_get $context assumptions {}] $assumption]<0} {_error {Log-response context must retain CORE interpretation qualifications}}}
@@ -992,6 +1001,7 @@ proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {val
         _validateConditionalParameterUnits [dict get $context conditional_parameter_units] $expectedUnits $parameters
     }
     if {[dict get $descriptor parameter_convention] eq "named"&&$ids ne [dict get $descriptor parameter_ids]} {_error "Parameter order must match the registered identities"}
+    if {[dict exists $context curve_parameter_metadata]} {_validateCurveParameters [dict get $request model_id] [dict get $context curve_parameter_metadata] $context $parameters}
     if {[dict exists $numerical free_parameter_count]} {
         set free 0
         foreach parameter $parameters {if {[dict get $parameter role] eq "free"} {incr free}}
@@ -1011,6 +1021,13 @@ proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {val
     if {[dict exists $context implicit]} {_implicitValidate [dict get $descriptor id] $context $numerical $parameters $provenance $profile}
     if {[_get $context constraints unknown] eq "fixed_parameters"&&![dict exists $numerical free_parameter_count]} {_error "Fixed-parameter inference requires the free parameter count"}
     set residual [_residual $profile $context]
+    set solver [dict create status unavailable reason {Numerical provider did not report convergence} method [_get $context solver unspecified]]
+    if {[dict exists $numerical converged]} {set solver [dict create status value converged [dict get $numerical converged] method [_get $context solver unspecified] reason {}]}
+    if {[dict exists $request solver_receipt]} {set solver [_solverReceipt [dict get $request solver_receipt] $parameters $numerical $context]}
+    if {[dict exists $request solver_semantics_version]||
+        [_get [_get $request solver_receipt {}] schema {}] eq "gxtxt.numeric_direct_solver_receipt.v1"} {
+        set solver [_solverStatusSemantics $solver $request $descriptor]
+    }
     set interpreted {}
     # Bounded resource field projection uses the identical validation/policy
     # path, constructing only requested definitions. Partial results never leave
@@ -1025,6 +1042,11 @@ proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {val
     }
     dict for {quantity metadata} $renderQuantities {
         lassign [_policy $quantity $profile $numerical $context $residual] status reason
+        if {[dict exists $request solver_semantics_version]&&[_get $solver convergence_status {}] eq "not_reported"&&
+            $profile eq "nonlinear_regression"&&[dict get $metadata policy] eq "inference"&&$status eq "value"} {
+            set status unavailable
+            set reason {Local parameter inference requires a recognized provider-authored stopping receipt; solver convergence is not reported}
+        }
         set unit [dict get $metadata unit]
         switch -- $unit {
             coordinate_columns {set unit [dict create column_units [_get $context output_units {}]]}
@@ -1151,9 +1173,6 @@ proc ::GX::StatisticsV1::_interpretRequest {request {selectedQuantities {}} {val
         if {$quantity eq "effect_size"} {dict set item estimator [_get $context effect_name unspecified]}
         dict set interpreted $quantity $item
     }
-    set solver [dict create status unavailable reason {Numerical provider did not report convergence} method [_get $context solver unspecified]]
-    if {[dict exists $numerical converged]} {set solver [dict create status value converged [dict get $numerical converged] method [_get $context solver unspecified] reason {}]}
-    if {[dict exists $request solver_receipt]} {set solver [_solverReceipt [dict get $request solver_receipt] $parameters $numerical $context]}
     set result [dict create api_id STATISTICAL_RESULT_SEMANTICS_API_v1 api_version 1 schema gxtxt.statistical_result.v1 \
         model $descriptor residual $residual parameters $parameters quantities $interpreted solver $solver \
         context $context provenance $provenance assumptions [_get $context assumptions {}] request $request]
@@ -1795,6 +1814,21 @@ proc ::GX::StatisticsV1::fromNumeric {modelId operation raw context {metrics {}}
     }
     set declaredUnits {}
     if {[dict exists $raw model parameter_units]} {set declaredUnits [dict get $raw model parameter_units];if {[llength $declaredUnits]!=[llength $ids]} {_error "Declared parameter units differ in length"}}
+    set curveLabels {}
+    if {[dict exists $raw parameter_metadata]} {
+        if {$operation ne "curve_model_fit"} {_error {Direct curve parameter metadata requires curve_model_fit}}
+        set metadata [dict get $raw parameter_metadata]
+        set rows [_curveParameterRows $modelId $metadata $context]
+        if {[llength $rows]!=[llength $values]} {_error {Curve metadata differs from the returned coefficient count}}
+        set metadataIds {};set metadataUnits {}
+        foreach row $rows {lappend metadataIds [dict get $row id];lappend metadataUnits [dict get $row unit]}
+        if {[dict exists $raw model parameter_ids]&&[dict get $raw model parameter_ids] ne $metadataIds} {_error {Explicit model parameter identities conflict with Numeric curve metadata}}
+        if {[llength $declaredUnits]&&$declaredUnits ne $metadataUnits} {_error {Explicit model parameter units conflict with Numeric curve metadata}}
+        if {[dict exists $context curve_parameter_metadata]&&[dict get $context curve_parameter_metadata] ne $metadata} {_error {Context cannot replace Numeric curve parameter metadata}}
+        dict set context curve_parameter_metadata $metadata
+        set ids {};set declaredUnits {}
+        foreach row $rows {lappend ids [dict get $row id];lappend declaredUnits [dict get $row unit];lappend curveLabels [dict get $row label]}
+    }
     if {[llength $fixed]&&[llength $fixed]!=[llength $ids]} {_error "Fixed mask differs from parameter identities"}
     set orientation [_get $context orientation y_of_x]
     set response [_get $context y_unit {}];set independent [_get $context x_unit {}]
@@ -1818,6 +1852,7 @@ proc ::GX::StatisticsV1::fromNumeric {modelId operation raw context {metrics {}}
         if {$unit eq {}} {set unit unspecified}
         if {[llength $declaredUnits]} {set unit [lindex $declaredUnits $i]}
         set parameter [dict create id $id label $id unit $unit role [expr {$convention eq "model_state" ? "state" : "free"}]]
+        if {[llength $curveLabels]} {dict set parameter label [lindex $curveLabels $i]}
         if {[llength $fixed]&&[lindex $fixed $i]} {dict set parameter role fixed}
         if {[llength $values]} {dict set parameter value [lindex $values $i]}
         lappend parameters $parameter;incr i
@@ -1880,7 +1915,7 @@ proc ::GX::StatisticsV1::fromNumeric {modelId operation raw context {metrics {}}
     if {$operation in {generalized_least_squares polynomial_gls}&&[_get $context sample_role training] eq "training"} {set context [_glsRegressionContext [dict get $raw gls_summary] $context $parameters]} else {set context [dict remove $context covariance_unit]}
     if {$operation in {complex_fit complex_residuals}} {set context [_complexContext [dict get $raw complex_summary] $context]}
     if {$operation eq "implicit_fit"} {set context [_implicitContext [dict get $raw implicit_summary] $context]}
-    set request [dict create model_id $modelId context $context numerical $numerical parameters $parameters provenance $provenance]
+    set request [dict create model_id $modelId context $context numerical $numerical parameters $parameters provenance $provenance solver_semantics_version 1]
     if {[dict exists $raw solver_receipt]} {dict set request solver_receipt [dict get $raw solver_receipt]}
     return [interpret $request]
 }
@@ -2202,3 +2237,4 @@ source [file join [file dirname [info script]] statistical_rational_v1.tcl]
 source [file join [file dirname [info script]] statistical_knot_spline_v1.tcl]
 
 source [file join [file dirname [info script]] statistical_digitization_v1.tcl]
+source [file join [file dirname [info script]] statistical_curve_parameters_v1.tcl]

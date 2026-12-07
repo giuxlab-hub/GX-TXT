@@ -1,0 +1,35 @@
+--- a/MagickCore/enhance.c
++++ b/MagickCore/enhance.c
+@@ -3569,6 +3569,32 @@
+   /*
+     Increase or decrease color lightness, saturation, or hue.
+   */
++  /* GX-TXT P006 modification, 2026-11-08: for pure saturation on
++     in-gamut RGB, use the equivalent affine form directly.  Avoid an
++     RGB/HSL/RGB round trip perturbing a final binary32 rounding tie.
++     Retain HDRI overshoot; other hue/lightness and nonfinite cases use
++     the original conversion below. */
++  if ((percent_hue == 100.0) && (percent_lightness == 100.0) &&
++      isfinite(percent_saturation) &&
++      (*red >= 0.0) && (*red <= (double) QuantumRange) &&
++      (*green >= 0.0) && (*green <= (double) QuantumRange) &&
++      (*blue >= 0.0) && (*blue <= (double) QuantumRange))
++    {
++      const double midpoint=0.5*(MagickMax(*red,MagickMax(*green,*blue))+
++        MagickMin(*red,MagickMin(*green,*blue)));
++      const double gray=(100.0-percent_saturation)*midpoint;
++      const double r=(gray+percent_saturation*(*red))/100.0;
++      const double g=(gray+percent_saturation*(*green))/100.0;
++      const double b=(gray+percent_saturation*(*blue))/100.0;
++
++      if (isfinite(r) && isfinite(g) && isfinite(b))
++        {
++          *red=r;
++          *green=g;
++          *blue=b;
++          return;
++        }
++    }
+   ConvertRGBToHSL(*red,*green,*blue,&hue,&saturation,&lightness);
+   hue+=fmod((percent_hue-100.0),200.0)/200.0;
+   saturation*=0.01*percent_saturation;

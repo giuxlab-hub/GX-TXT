@@ -1,0 +1,57 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/profile_handoff_v1.tcl",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_PROFILE_HANDOFF_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "provider_version": "2.21.23",
+      "operation": "list",
+      "decision": "HOST_ONLY",
+      "reason": "Owning native GUI primitive/profile resource handoff; not a new Script execution grant or raw native handle route.",
+      "owner_symbol": "::GX::CurveWorkbench::ProfileHandoff::list",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/profile_handoff_v1.tcl",
+        "sha256": "1aabb574e35f797967569b21be2e99fc8a79d54df4ca471f644e4a79339bf913",
+        "line": 9
+      },
+      "body_sha256": "054a05865246de246212967c2d6f70ddc721adcfbbcc2fed8dd89ae9108aec5f"
+    },
+    {
+      "api_id": "CURVE_WORKBENCH_PROFILE_HANDOFF_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "provider_version": "2.21.23",
+      "operation": "capture",
+      "decision": "HOST_ONLY",
+      "reason": "Owning native GUI primitive/profile resource handoff; not a new Script execution grant or raw native handle route.",
+      "owner_symbol": "::GX::CurveWorkbench::ProfileHandoff::capture",
+      "owner_signature": "document curve",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/profile_handoff_v1.tcl",
+        "sha256": "1aabb574e35f797967569b21be2e99fc8a79d54df4ca471f644e4a79339bf913",
+        "line": 87
+      },
+      "body_sha256": "96e1181cc22cde3f3c2911eb4bca0e69bdbf8175245271ad51e435dd7446a9cc"
+    },
+    {
+      "api_id": "CURVE_WORKBENCH_PROFILE_HANDOFF_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "provider_version": "2.21.23",
+      "operation": "validate",
+      "decision": "HOST_ONLY",
+      "reason": "Owning native GUI primitive/profile resource handoff; not a new Script execution grant or raw native handle route.",
+      "owner_symbol": "::GX::CurveWorkbench::ProfileHandoff::validate",
+      "owner_signature": "receipt",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/profile_handoff_v1.tcl",
+        "sha256": "1aabb574e35f797967569b21be2e99fc8a79d54df4ca471f644e4a79339bf913",
+        "line": 103
+      },
+      "body_sha256": "385bf1f7423b170dea937394297050a88e4c3cbc74b8c5a57ace3e345efa7f97"
+    }
+  ]
+}

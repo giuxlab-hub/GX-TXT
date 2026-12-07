@@ -65,7 +65,7 @@ responsibilities.
 - Optional `Data selection`: Dataset Selection `x_range` used by the legacy
   `full_record` and `fixed_block` modes.
 - Optional `Temporal Set`: public `segment_set` or `window_set` resource used
-  only when `Analysis mode = temporal_set`.
+  only when `Analysis mode = temporal_set`. The selector is disabled in other modes. Switching back restores the saved choice. If that set belongs to another Dataset, select a compatible set before running.
 
 The module remains single-signal per run. Multiple channels are analysed by
 choosing the required signal binding rather than through audio-specific logic.

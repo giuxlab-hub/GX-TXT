@@ -14,7 +14,11 @@ proc ::GX::scriptLibraryRefresh {} {
         lassign $key window form
         if {$window in $windows || ![winfo exists $window] || [catch {_viewerGuiScriptLibraryGuard $window $form snapshot}]} continue
         lappend windows $window
-        if {[dict get $::GX::ViewerDevelopment::windows $window status] eq {COMPLETED} && [dict get $::GX::ViewerDevelopment::windows $window busy] eq {}} {viewerGuiDesignAction $window refresh}
+        if {[dict get $::GX::ViewerDevelopment::windows $window status] eq {COMPLETED} && [dict get $::GX::ViewerDevelopment::windows $window busy] eq {}} {
+            # This is a Registry projection notification, not another authored
+            # compiled action. Coalesce with the exact postcommit projection.
+            _scriptLibraryHostInventoryRefresh $window $form $key
+        }
     }
 }
 proc ::GX::scriptLibraryClose {} {

@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_document_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Declarative bindings to existing read-only Dataset document/paging owners.
 # No file reader, decoder, cache, source editor or publication authority here.
 namespace eval ::GX::MarkdownHost {variable serial 0;variable result}
@@ -20,7 +22,10 @@ proc ::GX::_viewerGuiMarkdownMount {window component widget {datasetId {}}} {
         if {[dict get $::GX::ViewerGui::instances $window mode] eq {demo}} {set operations {umlDocumentRead umlDocumentParse umlDocumentLayout umlDocumentEdit}}
         dict set options uml_operations $operations
     }
-    set handle [documentEditorMount $widget.document $options]
+    set prepared [::GX::DocumentMount::arm $window $component $widget]
+    set mountStarted [clock microseconds]
+    try {set handle [documentEditorMount $widget.document $options]} finally {::GX::DocumentMount::disarm $prepared}
+    if {$prepared ne {}} {::GX::DocumentMount::measure actual_document_editor_mount $mountStarted}
     pack $widget.document -fill both -expand 1
     dict set ::GX::ViewerGui::instances $window document_editors $component $handle
     if {$kind eq {uml}} {dict set ::GX::ViewerGui::instances $window uml_history_document_stamp $component [_viewerGuiUmlHistoryStamp [documentEditorCommand $handle inspect]]}
@@ -40,7 +45,19 @@ proc ::GX::_viewerGuiMarkdownFeedback {window component receipt} {
     set id [dict get $receipt dataset_id]
     set source [expr {$id eq {} ? {New document (no canonical Dataset)} : $id}]
     set state [expr {[dict get $receipt dirty] ? {Modified draft} : ($id eq {} ? {New draft} : {Document saved})}]
-    set permission [expr {[dict get $receipt can_replace] ? {Save Existing available} : {Publish New available}}]
+    if {[datasetPublicationV2DictDefault $receipt kind markdown] eq {uml}} {
+        if {[viewerGuiDesignActionEnabled $window save_existing]} {
+            set permission {Save Existing available}
+        } elseif {[viewerGuiDesignActionEnabled $window publish_new]} {
+            set permission {Publish New available}
+        } elseif {![dict get $receipt source_valid]} {
+            set permission {Publish New requires valid UML source}
+        } else {
+            set permission {Publication unavailable}
+        }
+    } else {
+        set permission [expr {[dict get $receipt can_replace] ? {Save Existing available} : {Publish New available}}]
+    }
     if {$::GX::currentSession eq {}} {set permission {Open a Session to publish}}
     if {[dict get $receipt status] eq {session_changed}} {set state {Session changed — draft retained};set permission {Reopen before saving}}
     $label configure -text "Document: $source\n$state · $permission"
@@ -407,8 +424,8 @@ proc ::GX::_viewerGuiDocumentBindDataset {window component id} {
     } elseif {$kind eq {table}} {
         pack [datasetPreviewCreateTable $widget.table $::GX::currentSession $id] -fill both -expand 1
     } elseif {$kind eq {code}} {
-        set read [datasetDocumentRead $id 4194304]
-        set notice [expr {[dict get $read complete] ? {Read-only canonical source; execution and Save disabled.} : {First 4 Mi characters only; original source preserved.}}]
+        set read [datasetCodeConsultationRead $id 4194304]
+        set notice [expr {[dict get $read complete] ? {Read-only canonical source; execution and Save disabled.} : {Showing the first 4 MiB of the original source.}}]
         set text [sourceSurfaceCreate $widget.source [dict create mode read_only language [sourceSurfaceDatasetLanguage $id] notice $notice find_bar 1]]
         pack $widget.source -fill both -expand 1
         sourceSurfaceSet $text [dict get $read source]

@@ -549,6 +549,25 @@ proc ::GX::scriptSourceTabsCycle {p delta} {
     set i [lsearch -exact $tabs [$p.book select]]
     scriptSourceTabsNavigate $p [lindex $tabs [expr {($i+$delta+[llength $tabs])%[llength $tabs]}]]
 }
+proc ::GX::scriptSourceTabsDeleted {p identity} {
+    variable ::GX::ScriptSourceTabs::state
+    lassign $identity reference origin token
+    if {![regexp {^(user|session):(.+)$} $reference -> scope id] ||
+        $origin ne [file normalize [scriptRegistryPath $scope $id]] ||
+        ($scope eq {session} && $token ne [scriptWorkspaceSessionToken]) ||
+        [file exists $origin]} {error {Deleted source identity is not retired in the current Registry owner}}
+    # Called only after explicit Registry deletion succeeds. Retire precisely
+    # that owner's source/Notes projections, never another draft or snapshot.
+    scriptSourceTabsCapture $p
+    foreach tab [scriptSourceTabsPages $p] {
+        if {[scriptSourceTabsGroupKey $p $tab] ne $identity} continue
+        scriptSourceNotesDispose $p $tab
+        if {$state($p,active) eq $tab} {set state($p,active) {}}
+        destroy $tab
+        foreach key [array names state "$p,$tab,*"] {unset state($key)}
+    }
+    scriptSourceTabsLabels $p
+}
 proc ::GX::scriptSourceTabsClose {p {all 0} {target {}}} {
     variable ::GX::ScriptSourceTabs::state
     scriptSourceTabsCapture $p

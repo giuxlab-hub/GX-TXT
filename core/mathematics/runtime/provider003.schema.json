@@ -1,0 +1,474 @@
+{
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "available_qualified"
+        },
+        "fit_owner_api_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "fit_operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "model_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "accepted_state_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "accepted_status": {
+          "const": "accepted"
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "observation_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:source-reference:v1"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "training_domain": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/domain"
+        },
+        "objective": {
+          "enum": [
+            "quadratic_response",
+            "absolute_sigma_weighted",
+            "relative_precision_weighted",
+            "orthogonal_distance",
+            "explicit_other"
+          ]
+        },
+        "solver": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "owner_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "status": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "converged": {
+              "type": "boolean"
+            },
+            "qualification": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "owner_id",
+            "method",
+            "status",
+            "converged",
+            "qualification"
+          ]
+        },
+        "covariance": {
+          "$ref": "#/$defs/covariance"
+        },
+        "inference_assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "transformation": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "propagated"
+            },
+            "source_joint_covariance": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "jacobian_source": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "owner_operation_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "minItems": 0,
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "kind",
+            "source_joint_covariance",
+            "jacobian_source",
+            "owner_operation_id",
+            "assumptions"
+          ]
+        },
+        "origin": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+        }
+      },
+      "required": [
+        "status",
+        "fit_owner_api_id",
+        "fit_operation_id",
+        "model_source",
+        "accepted_state_sha256",
+        "accepted_status",
+        "parameters",
+        "observation_sources",
+        "training_domain",
+        "objective",
+        "solver",
+        "covariance",
+        "inference_assumptions",
+        "origin"
+      ]
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "unavailable",
+            "not_applicable",
+            "not_established"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "origin": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "origin"
+      ]
+    }
+  ],
+  "$defs": {
+    "parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "role": {
+          "enum": [
+            "estimated",
+            "fixed",
+            "derived"
+          ]
+        },
+        "value": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "complex"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        },
+        "unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "lower_bound": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "complex"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        },
+        "upper_bound": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "complex"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "role",
+        "value",
+        "unit"
+      ]
+    },
+    "covariance": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "const": "available"
+            },
+            "parameter_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 128,
+              "uniqueItems": true
+            },
+            "shape": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 128
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            "values_row_major": {
+              "type": "array",
+              "items": {
+                "allOf": [
+                  {
+                    "$ref": "urn:gxtxt:p012:scalar-value:v1"
+                  },
+                  {
+                    "not": {
+                      "properties": {
+                        "kind": {
+                          "const": "complex"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 16384
+            },
+            "state_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "source": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "entry_units": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "row_parameter_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  },
+                  "column_parameter_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  },
+                  "unit": {
+                    "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+                  }
+                },
+                "required": [
+                  "row_parameter_id",
+                  "column_parameter_id",
+                  "unit"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 16384
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128
+            },
+            "rank_method": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "symmetry_tolerance": {
+              "allOf": [
+                {
+                  "$ref": "urn:gxtxt:p012:scalar-value:v1"
+                },
+                {
+                  "not": {
+                    "properties": {
+                      "kind": {
+                        "const": "complex"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                }
+              ]
+            },
+            "eligibility": {
+              "enum": [
+                "regular_unconstrained",
+                "conditional_on_fixed_constraints",
+                "other_explicitly_qualified"
+              ]
+            },
+            "noise_model": {
+              "enum": [
+                "independent_gaussian_known_sigma",
+                "independent_gaussian_estimated_scale",
+                "correlated_gaussian_known_covariance",
+                "qualified_other"
+              ]
+            },
+            "fixed_parameter_policy": {
+              "enum": [
+                "excluded",
+                "explicit_zero_rows"
+              ]
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "minItems": 0,
+              "maxItems": 64
+            },
+            "origin": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+            }
+          },
+          "required": [
+            "status",
+            "parameter_ids",
+            "shape",
+            "values_row_major",
+            "state_sha256",
+            "source",
+            "entry_units",
+            "rank",
+            "rank_method",
+            "symmetry_tolerance",
+            "eligibility",
+            "noise_model",
+            "fixed_parameter_policy",
+            "assumptions",
+            "origin"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "status": {
+              "enum": [
+                "unavailable",
+                "not_applicable",
+                "not_established"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            },
+            "origin": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "origin"
+          ]
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:fit-inference:v1",
+  "title": "SCI P012 fit-inference design proposal",
+  "$comment": "Design data only. Structural validity is not mathematical truth, canonical source admission, provider availability or runtime acceptance."
+}

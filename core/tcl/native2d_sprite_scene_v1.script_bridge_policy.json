@@ -1,0 +1,362 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_sprite_scene_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneAnchor",
+      "decision": "HOST_ONLY",
+      "reason": "This operation looks up anchors on the Canvas-owned native sprite object. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneAnchor",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 29,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "b1eb4acbad609a6f20f23df57c54760ac3bb6ad34378ad15ff18930d3e12362b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneAppend",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the existing host pending-frame state keyed by Canvas and mutates it. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneAppend",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 39,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "bca1661ce12947ceb12ac20c819174c7572eb5822d9443f474576cb7784328c1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneAttach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates a Canvas native object and attaches an existing native scene lease. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneAttach",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 93,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "cd06b7af28f76f7e884dfb0cd3001b22dd4bff6d2f5641a331d7da91fd28750e",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneBatch",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates a Canvas-owned native sprite object and submits presentation updates to it. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneBatch",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 27,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "22b62557f13c6b3e52875de45c85973c1f3a70fabd796c72741455cef0c4e99b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneBegin",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses a Canvas-owned native object, starts its frame, and changes Canvas layer ordering. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneBegin",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 32,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "496340f625313c3728ac0ac9bdbf0e02f2c5eaea23304f30a2f5bee6ef56b6da",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneControls",
+      "decision": "HOST_ONLY",
+      "reason": "This operation gets native scene control geometry and appends it into the Canvas-owned frame. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneControls",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 86,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "a88a2f20ea24c33b9fde08f42c4932425ce9e843c441e55e115e3a1306f7a1da",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates a native sprite object against the passed Tk Canvas and attaches a Destroy binding. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneCreate",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 8,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "b7ddde47e388d394d3ab6b209aa4754459c0c750364581258af52d8cfa343814",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneDescribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates the Canvas-owned native object before inspecting it. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneDescribe",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 28,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "9d5c9c1dc6c33880114abed4728bf8a7f9e03e8f36042b8292858d212cf4625c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneDetach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates the host Canvas native object and detaches its source lease. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneDetach",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 101,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "07c65c5751f0ac44f3961f56f585b7609d14920639d6ef5ccc16311249645f7c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneDispose",
+      "decision": "HOST_ONLY",
+      "reason": "This operation retires host pending/frame state and destroys the host native Tcl command. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneDispose",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 20,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "2cde6c041d4f110a2a7e2ad4dd757be230cba19cf751881157c92fb189d0daad",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneEnd",
+      "decision": "HOST_ONLY",
+      "reason": "This operation consumes host pending-frame state keyed by Canvas and ends its native presentation frame. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneEnd",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 48,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "633822a4c29e6f2972184eb1727f05d90ce7acc5b746b648fdf502a0ed280cb2",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneHit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation hit-tests the Canvas-owned native object in presentation coordinates. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneHit",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 30,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "4e9d5afc34a73e47a626157113757ca8918fa0579c53c13c23386a7496520c28",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneObject",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses host Tk/UI color presentation and appends into the Canvas-keyed pending frame. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneObject",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 53,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "7e81463c70823bb8bff6e8ebc14cae0da80dc5796ab77104bd8ae279bfbd38e8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneRemove",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes IDs from the Canvas-owned native sprite object. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneRemove",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 31,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "0a7fe7613993ea8476e6cd9ed82c0aae6892c38ddf4b15fcdb8ac2bf137bcc9a",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DSpriteSceneSync",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates the host Canvas native object and synchronizes native source descriptors. The exact operation uses a live GUI Canvas/native command or process-local pending-frame identity. Ordinary worker serialization supplies no ownership of those host GUI objects; high-level registered scene/object operations remain separate.",
+      "owner_symbol": "::GX::native2DSpriteSceneSync",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 97,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae"
+      },
+      "body_sha256": "eb971e1dc48368603016d5d5d7c9a4e50574a68353364be78306e470633d0e52",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DSpriteSceneDiagnostics",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This exact Tcl owner validates on/off/reset/get and calls only the compiled sprite_diagnostics command. Its C++ Diagnostics record is Tcl interpreter assoc-data, deleted with the interpreter; on/off controls only that recording state, reset clears its rows, and get copies native phase calls/us/points/bytes counters. The typed route preserves all four modes and native integer counters without any Canvas/native scene integer/Tk window/pointer or renderer lease. Actual headless interpreter probes exercise every mode; empty rows are legitimate and no diagnostic activity is fabricated.",
+      "owner_symbol": "::GX::native2DSpriteSceneDiagnostics",
+      "source": {
+        "path": "core/tcl/native2d_sprite_scene_v1.tcl",
+        "line": 102,
+        "sha256": "bc43a6006999734df63312babb0dbfc6e25d5e5a040bb065a9319d37900857ae",
+        "owner_symbol": "::GX::native2DSpriteSceneDiagnostics",
+        "body_sha256": "f44a6726b887a76ceb25cfb180d2ac8fbcf2a57e8bfcfa47994c902a5b10e81f"
+      },
+      "body_sha256": "f44a6726b887a76ceb25cfb180d2ac8fbcf2a57e8bfcfa47994c902a5b10e81f",
+      "authority_evidence": [
+        {
+          "path": "core/native2d/gx2d_sprite_scene_v1.cpp",
+          "line": 29,
+          "sha256": "1b60ccce324f2ecb8b973a53e2630524b77bca40dfd3220ec1a81176d9b3beb3",
+          "match": "struct Diagnostics {bool enabled=false;"
+        },
+        {
+          "path": "core/native2d/gx2d_sprite_scene_v1.cpp",
+          "line": 31,
+          "sha256": "1b60ccce324f2ecb8b973a53e2630524b77bca40dfd3220ec1a81176d9b3beb3",
+          "match": "Diagnostics *diagnostics(Tcl_Interp *ip)"
+        },
+        {
+          "path": "core/native2d/gx2d_sprite_scene_v1.cpp",
+          "line": 673,
+          "sha256": "1b60ccce324f2ecb8b973a53e2630524b77bca40dfd3220ec1a81176d9b3beb3",
+          "match": "int diagnosticCommand("
+        },
+        {
+          "path": "core/native2d/gx2d_sprite_scene_v1.cpp",
+          "line": 682,
+          "sha256": "1b60ccce324f2ecb8b973a53e2630524b77bca40dfd3220ec1a81176d9b3beb3",
+          "match": "Tcl_CreateObjCommand(ip,\"::gx::native2d::sprite_diagnostics\""
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_SPRITE_SCENE_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_sprite_scene",
+        "operation": "diagnostics",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_sprite_metadata.py",
+            "line": 5,
+            "sha256": "6618b59e9bd0fd66852d13f9eb2d886ab3209e1d6bbf7e476f11ca80fbde15ff",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/native2d_sprite_metadata.py",
+            "line": 17,
+            "sha256": "6618b59e9bd0fd66852d13f9eb2d886ab3209e1d6bbf7e476f11ca80fbde15ff",
+            "match": "def invoke("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native_export_resource6/RUNTIME_JOIN.json",
+        "census_provider_alias": "CORE -> registered core provider native2d_sprite_scene"
+      },
+      "independent_acceptance": false,
+      "raw_contract_boundary": [
+        "operation: literal enum on/off/reset/get"
+      ]
+    }
+  ]
+}

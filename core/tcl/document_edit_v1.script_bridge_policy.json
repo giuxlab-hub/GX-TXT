@@ -1,0 +1,60 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/document_edit_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "documentEditorCommand",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::documentEditorCommand executes the source path ::GX::documentEditorCommand -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::documentEditorCommand",
+      "source": {
+        "path": "core/tcl/document_edit_v1.tcl",
+        "line": 468,
+        "sha256": "a1dcab0bc13122e0f30d171ba99a805fb8b5654c15b06e7f288ed10e9f4dc15d"
+      },
+      "body_sha256": "a4b88efff950d4405f4788284de8ab7d369e779eb30d9d45b132aaedceca77ad",
+      "source_call_path": [
+        {
+          "path": "core/tcl/document_edit_v1.tcl",
+          "line": 468,
+          "sha256": "a1dcab0bc13122e0f30d171ba99a805fb8b5654c15b06e7f288ed10e9f4dc15d",
+          "symbol": "::GX::documentEditorCommand",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "documentEditorMount",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::documentEditorMount executes the source path ::GX::documentEditorMount -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::documentEditorMount",
+      "source": {
+        "path": "core/tcl/document_edit_v1.tcl",
+        "line": 303,
+        "sha256": "a1dcab0bc13122e0f30d171ba99a805fb8b5654c15b06e7f288ed10e9f4dc15d"
+      },
+      "body_sha256": "45f1c91d1341e6c1539bc33ce6d2031b285869bf18b36331c4b72dd55c6773eb",
+      "source_call_path": [
+        {
+          "path": "core/tcl/document_edit_v1.tcl",
+          "line": 303,
+          "sha256": "a1dcab0bc13122e0f30d171ba99a805fb8b5654c15b06e7f288ed10e9f4dc15d",
+          "symbol": "::GX::documentEditorMount",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    }
+  ]
+}

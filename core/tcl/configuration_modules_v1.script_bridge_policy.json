@@ -1,0 +1,276 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/configuration_modules_v1.tcl",
+  "source_sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "commit",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::configurationCommit",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 163,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationCommit",
+        "body_sha256": "e99e93c802ff3f9504a72294a9c5ae2fdeaa38d1fef3a92c449af08c1510e558"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "module_discover",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::configurationModuleDiscover",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 19,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationModuleDiscover",
+        "body_sha256": "5af0e42cefb363701b5d9d5cdae5e72f1aa6e825a768b381899e95ecfcaed2cf"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "subscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::configurationSubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 72,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationSubscribe",
+        "body_sha256": "62445a34682965ea65e7b5d92e90030bf4cb06d34013c5bf67838723211fd3e4"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::configurationUnsubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 77,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationUnsubscribe",
+        "body_sha256": "587573ef4dc8de36fa49c1d3398b74d194883dab26f72bdfcec4154f09a135e2"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "module_fields",
+      "owner_symbol": "::GX::configurationModuleFields",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_script_body_sha256": "f5881765b32f3354b25e372a33c67730d7d19b24da6fa1e76215e98405c61731",
+      "guarded_public_alternative": {
+        "api_id": "CONFIGURATION_API_v1",
+        "api_version": 1,
+        "provider_id": "configuration",
+        "operation": "module_fields",
+        "arguments": [
+          {
+            "name": "module_id",
+            "kind": "stable declared identity",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+        "binding_source": {
+          "path": "core/script_bindings/configuration_metadata.py",
+          "line": 21,
+          "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+          "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONFIGURATION_API_v1",
+          "api_version": 1,
+          "provider_id": "configuration",
+          "operation": "module_fields",
+          "arguments": [
+            {
+              "name": "module_id",
+              "kind": "stable declared identity",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+          "binding_source": {
+            "path": "core/script_bindings/configuration_metadata.py",
+            "line": 21,
+            "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+            "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source_evidence": [],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline18/RESULT.json",
+          "sha256": "eb0590b3f75389abc7140258980ecd1c6fb99e2537b8d7c296085609d7b780cd",
+          "qualification": "Actual before absence of three operations in Python and Octave",
+          "retained_client_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired29/RESULT.json",
+          "sha256": "b8275343e7bd6bbb5713ddab1a950d5a484f6c08248e94a48d3327bcf99964d3",
+          "qualification": "Actual Python/Octave real installed schemas/catalog; private current/default/path/callback omission, exact lexical bounds, persisted shortcut override distinct from declared F5, malformed/raw getter/invoke negatives and unchanged private Configuration file",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "1602041ed6442dbf86c2fd9e07a0cf92bdb140e8afbbf5b43ad060289090d2a2",
+            "octave_checks.m": "c3fe4331d196776b13977c62a789a885696d0339aa05fdcc43570b00f6ee8473"
+          }
+        }
+      ],
+      "task_id": "MAIN-EXPOSURE-0098",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 7,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationModuleFields",
+        "body_sha256": "f5881765b32f3354b25e372a33c67730d7d19b24da6fa1e76215e98405c61731"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "resolve",
+      "owner_symbol": "::GX::configurationResolve",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_script_body_sha256": "21f453f037732b3aeb7230fbc8de6cd0f41c9277a44aa163ed8fbfa39cc1b846",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+          "source_text": "        effective $effective origin $origin user_origin $userOrigin effective_origin $effectiveOrigin scopes $scopes session_token [_configurationSessionToken]]",
+          "line": 114,
+          "end_line": 114,
+          "anchor_sha256": "50f9abbe4826626f8b96b179253947754a292de4d378fabbb543a080e236b7b5",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+          "source_text": "    return [interactiveDocumentSessionToken]",
+          "line": 269,
+          "end_line": 269,
+          "anchor_sha256": "2d70ef9d9ca738290d77e719851d52115ab22f0f958dc43f1ebedede870e30bb",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0101",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 85,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationResolve",
+        "body_sha256": "21f453f037732b3aeb7230fbc8de6cd0f41c9277a44aa163ed8fbfa39cc1b846"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scoped_value",
+      "owner_symbol": "::GX::configurationScopedValue",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_script_body_sha256": "b8decad347f3b056b9d6edede952f92fad9b23a135235c376d7cf1d6172cc1d5",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+          "source_text": "    set value [configurationResolve $id]",
+          "line": 117,
+          "end_line": 117,
+          "anchor_sha256": "a9240110614db352666461c23d239d10646709cf9660fa75d71fb77d41f7a3f5",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+          "source_text": "    if {$scope eq \"user\"} {return [dict get $value user]}",
+          "line": 118,
+          "end_line": 118,
+          "anchor_sha256": "b1b38c2171a443ac71087bbea87ef5882a01867f2bbd52b747d2fee60a6b3f72",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0103",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 116,
+        "sha256": "1ae1ec96ee5acca3e0d51fca5c4537135601c2ebaf1e112a4b58bafe05721cb2",
+        "owner_symbol": "::GX::configurationScopedValue",
+        "body_sha256": "b8decad347f3b056b9d6edede952f92fad9b23a135235c376d7cf1d6172cc1d5"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/configuration_modules_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "4d5c4b5b906ec4d32b2412cef96b842cf9e652c59679bdccf75d0504fc0264b1",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

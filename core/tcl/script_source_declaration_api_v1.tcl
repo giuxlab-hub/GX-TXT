@@ -57,11 +57,22 @@ proc ::GX::scriptAnalysisApplyDeclarations {id} {
     variable scriptSourceDeclarationError
     if {$id ni {analysis.python_script analysis.octave_script}} { return 0 }
     set reference [expr {[info exists moduleCfg($id,registered_script)] ? [string trim $moduleCfg($id,registered_script)] : ""}]
+    set external [expr {[info exists moduleCfg($id,source_mode)] && $moduleCfg($id,source_mode) eq {external_file}}]
+    if {$external} {set reference {}}
     set session [expr {[info exists ::GX::currentSession] && $::GX::currentSession ne "" ? [file normalize $::GX::currentSession] : ""}]
-    set signature [list $session $reference]
+    set signature [list $session $reference $external]
     set rows {}
     set scriptSourceDeclarationError($id) ""
-    if {$reference ne ""} {
+    if {$external} {
+        if {[catch {
+            set path [string trim $moduleCfg($id,script_file)]
+            lappend signature $path [sha256File $path]
+            set rows [scriptSourceDeclarationDiscover $path]
+        } reason]} {
+            set scriptSourceDeclarationError($id) $reason
+            lappend signature unavailable
+        }
+    } elseif {$reference ne ""} {
         if {[catch {
             set metadata [scriptRegistryDescribe $reference]
             lappend signature [dict get $metadata sha256]
@@ -166,8 +177,6 @@ proc ::GX::renderModuleAnalysisSources {parent id} {
     ::GX::renderModuleAnalysisSources_v006 $parent $id
     set rows [scriptAnalysisDeclarationRows $id]
     if {![llength $rows]} { return }
-    ttk::label $parent.h3 -text "Script declaration"
-    grid $parent.h3 -row 1 -column 3 -sticky w -padx 4
     foreach r [analysisSourceRows $id] {
         set source [analysisSourceRowId $id $r]
         set declaration [scriptAnalysisDeclarationFor $id $source]
@@ -175,8 +184,9 @@ proc ::GX::renderModuleAnalysisSources {parent id} {
         set text [dict get $declaration label]
         set purpose [dict get $declaration purpose]
         if {$purpose ne ""} { append text " — $purpose" }
-        ttk::label $parent.label$r -text $text -wraplength 320 -justify left
-        grid $parent.label$r -row [expr {$r+1}] -column 3 -sticky w -padx 4 -pady 2
+        ttk::label $parent.label$r -text "Script declaration: $text" -width 1 -wraplength 600 -justify left
+        grid $parent.label$r -row [expr {[analysisSourcePickerRowGrid $r]+3}] -column 1 -columnspan 4 -sticky ew -padx 6 -pady {0 3}
+        bind $parent.label$r <Configure> [list $parent.label$r configure -wraplength %w]
         if {[winfo exists $parent.rm$r]} { $parent.rm$r state disabled }
     }
 }

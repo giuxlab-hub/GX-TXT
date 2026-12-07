@@ -1,0 +1,181 @@
+{
+  "schema": "gxtxt.viewer_development_project.v1",
+  "module_id": "viewer.electrochemical_reaction_workflow",
+  "version": "0.2.8",
+  "language": "cpp",
+  "profile": "scientific_view_v1",
+  "source": "handlers.cpp",
+  "design": "design.gxtxt-viewer",
+  "source_files": [
+    "handlers.cpp",
+    "include/parameter_input.hpp",
+    "scripts/elec_reaction_catalog.m",
+    "scripts/elec_reaction_plan.m",
+    "scripts/elec_reaction_receipt.m",
+    "scripts/fast_diagnostics.m",
+    "scripts/fast_evaluate.m",
+    "scripts/fast_module_adapter.m",
+    "scripts/fast_publish.m",
+    "scripts/reaction_workflow.m",
+    "scripts/reduced_evaluate.m",
+    "scripts/reduced_module_adapter.m",
+    "scripts/reduced_publish.m",
+    "scripts/elec_reaction_time_schema.m",
+    "include/network_data.hpp",
+    "include/network_editor.hpp",
+    "scripts/reaction_network.m",
+    "scripts/network_entry.m",
+    "scripts/network_publish.m",
+    "scripts/network_numeric.m",
+    "scripts/network_forcings.m"
+  ],
+  "capabilities": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "version": 1,
+      "operations": [
+        "text_set",
+        "value_set",
+        "value_get",
+        "text_runs"
+      ]
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "version": 1,
+      "operations": [
+        "get",
+        "save",
+        "set_property",
+        "save_as"
+      ]
+    }
+  ],
+  "script_entries": {
+    "reaction": {
+      "language": "Octave",
+      "entrypoint": "scripts/reaction_workflow.m",
+      "required_apis": "DATASET_PUBLICATION_API_v2@2;DATASET_FILE_PUBLICATION_API_v1@1;UNIT_REGISTRY_API_v1@1",
+      "parameters": {
+        "model_id": {
+          "type": "choice",
+          "required": false,
+          "default": "reduced_reviewed",
+          "description": "Reviewed model catalogue",
+          "values": [
+            "reduced_reviewed",
+            "fast_reviewed"
+          ]
+        },
+        "case_set": {
+          "type": "choice",
+          "required": false,
+          "default": "complete_reviewed_batch",
+          "description": "Complete reviewed cases; individual curves selected in Curve Viewer",
+          "values": [
+            "complete_reviewed_batch"
+          ]
+        },
+        "output_prefix": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "NEW canonical Dataset prefix"
+        },
+        "volume_m3": {
+          "type": "double",
+          "required": false,
+          "default": 0.0002,
+          "description": "Volume [m^3]; reference preset 0.0002",
+          "min": 0
+        },
+        "current_A": {
+          "type": "double",
+          "required": false,
+          "default": 0.12,
+          "description": "Current [A]; reference preset 0.12",
+          "min": 0
+        },
+        "initial_N_g_m3": {
+          "type": "double",
+          "required": false,
+          "default": 10,
+          "description": "Initial nominal nitrogen [g/m^3], positive; explicit zero-N cases generated internally",
+          "min": 0
+        },
+        "background_NaCl_mol_m3": {
+          "type": "double",
+          "required": false,
+          "default": 84,
+          "description": "Background NaCl [mol/m^3]",
+          "min": 0
+        },
+        "F_C_mol": {
+          "type": "double",
+          "required": false,
+          "default": 96485.33212,
+          "description": "Adopted Faraday constant [A*s/mol]",
+          "min": 0
+        },
+        "M_N_g_mol": {
+          "type": "double",
+          "required": false,
+          "default": 14.0067,
+          "description": "Adopted nitrogen molar mass [g/mol]",
+          "min": 0
+        }
+      }
+    },
+    "network": {
+      "language": "Octave",
+      "entrypoint": "scripts/network_entry.m",
+      "required_apis": "NUMERIC_API_v1@1;DOCUMENT_SOURCE_API_v1@1;DATASET_PUBLICATION_API_v2@2;TABLE_STREAM_API_v3@3;DATASET_VIEWER_API_v1@1",
+      "parameters": {
+        "mode": {
+          "type": "choice",
+          "required": false,
+          "default": "validate",
+          "description": "",
+          "values": [
+            "import",
+            "validate",
+            "save_model",
+            "solve",
+            "review_forcings"
+          ]
+        },
+        "network_json": {
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        },
+        "output_prefix": {
+          "type": "string",
+          "required": false,
+          "default": "",
+          "description": ""
+        }
+      }
+    }
+  },
+  "tests": {
+    "events": [
+      {
+        "kind": 5,
+        "component": 0,
+        "value": 0
+      }
+    ],
+    "expected_counter": 1,
+    "expected_values": {
+      "0": 0.0
+    }
+  },
+  "provenance": {
+    "scope": "P012 integration of the ELEC 0.2.6 network editor, Jobs, elapsed-time forcing and reference models",
+    "predecessor": "Preserved0.2.0 is NOT ACCEPTED; package c32c8d26b7205ee507d14ed46583930d2e87c58595f9c5a68d95ff7ff7b81f8d",
+    "fixed_kernels": "Unchanged reduced_evaluate/fast_evaluate/fast_diagnostics",
+    "base": "ELEC 0.2.6 package SHA-256 a3ed0f7dbb98bfa17cb5fcde6942826135d96d72c8d76b7dcf312502ce44575d"
+  }
+}

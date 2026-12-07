@@ -14,7 +14,8 @@ function out=gxtxt_numeric_curve_parameter_state_v1(model,values)
     degree=2;if(strcmp(kind,'cubic_bezier')),degree=3;endif
     if(!isequal(size(model.control_points),[degree+1,2])),error('GXTXT:Numeric','Control-point shape differs from the declared Bezier degree');endif
     initial=model.control_points(:);state=struct('model',kind,'parametric',true,'degree',degree,'parameter_start',0,'parameter_end',1);
-    for axis={'x','y'},for k=0:degree,ids{end+1}=sprintf('%s_control_%d',axis{1},k);units{end+1}='coordinate';endfor;endfor
+    metadata=gxtxt_numeric_curve_parameter_metadata_v1(model);
+    ids=metadata.parameter_ids;units=repmat({'coordinate'},1,numel(ids));
   elseif(strcmp(kind,'parametric_polynomial'))
     degree=model.degree;
     if(!isscalar(degree)||degree<1||degree>12||degree!=fix(degree)||!isequal(size(model.coefficients),[degree+1,2])||!strcmp(model.topology,'open'))
@@ -31,7 +32,7 @@ function out=gxtxt_numeric_curve_parameter_state_v1(model,values)
       error('GXTXT:Numeric','Fourier editable declaration requires order1..63 and a finite positive period');
     endif
     initial=model.coefficients(:);state=struct('model',kind,'parametric',false,'order',order,'period',model.period,'origin',model.origin,'fundamental_angular_frequency',2*pi/model.period);
-    ids={'constant'};for k=1:order,ids{end+1}=sprintf('cos_%d',k);ids{end+1}=sprintf('sin_%d',k);endfor
+    metadata=gxtxt_numeric_curve_parameter_metadata_v1(model);ids=metadata.parameter_ids;
     units=repmat({'response'},1,numel(ids));
   else
     error('GXTXT:Numeric','This curve model has no supported finite editable parameter declaration');

@@ -22,14 +22,21 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
+#include <vector>
+
+#if defined(__linux__)
+#include <cerrno>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
 
 namespace gx3de_backend {
 namespace {
 namespace fs = std::filesystem;
 constexpr uint64_t default_max_source_bytes = 256ull * 1024 * 1024;
 constexpr uint64_t default_max_memory_bytes = 4096ull * 1024 * 1024;
-constexpr uint64_t minimum_memory_bytes = 32ull * 1024 * 1024;
-constexpr uint64_t maximum_memory_bytes = 1048576ull * 1024 * 1024;
 constexpr size_t max_obj_record = 8ull * 1024 * 1024;
 
 void check_cancel(MeshImportCancel cancel, void* user) {
@@ -119,10 +126,8 @@ uint32_t little_u32(const unsigned char* p) {
 }
 
 uint64_t memory_budget(uint64_t requested){
-    if(!requested)return default_max_memory_bytes;
-    if(requested<minimum_memory_bytes||requested>maximum_memory_bytes)
-        throw std::out_of_range("mesh import memory budget must be 32..1048576 MiB");
-    return requested;
+    return requested?std::min(requested,uint64_t(std::numeric_limits<size_t>::max())):
+        default_max_memory_bytes;
 }
 
 uint32_t binary_stl_count(const fs::path& source,uint64_t bytes){
@@ -147,6 +152,7 @@ MeshData streaming_stl_preview(const fs::path& source,uint32_t triangles,uint64_
                                MeshImportCancel cancel,void* user){
     const uint64_t target=std::min<uint64_t>(100000,
         std::min<uint64_t>(std::max<uint64_t>(64,triangles/100),budget/1024));
+    if(!target)throw std::out_of_range("binary STL preview memory budget cannot store a facet");
     const uint64_t stride=std::max<uint64_t>(1,(uint64_t(triangles)+target-1)/target);
     std::ifstream input(source,std::ios::binary);
     if(!input)throw std::runtime_error("cannot open binary STL preview source");
@@ -190,7 +196,8 @@ bool streaming_obj_preview(const fs::path& source,uint64_t budget,MeshData& resu
     if(input.bad())throw std::runtime_error("OBJ preview source scan failed");
     if(!faces||!vertex_count)return false;
     const uint64_t target=std::min<uint64_t>({30000,
-        std::max<uint64_t>(64,faces/100),std::max<uint64_t>(64,budget/4096)});
+        std::max<uint64_t>(64,faces/100),budget/4096});
+    if(!target)throw std::out_of_range("OBJ preview memory budget cannot store a face");
     const uint64_t stride=std::max<uint64_t>(1,(faces+target-1)/target);
     input.clear();input.seekg(0);
     std::map<uint64_t,uint32_t> selected_vertices;
@@ -303,6 +310,132 @@ void validate_binary_stl(const fs::path& source, uint64_t source_size,
     }
 }
 
+#if defined(__linux__)
+struct MeshSourceFile {
+    int fd;
+    explicit MeshSourceFile(const fs::path& path):fd(::open(path.c_str(),O_RDONLY|O_CLOEXEC|O_NONBLOCK)) {
+        if(fd<0)throw std::runtime_error("cannot open mesh source snapshot");
+    }
+    ~MeshSourceFile(){::close(fd);}
+    MeshSourceFile(const MeshSourceFile&)=delete;
+    MeshSourceFile& operator=(const MeshSourceFile&)=delete;
+    void read_exact(unsigned char* bytes,size_t size) const {
+        while(size){
+            const auto used=::read(fd,bytes,size);
+            if(used<0&&errno==EINTR)continue;
+            if(used<=0)throw std::runtime_error("mesh source snapshot ended prematurely or could not be read");
+            bytes+=used;
+            size-=static_cast<size_t>(used);
+        }
+    }
+};
+
+std::array<uint64_t,6> mesh_source_identity(const struct stat& info) {
+    return {uint64_t(info.st_dev),uint64_t(info.st_ino),
+            uint64_t(info.st_mtim.tv_sec),uint64_t(info.st_mtim.tv_nsec),
+            uint64_t(info.st_ctim.tv_sec),uint64_t(info.st_ctim.tv_nsec)};
+}
+
+bool same_mesh_source(const struct stat& info,const MeshSourceSnapshot& snapshot) {
+    return S_ISREG(info.st_mode)&&uint64_t(info.st_size)==snapshot.size&&
+        mesh_source_identity(info)==snapshot.identity;
+}
+
+std::string finish_mesh_source_digest(EVP_MD_CTX* hash) {
+    unsigned char bytes[EVP_MAX_MD_SIZE]{};
+    unsigned int length=0;
+    if(EVP_DigestFinal_ex(hash,bytes,&length)!=1||length!=32)
+        throw std::runtime_error("mesh source SHA-256 failed");
+    constexpr char digits[]="0123456789abcdef";
+    std::string digest(64,'0');
+    for(unsigned int i=0;i<length;++i){
+        digest[2*i]=digits[bytes[i]>>4];digest[2*i+1]=digits[bytes[i]&15];
+    }
+    return digest;
+}
+
+struct StlVertexHash {
+    size_t operator()(const std::array<uint32_t,3>& bits) const noexcept {
+        uint64_t value=(uint64_t(bits[0])<<32)|bits[1];
+        value^=uint64_t(bits[2])*0x9e3779b97f4a7c15ull;
+        value=(value^(value>>30))*0xbf58476d1ce4e5b9ull;
+        value=(value^(value>>27))*0x94d049bb133111ebull;
+        return static_cast<size_t>(value^(value>>31));
+    }
+};
+
+MeshData read_binary_stl_snapshot(const fs::path& source,uint64_t size,uint32_t count,
+    std::string& fingerprint,MeshImportCancel cancel,void* cancel_user,
+    MeshImportProgress progress,void* progress_user) {
+    if(!std::numeric_limits<float>::is_iec559||count>SIZE_MAX/(3*sizeof(uint32_t)))
+        throw std::runtime_error("binary STL input exceeds numeric or mesh index representation");
+    MeshSourceFile input(source);
+    struct stat original{};
+    if(::fstat(input.fd,&original)!=0||!S_ISREG(original.st_mode)||uint64_t(original.st_size)!=size)
+        throw std::runtime_error("binary STL source changed before acquisition");
+    std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(),EVP_MD_CTX_free);
+    if(!hash||EVP_DigestInit_ex(hash.get(),EVP_sha256(),nullptr)!=1)
+        throw std::runtime_error("cannot initialize binary STL source SHA-256");
+    auto digest=[&](const unsigned char* bytes,size_t length){
+        if(EVP_DigestUpdate(hash.get(),bytes,length)!=1)
+            throw std::runtime_error("cannot hash binary STL snapshot");
+    };
+    std::array<unsigned char,84> header{};
+    input.read_exact(header.data(),header.size());
+    if(little_u32(header.data()+80)!=count)
+        throw std::runtime_error("binary STL triangle count changed during acquisition");
+    digest(header.data(),header.size());
+    constexpr size_t records_per_block=16384;
+    std::vector<unsigned char> data(50*std::min<size_t>(count,records_per_block));
+    std::unordered_map<std::array<uint32_t,3>,uint32_t,StlVertexHash> unique_points;
+    MeshData mesh;
+    mesh.vertices.reserve(static_cast<size_t>(count)/2);
+    mesh.triangles.reserve(static_cast<size_t>(count)*3);
+    unique_points.reserve(static_cast<size_t>(count)/2);
+    for(uint64_t read=0;read<count;){
+        check_cancel(cancel,cancel_user);
+        const auto block=std::min<uint64_t>(records_per_block,count-read);
+        input.read_exact(data.data(),static_cast<size_t>(block)*50);
+        digest(data.data(),static_cast<size_t>(block)*50);
+        for(size_t i=0;i<block;++i){
+            std::array<uint32_t,3> ids{};
+            for(size_t j=0;j<ids.size();++j){
+                std::array<uint32_t,3> key{};
+                float xyz[3]{};
+                for(size_t axis=0;axis<key.size();++axis){
+                    const auto bits=little_u32(data.data()+i*50+12+j*12+axis*4);
+                    std::memcpy(&xyz[axis],&bits,sizeof(bits));
+                    if(!std::isfinite(xyz[axis]))
+                        throw std::runtime_error("non-finite binary STL vertex");
+                    // Point welding treats both encodings of zero as equal.
+                    key[axis]=xyz[axis]==0.0f?0:bits;
+                }
+                const auto [point,inserted]=unique_points.try_emplace(key,static_cast<uint32_t>(mesh.vertices.size()));
+                if(inserted){
+                    if(mesh.vertices.size()>=UINT32_MAX)
+                        throw std::runtime_error("binary STL mesh exceeds vertex index range");
+                    mesh.vertices.push_back({xyz[0],xyz[1],xyz[2]});
+                }
+                ids[j]=point->second;
+            }
+            if(ids[0]!=ids[1]&&ids[0]!=ids[2]&&ids[1]!=ids[2])
+                mesh.triangles.insert(mesh.triangles.end(),ids.begin(),ids.end());
+        }
+        read+=block;
+        if(progress)progress(progress_user,100+880*read/count);
+    }
+    struct stat current{},visible{};
+    if(::fstat(input.fd,&current)!=0||::stat(source.c_str(),&visible)!=0||
+       mesh_source_identity(original)!=mesh_source_identity(current)||current.st_size!=original.st_size||
+       mesh_source_identity(original)!=mesh_source_identity(visible)||visible.st_size!=original.st_size)
+        throw std::runtime_error("binary STL source changed during acquisition");
+    check_cancel(cancel,cancel_user);
+    if(mesh.triangles.empty())throw std::runtime_error("binary STL source has no triangles");
+    fingerprint=finish_mesh_source_digest(hash.get());
+    return mesh;
+}
+#endif
+
 MeshData triangle_mesh(vtkPolyData* poly) {
     if (!poly || !poly->GetPoints() || poly->GetNumberOfPoints()<=0)
         throw std::runtime_error("mesh source has no vertices");
@@ -342,6 +475,63 @@ MeshData triangle_mesh(vtkPolyData* poly) {
     return result;
 }
 } // namespace
+
+#if defined(__linux__)
+bool mesh_source_unchanged(const char* path_utf8,const MeshSourceSnapshot& snapshot) {
+    struct stat visible{};
+    return ::stat(path_utf8,&visible)==0&&same_mesh_source(visible,snapshot);
+}
+
+MeshSourceStatus mesh_source_snapshot(const char* path_utf8,MeshImportFormat format,
+    uint64_t max_source_bytes,uint64_t max_memory_bytes,MeshSourceSnapshot& output) {
+    try {
+        std::error_code ec;
+        const auto source=fs::u8path(path_utf8);
+        if(!fs::is_regular_file(source,ec)||ec)return MeshSourceStatus::NotFound;
+        const MeshSourceFile input(source);
+        struct stat original{};
+        if(::fstat(input.fd,&original)!=0||!S_ISREG(original.st_mode))
+            return MeshSourceStatus::NotFound;
+        MeshSourceSnapshot snapshot;
+        snapshot.size=static_cast<uint64_t>(original.st_size);
+        snapshot.identity=mesh_source_identity(original);
+        const uint64_t limit=max_source_bytes?max_source_bytes:default_max_source_bytes;
+        if(!snapshot.size||snapshot.size>limit||snapshot.size>UINT64_MAX/16)
+            return MeshSourceStatus::Range;
+
+        std::array<unsigned char,65536> bytes;
+        const auto first=static_cast<size_t>(std::min<uint64_t>(bytes.size(),snapshot.size));
+        input.read_exact(bytes.data(),first);
+        uint64_t estimate=snapshot.size*16;
+        if(format==MeshImportFormat::Stl&&first>=84){
+            const auto count=little_u32(bytes.data()+80);
+            if(count&&snapshot.size==84+uint64_t(count)*50)estimate=uint64_t(count)*640;
+        }
+        if(estimate>memory_budget(max_memory_bytes))return MeshSourceStatus::Range;
+        std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)> hash(EVP_MD_CTX_new(),EVP_MD_CTX_free);
+        if(!hash||EVP_DigestInit_ex(hash.get(),EVP_sha256(),nullptr)!=1)
+            return MeshSourceStatus::Invalid;
+        auto used=first;
+        for(uint64_t remaining=snapshot.size;;){
+            if(EVP_DigestUpdate(hash.get(),bytes.data(),used)!=1)return MeshSourceStatus::Invalid;
+            remaining-=used;
+            if(!remaining)break;
+            used=static_cast<size_t>(std::min<uint64_t>(bytes.size(),remaining));
+            input.read_exact(bytes.data(),used);
+        }
+        struct stat current{};
+        if(::fstat(input.fd,&current)!=0||!same_mesh_source(current,snapshot)||
+           !mesh_source_unchanged(path_utf8,snapshot))return MeshSourceStatus::Invalid;
+        snapshot.source_sha256_hex=finish_mesh_source_digest(hash.get());
+        output=std::move(snapshot);
+        return MeshSourceStatus::Ok;
+    } catch(const std::bad_alloc&) {
+        throw;
+    } catch(const std::exception&) {
+        return MeshSourceStatus::Invalid;
+    }
+}
+#endif
 
 MeshSourceStatus mesh_source_preflight(const char* path_utf8,MeshImportFormat format,
     uint64_t max_source_bytes,uint64_t max_memory_bytes,bool full_import,
@@ -398,6 +588,18 @@ bool import_mesh_file(const char* path_utf8, MeshImportFormat format,
         const uint64_t limit=max_source_bytes?max_source_bytes:default_max_source_bytes;
         if (!bytes || bytes>limit) throw std::runtime_error("mesh source is empty or exceeds source-byte limit");
         if (progress) progress(progress_user,100);
+#if defined(__linux__)
+        if(format==MeshImportFormat::Stl){
+            const auto count=binary_stl_count(source,bytes);
+            if(count){
+                output=read_binary_stl_snapshot(source,bytes,count,source_sha256_hex,
+                    cancel,cancel_user,progress,progress_user);
+                if(progress)progress(progress_user,990);
+                error.clear();
+                return true;
+            }
+        }
+#endif
         const std::string before=sha256_file(source,cancel,cancel_user);
         if (progress) progress(progress_user,300);
         if (format==MeshImportFormat::Obj) validate_obj_indices(source,cancel,cancel_user);

@@ -1,16 +1,18 @@
+# Exact Script Bridge operation decisions: dataset_scientific_profile_api_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Derived profile stored only in existing reserved Dataset Metadata API v1.
 namespace eval ::GX {variable datasetScientificProfileCache {};variable datasetScientificProfileBuilding 0}
 proc ::GX::datasetScientificProfileApiInfo {} {
     return {api_id DATASET_SCIENTIFIC_PROFILE_API_v1 api_version 1 profile_revision 2 operations {read discover build} row_budget 100000 value_budget 1024 value_bytes_max 1024 profile_value_bytes_max 2097152 scanned_variables_max 32 persistence dataset_metadata scientific_mutation 0}
 }
-proc ::GX::_datasetScientificProfileIdentity {id} {
+proc ::GX::_datasetScientificProfileIdentity {id {schema @load}} {
     # Normalize the existing v3 projection before reading its version fingerprint.
-    datasetVariableSchemaV3 $id
-    return [dict create content_identity [dict create dataset_id $id canonical_sha256 [datasetField $id canonical_sha256 {}] sha256 [datasetField $id sha256 {}]] scientific_schema_identity [graphSeriesPreparationIdentity $id]]
+    if {$schema eq {@load}} {set schema [datasetVariableSchemaV3 $id]}
+    return [dict create content_identity [dict create dataset_id $id canonical_sha256 [datasetField $id canonical_sha256 {}] sha256 [datasetField $id sha256 {}]] scientific_schema_identity [_graphSeriesPreparationIdentityWithSchema $id $schema]]
 }
 proc ::GX::_datasetScientificProfileReadRegistered {session id} {
-    set identity [_datasetScientificProfileIdentity $id]
+    set schema [datasetVariableSchemaV3 $id]
+    set identity [_datasetScientificProfileIdentity $id $schema]
     set result [dict merge [datasetScientificProfileApiInfo] $identity [dict create dataset_id $id status absent variables {} persistent 0]]
     set metadata [_datasetMetadataReadRegistered $session $id]
     if {![dict exists $metadata _gxtxt.framework.scientific_profile]} {return $result}
@@ -21,16 +23,20 @@ proc ::GX::_datasetScientificProfileReadRegistered {session id} {
         if {[dict get $profile api_id] ne "DATASET_SCIENTIFIC_PROFILE_API_v1" || [dict get $profile api_version]!=1} {error {Unsupported profile}}
         if {![dict exists $profile profile_revision] || [dict get $profile profile_revision]!=2} {error {Older categorical inventory revision; rebuild through CORE.}}
         foreach key {content_identity scientific_schema_identity} {if {[dict get $profile $key] ne [dict get $identity $key]} {error {Stale profile}}}
+        # Validate the declared schema once. Re-projecting it for each stored
+        # variable makes reopening a wide profile quadratic in its width.
+        set byId [_datasetSchemaV3VariableIndex $schema]
         if {[dict exists $profile summaries]} {
             if {[dict get $profile summary_revision]!=1 || [dict size [dict get $profile summaries]]>32 || [zlib crc32 [encoding convertto utf-8 [dict get $profile summaries]]] ne [dict get $profile summary_crc32]} {error {Invalid descriptive summary integrity/version}}
             dict for {vid s} [dict get $profile summaries] {
-                datasetVariableV3ById $id $vid
+                if {![dict exists $byId $vid]} {error "Dataset $id has no variable_id $vid"}
                 if {[dict get $s variable_id] ne $vid || [dict get $s status] ni {exact_coverage partial unsupported} || ![string is entier -strict [dict get $s observed]] || [dict get $s observed]<0 || [llength [dict get $s values]]>1024 || [string bytelength $s]>262144 || [dict get $s distinct_complete] ni {0 1}} {error {Invalid descriptive summary bounds}}
             }
         }
         # Invalid profiles are never used as an inventory.
         foreach d [dict get $profile variables] {
-            datasetVariableV3ById $id [dict get $d variable_id]
+            set vid [dict get $d variable_id]
+            if {![dict exists $byId $vid]} {error "Dataset $id has no variable_id $vid"}
             if {[llength [dict get $d values]]>1024 || [dict get $d complete] ni {0 1}} {error {Invalid profile bounds}}
         }
     } reason]} {return [dict merge $result [dict create status stale reason $reason]]}
@@ -40,34 +46,98 @@ proc ::GX::datasetScientificProfileRead {session id} {
     lassign [_datasetMetadataRequireDataset $session $id] session id
     return [_datasetScientificProfileReadRegistered $session $id]
 }
+# The built-in codec can supply a bounded inventory alongside its canonical
+# digest. Only the exact grouped publication may substitute that receipt.
+proc ::GX::_datasetScientificProfilePreparedCsv {session id schema} {
+    variable ::GX::CsvBatchPreparation::publication
+    if {![dict exists $publication inventories $id] ||
+        [dict get $publication session] ne $session || ![datasetAuthorityActive $session] ||
+        [dict get $publication channel] ne $::GX::datasetAuthorityChannel ||
+        [datasetProviderFor $id] ne {csv} ||
+        $::GX::datasetStorageProviderCommand(csv) ne {::GX::csvStorageProvider}} {return {}}
+    set evidence [dict get $publication inventories $id]
+    if {[dict get $evidence canonical_sha256] ne [datasetField $id canonical_sha256 {}]} {return {}}
+    set canonical [datasetResolvePath $session $id]
+    if {[dict get $evidence canonical] ne $canonical} {return {}}
+    set stamp [_datasetAccessPathStamp $canonical]
+    if {[dict get $evidence staged_identity] ne [lrange $stamp 0 3]} {return {}}
+    set extent [datasetField $id row_count -1]
+    if {![string is entier -strict $extent] || $extent<=0} {return {}}
+    set dimensions [_datasetScientificProfileDimensions $id $schema]
+    if {![llength $schema] || [llength $schema]>32 || [llength $schema]!=[llength $dimensions]} {return {}}
+    set position 0
+    foreach variable $schema {
+        incr position
+        if {[dict get $variable canonical_position] != $position || [dict get $variable dtype] ne {float64} ||
+            [dict get $variable value_kind] ne {number} || [dict get $variable decimal_separator] eq {,} ||
+            [dict get $variable axis_kind] ne {explicit} || [dict get $variable shape] ne $extent ||
+            [dict get $variable dimension_ids] ne {row}} {return {}}
+    }
+    set path [dict get $evidence path]
+    if {[file type $path] ne {file}} {return {}}
+    set fd [open $path rb]
+    try {set bytes [read $fd 1048577]} finally {close $fd}
+    if {[string length $bytes]>1048576} {return {}}
+    set command [auto_execok sha256sum]
+    if {$command eq {} || [lindex [exec -- {*}$command << $bytes] 0] ne [dict get $evidence sha256]} {return {}}
+    set lines [split $bytes \n]
+    set rows [expr {min($extent,100000)}]
+    if {[llength $lines] != $position+2 || [lindex $lines end] ne {} ||
+        [split [lindex $lines 0] \t] ne [list csv_numeric_inventory_v1 $rows]} {return {}}
+    set result {}
+    foreach d $dimensions line [lrange $lines 1 end-1] {
+        set fields [split $line \t]
+        set overflow [lindex $fields 0]
+        set values [lrange $fields 1 end]
+        if {$overflow ni {0 1} || ![llength $values] || [llength $values]>min(1024,$rows)} {return {}}
+        set truncated [expr {$overflow || $rows<$extent}]
+        dict set d values $values
+        dict set d complete [expr {!$truncated}]
+        dict set d truncated $truncated
+        dict set d scanned_rows $rows
+        lappend result $d
+    }
+    _datasetAccessCheckBinding [list $canonical $stamp]
+    return $result
+}
 proc ::GX::datasetScientificProfileDiscover {session id {rowBudget 100000} {valueBudget 1024}} {
     variable datasetScientificProfileCache
     lassign [_datasetMetadataRequireDataset $session $id] session id
     if {$session ne [sessionInspectionCurrentSession]} {error {Open the profile's Session first.}}
     if {![string is integer -strict $rowBudget] || $rowBudget<1 || $rowBudget>100000 || ![string is integer -strict $valueBudget] || $valueBudget<1 || $valueBudget>1024} {error {Profile budgets must be 1..100000 rows and 1..1024 values.}}
-    set identity [_datasetScientificProfileIdentity $id]
+    set schema [datasetVariableSchemaV3 $id]
+    set identity [_datasetScientificProfileIdentity $id $schema]
     set key [list [interactiveDocumentSessionToken] $session $id $identity $rowBudget $valueBudget]
     if {[dict exists $datasetScientificProfileCache $key]} {return [dict get $datasetScientificProfileCache $key]}
     # Keep only this Session's bounded latest per-Dataset identities, at most 32.
     dict for {old value} $datasetScientificProfileCache {
         if {[lindex $old 0] ne [lindex $key 0] || [lindex $old 2] eq $id} {dict unset datasetScientificProfileCache $old}
     }
-    set profile [dict merge [datasetScientificProfileApiInfo] $identity [dict create dataset_id $id status discovered persistent 0 row_budget $rowBudget value_budget $valueBudget variables [_datasetScientificProfileScan $id $rowBudget $valueBudget]]]
+    set variables {}
+    if {$rowBudget==100000 && $valueBudget==1024} {
+        catch {set variables [_datasetScientificProfilePreparedCsv $session $id $schema]}
+    }
+    if {$variables eq {}} {set variables [_datasetScientificProfileScan $id $rowBudget $valueBudget {} $schema]}
+    set profile [dict merge [datasetScientificProfileApiInfo] $identity [dict create dataset_id $id status discovered persistent 0 row_budget $rowBudget value_budget $valueBudget variables $variables]]
     if {[_datasetScientificProfileIdentity $id] ne $identity} {error {Dataset changed while discovering its profile.}}
     if {[dict size $datasetScientificProfileCache]>=32} {dict unset datasetScientificProfileCache [lindex [dict keys $datasetScientificProfileCache] 0]}
     dict set datasetScientificProfileCache $key $profile
     return $profile
 }
-proc ::GX::_datasetScientificProfileRefresh {session id} {
+proc ::GX::_datasetScientificProfileRefresh {session id {readBack 1} {updates {}}} {
     variable datasetScientificProfileBuilding
-    if {$datasetScientificProfileBuilding} return
+    if {$datasetScientificProfileBuilding} {
+        if {$updates ne {}} {_datasetFrameworkMetadataUpdate $session $id $updates {} 0}
+        return
+    }
     set datasetScientificProfileBuilding 1
     try {
         set profile [datasetScientificProfileDiscover $session $id]
         set encoded [binary encode base64 -maxlen 0 [encoding convertto utf-8 [dict remove $profile status persistent]]]
-        _datasetFrameworkMetadataUpdate $session $id [dict create scientific_profile $encoded]
+        dict set updates scientific_profile $encoded
+        _datasetFrameworkMetadataUpdate $session $id $updates {} 0
     } finally {set datasetScientificProfileBuilding 0}
-    return [datasetScientificProfileRead $session $id]
+    if {$readBack} {return [datasetScientificProfileRead $session $id]}
 }
 proc ::GX::datasetScientificProfileBuild {session id} {
     if {$::GX::DatasetPrivate::activeContext ne {}} {error {Profile persistence belongs to CORE publication or an explicit user operation.}}
@@ -83,10 +153,21 @@ proc ::GX::_datasetScientificProfileCommitCandidates {session registered ids} {
     set result {}
     foreach id $ids {
         set changed [expr {![dict exists $registered dataset.$id.id]}]
-        foreach name [array names ::GX::datasetRegistry "$id,*"] {
-            set field [string range $name [expr {[string length $id]+1}] end]
-            if {$field ni {canonical_sha256 sha256 variable_schema_api_version row_count storage_provider format path} && ![string match var* $field]} continue
-            if {![dict exists $registered dataset.$id.$field] || [dict get $registered dataset.$id.$field] ne $::GX::datasetRegistry($name)} {set changed 1;break}
+        if {!$changed} {
+            # Fresh outputs already need a profile. Group the pending Registry
+            # only if existing records actually need a scientific comparison.
+            if {[llength $ids] > 1 && ![info exists records]} {set records [datasetAuthorityRecord]}
+            if {![regexp {[][?*\,]} $id] && [info exists records] && [dict exists $records $id]} {
+                set names [lmap {name value} [dict get $records $id] {set name}]
+            } else {
+                # Preserve the original glob behavior for unusual legacy IDs.
+                set names [array names ::GX::datasetRegistry "$id,*"]
+            }
+            foreach name $names {
+                set field [string range $name [expr {[string length $id]+1}] end]
+                if {$field ni {canonical_sha256 sha256 variable_schema_api_version row_count storage_provider format path} && ![string match var* $field]} continue
+                if {![dict exists $registered dataset.$id.$field] || [dict get $registered dataset.$id.$field] ne $::GX::datasetRegistry($name)} {set changed 1;break}
+            }
         }
         # A profile with no dimensions is unnecessary, but stale formerly
         # categorical schemas get an empty replacement to invalidate old choices.

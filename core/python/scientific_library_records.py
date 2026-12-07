@@ -45,8 +45,8 @@ def _payload(record):
     import scientific_library_manager as manager
     return load(manager.storage_path(manager.managed_root(), record))
 
-def _entry(record, parameters):
-    entry = _payload(record)['entries'].get(parameters['entry_id'])
+def _entry(record, parameters, payload=None):
+    entry = (_payload(record) if payload is None else payload)['entries'].get(parameters['entry_id'])
     if entry is None or entry.get('tombstone'):
         raise ValueError('Library entry is absent or tombstoned')
     return entry
@@ -54,9 +54,11 @@ def _entry(record, parameters):
 def _provenance(entry):
     return dict(entry.get('provenance', {}), entry_revision=entry['revision'], content_sha256=entry['content_sha256'])
 
-def _page(record, parameters, query=''):
-    payload = _payload(record)
-    rows = [e for _,e in sorted(payload['entries'].items()) if not e.get('tombstone') and
+def _page(record, parameters, query='', payload=None):
+    if payload is None:
+        payload = _payload(record)
+    moved = record.get('entry_destinations', {})
+    rows = [e for key,e in sorted(payload['entries'].items()) if key not in moved and not e.get('tombstone') and
             query.casefold() in canonical(e).decode('utf-8').casefold()]
     identity = hashlib.sha256(canonical([record['payload_sha256'], query])).hexdigest()
     token = parameters.get('continuation', '')
@@ -74,8 +76,8 @@ def _page(record, parameters, query=''):
         result['continuation'] = identity + ':' + str(offset+limit)
     return result
 
-def list_entries(record, parameters, framework):
-    return _page(record, parameters)
+def list_entries(record, parameters, framework, *, payload=None):
+    return _page(record, parameters, payload=payload)
 
 def search_entries(record, parameters, framework):
     query = parameters['query']
@@ -83,8 +85,8 @@ def search_entries(record, parameters, framework):
         raise ValueError('Typed Library search expects text')
     return _page(record,parameters,query)
 
-def entry_info(record, parameters, framework):
-    entry = _entry(record, parameters)
+def entry_info(record, parameters, framework, *, payload=None):
+    entry = _entry(record, parameters, payload)
     return dict(entry_id=entry['entry_id'], content_contract=entry.get('content_contract',''),
         metadata=dict(entry['fields'], record_type=entry['record_type'], label=entry.get('label',''),
                       resources=entry.get('resources',[])), provenance=_provenance(entry))

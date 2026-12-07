@@ -17,6 +17,7 @@ namespace json_detail {
 class Reader {
     std::string_view input;
     std::size_t position=0,nodes=0;
+    std::size_t max_nodes,max_string_bytes;
     void space(){while(position<input.size()&&(input[position]==' '||input[position]=='\t'||input[position]=='\r'||input[position]=='\n'))++position;}
     bool take(char c){if(position<input.size()&&input[position]==c){++position;return true;}return false;}
     unsigned hex4(){unsigned code=0;for(unsigned i=0;i<4;++i){if(position==input.size())invalid("Truncated JSON Unicode escape");char c=input[position++];unsigned n;if(c>='0'&&c<='9')n=c-'0';else if(c>='a'&&c<='f')n=c-'a'+10;else if(c>='A'&&c<='F')n=c-'A'+10;else invalid("Invalid JSON Unicode escape");code=code*16+n;}return code;}
@@ -30,6 +31,7 @@ class Reader {
         if(!take('"'))invalid("JSON object keys and strings require quotes");
         std::string out;
         while(position<input.size()){
+            if(out.size()>max_string_bytes)invalid("JSON string exceeds the selected transport bound");
             unsigned char c=input[position++];
             if(c=='"')return out;
             if(c<32)invalid("Unescaped control character in JSON string");
@@ -77,7 +79,7 @@ class Reader {
         result.text=spelling=="-0"?"-0.0":std::string(spelling);return result;
     }
     Value value(unsigned depth){
-        if(depth>64||++nodes>262144)invalid("JSON graph exceeds native depth/node bound");
+        if(depth>64||++nodes>max_nodes)invalid("JSON graph exceeds native depth/node bound");
         space();if(position==input.size())invalid("Missing JSON value");
         if(input[position]=='"')return Value::string(string());
         if(take('{')){Value result=Value::object();space();if(take('}'))return result;for(;;){space();auto key=string();space();if(!take(':'))invalid("Missing JSON object colon");auto child=value(depth+1);if(!result.fields.emplace(key,std::move(child)).second)invalid("Duplicate JSON object key");result.field_order.push_back(std::move(key));space();if(take('}'))return result;if(!take(','))invalid("Missing JSON object comma");}}
@@ -86,7 +88,10 @@ class Reader {
         return number();
     }
 public:
-    explicit Reader(std::string_view source):input(source){if(input.size()>16777216)invalid("JSON transport exceeds 16 MiB");}
+    explicit Reader(std::string_view source,std::size_t node_limit=262144,std::size_t string_limit=16777216):input(source),max_nodes(node_limit),max_string_bytes(string_limit){
+        if(input.size()>16777216)invalid("JSON transport exceeds 16 MiB");
+        if(!max_nodes||max_nodes>262144||!max_string_bytes||max_string_bytes>16777216)invalid("Invalid JSON transport bounds");
+    }
     Value read(){auto result=value(0);space();if(position!=input.size())invalid("Trailing input after JSON value");return result;}
 };
 inline void quoted(std::string& output,const std::string& text){

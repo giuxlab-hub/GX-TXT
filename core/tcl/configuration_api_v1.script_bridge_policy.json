@@ -1,0 +1,300 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/configuration_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "register",
+      "decision": "HOST_ONLY",
+      "reason": "This operation mutates the authoritative host configuration schema/default registry, binds Module values/traces and may install trusted validators. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationRegister",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 23,
+        "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+        "owner_symbol": "::GX::configurationRegister",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 23,
+          "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+          "owner_symbol": "::GX::configurationRegister",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 23,
+            "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+      },
+      "body_sha256": "2e4f9cee781760c5d4a7395b93127c1bbcdba196ac552f63d7c950bdf8994d55",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "save",
+      "decision": "HOST_ONLY",
+      "reason": "This operation writes/replaces the host configuration.ini and may reapply runtime/storage settings, returning its actual filesystem path. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationSave",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 457,
+        "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+        "owner_symbol": "::GX::configurationSave",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 457,
+          "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+          "owner_symbol": "::GX::configurationSave",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 431,
+            "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+      },
+      "body_sha256": "f16eec1780d3331879091914175505fc87de9309b2d0a7cdf4be4fca912e11bc",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "set",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes persistent host user/module default values and synchronizes inherited Module values/preset policy and host subscribers. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationSet",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 189,
+        "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+        "owner_symbol": "::GX::configurationSet",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 189,
+          "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+          "owner_symbol": "::GX::configurationSet",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 163,
+            "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+      },
+      "body_sha256": "99a5827c112c663d961df7e8aaaa69a08b35b8c17320e516ed27f479d3763ae7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "fields",
+      "owner_symbol": "::GX::configurationFields",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing owner returns registered schema descriptors. The typed adapter returns every actual registered field ID with only descriptive group/label/type/scope/module keys/application, actual declared scopes and exact lexical min/max bounds. It drops all field defaults (including computed private paths), current/effective values, validator/structured-field/choices-provider command prefixes and other raw descriptor fields. No field-ID value whitelist, permission grant, validator execution or second Configuration registry is introduced.",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 178,
+        "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+        "owner_symbol": "::GX::configurationFields",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 178,
+          "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+          "owner_symbol": "::GX::configurationFields",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 152,
+            "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+      },
+      "body_sha256": "ad4f32c83f0c35a64704d5ed2a163d321f517f3ab7f1d069f18b37294e2d510f",
+      "owner_script_body_sha256": "5aa4c55398f4044f57d556c5703afb259b2bfd72a1350c371c46bb0bae60eb65",
+      "guarded_public_alternative": {
+        "api_id": "CONFIGURATION_API_v1",
+        "api_version": 1,
+        "provider_id": "configuration",
+        "operation": "fields",
+        "arguments": [],
+        "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+        "binding_source": {
+          "path": "core/script_bindings/configuration_metadata.py",
+          "line": 21,
+          "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+          "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONFIGURATION_API_v1",
+          "api_version": 1,
+          "provider_id": "configuration",
+          "operation": "fields",
+          "arguments": [],
+          "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+          "binding_source": {
+            "path": "core/script_bindings/configuration_metadata.py",
+            "line": 21,
+            "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+            "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source_evidence": [],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline18/RESULT.json",
+          "sha256": "eb0590b3f75389abc7140258980ecd1c6fb99e2537b8d7c296085609d7b780cd",
+          "qualification": "Actual before absence of three operations in Python and Octave",
+          "retained_client_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired29/RESULT.json",
+          "sha256": "b8275343e7bd6bbb5713ddab1a950d5a484f6c08248e94a48d3327bcf99964d3",
+          "qualification": "Actual Python/Octave real installed schemas/catalog; private current/default/path/callback omission, exact lexical bounds, persisted shortcut override distinct from declared F5, malformed/raw getter/invoke negatives and unchanged private Configuration file",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "1602041ed6442dbf86c2fd9e07a0cf92bdb140e8afbbf5b43ad060289090d2a2",
+            "octave_checks.m": "c3fe4331d196776b13977c62a789a885696d0339aa05fdcc43570b00f6ee8473"
+          }
+        }
+      ],
+      "task_id": "MAIN-EXPOSURE-0095"
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "get",
+      "owner_symbol": "::GX::configurationGet",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The full raw getter accepts any registered field ID and returns live authoritative configurationValues without a current-worker field/scope admission. This registry includes user runtime command choices and private storage/Library/Script paths; execution.nodes holds configured HTTPS endpoint, certificate/key-file references and logical remote Session descriptors. This is unfiltered host configuration value access, not immutable invocation metadata. The schema-only typed fields routes intentionally return no value/default and do not claim getter equivalence; no arbitrary list of supposedly public field values is invented.",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 183,
+        "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+        "owner_symbol": "::GX::configurationGet",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 183,
+          "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+          "owner_symbol": "::GX::configurationGet",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 157,
+            "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+        "citation_qualification": "Primary declaration bound to the literal-unchanged original owning command; stale inherited line number is not treated as current source."
+      },
+      "body_sha256": "cb76883d04dc98cdd648ab3eaf6982edd9d94624656bb52400e12d234b042b5a",
+      "owner_script_body_sha256": "55a4273378acd8afde87c75f56739cab3517d556586a84581cb06eb0ebc8054f",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 183,
+          "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+          "source_text": "    return [dict get $configurationValues $id]",
+          "owner_symbol": "::GX::configurationGet",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 186,
+            "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+            "source_text": "    return [dict get $configurationValues $id]",
+            "owner_symbol": "::GX::configurationGet",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/configuration_api_v1.tcl",
+              "line": 160,
+              "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc",
+              "source_text": "    return [dict get $configurationValues $id]"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "citation_qualification": "Supporting getter return quote qualified to its literal-unchanged original owner; the same text also occurs in the setter."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "citation_qualification": "Supporting getter return quote qualified to its literal-unchanged original owner; the same text also occurs in the setter."
+        },
+        {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "line": 317,
+          "sha256": "e42a938bfcc2882f6f2efb8cb2433b03ed73e72c9a7d9a77f5e5993d3ee34b0f",
+          "source_text": "        storage.temp_dir Storage {Temporary directory} path [file join $home .cache gxtxt_pipeline tmp] user \\",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/configuration_api_v1.tcl",
+            "line": 317,
+            "sha256": "90ec8e51a6fb1d8023171499a1b9a9f022e26922b4ec15a3e99837ea61c9d89b",
+            "source_text": "        storage.temp_dir Storage {Temporary directory} path [file join $home .cache gxtxt_pipeline tmp] user \\",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/configuration_api_v1.tcl",
+              "line": 291,
+              "sha256": "993f2576976e2d6a08ac8f15025d0db3c023fd94744bafd9e2ccf030c7a7c3dc",
+              "source_text": "        storage.temp_dir Storage {Temporary directory} path [file join $home .cache gxtxt_pipeline tmp] user \\"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/scientific_execution_remote.tcl",
+          "line": 12,
+          "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+          "source_text": "    foreach field {endpoint ca_file client_cert client_key session_id} {if {![dict exists $descriptor $field] || [dict get $descriptor $field] eq {}} {error \"Compute node requires '$field'\"}}"
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0096"
+    }
+  ]
+}

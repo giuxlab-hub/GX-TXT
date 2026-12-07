@@ -83,7 +83,7 @@ proc ::GX::ConfigurationPreviewComponents::_Project {information operational} {
 proc ::GX::ConfigurationPreviewComponents::_Matches {row query} {
     set query [string tolower [string trim $query]]
     if {$query eq {}} {return 1}
-    return [expr {[string first $query [string tolower "[dict get $row component_id] [dict get $row name] [dict get $row capabilities] [dict get $row readiness]"]]>-1}]
+    return [expr {[string first $query [string tolower "[dict get $row component_id] [dict get $row name] [dict get $row capabilities] [dict get $row dataset_contracts] [dict get $row readiness]"]]>-1}]
 }
 proc ::GX::ConfigurationPreviewComponents::_Display {value {empty {Not reported}}} {if {$value eq {}} {return $empty};return $value}
 proc ::GX::ConfigurationPreviewComponents::_Details {row} {

@@ -176,9 +176,9 @@ proc ::GX::DatasetCurveFit::_logPublishApply {w reference values} {
     if {[winfo exists $w.logPublish]} {destroy $w.logPublish}
 }
 proc ::GX::DatasetCurveFit::_logDetails {w} {
-    variable state
-    if {![dict exists $state($w,preview) statistical_results training context response_transform]} {error {Select or preview a fitted logarithmic response first}}
-    set statistics [dict get $state($w,preview) statistical_results training]
+    set report [_diagnosticReport $w]
+    if {![dict exists $report statistical_results training context response_transform]} {error {Select or preview a fitted logarithmic response first}}
+    set statistics [dict get $report statistical_results training]
     set content [::GX::StatisticsV1::report $statistics {n rmse r_squared dof}]
     set dialog $w.logDetails
     if {[winfo exists $dialog]} {destroy $dialog}

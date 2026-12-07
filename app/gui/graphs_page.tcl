@@ -52,7 +52,7 @@ proc ::GX::buildGraphsPage {} {
     grid $f.actionViewport -row 1 -column 0 -columnspan 2 -sticky ew -padx 5
     grid $f.actionScroll -row 2 -column 0 -columnspan 2 -sticky ew -padx 5
     raise $f.actions $f.actionViewport
-    ttk::label $f.actionNote -text "Rerender uses valid render caches where available. Axes... controls units, grid and panel axes. Clone... preserves the selected graph in Session-owned storage. Rendered-only Clones can be exported; presentation editing requires a scientific Clone."
+    ttk::label $f.actionNote -text "Rerender uses valid render caches where available. Axes... controls units, grid and panel axes. Clone... preserves the selected graph in Session-owned storage. Use is temporary for unmanaged PNGs. Registered Graph Use is saved with the Session; Clones store their own Use setting. Rendered-only Clones can be exported; presentation editing requires a scientific Clone."
     grid $f.actionNote -row 3 -column 0 -columnspan 2 -sticky w -padx 8 -pady {0 3}
     ttk::treeview $f.tree -columns {use module file} -show headings -selectmode browse
     $f.tree heading use -text "Use"; $f.tree column use -width 50 -anchor center -stretch 0

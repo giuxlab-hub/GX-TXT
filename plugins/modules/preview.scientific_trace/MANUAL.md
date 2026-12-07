@@ -19,3 +19,24 @@ and independent gates. Source/AST or generic headless Test alone is not runtime
 availability or scientific acceptance. Unavailable capabilities explicitly refuse.
 
 Version 1.0.1 places binding controls in the existing Source tab and compacts existing local paging controls. The default Plot uses the whole declared notebook page. Source, numerical data, handlers, role identities and SDK remain unchanged; actual shared CORE viewport behavior and independent acceptance are separate.
+
+
+## Script Bridge tab metadata
+
+The existing `VIEWER_DEVELOPMENT_API_v1` version1 core provider
+`viewer_development` exposes `preview_tabs("preview.scientific_trace", dataset_id)`.
+It returns the complete ordered original tab dictionaries from this installed
+Preview and the current execution's canonical Dataset. Dataset IDs use the
+original canonical owner validator, including valid leading digits and long IDs.
+The installed module selector keeps its existing128-character lexical bound.
+
+This metadata read does not mount the Preview, create widgets, launch its compiled
+runtime or grant scientific/source-write operations. The raw callback and typed
+route retain different missing-ID behavior: the original may return no tabs,
+while the typed route refuses an absent current Dataset. The signature has no
+held Session, revision or SHA argument and provides no atomic source certificate;
+source replacement between reads requires another current read. Associated-source
+pane availability does not establish that the associated code is current.
+No new `PREVIEW_COMPONENT_GUI_API_v1` Script registration is introduced.
+Full raw contract/transport and final installed/controller qualification remain
+separate from this guarded existing owner projection.

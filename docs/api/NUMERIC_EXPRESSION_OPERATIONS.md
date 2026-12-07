@@ -44,6 +44,10 @@ transport also caps the combined numeric control payload at 65536 values; script
 use existing typed binary transport for larger aggregate input. Output includes
 values, unit, dimensional receipt, expression and actual symbol identities.
 
+For a dimensionless `z`, `exprel(z)` evaluates `expm1(z)/z` with the
+analytic value 1 at zero. It uses the same finite-real operation as Numeric
+array evaluation and the same value kernel as declared fits.
+
 ## Canonical Dataset inputs
 
 Tcl: `::GX::NumericAPIv1::expressionDataset expression bindings parameters options`.

@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.functional-series.source.v1",
+  "version": "1.0.0",
+  "provider_id": "function.functional_series_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.formal-series-and-prefix.v1",
+  "rule_source_sha256": "074f725fdfb5accc8f86be9cdbac61b213bacf16474cde19832b83e372826472",
+  "backend_manifest": {
+    "path": "plugins/models/function.functional_series_v1/backend.json",
+    "sha256": "d324737fad80cc992da05eac0f13da0999b5c0ac2e505beab3209e2052915fca"
+  }
+}

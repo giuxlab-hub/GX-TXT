@@ -151,6 +151,12 @@ function out=gxtxt_numeric_declared_fit_v1(model,X,y,initial,opts)
       'max_seconds','strategy','loss','loss_scale'}
     receipt.(key{1})=opts.(key{1});
   endfor
+  % Optional receipt extension: old replacement native adapters remain valid.
+  if(isfield(native,'solver_objective_convention'))
+    for key={'solver_objective_convention','backend_summary_objective','backend_summary_objective_convention'}
+      receipt.(key{1})=native.(key{1});
+    endfor
+  endif
   receipt.linear_solver='dense_qr';receipt.jacobi_scaling=true;
   if(odr)
     receipt.linear_solver=native.linear_solver;

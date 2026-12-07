@@ -1,3 +1,4 @@
+# Script Bridge operation policy: plot_dataset_v4_consultation.script_bridge_policy.json (source evidence; runtime admission remains with shared registry).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Canonical, asynchronously prepared Curve Source consultation uses the same
 # public Plot v4 model, renderer, source guards and widget controller as plots.
@@ -215,6 +216,7 @@ proc ::GX::PlotDatasetAPIv4::widgetPointer {path operation x y {factor {}}} {
 
 proc ::GX::PlotDatasetAPIv4::widgetRetain {path reason} {
     variable widgets
+    _legendCancel $path
     set record [_widget $path 0]
     if {[dict exists $record pending]} {after cancel [dict get $record pending];dict unset record pending}
     if {[dict exists $record drag]} {dict unset record drag}

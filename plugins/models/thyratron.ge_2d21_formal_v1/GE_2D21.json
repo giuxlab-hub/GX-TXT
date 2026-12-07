@@ -1,0 +1,42 @@
+{
+  "schema": "gxtxt.p012.thyratron.chart_definition.v1",
+  "device": "2D21",
+  "electrodes": ["anode", "cathode", "control_grid_1", "shield_grid_2"],
+  "source": {
+    "title": "General Electric 2D21",
+    "printed_page": 3,
+    "pdf_page": 4,
+    "sha256": "77d8769602c4afb2f5752694ffc18bfb0b17591d53d6699de6de90619a5a806b",
+    "url": "https://giux-lab.it/wp-content/uploads/2026/09/2D21-farnell.pdf"
+  },
+  "fixed_conditions": [
+    {"quantity": "heater_voltage", "value": 6.3, "unit": "V"},
+    {"quantity": "shield_grid_voltage", "value": 0, "unit": "V"}
+  ],
+  "regimes": [
+    {
+      "id": "before_anode_conduction",
+      "panel": "upper",
+      "input": "grid_1_voltage",
+      "input_unit": "V",
+      "family_parameter": "anode_voltage",
+      "family_unit": "V",
+      "family_values": [25, 200, 400, 600],
+      "output": "grid_1_current",
+      "output_unit": "uA"
+    },
+    {
+      "id": "during_anode_conduction",
+      "panel": "lower",
+      "input": "grid_1_voltage",
+      "input_unit": "V",
+      "family_parameter": "anode_current",
+      "family_unit": "mA",
+      "family_values": [5, 25, 50, 100, 150, 200, 300],
+      "output": "grid_1_current",
+      "output_unit": "mA"
+    }
+  ],
+  "operations": ["inspect", "format_notation"],
+  "regime_selection": "explicit_reference_only"
+}

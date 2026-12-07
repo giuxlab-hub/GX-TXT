@@ -3,6 +3,12 @@
 #include "../../../plugins/modules/math.numeric/api/c/gxtxt_numeric_reductions_v1.h"
 #include "native_3d_scientific_figure_api_v1.h"
 #include <vtkCubeAxesActor.h>
+#include <vtkAxisActor.h>
+#include <vtkAxisFollower.h>
+#include <vtkContourTriangulator.h>
+#include <vtkPath.h>
+#include <vtkOpenGLState.h>
+#include <vtkOpenGLShaderCache.h>
 #include <vtkGL2PSExporter.h>
 #include <vtkStringArray.h>
 #include <vtkAxesActor.h>
@@ -10,6 +16,7 @@
 #include <vtkScalarBarActor.h>
 #include <vtkTextActor.h>
 #include <vtkTextProperty.h>
+#include <vtkTextRenderer.h>
 #include "native_3d_field_api_v1.h"
 #include "native_3d_animation_api_v1.h"
 #include "animation_lifecycle.hpp"
@@ -17,6 +24,7 @@
 #include "mesh_bridge_backend.hpp"
 #include "mesh_import_backend.hpp"
 #include "mesh_lod_backend.hpp"
+#include "display_lod_cache.hpp"
 #include "mesh_repeat_backend.hpp"
 #include "repeat_disk_cache_backend.hpp"
 #include "mesh_self_intersection_backend.hpp"
@@ -31,6 +39,7 @@
 #include <vtkCellArray.h>
 #include <vtkDataArray.h>
 #include <vtkDoubleArray.h>
+#include <vtkIdTypeArray.h>
 #include <vtkDataSet.h>
 #include <vtkFieldData.h>
 #include <vtkFollower.h>
@@ -54,6 +63,8 @@
 #include <vtkCellPicker.h>
 #include <vtkGeometryFilter.h>
 #include <vtkGlyph3DMapper.h>
+#include <vtkBitArray.h>
+#include <vtkMath.h>
 #include <vtkImageData.h>
 #include <vtkLookupTable.h>
 #include <vtkLight.h>
@@ -73,7 +84,24 @@
 #include <vtkRenderer.h>
 #include <vtkRendererCollection.h>
 #include <vtkOpenGLRenderer.h>
+#include <vtkDualDepthPeelingPass.h>
+#include <vtkTranslucentPass.h>
+#include <vtkShaderProperty.h>
+#include <vtkOpenGLFXAAFilter.h>
+#include <vtkOpenGLGlyph3DMapper.h>
+#include <vtkOpenGLGlyph3DHelper.h>
+#include <vtkOpenGLHelper.h>
+#include <vtkOpenGLIndexBufferObject.h>
+#include <vtkOpenGLVertexBufferObject.h>
+#include <vtkOpenGLVertexBufferObjectGroup.h>
+#include <vtkOpenGLVertexArrayObject.h>
+#include <vtkHausdorffDistancePointSetFilter.h>
 #include <vtkOpenGLRenderWindow.h>
+#ifdef __linux__
+#include <vtkGenericOpenGLRenderWindow.h>
+#include <dlfcn.h>
+#endif
+#include <vtkWeakPointer.h>
 #include <vtkOpenGLFramebufferObject.h>
 #include <vtkOpenGLRenderPass.h>
 #include <vtkInformation.h>
@@ -96,7 +124,6 @@
 #include <vtkVectorText.h>
 #include <vtkVolume.h>
 #include <vtkVolumeProperty.h>
-#include <vtkWindowToImageFilter.h>
 #include <vtk_glew.h>
 #ifdef GX3DE_WITH_OCCT
 #include "occt_brep_backend.hpp"
@@ -105,8 +132,10 @@
 #include <Standard_Version.hxx>
 #endif
 #include <openssl/evp.h>
+#include <png.h>
 #include <algorithm>
 #include <atomic>
+#include <future>
 #include <array>
 #include <chrono>
 #include <cstdio>
@@ -115,10 +144,12 @@
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
+#include <deque>
 #include <fstream>
 #include <limits>
 #include <queue>
 #include <memory>
+#include <numeric>
 #include <map>
 #include <mutex>
 #include <new>
@@ -177,8 +208,84 @@ template<class T> static gx3de_result retain(std::vector<T*>& list,T* value,T** 
     catch(const std::bad_alloc&) {delete value;return GX3DE_OUT_OF_MEMORY;}
 }
 using Mesh = gx3de_backend::MeshData;
-struct gx3de_engine { std::vector<gx3de_scene*> scenes; std::vector<gx3de_target*> targets;std::vector<gx3de_step_document*> step_documents;std::vector<gx3de_job*> jobs;std::vector<gx3de_texture*> textures; gx3de_graphics_policy graphics{sizeof(gx3de_graphics_policy),GX3DE_GRAPHICS_AUTO,GX3DE_LOD_FULL,0,GX3DE_LOD_MEDIUM,0,1,GX3DE_SHADOW_FULL,4000000,0,4096ull*1048576,8192ull*1048576,{sizeof(gx3de_render_quality),0,GX3DE_TRANSPARENCY_DEPTH_PEEL,0,{}},{}}; bool graphics_configured=false; std::string cache_namespace="default",disk_cache_root,scientific_disk_root;std::unordered_map<std::string,std::weak_ptr<const Mesh>> mesh_cache;std::unordered_map<std::string,std::weak_ptr<const gx3de_backend::ScientificData>> scientific_cache;uint64_t cache_hits=0,cache_misses=0,disk_hits=0,disk_misses=0,disk_invalid=0,disk_store_failures=0,scientific_disk_hits=0,scientific_disk_misses=0,scientific_disk_invalid=0,scientific_disk_store_failures=0,repeat_disk_hits=0,repeat_disk_misses=0,repeat_disk_invalid=0,repeat_disk_store_failures=0; };
-struct gx3de_scene { gx3de_engine* engine; std::vector<gx3de_object*> objects;std::vector<gx3de_particle_cloud*> particle_clouds;std::vector<gx3de_scientific_light*> scientific_lights;std::vector<gx3de_group*> groups;std::vector<gx3de_plane*> planes;std::vector<gx3de_anchor*> anchors;std::vector<gx3de_measurement*> measurements;std::vector<gx3de_section*> sections;std::vector<gx3de_profile*> profiles;std::vector<gx3de_marker*> markers;std::vector<gx3de_mesh_loops*> mesh_loops;std::vector<gx3de_repeat_result*> repeats;std::vector<gx3de_constraint*> constraints;std::vector<gx3de_view*> views; bool shadows_enabled=false; };
+
+class DisplayLodWriter {
+public:
+    ~DisplayLodWriter() {drain();}
+
+    void enqueue(const std::string& root,const gx3de_backend::MeshDiskCacheKey& key,
+                 std::shared_ptr<const Mesh> mesh,uint64_t limit) noexcept {
+        try {
+            std::lock_guard<std::mutex> guard(mutex_);
+            if(!worker_.joinable())worker_=std::thread([this]{consume();});
+            queue_.push_back({root,key,std::move(mesh),limit});
+            wake_.notify_one();
+        }catch(...){++failures;}
+    }
+
+    void drain() {
+        {
+            std::lock_guard<std::mutex> guard(mutex_);
+            stop_=true;
+        }
+        wake_.notify_one();
+        if(worker_.joinable())worker_.join();
+        std::lock_guard<std::mutex> guard(mutex_);
+        stop_=false;
+    }
+
+    std::atomic<uint64_t> failures{0};
+private:
+    struct Work {
+        std::string root;
+        gx3de_backend::MeshDiskCacheKey key;
+        std::shared_ptr<const Mesh> mesh;
+        uint64_t limit=0;
+    };
+    std::mutex mutex_;
+    std::condition_variable wake_;
+    std::deque<Work> queue_;
+    std::thread worker_;
+    bool stop_=false;
+
+    void consume() {
+        while(true){
+            Work entry;
+            {
+                std::unique_lock<std::mutex> guard(mutex_);
+                wake_.wait(guard,[this]{return stop_||!queue_.empty();});
+                if(queue_.empty())return;
+                entry=std::move(queue_.front());
+                queue_.pop_front();
+            }
+            // Derived graphics are reconstructible. Complete entries are
+            // published by atomic rename while the OS flushes dirty pages.
+            std::string error;
+            if(!gx3de_backend::mesh_disk_cache_store(entry.root.c_str(),entry.key,
+                                                    *entry.mesh,error,entry.limit,false))++failures;
+        }
+    }
+};
+
+struct gx3de_scientific_display_budgets {
+    uint64_t input_elements=8000000,surface_elements=16000000,volume_points=10000000;
+    uint64_t tube_lines=300000,tube_points=600000,sphere_glyphs=500000,vector_glyphs=200000;
+};
+
+static bool renderer_scientific_limit_exceeded(uint64_t elements,uint64_t budget) {
+    return budget&&elements>budget;
+}
+
+struct gx3de_overlay_resources {
+    uint64_t markers=32768,measurements=32768,gizmos=1024,segments=4000000;
+};
+struct gx3de_engine { gx3de_overlay_resources overlays;uint64_t glyph_batch_instances=0;uint32_t shadow_map_side=0;int maximum_peels=64; std::vector<gx3de_scene*> scenes; std::vector<gx3de_target*> targets;std::vector<gx3de_step_document*> step_documents;std::vector<gx3de_job*> jobs;std::vector<gx3de_texture*> textures; gx3de_graphics_policy graphics{sizeof(gx3de_graphics_policy),GX3DE_GRAPHICS_AUTO,GX3DE_LOD_FULL,0,GX3DE_LOD_MEDIUM,0,1,GX3DE_SHADOW_FULL,4000000,GX3DE_GPU_BUDGET_AUTO,4096ull*1048576,8192ull*1048576,{sizeof(gx3de_render_quality),0,GX3DE_TRANSPARENCY_DEPTH_PEEL,0,{}},{}}; gx3de_backend::DisplayLodCache display_lods; DisplayLodWriter display_lod_writer; uint64_t lod_preparation_workers=8,framebuffer_budget_bytes=1024ull*1048576; uint64_t texture_source_budget_bytes=512ull*1048576,texture_decode_budget_bytes=1024ull*1048576; gx3de_scientific_display_budgets scientific_display; gx3de_backend::ScientificSourceBudgets scientific_source; uint64_t brep_display_triangles=16000000,brep_display_bytes=2048ull*1048576; bool graphics_configured=false; uint64_t mesh_disk_payload=0,scientific_disk_payload=0; std::string cache_namespace="default",disk_cache_root,scientific_disk_root;std::unordered_map<std::string,std::weak_ptr<const Mesh>> mesh_cache;std::weak_ptr<const Mesh> recent_raw_mesh;std::string recent_raw_fingerprint;std::unordered_map<std::string,std::weak_ptr<const gx3de_backend::ScientificData>> scientific_cache;uint64_t cache_hits=0,cache_misses=0;
+    std::atomic<uint64_t> disk_hits{0},disk_misses{0},disk_invalid{0},disk_store_failures{0};
+    uint64_t scientific_disk_hits=0,scientific_disk_misses=0,scientific_disk_invalid=0,scientific_disk_store_failures=0,repeat_disk_hits=0,repeat_disk_misses=0,repeat_disk_invalid=0,repeat_disk_store_failures=0; };
+struct gx3de_scene { gx3de_engine* engine; std::vector<gx3de_object*> objects;std::vector<gx3de_particle_cloud*> particle_clouds;std::vector<gx3de_scientific_light*> scientific_lights;std::vector<gx3de_group*> groups;std::vector<gx3de_plane*> planes;std::vector<gx3de_anchor*> anchors;std::vector<gx3de_measurement*> measurements;std::vector<gx3de_section*> sections;std::vector<gx3de_profile*> profiles;std::vector<gx3de_marker*> markers;std::vector<gx3de_mesh_loops*> mesh_loops;std::vector<gx3de_repeat_result*> repeats;std::vector<gx3de_constraint*> constraints;std::vector<gx3de_view*> views; bool shadows_enabled=false; uint64_t object_revision=0,pose_revision=0;
+    std::vector<uintptr_t> pose_changes;
+    uint64_t pose_history_start=0;
+};
 struct gx3de_object { gx3de_scene* scene;std::shared_ptr<const Mesh> mesh;gx3de_mat4 transform;gx3de_object* parent=nullptr;bool visible=true;std::string fingerprint,source_sha256,derivation_fingerprint;std::shared_ptr<const gx3de_backend::ScientificData> scientific;double opacity=1.0,scientific_transmittance=-1.0;gx3de_scientific_field_roles field_roles{sizeof(gx3de_scientific_field_roles),0,-1,-1,-1,0,{}};
 gx3de_scientific_presentation presentation{sizeof(gx3de_scientific_presentation),GX3DE_COLORMAP_VIRIDIS,0,1,0,0,0,0,2000,{}};
 gx3de_field_volume_style volume_style{sizeof(gx3de_field_volume_style),0,0,1.0,0,0,{},{}};
@@ -190,6 +297,7 @@ uint32_t geometry_role=GX3DE_GEOMETRY_REGULAR;
 bool casts_shadows=true,receives_shadows=true;
 gx3de_object* projection_source=nullptr;gx3de_plane* projection_plane=nullptr;
 gx3de_brep_mesh_spec projection_tessellation{};bool projection_uses_tessellation=false;
+uint64_t pose_revision=0;
 #ifdef GX3DE_WITH_OCCT
 std::shared_ptr<gx3de_backend::BrepShape> brep;
 #endif
@@ -243,9 +351,62 @@ struct gx3de_job {gx3de_engine* engine=nullptr;gx3de_scene* scene=nullptr;std::s
     gx3de_object_style source_style{};
 };
 struct gx3de_constraint { gx3de_scene* scene;gx3de_constraint_spec spec;gx3de_mat4 fixed_transform;gx3de_constraint_spec_ex extended_spec{};bool extended=false; };
-struct gx3de_render_prop {vtkSmartPointer<vtkActor> actor;gx3de_object* object;uint32_t geometry_kind;gx3de_mat4 pose;gx3de_gizmo* gizmo=nullptr;uint32_t gizmo_handle=0;bool derived_lod=false;};
-struct gx3de_render_viewport {gx3de_viewport* viewport;vtkSmartPointer<vtkRenderer> renderer;vtkSmartPointer<vtkRenderer> navcube_renderer;vtkSmartPointer<vtkRenderer> orientation_renderer;vtkSmartPointer<vtkRenderer> figure_renderer;vtkSmartPointer<vtkCubeAxesActor> scientific_axes;std::vector<vtkSmartPointer<vtkActor>> navcube_actors;std::vector<gx3de_render_prop> props;std::vector<std::pair<vtkSmartPointer<vtkActor>,gx3de_object*>> texture_actors;std::vector<vtkSmartPointer<vtkActor>> overlay_actors;std::vector<std::pair<vtkSmartPointer<vtkVolume>,gx3de_object*>> volumes;};
-struct gx3de_target { gx3de_engine* engine;uint32_t width,height;std::vector<gx3de_viewport*> viewports;uint32_t native_kind=0;uint64_t native_id=0;uint32_t logical_width=0,logical_height=0,backend_preference=0;gx3de_render_quality quality{sizeof(gx3de_render_quality),0,GX3DE_TRANSPARENCY_DEPTH_PEEL,0,{}};uint32_t interaction_active=0;bool quality_explicit=false;std::unordered_map<std::string,std::shared_ptr<const Mesh>> display_lod_cache;vtkSmartPointer<vtkRenderWindow> window;std::vector<gx3de_render_viewport> rendered;std::vector<uint8_t> rgba;std::string diagnostic,render_key;std::thread::id render_owner=std::this_thread::get_id();uint64_t completed_frames=0,geometry_rebuild_frames=0,geometry_reuse_frames=0;uint64_t gpu_budget_bytes=0,gpu_estimated_bytes=0,gpu_last_rejected_bytes=0;std::shared_ptr<void> d3d_state; };
+struct gx3de_render_prop {vtkSmartPointer<vtkActor> actor;gx3de_object* object;uint32_t geometry_kind;gx3de_mat4 pose;gx3de_gizmo* gizmo=nullptr;uint32_t gizmo_handle=0;bool derived_lod=false;bool pending_draw=false;
+    bool instanced=false,instance_pose_dirty=false,pick_pose_dirty=false;
+    uint64_t object_pose_revision=0,applied_scene_pose_revision=0;
+    size_t instance_batch=SIZE_MAX;
+};
+struct gx3de_instance_batch {
+    std::array<vtkSmartPointer<vtkPolyData>,3> direct_sources;
+    vtkSmartPointer<vtkActor> actor;
+    vtkSmartPointer<vtkPolyData> instances;
+    vtkSmartPointer<vtkDoubleArray> orientations;
+    std::vector<size_t> props;
+    std::array<double,6> source_bounds{};
+    std::array<GLuint,3> source_index_counts{};
+    uint64_t indirect_mapper_gpu_bytes=0;
+    bool pose_changed=false;
+};
+struct gx3de_glyph_frustum;
+struct gx3de_translucent_caster {double opacity;unsigned ordinal;};
+struct gx3de_render_viewport {gx3de_viewport* viewport;vtkSmartPointer<vtkRenderer> renderer;vtkSmartPointer<vtkRenderer> navcube_renderer;vtkSmartPointer<vtkRenderer> orientation_renderer;vtkSmartPointer<vtkRenderer> figure_renderer;vtkSmartPointer<vtkRenderer> figure_foreground;vtkSmartPointer<vtkCubeAxesActor> scientific_axes;std::vector<vtkSmartPointer<vtkActor>> navcube_actors;std::vector<gx3de_render_prop> props;std::vector<std::pair<vtkSmartPointer<vtkActor>,gx3de_object*>> texture_actors;std::vector<vtkSmartPointer<vtkActor>> overlay_actors;std::vector<std::pair<vtkSmartPointer<vtkVolume>,gx3de_object*>> volumes;
+    unsigned glyph_batch_width=128;
+    std::unordered_map<vtkProp*,gx3de_translucent_caster> translucent_casters;
+    std::unordered_set<vtkProp*> shadow_excluded_actors;
+    std::vector<vtkActor*> shadow_nonreceivers,shadow_translucent_actors;
+    uint64_t indexed_shadow_revision=UINT64_MAX;
+    uint32_t indexed_shadow_policy=UINT32_MAX;
+    std::unordered_set<vtkProp*> mobile_shadow_casters;
+    uint64_t shadow_presentation_revision=0;
+    bool may_update_rigid_poses=false;
+    uint64_t scene_pose_revision=0;
+    std::unordered_multimap<uintptr_t,size_t> pose_dependents;
+    std::vector<gx3de_instance_batch> instance_batches;
+    std::shared_ptr<gx3de_glyph_frustum> glyph_frustum;
+    std::unordered_map<const vtkImageData*,vtkSmartPointer<vtkTexture>> uploaded_textures;
+    std::unordered_map<vtkPolyData*,vtkSmartPointer<vtkPolyData>> instance_prototypes;
+    struct ReducedPrototype {
+        vtkSmartPointer<vtkPolyData> poly;
+        double diameter=0;
+        double sampled_surface_error=0;
+        uint64_t upload_bytes=0;
+    };
+    std::unordered_map<const Mesh*,std::array<ReducedPrototype,2>> adaptive_prototypes;
+};
+struct gx3de_target { gx3de_engine* engine;uint32_t width,height;std::vector<gx3de_viewport*> viewports;uint32_t native_kind=0;uint64_t native_id=0;uint32_t logical_width=0,logical_height=0,backend_preference=0;gx3de_render_quality quality{sizeof(gx3de_render_quality),0,GX3DE_TRANSPARENCY_DEPTH_PEEL,0,{}};uint32_t interaction_active=0;bool quality_explicit=false;vtkSmartPointer<vtkRenderWindow> window;std::vector<gx3de_render_viewport> rendered;std::vector<uint8_t> rgba;std::string diagnostic,render_key,render_key_scratch,last_export_receipt;
+    vtkMTimeType capabilities_context=0;
+    std::string gl_capabilities,gl_adapter,gl_driver;
+    bool gl_device_parsed=false,gl_software_adapter=false,gl_named_renderer=false;
+std::thread::id render_owner=std::this_thread::get_id();uint64_t completed_frames=0,geometry_rebuild_frames=0,geometry_reuse_frames=0;uint64_t gpu_budget_bytes=0,gpu_estimated_bytes=0,gpu_last_rejected_bytes=0;uint64_t gl_dedicated_vram_bytes=0;bool gl_vram_detected=false;
+    uint32_t largest_shadow_map_side=0;
+    uint32_t gl_max_framebuffer_width=0,gl_max_framebuffer_height=0,gl_max_texture_size=0,gl_max_compute_width=0;
+    uint32_t largest_texture_side=0;
+    uint64_t glyph_mask_gpu_bytes=0,indirect_glyph_gpu_bytes=0,shadow_retained_depth_gpu_bytes=0;
+bool gpu_estimate_matches_render_key=false;
+    vtkSmartPointer<vtkUnsignedCharArray> readback_pixels;
+    bool defer_readback=false,readback_pending=false;
+    void invalidate_frame(){rgba.clear();readback_pending=false;}
+   std::shared_ptr<void> d3d_state; };
 struct gx3de_view { gx3de_scene* scene;gx3de_camera camera{};double orthographic_height=0;gx3de_plane* working_plane=nullptr;gx3de_anchor* selection=nullptr;std::array<gx3de_view_clip_plane,GX3DE_MAX_VIEW_CLIP_PLANES> clips{};gx3de_view_interaction interaction{};std::vector<gx3de_viewport*> viewports;
     gx3de_scientific_figure figure{};
     std::array<std::vector<std::string>,3> figure_axis_labels;
@@ -267,11 +428,33 @@ struct gx3de_gizmo {gx3de_view* view;gx3de_gizmo_spec spec{};uint32_t hover=0,ac
     gx3de_mat4 initial_local{},initial_world{};gx3de_vec3 pivot{},basis[3]{},start_point{};
     gx3de_vec3 drag_normal{},translation_world{};double angle=0;
     std::vector<std::pair<gx3de_object*,gx3de_mat4>> initial_scene_poses;};
-struct gx3de_viewport { gx3de_target* target;gx3de_view* view;uint32_t x,y,width,height; };
+struct gx3de_viewport { gx3de_target* target;gx3de_view* view;uint32_t x,y,width,height;
+    uint64_t object_revision=UINT64_MAX;
+    bool scientific_objects=false;
+    std::vector<gx3de_object*> detailed_object_keys;
+};
 struct gx3de_view_manipulation {gx3de_viewport* viewport;uint32_t target,slot,action,handle,start_x,start_y;
     gx3de_plane* plane=nullptr;gx3de_vec3 origin{},normal{},u{},forward{};
     gx3de_view_clip_plane clip{};gx3de_view_clip_box box{};};
 static gx3de_mat4 world(const gx3de_object* object) { return object->parent?product(world(object->parent),object->transform):object->transform; }
+// Renderer-visible object definitions change independently of their poses.
+static void scene_object_modified(gx3de_scene* scene) noexcept {
+    ++scene->object_revision;
+}
+static void scene_object_set_pose(gx3de_object* object,const gx3de_mat4& pose) noexcept {
+    object->transform=pose;
+    ++object->pose_revision;
+    auto* scene=object->scene;
+    ++scene->pose_revision;
+    if(!scene->pose_changes.empty())scene->pose_changes[scene->pose_revision%scene->pose_changes.size()]=
+        reinterpret_cast<uintptr_t>(object);
+}
+static gx3de_result retain_scene_object(gx3de_object* object,gx3de_object** out) {
+    auto* scene=object->scene;
+    const auto status=retain(scene->objects,object,out);
+    if(status==GX3DE_OK)scene_object_modified(scene);
+    return status;
+}
 static Mesh placed_mesh(const gx3de_object* object) {Mesh result=*object->mesh;auto m=world(object);for(auto& vertex:result.vertices)vertex=apply(m,vertex);return result;}
 struct gx3de_beam_exit {double distance,transmittance;};
 static bool scientific_light_valid(const gx3de_scientific_light_spec* s){
@@ -347,7 +530,28 @@ static void remove_view(gx3de_view* p) { while(!p->viewports.empty())remove_view
     for(auto* gizmo:p->gizmos){if(gizmo->active)gx3de_gizmo_end(gizmo,0);delete gizmo;}
     for(size_t i=0;i<p->scene->markers.size();)if(p->scene->markers[i]->view==p){delete p->scene->markers[i];p->scene->markers.erase(p->scene->markers.begin()+i);}else ++i;
     erase_ptr(p->scene->views,p);delete p; }
-static void remove_target(gx3de_target* p) { while(!p->viewports.empty())remove_viewport(p->viewports.back());erase_ptr(p->engine->targets,p);delete p; }
+#include "native_3d_egl_context.inc"
+static void target_release_viewport_renderers(gx3de_target* target) {
+#ifdef __linux__
+    if(target->window)renderer_leave_device_context(target->window);
+#endif
+    if(target->window)for(auto& rv:target->rendered){
+        target->window->RemoveRenderer(rv.renderer);
+        if(rv.navcube_renderer)target->window->RemoveRenderer(rv.navcube_renderer);
+        if(rv.orientation_renderer)target->window->RemoveRenderer(rv.orientation_renderer);
+        if(rv.figure_renderer)target->window->RemoveRenderer(rv.figure_renderer);
+        if(rv.figure_foreground)target->window->RemoveRenderer(rv.figure_foreground);
+    }
+    target->rendered.clear();
+}
+static void remove_target(gx3de_target* p) {
+    // Release render resources while their target, GL context and viewport
+    // handles still exist. The render passes return their optional GPU usage.
+    target_release_viewport_renderers(p);
+    while(!p->viewports.empty())remove_viewport(p->viewports.back());
+    erase_ptr(p->engine->targets,p);
+    delete p;
+}
 static void remove_job(gx3de_job* job) {job->cancel.store(true);if(job->worker.joinable())job->worker.join();erase_ptr(job->engine->jobs,job);delete job;}
 static void remove_scene(gx3de_scene* s) {
     for(size_t i=0;i<s->engine->jobs.size();){auto job=s->engine->jobs[i];if(job->scene==s)remove_job(job);else ++i;}
@@ -384,15 +588,43 @@ static std::string sha256_source_file(const std::filesystem::path& path) {
     for(size_t i=0;i<32;++i){result[2*i]=hex[digest[i]>>4];result[2*i+1]=hex[digest[i]&15];}return result;
 }
 static bool digest_u64(EVP_MD_CTX* ctx,uint64_t value) {unsigned char b[8];for(int i=0;i<8;++i)b[i]=static_cast<unsigned char>(value>>(8*i));return EVP_DigestUpdate(ctx,b,8)==1;}
-static std::string fingerprint(const Mesh& mesh,const std::string& space) {
+static std::string fingerprint_mesh_arrays(const gx3de_vec3* vertices,size_t point_count,
+    const uint32_t* indices,size_t index_count,const std::string& space) {
     std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(),EVP_MD_CTX_free);if(!ctx||EVP_DigestInit_ex(ctx.get(),EVP_sha256(),nullptr)!=1)return {};
     static constexpr char tag[]="GX3DE_MESH_v1";if(EVP_DigestUpdate(ctx.get(),tag,sizeof(tag))!=1||!digest_u64(ctx.get(),space.size())||EVP_DigestUpdate(ctx.get(),space.data(),space.size())!=1)return {};
-    if(!digest_u64(ctx.get(),mesh.vertices.size())||!digest_u64(ctx.get(),mesh.triangles.size()))return {};
-    for(auto p:mesh.vertices)for(double value:{p.x,p.y,p.z}){uint64_t bits;std::memcpy(&bits,&value,8);if(!digest_u64(ctx.get(),bits))return {};}
-    for(auto index:mesh.triangles)if(!digest_u64(ctx.get(),index))return {};
+    if(!digest_u64(ctx.get(),point_count)||!digest_u64(ctx.get(),index_count))return {};
+    constexpr uint16_t endian=1;
+    const bool little_endian=*reinterpret_cast<const unsigned char*>(&endian)==1;
+    if(little_endian&&sizeof(gx3de_vec3)==3*sizeof(double)){
+        // The canonical stream stores consecutive binary64 XYZ triples.
+        // On this layout, feed their existing storage to the digest.
+        if(point_count&&EVP_DigestUpdate(ctx.get(),vertices,
+                point_count*sizeof(gx3de_vec3))!=1)return {};
+    }else{
+        for(size_t i=0;i<point_count;++i)for(double value:{vertices[i].x,vertices[i].y,vertices[i].z}){
+            uint64_t bits;
+            std::memcpy(&bits,&value,sizeof bits);
+            if(!digest_u64(ctx.get(),bits))return {};
+        }
+    }
+    // Index fields in the established fingerprint are 64 bit, even though
+    // the in-memory topology uses 32-bit indices.
+    if(little_endian){
+        std::array<uint64_t,8192> block;
+        for(size_t first=0;first<index_count;){
+            const auto used=std::min(block.size(),index_count-first);
+            std::copy_n(indices+first,used,block.begin());
+            if(EVP_DigestUpdate(ctx.get(),block.data(),used*sizeof(block.front()))!=1)return {};
+            first+=used;
+        }
+    }else for(size_t i=0;i<index_count;++i)if(!digest_u64(ctx.get(),indices[i]))return {};
     unsigned char digest[EVP_MAX_MD_SIZE];unsigned int digest_size=0;if(EVP_DigestFinal_ex(ctx.get(),digest,&digest_size)!=1||digest_size!=32)return {};
     static constexpr char hex[]="0123456789abcdef";std::string out(64,'0');
     for(size_t i=0;i<32;++i){out[i*2]=hex[digest[i]>>4];out[i*2+1]=hex[digest[i]&15];}return out;
+}
+static std::string fingerprint(const Mesh& mesh,const std::string& space) {
+    return fingerprint_mesh_arrays(mesh.vertices.data(),mesh.vertices.size(),
+        mesh.triangles.data(),mesh.triangles.size(),space);
 }
 static std::string repeat_fingerprint(const std::string& source,uint64_t triangle) {
     std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(),EVP_MD_CTX_free);
@@ -424,12 +656,33 @@ static std::string projection_fingerprint(const gx3de_object* source,const gx3de
     for(size_t i=0;i<32;++i){out[2*i]=hex[digest[i]>>4];out[2*i+1]=hex[digest[i]&15];}
     return out;
 }
-static gx3de_result retain_mesh(gx3de_scene* s,Mesh&& source,gx3de_object** out) {
-    try {auto* engine=s->engine;auto key=fingerprint(source,engine->cache_namespace);if(key.empty())return GX3DE_OUT_OF_MEMORY;std::shared_ptr<const Mesh> mesh;
-        auto it=engine->mesh_cache.find(key);if(it!=engine->mesh_cache.end())mesh=it->second.lock();
-        if(mesh)++engine->cache_hits;else {mesh=std::make_shared<Mesh>(std::move(source));engine->mesh_cache[key]=mesh;++engine->cache_misses;}
-        auto o=new gx3de_object{s,std::move(mesh),identity()};o->fingerprint=key;return retain(s->objects,o,out);}
-    catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
+static gx3de_result retain_mesh_instance(gx3de_scene* scene,std::shared_ptr<const Mesh> mesh,
+        std::string fingerprint,gx3de_object** out) {
+    auto* object=new gx3de_object{scene,std::move(mesh),identity()};
+    object->fingerprint=std::move(fingerprint);
+    return retain_scene_object(object,out);
+}
+template<class CreateMesh>
+static gx3de_result retain_mesh_by_key(gx3de_scene* scene,std::string fingerprint,
+        CreateMesh create_mesh,gx3de_object** out) {
+    if(fingerprint.empty())return GX3DE_OUT_OF_MEMORY;
+    auto* engine=scene->engine;
+    std::shared_ptr<const Mesh> mesh;
+    const auto found=engine->mesh_cache.find(fingerprint);
+    if(found!=engine->mesh_cache.end())mesh=found->second.lock();
+    if(mesh)++engine->cache_hits;
+    else {
+        mesh=create_mesh();
+        engine->mesh_cache[fingerprint]=mesh;
+        ++engine->cache_misses;
+    }
+    return retain_mesh_instance(scene,std::move(mesh),std::move(fingerprint),out);
+}
+static gx3de_result retain_mesh(gx3de_scene* scene,Mesh&& source,gx3de_object** out) {
+    try {
+        return retain_mesh_by_key(scene,fingerprint(source,scene->engine->cache_namespace),
+            [&]{return std::make_shared<Mesh>(std::move(source));},out);
+    }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
 static gx3de_result retain_scientific(gx3de_scene* s,gx3de_backend::ScientificData&& source,gx3de_object** out) {
     try {
@@ -445,7 +698,7 @@ static gx3de_result retain_scientific(gx3de_scene* s,gx3de_backend::ScientificDa
         o->fingerprint=data->fingerprint_sha256_hex;
         o->source_sha256=data->source_sha256_hex;
         o->scientific=std::move(data);
-        return retain(s->objects,o,out);
+        return retain_scene_object(o,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
 static void job_event_locked(gx3de_job* job,gx3de_job_state state,uint64_t progress_permille) {
@@ -460,6 +713,10 @@ static void import_progress(void* user,uint64_t progress_permille) {
     std::lock_guard<std::mutex> lock(job->mutex);
     if(job->state==GX3DE_JOB_RUNNING&&!job->cancel.load()&&progress_permille>job->progress_permille)
         job_event_locked(job,GX3DE_JOB_RUNNING,progress_permille);
+}
+#include "native_3d_vector_export_impl.inc"
+const gx3de_backend::ScientificSourceBudgets& gx3de_backend::scientific_scene_budgets(const gx3de_scene* scene) {
+    return scene->engine->scientific_source;
 }
 extern "C" {
 gx3de_result gx3de_get_info(gx3de_info* p) { if(!p||p->struct_size<sizeof(gx3de_info))return GX3DE_RANGE;*p={sizeof(gx3de_info),GX3DE_ABI_VERSION,GX3DE_CAP_SCENE|GX3DE_CAP_MESH|GX3DE_CAP_PLANE|GX3DE_CAP_MEASUREMENT|GX3DE_CAP_HEADLESS_TARGET|GX3DE_CAP_HIERARCHY|GX3DE_CAP_MESH_DIAGNOSTICS|GX3DE_CAP_MESH_APPEND|GX3DE_CAP_MESH_SECTION|GX3DE_CAP_MESH_PREP|GX3DE_CAP_CONSTRAINT_BASIC|GX3DE_CAP_CACHE_FINGERPRINT|GX3DE_CAP_EXTENDED_ANCHOR|GX3DE_CAP_EXTENDED_MEASUREMENT|GX3DE_CAP_MESH_CLIP|GX3DE_CAP_MESH_CAPPED_CLIP|GX3DE_CAP_MESH_BOUNDARY|GX3DE_CAP_GROUP|GX3DE_CAP_CHAINED_PROFILE|GX3DE_CAP_MESH_IMPORT|GX3DE_CAP_MESH_PREVIEW|GX3DE_CAP_MESH_MEMORY_BUDGET|GX3DE_CAP_MESH_LOD|GX3DE_CAP_MESH_REPEATS|GX3DE_CAP_MESH_LOOPS|GX3DE_CAP_MESH_STITCH|GX3DE_CAP_MESH_ORIENT|GX3DE_CAP_MESH_SELF_INTERSECTION|GX3DE_CAP_RIGID_ALIGNMENT|GX3DE_CAP_ASYNC_MESH_IMPORT|GX3DE_CAP_EXTENDED_CONSTRAINTS
@@ -508,20 +765,31 @@ gx3de_result gx3de_get_capabilities(uint32_t group,gx3de_capability_set* out) {
 const char* gx3de_result_name(gx3de_result r) { static const char* names[]={"OK","INVALID_ARGUMENT","OUT_OF_MEMORY","NOT_FOUND","UNSUPPORTED","RANGE","WRONG_OWNER","DEGENERATE"};return unsigned(r)<8?names[r]:"UNKNOWN"; }
 gx3de_result gx3de_engine_create(gx3de_engine** out) { if(!out)return GX3DE_INVALID_ARGUMENT;*out=new(std::nothrow) gx3de_engine;return *out?GX3DE_OK:GX3DE_OUT_OF_MEMORY; }
 void gx3de_engine_destroy(gx3de_engine* e) { if(!e)return;while(!e->jobs.empty())remove_job(e->jobs.back());while(!e->targets.empty())remove_target(e->targets.back());while(!e->scenes.empty())remove_scene(e->scenes.back());for(auto doc:e->step_documents)delete doc;for(auto texture:e->textures)delete texture;delete e; }
-gx3de_result gx3de_engine_set_cache_namespace(gx3de_engine* e,const char* name) {if(!e||!valid_utf8(name))return GX3DE_INVALID_ARGUMENT;try{e->cache_namespace=name;e->mesh_cache.clear();e->scientific_cache.clear();e->cache_hits=e->cache_misses=0;return GX3DE_OK;}catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}}
+gx3de_result gx3de_engine_set_cache_namespace(gx3de_engine* e,const char* name) {if(!e||!valid_utf8(name))return GX3DE_INVALID_ARGUMENT;try{e->cache_namespace=name;e->mesh_cache.clear();e->recent_raw_mesh.reset();e->recent_raw_fingerprint.clear();e->scientific_cache.clear();e->cache_hits=e->cache_misses=0;return GX3DE_OK;}catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}}
 gx3de_result gx3de_engine_cache_stats(gx3de_engine* e,gx3de_cache_stats* out) {if(!e||!out||out->struct_size<sizeof(gx3de_cache_stats))return GX3DE_INVALID_ARGUMENT;*out={sizeof(gx3de_cache_stats),0,e->mesh_cache.size(),e->cache_hits,e->cache_misses,{}};return GX3DE_OK;}
+gx3de_result gx3de_engine_disk_cache_payload_limits_set(gx3de_engine* engine,uint64_t mesh_bytes,uint64_t scientific_bytes) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->mesh_disk_payload=mesh_bytes;
+    engine->scientific_disk_payload=scientific_bytes;
+    return GX3DE_OK;
+}
+static uint64_t mesh_cache_limit(const gx3de_engine* engine,uint64_t output_bytes=0) {
+    return output_bytes&&engine->mesh_disk_payload?std::min(output_bytes,engine->mesh_disk_payload):
+        std::max(output_bytes,engine->mesh_disk_payload);
+}
 gx3de_result gx3de_engine_set_mesh_cache_root(gx3de_engine* e,const char* path) {
     if(!e)return GX3DE_INVALID_ARGUMENT;if(path&&!valid_utf8(path,4096))return GX3DE_INVALID_ARGUMENT;
 #ifdef _WIN32
     if(path)return GX3DE_UNSUPPORTED;
 #endif
-    try {e->disk_cache_root=path?path:"";e->disk_hits=e->disk_misses=e->disk_invalid=e->disk_store_failures=0;
+    try {e->display_lod_writer.drain();e->display_lod_writer.failures=0;
+        e->disk_cache_root=path?path:"";e->disk_hits=e->disk_misses=e->disk_invalid=e->disk_store_failures=0;
         e->repeat_disk_hits=e->repeat_disk_misses=e->repeat_disk_invalid=e->repeat_disk_store_failures=0;return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
 gx3de_result gx3de_engine_disk_cache_stats(gx3de_engine* e,gx3de_disk_cache_stats* out) {
     if(!e||!out||out->struct_size<sizeof(gx3de_disk_cache_stats))return GX3DE_INVALID_ARGUMENT;
-    *out={sizeof(gx3de_disk_cache_stats),uint32_t(!e->disk_cache_root.empty()),e->disk_hits,e->disk_misses,e->disk_invalid,e->disk_store_failures,{}};return GX3DE_OK;
+    *out={sizeof(gx3de_disk_cache_stats),uint32_t(!e->disk_cache_root.empty()),e->disk_hits,e->disk_misses,e->disk_invalid,e->disk_store_failures+e->display_lod_writer.failures.load(),{}};return GX3DE_OK;
 }
 gx3de_result gx3de_engine_repeat_cache_stats(gx3de_engine* e,gx3de_disk_cache_stats* out) {
     if(!e||!out||out->struct_size<sizeof(gx3de_disk_cache_stats))return GX3DE_INVALID_ARGUMENT;
@@ -641,12 +909,12 @@ gx3de_result gx3de_particle_cloud_visible_set(gx3de_particle_cloud* c,uint32_t v
     if(!c||v>1)return GX3DE_INVALID_ARGUMENT;c->visible=v!=0;return GX3DE_OK;}
 gx3de_result gx3de_particle_cloud_visible_get(gx3de_particle_cloud* c,uint32_t* v){
     if(!c||!v)return GX3DE_INVALID_ARGUMENT;*v=c->visible;return GX3DE_OK;}
-gx3de_result gx3de_group_create(gx3de_scene* s,gx3de_group** out) {if(!s||!out)return GX3DE_INVALID_ARGUMENT;auto node=new(std::nothrow) gx3de_object{s,nullptr,identity()};if(!node)return GX3DE_OUT_OF_MEMORY;gx3de_object* retained=nullptr;auto r=retain(s->objects,node,&retained);if(r!=GX3DE_OK)return r;
+gx3de_result gx3de_group_create(gx3de_scene* s,gx3de_group** out) {if(!s||!out)return GX3DE_INVALID_ARGUMENT;auto node=new(std::nothrow) gx3de_object{s,nullptr,identity()};if(!node)return GX3DE_OUT_OF_MEMORY;gx3de_object* retained=nullptr;auto r=retain_scene_object(node,&retained);if(r!=GX3DE_OK)return r;
     auto group=new(std::nothrow) gx3de_group{s,node};r=retain(s->groups,group,out);if(r!=GX3DE_OK)gx3de_object_destroy(node);return r;}
 gx3de_result gx3de_group_destroy(gx3de_group* g) {if(!g)return GX3DE_INVALID_ARGUMENT;erase_ptr(g->scene->groups,g);gx3de_object_destroy(g->node);delete g;return GX3DE_OK;}
 gx3de_result gx3de_group_add(gx3de_group* g,gx3de_object* o) {if(!g||!o)return GX3DE_INVALID_ARGUMENT;if(g->scene!=o->scene)return GX3DE_WRONG_OWNER;if(o==g->node)return GX3DE_INVALID_ARGUMENT;for(auto p=g->node;p;p=p->parent)if(p==o)return GX3DE_INVALID_ARGUMENT;
-    gx3de_mat4 inverse;if(!inverse_affine(world(g->node),inverse))return GX3DE_DEGENERATE;auto pose=world(o);o->parent=g->node;o->transform=product(inverse,pose);return GX3DE_OK;}
-gx3de_result gx3de_group_remove(gx3de_group* g,gx3de_object* o) {if(!g||!o)return GX3DE_INVALID_ARGUMENT;if(g->scene!=o->scene)return GX3DE_WRONG_OWNER;if(o->parent!=g->node)return GX3DE_NOT_FOUND;o->transform=world(o);o->parent=nullptr;return GX3DE_OK;}
+    gx3de_mat4 inverse;if(!inverse_affine(world(g->node),inverse))return GX3DE_DEGENERATE;auto pose=world(o);o->parent=g->node;scene_object_set_pose(o,product(inverse,pose));scene_object_modified(o->scene);return GX3DE_OK;}
+gx3de_result gx3de_group_remove(gx3de_group* g,gx3de_object* o) {if(!g||!o)return GX3DE_INVALID_ARGUMENT;if(g->scene!=o->scene)return GX3DE_WRONG_OWNER;if(o->parent!=g->node)return GX3DE_NOT_FOUND;scene_object_set_pose(o,world(o));o->parent=nullptr;scene_object_modified(o->scene);return GX3DE_OK;}
 gx3de_result gx3de_group_set_transform(gx3de_group* g,const gx3de_mat4* m) {if(!g)return GX3DE_INVALID_ARGUMENT;return gx3de_object_set_transform(g->node,m);}
 gx3de_result gx3de_group_get_transform(gx3de_group* g,gx3de_mat4* m) {if(!g)return GX3DE_INVALID_ARGUMENT;return gx3de_object_get_transform(g->node,m);}
 gx3de_result gx3de_group_translate(gx3de_group* g,gx3de_vec3 delta,uint32_t world_space) {if(!g)return GX3DE_INVALID_ARGUMENT;return gx3de_object_translate(g->node,delta,world_space);}
@@ -655,45 +923,126 @@ gx3de_result gx3de_group_scale(gx3de_group* g,gx3de_vec3 factors,gx3de_vec3 pivo
 gx3de_result gx3de_group_bounds(gx3de_group* g,gx3de_bounds* out) {if(!g||!out)return GX3DE_INVALID_ARGUMENT;bool any=false;gx3de_bounds total{};for(auto o:g->scene->objects)if(o!=g->node){bool inside=false;for(auto p=o->parent;p;p=p->parent)if(p==g->node){inside=true;break;}if(!inside)continue;gx3de_bounds b;if(gx3de_object_bounds(o,1,&b)!=GX3DE_OK)continue;if(!any){total=b;any=true;}else{total.min={std::min(total.min.x,b.min.x),std::min(total.min.y,b.min.y),std::min(total.min.z,b.min.z)};total.max={std::max(total.max.x,b.max.x),std::max(total.max.y,b.max.y),std::max(total.max.z,b.max.z)};}}if(!any)return GX3DE_NOT_FOUND;*out=total;return GX3DE_OK;}
 gx3de_result gx3de_object_create_mesh(gx3de_scene* s,const gx3de_vec3* vertices,uint64_t nv,const uint32_t* triangles,uint64_t nt,gx3de_object** out) {
     if(!s||!out||!vertices||!triangles||nv==0||nt==0)return GX3DE_INVALID_ARGUMENT;
-    if(nv>UINT32_MAX||nt>SIZE_MAX/3||nv>SIZE_MAX/sizeof(gx3de_vec3))return GX3DE_RANGE;
-    for(uint64_t i=0;i<nv;++i)if(!finite(vertices[i]))return GX3DE_INVALID_ARGUMENT;
-    for(uint64_t i=0;i<nt*3;++i)if(triangles[i]>=nv)return GX3DE_RANGE;
-    try {Mesh mesh;mesh.vertices.assign(vertices,vertices+nv);mesh.triangles.assign(triangles,triangles+nt*3);return retain_mesh(s,std::move(mesh),out); }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
+    if(nv>UINT32_MAX||nt>PTRDIFF_MAX/sizeof(uint32_t)/3||nv>PTRDIFF_MAX/sizeof(gx3de_vec3))return GX3DE_RANGE;
+    const size_t index_count=static_cast<size_t>(nt)*3;
+    auto* engine=s->engine;
+    try {
+        // The borrowed arrays may have changed even at the same address.
+        // Match against resident immutable geometry before reusing its digest.
+        if(auto recent=engine->recent_raw_mesh.lock();
+           recent&&recent->vertices.size()==nv&&recent->triangles.size()==index_count&&
+           std::memcmp(recent->vertices.data(),vertices,nv*sizeof(*vertices))==0&&
+           std::memcmp(recent->triangles.data(),triangles,index_count*sizeof(*triangles))==0){
+            ++engine->cache_hits;
+            return retain_mesh_instance(s,std::move(recent),engine->recent_raw_fingerprint,out);
+        }
+        for(size_t i=0;i<nv;++i)if(!finite(vertices[i]))return GX3DE_INVALID_ARGUMENT;
+        for(size_t i=0;i<index_count;++i)if(triangles[i]>=nv)return GX3DE_RANGE;
+        auto key=fingerprint_mesh_arrays(vertices,nv,triangles,index_count,engine->cache_namespace);
+        auto candidate_key=key;
+        const auto result=retain_mesh_by_key(s,std::move(key),[&]{
+            auto mesh=std::make_shared<Mesh>();
+            mesh->vertices.assign(vertices,vertices+nv);
+            mesh->triangles.assign(triangles,triangles+index_count);
+            return mesh;
+        },out);
+        if(result==GX3DE_OK){
+            engine->recent_raw_mesh=(*out)->mesh;
+            engine->recent_raw_fingerprint.swap(candidate_key);
+        }
+        return result;
+    }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
 gx3de_result gx3de_object_import_mesh(gx3de_scene* s,const gx3de_mesh_import_spec* spec,gx3de_object** out) {
     if(!s||!spec||!out||spec->struct_size<sizeof(gx3de_mesh_import_spec)||
        (spec->format!=GX3DE_IMPORT_OBJ&&spec->format!=GX3DE_IMPORT_STL)||
        !valid_utf8(spec->path_utf8,4096))return GX3DE_INVALID_ARGUMENT;
     try {Mesh imported;std::string source_hash,error;auto* engine=s->engine;
-        auto preflight=gx3de_backend::mesh_source_preflight(spec->path_utf8,
-            static_cast<gx3de_backend::MeshImportFormat>(spec->format),
+        const bool disk=!engine->disk_cache_root.empty();
+        const auto format=static_cast<gx3de_backend::MeshImportFormat>(spec->format);
+#if defined(__linux__)
+        gx3de_backend::MeshSourceSnapshot snapshot;
+        const auto preflight=disk?gx3de_backend::mesh_source_snapshot(spec->path_utf8,format,
+            spec->max_source_bytes,spec->max_memory_bytes,snapshot):
+            gx3de_backend::mesh_source_preflight(spec->path_utf8,format,
+                spec->max_source_bytes,spec->max_memory_bytes,true,error);
+#else
+        const auto preflight=gx3de_backend::mesh_source_preflight(spec->path_utf8,format,
             spec->max_source_bytes,spec->max_memory_bytes,true,error);
+#endif
         if(preflight==gx3de_backend::MeshSourceStatus::NotFound)return GX3DE_NOT_FOUND;
         if(preflight==gx3de_backend::MeshSourceStatus::Range)return GX3DE_RANGE;
         if(preflight!=gx3de_backend::MeshSourceStatus::Ok)return GX3DE_DEGENERATE;
-        const bool disk=!engine->disk_cache_root.empty();
         gx3de_backend::MeshDiskCacheKey key;
-        uint64_t source_bytes=0;
-        if(disk){std::error_code ec;auto path=std::filesystem::u8path(spec->path_utf8);
+#if defined(__linux__)
+        std::string resident_key;
+        auto remember=[&](gx3de_object* object){
+            if(resident_key.empty())return;
+            try {
+                engine->display_lods.remember_import(resident_key,object->mesh,object->fingerprint);
+            } catch(const std::bad_alloc&) {
+                // Publication is already complete and the cache is optional.
+            }
+        };
+#endif
+        if(disk){
+#if defined(__linux__)
+            source_hash=std::move(snapshot.source_sha256_hex);
+            resident_key=engine->cache_namespace+"|imported|"+std::to_string(spec->format)+"|"+source_hash;
+            if(auto resident=engine->display_lods.find_import(resident_key);resident.mesh){
+                if(!gx3de_backend::mesh_source_unchanged(spec->path_utf8,snapshot))
+                    return GX3DE_DEGENERATE;
+                auto object=std::make_unique<gx3de_object>(gx3de_object{s,std::move(resident.mesh),identity()});
+                object->fingerprint=std::move(resident.geometry_fingerprint);
+                object->source_sha256=source_hash;
+                const auto status=retain_scene_object(object.release(),out);
+                if(status==GX3DE_OK)++engine->cache_hits;
+                return status;
+            }
+#else
+            std::error_code ec;
+            const auto path=std::filesystem::u8path(spec->path_utf8);
             if(!std::filesystem::is_regular_file(path,ec)||ec)return GX3DE_NOT_FOUND;
-            source_bytes=std::filesystem::file_size(path,ec);uint64_t limit=spec->max_source_bytes?spec->max_source_bytes:256ull*1024*1024;
+            const uint64_t source_bytes=std::filesystem::file_size(path,ec);
+            const uint64_t limit=spec->max_source_bytes?spec->max_source_bytes:256ull*1024*1024;
             if(ec||source_bytes==0||source_bytes>limit)return GX3DE_RANGE;
             source_hash=sha256_source_file(path);if(source_hash.empty())return GX3DE_DEGENERATE;
+#endif
             key={engine->cache_namespace,source_hash,spec->format,std::string("gx3de-mesh-import-v1|vtk-")+vtkVersion::GetVTKVersion()};
-            auto state=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),key,imported,error);
+            auto state=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),key,imported,error,mesh_cache_limit(engine));
             if(state==gx3de_backend::MeshDiskCacheLoad::Hit){
+#if defined(__linux__)
+                // The digest belongs to the opened file and its change time.
+                // Recheck identity after validating the cache, without rereading the source.
+                if(!gx3de_backend::mesh_source_unchanged(spec->path_utf8,snapshot))
+                    return GX3DE_DEGENERATE;
+#else
                 auto after=sha256_source_file(path);auto final_bytes=std::filesystem::file_size(path,ec);
                 if(ec||after!=source_hash||final_bytes!=source_bytes)return GX3DE_DEGENERATE;
+#endif
                 ++engine->disk_hits;auto r=retain_mesh(s,std::move(imported),out);
-                if(r==GX3DE_OK)(*out)->source_sha256=source_hash;return r;
+                if(r==GX3DE_OK){
+                    (*out)->source_sha256=source_hash;
+#if defined(__linux__)
+                    remember(*out);
+#endif
+                }
+                return r;
             }
             if(state==gx3de_backend::MeshDiskCacheLoad::Unsafe||state==gx3de_backend::MeshDiskCacheLoad::IoError)return GX3DE_DEGENERATE;
             if(state==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->disk_invalid;else ++engine->disk_misses;
         }
         if(!gx3de_backend::import_mesh_file(spec->path_utf8,static_cast<gx3de_backend::MeshImportFormat>(spec->format),spec->max_source_bytes,spec->max_memory_bytes,imported,source_hash,error))return GX3DE_DEGENERATE;
         if(disk){if(source_hash!=key.source_sha256_hex)return GX3DE_DEGENERATE;
-            if(!gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),key,imported,error))++engine->disk_store_failures;}
-        auto r=retain_mesh(s,std::move(imported),out);if(r==GX3DE_OK)(*out)->source_sha256=std::move(source_hash);return r;
+            if(!gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),key,imported,error,mesh_cache_limit(engine)))++engine->disk_store_failures;}
+        const auto result=retain_mesh(s,std::move(imported),out);
+        if(result==GX3DE_OK){
+            (*out)->source_sha256=std::move(source_hash);
+#if defined(__linux__)
+            remember(*out);
+#endif
+        }
+        return result;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}catch(const std::exception&){return GX3DE_DEGENERATE;}
 }
 gx3de_result gx3de_object_import_mesh_preview(gx3de_scene* scene,const gx3de_mesh_import_spec* spec,gx3de_object** out){
@@ -719,30 +1068,34 @@ gx3de_result gx3de_object_import_mesh_preview(gx3de_scene* scene,const gx3de_mes
         return result;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
+static bool engine_mesh_lod(const gx3de_object* source,uint32_t level,Mesh& derived,
+                            std::string& error,gx3de_backend::MeshDiskCacheKey* deferred=nullptr) {
+    auto* engine=source->scene->engine;
+    if(engine->disk_cache_root.empty())return gx3de_backend::mesh_lod(*source->mesh,level,derived,error);
+    const gx3de_backend::MeshDiskCacheKey key={engine->cache_namespace,source->fingerprint,3,
+        std::string("gx3de-mesh-lod-v1|level-")+std::to_string(level)+"|vtk-"+vtkVersion::GetVTKVersion()};
+    const auto status=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),
+        key,derived,error,mesh_cache_limit(engine));
+    if(status==gx3de_backend::MeshDiskCacheLoad::Hit){++engine->disk_hits;return true;}
+    if(status==gx3de_backend::MeshDiskCacheLoad::Miss)++engine->disk_misses;
+    else if(status==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->disk_invalid;
+    else if(!deferred)return false;
+    else return gx3de_backend::mesh_lod(*source->mesh,level,derived,error);
+    if(!gx3de_backend::mesh_lod(*source->mesh,level,derived,error))return false;
+    if(deferred)*deferred=key;
+    else if(!gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),key,derived,error,mesh_cache_limit(engine)))
+        ++engine->disk_store_failures;
+    return true;
+}
 gx3de_result gx3de_mesh_lod(gx3de_object* source,gx3de_mesh_lod_level level,gx3de_object** out) {
     if(!source||!out||level<GX3DE_LOD_PREVIEW||level>GX3DE_LOD_FULL)
         return GX3DE_INVALID_ARGUMENT;
     if(!source->mesh)return GX3DE_UNSUPPORTED;
     if(level==GX3DE_LOD_FULL)return gx3de_object_duplicate(source,out);
     try {
-        Mesh derived;std::string error;auto* engine=source->scene->engine;
-        const bool disk=!engine->disk_cache_root.empty();
-        gx3de_backend::MeshDiskCacheKey key{};
-        bool hit=false;
-        if(disk){
-            key={engine->cache_namespace,source->fingerprint,3,
-                std::string("gx3de-mesh-lod-v1|level-")+std::to_string(uint32_t(level))+"|vtk-"+vtkVersion::GetVTKVersion()};
-            auto state=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),key,derived,error);
-            if(state==gx3de_backend::MeshDiskCacheLoad::Hit){++engine->disk_hits;hit=true;}
-            else if(state==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->disk_invalid;
-            else if(state==gx3de_backend::MeshDiskCacheLoad::Miss)++engine->disk_misses;
-            else return GX3DE_DEGENERATE;
-        }
-        if(!hit){
-            if(!gx3de_backend::mesh_lod(*source->mesh,uint32_t(level),derived,error))return GX3DE_DEGENERATE;
-            if(disk&&!gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),key,derived,error))
-                ++engine->disk_store_failures;
-        }
+        Mesh derived;
+        std::string error;
+        if(!engine_mesh_lod(source,uint32_t(level),derived,error))return GX3DE_DEGENERATE;
         auto result=retain_mesh(source->scene,std::move(derived),out);
         if(result==GX3DE_OK){
             (*out)->transform=world(source);
@@ -767,7 +1120,7 @@ gx3de_result gx3de_mesh_repeats_discover(gx3de_object* source,uint64_t selected,
         const bool disk=!engine->disk_cache_root.empty();
         if(disk){
             auto state=gx3de_backend::repeat_disk_cache_load(engine->disk_cache_root.c_str(),
-                engine->cache_namespace,operation,source->fingerprint,selected,data,error);
+                engine->cache_namespace,operation,source->fingerprint,selected,data,error,engine->scientific_disk_payload);
             if(state==gx3de_backend::MeshDiskCacheLoad::Hit){++engine->repeat_disk_hits;hit=true;}
             else if(state==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->repeat_disk_invalid;
             else if(state==gx3de_backend::MeshDiskCacheLoad::Miss)++engine->repeat_disk_misses;
@@ -777,7 +1130,7 @@ gx3de_result gx3de_mesh_repeats_discover(gx3de_object* source,uint64_t selected,
             if(!gx3de_backend::discover_repeats(*source->mesh,selected,data,error))
                 return GX3DE_DEGENERATE;
             if(disk&&!gx3de_backend::repeat_disk_cache_store(engine->disk_cache_root.c_str(),
-               engine->cache_namespace,operation,source->fingerprint,data,error))
+               engine->cache_namespace,operation,source->fingerprint,data,error,engine->scientific_disk_payload))
                 ++engine->repeat_disk_store_failures;
         }
         auto result=new gx3de_repeat_result{source->scene,std::move(data),world(source),
@@ -867,7 +1220,9 @@ static uint32_t navcube_synced(const gx3de_view* view);
 #include "native_3d_planar_texture_impl.inc"
 #include "native_3d_curved_texture_impl.inc"
 #include "native_3d_shadow_impl.inc"
-static void figure_rect(const gx3de_view*,double&,double&,double&,double&,uint32_t);
+static bool figure_rect(const gx3de_view*,double&,double&,double&,double&,uint32_t,uint32_t);
+static void scientific_legend_size(const gx3de_view*,uint32_t,uint32_t,double&,double&);
+static std::string scientific_legend_text(const gx3de_view*,uint32_t,uint32_t);
 static double scientific_style(const gx3de_view*,const char*,double);
 // VTK 9.3 measures a picker's fractional tolerance at the near/far ray
 // midpoint. Express the radius in focal-plane viewport pixels instead, so a
@@ -903,17 +1258,11 @@ gx3de_result gx3de_scientific_import(gx3de_scene* scene,const gx3de_scientific_i
         spec->format!=GX3DE_SCIENTIFIC_VTI)||!valid_utf8(spec->path_utf8,4096))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;
     try {
-        std::error_code ec;const auto path=std::filesystem::u8path(spec->path_utf8);
-        if(!std::filesystem::is_regular_file(path,ec)||ec)return GX3DE_NOT_FOUND;
-        const auto bytes=std::filesystem::file_size(path,ec);
-        const uint64_t limit=spec->max_source_bytes?spec->max_source_bytes:256ull*1024*1024;
-        if(ec||bytes==0||bytes>limit)return GX3DE_RANGE;
-        gx3de_backend::ScientificData imported;std::string error;
-        if(!gx3de_backend::import_scientific_file(spec->path_utf8,
+        gx3de_backend::ScientificData imported;
+        const auto status=gx3de_backend::import_scientific_file(spec->path_utf8,
             static_cast<gx3de_backend::ScientificFormat>(spec->format),
-            spec->max_source_bytes,imported,error))
-            return error=="scientific XML exceeds 256 MiB decoded-data budget"?
-                GX3DE_RANGE:GX3DE_DEGENERATE;
+            spec->max_source_bytes,scene->engine->scientific_source,imported);
+        if(status!=GX3DE_OK)return status;
         return retain_scientific(scene,std::move(imported),out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
      catch(const std::exception&){return GX3DE_DEGENERATE;}
@@ -922,7 +1271,7 @@ gx3de_result gx3de_scientific_create_polydata(gx3de_scene* scene,const gx3de_sci
     if(!scene||!spec||!out||spec->struct_size<sizeof(*spec))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;
     try {gx3de_backend::ScientificData data;std::string error;
-        if(!gx3de_backend::create_scientific_polydata(*spec,data,error))return GX3DE_INVALID_ARGUMENT;
+        if(!gx3de_backend::create_scientific_polydata(*spec,scene->engine->scientific_source,data,error))return GX3DE_INVALID_ARGUMENT;
         return retain_scientific(scene,std::move(data),out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -966,7 +1315,7 @@ gx3de_result gx3de_scientific_create_image(gx3de_scene* scene,const gx3de_scient
     if(!scene||!spec||!out||spec->struct_size<sizeof(*spec))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;
     try {gx3de_backend::ScientificData data;std::string error;
-        if(!gx3de_backend::create_scientific_image(*spec,data,error))return GX3DE_INVALID_ARGUMENT;
+        if(!gx3de_backend::create_scientific_image(*spec,scene->engine->scientific_source,data,error))return GX3DE_INVALID_ARGUMENT;
         return retain_scientific(scene,std::move(data),out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -974,7 +1323,7 @@ gx3de_result gx3de_scientific_create_unstructured(gx3de_scene* scene,const gx3de
     if(!scene||!spec||!out||spec->struct_size<sizeof(*spec))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;
     try {gx3de_backend::ScientificData data;std::string error;
-        if(!gx3de_backend::create_scientific_unstructured(*spec,data,error))return GX3DE_INVALID_ARGUMENT;
+        if(!gx3de_backend::create_scientific_unstructured(*spec,scene->engine->scientific_source,data,error))return GX3DE_INVALID_ARGUMENT;
         return retain_scientific(scene,std::move(data),out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -1113,7 +1462,6 @@ gx3de_result gx3de_scientific_presentation_set(gx3de_object* object,const gx3de_
     if(!object||!spec||spec->struct_size<sizeof(*spec)||
        spec->colormap<GX3DE_COLORMAP_VIRIDIS||spec->colormap>GX3DE_COLORMAP_GRAYSCALE||
        spec->use_scalar_range>1||spec->sphere_glyphs>1||spec->show_vectors>1||
-       spec->max_vector_glyphs>20000||
        (spec->use_scalar_range&&(!std::isfinite(spec->scalar_min)||!std::isfinite(spec->scalar_max)||
        spec->scalar_min>=spec->scalar_max)))return GX3DE_INVALID_ARGUMENT;
     if(!object->scientific)return GX3DE_UNSUPPORTED;
@@ -1141,8 +1489,8 @@ gx3de_result gx3de_field_volume_style_set(gx3de_object* object,
         if(!array||association!=GX3DE_SCI_ASSOC_POINT||array->GetNumberOfComponents()!=1||
            array->GetNumberOfTuples()!=object->scientific->dataset->GetNumberOfPoints())
             return GX3DE_INVALID_ARGUMENT;
-        if(object->scientific->dataset->GetNumberOfPoints()>4000000)
-            return GX3DE_RANGE;
+        if(renderer_scientific_limit_exceeded(object->scientific->dataset->GetNumberOfPoints(),
+            object->scene->engine->scientific_display.volume_points))return GX3DE_RANGE;
         double previous=-std::numeric_limits<double>::infinity();
         for(uint32_t i=0;i<style->transfer_count;++i){const auto& p=style->transfer[i];
             if(!std::isfinite(p.scalar)||p.scalar<=previous||
@@ -1273,10 +1621,10 @@ gx3de_result gx3de_scientific_isosurfaces(gx3de_object* grid,const char* scalar_
                     *grid->scientific,scalar_name_utf8,values[i])};
                 std::string xml;
                 auto state=gx3de_backend::scientific_disk_cache_load(
-                    engine->scientific_disk_root.c_str(),key,xml,error);
+                    engine->scientific_disk_root.c_str(),key,xml,error,engine->scientific_disk_payload);
                 if(state==gx3de_backend::MeshDiskCacheLoad::Hit){
                     if(gx3de_backend::scientific_surface_from_xml(xml,*grid->scientific,
-                        scalar_name_utf8,values[i],surface,error)){
+                        scalar_name_utf8,values[i],engine->scientific_source,surface,error)){
                         ++engine->scientific_disk_hits;cached=true;
                     }else ++engine->scientific_disk_invalid;
                 }else if(state==gx3de_backend::MeshDiskCacheLoad::Miss)
@@ -1287,14 +1635,14 @@ gx3de_result gx3de_scientific_isosurfaces(gx3de_object* grid,const char* scalar_
             }
             if(!cached){
                 std::vector<gx3de_backend::ScientificData> one;
-                if(!gx3de_backend::contour_isovalues(*grid->scientific,scalar_name_utf8,
+                if(!gx3de_backend::contour_isovalues(*grid->scientific,engine->scientific_source,scalar_name_utf8,
                     {values[i]},one,error)||one.size()!=1)return GX3DE_DEGENERATE;
                 surface=std::move(one[0]);
                 if(!engine->scientific_disk_root.empty()&&surface.dataset->GetNumberOfCells()){
                     std::string xml;
-                    if(!gx3de_backend::scientific_surface_to_xml(surface,xml,error)||
+                    if(!gx3de_backend::scientific_surface_to_xml(surface,xml,error,engine->scientific_disk_payload)||
                        !gx3de_backend::scientific_disk_cache_store(
-                           engine->scientific_disk_root.c_str(),key,xml,error))
+                           engine->scientific_disk_root.c_str(),key,xml,error,engine->scientific_disk_payload))
                         ++engine->scientific_disk_store_failures;
                 }
             }
@@ -1562,7 +1910,7 @@ gx3de_result gx3de_step_instance_create(gx3de_scene* scene,gx3de_step_document* 
     try {auto& shape=doc->prototype_shapes[size_t(node.prototype_index)];if(!shape){TopoDS_Shape native;std::string error;
             if(!gx3de_backend::step_prototype_shape(*doc->native,node.prototype_index,native)||!gx3de_backend::adopt_step_shape(native,shape,error))return GX3DE_DEGENERATE;}
         auto o=new gx3de_object{scene,nullptr,node.world_transform};o->brep=shape;o->source_sha256=doc->source_sha256;
-        return retain(scene->objects,o,out);
+        return retain_scene_object(o,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -1593,7 +1941,7 @@ gx3de_result gx3de_step_compound_create(gx3de_scene* scene,gx3de_step_document* 
         if(!gx3de_backend::compound_shapes(parts,compound,error))return GX3DE_DEGENERATE;
         auto* object=new gx3de_object{scene,nullptr,identity()};
         object->brep=std::move(compound);object->source_sha256=doc->source_sha256;
-        return retain(scene->objects,object,out);
+        return retain_scene_object(object,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -1630,7 +1978,7 @@ gx3de_result gx3de_step_instance_mesh_create(gx3de_scene* scene,gx3de_step_docum
                     std::to_string(spec->max_triangles)+"|"+std::to_string(spec->max_output_bytes);
                 disk_key={engine->cache_namespace,doc->source_sha256,4,version};
                 auto status=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),
-                    disk_key,generated,error,spec->max_output_bytes);
+                    disk_key,generated,error,mesh_cache_limit(engine,spec->max_output_bytes));
                 if(status==gx3de_backend::MeshDiskCacheLoad::Hit){++engine->disk_hits;disk_hit=true;}
                 else if(status==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->disk_invalid;
                 else if(status==gx3de_backend::MeshDiskCacheLoad::Miss)++engine->disk_misses;
@@ -1645,7 +1993,7 @@ gx3de_result gx3de_step_instance_mesh_create(gx3de_scene* scene,gx3de_step_docum
                     return error.find("budget")!=std::string::npos?GX3DE_RANGE:GX3DE_DEGENERATE;
                 if(!engine->disk_cache_root.empty()&&
                    !gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),
-                       disk_key,generated,error,spec->max_output_bytes))++engine->disk_store_failures;
+                       disk_key,generated,error,mesh_cache_limit(engine,spec->max_output_bytes)))++engine->disk_store_failures;
             }
             if(generated.triangles.size()/3>spec->max_triangles)return GX3DE_RANGE;
             mesh=std::make_shared<Mesh>(std::move(generated));
@@ -1661,7 +2009,7 @@ gx3de_result gx3de_step_instance_mesh_create(gx3de_scene* scene,gx3de_step_docum
         }else {engine->mesh_cache.emplace(fp,mesh);++engine->cache_misses;}
         auto object=new gx3de_object{scene,mesh,node.world_transform};
         object->fingerprint=std::move(fp);object->source_sha256=doc->source_sha256;
-        return retain(scene->objects,object,out);
+        return retain_scene_object(object,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -1693,7 +2041,7 @@ gx3de_result gx3de_object_brep_mesh_create(gx3de_object* source,
         Mesh generated;bool disk_hit=false;
         if(!engine->disk_cache_root.empty()){
             auto status=gx3de_backend::mesh_disk_cache_load(engine->disk_cache_root.c_str(),
-                key,generated,error,spec->max_output_bytes);
+                key,generated,error,mesh_cache_limit(engine,spec->max_output_bytes));
             if(status==gx3de_backend::MeshDiskCacheLoad::Hit){++engine->disk_hits;disk_hit=true;}
             else if(status==gx3de_backend::MeshDiskCacheLoad::Invalid)++engine->disk_invalid;
             else if(status==gx3de_backend::MeshDiskCacheLoad::Miss)++engine->disk_misses;
@@ -1706,7 +2054,7 @@ gx3de_result gx3de_object_brep_mesh_create(gx3de_object* source,
                 return error.find("budget")!=std::string::npos?GX3DE_RANGE:GX3DE_DEGENERATE;
             if(!engine->disk_cache_root.empty()&&
                !gx3de_backend::mesh_disk_cache_store(engine->disk_cache_root.c_str(),
-                   key,generated,error,spec->max_output_bytes))++engine->disk_store_failures;
+                   key,generated,error,mesh_cache_limit(engine,spec->max_output_bytes)))++engine->disk_store_failures;
         }
         if(generated.triangles.size()/3>spec->max_triangles||
            generated.vertices.size()*sizeof(gx3de_vec3)+
@@ -1724,7 +2072,7 @@ gx3de_result gx3de_object_brep_mesh_create(gx3de_object* source,
         object->transform=world(source);object->parent=nullptr;
         object->fingerprint=std::move(fp);
         object->derivation_fingerprint=std::move(source_fp);
-        return retain(source->scene->objects,object,out);
+        return retain_scene_object(object,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -1766,7 +2114,7 @@ gx3de_result gx3de_object_duplicate(gx3de_object* src,gx3de_object** out) {
             auto* cloned=new gx3de_curved_texture(*assignment);cloned->object=copy;
             try{copy->curved_textures.push_back(cloned);}catch(...){delete cloned;throw;}
         }
-        src->scene->objects.push_back(copy);*out=copy;return GX3DE_OK;
+        src->scene->objects.push_back(copy);scene_object_modified(src->scene);*out=copy;return GX3DE_OK;
     }catch(const std::bad_alloc&){
         if(copy){for(auto* assignment:copy->planar_textures)delete assignment;
             for(auto* assignment:copy->curved_textures)delete assignment;delete copy;}
@@ -1854,7 +2202,7 @@ gx3de_result gx3de_object_destroy(gx3de_object* o) {
     if(!o)return GX3DE_INVALID_ARGUMENT;
     for(auto* view:o->scene->views)for(auto* gizmo:view->gizmos)
         if(gizmo->spec.object==o&&gizmo->active)gx3de_gizmo_end(gizmo,0);
-    for(auto child:o->scene->objects)if(child->parent==o){child->transform=world(child);child->parent=nullptr;}
+    for(auto child:o->scene->objects)if(child->parent==o){scene_object_set_pose(child,world(child));child->parent=nullptr;}
     for(auto a:o->scene->anchors)if(a->object==o){
         gx3de_anchor_position(a,&a->free_point);
         if(a->kind==GX3DE_ANCHOR_OBJECT_AXIS){
@@ -1874,10 +2222,10 @@ gx3de_result gx3de_object_destroy(gx3de_object* o) {
             gizmo->spec.object=nullptr;gizmo->spec.visible=0;}}
     for(auto* assignment:o->planar_textures)delete assignment;
     for(auto* assignment:o->curved_textures)delete assignment;
-    erase_ptr(o->scene->objects,o);delete o;return GX3DE_OK;
+    scene_object_modified(o->scene);erase_ptr(o->scene->objects,o);delete o;return GX3DE_OK;
 }
-gx3de_result gx3de_object_set_parent(gx3de_object* o,gx3de_object* p) { if(!o)return GX3DE_INVALID_ARGUMENT;if(p&&p->scene!=o->scene)return GX3DE_WRONG_OWNER;for(auto q=p;q;q=q->parent)if(q==o)return GX3DE_INVALID_ARGUMENT;o->parent=p;return GX3DE_OK; }
-gx3de_result gx3de_object_set_visible(gx3de_object* o,uint32_t v) { if(!o||v>1)return GX3DE_INVALID_ARGUMENT;o->visible=v;return GX3DE_OK; }
+gx3de_result gx3de_object_set_parent(gx3de_object* o,gx3de_object* p) { if(!o)return GX3DE_INVALID_ARGUMENT;if(p&&p->scene!=o->scene)return GX3DE_WRONG_OWNER;for(auto q=p;q;q=q->parent)if(q==o)return GX3DE_INVALID_ARGUMENT;if(o->parent!=p){o->parent=p;scene_object_modified(o->scene);}return GX3DE_OK; }
+gx3de_result gx3de_object_set_visible(gx3de_object* o,uint32_t v) { if(!o||v>1)return GX3DE_INVALID_ARGUMENT;if(o->visible!=bool(v)){o->visible=v;scene_object_modified(o->scene);}return GX3DE_OK; }
 gx3de_result gx3de_object_get_visible(gx3de_object* o,uint32_t* v) { if(!o||!v)return GX3DE_INVALID_ARGUMENT;*v=o->visible;return GX3DE_OK; }
 gx3de_result gx3de_object_geometry_role_set(gx3de_object* object,uint32_t role) {
     if(!object||role>GX3DE_GEOMETRY_REFERENCE)return GX3DE_INVALID_ARGUMENT;
@@ -1887,13 +2235,17 @@ gx3de_result gx3de_object_geometry_role_get(gx3de_object* object,uint32_t* role)
     if(!object||!role)return GX3DE_INVALID_ARGUMENT;
     *role=object->geometry_role;return GX3DE_OK;
 }
-gx3de_result gx3de_object_set_opacity(gx3de_object* o,double value) {if(!o||!std::isfinite(value)||value<0||value>1)return GX3DE_INVALID_ARGUMENT;o->opacity=value;return GX3DE_OK;}
+gx3de_result gx3de_object_set_opacity(gx3de_object* o,double value) {if(!o||!std::isfinite(value)||value<0||value>1)return GX3DE_INVALID_ARGUMENT;if(o->opacity!=value){o->opacity=value;scene_object_modified(o->scene);}return GX3DE_OK;}
 gx3de_result gx3de_object_get_opacity(gx3de_object* o,double* value) {if(!o||!value)return GX3DE_INVALID_ARGUMENT;*value=o->opacity;return GX3DE_OK;}
 gx3de_result gx3de_object_scientific_transmittance_set(gx3de_object* object,double value){
     if(!object||!std::isfinite(value)||(value!=-1&&(value<0||value>1)))
         return GX3DE_INVALID_ARGUMENT;
     if(!object->mesh)return GX3DE_UNSUPPORTED;
-    object->scientific_transmittance=value;return GX3DE_OK;
+    if(object->scientific_transmittance!=value){
+        object->scientific_transmittance=value;
+        scene_object_modified(object->scene);
+    }
+    return GX3DE_OK;
 }
 gx3de_result gx3de_object_scientific_transmittance_get(gx3de_object* object,double* value){
     if(!object||!value)return GX3DE_INVALID_ARGUMENT;
@@ -1906,13 +2258,18 @@ gx3de_result gx3de_object_style_set(gx3de_object* o,const gx3de_object_style* s)
        !std::isfinite(s->line_width)||s->line_width<=0||s->line_width>64||
        !std::isfinite(s->point_size)||s->point_size<=0||s->point_size>128||
        s->backface_culling>1||s->scalar_coloring>1)return GX3DE_INVALID_ARGUMENT;
-    o->style=*s;o->style.struct_size=sizeof(*s);return GX3DE_OK;
+    auto normalized=*s;normalized.struct_size=sizeof(*s);
+    if(std::memcmp(&o->style,&normalized,sizeof(normalized))!=0){
+        o->style=normalized;
+        scene_object_modified(o->scene);
+    }
+    return GX3DE_OK;
 }
 gx3de_result gx3de_object_style_get(gx3de_object* o,gx3de_object_style* s) {
     if(!o||!s||s->struct_size<sizeof(*s))return GX3DE_INVALID_ARGUMENT;
     *s=o->style;return GX3DE_OK;
 }
-gx3de_result gx3de_object_set_transform(gx3de_object* o,const gx3de_mat4* m) { if(!o||!m||!affine(*m))return GX3DE_INVALID_ARGUMENT;o->transform=*m;return GX3DE_OK; }
+gx3de_result gx3de_object_set_transform(gx3de_object* o,const gx3de_mat4* m) { if(!o||!m||!affine(*m))return GX3DE_INVALID_ARGUMENT;scene_object_set_pose(o,*m);return GX3DE_OK; }
 gx3de_result gx3de_object_get_transform(gx3de_object* o,gx3de_mat4* m) { if(!o||!m)return GX3DE_INVALID_ARGUMENT;*m=o->transform;return GX3DE_OK; }
 gx3de_result gx3de_object_scene_get(gx3de_object* o,gx3de_scene** scene) {
     if(!o||!scene)return GX3DE_INVALID_ARGUMENT;
@@ -1922,11 +2279,11 @@ gx3de_result gx3de_object_world_transform_get(gx3de_object* o,gx3de_mat4* matrix
     if(!o||!matrix)return GX3DE_INVALID_ARGUMENT;
     *matrix=world(o);return GX3DE_OK;
 }
-gx3de_result gx3de_object_reset_transform(gx3de_object* o) { if(!o)return GX3DE_INVALID_ARGUMENT;o->transform=identity();return GX3DE_OK; }
+gx3de_result gx3de_object_reset_transform(gx3de_object* o) { if(!o)return GX3DE_INVALID_ARGUMENT;scene_object_set_pose(o,identity());return GX3DE_OK; }
 static gx3de_result compose(gx3de_object* o,const gx3de_mat4& m,uint32_t w) { if(!o||w>1)return GX3DE_INVALID_ARGUMENT;
-    if(!w){o->transform=product(o->transform,m);return GX3DE_OK;}
-    auto desired=product(m,world(o));if(!o->parent){o->transform=desired;return GX3DE_OK;}
-    gx3de_mat4 inverse;if(!inverse_affine(world(o->parent),inverse))return GX3DE_DEGENERATE;o->transform=product(inverse,desired);return GX3DE_OK; }
+    if(!w){scene_object_set_pose(o,product(o->transform,m));return GX3DE_OK;}
+    auto desired=product(m,world(o));if(!o->parent){scene_object_set_pose(o,desired);return GX3DE_OK;}
+    gx3de_mat4 inverse;if(!inverse_affine(world(o->parent),inverse))return GX3DE_DEGENERATE;scene_object_set_pose(o,product(inverse,desired));return GX3DE_OK; }
 gx3de_result gx3de_object_translate(gx3de_object* o,gx3de_vec3 d,uint32_t w) { return finite(d)?compose(o,translation(d),w):GX3DE_INVALID_ARGUMENT; }
 gx3de_result gx3de_object_rotate(gx3de_object* o,gx3de_vec3 axis,double radians,gx3de_vec3 pivot,uint32_t w) {
     double n=length(axis);if(!finite(axis)||!finite(pivot)||!std::isfinite(radians)||n<1e-12)return GX3DE_DEGENERATE;
@@ -1965,8 +2322,8 @@ gx3de_result gx3de_object_align_three_points(const gx3de_alignment_spec* spec) {
     delta.m[12]=shift.x;delta.m[13]=shift.y;delta.m[14]=shift.z;
     auto desired=product(delta,world(moving));gx3de_mat4 proposed=desired;
     if(moving->parent){gx3de_mat4 inverse;if(!inverse_affine(world(moving->parent),inverse))return GX3DE_DEGENERATE;proposed=product(inverse,desired);}
-    auto prior=moving->transform;moving->transform=proposed;
-    for(int i=0;i<3;++i){gx3de_vec3 actual;if(gx3de_anchor_position(spec->moving_points[i],&actual)!=GX3DE_OK||length(sub(actual,target[i]))>spec->tolerance){moving->transform=prior;return GX3DE_DEGENERATE;}}
+    auto prior=moving->transform;scene_object_set_pose(moving,proposed);
+    for(int i=0;i<3;++i){gx3de_vec3 actual;if(gx3de_anchor_position(spec->moving_points[i],&actual)!=GX3DE_OK||length(sub(actual,target[i]))>spec->tolerance){scene_object_set_pose(moving,prior);return GX3DE_DEGENERATE;}}
     return GX3DE_OK;
 }
 gx3de_result gx3de_object_bounds(gx3de_object* o,uint32_t w,gx3de_bounds* out) { if(!o||!out||w>1)return GX3DE_INVALID_ARGUMENT;auto m=w?world(o):identity();gx3de_vec3 lo{},hi{};
@@ -2257,7 +2614,7 @@ gx3de_result gx3de_object_create_brep_box(gx3de_scene* s,gx3de_vec3 lengths,gx3d
     if(!s||!out||!finite(lengths)||lengths.x<=0||lengths.y<=0||lengths.z<=0)return GX3DE_INVALID_ARGUMENT;
 #ifdef GX3DE_WITH_OCCT
     try {std::shared_ptr<gx3de_backend::BrepShape> shape;std::string error;if(!gx3de_backend::create_box(lengths.x,lengths.y,lengths.z,shape,error))return GX3DE_DEGENERATE;
-        auto o=new gx3de_object{s,nullptr,identity()};o->brep=std::move(shape);return retain(s->objects,o,out);
+        auto o=new gx3de_object{s,nullptr,identity()};o->brep=std::move(shape);return retain_scene_object(o,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2270,7 +2627,7 @@ gx3de_result gx3de_object_create_brep_cylinder(gx3de_scene* s,double radius,doub
     try {std::shared_ptr<gx3de_backend::BrepShape> shape;std::string error;
         if(!gx3de_backend::create_cylinder(radius,height,shape,error))return GX3DE_DEGENERATE;
         auto o=new gx3de_object{s,nullptr,identity()};o->brep=std::move(shape);
-        return retain(s->objects,o,out);
+        return retain_scene_object(o,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2284,7 +2641,7 @@ gx3de_result gx3de_brep_boolean(gx3de_object* a,gx3de_object* b,gx3de_boolean_ki
         if(!similarity_transform(world(a))||!similarity_transform(world(b)))return GX3DE_UNSUPPORTED;
         if(!gx3de_backend::transformed(*a->brep,world(a),wa,error)||!gx3de_backend::transformed(*b->brep,world(b),wb,error))return GX3DE_DEGENERATE;
         if(!gx3de_backend::boolean_op(*wa,*wb,int(kind),result,error))return GX3DE_DEGENERATE;
-        auto o=new gx3de_object{a->scene,nullptr,identity()};o->brep=std::move(result);return retain(a->scene->objects,o,out);
+        auto o=new gx3de_object{a->scene,nullptr,identity()};o->brep=std::move(result);return retain_scene_object(o,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2323,7 +2680,7 @@ gx3de_result gx3de_brep_heal(gx3de_object* o,double tolerance,gx3de_object** out
         if(!gx3de_backend::heal_solid(*o->brep,tolerance,healed,error))return GX3DE_UNSUPPORTED;
         auto* created=new gx3de_object{o->scene,nullptr,world(o)};
         created->brep=std::move(healed);created->source_sha256=o->source_sha256;
-        return retain(o->scene->objects,created,out);
+        return retain_scene_object(created,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2338,7 +2695,7 @@ gx3de_result gx3de_brep_clip(gx3de_object* o,gx3de_plane* p,uint32_t positive,gx
         if(!gx3de_backend::clip_halfspace(*placed,p->origin,p->n,positive!=0,result,error))return GX3DE_DEGENERATE;
         if(!result)return GX3DE_NOT_FOUND;
         auto created=new gx3de_object{o->scene,nullptr,identity()};created->brep=std::move(result);
-        return retain(o->scene->objects,created,out);
+        return retain_scene_object(created,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2402,7 +2759,10 @@ gx3de_result gx3de_plane_destroy(gx3de_plane* p) { if(!p)return GX3DE_INVALID_AR
     for(auto m:p->scene->measurements){if(m->plane==p)m->plane=nullptr;if(m->plane2==p)m->plane2=nullptr;}
     for(auto c:p->scene->constraints)if(c->spec.plane==p)c->spec.plane=nullptr;
     for(auto s:p->scene->sections)if(s->plane==p)s->plane=nullptr;
-    for(auto o:p->scene->objects)if(o->projection_plane==p)o->projection_plane=nullptr;
+    for(auto o:p->scene->objects)if(o->projection_plane==p){
+        o->projection_plane=nullptr;
+        scene_object_modified(p->scene);
+    }
     erase_ptr(p->scene->planes,p);delete p;return GX3DE_OK; }
 gx3de_result gx3de_plane_get(gx3de_plane* p,gx3de_vec3* origin,gx3de_vec3* normal,gx3de_vec3* u_axis){
     if(!p||!origin||!normal||!u_axis)return GX3DE_INVALID_ARGUMENT;
@@ -2527,7 +2887,7 @@ gx3de_result gx3de_profile_extrude(gx3de_profile* profile,double height,gx3de_ob
         std::shared_ptr<gx3de_backend::BrepShape> shape;std::string error;
         if(!gx3de_backend::extrude_profile(profile->contours,profile->origin,profile->u,profile->v,height,shape,error))return GX3DE_DEGENERATE;
         auto object=new gx3de_object{profile->scene,nullptr,identity()};object->brep=std::move(shape);
-        return retain(profile->scene->objects,object,out);
+        return retain_scene_object(object,out);
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 #else
     return GX3DE_UNSUPPORTED;
@@ -2894,34 +3254,34 @@ gx3de_result gx3de_constraint_solve(gx3de_constraint* c,gx3de_constraint_value* 
                     result=gx3de_object_translate(moving,sub(closest,current),1);}
             }
         }
-        if(result!=GX3DE_OK){moving->transform=prior;return result;}
+        if(result!=GX3DE_OK){scene_object_set_pose(moving,prior);return result;}
         gx3de_constraint_value evaluated{sizeof(gx3de_constraint_value)};result=gx3de_constraint_evaluate(c,&evaluated);
-        if(result!=GX3DE_OK||evaluated.status!=GX3DE_CONSTRAINT_SATISFIED){moving->transform=prior;
+        if(result!=GX3DE_OK||evaluated.status!=GX3DE_CONSTRAINT_SATISFIED){scene_object_set_pose(moving,prior);
             if(result==GX3DE_OK)*out=evaluated;return result;}
         auto proposed=moving->transform;
         for(auto other:c->scene->constraints)if(other!=c&&other->spec.moving_object==moving){
             gx3de_constraint_value before{sizeof(gx3de_constraint_value)},after{sizeof(gx3de_constraint_value)};
-            moving->transform=prior;auto rb=gx3de_constraint_evaluate(other,&before);moving->transform=proposed;
+            scene_object_set_pose(moving,prior);auto rb=gx3de_constraint_evaluate(other,&before);scene_object_set_pose(moving,proposed);
             auto ra=gx3de_constraint_evaluate(other,&after);
             if(rb==GX3DE_OK&&ra==GX3DE_OK&&before.status==GX3DE_CONSTRAINT_SATISFIED&&after.status==GX3DE_CONSTRAINT_VIOLATED){
-                moving->transform=prior;*out={sizeof(gx3de_constraint_value),GX3DE_CONSTRAINT_OVERCONSTRAINED,after.residual,ext.tolerance,{}};return GX3DE_OK;}
+                scene_object_set_pose(moving,prior);*out={sizeof(gx3de_constraint_value),GX3DE_CONSTRAINT_OVERCONSTRAINED,after.residual,ext.tolerance,{}};return GX3DE_OK;}
         }
         *out=evaluated;out->status=GX3DE_CONSTRAINT_UNDERDETERMINED;return GX3DE_OK;
     }
-    if(spec.kind==GX3DE_CONSTRAINT_FIXED)moving->transform=c->fixed_transform;
+    if(spec.kind==GX3DE_CONSTRAINT_FIXED)scene_object_set_pose(moving,c->fixed_transform);
     else {if(moving->parent)return GX3DE_UNSUPPORTED;if(!spec.a)return GX3DE_NOT_FOUND;gx3de_vec3 a,b{},delta{};gx3de_anchor_position(spec.a,&a);
         if(spec.kind==GX3DE_CONSTRAINT_POINT_ON_PLANE){if(!spec.plane)return GX3DE_NOT_FOUND;delta=mul(spec.plane->n,-dot(sub(a,spec.plane->origin),spec.plane->n));}
         else {if(!spec.b)return GX3DE_NOT_FOUND;gx3de_anchor_position(spec.b,&b);
             if(spec.kind==GX3DE_CONSTRAINT_COINCIDENT)delta=sub(b,a);
             else {auto radial=sub(a,b);double distance=length(radial);if(distance<1e-12&&spec.target>spec.tolerance){*out={sizeof(gx3de_constraint_value),GX3DE_CONSTRAINT_UNDERDETERMINED,spec.target,spec.tolerance,{}};return GX3DE_OK;}if(distance>0)delta=mul(radial,(spec.target-distance)/distance);}}
-        moving->transform=product(translation(delta),prior);}
-    gx3de_constraint_value evaluated{sizeof(gx3de_constraint_value)};auto r=gx3de_constraint_evaluate(c,&evaluated);if(r!=GX3DE_OK){moving->transform=prior;return r;}
-    if(evaluated.status!=GX3DE_CONSTRAINT_SATISFIED){moving->transform=prior;*out=evaluated;return GX3DE_OK;}
+        scene_object_set_pose(moving,product(translation(delta),prior));}
+    gx3de_constraint_value evaluated{sizeof(gx3de_constraint_value)};auto r=gx3de_constraint_evaluate(c,&evaluated);if(r!=GX3DE_OK){scene_object_set_pose(moving,prior);return r;}
+    if(evaluated.status!=GX3DE_CONSTRAINT_SATISFIED){scene_object_set_pose(moving,prior);*out=evaluated;return GX3DE_OK;}
     auto proposed=moving->transform;
     for(auto other:c->scene->constraints)if(other!=c&&other->spec.moving_object==moving){gx3de_constraint_value previous{sizeof(gx3de_constraint_value)},now{sizeof(gx3de_constraint_value)};
-        moving->transform=prior;auto before=gx3de_constraint_evaluate(other,&previous);moving->transform=proposed;
+        scene_object_set_pose(moving,prior);auto before=gx3de_constraint_evaluate(other,&previous);scene_object_set_pose(moving,proposed);
         auto after=gx3de_constraint_evaluate(other,&now);
-        if(before==GX3DE_OK&&after==GX3DE_OK&&previous.status==GX3DE_CONSTRAINT_SATISFIED&&now.status==GX3DE_CONSTRAINT_VIOLATED){moving->transform=prior;*out={sizeof(gx3de_constraint_value),GX3DE_CONSTRAINT_OVERCONSTRAINED,now.residual,spec.tolerance,{}};return GX3DE_OK;}}
+        if(before==GX3DE_OK&&after==GX3DE_OK&&previous.status==GX3DE_CONSTRAINT_SATISFIED&&now.status==GX3DE_CONSTRAINT_VIOLATED){scene_object_set_pose(moving,prior);*out={sizeof(gx3de_constraint_value),GX3DE_CONSTRAINT_OVERCONSTRAINED,now.residual,spec.tolerance,{}};return GX3DE_OK;}}
     *out=evaluated;if(spec.kind!=GX3DE_CONSTRAINT_FIXED)out->status=GX3DE_CONSTRAINT_UNDERDETERMINED;return GX3DE_OK;
 }
 gx3de_result gx3de_constraint_system_solve(gx3de_scene* scene,
@@ -2949,7 +3309,7 @@ gx3de_result gx3de_constraint_system_solve(gx3de_scene* scene,
             auto r=gx3de_constraint_evaluate(c,&value);
             if(r!=GX3DE_OK)return r;
         }
-        auto restore=[&](){for(size_t i=0;i<objects.size();++i)objects[i]->transform=original[i];};
+        auto restore=[&](){for(size_t i=0;i<objects.size();++i)scene_object_set_pose(objects[i],original[i]);};
         auto report=[&](uint32_t status,uint32_t passes,bool commit)->gx3de_result{
             uint64_t satisfied=0;double maximum=0;
             for(uint64_t i=0;i<count;++i){
@@ -3102,7 +3462,7 @@ gx3de_result gx3de_constraint_system_solve(gx3de_scene* scene,
 gx3de_result gx3de_constraint_destroy(gx3de_constraint* c) {if(!c)return GX3DE_INVALID_ARGUMENT;erase_ptr(c->scene->constraints,c);delete c;return GX3DE_OK;}
 gx3de_result gx3de_target_create_headless(gx3de_engine* e,uint32_t w,uint32_t h,gx3de_target** out) {
     if(!e||!out||!w||!h)return GX3DE_INVALID_ARGUMENT;
-    if(w>16384||h>16384||uint64_t(w)*h*4>256ull*1024*1024)return GX3DE_RANGE;
+    if(!renderer_dimensions_representable(w,h))return GX3DE_RANGE;
     auto p=new(std::nothrow) gx3de_target{e,w,h,{}};
     if(p){p->quality=e->graphics.quality;p->gpu_budget_bytes=e->graphics.gpu_budget_bytes;
         p->interaction_active=e->graphics.interaction_active;}
@@ -3117,16 +3477,16 @@ gx3de_result gx3de_target_create_native(gx3de_engine* e,uint32_t kind,uint64_t n
     if(kind!=GX3DE_NATIVE_WINDOW_X11)return GX3DE_UNSUPPORTED;
 #endif
     auto rc=gx3de_target_create_headless(e,w,h,out);if(rc==GX3DE_OK){(*out)->native_kind=kind;
-        (*out)->native_id=native_id;}return rc;
+        (*out)->native_id=native_id;(*out)->defer_readback=true;}return rc;
 }
 gx3de_result gx3de_target_destroy(gx3de_target* t) { if(!t)return GX3DE_INVALID_ARGUMENT;remove_target(t);return GX3DE_OK; }
 gx3de_result gx3de_target_resize(gx3de_target* t,uint32_t w,uint32_t h,uint32_t logical_w,uint32_t logical_h) {
     if(!t||!w||!h||!logical_w||!logical_h)return GX3DE_INVALID_ARGUMENT;
-    if(w>16384||h>16384||uint64_t(w)*h*4>256ull*1024*1024)return GX3DE_RANGE;
+    if(!renderer_dimensions_representable(w,h))return GX3DE_RANGE;
     for(const auto* vp:t->viewports)
         if(uint64_t(vp->x)+vp->width>w||uint64_t(vp->y)+vp->height>h)return GX3DE_RANGE;
     t->width=w;t->height=h;t->logical_width=logical_w;t->logical_height=logical_h;
-    t->rgba.clear();return GX3DE_OK;
+    t->invalidate_frame();return GX3DE_OK;
 }
 gx3de_result gx3de_target_geometry_get(gx3de_target* t,gx3de_target_geometry* out) {
     if(!t||!out||out->struct_size<sizeof(*out))return GX3DE_INVALID_ARGUMENT;
@@ -3145,11 +3505,81 @@ gx3de_result gx3de_target_render_quality_set(gx3de_target* t,const gx3de_render_
        (q->msaa_samples!=0||q->transparency_mode==GX3DE_TRANSPARENCY_DEPTH_PEEL))
         return GX3DE_UNSUPPORTED;
     t->quality=*q;t->quality.struct_size=sizeof(*q);t->quality_explicit=true;
-    t->rgba.clear();return GX3DE_OK;
+    t->invalidate_frame();return GX3DE_OK;
 }
 gx3de_result gx3de_target_render_quality_get(gx3de_target* t,gx3de_render_quality* q) {
     if(!t||!q||q->struct_size<sizeof(*q))return GX3DE_INVALID_ARGUMENT;
     *q=t->quality;return GX3DE_OK;
+}
+gx3de_result gx3de_engine_scientific_display_budgets_set(gx3de_engine* engine,
+    uint64_t input_elements,uint64_t surface_elements,uint64_t volume_points,
+    uint64_t tube_lines,uint64_t tube_points,uint64_t sphere_glyphs,uint64_t vector_glyphs) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->scientific_display={input_elements,surface_elements,volume_points,
+                                tube_lines,tube_points,sphere_glyphs,vector_glyphs};
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_scientific_source_budgets_set(gx3de_engine* engine,
+    uint64_t encoded_bytes,uint64_t decoded_bytes,uint64_t points,uint64_t cells,
+    uint64_t cell_references,uint64_t arrays,uint64_t components) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    const auto element_limit=static_cast<uint64_t>(std::numeric_limits<vtkIdType>::max());
+    const auto storage_limit=static_cast<uint64_t>(std::numeric_limits<std::ptrdiff_t>::max());
+    const auto int_limit=static_cast<uint64_t>(std::numeric_limits<int>::max());
+    const auto bounded=[](uint64_t setting,uint64_t representable) {
+        return setting?std::min(setting,representable):representable;
+    };
+    engine->scientific_source={bounded(encoded_bytes,storage_limit),bounded(decoded_bytes,storage_limit),
+        bounded(points,element_limit),bounded(cells,element_limit),bounded(cell_references,element_limit),
+        static_cast<int>(bounded(arrays,int_limit)),static_cast<int>(bounded(components,int_limit))};
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_glyph_batch_instances_set(gx3de_engine* engine,uint64_t requested) {
+    if(!engine||(requested&&requested<8))return GX3DE_INVALID_ARGUMENT;
+    engine->glyph_batch_instances=requested;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_pass_resources_set(gx3de_engine* engine,uint64_t shadow_map_side,
+    uint64_t maximum_peels) {
+    if(!engine||shadow_map_side>INT_MAX||maximum_peels>INT_MAX)return GX3DE_INVALID_ARGUMENT;
+    engine->shadow_map_side=static_cast<uint32_t>(shadow_map_side);
+    // VTK's dual peeling treats zero as a completed peel sequence.
+    // Preserve unlimited operation across both native peeling backends.
+    engine->maximum_peels=maximum_peels?static_cast<int>(maximum_peels):INT_MAX;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_overlay_resources_set(gx3de_engine* engine,uint64_t markers,
+    uint64_t measurements,uint64_t gizmos,uint64_t segments) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->overlays={markers,measurements,gizmos,segments};
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_brep_display_budgets_set(gx3de_engine* engine,uint64_t triangles,uint64_t bytes) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->brep_display_triangles=triangles;
+    engine->brep_display_bytes=bytes;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_texture_budgets_set(gx3de_engine* engine,uint64_t encoded_bytes,uint64_t decoded_bytes) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->texture_source_budget_bytes=encoded_bytes;
+    engine->texture_decode_budget_bytes=decoded_bytes;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_framebuffer_budget_set(gx3de_engine* engine,uint64_t bytes) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->framebuffer_budget_bytes=bytes;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_lod_preparation_workers_set(gx3de_engine* engine,uint64_t workers) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->lod_preparation_workers=workers;
+    return GX3DE_OK;
+}
+gx3de_result gx3de_engine_display_lod_cache_set(gx3de_engine* engine,uint64_t entries,uint64_t bytes) {
+    if(!engine)return GX3DE_INVALID_ARGUMENT;
+    engine->display_lods.configure(entries,bytes);
+    return GX3DE_OK;
 }
 gx3de_result gx3de_engine_graphics_policy_set(gx3de_engine* e,const gx3de_graphics_policy* p) {
     if(!e||!p||p->struct_size<sizeof(*p)||p->quality.struct_size<sizeof(gx3de_render_quality)||
@@ -3158,11 +3588,9 @@ gx3de_result gx3de_engine_graphics_policy_set(gx3de_engine* e,const gx3de_graphi
        p->interaction_lod>GX3DE_LOD_HIGH||p->interaction_lod_enabled>1||
        p->interaction_active>1||p->export_supersampling<1||p->export_supersampling>4||
        p->shadow_policy>GX3DE_SHADOW_FULL||
-       p->display_triangle_budget<1000||p->display_triangle_budget>4000000||
-       p->gpu_budget_bytes>16ull*1024*1024*1024||
-       p->worker_rss_budget_bytes<128ull*1048576||p->worker_rss_budget_bytes>65536ull*1048576||
+       !p->display_triangle_budget||
+       p->worker_rss_budget_bytes<128ull*1048576||
        p->worker_address_space_budget_bytes<512ull*1048576||
-       p->worker_address_space_budget_bytes>65536ull*1048576||
        (p->quality.msaa_samples!=0&&p->quality.msaa_samples!=2&&
         p->quality.msaa_samples!=4&&p->quality.msaa_samples!=8)||
        (p->quality.transparency_mode!=GX3DE_TRANSPARENCY_DEPTH_PEEL&&
@@ -3178,7 +3606,7 @@ gx3de_result gx3de_engine_graphics_policy_set(gx3de_engine* e,const gx3de_graphi
         target->quality_explicit=false;
         target->gpu_budget_bytes=e->graphics.gpu_budget_bytes;
         target->interaction_active=e->graphics.interaction_active;
-        target->rgba.clear();target->render_key.clear();}
+        target->invalidate_frame();target->render_key.clear();}
     return GX3DE_OK;
 }
 gx3de_result gx3de_engine_graphics_policy_get(gx3de_engine* e,gx3de_graphics_policy* p) {
@@ -3202,15 +3630,20 @@ gx3de_result gx3de_target_render_stats_get(gx3de_target* t,gx3de_render_stats* o
     return GX3DE_OK;
 }
 gx3de_result gx3de_target_gpu_budget_set(gx3de_target* t,uint64_t bytes){
-    if(!t||bytes>16ull*1024*1024*1024)return GX3DE_INVALID_ARGUMENT;
-    t->gpu_budget_bytes=bytes;return GX3DE_OK;
+    if(!t)return GX3DE_INVALID_ARGUMENT;
+    if(t->gpu_budget_bytes!=bytes&&(t->glyph_mask_gpu_bytes||t->indirect_glyph_gpu_bytes||
+       t->shadow_retained_depth_gpu_bytes))t->render_key.clear();
+    t->gpu_budget_bytes=bytes;t->gpu_last_rejected_bytes=0;return GX3DE_OK;
 }
 gx3de_result gx3de_target_render_resource_info_get(gx3de_target* t,
     gx3de_render_resource_info* out){
     if(!t||!out||out->struct_size<sizeof(*out))return GX3DE_INVALID_ARGUMENT;
+    const auto budget=renderer_effective_gpu_budget(t);
     *out={sizeof(*out),t->gpu_estimated_bytes?GX3DE_RESOURCE_ESTIMATED:GX3DE_RESOURCE_UNAVAILABLE,
-          GX3DE_RESOURCE_UNAVAILABLE,uint32_t(t->gpu_budget_bytes!=0),t->gpu_budget_bytes,
-          t->gpu_estimated_bytes,0,t->gpu_last_rejected_bytes,{}};
+          GX3DE_RESOURCE_UNAVAILABLE,uint32_t(budget!=0),budget,
+          renderer_sat_add(t->gpu_estimated_bytes,renderer_sat_add(t->shadow_retained_depth_gpu_bytes,
+              renderer_sat_add(t->glyph_mask_gpu_bytes,t->indirect_glyph_gpu_bytes))),
+          0,t->gpu_last_rejected_bytes,{}};
     return GX3DE_OK;
 }
 gx3de_result gx3de_target_object_presentation_set(gx3de_target* t,gx3de_object* o,const gx3de_object_style* style,uint32_t visible,double opacity) {
@@ -3219,7 +3652,8 @@ gx3de_result gx3de_target_object_presentation_set(gx3de_target* t,gx3de_object* 
     if(!o->planar_textures.empty()||!o->scene->repeats.empty()||style->mode!=o->style.mode||style->scalar_coloring!=o->style.scalar_coloring||style->backface_culling!=o->style.backface_culling)return GX3DE_UNSUPPORTED;
     bool owned=false;for(auto& rv:t->rendered)if(rv.viewport->view->scene==o->scene)owned=true;if(!owned)return GX3DE_WRONG_OWNER;
     auto oldStyle=o->style;auto oldVisible=o->visible;auto oldOpacity=o->opacity;
-    auto rc=gx3de_object_style_set(o,style);if(rc!=GX3DE_OK)return rc;o->visible=visible;o->opacity=opacity;
+    auto rc=gx3de_object_style_set(o,style);if(rc!=GX3DE_OK)return rc;
+    gx3de_object_set_visible(o,visible);gx3de_object_set_opacity(o,opacity);
     try {
         std::vector<gx3de_render_viewport> prepared;
         for(auto& rv:t->rendered)if(rv.viewport->view->scene==o->scene){
@@ -3228,22 +3662,33 @@ gx3de_result gx3de_target_object_presentation_set(gx3de_target* t,gx3de_object* 
             prepared.push_back(std::move(stage));
         }
         size_t i=0;for(auto& rv:t->rendered)if(rv.viewport->view->scene==o->scene){auto& stage=prepared[i++];
+            ++rv.shadow_presentation_revision;
             if(o->scientific){for(auto& prop:rv.props)if(prop.object==o)rv.renderer->RemoveActor(prop.actor);rv.props.erase(std::remove_if(rv.props.begin(),rv.props.end(),[&](const gx3de_render_prop& p){return p.object==o;}),rv.props.end());for(auto& prop:stage.props){rv.renderer->AddActor(prop.actor);rv.props.push_back(prop);}}
-            else {bool found=false;for(auto& prop:rv.props)if(prop.object==o){found=true;renderer_apply_style(prop.actor,o,rv.viewport->view);prop.actor->SetVisibility(visible&&opacity>0);}if(!found)throw std::runtime_error("Hidden geometry has no retained presentation");}
+            else {renderer_unbatch_instances(rv,o);bool found=false;for(auto& prop:rv.props)if(prop.object==o){found=true;renderer_apply_style(prop.actor,o,rv.viewport->view);prop.actor->SetVisibility(visible&&opacity>0);}if(!found)throw std::runtime_error("Hidden geometry has no retained presentation");}
         }
-        t->render_key=renderer_static_state_key(t);return GX3DE_OK;
-    }catch(...){o->style=oldStyle;o->visible=oldVisible;o->opacity=oldOpacity;t->render_key.clear();return GX3DE_UNSUPPORTED;}
+        t->render_key=renderer_static_state_key(t);
+        t->gpu_estimate_matches_render_key=false;return GX3DE_OK;
+    }catch(...){
+        o->style=oldStyle;o->visible=oldVisible;o->opacity=oldOpacity;
+        scene_object_modified(o->scene);t->render_key.clear();return GX3DE_UNSUPPORTED;
+    }
+}
+gx3de_result gx3de_target_defer_readback_set(gx3de_target* target,uint32_t enabled) {
+    if(!target||enabled>1)return GX3DE_INVALID_ARGUMENT;
+    if(target->render_owner!=std::this_thread::get_id())return GX3DE_WRONG_OWNER;
+    target->defer_readback=enabled!=0;
+    return GX3DE_OK;
 }
 gx3de_result gx3de_target_render(gx3de_target* t) {
     auto rc=renderer_rebuild(t);
     if(rc!=GX3DE_OK)return rc;
     gx3de_renderer_device_info device{};device.struct_size=sizeof(device);
     rc=gx3de_target_renderer_info(t,&device);
-    if(rc!=GX3DE_OK)return rc;
+    if(rc!=GX3DE_OK){t->invalidate_frame();return rc;}
     const auto requested=t->engine->graphics.execution;
     if((requested==GX3DE_GRAPHICS_HARDWARE&&device.execution!=GX3DE_RENDER_EXECUTION_HARDWARE)||
        (requested==GX3DE_GRAPHICS_SOFTWARE&&device.execution!=GX3DE_RENDER_EXECUTION_SOFTWARE)) {
-        t->rgba.clear();t->diagnostic=requested==GX3DE_GRAPHICS_HARDWARE?
+        t->invalidate_frame();t->diagnostic=requested==GX3DE_GRAPHICS_HARDWARE?
             "hardware rendering was required but the active device is not hardware: ":
             "software rendering was required but the active device is not software: ";
         t->diagnostic+=device.adapter;
@@ -3262,54 +3707,156 @@ gx3de_result gx3de_target_render_diagnostics(gx3de_target* t,char* buffer,uint64
 gx3de_result gx3de_target_read_rgba(gx3de_target* t,uint8_t* pixels,uint64_t capacity,
                                      uint64_t* required) {
     if(!t||!required||(!pixels&&capacity))return GX3DE_INVALID_ARGUMENT;
-    if(t->rgba.empty()){*required=0;return GX3DE_NOT_FOUND;}
-    *required=t->rgba.size();if(capacity==0)return GX3DE_OK;
-    if(capacity<t->rgba.size())return GX3DE_RANGE;
+    *required=t->readback_pending?uint64_t(t->width)*t->height*4:t->rgba.size();
+    if(*required==0)return GX3DE_NOT_FOUND;
+    if(capacity==0)return GX3DE_OK;
+    if(capacity<*required)return GX3DE_RANGE;
+    if(const auto status=renderer_materialize_frame(t);status!=GX3DE_OK)return status;
     std::memcpy(pixels,t->rgba.data(),t->rgba.size());return GX3DE_OK;
+}
+static vtkSmartPointer<vtkUnsignedCharArray> target_png_bytes(gx3de_target* t) {
+    vtkNew<vtkImageData> image;image->SetDimensions(int(t->width),int(t->height),1);
+    image->AllocateScalars(VTK_UNSIGNED_CHAR,4);
+    const size_t stride=size_t(t->width)*4;
+    for(uint32_t y=0;y<t->height;++y)std::memcpy(image->GetScalarPointer(0,int(y),0),
+        t->rgba.data()+size_t(t->height-1-y)*stride,stride);
+    vtkNew<vtkPNGWriter> writer;writer->SetInputData(image);writer->WriteToMemoryOn();writer->Write();
+    return writer->GetResult();
 }
 gx3de_result gx3de_target_write_png(gx3de_target* t,const char* path) {
     if(!t||!valid_utf8(path,4096)||!path[0])return GX3DE_INVALID_ARGUMENT;
-    if(t->rgba.empty())return GX3DE_NOT_FOUND;
+    if(const auto status=renderer_materialize_frame(t);status!=GX3DE_OK)return status;
     try{
-        vtkNew<vtkImageData> image;image->SetDimensions(int(t->width),int(t->height),1);
-        image->AllocateScalars(VTK_UNSIGNED_CHAR,4);
-        const size_t stride=size_t(t->width)*4;
-        for(uint32_t y=0;y<t->height;++y)std::memcpy(image->GetScalarPointer(0,int(y),0),
-            t->rgba.data()+size_t(t->height-1-y)*stride,stride);
-        vtkNew<vtkPNGWriter> writer;writer->SetInputData(image);writer->WriteToMemoryOn();writer->Write();
-        vtkUnsignedCharArray* bytes=writer->GetResult();if(!bytes||bytes->GetNumberOfValues()<24)return GX3DE_DEGENERATE;
+        auto bytes=target_png_bytes(t);if(!bytes||bytes->GetNumberOfValues()<24)return GX3DE_DEGENERATE;
         const auto output=std::filesystem::u8path(path);
         const auto temp=output.string()+".gx3de-"+
             std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".tmp";
         {std::ofstream stream(temp,std::ios::binary|std::ios::trunc);
             if(!stream)return GX3DE_NOT_FOUND;
             stream.write(reinterpret_cast<const char*>(bytes->GetPointer(0)),bytes->GetNumberOfValues());
-            if(!stream){stream.close();std::error_code ignored;std::filesystem::remove(temp,ignored);
-                return GX3DE_DEGENERATE;}}
+            stream.close();
+            if(!stream){std::error_code ignored;std::filesystem::remove(temp,ignored);return GX3DE_DEGENERATE;}}
         std::error_code ec;std::filesystem::rename(temp,output,ec);
         if(ec){std::filesystem::remove(temp,ec);return GX3DE_DEGENERATE;}
         return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;
     }catch(const std::exception&){return GX3DE_DEGENERATE;}
 }
+// Presentation is lossless with the same untagged RGBA as scientific export.
+static bool encode_presentation_png(FILE* file,uint32_t width,uint32_t height,const uint8_t* rgba) {
+    auto* png=png_create_write_struct(PNG_LIBPNG_VER_STRING,nullptr,nullptr,nullptr);
+    if(!png)return false;
+    auto* info=png_create_info_struct(png);
+    if(!info){png_destroy_write_struct(&png,nullptr);return false;}
+    if(setjmp(png_jmpbuf(png))){png_destroy_write_struct(&png,&info);return false;}
+    png_init_io(png,file);
+    png_set_IHDR(png,info,width,height,8,PNG_COLOR_TYPE_RGBA,PNG_INTERLACE_NONE,PNG_COMPRESSION_TYPE_DEFAULT,PNG_FILTER_TYPE_DEFAULT);
+    png_set_compression_level(png,1);png_set_filter(png,PNG_FILTER_TYPE_BASE,PNG_FILTER_NONE);
+    // Match Native3D's untagged PNG contract: no implicit gAMA/sRGB conversion.
+    png_write_info(png,info);
+    for(uint32_t y=0;y<height;++y)png_write_row(png,const_cast<png_bytep>(rgba+uint64_t(y)*width*4));
+    png_write_end(png,info);png_destroy_write_struct(&png,&info);return true;
+}
+gx3de_result gx3de_target_write_presentation_png(gx3de_target* t,const char* path) {
+    if(!t||!valid_utf8(path,4096)||!path[0])return GX3DE_INVALID_ARGUMENT;
+    if(const auto status=renderer_materialize_frame(t);status!=GX3DE_OK)return status;
+    try{
+        const auto output=std::filesystem::u8path(path);
+        auto temp=output;temp+=".gx3de-frame-"+
+            std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".tmp";
+#ifdef _WIN32
+        FILE* file=_wfopen(temp.c_str(),L"wb");
+#else
+        FILE* file=std::fopen(temp.c_str(),"wb");
+#endif
+        if(!file)return GX3DE_NOT_FOUND;
+        bool ok=encode_presentation_png(file,t->width,t->height,t->rgba.data());
+        if(std::fclose(file)!=0)ok=false;
+        std::error_code ec;
+        if(ok){std::filesystem::rename(temp,output,ec);ok=!ec;}
+        if(!ok){std::filesystem::remove(temp,ec);return GX3DE_DEGENERATE;}
+        return GX3DE_OK;
+    }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
+     catch(const std::exception&){return GX3DE_DEGENERATE;}
+}
 gx3de_result gx3de_target_write_vector(gx3de_target* t,const char* path,const char* format) {
-    if(!t||!t->window||!valid_utf8(path,4096)||!path[0]||!format)return GX3DE_INVALID_ARGUMENT;
+    if(!t||!valid_utf8(path,4096)||!path[0]||!format)return GX3DE_INVALID_ARGUMENT;
+    if(t->render_owner!=std::this_thread::get_id())return GX3DE_WRONG_OWNER;
+    if(!t->window)return GX3DE_INVALID_ARGUMENT;
+    if(const auto status=renderer_materialize_frame(t);status!=GX3DE_OK)return status;
     const std::string f(format);if(f!="svg"&&f!="pdf")return GX3DE_INVALID_ARGUMENT;
     try {const auto output=std::filesystem::u8path(path);
         const auto prefix=output.string()+".native-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
-        vtkNew<vtkGL2PSExporter> writer;writer->SetRenderWindow(t->window);writer->SetFilePrefix(prefix.c_str());
-        if(f=="svg")writer->SetFileFormatToSVG();else writer->SetFileFormatToPDF();
-        writer->CompressOff();writer->Write3DPropsAsRasterImageOff();writer->SetSortToBSP();writer->SilentOn();writer->Write();
+        gx3de_vector_staged_file staged_custody(prefix+"."+f);
+        if(f=="svg"){
+            // GL2PS on this VTK/OpenGL path emits only 2D text for SVG. Export
+            // the complete existing native framebuffer instead of losing the
+            // model, calibrated axes and navigation overlays. No rerender.
+            if(t->rgba.empty())return GX3DE_NOT_FOUND;
+            auto png=target_png_bytes(t);if(!png||png->GetNumberOfValues()<24)return GX3DE_DEGENERATE;
+            const auto count=png->GetNumberOfValues();if(count>std::numeric_limits<int>::max())return GX3DE_RANGE;
+            std::string encoded(4*((size_t(count)+2)/3)+1,'\0');
+            const int size=EVP_EncodeBlock(reinterpret_cast<unsigned char*>(encoded.data()),png->GetPointer(0),int(count));
+            if(size<0)return GX3DE_DEGENERATE;encoded.resize(size_t(size));
+            const auto staged=prefix+".svg";
+            {std::ofstream stream(staged,std::ios::binary|std::ios::trunc);if(!stream)return GX3DE_NOT_FOUND;
+                stream<<"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+                    <<"<svg xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\" width=\""<<t->width<<"\" height=\""<<t->height<<"\" viewBox=\"0 0 "<<t->width<<" "<<t->height<<"\">\n"
+                    <<"<desc>Complete native scientific frame; original Native3D geometry, camera and calibrated presentation.</desc>\n"
+                    <<"<image width=\""<<t->width<<"\" height=\""<<t->height<<"\" xlink:href=\"data:image/png;base64,"<<encoded<<"\"/>\n</svg>\n";
+                stream.flush();const bool written=bool(stream);
+                stream.close();
+                if(!written||!stream){std::error_code ignored;std::filesystem::remove(staged,ignored);return GX3DE_DEGENERATE;}}
+            auto receipt=gx3de_vector_receipt(t,f,false,0,0,"svg_complete_frame",gx3de_vector_file_sha(staged));
+            std::error_code error;std::filesystem::rename(staged,output,error);
+            if(error){std::filesystem::remove(staged,error);return GX3DE_DEGENERATE;}
+            t->last_export_receipt=std::move(receipt);
+            return GX3DE_OK;
+        }
+        if(!gx3de_pdf_raster_context_ready()) {
+            t->diagnostic="Native PDF export requires one coherent page context";
+            return GX3DE_UNSUPPORTED;
+        }
+        const bool backend_ready=gx3de_pdf_rgba_backend_ready();
+        gx3de_vector_export_scope capture(t,backend_ready);
+        const bool geometric=capture.unsupported.empty();
+        if(geometric)capture.install();
+        vtkNew<gx3de_checked_vector_exporter> writer;writer->SetRenderWindow(t->window);writer->SetFilePrefix(prefix.c_str());
+        if(!geometric)writer->complete_frame=t;
+        writer->SetFileFormatToPDF();
+        writer->CompressOff();writer->Write3DPropsAsRasterImageOff();
+        writer->SetPointSizeFactor(1);writer->SetLineWidthFactor(1);
+        writer->SetTitle(geometric?"GX-TXT hybrid: native vector geometry and original annotations":"GX-TXT complete raster frame");
+        writer->SetSortToBSP();writer->SilentOn();writer->Write();
+        if(!writer->complete)return GX3DE_DEGENERATE;
+        if(geometric&&!capture.failure().empty()){
+            t->diagnostic=capture.failure();std::error_code ignored;std::filesystem::remove(prefix+".pdf",ignored);return GX3DE_UNSUPPORTED;
+        }
         const auto staged=prefix+"."+f;std::error_code ec;
         if(!std::filesystem::is_regular_file(staged)||std::filesystem::file_size(staged)<100)return GX3DE_DEGENERATE;
-        std::filesystem::rename(staged,output,ec);return ec?GX3DE_DEGENERATE:GX3DE_OK;
+        const auto digest=gx3de_vector_file_sha(staged);
+        auto receipt=gx3de_vector_receipt(t,f,geometric,capture.items.size(),capture.vertices(),capture.unsupported,digest,backend_ready);
+        std::filesystem::rename(staged,output,ec);if(ec)return GX3DE_DEGENERATE;
+        t->last_export_receipt=std::move(receipt);return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}catch(const std::exception&){return GX3DE_DEGENERATE;}
+}
+gx3de_result gx3de_target_export_receipt(gx3de_target* target,char* buffer,uint64_t capacity,uint64_t* required) {
+    if(!target||!required||(!buffer&&capacity))return GX3DE_INVALID_ARGUMENT;
+    if(target->render_owner!=std::this_thread::get_id())return GX3DE_WRONG_OWNER;
+    if(target->last_export_receipt.empty()){*required=0;return GX3DE_NOT_FOUND;}
+    *required=target->last_export_receipt.size()+1;
+    if(capacity==0)return GX3DE_OK;
+    if(capacity<*required)return GX3DE_RANGE;
+    std::memcpy(buffer,target->last_export_receipt.c_str(),size_t(*required));return GX3DE_OK;
 }
 gx3de_result gx3de_view_render_rgba(gx3de_view* view,uint32_t width,uint32_t height,
                                      uint8_t* pixels,uint64_t capacity,uint64_t* required) {
     if(!view||!required||(!pixels&&capacity)||!width||!height)return GX3DE_INVALID_ARGUMENT;
-    if(width>16384||height>16384||uint64_t(width)*height*4>256ull*1024*1024)return GX3DE_RANGE;
-    *required=uint64_t(width)*height*4;if(capacity==0)return GX3DE_OK;
+    if(!renderer_dimensions_representable(width,height))return GX3DE_RANGE;
+    const auto bytes=uint64_t(width)*height*4;
+    const auto budget=view->scene->engine->framebuffer_budget_bytes;
+    if(budget&&bytes>budget)return GX3DE_RANGE;
+    *required=bytes;if(capacity==0)return GX3DE_OK;
     if(capacity<*required)return GX3DE_RANGE;
     gx3de_target* target=nullptr;gx3de_viewport* viewport=nullptr;
     auto rc=gx3de_target_create_headless(view->scene->engine,width,height,&target);
@@ -3403,7 +3950,11 @@ gx3de_result gx3de_view_camera_preset(gx3de_view* v,uint32_t preset,gx3de_object
         camera.near_clip=std::max(1e-6,distance-extent);
         camera.far_clip=std::max(camera.near_clip+1e-6,distance+extent);
     }
-    return gx3de_view_set_camera(v,&camera);
+    const auto result=gx3de_view_set_camera(v,&camera);
+    // A fit replaces earlier wheel/manual magnification. Let the existing
+    // camera-distance/FOV authority derive the fitted orthographic height.
+    if(result==GX3DE_OK&&any&&camera.orthographic)v->orthographic_height=0;
+    return result;
 }
 static gx3de_vec3 camera_rotate(gx3de_vec3 point,gx3de_vec3 axis,double radians) {
     axis=mul(axis,1.0/length(axis));
@@ -3432,8 +3983,12 @@ gx3de_result gx3de_view_scientific_figure_set(gx3de_view* v,const gx3de_scientif
 }
 gx3de_result gx3de_view_scientific_style_set(gx3de_view*v,const char*key,double value) {
  if(!v||!key||!std::isfinite(value))return GX3DE_INVALID_ARGUMENT;
- static const std::set<std::string> allowed={"font_size","axis_label_font_size","title_font_size","legend_font_size","legend_x","legend_y","legend_alignment","legend_background","legend_border","legend_background_r","legend_background_g","legend_background_b","legend_border_r","legend_border_g","legend_border_b","margin_left","margin_right","margin_top","margin_bottom","xgrid","ygrid","zgrid","grid_r","grid_g","grid_b"};
+ static const std::set<std::string> allowed={"font_size","axis_label_font_size","title_font_size","legend_font_size","legend_x","legend_y","legend_alignment","legend_placement","legend_external_alignment","legend_margin_px","legend_wrap","legend_background","legend_border","legend_background_r","legend_background_g","legend_background_b","legend_border_r","legend_border_g","legend_border_b","margin_left","margin_right","margin_top","margin_bottom","xgrid","ygrid","zgrid","x_tick_start","x_tick_step","y_tick_start","y_tick_step","z_tick_start","z_tick_step","grid_r","grid_g","grid_b","transparent_background"};
  if(!allowed.count(key))return GX3DE_INVALID_ARGUMENT;
+ if((std::strcmp(key,"legend_placement")==0&&(value<0||value>6||value!=std::floor(value)))||
+    (std::strcmp(key,"legend_external_alignment")==0&&(value<0||value>2||value!=std::floor(value)))||
+    (std::strcmp(key,"legend_margin_px")==0&&value<0)||
+    ((std::strcmp(key,"legend_wrap")==0||std::strcmp(key,"transparent_background")==0)&&value!=0&&value!=1))return GX3DE_INVALID_ARGUMENT;
  v->figure_style[key]=value;return GX3DE_OK;
 }
 static double scientific_style(const gx3de_view*v,const char*key,double fallback){auto found=v->figure_style.find(key);return found==v->figure_style.end()?fallback:found->second;}
@@ -3446,22 +4001,123 @@ gx3de_result gx3de_view_scientific_figure_get(gx3de_view* v,gx3de_scientific_fig
     if(!v||!f||f->struct_size<sizeof(*f))return GX3DE_INVALID_ARGUMENT;
     *f=v->figure;f->struct_size=sizeof(*f);return GX3DE_OK;
 }
-static void figure_rect(const gx3de_view* v,double& x,double& y,double& w,double& h,uint32_t pixelsHigh) {
+// Reuse the same VTK font/property policy as the original figure text actor.
+static vtkSmartPointer<vtkTextProperty> scientific_legend_property(const gx3de_view* v,
+                                                                  uint32_t w,uint32_t h) {
+    const double scale=std::max(.8,std::min(double(w)/900,double(h)/640));
+    const double requested=scientific_style(v,"legend_font_size",12*scale);
+    auto property=vtkSmartPointer<vtkTextProperty>::New();property->SetFontFamilyToArial();
+    property->BoldOff();property->ItalicOff();property->ShadowOff();
+    property->SetJustificationToCentered();property->SetVerticalJustificationToCentered();
+    property->SetFontSize(int(int(requested/scale)*scale));return property;
+}
+static std::string scientific_legend_text(const gx3de_view* v,uint32_t w,uint32_t h) {
+    const std::string original=v->figure.legend_utf8;
+    if(original.empty()||scientific_style(v,"legend_wrap",0)==0)return original;
+    auto property=scientific_legend_property(v,w,h);
+    const double left=scientific_style(v,"margin_left",.09);
+    const double right=scientific_style(v,"margin_right",v->figure.colorbar_visible?.23:.11);
+    const double margin=scientific_style(v,"legend_margin_px",12);
+    const int placement=int(scientific_style(v,"legend_placement",0));
+    double available=double(w)-2;
+    if(placement==1)available=(1-left-right)*w-2;
+    else if(placement==4||placement==5)available=std::min(.42*w,(1-left-right-.05)*w-margin);
+    if(available<=0)return original;
+    auto width=[&](const std::string& value){int box[4]={0,0,0,0};
+        if(!vtkTextRenderer::GetInstance()->GetBoundingBox(property,value.c_str(),box,72))return 0.;
+        return double(box[1]-box[0]+1);};
+    // Existing Source rows remain intact whenever they fit. Only an overwide
+    // multi-entry row flows at its visible separator; all text and separators
+    // survive, and a single overwide entry still receives the owned fit error.
+    const std::string separator=u8" · ";std::string result;size_t rowStart=0;
+    while(rowStart<=original.size()){
+        const size_t end=original.find('\n',rowStart);
+        const std::string row=original.substr(rowStart,end==std::string::npos?end:end-rowStart);
+        std::string line;size_t start=0;
+        while(start<=row.size()){
+            const size_t split=row.find(separator,start);
+            const std::string entry=row.substr(start,split==std::string::npos?split:split-start);
+            const std::string segment=entry+(split==std::string::npos?std::string{}:separator);
+            const std::string candidate=line+segment;
+            // The visible trailing separator belongs to this measured segment.
+            // Never append an unmeasured glyph after deciding that a line fits.
+            if(!line.empty()&&width(candidate)>available){result+=line+'\n';line=segment;}
+            else line=candidate;
+            if(split==std::string::npos)break;
+            start=split+separator.size();
+        }
+        result+=line;if(end==std::string::npos)break;
+        result+='\n';rowStart=end+1;
+    }
+    return result;
+}
+static void scientific_legend_size(const gx3de_view* v,uint32_t pixelsWide,uint32_t pixelsHigh,
+                                  double& width,double& height) {
+    width=height=0;if(!v->figure.legend_utf8[0])return;
+    auto property=scientific_legend_property(v,pixelsWide,pixelsHigh);
+    const auto text=scientific_legend_text(v,pixelsWide,pixelsHigh);int box[4]={0,0,0,0};
+    if(vtkTextRenderer::GetInstance()->GetBoundingBox(property,text.c_str(),box,72)){
+        width=box[1]-box[0]+1;height=box[3]-box[2]+1;
+    }
+}
+static bool figure_rect(const gx3de_view* v,double& x,double& y,double& w,double& h,
+                        uint32_t pixelsHigh,uint32_t pixelsWide) {
     x=0;y=0;w=1;h=1;
     if(v->figure.enabled){
         const double scale=std::max(.8,std::min(1.0,double(pixelsHigh)/640));
         const double axisFont=scientific_style(v,"axis_label_font_size",14*scale);
-        const double titleFont=scientific_style(v,"title_font_size",18*scale);
-        const double legendFont=v->figure.legend_utf8[0]?scientific_style(v,"legend_font_size",12*scale):0;
+        const double titleFont=v->figure.title_utf8[0]?scientific_style(v,"title_font_size",18*scale):0;
+        const int legendPlacement=int(scientific_style(v,"legend_placement",0));
+        const double legendFont=v->figure.legend_utf8[0]&&legendPlacement==0?
+            scientific_style(v,"legend_font_size",12*scale):0;
         // Reserve real text space in automatic layout. Explicit scientific
         // margins remain authoritative; pan and both projection directions use
         // this exact same rectangle as the native rendering viewport.
-        const double top=std::max(.14,std::min(.30,(5*axisFont+titleFont+legendFont+16)/std::max(1u,pixelsHigh)));
-        const double bottom=std::max(.13,std::min(.25,(3*axisFont+16)/std::max(1u,pixelsHigh)));
+        // Automatic space follows the declared text size. Fixed percentage
+        // floors unnecessarily grew blank bands in enlarged viewports. The
+        // existing title/automatic-legend center is at95% of figure height;
+        // reserve its actual band separately from the axis caption gutter.
+        const double height=std::max(1u,pixelsHigh);
+        const double captionBand=(2*axisFont+16)/height;
+        const bool explicitLabels=!v->figure_axis_labels[0].empty()||
+            !v->figure_axis_labels[1].empty()||!v->figure_axis_labels[2].empty();
+        const double tickFont=scientific_style(v,"font_size",12*scale);
+        // CubeAxes' declared explicit-label title offset is five tick-font
+        // heights (renderer_impl). Include that existing caption gutter;
+        // a font-only two-line band clips titles in enlarged/high-text views.
+        const double titleGutter=explicitLabels?5*tickFont:28*scale;
+        const double bottomBand=(titleGutter+axisFont+8)/height;
+        const double headingBand=(titleFont>0||legendFont>0)?
+            .05+(titleFont/2+legendFont+16)/height:0;
+        const double top=std::min(.30,std::max(captionBand,headingBand));
+        const double bottom=std::min(.35,std::max(captionBand,bottomBand));
         x=scientific_style(v,"margin_left",.09);y=scientific_style(v,"margin_bottom",bottom);
         w=1-x-scientific_style(v,"margin_right",v->figure.colorbar_visible?.23:.11);
         h=1-y-scientific_style(v,"margin_top",top);
+        // Source placement intent is optional: old saved styles retain their
+        // original rectangle. External legends reserve their measured band in
+        // this same authority used by render, pan and projection/unprojection.
+        if(v->figure.legend_utf8[0]){
+            const int placement=int(scientific_style(v,"legend_placement",0));
+            double legendWidth,legendHeight;
+            if(placement>=2&&placement<=5){
+                scientific_legend_size(v,pixelsWide,pixelsHigh,legendWidth,legendHeight);
+                const double margin=scientific_style(v,"legend_margin_px",12);
+                const double horizontal=(legendWidth+margin)/std::max(1u,pixelsWide);
+                const double vertical=(legendHeight+margin)/std::max(1u,pixelsHigh);
+                if(placement==2){const double next=std::max(y,bottom+vertical);h-=next-y;y=next;}
+                else if(placement==3)h=std::min(h,1-y-top-vertical);
+                else if(placement==4){const double next=std::max(x,.09+horizontal);w-=next-x;x=next;}
+                else if(placement==5)w=std::min(w,1-x-(v->figure.colorbar_visible?.23:.11)-horizontal);
+            }
+        }
     }
+    const bool fits=w>=.05&&h>=.05&&x>=0&&y>=0&&x+w<=1&&y+h<=1;
+    // An impossible layout is refused by the existing scientific layout owner;
+    // retain a valid disposable VTK viewport until that error is delivered.
+    x=std::max(0.,std::min(.95,x));y=std::max(0.,std::min(.95,y));
+    w=std::max(.05,std::min(1-x,w));h=std::max(.05,std::min(1-y,h));
+    return fits;
 }
 static double camera_ortho_height(const gx3de_view* v) {
     return v->orthographic_height>0?v->orthographic_height:
@@ -3500,7 +4156,7 @@ gx3de_result gx3de_view_camera_pan(gx3de_viewport* vp,double dx,double dy) {
     const double height=c.orthographic?camera_ortho_height(vp->view):
         2*length(sub(c.position,c.target))*
         std::tan(c.vertical_fov_degrees*3.141592653589793/360.0);
-    double sx,sy,sw,sh;figure_rect(vp->view,sx,sy,sw,sh,vp->height);
+    double sx,sy,sw,sh;if(!figure_rect(vp->view,sx,sy,sw,sh,vp->height,vp->width))return GX3DE_RANGE;
     const auto move=add(mul(right,-dx*height/(vp->height*sh)),mul(up,dy*height/(vp->height*sh)));
     c.position=add(c.position,move);c.target=add(c.target,move);
     return gx3de_view_set_camera(vp->view,&c);
@@ -3529,7 +4185,7 @@ gx3de_result gx3de_viewport_world_to_screen(gx3de_viewport* vp,gx3de_vec3 world,
     const double z=dot(delta,forward);if(z<=0)return GX3DE_RANGE;
     const double half_height=c.orthographic?camera_ortho_height(vp->view)*0.5:
         z*std::tan(c.vertical_fov_degrees*3.141592653589793/360.0);
-    double sx,sy,sw,sh;figure_rect(vp->view,sx,sy,sw,sh,vp->height);
+    double sx,sy,sw,sh;if(!figure_rect(vp->view,sx,sy,sw,sh,vp->height,vp->width))return GX3DE_RANGE;
     const double width=vp->width*sw,height=vp->height*sh;
     const double half_width=half_height*width/height;
     *x=sx*vp->width+(dot(delta,right)/half_width+1.0)*width*0.5-0.5;
@@ -3546,7 +4202,7 @@ gx3de_result gx3de_viewport_screen_to_world(gx3de_viewport* vp,double x,double y
     const auto up=cross(right,forward);
     const double half_height=c.orthographic?camera_ortho_height(vp->view)*0.5:
         depth*std::tan(c.vertical_fov_degrees*3.141592653589793/360.0);
-    double sx,sy,sw,sh;figure_rect(vp->view,sx,sy,sw,sh,vp->height);
+    double sx,sy,sw,sh;if(!figure_rect(vp->view,sx,sy,sw,sh,vp->height,vp->width))return GX3DE_RANGE;
     const double width=vp->width*sw,height=vp->height*sh;
     const double nx=(2*(x-sx*vp->width+0.5)/width-1)*half_height*width/height;
     const double ny=(1-2*(y-(1-sy-sh)*vp->height+0.5)/height)*half_height;
@@ -3776,7 +4432,7 @@ gx3de_result gx3de_viewport_size(gx3de_viewport* p,uint32_t* x,uint32_t* y,uint3
 gx3de_result gx3de_viewport_rect_set(gx3de_viewport* p,uint32_t x,uint32_t y,uint32_t w,uint32_t h) {
     if(!p||!w||!h)return GX3DE_INVALID_ARGUMENT;
     if(uint64_t(x)+w>p->target->width||uint64_t(y)+h>p->target->height)return GX3DE_RANGE;
-    p->x=x;p->y=y;p->width=w;p->height=h;p->target->rgba.clear();return GX3DE_OK;
+    p->x=x;p->y=y;p->width=w;p->height=h;p->target->invalidate_frame();return GX3DE_OK;
 }
 static gx3de_result pick_volume_data(gx3de_viewport* vp,const gx3de_render_viewport& rv,
                                      uint32_t x,uint32_t y,gx3de_pick_hit* out) {
@@ -3857,7 +4513,11 @@ gx3de_result gx3de_viewport_pick(gx3de_viewport* vp,uint32_t x,uint32_t y,gx3de_
     // radius at .75 viewport pixels at the focal plane, independent of clip
     // depth. This changes picking only, not geometry, camera or rendering.
     picker->SetTolerance(viewport_pick_tolerance(vp,.75));
-    picker->PickFromListOn();for(const auto& prop:it->props)picker->AddPickList(prop.actor);
+    picker->PickFromListOn();
+    for(auto& prop:it->props){
+        renderer_sync_pick_pose(prop);
+        picker->AddPickList(prop.actor);
+    }
     const int px=int(vp->x+x),py=int(vp->target->height-1-(vp->y+y));
     if(!picker->Pick(px,py,0,it->renderer))return pick_volume_data(vp,*it,x,y,out);
     auto* actor=picker->GetActor();if(!actor)return pick_volume_data(vp,*it,x,y,out);

@@ -26,6 +26,13 @@ proc ::GX::printStudioCommandCatalog {} {
     set result {}
     foreach {id label method key} {
         new {New composition} printStudioNew Ctrl+n open {Open composition} printStudioOpen Ctrl+o save {Save composition} printStudioSave Ctrl+s
+        new_slides {New Slides deck (16:9)} {printStudioNew slides} {}
+        slide_add {Add slide} {printStudioSlideEdit add} {}
+        slide_duplicate {Duplicate slide} {printStudioSlideEdit duplicate} {}
+        slide_delete {Delete slide} {printStudioSlideEdit delete} {}
+        slide_earlier {Move slide earlier} {printStudioSlideEdit earlier} {}
+        slide_later {Move slide later} {printStudioSlideEdit later} {}
+        slide_properties {Slide title / background…} printStudioSlideProperties {}
         add {Add selected content} printStudioAdd {} legacy {Add selected Graphs} printStudioAddLegacy {}
         remove Remove {printStudioQueueEdit remove} Delete duplicate Duplicate {printStudioQueueEdit duplicate} Ctrl+d
         up {Move up} {printStudioQueueEdit up} {} down {Move down} {printStudioQueueEdit down} {}
@@ -55,8 +62,13 @@ proc ::GX::printStudioEnabled {id} {
         add {return [expr {$state(selectedSource) ne {} && !$state(mediaChecking) && [dict exists $state(sourceDescriptor) representations] && [dict get $state(sourceDescriptor) representations] ne {}}]}
         remove - duplicate - up - down {return [expr {[info exists ::GX::ui(printQueue)] && [llength [$::GX::ui(printQueue) selection]]>0}]}
         cancel_document {return [expr {[info exists state(documentRequest)] || [info exists state(exportRequest)]}]}
-        preview {return [expr {[llength [dict get $state(recipe) items]]>0}]}
-        export - print - open_pdf {return [printStudioDocumentReady]}
+        preview {return [expr {[printStudioIsSlides] || [llength [dict get $state(recipe) items]]>0}]}
+        slide_add - slide_duplicate - slide_properties {return [printStudioIsSlides]}
+        slide_delete {return [expr {[printStudioIsSlides] && $state(pageCount)>1}]}
+        slide_earlier {return [expr {[printStudioIsSlides] && $state(currentPage)>1}]}
+        slide_later {return [expr {[printStudioIsSlides] && $state(currentPage)<$state(pageCount)}]}
+        export - open_pdf {return [printStudioDocumentReady]}
+        print {return [expr {[printStudioDocumentReady] && $state(verified) && $state(capabilities) ne {} && [dict get $state(capabilities) printer] eq $::GX::cfg(print_printer) && $::GX::cfg(print_output_pdf) ne {} && [file isfile $::GX::cfg(print_output_pdf)] && [dict get [printCupsState submission] request] eq {}}]}
         previous {return [expr {$state(currentPage)>1}]}
         next {return [expr {$state(currentPage)<$state(pageCount)}]}
         fit_page - fit_width - zoom_in - zoom_out {return [expr {[printStudioIsPoster] || $state(pageCount)>0}]}
@@ -77,11 +89,12 @@ proc ::GX::printStudioPrepare {} {
     if {$answer eq {yes}} {printStudioSave;return [expr {$state(recipe) eq $state(saved)}]}
     return 1
 }
-proc ::GX::printStudioNew {} {
+proc ::GX::printStudioNew {{mode poster}} {
     variable ::GX::PrintStudio::state
     if {![printStudioPrepare]} return
     printStudioClearDocument
-    set state(recipe) [printRecipePosterNew];set state(saved) $state(recipe);set state(history) [printRecipeHistoryCreate $state(recipe)];set state(id) {};set state(stamp) {}
+    set state(recipe) [expr {$mode eq {slides} ? [printRecipeSlidesNew] : [printRecipePosterNew]}];set state(saved) $state(recipe);set state(history) [printRecipeHistoryCreate $state(recipe)];set state(id) {};set state(stamp) {}
+    set state(currentPage) 1
     set state(session_token) {};catch {set state(session_token) [interactiveDocumentSessionToken]}
     printStudioInvalidate {New empty composition};printStudioQueueRefresh
 }
@@ -97,11 +110,12 @@ proc ::GX::printStudioInvalidate {reason} {
     if {[dict get [printCupsState submission] request] ne {}} {printCupsCancel submission}
     incr state(revision);set state(documentStatus) "Update required — $reason"
     if {[info exists state(documentRequest)]} {printDocumentCancel $state(documentRequest)}
-    if {[dict get $state(recipe) items] eq {}} {
+    if {[dict get $state(recipe) items] eq {} && ![printStudioIsSlides]} {
         printStudioClearDocument
         set state(documentStatus) {Empty composition — add content to create a document}
     }
     set ::GX::ui(printStatus) $state(documentStatus)
+    printStudioSlidesRefresh
     printStudioPosterAfterEdit
     if {[winfo exists .top.nb.print]} {viewerGuiActionsRefresh .top.nb.print}
 }
@@ -171,11 +185,18 @@ proc ::GX::printStudioDocumentSession {} {
 }
 proc ::GX::printStudioApplySetup {args} {
     variable cfg;variable ::GX::PrintStudio::state
+    if {[info exists state(setupRefreshing)] && $state(setupRefreshing)} {return 1}
     if {[catch {
         if {$state(session_token) ne {} || [dict get $state(recipe) items] ne {}} {printStudioDocumentSession}
         set recipe $state(recipe);dict set recipe title $cfg(print_title)
+        if {$state(layout_mode) ne [datasetPublicationV2DictDefault [dict get $recipe page] layout_mode grid] && ($state(layout_mode) eq {slides} || [printStudioIsSlides])} {error {Use New Slides deck or New composition to change document kind; the current deck is preserved.}}
         foreach {field key} {paper print_page orientation print_orientation rows print_rows columns print_cols margin_mm print_margin_mm gap_mm print_gap_mm captions print_captions} {dict set recipe page $field $cfg($key)}
         dict set recipe page layout_mode $state(layout_mode);dict set recipe page background $state(page_background)
+        if {[printStudioIsSlides]} {
+            dict set recipe page paper SLIDE16_9;dict set recipe page orientation landscape;dict set recipe page rows 1;dict set recipe page columns 1
+            set slides [dict get $recipe slides];set slide [lindex $slides [expr {$state(currentPage)-1}]]
+            dict set slide background $state(page_background);lset slides [expr {$state(currentPage)-1}] $slide;dict set recipe slides $slides
+        }
         if {$state(layout_mode) eq {poster}} {
             set placed {};set initial $recipe;dict set initial items {}
             foreach item [dict get $recipe items] {if {![dict exists $item frame]} {dict set item frame [printStudioPosterFrame $initial]};lappend placed $item;dict lappend initial items $item}
@@ -187,14 +208,40 @@ proc ::GX::printStudioApplySetup {args} {
 }
 proc ::GX::printStudioQueueRefresh {} {
     variable ::GX::PrintStudio::state
+    printStudioSlidesRefresh
     if {![info exists ::GX::ui(printQueue)] || ![winfo exists $::GX::ui(printQueue)]} return
     foreach {field key} {paper print_page orientation print_orientation rows print_rows columns print_cols margin_mm print_margin_mm gap_mm print_gap_mm captions print_captions} {set ::GX::cfg($key) [dict get $state(recipe) page $field]}
     set ::GX::cfg(print_title) [dict get $state(recipe) title]
     set state(layout_mode) [datasetPublicationV2DictDefault [dict get $state(recipe) page] layout_mode grid]
     set state(page_background) [datasetPublicationV2DictDefault [dict get $state(recipe) page] background #ffffff]
+    if {[printStudioIsSlides]} {set state(page_background) [dict get [printStudioSlideCurrent] background]}
+    # Adopt the recipe in the existing typed fields as well as their variables.
+    # Their normal commit path owns validation and the committed baseline; this
+    # projection must not create a second recipe edit or History step.
+    set state(setupRefreshing) 1
+    try {
+        set setup [winfo parent $::GX::ui(printPaper)]
+        set setup [winfo parent $setup]
+        foreach key {print_page print_orientation print_rows print_cols print_margin_mm print_gap_mm print_title print_captions} {
+            set value $::GX::cfg($key)
+            uiFieldCommit $setup.$key
+            # Keep the recipe's representation (for example 12 versus 12.0)
+            # while the field retains its own normalized committed baseline.
+            set ::GX::cfg($key) $value
+        }
+    } finally {set state(setupRefreshing) 0}
     set tree $::GX::ui(printQueue);set selected [$tree selection];$tree delete [$tree children {}]
-    foreach item [dict get $state(recipe) items] {$tree insert {} end -id [dict get $item id] -text [printRecipeItemLabel $item] -values [list [dict get $item presentation] [expr {[dict get $item source_kind] eq {literal} ? {Document} : [dict get $item source_id]}]]}
+    if {[printStudioIsSlides]} {set state(queueSlidePage) $state(currentPage)}
+    foreach item [dict get $state(recipe) items] {
+        if {[printStudioIsSlides] && [dict get $item frame page]!=$state(currentPage)} continue
+        $tree insert {} end -id [dict get $item id] -text [printRecipeItemLabel $item] -values [list [dict get $item presentation] [expr {[dict get $item source_kind] eq {literal} ? {Document} : [dict get $item source_id]}]]
+    }
     foreach id $selected {if {[$tree exists $id]} {$tree selection add $id}}
+    printStudioSlidesRefresh
+    if {![printStudioIsSlides] && [info exists ::GX::ui(printPages)] && [winfo exists $::GX::ui(printPages)]} {
+        $::GX::ui(printPages) configure -style PrintPages.Treeview
+        $::GX::ui(printPages) column #0 -width 105 -minwidth 45 -stretch 0
+    }
     viewerGuiActionsRefresh .top.nb.print
 }
 proc ::GX::printStudioQueueEdit {operation} {
@@ -208,6 +255,9 @@ proc ::GX::printStudioQueueEdit {operation} {
             set result $items;set first [lindex $ids 0];set at -1
             for {set n 0} {$n<[llength $items]} {incr n} {if {[dict get [lindex $items $n] id] eq $first} {set at $n;break}}
             set next [expr {$at+($operation eq {up} ? -1 : 1)}]
+            if {[printStudioIsSlides] && $at>=0} {
+                while {$next>=0 && $next<[llength $items] && [dict get [lindex $items $next] frame page]!=$state(currentPage)} {incr next [expr {$operation eq {up} ? -1 : 1}]}
+            }
             if {$at>=0 && $next>=0 && $next<[llength $items]} {set other [lindex $items $next];lset result $next [lindex $items $at];lset result $at $other}
         }
     }
@@ -226,14 +276,19 @@ proc ::GX::printStudioBrowserToggle {} {
     set pane .top.nb.print.vertical.main;set state(showBrowser) [expr {!$state(showBrowser)}]
     if {$state(showBrowser)} {$pane add $pane.dock -weight 0} else {$pane forget $pane.dock}
 }
-proc ::GX::printStudioCatalogSchedule {args} {
+proc ::GX::printStudioCatalogSchedule {{refreshGraphCatalog 0} {delay 150}} {
     variable ::GX::PrintStudio::state
     if {[info exists state(catalogTimer)]} {after cancel $state(catalogTimer)}
-    set state(catalogTimer) [after 150 ::GX::printStudioCatalogRefresh]
+    if {[info exists state(catalogRefreshGraphs)] && $state(catalogRefreshGraphs)} {set refreshGraphCatalog 1}
+    set state(catalogRefreshGraphs) $refreshGraphCatalog
+    set state(catalogTimer) [after $delay ::GX::printStudioCatalogRefresh]
 }
 proc ::GX::printStudioCatalogRefresh {{refreshGraphCatalog 0}} {
     variable ::GX::PrintStudio::state;variable ui;variable currentSession
-    if {![info exists ui(printContentTree)] || ![winfo exists $ui(printContentTree)]} return
+    if {[info exists state(catalogTimer)]} {after cancel $state(catalogTimer)}
+    if {[info exists state(catalogRefreshGraphs)] && $state(catalogRefreshGraphs)} {set refreshGraphCatalog 1}
+    unset -nocomplain state(catalogTimer) state(catalogRefreshGraphs)
+    if {![info exists ui(printContentTree)] || [catch {winfo exists $ui(printContentTree)} live] || !$live} return
     # Observe while the old subscription can still receive a Session change.
     # The new subscriber is installed before the old one is removed; Subscribe
     # takes its own current snapshot and does not replay a missed notification.
@@ -244,10 +299,27 @@ proc ::GX::printStudioCatalogRefresh {{refreshGraphCatalog 0}} {
     if {[info exists state(catalogSubscription)]} {datasetCatalogUnsubscribe $state(catalogSubscription)}
     set state(catalogSubscription) $replacement
     set state(catalogSessionToken) $token
-    if {$changed} {printStudioSourceSessionChanged}
-    if {$refreshGraphCatalog} {refreshGraphs}
-    set tree $ui(printContentTree);set selected [expr {$changed ? {} : [$tree selection]}];$tree delete [$tree children {}];set state(contentRows) {}
-    if {$currentSession eq {}} {set state(sourceStatus) {Open a Session to browse scientific content.};return}
+    set tree $ui(printContentTree)
+    if {$changed} {
+        printStudioSourceSessionChanged
+        $tree delete [$tree children {}]
+        set state(contentRows) {}
+    }
+    # Keep the current Session's complete tree and selection until the Graph
+    # catalog can be read under its existing Manifest protection.
+    set graphs {}
+    if {$currentSession ne {}} {
+        try {
+            if {$refreshGraphCatalog} {refreshGraphs}
+            set graphs [graphBrowserCatalog]
+        } trap {GX PLOT MANIFEST_BUSY} {message options} {
+            if {[dict get $options -errorcode] ne {GX PLOT MANIFEST_BUSY}} {return -options $options $message}
+            printStudioCatalogSchedule $refreshGraphCatalog 400
+            return
+        }
+    }
+    set selected [$tree selection];$tree delete [$tree children {}];set state(contentRows) {}
+    if {$currentSession eq {}} {printStudioSourceSelect;set state(sourceStatus) {Open a Session to browse scientific content.};return}
     set query [string tolower [string trim $state(query)]]
     foreach row [dict get $snapshot datasets] {
         set id [dict get $row dataset_id];set title [dict get $row display_name];if {$title eq {}} {set title $id}
@@ -258,7 +330,7 @@ proc ::GX::printStudioCatalogRefresh {{refreshGraphCatalog 0}} {
         set node dataset:$id;$tree insert $parent end -id $node -text $title -values [list [dict get $row kind]]
         dict set state(contentRows) $node [dict create kind dataset id $id]
     }
-    foreach graph [graphBrowserCatalog] {
+    foreach graph $graphs {
         set relative [dict get $graph relative_path];set title [dict get $graph title]
         if {$query ne {} && [string first $query [string tolower "$relative $title Graph"]]<0} continue
         if {![$tree exists graphs]} {$tree insert {} end -id graphs -text {Published Graphs} -open 1}
@@ -267,6 +339,7 @@ proc ::GX::printStudioCatalogRefresh {{refreshGraphCatalog 0}} {
         dict set state(contentRows) $node [dict create kind graph id $relative]
     }
     foreach node $selected {if {[$tree exists $node]} {$tree selection set $node}}
+    if {[$tree selection] eq {}} {printStudioSourceSelect}
     viewerGuiActionsRefresh .top.nb.print
 }
 proc ::GX::printStudioSourceCancel {} {
@@ -280,7 +353,16 @@ proc ::GX::printStudioSourceCancel {} {
 proc ::GX::printStudioSourceSelect {} {
     variable ::GX::PrintStudio::state;variable ui
     set node [lindex [$ui(printContentTree) selection] 0]
-    if {![dict exists $state(contentRows) $node]} return
+    if {![dict exists $state(contentRows) $node]} {
+        printStudioSourceCancel
+        printStudioSourceClear
+        set state(selectedSource) {};set state(sourceDescriptor) {};set state(representation) {};set state(printUnsupported) {}
+        set state(sourceStatus) {Choose a visible source to inspect its supported Preview.}
+        $ui(printRepresentation) configure -values {}
+        set text $ui(printSourceSummary);$text configure -state normal;$text delete 1.0 end;$text configure -state disabled
+        viewerGuiActionsRefresh .top.nb.print
+        return
+    }
     printStudioSourceCancel
     set state(selectedSource) [dict get $state(contentRows) $node]
     if {[catch {
@@ -418,7 +500,7 @@ proc ::GX::printStudioAdd {} {
         if {$state(representation) eq {xy}} {set numeric [dict get $descriptor xy_variables];set options [dict create x_variable_id [lindex $numeric 0] y_variable_id [lindex $numeric 1]]}
     }
     set item [dict create id print_[clock microseconds] source_kind [dict get $source kind] source_id [dict get $source id] presentation $state(representation) source_signature [printRecipeSourceSignature [dict get $source kind] [dict get $source id]] options $options caption [dict get $descriptor title]]
-    if {[printStudioIsPoster]} {dict set item frame [printStudioPosterFrame $state(recipe)];set state(currentPage) [dict get $item frame page];set state(posterSelection) [dict get $item id]}
+    if {[printStudioIsPoster]} {dict set item frame [printStudioPosterFrame $state(recipe)];set item [printStudioSlideOwn $item];set state(currentPage) [dict get $item frame page];set state(posterSelection) [dict get $item id]}
     set recipe $state(recipe);dict lappend recipe items $item;printStudioEdit $recipe {Content added}
     if {[printStudioIsPoster]} {$::GX::ui(printQueue) selection set [dict get $item id];printStudioItemSelected}
 }
@@ -432,7 +514,7 @@ proc ::GX::printStudioAddLegacy {} {
         set relative [string range [file normalize $path] [expr {[string length [file normalize $::GX::currentSession]]+1}] end]
         set descriptor [printContentDescribe graph $relative]
         set item [dict create id print_[clock microseconds] source_kind graph source_id $relative presentation graph source_signature [printRecipeSourceSignature graph $relative] options {} caption [dict get $descriptor title]]
-        if {[printStudioIsPoster]} {dict set item frame [printStudioPosterFrame $recipe]}
+        if {[printStudioIsPoster]} {dict set item frame [printStudioPosterFrame $recipe];set item [printStudioSlideOwn $item]}
         dict lappend recipe items $item
     }
     printStudioEdit $recipe {Selected legacy Graphs added}
@@ -483,8 +565,13 @@ proc ::GX::printStudioPageResize {args} {
 }
 proc ::GX::printStudioPageShow {} {
     variable ::GX::PrintStudio::state
+    if {[printStudioIsSlides]} {
+        printStudioSlidesRefresh
+        printStudioQueueRefreshForSlide
+    }
     if {[printStudioIsPoster] && !$state(posterReview)} {printStudioPosterDraw}
     if {$state(pageCount)<1 || ![info exists state(document)]} return
+    if {[dict get $state(document) revision]!=$state(revision)} return
     if {[printStudioIsPoster] && $state(currentPage)>[dict get $state(document) page_count]} return
     printStudioPageRequest
 }
@@ -504,7 +591,7 @@ proc ::GX::printStudioPreview {} {
         if {[dict get $item source_kind] ne {literal}} {dict set item source_signature [printRecipeSourceSignature [dict get $item source_kind] [dict get $item source_id]]}
         lappend items $item
     }
-    if {$items eq {}} {error {Add supported scientific content first.}}
+    if {$items eq {} && ![printStudioIsSlides]} {error {Add supported scientific content first.}}
     dict set recipe items $items
     printStudioEdit $recipe {Current source identities accepted for Preview}
     set state(documentStatus) {Freezing scientific sources and assembling PDF…}
@@ -525,16 +612,17 @@ proc ::GX::printStudioDocumentPrepared {revision token response} {
     foreach key [array names state thumb,*] {catch {image delete $state($key)};unset state($key)}
     dict set document revision $revision;dict set document session_token $token
     dict set document recipe $state(recipe)
-    set state(document) $document;set state(pageCount) [dict get $document page_count];set state(currentPage) 1
+    set state(document) $document;set state(pageCount) [dict get $document page_count];set state(currentPage) [expr {[printStudioIsSlides] ? min($state(currentPage),$state(pageCount)) : 1}]
     set state(documentStatus) "Current PDF · $state(pageCount) pages"
     set notices {};foreach notice [dict get $document notices] {lappend notices "[dict get $notice message] ([dict get $notice effective_ppi] PPI)"}
     set ::GX::ui(printStatus) "Validated PDF ready. Review its pages, then Save PDF or Print explicitly. [join $notices {; }]"
     set ::GX::cfg(print_output_pdf) [dict get $document pdf]
     set tree $::GX::ui(printPages);$tree delete [$tree children {}]
     for {set n 1} {$n<=$state(pageCount)} {incr n} {$tree insert {} end -id page:$n -text "Page $n"}
+    printStudioSlidesRefresh
     $::GX::ui(printPageNumber) configure -to $state(pageCount)
     printStudioPageRequest
-    set state(thumbnailRequest) [printDocumentRequest thumbnails [printStudioDocumentArguments] [list ::GX::printStudioThumbnailsPrepared $revision]]
+    if {![printStudioIsSlides]} {set state(thumbnailRequest) [printDocumentRequest thumbnails [printStudioDocumentArguments] [list ::GX::printStudioThumbnailsPrepared $revision]]}
     viewerGuiActionsRefresh .top.nb.print
 }
 proc ::GX::printStudioDocumentArguments {} {
@@ -667,6 +755,7 @@ proc ::GX::printStudioClearDocument {} {
     set state(posterSelection) {};set state(posterGesture) {};set state(posterReview) 0
     if {[winfo exists .gxPrintObjectProperties]} {destroy .gxPrintObjectProperties}
     unset -nocomplain state(pageKey);set state(pageCount) 0;set state(currentPage) 1;set ::GX::cfg(print_output_pdf) {}
+    set state(outputLabel) {No exported PDF yet. Choose Save PDF after reviewing the document.}
     if {[info exists ui(printPages)] && [winfo exists $ui(printPages)]} {$ui(printPages) delete [$ui(printPages) children {}]}
     if {[info exists ui(printPageCanvas)] && [winfo exists $ui(printPageCanvas)]} {$ui(printPageCanvas) delete all;$ui(printPageCanvas) create text 30 30 -anchor nw -fill white -text {No assembled document. Add content, then Update Preview.}}
 }
@@ -695,11 +784,17 @@ proc ::GX::printStudioSourceCurrent {generation} {
     return [expr {$generation==$state(sourceGeneration) && [info exists state(sourceToken)] && ![catch {interactiveDocumentSessionToken} token] && $token eq $state(sourceToken)}]
 }
 source [file join $::GX::scriptDir app print_studio_poster.tcl]
+source [file join $::GX::scriptDir app print_studio_slides.tcl]
 
 # The main Print tab survives Session changes; drafts and derived leases do not.
 proc ::GX::printStudioWorkspaceReview {action} {
-    if {![info exists ::GX::PrintStudio::state(recipe)]} {return 1}
-    if {$::GX::PrintStudio::state(session_token) eq {}} {return 1}
+    variable ::GX::PrintStudio::state
+    if {![info exists state(recipe)] || $state(session_token) eq {}} {return 1}
+    # Session transitions may leave the implicit blank poster with the old
+    # token. It owns no document or authored changes to review or persist.
+    if {$state(session_token) ne [interactiveDocumentSessionToken] &&
+        $state(id) eq {} && $state(recipe) eq [printRecipePosterNew] &&
+        $state(recipe) eq $state(saved) && [dict get $state(history) steps] eq {}} {return 1}
     printStudioDocumentSession
     if {![printStudioApplySetup]} {error $::GX::ui(printStatus)}
     return [printStudioPrepare]

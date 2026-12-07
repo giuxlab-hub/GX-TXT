@@ -1,0 +1,53 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_cad_canvas_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DCadCanvasCreate",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DCadCanvasCreate executes the source path ::GX::native2DCadCanvasCreate -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DCadCanvasCreate",
+      "source": {
+        "path": "core/tcl/native2d_cad_canvas_v1.tcl",
+        "line": 6,
+        "sha256": "29bc5bac34411d120a7f3f1ca1fe0501bad21c991e604f7a4f81a7ce92b6fe82"
+      },
+      "body_sha256": "0c5fa81e6e6ccf27bfbf46e15b6a93ec8aabb77f4508b308eacc252e4bcab7dc",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_cad_canvas_v1.tcl",
+          "line": 6,
+          "sha256": "29bc5bac34411d120a7f3f1ca1fe0501bad21c991e604f7a4f81a7ce92b6fe82",
+          "symbol": "::GX::native2DCadCanvasCreate",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadCanvasAttach",
+      "owner_symbol": "::GX::native2DCadCanvasAttach",
+      "source": {
+        "path": "core/tcl/native2d_cad_canvas_v1.tcl",
+        "line": 12,
+        "end_line": 18,
+        "sha256": "29bc5bac34411d120a7f3f1ca1fe0501bad21c991e604f7a4f81a7ce92b6fe82",
+        "body_sha256": "c6cf710edf5b3b31a78a5ca6de1dda5df52728efb42eaa25593d37622ef01061",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "c6cf710edf5b3b31a78a5ca6de1dda5df52728efb42eaa25593d37622ef01061",
+      "decision": "HOST_ONLY",
+      "reason": "The existing host constructor requires a real Tk Canvas, owns its bindtags/Destroy routing and associates the borrowed native scene/controller with input and projection callbacks; the reuse branch reassociates an existing live Canvas host. This full interface binds actual widget/event-loop and raw scene lifetimes. Headless Canvas data creation/commands/capture/restore are separately exposed through execution-owned contexts; no widget name is admitted there.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    }
+  ]
+}

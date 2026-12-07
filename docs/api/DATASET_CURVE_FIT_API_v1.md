@@ -1,5 +1,7 @@
 # Dataset Curve Fit API v1
 
+A registered script that declares `DATASET_CURVE_FIT_API_v1` can run an exported fit recipe in a new Workspace while the original editor stays open. The launching application finishes pending database writes before releasing its own writer. Another process holding the writer or a pending Workspace History transition can still prevent the rerun. A recipe records its producer versions. If those versions have changed, review the fit and export a new recipe with the current providers.
+
 Akima and explicit-knot B-splines use `model=akima|bspline` and `knot_options`.
 The [knot workflow](FITTER_KNOT_MODELS_v1.md) documents original units, explicit
 boundaries, retained state, recipes and real Script consumers.
@@ -477,11 +479,46 @@ The latter only accepts the exact current registered callable identity from
 
 The Job returns `gxtxt.fit_preview_ref.v1` through its verified callable receipt:
 Document ID/generation, source curve ID, executable SHA and preview content SHA.
-Its preview is retained and **unaccepted**. `registeredPreviewInfo(reference)`
+Its computed result is retained and **unaccepted**. `registeredPreviewInfo(reference)`
 validates it; `registeredAccept(reference)` / Script `registered_accept` performs
 explicit acceptance and returns the existing durable fit-result reference.
 `result_info`, publication, Session retention and exact-resource ownership are
 shared with ordinary fits. A closed originating controller does not cancel a Job.
+
+With a retained parent Workspace writer, submission creates an independent result
+Workspace through that legitimate writer before admitting the genuine managed
+Job. The worker uses the original committed-reader mode and stages the original
+typed result in a managed Document Resource; it never acquires a second writer.
+The existing PreviewRef schema has an optional additive `stage` control string.
+Old unstaged references retain their original behavior. The control contains
+owned Resource/Job/submission identities and expected revision, not Supervisor
+paths, executable commands, callback handles or a writable Workspace replacement.
+
+The trusted host's PreviewInfo remains read-only. For a staged result it verifies
+the original COMPLETED Job/callable receipt against native-owner-captured physical
+Job roots, then validates typed result digest, Resource ownership and dependency
+closure. `import_pending=1` means the computation is available but has not yet
+been imported as a native Preview. This is not an accepted fit.
+
+The GUI's completion handler and explicit Accept finalize through the original
+writer. One existing Workspace state/properties CAS durably imports only the
+Preview and its output-artifact Resource. Original canonical source/schema,
+measurement/covariance and relevant digitizer scientific metadata are rechecked
+before a new import. Acknowledgment follows durable storage. An idempotent retry
+uses actual Job/run/digest and CORE-validated owned content identity; it neither
+refits nor repeats an accepted save. Cold recovery uses the existing retained
+admissions; unknown or active producers prevent editing that result Workspace.
+
+A source or revision conflict refuses Preview overwrite. The original owner
+retains the computed artifact/dependencies without changing the current payload,
+then acknowledges only after that retention is durable. PreviewInfo reports
+`import_status=retained_without_preview` and the reason; unresolved acknowledgment
+is separately reported. Original failure messages and Job/source evidence remain.
+A handled output whose current Preview was removed is not silently reimported.
+No available Preview is inferred from a successful Job alone. Nested callers
+without the legitimate Session writer receive the original ownership refusal;
+the adapter never unlocks another process's writer. Pure typed staging adds no
+new Script operation or numerical algorithm.
 
 The host consumer obtains full numeric rows only within CORE Curve Source's
 owned input lifetime. Native geometry, residuals, uint64 source/measurement rows
@@ -808,9 +845,15 @@ No model execution, statistics calculation, accepted-record edit or History chan
 occurs. Historical accepted results can publish when their existing CORE meaning
 and provenance validate; recipe replay provenance is not required.
 
-The Results chooser uses shared typed fields and captured durable references.
-Opening or cancelling it creates no Dataset. Workspaces with more than 64 accepted
-fits can select bounded subsets through the public API.
+The Results chooser displays which accepted fits match the committed Workspace.
+New or changed fits require an explicit Workspace Save and reopening the chooser;
+their fields are disabled until then. Opening or closing this chooser does not
+save, flush History, refit or create a Dataset. An unsaved unchecked fit does not
+prevent publication of eligible selections. Publish resolves only checked fits
+through the original retained-result owner and rejects a changed visible result,
+owner generation or retained provenance before opening the Dataset writer.
+Workspaces with more than 64 accepted fits can select bounded subsets through the
+public API. Direct publication of uncommitted History is not a v1 capability.
 
 ## Independent family fitting
 
@@ -1065,3 +1108,22 @@ calibration/image and numerical state resources. Public CORE controls independen
 sigma/XY ODR/full-response covariance eligibility. Fitter verifies axes, units and
 source rows before computation and validates captured bindings on retained results.
 See [the shared Digitizer contract](DIGITIZATION_UNCERTAINTY_v1.md).
+
+### Registered Preview import limits and failure retention
+
+Registered Job completion and Preview import are separate outcomes. The original
+native Workspace limits still apply to the complete proposed editing state,
+including the captured selection and Preview. A valid callable invocation may
+produce a Preview whose combined Workspace graph exceeds those limits.
+
+On any failed source check or atomic native import, the owner preserves the
+primary exception and current payload. It attempts to retain the actual typed
+computed artifact and its dependency closure through the original Document
+Resource/native properties owners. Only durable retention permits the original
+admission's handling acknowledgement. `registeredPreviewInfo` reports
+`import_status=retained_without_preview`, `import_pending=0`, and the original
+reason; this does not claim a current imported Preview. A later explicit retry
+cannot silently reimport already handled output. If retention or acknowledgement
+also fails, diagnostics preserve that secondary failure and unresolved output
+remains protected by the original unhandled admission. No native bound is
+relaxed, no refit is hidden, and no current draft is replaced on refusal.

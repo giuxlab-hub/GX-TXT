@@ -1,3 +1,20 @@
+DEV112-P009 integration and qualification: the matching complete delivery contains
+current cumulative packaging tools and their argument/version/side-effect catalog
+under `reproduce/delivery_tools/`. The curated evidence archive
+`evidence/DEV112-P009-evidence.tar.gz` includes the source-pinned feature/GUI
+reproduction scripts and their own catalogs; `EVIDENCE_INDEX.json` identifies
+their exact origins and hashes. Use their documented fresh isolated roots and
+matching source identities. They do not activate the owner's installation or
+modify original Sessions. Historical version-pinned entries below retain their
+original scope and must not be run unchanged against P009.
+
+DEV112-P008 GUI followup013/045: focused private compact Copy/native keyboard and current CSV guide checks in validation/dev112_p008_gui_followup/SCRIPT_CATALOG.md.
+
+DEV112-P008 supplementary GUI IDs: private runtime arguments, finite scope and side effects in validation/dev112_p008_gui_supplement/SCRIPT_CATALOG.md.
+DEV112-P008 runtime gates 003/007/008/009/015/026: exact P007 setup and private GUI/controlled checks, arguments, bounds and side effects in validation/dev112_p008_runtime/SCRIPT_CATALOG.md.
+
+DEV112-P008 assigned Print/Session Files/Help/Dataset Help checks: private-only effects, arguments and P007/P008 scope in validation/dev112_p008_gui/SCRIPT_CATALOG.md.
+
 DEV111-P034 Workspace selector rows: bounded real GUI/native Workspace author checks and warm/cold arguments/side effects in validation/dev111_p034_workspace_rows/SCRIPT_CATALOG.md. No science, owner module operation, installation or B actor access.
 
 DEV111-P034 focused shared tab overflow author checks: arguments, bounded trace stop and isolated Tk-only side effects in validation/dev111_p034_tab_layout/SCRIPT_CATALOG.md. No science, installation, B actor access or owner module operations.
@@ -27158,3 +27175,47 @@ raw optional-module overlay, owner activation or owner-module suite replay.
 DEV112 approved reduced-scope consolidation: validation/dev112_release/SCRIPT_CATALOG.md. ExactacceptedP035ce349 runtime, versionidentity112 and postTODOffdf only; deterministic offlinearchive/originalplugins, existing normal Plugin Install API on fresh private targets. No CORE/ALWAYS/selectable/lifecycle/scientific behavior edits, owneractivation or historicalrewrites.
 Owner packaging correction: CORE and existing ALWAYS modules are prebundled framework payloads; the DEV112 installer handles optional plugins only and never installs, registers or updates CORE/ALWAYS, including migration. No runtime policy change.
 Owner final DEV112 packaging: every non-demo module is preexpanded in the framework; only the 15 explicitly identified DEMOs have a separate installer. A fresh isolated official-API preparation produces the legitimate 49-module registry, frozen verbatim as a hashed build input; no developer registry or row editing. Migration is personal-only on a pristine extracted framework, before DEMOs/startup. Owner-authorized descriptor CORE flags: gxtxt.ir_identify, gxtxt.ir_waveform, model.spice_build_validate; acq.generic_csv and acq.xas remain existing ALWAYS acquisitions. Scientific code and module activation rules unchanged.
+
+DEV112-P006 Native Canvas text-unit control regression checks: arguments, source-only scope and exclusive receipt side effects in `validation/dev112_p006_font_units/SCRIPT_CATALOG.md`. No application/GUI/Session/native/Job/runtime or installation action.
+
+P006 focused missing-value bindings: `python3 -I -B validation/dev112_p006_working_values01/check.py NEW_OUTPUT` from this framework. Exercises only the six new value bindings and recipe raw/encoded representation through original owners and normal Python/Octave Script Registry admission; representative success/default/error and opaque metadata/Unicode fidelity. Creates a fresh private configuration/Session/cache/Job/resource tree below NEW_OUTPUT, runs one consumer per language, captures source/reference/results, then ordinary owner completion. No accepted-nine replay, GUI, scientific producer, install, activation, shared data or frozen Viewer operations. Details: validation/dev112_p006_working_values01/SCRIPT_CATALOG.md.
+
+P006 component/design binding checks: `python3 -I -B validation/dev112_p006_working_values01/check.py NEW_OUTPUT --domain design`. Same normal private Registry/runner check as the six-value batch, limited to the ten new component/design operations and representative native errors. Reads only a named nonfrozen registered handlers.tcl as exact uint8 bytes, validates embedded icon values with the original helper, and checks a private fixture marker predicate. No Window creation, rendering, callback execution, replay, scientific producer, install/activation or accepted-nine replay. Details in the adjacent task SCRIPT_CATALOG.md.
+
+P006 register result correction: `python3 -I -B validation/dev112_p006_working_values01/check.py NEW_OUTPUT --domain design --cases register_dict_companion,register_non_dict,catalog_after_non_dict`. Only a dictionary companion, the exact original-accepted properties="{" registration and the resulting catalog read, once per normal Python/Octave consumer. Reuses existing private-context/Registry/owner-reference check; no accepted-twenty replay, new framework, GUI, activation, owner/admission change or MAIN-reserved files. Preserves all results and failures below NEW_OUTPUT.
+
+DEV112-P007 cumulative usability correction: focused reproducible GUI selection/Jobs lifecycle/hash/reentry checks are cataloged in validation/dev112_p007_library_jobs/SCRIPT_CATALOG.md; exact scientific identity digest compatibility in validation/dev112_p007_identity/SCRIPT_CATALOG.md; disposable calibrated single/five-curve 50000-point Preview fixtures, original Quality/source raster, GUI performance, cancellation/reopening and presentation-lifetime checks in validation/dev112_p007_preview/SCRIPT_CATALOG.md. All commands require fresh private outputs and isolated Configuration/Job/Resource/Session roots; no working installation, real scientific data or frozen ORION/SII changes. Delivery assembly/install/receipt rollback tooling is included with the P007 delivery, scoped to exact pristine DEV112r2, accepted post-P005 and delivered P006r5 baselines.
+
+DEV112-P008 graphics draft checks: validation/dev112_p008_graphics/check.py FRAMEWORK NEW_OUTPUT [--baseline]. Actual isolated Tk dialogs on private Xvfb; native checkbox/entry/button input, closure/reopen, validation and conversion observations. Writes only fresh private XDG/Session/Job/resource/evidence roots, never HOME, owner installation, original data or frozen Viewers. P007 baseline and P008 candidate only. Detailed scope: validation/dev112_p008_graphics/SCRIPT_CATALOG.md.
+
+DEV112-P008 MAIN focused check: xvfb-run -a -s "-screen 0 1280x900x24" python3 -B validation/dev112_p008_main/check.py FRAMEWORK NEW_OUTPUT [--baseline]. Scope and private XDG/config/Session/Job/Resource effects are recorded in the task SCRIPT_CATALOG.md. Same public owners, no owner installation or data writes. Delivery tooling under isolated MAIN validation/dev112_p008_delivery reuses the accepted cumulative installer for four exact baselines; independent source/package acceptance precedes any deposit, no activation.
+
+P008 supplementary MAIN checks: xvfb-run -a -s "-screen 0 1280x900x24" python3 -B validation/dev112_p008_bis_main/check.py FRAMEWORK NEW_OUTPUT [--baseline]. Purpose, exact scope001004005006012014020021022024027029051 and fresh private GUI/config/Session/Job/Resource effects in task catalog; no cleanup, owner data, external service or excludedJ010019023040/016 changes.
+
+P009 Guides: isolated synthetic Plugin Install/Documentation and native GUI checks, exact arguments/version/effects in validation/dev112_p009_guides/SCRIPT_CATALOG.md.
+
+
+## DEV112-P010 — public synthetic Mathematics reference generator
+
+`umask 077` then `xvfb-run -a tclsh examples/mathematics_2d21/generate.tcl FRAMEWORK NEW_OUTPUT_ROOT`.
+Version scope: matching DEV112-P010 public Mathematics/Numeric/Workspace/Publication/Plotv4 owners.
+Creates only a previously nonexistent root with private profiles/cache/temp/Resource/Job paths,
+a NEW synthetic five-family2D21 Level-1 v0.1 Session, twenty canonical component Datasets,
+five native Workspaces/graphs and method/table/typed result provenance. Never reads the
+historical Session or invents observations/noise/uncertainty/intermediate-family laws.
+Existing-output refusal occurs before writes; generated data is theoretical. No installation,
+launcher/service change or activation. See examples/mathematics_2d21/README.md.
+P010 MAIN scratch author/independent validation scripts are version-pinned evidence tools
+listed in the accompanying delivery reproduce/SCRIPT_CATALOG.md, not operational deployment scripts.
+
+## DEV112-P011 — MCP capability compatibility
+
+P011 regression `validation/dev112_p011_mcp/check.py FRAMEWORK NEW_OUTPUT [EXTRACTED_ADAPTER_LAUNCHER]`
+uses the delivered adapter with exact private SDK vendor on isolated P009/P010/P011.
+Arguments, contracts, private runtime/loopback/Session side effects and refusal
+policy are in validation/dev112_p011_mcp/SCRIPT_CATALOG.md. No production install
+or activation. Updated packaging/build_deb.py remains an offline source builder,
+uses the adapter semantic version and pinned wheel checksums, and never activates.
+
+P012 Native3D page sizing: validation/dev112_p012_plot_paging/SCRIPT_CATALOG.md.
+P012 Namespace ZIP author GUI checks: validation/dev112_p012_namespace_gui/SCRIPT_CATALOG.md.

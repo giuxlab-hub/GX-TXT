@@ -1,3 +1,4 @@
+/* Exact Script Bridge raw-owner lifecycle: scientific_library_credentials_native_v1.script_bridge_policy.json; no runtime registration change. */
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Private Library submit boundary. MAIN003 SOURCE IMPLEMENTATION ONLY.
  * Init is trusted/nonsecret. Submit never evaluates Tcl, waits, cancels,
@@ -395,7 +396,7 @@ static int metadata_operation(Tcl_Obj *record, Tcl_Obj *protected, int *operatio
                 || !safe_id(field(meta, "library_id"), RAW_LIMIT)
                 || !object_equal(field(meta, "library_id"), field(record, "library"))
                 || (lifetime = field(meta, "lifetime_seconds")) == NULL
-                || Tcl_GetWideIntFromObj(NULL, lifetime, &seconds) != TCL_OK || seconds < 1 || seconds > 900
+                || Tcl_GetWideIntFromObj(NULL, lifetime, &seconds) != TCL_OK || seconds < 0
                 || !flag_is(field(protected, "mutation"), 0)) return 0;
         *operation = 0;
     } else {

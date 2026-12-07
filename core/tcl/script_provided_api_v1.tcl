@@ -1,3 +1,4 @@
+# Script Bridge source contract scope: script_provided_api_v1.script_bridge_policy.json (exact operations; no added runtime authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Read-only public host projection of the existing Registry/Project owner.
 # Static declarations never authorize execution or grant consumed APIs.
@@ -33,7 +34,7 @@ proc ::GX::scriptRegistryProvidedApiInventory {reference {options {}} {session {
     }
     if {$total>16777216} {error {Provided API whole project exceeds 16 MiB}}
     set payload "\{\"language\":[viewerDevelopmentJsonString [dict get $metadata language]],\"entrypoint\":[viewerDevelopmentJsonString $entrypoint],\"sources_hex\":\{[join $fields ,]\}\}"
-    set result [exec {*}[scriptProjectCommand provided_inventory] << $payload]
+    set result [_scriptProjectRead provided_inventory {} $payload]
     # A read may span another process publishing a record or a Configuration
     # change. Do not return an apparently current inventory for a replaced owner.
     _scriptRegistryExpectedCheck [scriptRegistryDescribe $reference $session] $expected

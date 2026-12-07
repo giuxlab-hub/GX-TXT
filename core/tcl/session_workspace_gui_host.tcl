@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Host-only projections. These weak widget subscriptions never own Documents,
 # resource trees, provider actions or scientific History.
-namespace eval ::GX::SessionWorkspace {variable adapters {};variable hosts {};variable menus {};variable treeRowsAfter {}}
+namespace eval ::GX::SessionWorkspace {variable adapters {};variable hosts {};variable menus {};variable treeRowsAfter {};variable leaveReviewDepth 0;variable applicationCloseActive 0}
 proc ::GX::_workspaceHostTreeRowsSchedule {tree} {
     if {![winfo exists $tree] || ![winfo ismapped $tree] || [dict exists $::GX::SessionWorkspace::treeRowsAfter $tree]} return
     dict set ::GX::SessionWorkspace::treeRowsAfter $tree [after idle [list ::GX::_workspaceHostTreeRowsApply $tree [winfo id $tree]]]
@@ -31,9 +31,11 @@ proc ::GX::_workspaceHostValidateReceipt {receipt} {
     return [dict get $receipt workspace_id]
 }
 proc ::GX::_workspaceHostAdapter {provider {context {}}} {
-    if {$context ne {} && [dict get $context provider] eq $provider && [dict get $context callbacks] ne {}} {return $context}
+    set preferred $context
+    if {$context ne {} && [dict exists $context adapter_context]} {set preferred [dict get $context adapter_context]}
+    if {$preferred ne {} && [dict get $preferred provider] eq $provider && [dict get $preferred callbacks] ne {} && ![catch {_workspaceHostCheck $preferred}]} {return $preferred}
     dict for {parent candidate} $::GX::SessionWorkspace::adapters {
-        if {[winfo exists $parent] && [dict get $candidate provider] eq $provider && [dict get $candidate token] eq [_workspaceHostToken]} {return $candidate}
+        if {[dict get $candidate provider] eq $provider && ![catch {_workspaceHostCheck $candidate}]} {return $candidate}
     }
     return [_workspaceHostContext $provider {} .]
 }
@@ -82,36 +84,108 @@ proc ::GX::sessionWorkspaceHostPrepare {context action} {
 }
 proc ::GX::_workspaceHostClose {context} {set cb [dict get $context callbacks];if {[dict exists $cb discard]} {uplevel #0 [dict get $cb discard]} elseif {[dict exists $cb close]} {uplevel #0 [dict get $cb close]}}
 proc ::GX::sessionWorkspaceSessionLeave {action} {
-    if {[info exists ::GX::Parameters::publicationPhase] && $::GX::Parameters::publicationPhase ne {}} {error {Finish the current Parameter publication before changing Session}}
-    # Review every live host before disposing any of them. Cancel keeps all
-    # windows and the Session identity; a Save chosen during review is durable.
-    set token [_workspaceHostToken];set hosts {}
-    dict for {window context} $::GX::SessionWorkspace::adapters {
-        if {[dict get $context token] ne $token || ![winfo exists $window] || [winfo id $window] != [dict get $context window_id]} continue
-        if {![sessionWorkspaceHostPrepare $context $action]} {return 0}
-        lappend hosts $context
+    variable ::GX::SessionWorkspace::leaveReviewDepth
+    if {$::GX::PreviewCache::advisoryFrozen} {return 0}
+    set ::GX::PreviewCache::advisoryFrozen 1
+    set advisoryRetired 0
+    set advisoryScope [list $::GX::currentSession [_workspaceHostToken]]
+    incr leaveReviewDepth
+    try {
+        # Dataset editors are independent of Workspace hosts. Apply their existing
+        # Save/Cancel requirement before application close can destroy the draft.
+        if {[info exists ::GX::datasetPageEditors] && [dict size $::GX::datasetPageEditors]} {
+            error {Save or Cancel the open Dataset editor before closing GX-TXT or switching Sessions. Draft input remains in its section.}
+        }
+        if {[info exists ::GX::Parameters::publicationPhase] && $::GX::Parameters::publicationPhase ne {}} {error {Finish the current Parameter publication before changing Session}}
+        # Review every live host before disposing any of them. Cancel keeps all
+        # windows and the Session identity; a Save chosen during review is durable.
+        set token [_workspaceHostToken];set hosts {}
+        dict for {window context} $::GX::SessionWorkspace::adapters {
+            if {[dict get $context token] ne $token || ![winfo exists $window] || [winfo id $window] != [dict get $context window_id]} continue
+            if {![sessionWorkspaceHostPrepare $context $action]} {return 0}
+            lappend hosts $context
+        }
+        if {[llength [info commands printStudioWorkspaceReview]] && ![printStudioWorkspaceReview $action]} {return 0}
+        lassign [workspaceExternalHostReview $action] externalAccepted externalHosts
+        if {!$externalAccepted} {return 0}
+        _datasetPreviewAdvisoryFenceCurrent
+        nativeWorkspaceFlushAll
+        scientificHistoryFlushAll
+        foreach context $hosts {
+            set window [dict get $context parent]
+            if {[winfo exists $window] && [winfo id $window] == [dict get $context window_id]} {_workspaceHostClose $context}
+        }
+        workspaceExternalHostClose $externalHosts
+        if {[llength [info commands printStudioWorkspaceLeave]]} {printStudioWorkspaceLeave}
+        nativeWorkspaceCloseSession
+        set advisoryRetired 1
+        return 1
+    } finally {
+        _datasetPreviewAdvisoryResume $advisoryRetired $advisoryScope
+        incr leaveReviewDepth -1
     }
-    if {[llength [info commands printStudioWorkspaceReview]] && ![printStudioWorkspaceReview $action]} {return 0}
-    lassign [workspaceExternalHostReview $action] externalAccepted externalHosts
-    if {!$externalAccepted} {return 0}
-    nativeWorkspaceFlushAll
-    scientificHistoryFlushAll
-    foreach context $hosts {
-        set window [dict get $context parent]
-        if {[winfo exists $window] && [winfo id $window] == [dict get $context window_id]} {_workspaceHostClose $context}
-    }
-    workspaceExternalHostClose $externalHosts
-    if {[llength [info commands printStudioWorkspaceLeave]]} {printStudioWorkspaceLeave}
-    nativeWorkspaceCloseSession
-    return 1
 }
 proc ::GX::sessionWorkspaceApplicationClose {} {
-    if {[catch {sessionWorkspaceSessionLeave {exiting GX-TXT}} accepted]} {
-        tk_messageBox -parent . -icon error -title {Close GX-TXT} -message $accepted
-        return
+    variable ::GX::SessionWorkspace::applicationCloseActive
+    if {$applicationCloseActive || $::GX::PreviewCache::advisoryFrozen} return
+    set applicationCloseActive 1
+    set ::GX::PreviewCache::advisoryApplicationClosing 1
+    set deferred 0
+    set closed 0
+    set metadataOwner 0
+    try {
+        # A submitted preparer can commit while original read cleanup pumps
+        # events. Close its reservation before invoking any deferred owner.
+        if {[catch {_datasetPreviewAdvisoryFenceCurrent} reason]} {
+            tk_messageBox -parent . -icon error -title {Close GX-TXT} -message $reason
+            return
+        }
+        if {([llength [info commands ::GX::MathematicsAlgebra::beginApplicationClose]] &&
+                [::GX::MathematicsAlgebra::beginApplicationClose]) ||
+                [::GX::FunctionGUIRead::beginApplicationClose] ||
+                [::GX::ScientificRead::beginApplicationClose]} {
+            set deferred 1
+            return
+        }
+        set metadataOwner [llength [info commands ::GX::MetadataUi::beginApplicationClose]]
+        if {$metadataOwner && [::GX::MetadataUi::beginApplicationClose]} {
+            set deferred 1
+            return
+        }
+        if {[catch {sessionWorkspaceSessionLeave {exiting GX-TXT}} accepted]} {
+            tk_messageBox -parent . -icon error -title {Close GX-TXT} -message $accepted
+            return
+        }
+        if {$accepted} {
+            if {[catch {::GX::apiCatalogClose} reason]} {
+                tk_messageBox -parent . -icon error -title {Close GX-TXT} -message $reason
+                return
+            }
+            destroy .
+            set closed 1
+        }
+    } finally {
+        set applicationCloseActive 0
+        if {!$deferred} {
+            try {
+                if {$metadataOwner} {::GX::MetadataUi::endApplicationClose}
+            } finally {
+                if {$closed} {
+                    set ::GX::PreviewCache::advisoryApplicationClosing 0
+                    _datasetPreviewAdvisoryResume 1
+                } else {
+                    _workspaceApplicationCloseRefused
+                }
+            }
+        }
     }
-    if {$accepted} {destroy .}
 }
+proc ::GX::_workspaceApplicationCloseRefused {} {
+    if {!$::GX::PreviewCache::advisoryApplicationClosing} return
+    set ::GX::PreviewCache::advisoryApplicationClosing 0
+    _datasetPreviewAdvisoryResume 0
+}
+
 proc ::GX::_workspaceHostDestroyed {widget actual} {
     if {$widget ne $actual} return
     foreach name {adapters hosts menus views titles} {if {[dict exists [set ::GX::SessionWorkspace::$name] $widget]} {dict unset ::GX::SessionWorkspace::$name $widget}}
@@ -188,7 +262,11 @@ proc ::GX::sessionWorkspaceDialog {{parent .} {provider {}} {callbacks {}}} {
 proc ::GX::sessionWorkspaceBuild {frame {provider {}} {callbacks {}} {parent {}}} {
     if {$parent eq {}} {set parent [winfo toplevel $frame]}
     ttk::frame $frame.workspaces;set f $frame.workspaces;pack $f -fill both -expand 1
-    dict set ::GX::SessionWorkspace::hosts $f [dict create context [_workspaceHostContext $provider $callbacks $parent] rows {} query {} provider $provider]
+    # The manager survives closing its originating Viewer. Its own widget and
+    # Session are the command lifetime; callbacks retain their original identity.
+    set context [_workspaceHostContext $provider {} $f]
+    if {$callbacks ne {}} {dict set context adapter_context [_workspaceHostContext $provider $callbacks $parent]}
+    dict set ::GX::SessionWorkspace::hosts $f [dict create context $context rows {} query {} provider $provider]
     ttk::frame $f.filters
     ttk::label $f.filters.label -text {Name / type / provider:}
     ttk::entry $f.filters.query -width 24
@@ -206,8 +284,26 @@ proc ::GX::sessionWorkspaceBuild {frame {provider {}} {callbacks {}} {parent {}}
     foreach {key label width} {name Name 230 type Type 140 provider Provider 150 preview Preview 90} {$f.tree heading $key -text $label;$f.tree column $key -width $width -minwidth 70 -stretch 1}
     ttk::scrollbar $f.scroll -command [list $f.tree yview];$f.tree configure -yscrollcommand [list $f.scroll set]
     pack $f.scroll -in $f.body.list -side right -fill y;pack $f.tree -in $f.body.list -fill both -expand 1
-    ttk::label $f.preview -text {Select a Workspace for preview and details.} -wraplength 600 -justify left
-    pack $f.preview -in $f.body.detail -fill both -expand 1 -padx 8 -pady 5
+    set detail $f.body.detail
+    set view $detail.viewport
+    set background [ttk::style lookup TFrame -background]
+    canvas $view -width 320 -height 140 -borderwidth 0 -highlightthickness 0 -takefocus 1
+    if {$background ne {}} {$view configure -background $background}
+    ttk::scrollbar $detail.vertical -orient vertical -command [list $view yview]
+    ttk::scrollbar $detail.horizontal -orient horizontal -command [list $view xview]
+    $view configure -yscrollcommand [list $detail.vertical set] -xscrollcommand [list $detail.horizontal set]
+    ttk::label $view.preview -text {Select a Workspace for preview and details.} -wraplength 600 -justify left
+    $view create window 0 0 -anchor nw -window $view.preview
+    bind $view.preview <Configure> [list $view configure -scrollregion [list 0 0 %w %h]]
+    uiFieldScrollAreaAttach $view $view.preview
+    foreach {key axis step} {Up yview -1 Down yview 1 Left xview -1 Right xview 1} {
+        bind $view <$key> [list $view $axis scroll $step units]
+    }
+    grid $view -row 0 -column 0 -sticky nsew
+    grid $detail.vertical -row 0 -column 1 -sticky ns
+    grid $detail.horizontal -row 1 -column 0 -sticky ew
+    grid rowconfigure $detail 0 -weight 1
+    grid columnconfigure $detail 0 -weight 1
     ttk::frame $f.actions;pack $f.actions -fill x -pady 4
     foreach {action label} {new New… open Open save Save duplicate Duplicate… rename Rename… close Close delete Delete… notes Notes… preview Preview import Import… export Export… refresh Refresh} {
         ttk::button $f.actions.$action -text $label -command [list ::GX::sessionWorkspaceGuiAction $f $action];pack $f.actions.$action -side left -padx 2
@@ -228,11 +324,23 @@ proc ::GX::sessionWorkspaceBuild {frame {provider {}} {callbacks {}} {parent {}}
     return $f
 }
 proc ::GX::sessionWorkspaceHostFilterReset {f} {$f.filters.query delete 0 end;dict set ::GX::SessionWorkspace::hosts $f provider [dict get $::GX::SessionWorkspace::hosts $f context provider];$f.filters.provider set {};sessionWorkspaceGuiAction $f refresh}
+proc ::GX::_workspaceHostUnavailable {f reason} {
+    dict set ::GX::SessionWorkspace::hosts $f listError $reason
+    dict set ::GX::SessionWorkspace::hosts $f rows {}
+    dict set ::GX::SessionWorkspace::views $f {}
+    $f.tree delete [$f.tree children {}]
+    foreach action {new open save duplicate rename close delete notes preview import export provider} {
+        $f.actions.$action configure -state disabled
+    }
+    $f.body.detail.viewport.preview configure -image {} -text {}
+    catch {image delete gxWorkspacePreview_[string map {. _} $f]}
+    $f.status configure -text "Workspace list unavailable: $reason. Use Refresh to retry."
+}
 proc ::GX::_workspaceHostRefresh {f} {
     set config [dict get $::GX::SessionWorkspace::hosts $f];set context [dict get $config context]
     set selected [$f.tree selection]
     if {[dict get $context token] ne [_workspaceHostToken]} {set selected {}}
-    if {[dict get $context callbacks] eq {}} {dict set context token [_workspaceHostToken]}
+    if {[dict get $context callbacks] eq {} && ![dict exists $context adapter_context]} {dict set context token [_workspaceHostToken]}
     dict set config context $context
     set query [string tolower [string trim [$f.filters.query get]]]
     set scope [dict get $context provider];set providers [dict create {All providers} {}]
@@ -242,7 +350,12 @@ proc ::GX::_workspaceHostRefresh {f} {
     if {$scope ne {}} {set label "Unavailable provider ($scope)";dict for {candidate value} $providers {if {$value eq $scope} {set label $candidate;break}};dict set providers $label $scope;$f.filters.provider configure -state disabled} elseif {![dict exists $providers $label]} {set label {All providers}}
     $f.filters.provider set $label;set filter [dict get $providers $label]
     $f.tree delete [$f.tree children {}];dict set config rows {}
-    set available [expr {[dict get $context token] eq [_workspaceHostToken] ? [sessionWorkspaceList] : {}}]
+    set available {}
+    if {[dict get $context token] eq [_workspaceHostToken] && [catch {sessionWorkspaceList} available]} {
+        _workspaceHostUnavailable $f $available
+        return
+    }
+    dict unset config listError
     foreach workspace $available {
         if {$filter ne {} && [dict get $workspace provider_id] ne $filter} continue
         if {$query ne {} && [string first $query [string tolower "[dict get $workspace name] [dict get $workspace type] [dict get $workspace provider_id]"]]<0} continue
@@ -261,33 +374,39 @@ proc ::GX::_workspaceHostInspect {f} {
     set states [sessionWorkspaceHostState $context $id]
     dict for {action enabled} $states {if {[winfo exists $f.actions.$action]} {$f.actions.$action configure -state [expr {$enabled ? {normal} : {disabled}}]}}
     $f.actions.provider configure -state [expr {[dict get $states actions] ? {normal} : {disabled}}]
-    $f.preview configure -image {} -text {Select a Workspace for preview and details.}
+    set view $f.body.detail.viewport
+    $view xview moveto 0
+    $view yview moveto 0
+    set preview $view.preview
+    $preview configure -image {} -text {Select a Workspace for preview and details.}
     catch {image delete gxWorkspacePreview_[string map {. _} $f]}
     if {$id eq {}} {$f.status configure -text [expr {[_workspaceHostToken] eq {} ? {Open a Session to manage Workspaces.} : {Select one Workspace. New and Save require an available Viewer adapter.}}];return}
     set item [sessionWorkspaceMetadata $id]
     $f.status configure -text "[dict get $item name] • [dict get $item provider_id] • revision [dict get $item revision]"
     set resource [dict get $item preview]
-    if {![dict get $item native_workspace]} {$f.preview configure -text {Obsolete Workspace: restore and conversion are unavailable. Delete requires confirmation and preserves referenced scientific resources.};return}
+    if {![dict get $item native_workspace]} {$preview configure -text {Obsolete Workspace: restore and conversion are unavailable. Delete requires confirmation and preserves referenced scientific resources.};return}
     if {[dict exists $resource native_preview]} {set resource [nativeWorkspaceDecode [dict get [lindex [nativeWorkspaceProperties $id] 1] preview]]}
-    if {$resource eq {}} {$f.preview configure -text {No managed preview is associated with this Workspace.};return}
-    if {[catch {_workspaceHostPreview $f $id $resource} problem]} {$f.preview configure -text "Preview unavailable: $problem"}
+    if {$resource eq {}} {$preview configure -text {No managed preview is associated with this Workspace.};return}
+    if {[catch {_workspaceHostPreview $f $resource} problem]} {$preview configure -text "Preview unavailable: $problem"}
 }
-proc ::GX::_workspaceHostPreview {f id resource} {
-    interactiveDocumentResourceInfo $resource
-    if {[dict get $resource metadata format] ne {image.png}} {$f.preview configure -text {Managed vector preview available; open the provider for its scientific scene.};return}
-    set source [file join [_documentResourceRoot $id] [dict get $resource sha256].blob]
+proc ::GX::_workspaceHostPreview {f resource} {
+    set observed [interactiveDocumentResourceLocalFileInfo $resource]
+    set preview $f.body.detail.viewport.preview
+    if {[dict get $resource metadata format] ne {image.png}} {$preview configure -text {Managed vector preview available; open the provider for its scientific scene.};return}
     set temporary [previewDescriptorCreateTempDir]
     try {
-        set artifact [datasetPreviewImageArtifact $source $temporary 1]
+        set artifact [datasetPreviewImageArtifact [dict get $observed path] $temporary 1]
+        if {[interactiveDocumentResourceLocalFileInfo $resource] ne $observed} {error {Workspace Preview Resource changed during decoding.}}
         if {![dict exists $artifact path]} {error {Bounded image preview is unavailable.}}
         set imageName gxWorkspacePreview_[string map {. _} $f]
         image create photo $imageName -file [dict get $artifact path]
-        $f.preview configure -image $imageName -text {}
+        $preview configure -image $imageName -text {}
     } finally {previewDescriptorCleanupDir $temporary}
 }
 proc ::GX::sessionWorkspaceGuiAction {frame action} {
     if {![winfo exists $frame] || ![dict exists $::GX::SessionWorkspace::hosts $frame]} return
     if {$action eq {refresh}} {_workspaceHostRefresh $frame;return}
+    if {[dict exists $::GX::SessionWorkspace::hosts $frame listError]} return
     if {$action in {inspect preview}} {_workspaceHostInspect $frame;return}
     set config [dict get $::GX::SessionWorkspace::hosts $frame];set id [$frame.tree selection]
     if {[llength $id]!=1} {set id {}}
@@ -301,6 +420,16 @@ proc ::GX::sessionWorkspaceHostInvoke {context action {id {}} {receipt {}}} {
         set parent [dict get $context parent];if {![winfo exists $parent]} {set parent .}
         tk_messageBox -parent $parent -title Workspaces -icon error -message $message
     }
+}
+proc ::GX::_workspaceNameFormFit {window} {
+    if {![winfo exists $window.viewport.content]} return
+    # These shared forms contain one Name entry. Measure the original widgets
+    # and reserve two status lines instead of inheriting the general 620px form.
+    set statusHeight [expr {max([winfo reqheight $window.status],2*[font metrics TkDefaultFont -linespace])}]
+    set height [expr {max(180,[winfo reqheight $window.viewport.content]+[winfo reqheight $window.actions]+$statusHeight+40)}]
+    lassign [wm minsize $window] minWidth minHeight
+    wm minsize $window $minWidth [expr {min($minHeight,$height)}]
+    uiFieldWindowFit $window 650 $height
 }
 proc ::GX::sessionWorkspaceHostDispatch {context action {id {}} {receipt {}}} {
     _workspaceHostCheck $context
@@ -323,11 +452,19 @@ proc ::GX::sessionWorkspaceHostDispatch {context action {id {}} {receipt {}}} {
             if {$action eq {duplicate} && [dict exists $cb save_as] && [_workspaceHostCurrent $adapter] eq $id} {set title {Save As Workspace}}
             set w [string trimright [dict get $context parent] .].workspaceName
             uiFieldFormCreate $w $title {name {type string required 1 label Name}} [dict create name $name] [list ::GX::sessionWorkspaceHostNamed $adapter $action $id $receipt $w] [dict get $context parent]
+            after idle [list ::GX::_workspaceNameFormFit $w]
         }
-        save {_historyWorkspaceSave $context;sessionWorkspaceViewsChanged}
+        save {_historyWorkspaceSave $adapter;sessionWorkspaceViewsChanged}
         close {if {[sessionWorkspaceHostPrepare $adapter closing]} {_workspaceHostClose $adapter}}
         open {
             sessionWorkspaceValidate $id
+            # Present a live target before asking another editor to save or close.
+            set existing [_viewerDevelopmentPresentWorkspace $id]
+            if {$existing ne {}} {return $existing}
+            if {[dict exists $cb switch_workspace]} {
+                set outcome [uplevel #0 [list {*}[dict get $cb switch_workspace] [dict create workspace_id $id] $receipt]]
+                return [dict get $outcome window]
+            }
             if {[dict exists $cb open]} {
                 if {[_workspaceHostCurrent $adapter] ne $id} {if {![sessionWorkspaceHostPrepare $adapter opening]} return;_workspaceHostValidateReceipt $receipt;_workspaceHostClose $adapter}
                 uplevel #0 [list {*}[dict get $cb open] [dict create workspace_id $id]]
@@ -357,6 +494,7 @@ proc ::GX::sessionWorkspaceHostDispatch {context action {id {}} {receipt {}}} {
             _workspaceHostCheck $context
             set w [string trimright [dict get $context parent] .].workspaceName
             uiFieldFormCreate $w {Import Workspace} {name {type string required 1 label {Unique Workspace name}}} {name {Imported Workspace}} [list ::GX::sessionWorkspaceHostImport $context $path $w] [dict get $context parent]
+            after idle [list ::GX::_workspaceNameFormFit $w]
         }
     }
 }
@@ -374,9 +512,16 @@ proc ::GX::sessionWorkspaceHostNamed {context action id receipt form values} {
             } else {sessionWorkspaceRename $id $name}
         }
         new {
-            if {![sessionWorkspaceHostPrepare $context {creating a new Workspace}]} return
-            _workspaceHostClose $context
-            uplevel #0 [list {*}[dict get $cb open] [dict create workspace_id new workspace_name $name]]
+            if {[dict exists $cb switch_workspace]} {
+                set outcome [uplevel #0 [list {*}[dict get $cb switch_workspace] [dict create workspace_id new workspace_name $name] {}]]
+                if {![dict get $outcome accepted]} {
+                    return -code error -errorcode {GX WORKSPACE CANCELLED} {New Workspace cancelled. The current editor is still open.}
+                }
+            } else {
+                if {![sessionWorkspaceHostPrepare $context {creating a new Workspace}]} return
+                _workspaceHostClose $context
+                uplevel #0 [list {*}[dict get $cb open] [dict create workspace_id new workspace_name $name]]
+            }
         }
         duplicate {
             set current {};catch {set current [_workspaceHostCurrent $context]}

@@ -41,6 +41,7 @@ if(TCL_FOUND)
   find_package(X11 REQUIRED)
   add_library(gx2dtcl MODULE gx2d_presentation_visit_v1.h gx2d_presentation_visit_v1.inc gx2d_tcl.c gx2d.c gx2d_surface.cpp gx2d_presentation_batch.cpp gx2d_grid_presenter_v1.cpp gx2d_sprite_scene_v1.cpp gx2d_cad_controller_v1.cpp gx2d_cad_controller_v1.h)
   target_sources(gx2dtcl PRIVATE
+    gx2d_canvas_v1.cpp gx2d_canvas_v1.h
     gx2d_csv_provider_v1.cpp
     gx2d_preview_categories_v1.cpp
     gx2d_preview_plane_v1.cpp

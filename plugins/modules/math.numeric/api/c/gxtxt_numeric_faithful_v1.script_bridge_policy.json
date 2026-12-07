@@ -1,0 +1,572 @@
+{
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NUMERIC_API_v1",
+      "api_version": 1,
+      "body_sha256": "b1862741b5b1524241c9ce7eb875dd447c63d4c4f0315a4e9dbde75e8d34c8e2",
+      "decision": "HOST_ONLY",
+      "declarations": [
+        {
+          "line": 39,
+          "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+          "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8",
+          "signature": "double finish() const"
+        }
+      ],
+      "exclusion_scope": "EXACT_NATIVE_CALLER_STATE_METHOD_ONLY",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "logical_reduction_safety": "Typed scientific reductions remain available; this does not prohibit a future owner-managed incremental contract.",
+      "operation": "gxtxt_numeric_v1::faithful_sum::finish",
+      "owner_symbol": "gxtxt_numeric_v1::faithful_sum::finish",
+      "provider_id": "math.numeric",
+      "reason": "gxtxt_numeric_v1::faithful_sum::finish reads the same caller-owned faithful_sum private partial expansion and applies the native half-even rounding correction. Its scalar result is transportable, but the exact receiver object has no public serialized state contract; arbitrary addresses or reconstructed undocumented private fields must not become Bridge receivers. Numeric typed moments retain the object locally through push/finalization.",
+      "scientific_owner_route": {
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "equivalence": "Related authoritative complete-summary route; not equivalent incremental-state or merge semantics",
+        "evidence": [
+          {
+            "line": 649,
+            "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+            "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+            "sha256": "9bd950ed8de4364b8fec62a25c489f389165944126aeb13c4c515b9e8e951aa1",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "line": 649,
+              "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+              "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+              "sha256": "e67aa0add06137af81e3ef9fb5e9a63ef2079aaba5099b2be53ce80bbdd0920d",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "line": 641,
+                "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                "sha256": "2277516510e42b3c4cfee02815e0e202551168d0d2b7f49300b0d613fe99606c",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "line": 622,
+                  "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                  "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                  "sha256": "4b6cf170a53ae8eeef6f70540f033b4e0746e030c6b4d59fcdc6dde9a299d3bc",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          {
+            "line": 15,
+            "match": "gx_numeric_residual_init_v1",
+            "path": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_faithful_native.cc",
+            "sha256": "6971178d5f7dd716ef8b21d874de7787194a98c26013251881081f1d82e6c561"
+          }
+        ],
+        "operation": "statistics_summary",
+        "provider_id": "math.numeric"
+      },
+      "source": {
+        "line": 39,
+        "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+        "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8"
+      },
+      "transport_evidence": [
+        {
+          "line": 270,
+          "match": "unsupported provider result type",
+          "path": "core/python/gxtxt_script_bridge_server.py",
+          "sha256": "bf1c95fdfbb7718a936f3b136ac612efb6888e89a1a04158885a527b1263fd69",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 269,
+            "match": "unsupported provider result type",
+            "path": "core/python/gxtxt_script_bridge_server.py",
+            "sha256": "e84834527a222c8c02784d3914eeed2b5e4d7befefc6670badbba500a5534814",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "line": 269,
+              "match": "unsupported provider result type",
+              "path": "core/python/gxtxt_script_bridge_server.py",
+              "sha256": "42f7673e7f0b5d21f0d204b70d96388a4e5ec93f96cb8bc40138b392d2cfb48a",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "line": 268,
+                "match": "unsupported provider result type",
+                "path": "core/python/gxtxt_script_bridge_server.py",
+                "sha256": "d93ddfef4264143622eb3696171670cae76252aa447076ed55a5d7cef66a5cea",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "line": 268,
+                  "match": "unsupported provider result type",
+                  "path": "core/python/gxtxt_script_bridge_server.py",
+                  "sha256": "9385f56f62867ad45c71c7e5b93a3fdd2c89ca4567ddb86ebb9dcb7ab9fdb8ff",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "line": 268,
+                    "match": "unsupported provider result type",
+                    "path": "core/python/gxtxt_script_bridge_server.py",
+                    "sha256": "2c9d29021a02e6a8a7402143f857b6b493b54612057e996f275227b1057094c8",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "line": 268,
+                      "match": "unsupported provider result type",
+                      "path": "core/python/gxtxt_script_bridge_server.py",
+                      "sha256": "68d3ab07db223113192f027b4a14a7f52b24be06b0db4e08859a19fdc1f6ceb1",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "line": 268,
+                        "match": "unsupported provider result type",
+                        "path": "core/python/gxtxt_script_bridge_server.py",
+                        "sha256": "5471e57a7add27fe73a20661050b2461dcdefb4fe6fe95ba0a7a12289f9d38cc",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "line": 258,
+                          "match": "unsupported provider result type",
+                          "path": "core/python/gxtxt_script_bridge_server.py",
+                          "sha256": "adfd7053f57f746b9179abef3154a9986875a47c05bacfaf228e615a89851e60",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "line": 258,
+                            "match": "unsupported provider result type",
+                            "path": "core/python/gxtxt_script_bridge_server.py",
+                            "sha256": "b036b0e06ece06fb7b8d806536c2192230a89d8955131f965244cd255f3b96b1",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "line": 258,
+                              "match": "unsupported provider result type",
+                              "path": "core/python/gxtxt_script_bridge_server.py",
+                              "sha256": "2e2bcffd37cae563f7a4241ac297600cc529d84dd742020c18cb62935d4ee538",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "line": 258,
+                                "match": "unsupported provider result type",
+                                "path": "core/python/gxtxt_script_bridge_server.py",
+                                "sha256": "c684cdb608517afb82ddd2850e17ece1d1fca547a90ddf1acf2407989540c464",
+                                "source_version": "CURRENT_SOURCE",
+                                "previous_citation": {
+                                  "line": 258,
+                                  "match": "unsupported provider result type",
+                                  "path": "core/python/gxtxt_script_bridge_server.py",
+                                  "sha256": "776f388b24bf8d401cdd6987479c5bb41f80a84fdb9e47fe731fe117f59e483a",
+                                  "source_version": "CURRENT_SOURCE",
+                                  "previous_citation": {
+                                    "line": 258,
+                                    "match": "unsupported provider result type",
+                                    "path": "core/python/gxtxt_script_bridge_server.py",
+                                    "sha256": "ea1f39e01f969a55a49dfe1e84f8de3dda2de414949d23bcc873d17d939069a9",
+                                    "source_version": "CURRENT_SOURCE",
+                                    "previous_citation": {
+                                      "line": 258,
+                                      "match": "unsupported provider result type",
+                                      "path": "core/python/gxtxt_script_bridge_server.py",
+                                      "sha256": "bf2c6a375d44a04e4a94ed27648c94b471950afd7137fc611e0301cfc5633e93",
+                                      "source_version": "CURRENT_SOURCE",
+                                      "previous_citation": {
+                                        "line": 258,
+                                        "match": "unsupported provider result type",
+                                        "path": "core/python/gxtxt_script_bridge_server.py",
+                                        "sha256": "230846071293df09f35b5cf8d20fafad91a0fc5863b99e94eabad4320a8740f8",
+                                        "source_version": "CURRENT_SOURCE",
+                                        "previous_citation": {
+                                          "line": 258,
+                                          "match": "unsupported provider result type",
+                                          "path": "core/python/gxtxt_script_bridge_server.py",
+                                          "sha256": "65da521e46cabf13eb67958c5206fdf60ddbfbfe6690e38296a78caf2a32aee0",
+                                          "source_version": "CURRENT_SOURCE",
+                                          "previous_citation": {
+                                            "line": 258,
+                                            "match": "unsupported provider result type",
+                                            "path": "core/python/gxtxt_script_bridge_server.py",
+                                            "sha256": "fdffcfc2591973d6cbc79bc51e5cead48d1824ce49d8f68254fba9bf5f311cc2",
+                                            "source_version": "CURRENT_SOURCE",
+                                            "previous_citation": {
+                                              "line": 258,
+                                              "match": "unsupported provider result type",
+                                              "path": "core/python/gxtxt_script_bridge_server.py",
+                                              "sha256": "8ba7a7a478bb4f759cff0d3c0deee09cfb6276a5fcc2b4b8453812afce370499",
+                                              "source_version": "CURRENT_SOURCE"
+                                            },
+                                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                          },
+                                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                        },
+                                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                      },
+                                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                    },
+                                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                  },
+                                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                },
+                                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "line": 13,
+          "match": "DTYPES = {name:",
+          "path": "core/python/gxtxt_scientific_binary_v1.py",
+          "sha256": "507e05bde54db60d7b920640041a24e2557eb940935bd4a4dd5e4adadbdc9920",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 13,
+            "match": "DTYPES = {name:",
+            "path": "core/python/gxtxt_scientific_binary_v1.py",
+            "sha256": "c36c0c702c23e8b80a0eb20f18fa8d5778916b9aeedf29978e3291af224c858e"
+          },
+          "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+        }
+      ],
+      "transport_review_source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "transport_scope_review": "Current MAIN descriptor v2 transports boolean, signed/unsigned integers through uint64, binary32/binary64 and complex64/complex128; no canonical long-double native accumulator or private C++ receiver-state codec is declared. Safe scalar results/owner-managed reductions remain admissible; this policy excludes only the exact caller-owned state method."
+    },
+    {
+      "api_id": "NUMERIC_API_v1",
+      "api_version": 1,
+      "body_sha256": "cabd48737b0ddedd4be1e725cffbedbd31050f4e58372cf7cb02f226a1e4c1e8",
+      "decision": "HOST_ONLY",
+      "declarations": [
+        {
+          "line": 24,
+          "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+          "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8",
+          "signature": "gx_numeric_status_v1 push(double value)"
+        }
+      ],
+      "exclusion_scope": "EXACT_NATIVE_CALLER_STATE_METHOD_ONLY",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "logical_reduction_safety": "Typed scientific reductions remain available; this does not prohibit a future owner-managed incremental contract.",
+      "operation": "gxtxt_numeric_v1::faithful_sum::push",
+      "owner_symbol": "gxtxt_numeric_v1::faithful_sum::push",
+      "provider_id": "math.numeric",
+      "reason": "gxtxt_numeric_v1::faithful_sum::push mutates the caller-owned C++ faithful_sum object, whose private array of64 error-free binary64 partials and private size carry the sequence between calls. The class exports push/finish but no state import/export representation. A Script Bridge dictionary or pointer address cannot serve as this C++ object; the existing Numeric owner creates and uses it internally for faithful moments.",
+      "scientific_owner_route": {
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "equivalence": "Related authoritative complete-summary route; not equivalent incremental-state or merge semantics",
+        "evidence": [
+          {
+            "line": 649,
+            "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+            "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+            "sha256": "9bd950ed8de4364b8fec62a25c489f389165944126aeb13c4c515b9e8e951aa1",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "line": 649,
+              "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+              "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+              "sha256": "e67aa0add06137af81e3ef9fb5e9a63ef2079aaba5099b2be53ce80bbdd0920d",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "line": 641,
+                "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                "sha256": "2277516510e42b3c4cfee02815e0e202551168d0d2b7f49300b0d613fe99606c",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "line": 622,
+                  "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                  "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                  "sha256": "4b6cf170a53ae8eeef6f70540f033b4e0746e030c6b4d59fcdc6dde9a299d3bc",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          {
+            "line": 15,
+            "match": "gx_numeric_residual_init_v1",
+            "path": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_faithful_native.cc",
+            "sha256": "6971178d5f7dd716ef8b21d874de7787194a98c26013251881081f1d82e6c561"
+          }
+        ],
+        "operation": "statistics_summary",
+        "provider_id": "math.numeric"
+      },
+      "source": {
+        "line": 24,
+        "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+        "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8"
+      },
+      "transport_evidence": [
+        {
+          "line": 270,
+          "match": "unsupported provider result type",
+          "path": "core/python/gxtxt_script_bridge_server.py",
+          "sha256": "bf1c95fdfbb7718a936f3b136ac612efb6888e89a1a04158885a527b1263fd69",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 269,
+            "match": "unsupported provider result type",
+            "path": "core/python/gxtxt_script_bridge_server.py",
+            "sha256": "e84834527a222c8c02784d3914eeed2b5e4d7befefc6670badbba500a5534814",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "line": 269,
+              "match": "unsupported provider result type",
+              "path": "core/python/gxtxt_script_bridge_server.py",
+              "sha256": "42f7673e7f0b5d21f0d204b70d96388a4e5ec93f96cb8bc40138b392d2cfb48a",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "line": 268,
+                "match": "unsupported provider result type",
+                "path": "core/python/gxtxt_script_bridge_server.py",
+                "sha256": "d93ddfef4264143622eb3696171670cae76252aa447076ed55a5d7cef66a5cea",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "line": 268,
+                  "match": "unsupported provider result type",
+                  "path": "core/python/gxtxt_script_bridge_server.py",
+                  "sha256": "9385f56f62867ad45c71c7e5b93a3fdd2c89ca4567ddb86ebb9dcb7ab9fdb8ff",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "line": 268,
+                    "match": "unsupported provider result type",
+                    "path": "core/python/gxtxt_script_bridge_server.py",
+                    "sha256": "2c9d29021a02e6a8a7402143f857b6b493b54612057e996f275227b1057094c8",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "line": 268,
+                      "match": "unsupported provider result type",
+                      "path": "core/python/gxtxt_script_bridge_server.py",
+                      "sha256": "68d3ab07db223113192f027b4a14a7f52b24be06b0db4e08859a19fdc1f6ceb1",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "line": 268,
+                        "match": "unsupported provider result type",
+                        "path": "core/python/gxtxt_script_bridge_server.py",
+                        "sha256": "5471e57a7add27fe73a20661050b2461dcdefb4fe6fe95ba0a7a12289f9d38cc",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "line": 258,
+                          "match": "unsupported provider result type",
+                          "path": "core/python/gxtxt_script_bridge_server.py",
+                          "sha256": "adfd7053f57f746b9179abef3154a9986875a47c05bacfaf228e615a89851e60",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "line": 258,
+                            "match": "unsupported provider result type",
+                            "path": "core/python/gxtxt_script_bridge_server.py",
+                            "sha256": "b036b0e06ece06fb7b8d806536c2192230a89d8955131f965244cd255f3b96b1",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "line": 258,
+                              "match": "unsupported provider result type",
+                              "path": "core/python/gxtxt_script_bridge_server.py",
+                              "sha256": "2e2bcffd37cae563f7a4241ac297600cc529d84dd742020c18cb62935d4ee538",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "line": 258,
+                                "match": "unsupported provider result type",
+                                "path": "core/python/gxtxt_script_bridge_server.py",
+                                "sha256": "c684cdb608517afb82ddd2850e17ece1d1fca547a90ddf1acf2407989540c464",
+                                "source_version": "CURRENT_SOURCE",
+                                "previous_citation": {
+                                  "line": 258,
+                                  "match": "unsupported provider result type",
+                                  "path": "core/python/gxtxt_script_bridge_server.py",
+                                  "sha256": "776f388b24bf8d401cdd6987479c5bb41f80a84fdb9e47fe731fe117f59e483a",
+                                  "source_version": "CURRENT_SOURCE",
+                                  "previous_citation": {
+                                    "line": 258,
+                                    "match": "unsupported provider result type",
+                                    "path": "core/python/gxtxt_script_bridge_server.py",
+                                    "sha256": "ea1f39e01f969a55a49dfe1e84f8de3dda2de414949d23bcc873d17d939069a9",
+                                    "source_version": "CURRENT_SOURCE",
+                                    "previous_citation": {
+                                      "line": 258,
+                                      "match": "unsupported provider result type",
+                                      "path": "core/python/gxtxt_script_bridge_server.py",
+                                      "sha256": "bf2c6a375d44a04e4a94ed27648c94b471950afd7137fc611e0301cfc5633e93",
+                                      "source_version": "CURRENT_SOURCE",
+                                      "previous_citation": {
+                                        "line": 258,
+                                        "match": "unsupported provider result type",
+                                        "path": "core/python/gxtxt_script_bridge_server.py",
+                                        "sha256": "230846071293df09f35b5cf8d20fafad91a0fc5863b99e94eabad4320a8740f8",
+                                        "source_version": "CURRENT_SOURCE",
+                                        "previous_citation": {
+                                          "line": 258,
+                                          "match": "unsupported provider result type",
+                                          "path": "core/python/gxtxt_script_bridge_server.py",
+                                          "sha256": "65da521e46cabf13eb67958c5206fdf60ddbfbfe6690e38296a78caf2a32aee0",
+                                          "source_version": "CURRENT_SOURCE",
+                                          "previous_citation": {
+                                            "line": 258,
+                                            "match": "unsupported provider result type",
+                                            "path": "core/python/gxtxt_script_bridge_server.py",
+                                            "sha256": "fdffcfc2591973d6cbc79bc51e5cead48d1824ce49d8f68254fba9bf5f311cc2",
+                                            "source_version": "CURRENT_SOURCE",
+                                            "previous_citation": {
+                                              "line": 258,
+                                              "match": "unsupported provider result type",
+                                              "path": "core/python/gxtxt_script_bridge_server.py",
+                                              "sha256": "8ba7a7a478bb4f759cff0d3c0deee09cfb6276a5fcc2b4b8453812afce370499",
+                                              "source_version": "CURRENT_SOURCE"
+                                            },
+                                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                          },
+                                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                        },
+                                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                      },
+                                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                    },
+                                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                  },
+                                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                },
+                                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "line": 13,
+          "match": "DTYPES = {name:",
+          "path": "core/python/gxtxt_scientific_binary_v1.py",
+          "sha256": "507e05bde54db60d7b920640041a24e2557eb940935bd4a4dd5e4adadbdc9920",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "line": 13,
+            "match": "DTYPES = {name:",
+            "path": "core/python/gxtxt_scientific_binary_v1.py",
+            "sha256": "c36c0c702c23e8b80a0eb20f18fa8d5778916b9aeedf29978e3291af224c858e"
+          },
+          "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+        }
+      ],
+      "transport_review_source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "transport_scope_review": "Current MAIN descriptor v2 transports boolean, signed/unsigned integers through uint64, binary32/binary64 and complex64/complex128; no canonical long-double native accumulator or private C++ receiver-state codec is declared. Safe scalar results/owner-managed reductions remain admissible; this policy excludes only the exact caller-owned state method."
+    },
+    {
+      "api_id": "NUMERIC_API_v1",
+      "api_version": 1,
+      "body_sha256": "5ea10ea9962005024eaa3104fed67495a316fae2f4912d51a4c62ca3eaee89d2",
+      "decision": "TYPED_OWNER_FACADE",
+      "declarations": [
+        {
+          "line": 70,
+          "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+          "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8",
+          "signature": "gx_numeric_status_v1 float_moments(const Real* values,std::size_t count,\n                                 float_moments_result* output)"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "evidence": [
+          {
+            "line": 649,
+            "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+            "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+            "sha256": "9bd950ed8de4364b8fec62a25c489f389165944126aeb13c4c515b9e8e951aa1",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "line": 649,
+              "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+              "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+              "sha256": "e67aa0add06137af81e3ef9fb5e9a63ef2079aaba5099b2be53ce80bbdd0920d",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "line": 641,
+                "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                "sha256": "2277516510e42b3c4cfee02815e0e202551168d0d2b7f49300b0d613fe99606c",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "line": 622,
+                  "match": "if operation in (\"statistics_summary\", \"histogram_summary\")",
+                  "path": "plugins/modules/math.numeric/api/script_bridge_binding.py",
+                  "sha256": "4b6cf170a53ae8eeef6f70540f033b4e0746e030c6b4d59fcdc6dde9a299d3bc",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          {
+            "line": 38,
+            "match": "precision=gxtxt_numeric_faithful_native(values);",
+            "path": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_summary_v1.m",
+            "sha256": "1f3baf92a8b84ad1b42bd96f31aeb15b8697f459431ef58c91ca94923032ae47"
+          },
+          {
+            "line": 51,
+            "match": "gxtxt_numeric_v1::float_moments(values.data(),values.numel(),&result)",
+            "path": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_faithful_native.cc",
+            "sha256": "6971178d5f7dd716ef8b21d874de7787194a98c26013251881081f1d82e6c561"
+          }
+        ],
+        "operation": "statistics_summary",
+        "provider_id": "math.numeric",
+        "receipt": "api_policy/native/probes_facade01/RESULT.json",
+        "runtime_verification": "AUTHOR_PUBLIC_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS"
+      },
+      "independent_acceptance": false,
+      "operation": "gxtxt_numeric_v1::float_moments",
+      "owner_symbol": "gxtxt_numeric_v1::float_moments",
+      "provider_id": "math.numeric",
+      "reason": "The existing statistics_summary route passes dense float32/float64 values to gxtxt_numeric_faithful_native, which calls this exact float_moments primitive and returns finite_count/mean/population_stddev. Summary adds classification metadata but preserves these native facts and domain/count checks. Native template instantiation and output pointer storage remain inside Numeric; no new mathematics or caller-state transport is required.",
+      "source": {
+        "line": 70,
+        "path": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+        "sha256": "12e136a67c9da95148e1f2f9ca69b905944fde33f0d0f5f9f08d8623c2284eb8"
+      },
+      "transport_review_source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+      "transport_scope_review": "Current MAIN descriptor v2 transports boolean, signed/unsigned integers through uint64, binary32/binary64 and complex64/complex128; no canonical long-double native accumulator or private C++ receiver-state codec is declared. Safe scalar results/owner-managed reductions remain admissible; this policy excludes only the exact caller-owned state method."
+    }
+  ],
+  "owner_reference_line": 1,
+  "owner_source": "plugins/modules/math.numeric/api/c/gxtxt_numeric_faithful_v1.hpp",
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "scope": "Exact native precision/state facade and authoritative typed scientific route."
+}

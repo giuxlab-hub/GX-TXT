@@ -1,0 +1,561 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "state_kind": {
+      "enum": [
+        "scaled_polynomial",
+        "polynomial",
+        "pchip",
+        "smoothing_spline",
+        "akima",
+        "bspline",
+        "fourier",
+        "physical_surface",
+        "physical_rational",
+        "declared_expression",
+        "registered_callback_dependency"
+      ]
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "state_schema_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "model_kind": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "model_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "implementation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "restore_operation_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "api_id",
+        "state_schema_id",
+        "model_kind",
+        "model_version",
+        "implementation_sha256",
+        "restore_operation_id"
+      ]
+    },
+    "state_source": {
+      "$ref": "urn:gxtxt:p012:source-reference:v1"
+    },
+    "state_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "state_admission": {
+      "const": "requires_original_owner_validation"
+    },
+    "accepted_status": {
+      "enum": [
+        "accepted_fit",
+        "retained_theory",
+        "exploratory_unaccepted"
+      ]
+    },
+    "parameter_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+      },
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true
+    },
+    "parameter_units": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "input_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "input_units": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "output_units": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "orientation": {
+      "enum": [
+        "y_of_x",
+        "x_of_y",
+        "r_of_theta",
+        "parametric",
+        "z_of_xy"
+      ]
+    },
+    "frame_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "translations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "coordinate_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "value": {
+            "allOf": [
+              {
+                "$ref": "urn:gxtxt:p012:scalar-value:v1"
+              },
+              {
+                "not": {
+                  "properties": {
+                    "kind": {
+                      "const": "complex"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                }
+              }
+            ]
+          },
+          "unit": {
+            "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+          }
+        },
+        "required": [
+          "coordinate_id",
+          "value",
+          "unit"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 32
+    },
+    "domain": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/domain"
+    },
+    "basis": {
+      "$ref": "#/$defs/basis"
+    },
+    "coefficients": {
+      "$ref": "#/$defs/numeric_block"
+    },
+    "knots": {
+      "$ref": "#/$defs/knots"
+    },
+    "dependencies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "provider_source": {
+            "$ref": "urn:gxtxt:p012:source-reference:v1"
+          },
+          "availability": {
+            "enum": [
+              "available_verified",
+              "missing",
+              "incompatible",
+              "not_checked"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        },
+        "required": [
+          "provider_source",
+          "availability",
+          "reason"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "serialization": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "faithful_complete",
+            "unavailable",
+            "not_checked"
+          ]
+        },
+        "notation_definition_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "serializer_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "serializer_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ]
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    }
+  },
+  "required": [
+    "state_kind",
+    "owner",
+    "state_source",
+    "state_sha256",
+    "state_admission",
+    "accepted_status",
+    "parameter_order",
+    "parameter_units",
+    "input_ids",
+    "input_units",
+    "output_units",
+    "orientation",
+    "frame_id",
+    "translations",
+    "domain",
+    "dependencies",
+    "serialization",
+    "origin"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "state_kind": {
+            "const": "scaled_polynomial"
+          }
+        },
+        "required": [
+          "state_kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "basis",
+          "coefficients"
+        ],
+        "properties": {
+          "basis": {
+            "properties": {
+              "coordinate_system": {
+                "const": "center_scale"
+              }
+            },
+            "required": [
+              "coordinate_system"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state_kind": {
+            "enum": [
+              "pchip",
+              "smoothing_spline",
+              "akima",
+              "bspline"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "knots"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "state_kind": {
+            "const": "registered_callback_dependency"
+          }
+        },
+        "required": [
+          "state_kind"
+        ]
+      },
+      "then": {
+        "properties": {
+          "dependencies": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "serialization": {
+            "properties": {
+              "status": {
+                "const": "faithful_complete"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "serialization": {
+            "required": [
+              "notation_definition_sha256",
+              "serializer_id",
+              "serializer_version"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "numeric_block": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "dtype": {
+          "enum": [
+            "binary32",
+            "binary64",
+            "complex_binary64"
+          ]
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 16777216
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "logical_order": {
+          "const": "row_major"
+        },
+        "byte_order": {
+          "const": "little_endian"
+        },
+        "decoded_byte_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8388608
+        },
+        "decoded_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "source",
+        "dtype",
+        "shape",
+        "logical_order",
+        "byte_order",
+        "decoded_byte_count",
+        "decoded_sha256"
+      ]
+    },
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "power_descending",
+            "power_ascending",
+            "normalized_parametric",
+            "harmonic",
+            "piecewise_local_power"
+          ]
+        },
+        "coordinate_system": {
+          "enum": [
+            "physical",
+            "center_scale",
+            "normalized_parameter"
+          ]
+        },
+        "center": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "complex"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        },
+        "scale": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            },
+            {
+              "not": {
+                "properties": {
+                  "kind": {
+                    "const": "complex"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            }
+          ]
+        },
+        "input_unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "normalization_statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      },
+      "required": [
+        "kind",
+        "coordinate_system",
+        "center",
+        "scale",
+        "input_unit",
+        "normalization_statement"
+      ]
+    },
+    "knots": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "x_block": {
+          "$ref": "#/$defs/numeric_block"
+        },
+        "coefficient_block": {
+          "$ref": "#/$defs/numeric_block"
+        },
+        "input_unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "output_unit": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+        },
+        "knot_count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 65536
+        },
+        "knot_order": {
+          "const": "strictly_increasing"
+        },
+        "interval_convention": {
+          "const": "left_closed_right_open_final_right_closed"
+        },
+        "continuity": {
+          "enum": [
+            "C0",
+            "C1",
+            "C2",
+            "per_original_owner"
+          ]
+        },
+        "boundary_policy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "x_block",
+        "coefficient_block",
+        "input_unit",
+        "output_unit",
+        "knot_count",
+        "knot_order",
+        "interval_convention",
+        "continuity",
+        "boundary_policy"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:retained-state-metadata:v1",
+  "title": "SCI P012 retained-state-metadata design proposal",
+  "$comment": "Design data only. Structural validity is not mathematical truth, canonical source admission, provider availability or runtime acceptance."
+}

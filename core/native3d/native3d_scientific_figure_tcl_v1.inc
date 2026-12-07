@@ -35,9 +35,14 @@ int viewportResize(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj* const args[]
         if(!state.target||!state.view)throw std::runtime_error("Render a scene before resize");
         uint32_t w=integer(str(args[1]),"viewport width"),h=integer(str(args[2]),"viewport height");
         if(w<16||h<16||w>4096||h>4096)throw std::runtime_error("Viewport requires 16..4096 pixels per side");
-        check(gx3de_viewport_destroy(state.viewport),"release old viewport");state.viewport=nullptr;
-        check(gx3de_target_resize(state.target,w,h,w,h),"resize render target");
-        check(gx3de_viewport_create(state.target,state.view,0,0,w,h,&state.viewport),"resize shared viewport");
+        gx3de_target_geometry geometry{};
+        geometry.struct_size=sizeof geometry;
+        check(gx3de_target_geometry_get(state.target,&geometry),"query viewport size");
+        if(geometry.physical_width!=w||geometry.physical_height!=h) {
+            check(gx3de_viewport_destroy(state.viewport),"release old viewport");state.viewport=nullptr;
+            check(gx3de_target_resize(state.target,w,h,w,h),"resize render target");
+            check(gx3de_viewport_create(state.target,state.view,0,0,w,h,&state.viewport),"resize shared viewport");
+        }
         checkRender(state.target,gx3de_target_render(state.target),"render enlarged viewport");
         check(presentationPng(state,str(args[3]).c_str()),"write resized viewport");
         Tcl_Obj* result=Tcl_NewDictObj();put(ip,result,"width",Tcl_NewIntObj(w));put(ip,result,"height",Tcl_NewIntObj(h));

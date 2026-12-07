@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_analysis_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # A declared native form projects the existing single Analysis queue. It is not
 # a scheduler, scientific pipeline, Registry writer or plugin-specific adapter.
 proc ::GX::moduleTargetedAnalysisApiInfo {} {

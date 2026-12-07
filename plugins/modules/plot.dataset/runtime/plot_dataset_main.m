@@ -5,7 +5,7 @@ function plot_dataset_main(args)
   cfg=gxtxt_ini_read(config_path);outdir=strtrim(gxtxt_ini_get(cfg,'runtime.output_dir',''));if(isempty(outdir)),error('plot.dataset: runtime.output_dir missing');endif;if(exist(outdir,'dir')!=7),mkdir(outdir);endif
   gxtxt_progress_start('prepare','Preparing scientific dataset plot','indeterminate');
   try
-    info=pd_runtime_info(cfg);presentation_lifetime=gxtxt_presentation_scope_v1(info.session);opts=read_opts(cfg);enabled=pd_enabled_graphs_local(cfg);module_cache=struct('prepared_3d',false,'info',info);
+    info=pd_runtime_info(cfg);opts=read_opts(cfg);enabled=pd_enabled_graphs_local(cfg);module_cache=struct('prepared_3d',false,'info',info);
     meta2=struct();
     for graph={'plot.dataset.xy','plot.dataset.xy_region'}
       g=graph{1};if(any(strcmp(enabled,g)))
@@ -13,10 +13,13 @@ function plot_dataset_main(args)
       endif
     endfor
     if(any(strcmp(enabled,'plot.dataset.xyz')))
-      if(isempty(info.x)||isempty(info.y)||isempty(info.z)),error('plot.dataset: enabled 3D graph requires X, Y and Z bindings');endif
-      if(isempty(info.source_path)),error('plot.dataset: enabled 3D graph requires the primary dataset source');endif
+      if(isempty(info.xyz_series)&&(isempty(info.x)||isempty(info.y)||isempty(info.z))),error('plot.dataset: enabled 3D graph requires X, Y and Z bindings');endif
+      if(isempty(info.xyz_series)&&isempty(info.source_path)),error('plot.dataset: enabled 3D graph requires the primary dataset source');endif
       ptype=lower(strtrim(gxtxt_ini_get(cfg,'plot.plot.dataset.xyz.plot_type','scatter3')));opts3d=pd_3d_options(cfg,opts);module_cache.plot3d=pd_prepare_3d(info,cfg,opts3d,ptype,config_path);module_cache.prepared_3d=true;
     endif
+    % Preparation owns any canonical Dataset reader. Acquire the presentation
+    % service after preparation and keep it through coordinate capture and rendering.
+    presentation_lifetime=gxtxt_presentation_scope_v1(info.session);
     [module_cache,~]=pd_coordinate_capture(module_cache,cfg,enabled);
     for graph={'plot.dataset.xy','plot.dataset.xy_region'}
       if(any(strcmp(enabled,graph{1}))),fld=cache_field(graph{1});module_cache.(fld)=pd_attach_x_region_selection(module_cache.(fld),cfg,graph{1});endif
@@ -24,7 +27,11 @@ function plot_dataset_main(args)
     sources=pd_source_map(cfg,info,enabled);meta=gxtxt_render_cache_standard_meta('plot.dataset','3.18.0','',sources,struct());meta.prep2d=meta2;meta.prep3d_fingerprint='';
     if(module_cache.prepared_3d),meta.prep3d_fingerprint=pd_prep_fingerprint(info,cfg,opts3d,'3d');endif
     cache=struct('meta',meta,'module',module_cache);gxtxt_render_cache_save(outdir,cache);pd_write_summary(fullfile(outdir,'plot_summary.txt'),info,opts,module_cache,enabled,meta);
-    gxtxt_progress_stage('rendering','Rendering scientific dataset plots','indeterminate');plot_dataset_render(outdir,cfg,module_cache);pd_coordinate_receipt(outdir,module_cache,enabled);gxtxt_progress_complete('done','Scientific Dataset Plot completed');
+    gxtxt_progress_stage('rendering','Rendering scientific dataset plots','indeterminate');
+    plot_dataset_render(outdir,cfg,module_cache);
+    gxtxt_progress_stage('finalizing','Recording plot artifacts and coordinate provenance','indeterminate');
+    pd_coordinate_receipt(outdir,module_cache,enabled);
+    gxtxt_progress_complete('done','Scientific Dataset Plot completed');
   catch err;try gxtxt_progress_fail('failed','Scientific Dataset Plot failed; see log for details');catch;end_try_catch;rethrow(err);end_try_catch
 endfunction
 function fld=cache_field(graph),if(strcmp(graph,'plot.dataset.xy')),fld='plot2d_xy';else fld='plot2d_xy_region';endif;endfunction

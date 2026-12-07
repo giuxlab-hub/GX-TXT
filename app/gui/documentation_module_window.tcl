@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Exact Script Bridge operation decisions: see documentation_module_window.script_bridge_policy.json.
 # Independent read-only hosts share the existing descriptor index and renderer.
 # This state contains widgets/navigation only, never a second document store.
 namespace eval ::GX::DocumentationManual {variable state;array set state {};variable htmlSerial;if {![info exists htmlSerial]} {set htmlSerial 0};variable generatorSerial;if {![info exists generatorSerial]} {set generatorSerial 0};variable presentationSerial;if {![info exists presentationSerial]} {set presentationSerial 0}}
@@ -49,6 +50,9 @@ proc ::GX::documentationBrowserManualPathAllowed {module path} {
     # used by the main browser; links never reach arbitrary installation files.
     set publicRoot [file normalize [file join $::GX::scriptDir docs]]
     if {[string first "$publicRoot/" "$path/"]==0} {return $path}
+    foreach entry [documentationBrowserGuideParts $module] {
+        if {[string first "[dict get $entry asset_root]/" "$path/"]==0} {return $path}
+    }
     # A declared reference can also resolve through a registered API descriptor.
     set d [parseIni $descriptor]
     foreach api [splitList [descriptorValue $d documentation api_refs {}]] {
@@ -132,6 +136,7 @@ proc ::GX::documentationBrowserOpenModuleWindow {module {parent {}}} {
     bind $w.search.entry <Return> [list ::GX::documentationBrowserManualSearch $w]
     bind $w <Destroy> [list ::GX::documentationBrowserManualDestroyed $w %W]
     bind $w <Configure> [list ::GX::documentationBrowserManualResize $w %W %w]
+    bind $w.body.text <Configure> [list ::GX::documentationBrowserManualImagesFit $w]
     documentationBrowserManualReload $w
     documentationBrowserTutorialRefresh $w
     return $w
@@ -188,7 +193,6 @@ proc ::GX::documentationBrowserManualReferenceOpen {w id} {
 proc ::GX::documentationBrowserManualResize {w actual width} {
     if {$w eq $actual && [winfo exists $w.status]} {
         $w.status configure -wraplength [expr {max(100,$width-18)}]
-        documentationBrowserManualImagesFit $w
     }
 }
 proc ::GX::documentationBrowserManualImagesClear {w} {
@@ -237,14 +241,19 @@ proc ::GX::documentationBrowserManualImage {w text relative caption} {
     $text insert end {Open screenshot at full size} $tag
     $text insert end "\n\n"
     $text tag configure $tag -foreground #145da0 -underline 1
-    $text tag bind $tag <Button-1> [list ::GX::documentationBrowserManualImageOpen $w $path $caption]
+    # The admitted package asset shares Markdown's pointer and keyboard focus order.
+    dict set ::GX::MarkupNavigation::views $text links $tag $relative
+    dict set ::GX::MarkupNavigation::views $text manual_images $tag [list $w $path $caption]
 }
-proc ::GX::documentationBrowserManualImageOpen {parent path caption} {
+proc ::GX::documentationBrowserManualImageOpen {parent path caption {origin {}}} {
     set w $parent.screenshot
     catch {destroy $w}
     toplevel $w;wm title $w $caption
     uiFieldWindowFit $w 1100 760;wm minsize $w 350 250
-    ttk::button $w.close -text Close -command [list destroy $w]
+    set dismiss [list ::GX::documentationBrowserManualImageDismiss $w $origin]
+    wm transient $w [winfo toplevel $parent]
+    wm protocol $w WM_DELETE_WINDOW $dismiss
+    ttk::button $w.close -text Close -command $dismiss
     grid $w.close -row 0 -column 0 -sticky w -padx 5 -pady 5
     set photo [image create photo -file $path]
     canvas $w.image -highlightthickness 0 -xscrollcommand [list $w.x set] -yscrollcommand [list $w.y set]
@@ -256,8 +265,14 @@ proc ::GX::documentationBrowserManualImageOpen {parent path caption} {
     grid $w.y -row 1 -column 1 -sticky ns
     grid $w.x -row 2 -column 0 -sticky ew
     grid rowconfigure $w 1 -weight 1;grid columnconfigure $w 0 -weight 1
-    bind $w <Escape> [list destroy $w]
+    bind $w <Escape> $dismiss
     bind $w <Destroy> [list ::GX::documentationBrowserManualImageClosed $w $photo %W]
+    focus $w.close
+}
+proc ::GX::documentationBrowserManualImageDismiss {w origin} {
+    destroy $w
+    # Dismissing the child returns the reader to the link they activated.
+    if {$origin ne {} && [winfo exists $origin] && [winfo viewable $origin]} {focus -force $origin}
 }
 proc ::GX::documentationBrowserManualImageClosed {w photo actual} {
     if {$w eq $actual} {catch {image delete $photo}}
@@ -465,9 +480,16 @@ proc ::GX::documentationBrowserAttachViewerHelp {module viewer window} {
     if {$binding ne {} && ![string match *documentationBrowserOpenModule* $binding]} return
     if {![catch {documentationBrowserModuleManual $module}]} {set available normal} else {set available disabled}
     set menu [$window cget -menu];set help {};set row {}
+    if {[info exists ::GX::ViewerGui::instances] && [dict exists $::GX::ViewerGui::instances $window toolbar_help]} {
+        set button [dict get $::GX::ViewerGui::instances $window toolbar_help]
+        if {[winfo exists $button]} {
+            set help $button.menu
+            if {![winfo exists $help]} {menu $help -tearoff 0;$button configure -menu $help}
+        }
+    }
     # Legacy Viewers often use a row of native menubuttons instead of a Tk
     # window menubar. Attach to that row, preserving its original menu owners.
-    if {$menu eq {} || $menu eq "$window.gxManualMenu"} {
+    if {$help eq {} && ($menu eq {} || $menu eq "$window.gxManualMenu")} {
         set best 0
         foreach frame [winfo children $window] {
             if {[winfo class $frame] ni {Frame TFrame}} continue
@@ -512,7 +534,7 @@ proc ::GX::documentationBrowserAttachViewerHelp {module viewer window} {
             uiMenuRowAppend $row $helpButton
         }
         if {$menu eq "$window.gxManualMenu"} {$window configure -menu {};destroy $menu}
-    } else {
+    } elseif {$help eq {}} {
         if {$menu eq {}} {set menu $window.gxManualMenu;menu $menu -tearoff 0;$window configure -menu $menu}
         set end [$menu index end]
         if {$end ne {none}} {for {set index 0} {$index<=$end} {incr index} {
@@ -524,6 +546,9 @@ proc ::GX::documentationBrowserAttachViewerHelp {module viewer window} {
         }}
         if {$help eq {}} {
             set help $window.gxManualHelp
+            if {[tk windowingsystem] eq {x11} && [string is true -strict [option get $menu useMotifHelp UseMotifHelp]]} {
+                set help $menu.help
+            }
             menu $help -tearoff 0
             $menu add cascade -label Help -menu $help
         }

@@ -7,6 +7,7 @@ modules_dir=fileparts(module_dir);
 plugins_dir=fileparts(modules_dir);
 package_root=fileparts(plugins_dir);
 addpath(runtime_dir);
+addpath(fullfile(package_root,'core','octave'));
 for d={'analysis','graphics','io','units','util','cache'}
   addpath(fullfile(package_root,'core','octave',d{1}));
 endfor

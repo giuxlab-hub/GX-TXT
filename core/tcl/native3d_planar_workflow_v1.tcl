@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native3d_planar_workflow_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Document-owned integration of existing Native3D/Native2D authorities.
 namespace eval ::GX::PlanarGeometry {variable edits {};variable serial 0}

@@ -1,0 +1,338 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:bounded-piecewise-extrema:v1",
+  "$defs": {
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "branch_id",
+        "branch_node_id",
+        "value_node_id",
+        "interval_index",
+        "position",
+        "x",
+        "value",
+        "attained"
+      ],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "interval_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "position": {
+          "enum": [
+            "singleton",
+            "constant_interval",
+            "lower_endpoint",
+            "upper_endpoint",
+            "lower_one_sided_limit",
+            "upper_one_sided_limit",
+            "interior_stationary_point"
+          ]
+        },
+        "x": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+        },
+        "attained": {
+          "type": "boolean"
+        },
+        "interval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "lower",
+            "upper",
+            "lower_closed",
+            "upper_closed"
+          ],
+          "properties": {
+            "lower": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+            },
+            "upper": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+            },
+            "lower_closed": {
+              "type": "boolean"
+            },
+            "upper_closed": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "bound": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "attained",
+        "locations"
+      ],
+      "properties": {
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+        },
+        "attained": {
+          "type": "boolean"
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "coordinate",
+    "coordinate_unit",
+    "output_symbol",
+    "output_unit",
+    "frame_id",
+    "orientation",
+    "domain_ids",
+    "branches",
+    "window",
+    "status",
+    "candidates",
+    "dataset_id",
+    "dataset_revision",
+    "carrier_sha256",
+    "source_definition_sha256",
+    "numeric_witnesses"
+  ],
+  "properties": {
+    "schema": {
+      "const": "gxtxt.mathematics.piecewise-extrema.v1"
+    },
+    "coordinate": {
+      "type": "string",
+      "minLength": 1
+    },
+    "coordinate_unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_symbol": {
+      "type": "string",
+      "minLength": 1
+    },
+    "output_unit": {
+      "type": "string",
+      "minLength": 1
+    },
+    "frame_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "orientation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain_ids": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "definition",
+        "admitted_evaluation",
+        "requested_query_or_sample"
+      ],
+      "properties": {
+        "definition": {
+          "type": "string",
+          "minLength": 1
+        },
+        "admitted_evaluation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requested_query_or_sample": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "window": {
+      "$ref": "urn:gxtxt:mathematics:piecewise-study-window:v1"
+    },
+    "status": {
+      "enum": [
+        "empty_domain",
+        "nonempty"
+      ]
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/location"
+      }
+    },
+    "infimum": {
+      "$ref": "#/$defs/bound"
+    },
+    "supremum": {
+      "$ref": "#/$defs/bound"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "carrier_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "source_definition_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "numeric_witnesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "x",
+          "branch_node_id",
+          "exact_value",
+          "numeric_binary64"
+        ],
+        "properties": {
+          "x": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+          },
+          "branch_node_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "exact_value": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(/[1-9][0-9]*)?$"
+          },
+          "numeric_binary64": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{16}$"
+          }
+        }
+      }
+    },
+    "numeric_receipt": {
+      "type": "object",
+      "required": [
+        "query_count",
+        "registered_execution_performed",
+        "backend_closure_sha256",
+        "branch_executions"
+      ],
+      "properties": {
+        "query_count": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "registered_execution_performed": {
+          "const": true
+        },
+        "backend_closure_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "branch_executions": {
+          "type": "array",
+          "minItems": 1
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "status": {
+          "const": "empty_domain"
+        },
+        "candidates": {
+          "maxItems": 0
+        },
+        "numeric_witnesses": {
+          "maxItems": 0
+        }
+      },
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "infimum"
+            ]
+          },
+          {
+            "required": [
+              "supremum"
+            ]
+          },
+          {
+            "required": [
+              "numeric_receipt"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "properties": {
+        "status": {
+          "const": "nonempty"
+        },
+        "candidates": {
+          "minItems": 1
+        },
+        "numeric_witnesses": {
+          "minItems": 1
+        }
+      },
+      "required": [
+        "infimum",
+        "supremum",
+        "numeric_receipt"
+      ]
+    }
+  ]
+}

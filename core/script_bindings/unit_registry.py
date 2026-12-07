@@ -1,6 +1,7 @@
 """Octave Script Bridge registration owned by Unit Registry API v1."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 import os
+from numbers import Real
 from pathlib import Path
 import struct
 import subprocess
@@ -14,6 +15,7 @@ REGISTRATION = {
     "provider_kind": "core", "provider_id": "unit_registry",
     "documentation_ref": "docs/api/UNIT_REGISTRY_API_v1.md",
     "operations": {
+        "rational_power_plan": {"name":"rational_power_plan", "summary":"Plan a bounded rational unit power through original CORE unit authority", "argument_convention":"unit, numerator integer -16..16, denominator integer 1..16", "result_convention":"integral base dimensions and finite binary64 scales; no value-domain proof"},
         "arithmetic_plan": {"name":"arithmetic_plan", "summary":"Plan dimension-preserving scalar arithmetic over registered linear units", "argument_convention":"operator, left unit, right unit, optional integer exponent", "result_convention":"output unit and authoritative operand scales"},
         "list": {"name": "list", "summary": "List registered unit symbols", "argument_convention": "no arguments", "result_convention": "cell of strings"},
         "definition": {"name": "definition", "summary": "Read a registered unit definition", "argument_convention": "unit symbol", "result_convention": "definition struct"},
@@ -28,6 +30,7 @@ REGISTRATION = {
     },
 }
 _ARGUMENTS = {
+    "rational_power_plan": [("unit", "unit symbol"), ("numerator", "exact bounded integer"), ("denominator", "exact bounded positive integer")],
     "arithmetic_plan": [("operator", "arithmetic operator"), ("left_unit", "unit symbol"), ("right_unit", "unit symbol"), ("exponent", "optional integer exponent")],
     "list": [], "definition": [("unit", "unit symbol")],
     "compatible": [("source", "unit symbol"), ("target", "unit symbol")],
@@ -79,6 +82,23 @@ def _convert(host, values, source, target):
 
 
 def invoke(host, operation, args):
+    if operation == "rational_power_plan" and len(args) == 3:
+        unit, numerator, denominator = args
+        if not isinstance(unit, str) or not unit or len(unit) > 128 or len(unit.encode("utf-8")) > 512:
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Expected a bounded explicit unit symbol")
+        for value, lower, upper in ((numerator, -16, 16), (denominator, 1, 16)):
+            if (isinstance(value, bool) or not isinstance(value, Real) or
+                    not lower <= value <= upper or value != int(value)):
+                raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "Expected a bounded exact rational-power integer")
+        plan = host.as_dict(host.call("::GX::unitRegistryRationalPowerPlan", unit, int(numerator), int(denominator)))
+        for name in ("schema", "source_unit", "output_unit", "dimension_key", "dimension_arithmetic", "scale_arithmetic", "coordinate_semantics"):
+            plan[name] = str(host.tcl.call("format", "%s", plan[name]))
+        for name in ("numerator", "denominator"):
+            plan[name] = int(plan[name])
+        for name in ("argument_to_base_scale", "result_scale", "argument_offset"):
+            plan[name] = float(plan[name])
+        plan["value_domain_checked"] = bool(int(plan["value_domain_checked"]))
+        return plan
     if operation == "arithmetic_plan" and len(args) in (3, 4):
         plan = host.as_dict(host.call("::GX::unitRegistryArithmeticPlan", *args))
         for name in ("output_unit", "dimension_key"):

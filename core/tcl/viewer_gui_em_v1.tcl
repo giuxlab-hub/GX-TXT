@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_em_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Typed model form composition in the existing Viewer GUI Host. The original
 # EM service retains models, native validation, Jobs, publication and fields.
+source [file join [file dirname [info script]] em_transformer_v1.tcl]
 proc ::GX::_viewerGuiEMDesignValidate {design} {
     set definitions {};set mappedActions {};foreach c [dict get $design components] {dict set definitions [dict get $c id] $c}
     set keys {kind model_id half_width_m height_m mesh_size_m radius_m current_density_A_m2 mu_r voltage_V eps_r}
@@ -94,7 +97,9 @@ proc ::GX::_viewerGuiEMRefreshAvailability {window} {
         foreach operation {refresh new_electric new_magnetic validate save workspaces run} {dict set availability [list $form $operation] [expr {$usable&&!$busy}]}
         foreach operation {duplicate rename jobs} {dict set availability [list $form $operation] [expr {$usable&&!$busy&&$document ne {}}]}
         dict set availability [list $form open] [expr {$usable&&!$busy&&$selectedModel ne {}}]
-        dict set availability [list $form reconnect] [expr {$usable&&!$busy&&$document ne {}&&$selectedJob ne {}}]
+        set projectedOwner [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $instance em_job_choices_owner {}] $form {}]
+        set projectedJobs [expr {[dict exists $p em_jobs] ? [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $instance choice_options {}] [dict get $p em_jobs] {}] : {}}]
+        dict set availability [list $form reconnect] [expr {$usable&&!$busy&&$document ne {}&&$projectedOwner eq [list $document [lindex [dict get $r stamp] 0]]&&$selectedJob ne {}&&$selectedJob in $projectedJobs}]
         foreach operation {status log} {dict set availability [list $form $operation] [expr {$usable&&$document ne {}&&$job ne {}}]}
         dict set availability [list $form cancel] [expr {$usable&&$active}]
         foreach operation {results publish} {dict set availability [list $form $operation] [expr {$usable&&$state eq {COMPLETED}&&$sourceCurrent}]}
@@ -199,9 +204,14 @@ proc ::GX::_viewerGuiEMWorkspaceOpen {window form request} {
     set saved [::GX::ElectromagneticSimulation::saveModel $model {} [dict get $request workspace_name]]
     return [_viewerGuiEMOpen $window $form [dict get $saved workspace_id]]
 }
+# The Viewer History document and its associated scientific model have
+# separate owners; saving the model must not rebind the Viewer journal to it.
+proc ::GX::_viewerGuiEMHistoryDocument {window form} {
+    return [dict get $::GX::ScientificHistory::viewers $window document_id]
+}
 proc ::GX::_viewerGuiEMCallbacks {window form} {
     set callbacks {}
-    foreach {key operation} {current WorkspaceCurrent dirty Dirty save Save prepare WorkspaceCheck open WorkspaceOpen rename WorkspaceRename close Detach discard Detach} {
+    foreach {key operation} {current WorkspaceCurrent dirty Dirty save Save prepare WorkspaceCheck open WorkspaceOpen rename WorkspaceRename close Detach discard Detach history_document HistoryDocument} {
         dict set callbacks $key [list ::GX::_viewerGuiEM$operation $window $form]
     }
     return $callbacks
@@ -214,7 +224,9 @@ proc ::GX::_viewerGuiEMRemember {window form model} {
     set r [dict get $::GX::ViewerGui::instances $window em_forms $form]
     set context [viewerGuiDesignContextGet $window]
     # A shared History/Workspace snapshot, never a second canonical model.
-    set association [dict create document_id [dict get $r document_id] model $model job_id [dict get $r job_id]]
+    set receipt [dict get $r job_id]
+    if {$receipt eq {}} {set receipt [datasetPublicationV2DictDefault $r historical_job_id {}]}
+    set association [dict create document_id [dict get $r document_id] model $model job_id $receipt]
     if {[dict get $r document_id] ne {}} {dict set association generation [lindex [dict get $r stamp] 0]}
     set before $context
     dict set context em_models $form $association
@@ -224,12 +236,26 @@ proc ::GX::_viewerGuiEMRemember {window form model} {
 proc ::GX::_viewerGuiEMPrepareEdit {window} {
     if {![dict get $::GX::ViewerGui::instances $window restoring] && [dict exists $::GX::ScientificHistory::viewers $window] && ![scientificHistoryViewerPrepareEdit $window]} {return -code error -errorcode {GX HISTORY EDIT_CANCELLED} {Model operation cancelled before changing the authoritative model}}
 }
+# The projected Job list belongs to one model, never to the next model.
+proc ::GX::_viewerGuiEMClearJobSelection {window form} {
+    set p [dict get [viewerGuiDesignComponent $window $form] properties]
+    if {![dict exists $p em_jobs]} return
+    set selector [dict get $p em_jobs]
+    # Empty is the declared reset value. Temporarily admit it so the shared
+    # typed field owner can commit the reset before the live projection is empty.
+    viewerGuiDesignChoicesSet $window $selector [list {}]
+    viewerGuiDesignValueSet $window $selector {}
+    viewerGuiDesignChoicesSet $window $selector {}
+    if {[dict exists $::GX::ViewerGui::instances $window em_job_choices_owner $form]} {dict unset ::GX::ViewerGui::instances $window em_job_choices_owner $form}
+}
 proc ::GX::_viewerGuiEMOpen {window form id} {
     _viewerGuiEMForm $window $form
     set stamp [_viewerGuiEMStamp $id]
     set model [::GX::ElectromagneticSimulation::loadModel $id]
     _viewerGuiEMPrepareEdit $window
+    set previous [dict get $::GX::ViewerGui::instances $window em_forms $form document_id]
     dict set ::GX::ViewerGui::instances $window em_forms $form [dict create document_id $id stamp $stamp job_id {}]
+    if {$previous ne $id} {_viewerGuiEMClearJobSelection $window $form}
     _viewerGuiEMSetModel $window $form $model
     _viewerGuiEMRemember $window $form $model
     _viewerGuiEMText $window $form em_status "Opened original electromagnetic model $id."
@@ -259,6 +285,11 @@ proc ::GX::_viewerGuiEMPrepare {window form} {
     return [sessionWorkspaceHostPrepare [_workspaceHostContext em_models [_viewerGuiEMCallbacks $window $form] $window] {changing models}]
 }
 proc ::GX::_viewerGuiEMInitialize {window context} {
+    if {[dict get $::GX::ViewerGui::instances $window design module_id] eq {viewer.electromagnetics_studio} &&
+        [dict get $::GX::ViewerGui::instances $window token] ne {} &&
+        [dict get $::GX::ViewerGui::instances $window mode] ne {demo}} {
+        after idle [list ::GX::EMTransformer::mountMenu $window]
+    }
     foreach c [dict get $::GX::ViewerGui::instances $window design components] {
         if {[dict get $c type] ne {section} || ![dict exists $c properties em_parameters]} continue
         set form [dict get $c id]
@@ -315,10 +346,38 @@ proc ::GX::_viewerGuiEMRestoreCheck {window context} {
         }
     }
 }
+# Resolve choices from retained Jobs for exactly this model generation.
+proc ::GX::_viewerGuiEMOwnedJobs {id generation {retained {}} {unresolvedVar {}}} {
+    if {$unresolvedVar ne {}} {upvar 1 $unresolvedVar unresolved;set unresolved 0}
+    set found {}
+    if {$id eq {}} {return $found}
+    foreach job [scriptJobList] {
+        if {[catch {scientificExecutionStatus [dict get $job id]} status]} {
+            if {$unresolvedVar ne {} && [dict get $job id] eq $retained} {set unresolved 1}
+            continue
+        }
+        set source [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $status source_identities {}] workspace {}]
+        if {[datasetPublicationV2DictDefault $status provider_id {}] eq {math.electromagnetic_simulation.fem2d} && $source ne {} && [datasetPublicationV2DictDefault $source id {}] eq $id && [datasetPublicationV2DictDefault $source generation {}] eq $generation} {lappend found [dict get $job id]}
+    }
+    return $found
+}
 proc ::GX::_viewerGuiEMRestore {window values} {
     set context [viewerGuiDesignContextGet $window]
     foreach form [dict keys [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] em_forms {}]] {
         set association [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $context em_models {}] $form {}]
+        set p [_viewerGuiEMForm $window $form]
+        set id [datasetPublicationV2DictDefault $association document_id {}]
+        set generation [datasetPublicationV2DictDefault $association generation {}]
+        set receipt [datasetPublicationV2DictDefault $association job_id {}]
+        set found [_viewerGuiEMOwnedJobs $id $generation $receipt unresolved]
+        if {[dict exists $p em_jobs]} {
+            set selector [dict get $p em_jobs]
+            # Restore an eligible saved selection only; an unavailable or foreign
+            # selection becomes the neutral value without changing the Job receipt.
+            if {[datasetPublicationV2DictDefault $values $selector {}] ni $found} {dict set values $selector {}}
+            viewerGuiDesignChoicesSet $window $selector [linsert $found 0 {}]
+            dict set ::GX::ViewerGui::instances $window em_job_choices_owner $form [list $id $generation]
+        }
         if {$association eq {}} {
             set p [_viewerGuiEMForm $window $form];set baseline {}
             dict for {field id} [dict get $p em_parameters] {dict set baseline $field [dict get $values $id]}
@@ -330,9 +389,24 @@ proc ::GX::_viewerGuiEMRestore {window values} {
             if {[::GX::ElectromagneticSimulation::loadModel $id] ne $model} {::GX::ElectromagneticSimulation::saveModel $model $id}
             set stamp [_viewerGuiEMStamp $id]
         } else {set stamp {}}
-        dict set ::GX::ViewerGui::instances $window em_forms $form [dict create document_id $id stamp $stamp job_id [dict get $association job_id]]
+        set activeJob $receipt
+        set notice {}
+        if {$receipt ne {} && $receipt ni $found} {
+            if {$unresolved} {
+                set notice "The status of retained FEM Job $receipt could not be verified. Check the Job before editing."
+            } else {
+                set activeJob {}
+                set notice "Saved FEM Job $receipt is unavailable for this model. Its identifier is retained in the Workspace."
+            }
+        }
+        dict set ::GX::ViewerGui::instances $window em_forms $form [dict create document_id $id stamp $stamp job_id $activeJob historical_job_id $receipt]
+        if {$notice ne {}} {
+            dict set ::GX::ViewerGui::instances $window em_forms $form job_notice $notice
+            _viewerGuiEMText $window $form em_status $notice
+        }
         _viewerGuiEMSetModel $window $form $model
     }
+    return $values
 }
 proc ::GX::viewerGuiDesignEMCommand {window form action} {
     if {$action eq {runtime}} {
@@ -346,7 +420,9 @@ proc ::GX::viewerGuiDesignEMCommand {window form action} {
             set ids {};set descriptions {}
             foreach item [::GX::ElectromagneticSimulation::listModels] {lappend ids [dict get $item id];lappend descriptions "[dict get $item id]: [dict get [sessionWorkspaceGet [dict get $item id]] name]"}
             viewerGuiDesignChoicesSet $window [dict get $p em_models] $ids
-            _viewerGuiEMText $window $form em_status "[llength $ids] original electromagnetic model(s) in this Session."
+            set summary "[llength $ids] original electromagnetic model(s) in this Session."
+            if {[dict exists $r job_notice]} {append summary "\n" [dict get $r job_notice]}
+            _viewerGuiEMText $window $form em_status $summary
             _viewerGuiEMText $window $form em_log [join $descriptions \n]
             return [dict create status inspected models $ids]
         }
@@ -356,6 +432,7 @@ proc ::GX::viewerGuiDesignEMCommand {window form action} {
             set kind [expr {$action eq {new_electric}?{electrostatic_2d}:{magnetostatic_2d}}]
             set model [::GX::ElectromagneticSimulation::defaultModel $kind]
             dict set ::GX::ViewerGui::instances $window em_forms $form [dict create document_id {} stamp {} job_id {}]
+            _viewerGuiEMClearJobSelection $window $form
             _viewerGuiEMSetModel $window $form $model;_viewerGuiEMRemember $window $form $model
             _viewerGuiEMText $window $form em_status {New unsaved native model draft. Validate or Save before solving.}
             return [dict create status draft kind $kind]
@@ -393,26 +470,33 @@ proc ::GX::viewerGuiDesignEMCommand {window form action} {
             set id [_viewerGuiEMSave $window $form]
             set job [::GX::ElectromagneticSimulation::runAsync [::GX::ElectromagneticSimulation::loadModel $id] {} $id]
             dict set ::GX::ViewerGui::instances $window em_forms $form job_id $job
+            dict unset ::GX::ViewerGui::instances $window em_forms $form job_notice
             _viewerGuiEMRemember $window $form [::GX::ElectromagneticSimulation::loadModel $id]
             _viewerGuiEMText $window $form em_status "Managed real Gmsh/GetDP Job submitted: $job."
             return [dict create status submitted job_id $job]
         }
         jobs - reconnect {
-            set current [_viewerGuiEMCurrent $window $form];set found {}
-            foreach job [scriptJobList] {
-                if {[catch {scientificExecutionStatus [dict get $job id]} status]} continue
-                if {[dict get $status provider_id] eq {math.electromagnetic_simulation.fem2d} && [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $status source_identities {}] workspace {}] ne {} && [dict get $status source_identities workspace id] eq [dict get $current document_id]} {lappend found [dict get $job id]}
-            }
+            set current [_viewerGuiEMCurrent $window $form]
+            set found [_viewerGuiEMOwnedJobs [dict get $current document_id] [lindex [dict get $current stamp] 0]]
             if {[dict exists $p em_jobs]} {
                 set selector [dict get $p em_jobs];set selected [dict get [viewerGuiDesignValues $window] $selector]
                 viewerGuiDesignChoicesSet $window $selector $found
+                dict set ::GX::ViewerGui::instances $window em_job_choices_owner $form [list [dict get $current document_id] [lindex [dict get $current stamp] 0]]
                 if {$action eq {jobs}} {
-                    if {$selected ni $found && [llength $found]==1} {viewerGuiDesignValueSet $window $selector [lindex $found 0]}
+                    if {$selected ni $found} {
+                        if {[llength $found]==1} {viewerGuiDesignValueSet $window $selector [lindex $found 0]} else {
+                            _viewerGuiEMClearJobSelection $window $form
+                            viewerGuiDesignChoicesSet $window $selector $found
+                            dict set ::GX::ViewerGui::instances $window em_job_choices_owner $form [list [dict get $current document_id] [lindex [dict get $current stamp] 0]]
+                        }
+                    }
+                    viewerGuiActionsRefresh $window
                     return [dict create status inspected document_id [dict get $current document_id] jobs $found]
                 }
                 if {$selected ni $found} {error {Choose one of this model's actual retained FEM Jobs, then Reconnect}}
             } elseif {[llength $found]==1} {set selected [lindex $found 0]} else {error {Declare the retained Job selector to choose between this model's FEM Jobs}}
             dict set ::GX::ViewerGui::instances $window em_forms $form job_id $selected
+            dict unset ::GX::ViewerGui::instances $window em_forms $form job_notice
             _viewerGuiEMRemember $window $form [::GX::ElectromagneticSimulation::loadModel [dict get $current document_id]]
             return [viewerGuiDesignEMCommand $window $form status]
         }

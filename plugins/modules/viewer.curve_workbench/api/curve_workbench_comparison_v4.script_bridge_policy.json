@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "comparisonDisplaySource",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Captures a live comparison window, winfo incarnation, Session token, Document generation and current comparison identity from its st table. This display binding is a host-issued GUI/source lifetime capability, not a worker-constructible scientific comparison value.",
+      "owner_symbol": "::GX::CurveWorkbench::comparisonDisplaySource",
+      "owner_signature": "w",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+        "line": 23,
+        "end_line": 33,
+        "sha256": "13a1cc1f414d9880e16f75de7ad390845fb5fdc8f918481658c7f5f8dbb599d5",
+        "body_sha256": "b918ae0b70f7f0bcb16ea42e192d1137c55491858c559481ce27dacb1acf4095"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+          "line": 8,
+          "end_line": 22,
+          "sha256": "13a1cc1f414d9880e16f75de7ad390845fb5fdc8f918481658c7f5f8dbb599d5",
+          "body_sha256": "294b5968bc14edee1230032202a9a74a473fd4242975fa468bc2893ae33a3897",
+          "symbol": "::GX::CurveWorkbench::_comparisonDisplayProvenance"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "comparisonDisplayValidate",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Validates the captured comparison binding against its actual window incarnation, st table, Session token, Document generation and selected comparison. The exact host display ownership cannot be recreated from a serialized worker window string.",
+      "owner_symbol": "::GX::CurveWorkbench::comparisonDisplayValidate",
+      "owner_signature": "binding record",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+        "line": 34,
+        "end_line": 66,
+        "sha256": "13a1cc1f414d9880e16f75de7ad390845fb5fdc8f918481658c7f5f8dbb599d5",
+        "body_sha256": "c8e0b6be041c9e865cf02b465fd3625ff9d0dbc2e3fabb7c9d471ff672e029a2"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 70,
+          "end_line": 70,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "89878f5d8c06b047e3298d63f764f8362debed4869aabaf9b084c4d6aff0369a",
+          "symbol": "::GX::CurveWorkbench::_record"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 1193,
+          "end_line": 1198,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "38df67da65e6749200ef88325446fbbfe746de0faa68ac60117f1a0a9735ca87",
+          "symbol": "::GX::CurveWorkbench::_windowCurrent"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

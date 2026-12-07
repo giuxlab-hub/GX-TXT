@@ -1,0 +1,21 @@
+schema gxtxt.viewer_design.v1
+title {Circuit Assembly Preview}
+module_id preview.circuit_assembly
+provider_id circuit_assembly
+version 1.0.0
+geometry 1100x720
+target preview
+preview {dataset_contracts circuit.assembly view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    previous_page {arguments {window action} effect presentation}
+    next_page {arguments {window action} effect presentation}
+}
+components {
+    {id dataset_header type label parent toolbar properties {wraplength 900} layout {row 0 column 0 sticky ew weight 1 padding 8}}
+    {id overview_table type table parent canvas properties {columns {Role Resource Status Contract} scrollbars both} layout {row 0 column 0 columnspan 2 sticky nsew weight 1}}
+    {id previous_page type action parent canvas properties {label Previous action previous_page} layout {row 1 column 0 sticky w padding 4}}
+    {id next_page type action parent canvas properties {label Next action next_page} layout {row 1 column 1 sticky w padding 4}}
+    {id footer_text type label parent footer properties {} layout {row 0 column 0 sticky ew weight 1 padding 6}}
+}

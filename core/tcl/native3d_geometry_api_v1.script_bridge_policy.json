@@ -1,0 +1,357 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_geometry_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "call",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+        "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+        "owner_symbol": "::GX::native3DGeometryCall"
+      },
+      "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+      "decision": "HOST_ONLY",
+      "reason": "The full host dispatcher accepts every geometry_operations member, including export/export_local with a caller-selected filesystem path and native restore/staging actions. Exposing this undifferentiated dispatch would bypass operation-specific execution-owned object/profile admission and path-free Resource transport. Existing safe geometry members are individually registered through the same dispatcher and kernels; the exclusion applies only to the unrestricted dispatcher, not numerical geometry.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "checkpoint",
+      "owner_symbol": "::GX::native3DGeometryCheckpoint",
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 74,
+        "end_line": 84,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+        "body_sha256": "d8bba9c5182bee6f1721d537921621e6426502a303fbc6a64d4cd88da6f6a245",
+        "owner_symbol": "::GX::native3DGeometryCheckpoint"
+      },
+      "body_sha256": "d8bba9c5182bee6f1721d537921621e6426502a303fbc6a64d4cd88da6f6a245",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Delegates the execution-owned scene to the canonical Interactive Document or native Workspace owner, preserving Document generation/revision, Session and worker-lifetime guards. A successful update advances the scene revision; it introduces no new storage or geometry algorithm.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "checkpoint",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 8,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"checkpoint\""
+          },
+          {
+            "path": "core/tcl/native3d_geometry_api_v1.tcl",
+            "line": 74,
+            "end_line": 84,
+            "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+            "body_sha256": "d8bba9c5182bee6f1721d537921621e6426502a303fbc6a64d4cd88da6f6a245",
+            "owner_symbol": "::GX::native3DGeometryCheckpoint"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "profile",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+        "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+        "owner_symbol": "::GX::native3DGeometryCall"
+      },
+      "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Admits only an execution-owned scene and uses the exact existing resource-contour profile route: 1..4096 contours, complete verified native2d.float64_xy_le_v1 Resources, at least2points each, exact16*Nbytes and at most1million complete points, explicit plane/tolerance and managed optional gap bytes. The existing owner stages admitted Resources privately and invokes the same compiled Native3D profile kernel. No caller file path or alternative scientific algorithm is introduced.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "profile",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 20,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"profile\""
+          },
+          {
+            "path": "core/tcl/native3d_geometry_api_v1.tcl",
+            "line": 170,
+            "end_line": 243,
+            "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+            "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+            "owner_symbol": "::GX::native3DGeometryCall"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/native3d/native3d_workbench_tcl_v1.inc",
+          "line": 341,
+          "sha256": "29cfb81ad6793249c46f11da7f7269b10a2f9c58af3d17944adb75167074136b",
+          "match": "if(action==\"profile\")"
+        }
+      ],
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+        "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+        "owner_symbol": "::GX::native3DGeometryCall"
+      },
+      "body_sha256": "7024d2e38c12a703fae2c86e318cc87493d0a2b9e75269ac9d91036462500e6a",
+      "decision": "HOST_ONLY",
+      "reason": "The raw geometry export action consumes a caller-selected path for a native worker filesystem write. Its existing export_resource counterpart performs the exact native export into owner-created temporary storage, validates units/placement/scene/object authority, imports a managed Document Resource, and removes the temporary. The raw path form alone remains host-only; equivalent scientific export is already callable through this path-free owner route.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "export_resource",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_geometry_api_v1.tcl",
+            "line": 125,
+            "end_line": 142,
+            "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+            "body_sha256": "28c2600c37a7fab822269ed70dc824a7b1af19201dfa0f40364923bc56b214ab",
+            "owner_symbol": "::GX::native3DGeometryExportResource"
+          },
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 456,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "if operation == \"export_resource\":"
+          }
+        ],
+        "equivalence": "same native export kernel, owner temporary path and managed Resource instead of caller path",
+        "runtime_verification": "REGISTERED_EXISTING_ROUTE_SOURCE_VERIFIED; original Workbench fixture executes exact owner export"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "native3d_geometry",
+      "operation": "load_mesh",
+      "decision": "SCRIPT_CALLABLE",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/native3d_geometry_api_v1.tcl",
+          "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+          "expected_postimage_match": true,
+          "line": 170,
+          "end_line": 243,
+          "symbol": "::GX::native3DGeometryCall"
+        }
+      ],
+      "raw_contract_scope": "Original native3DGeometryCall {token action request}, action fixed to load_mesh. Scene token, Session/Document generation/revision and worker generation are checked by the original require; request must be a Tcl dictionary. Original result/errors and native receipt types are unchanged.",
+      "reason": "load_mesh is owned Resource intake, not the raw export/path selector. Requires verified Document Resource with STL/OBJ/VTP metadata. Original reader stages its bytes into an owned temporary, overrides path (and original format/unit/local-placement fields), delegates the exact action, rechecks scene/Document revision, cleans result on failure and removes staged files in finally. Scene and Resource have their original respective owner checks; no extra same-Document equality is fabricated.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "load_mesh",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 21,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"load_mesh\""
+          }
+        ]
+      },
+      "source_only_qualification": "The literal operation is registered through the existing execution-owned scene/request route and original receipt codec. Tcl/native algorithms, Resource guards and cleanup are unchanged. Focused runtime checks and independent acceptance are recorded separately; no global API PASS is implied.",
+      "independent_input_finding": "SYMBOL31-EXACT-06",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "owner_declaration": "proc ::GX::native3DGeometryCall {token action request} {",
+      "owner_dispatch_selector": "load_mesh",
+      "related_existing_route": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "provider_id": "native3d_geometry",
+        "operation": "load_scientific",
+        "binding_source": {
+          "path": "core/script_bindings/native3d_geometry.py",
+          "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Related existing Resource intake only; the three exact selectors are now registered independently and retain their original action semantics."
+      },
+      "implementation": {
+        "binding": "core/script_bindings/native3d_geometry.py",
+        "dispatch": "::GX::native3DGeometryCall",
+        "action": "load_mesh",
+        "existing_owner_only": true,
+        "caller_path_grant": false
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "native3d_geometry",
+      "operation": "load_step",
+      "decision": "SCRIPT_CALLABLE",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/native3d_geometry_api_v1.tcl",
+          "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+          "expected_postimage_match": true,
+          "line": 170,
+          "end_line": 243,
+          "symbol": "::GX::native3DGeometryCall"
+        }
+      ],
+      "raw_contract_scope": "Original native3DGeometryCall {token action request}, action fixed to load_step. Scene token, Session/Document generation/revision and worker generation are checked by the original require; request must be a Tcl dictionary. Original result/errors and native receipt types are unchanged.",
+      "reason": "load_step is owned Resource intake, not the raw export/path selector. Requires verified Document Resource with exact native3d.step.v1 plus original millimeters_per_working_unit metadata. Original reader stages its bytes into an owned temporary, overrides path (and original format/unit/local-placement fields), delegates the exact action, rechecks scene/Document revision, cleans result on failure and removes staged files in finally. Scene and Resource have their original respective owner checks; no extra same-Document equality is fabricated.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "load_step",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 21,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"load_step\""
+          }
+        ]
+      },
+      "source_only_qualification": "The literal operation is registered through the existing execution-owned scene/request route and original receipt codec. Tcl/native algorithms, Resource guards and cleanup are unchanged. Focused runtime checks and independent acceptance are recorded separately; no global API PASS is implied.",
+      "independent_input_finding": "SYMBOL31-EXACT-07",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "owner_declaration": "proc ::GX::native3DGeometryCall {token action request} {",
+      "owner_dispatch_selector": "load_step",
+      "related_existing_route": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "provider_id": "native3d_geometry",
+        "operation": "load_scientific",
+        "binding_source": {
+          "path": "core/script_bindings/native3d_geometry.py",
+          "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Related existing Resource intake only; the three exact selectors are now registered independently and retain their original action semantics."
+      },
+      "implementation": {
+        "binding": "core/script_bindings/native3d_geometry.py",
+        "dispatch": "::GX::native3DGeometryCall",
+        "action": "load_step",
+        "existing_owner_only": true,
+        "caller_path_grant": false
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "native3d_geometry",
+      "operation": "restore_step",
+      "decision": "SCRIPT_CALLABLE",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/native3d_geometry_api_v1.tcl",
+        "line": 170,
+        "end_line": 243,
+        "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/native3d_geometry_api_v1.tcl",
+          "sha256": "2e6cbc75027222c4033c1254397b86a2d39823306ddda47a428ebc0216a59ee6",
+          "expected_postimage_match": true,
+          "line": 170,
+          "end_line": 243,
+          "symbol": "::GX::native3DGeometryCall"
+        }
+      ],
+      "raw_contract_scope": "Original native3DGeometryCall {token action request}, action fixed to restore_step. Scene token, Session/Document generation/revision and worker generation are checked by the original require; request must be a Tcl dictionary. Original result/errors and native receipt types are unchanged.",
+      "reason": "restore_step is owned Resource intake, not the raw export/path selector. Requires verified Document Resource with exact native3d.step.v1 plus original millimeters_per_working_unit metadata. Original reader stages its bytes into an owned temporary, overrides path (and original format/unit/local-placement fields), delegates the exact action, rechecks scene/Document revision, cleans result on failure and removes staged files in finally. Scene and Resource have their original respective owner checks; no extra same-Document equality is fabricated.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "restore_step",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 21,
+            "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580",
+            "match": "\"restore_step\""
+          }
+        ]
+      },
+      "source_only_qualification": "The literal operation is registered through the existing execution-owned scene/request route and original receipt codec. Tcl/native algorithms, Resource guards and cleanup are unchanged. Focused runtime checks and independent acceptance are recorded separately; no global API PASS is implied.",
+      "independent_input_finding": "SYMBOL31-EXACT-08",
+      "owner_symbol": "::GX::native3DGeometryCall",
+      "owner_declaration": "proc ::GX::native3DGeometryCall {token action request} {",
+      "owner_dispatch_selector": "restore_step",
+      "related_existing_route": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "provider_id": "native3d_geometry",
+        "operation": "load_scientific",
+        "binding_source": {
+          "path": "core/script_bindings/native3d_geometry.py",
+          "sha256": "72ccc10bbbf3844b0b9ce94bc34aaddc183bf17ac767517abed862a3f059d580"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Related existing Resource intake only; the three exact selectors are now registered independently and retain their original action semantics."
+      },
+      "implementation": {
+        "binding": "core/script_bindings/native3d_geometry.py",
+        "dispatch": "::GX::native3DGeometryCall",
+        "action": "restore_step",
+        "existing_owner_only": true,
+        "caller_path_grant": false
+      }
+    }
+  ]
+}

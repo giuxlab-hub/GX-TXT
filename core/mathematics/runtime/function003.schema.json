@@ -1,0 +1,282 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "retained_state"
+    },
+    "state_projection_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "value_path": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/Step"
+      }
+    },
+    "selection": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "whole_value"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "exact_scalar"
+            }
+          },
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "numeric_element"
+            },
+            "block_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "logical_flat_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8388607
+            }
+          },
+          "required": [
+            "kind",
+            "block_id",
+            "logical_flat_index"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "state_projection_sha256",
+    "value_path",
+    "selection"
+  ],
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:retained-target:v1",
+  "$defs": {
+    "Step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "field"
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "name"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "cell_element"
+            },
+            "logical_indices": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8388607
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "logical_indices"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct_element_field"
+            },
+            "logical_indices": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 4,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 8388607
+              }
+            },
+            "name": {
+              "type": "string",
+              "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "logical_indices",
+            "name"
+          ]
+        }
+      ]
+    },
+    "Path": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 64,
+      "items": {
+        "$ref": "#/$defs/Step"
+      }
+    },
+    "NumericSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "state_projection_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "value_path": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "$ref": "#/$defs/Step"
+          }
+        },
+        "block_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        }
+      },
+      "required": [
+        "state_projection_sha256",
+        "value_path",
+        "block_id"
+      ]
+    },
+    "Element": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "numeric_element"
+            },
+            "source": {
+              "$ref": "#/$defs/NumericSource"
+            },
+            "logical_flat_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8388607
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "logical_flat_index"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "exact_scalar"
+            },
+            "state_projection_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "value_path": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 64,
+              "items": {
+                "$ref": "#/$defs/Step"
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "state_projection_sha256",
+            "value_path"
+          ]
+        }
+      ]
+    },
+    "DenseStorage": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "retained_numeric_view"
+        },
+        "source": {
+          "$ref": "#/$defs/NumericSource"
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "logical_flat_offset": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 8388607
+            },
+            "logical_flat_stride": {
+              "type": "integer",
+              "minimum": -8388608,
+              "maximum": 8388608,
+              "not": {
+                "const": 0
+              }
+            }
+          },
+          "required": [
+            "logical_flat_offset",
+            "logical_flat_stride"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "source",
+        "view"
+      ]
+    }
+  },
+  "$comment": "Uninstalled source-target proposal. Resolve only the ONE containing complete retained state by exact projection identity; typed fields/cells/struct values, never JSON chunk/Resource paths. No active profile, permissions or mathematical admission."
+}

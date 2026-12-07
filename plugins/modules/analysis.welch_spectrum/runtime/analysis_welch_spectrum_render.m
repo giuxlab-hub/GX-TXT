@@ -33,22 +33,28 @@ function analysis_welch_spectrum_render(outdir,cfg,D)
   if(!any(strcmp(fmt,{'none','svg','pdf'}))),fmt='none';endif
   spec=struct('schema','PLOT_DATASET_PLOTSPEC_v2','graph_type','cartesian_2d','graph_id','plot.dataset.xy', ...
     'title',title_text,'defaults',struct('style',struct()),'panels',{{panel}},'output',struct('extra_format',fmt));
-  old=fullfile(outdir,'automatic_graphs.ini');variant='';
-  if(exist(old,'file')==2)
-    prior=gxtxt_ini_read(old);
-    if(strcmp(gxtxt_ini_get(prior,'automatic_graphs.provider',''),'plot.dataset') && ...
-       strcmp(gxtxt_ini_get(prior,'graph.01.graph_id',''),'plot.dataset.xy'))
-      variant=strtrim(gxtxt_ini_get(prior,'graph.01.variant_id',''));
-    endif
+  % Persist one reviewed presentation per canonical data/quantity target. A
+  % preceding run's variant may belong to another Dataset and is not a target.
+  target=jsonencode({D.dataset_id,'frequency',variable});
+  provider_key=['analysis.welch_spectrum:welch_spectrum:' hash('sha256',target)];
+  options=struct('action','ensure','kind','variant','provider_key',provider_key, ...
+    'variant_id','','render',render);
+  variant_id=strtrim(gxtxt_ini_get(cfg,'plot_variant.variant_id',''));
+  if(render && !isempty(variant_id) && strcmp(gxtxt_ini_get(cfg,'plot_variant.graph_id',''),graph))
+    options.module_variant={'analysis.welch_spectrum',graph,variant_id};
   endif
-  options=struct('action','ensure','kind','variant','provider_key','analysis.welch_spectrum:welch_spectrum', ...
-    'variant_id',variant,'render',render);
   result=gxtxt_plot_dataset_v2(session,spec,options);
   destination=fullfile(outdir,'01_welch_spectrum.png');png='';status='unavailable';artifact='';
   if(render)
     if(!isfield(result,'artifact')||exist(result.artifact,'file')!=2),error('Welch: provider graph artifact missing');endif
-    [ok,msg]=copyfile(result.artifact,destination,'f');
-    if(!ok),error('Welch: graph copy failed: %s',msg);endif
+    if(isfield(options,'module_variant'))
+      if(!strcmp(result.module_artifact,destination) || exist(destination,'file')!=2)
+        error('Welch: module variant PNG was not published at its registered destination');
+      endif
+    else
+      [ok,msg]=copyfile(result.artifact,destination,'f');
+      if(!ok),error('Welch: graph copy failed: %s',msg);endif
+    endif
     png='01_welch_spectrum.png';status='rendered';artifact=result.artifact;
   elseif(exist(destination,'file')==2)
     history=fullfile(outdir,'previous_graphs',sprintf('%s_%d',datestr(now(),'yyyymmddTHHMMSSFFF'),getpid()));mkdir(history);

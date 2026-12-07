@@ -1,0 +1,215 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/workbench_extension_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "WORKBENCH_EXTENSION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "list",
+      "owner_symbol": "::GX::workbenchExtensionProviderList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner discovers enabled installed descriptor actions and validates their categories, logical public command declarations and UI Field schemas without executing a provider. The shared list_extensions route accepts only optional bounded workbench/category strings and preserves the original logical definitions, ordered lists, mutates booleans and field metadata. Command names remain inert descriptor data, not callback or invocation authority. This safe discovery does not inherit the separate raw invocation/export lifecycle restrictions.",
+      "source": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 120,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 277,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_EXTENSION_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_extension",
+        "operation": "list_extensions",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_extension.py",
+          "line": 105,
+          "sha256": "04415e3d4d94fe4466fa3a2130dbe371310ed564283e7bdeb9a96f67e5edb1bf"
+        },
+        "full_raw_equivalence": false,
+        "scope": "original_inert_descriptor"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_EXTENSION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "describe",
+      "owner_symbol": "::GX::workbenchExtensionDescribe",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner selects one enabled installed logical module/action definition through ProviderList. The shared describe_extension route accepts only bounded module/action strings and returns that original descriptor as typed inert metadata, refusing missing or disabled actions. It neither resolves unrelated same-named CurveDigitizer operations nor activates/invokes the provider, supplies Document context, runs callbacks or publishes files. Descriptor metadata is safe independently of the later action lifecycle.",
+      "source": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 162,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 277,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_EXTENSION_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_extension",
+        "operation": "describe_extension",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_extension.py",
+          "line": 105,
+          "sha256": "04415e3d4d94fe4466fa3a2130dbe371310ed564283e7bdeb9a96f67e5edb1bf"
+        },
+        "full_raw_equivalence": false,
+        "scope": "original_inert_descriptor"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_EXTENSION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "invoke",
+      "owner_symbol": "::GX::workbenchExtensionInvoke",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The raw owner validates an actual Document owner/revision and installed action context, activates declared/required APIs, then invokes that installed provider command. Mutating actions additionally require the registered host begin/apply/commit/rollback transaction and original geometry/history/selection lifetime. Read-only actions do not enter those callbacks and are not excluded merely for belonging to a Workbench: each concrete action still needs its actual scientific/content/native/resource and result-bound admission; this generic caller-selected provider action supplies no universal closed profile. Shared script_context and return_result retain owner-prepared logical context and bounded inert proposals, not arbitrary raw invocation or host transaction authority. Discovery is exposed separately; full raw invocation remains unavailable through this binding.",
+      "source": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 175,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 277,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_EXTENSION_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_extension",
+        "operation": "script_context",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_extension.py",
+          "line": 105,
+          "sha256": "04415e3d4d94fe4466fa3a2130dbe371310ed564283e7bdeb9a96f67e5edb1bf"
+        },
+        "full_raw_equivalence": false,
+        "scope": "host_prepared_inert_context_not_raw_invoke"
+      },
+      "readonly_action_admission": "Concrete read-only provider action eligibility is separate; no family-wide GUI exclusion or full raw eligibility inferred.",
+      "registered_alternatives": [
+        {
+          "api_id": "WORKBENCH_EXTENSION_API_v1",
+          "api_version": 1,
+          "provider_id": "workbench_extension",
+          "operation": "return_result",
+          "binding_source": {
+            "path": "core/script_bindings/workbench_extension.py",
+            "line": 105,
+            "sha256": "04415e3d4d94fe4466fa3a2130dbe371310ed564283e7bdeb9a96f67e5edb1bf"
+          },
+          "full_raw_equivalence": false,
+          "scope": "bounded_inert_proposal_not_host_apply"
+        }
+      ],
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_EXTENSION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export",
+      "owner_symbol": "::GX::workbenchExtensionExport",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The original export requires a declared read-only installed exporter, its actual Document/revision/provider presentation or owned-resource context, and an explicit user-selected destination. It invokes the provider and atomically publishes the main output and validated sidecars through original File Publication, refusing collisions. An arbitrary worker destination/context is not the host output/snapshot admission. Shared discovery describes these actions but does not execute or publish them. Existing scoped Native2D/Native3D export_resource APIs remain alternatives for their own actual scene/resource contracts, not full equivalence to this destination-bearing exporter lifecycle.",
+      "source": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 224,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "line": 277,
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "source_version": "CURRENT_SOURCE"
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_EXTENSION_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_extension",
+        "operation": "list_extensions",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_extension.py",
+          "line": 105,
+          "sha256": "04415e3d4d94fe4466fa3a2130dbe371310ed564283e7bdeb9a96f67e5edb1bf"
+        },
+        "full_raw_equivalence": false,
+        "scope": "original_inert_descriptor"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    }
+  ],
+  "documentation_only": true
+}

@@ -1,0 +1,488 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_execution_api_v1.tcl",
+  "source_sha256": "410bfab64ad9abaf3e8e28367fa0c3739837e5fde6180e48faa7acd763f4767d",
+  "operations": [
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "list",
+      "owner_symbol": "::GX::scriptRegistryList",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "callable_list",
+        "arguments": [],
+        "scope": "Registered callable declarations from current execution Session plus user Registry; closed identity/source hashes, not raw Registry path-bearing records. Each Script declaration has its existing64-callable bound; no new total Registry bound is claimed.",
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "runtime_claim": "Existing registered route source evidence only; no new runtime validation in this source-policy assignment.",
+        "previous_binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+          "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+          "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+        },
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "callable_list",
+          "arguments": [],
+          "scope": "Registered callable declarations from current execution Session plus user Registry; closed identity/source hashes, not raw Registry path-bearing records. Each Script declaration has its existing64-callable bound; no new total Registry bound is claimed.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Existing registered route source evidence only; no new runtime validation in this source-policy assignment.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "function_sha256": "9effbc6fa096e86d53b716d40b55c5b13457f564fa98953612af6f65f21f3dde",
+      "signature": "proc ::GX::scriptRegistryList {{scope all} {session \"\"}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_execution_api_v1.tcl",
+          "line": 314,
+          "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+          "source_text": "    dict set m source_path $source",
+          "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "previous_citation": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 313,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    dict set m source_path $source",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 313,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    dict set m source_path $source",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_execution_api_v1.tcl",
+              "line": 313,
+              "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+              "source_text": "    dict set m source_path $source",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+      "qualification": "Current source-only policy coupling at immutable MAIN14f2 after accepted e2cccc. Existing public disposition/reason/identity/alternatives remain unchanged; all historical preimages and old runtime evidence retained. Three private iterator helpers do not add a public API/operation/provider/grant or waive a raw profile. No runtime/GUI/latency/catalog/119W acceptance.",
+      "task_id": "MAIN-EXPOSURE-0722",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 356,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+        "owner_source_sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+        "prior_policy": {
+          "commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "path": "core/tcl/script_execution_api_v1.script_bridge_policy.json",
+          "sha256": "fc7346b81f7dd3c585be27b00ccb6b9cdef65c5201453a313ba196da0014293f",
+          "pointer": "/operations/0/source_successor_review"
+        },
+        "primary_body_unchanged": false,
+        "same_canonical_reader_and_public_signature": true,
+        "all_changed_transitive_helpers_runtime_validated": false,
+        "qualification": "Public list now drains private canonical continuation synchronously; describe/run exact original definitions with line shifts. Current source-only metadata; old runtime evidence and qualifications are not current GUI/runtime/catalog acceptance."
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 356,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "hash_domains": {
+        "body_sha256": "literal Tcl procedure body UTF-8, including original internal leading/trailing whitespace",
+        "function_sha256": "entire original proc command UTF-8 including its terminating newline; preserved predecessor field domain"
+      },
+      "source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 423,
+        "sha256": "410bfab64ad9abaf3e8e28367fa0c3739837e5fde6180e48faa7acd763f4767d",
+        "owner_symbol": "::GX::scriptRegistryList",
+        "body_sha256": "d82c8a42d2e82bd30ac738bc32947b8a260e90d09b68cb32c27e9418a63f8010"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "describe",
+      "owner_symbol": "::GX::scriptRegistryDescribe",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "callable_describe",
+        "arguments": [
+          "reference",
+          "callable_id"
+        ],
+        "scope": "Exact registered callable declaration with source/revision/declaration SHA in current Session; no raw Registry/source/project pathname result.",
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "runtime_claim": "Existing registered route source evidence only; no new runtime validation in this source-policy assignment.",
+        "previous_binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+          "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+          "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+        },
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "callable_describe",
+          "arguments": [
+            "reference",
+            "callable_id"
+          ],
+          "scope": "Exact registered callable declaration with source/revision/declaration SHA in current Session; no raw Registry/source/project pathname result.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Existing registered route source evidence only; no new runtime validation in this source-policy assignment.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "function_sha256": "482d949e4962e52093856e5d20d43b792b99a138d48fb4233d9d73488568bcde",
+      "signature": "proc ::GX::scriptRegistryDescribe {reference {session \"\"}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_execution_api_v1.tcl",
+          "line": 314,
+          "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+          "source_text": "    dict set m source_path $source",
+          "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "previous_citation": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 313,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    dict set m source_path $source",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 313,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    dict set m source_path $source",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_execution_api_v1.tcl",
+              "line": 313,
+              "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+              "source_text": "    dict set m source_path $source",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+      "qualification": "Current source-only policy coupling at immutable MAIN14f2 after accepted e2cccc. Existing public disposition/reason/identity/alternatives remain unchanged; all historical preimages and old runtime evidence retained. Three private iterator helpers do not add a public API/operation/provider/grant or waive a raw profile. No runtime/GUI/latency/catalog/119W acceptance.",
+      "task_id": "MAIN-EXPOSURE-0721",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 376,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+        "owner_source_sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+        "prior_policy": {
+          "commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "path": "core/tcl/script_execution_api_v1.script_bridge_policy.json",
+          "sha256": "fc7346b81f7dd3c585be27b00ccb6b9cdef65c5201453a313ba196da0014293f",
+          "pointer": "/operations/1/source_successor_review"
+        },
+        "primary_body_unchanged": true,
+        "same_canonical_reader_and_public_signature": true,
+        "all_changed_transitive_helpers_runtime_validated": false,
+        "qualification": "Public list now drains private canonical continuation synchronously; describe/run exact original definitions with line shifts. Current source-only metadata; old runtime evidence and qualifications are not current GUI/runtime/catalog acceptance."
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 376,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "hash_domains": {
+        "body_sha256": "literal Tcl procedure body UTF-8, including original internal leading/trailing whitespace",
+        "function_sha256": "entire original proc command UTF-8 including its terminating newline; preserved predecessor field domain"
+      },
+      "source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 438,
+        "sha256": "410bfab64ad9abaf3e8e28367fa0c3739837e5fde6180e48faa7acd763f4767d",
+        "owner_symbol": "::GX::scriptRegistryDescribe",
+        "body_sha256": "8808d0fcdca1eee37176d4f3d7238c47ca35b17bf57f22c144606ba472c0f09d"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCRIPT_EXECUTION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "run",
+      "owner_symbol": "::GX::scriptExecutionRun",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_EXECUTION_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "job_submit",
+        "arguments": [
+          "reference",
+          "parameters"
+        ],
+        "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+        "binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+        },
+        "full_raw_equivalence": false,
+        "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+        "previous_binding_source": {
+          "path": "core/script_bindings/script_execution.py",
+          "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+          "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+          "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+        },
+        "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "job_submit",
+          "arguments": [
+            "reference",
+            "parameters"
+          ],
+          "scope": "Current execution Session, registered reference and parameter dictionary only; options/runtime/output overrides and Tcl completion callback are unavailable. Supervisor admits actual inherited live parent and owns descendants.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Existing fixed current-Session registered-reference/parameter route. Combined owned-child fixtures exercised it under inherited live parent context; no raw callback/options/global or remote admission equivalence.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        },
+        {
+          "api_id": "SCRIPT_EXECUTION_API_v1",
+          "api_version": 1,
+          "provider_id": "script_execution",
+          "operation": "job_wait",
+          "arguments": [
+            "job_id",
+            "timeout_seconds"
+          ],
+          "scope": "With actual inherited live supervised parent identity, original supervisor admits only its own same-Session local child and owns dependency lease/cancel/drain. Remote-shaped IDs enter wait_begin before raw remote routing and are unknown local child IDs. Without inherited Job identity host mode has empty lease for known local Jobs; no universal standalone-client child guarantee or remote support claimed.",
+          "binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "5939bc8f7231ddf84ed5801b45d5b6a7c347f1c189458682d3f47cf825822001"
+          },
+          "full_raw_equivalence": false,
+          "runtime_claim": "Retained actual combined5939 Python/Octave owned-parent/child proof; current primary/local guard bodies identical, remote/native helper successor source reviewed only, not a fresh installed or remote test.",
+          "previous_binding_source": {
+            "path": "core/script_bindings/script_execution.py",
+            "sha256": "937241e5a23e30b4bbb4b04ea78a9fd794f778dfd0e21755b30f4392d2b4ea5c",
+            "pinned_git_commit": "922e237dca1890a6b074a04e7b2e6628c1e1528e",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "runtime_evidence": {
+            "path": "remote_wait/combined_after02/RESULT.json",
+            "sha256": "f771cf5dcfc2182a71c16bda41a1c132612db299916892d0476077f0d5f3c4a3",
+            "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+          },
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26"
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "function_sha256": "349fdb7b0155733873385f656052a1627d700eb19434da301d9a610800c8a015",
+      "signature": "proc ::GX::scriptExecutionRun {reference parameters {session \"\"} {runtimeTemplate \"\"} {moduleOutputDir \"\"}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_execution_api_v1.tcl",
+          "line": 618,
+          "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+          "source_text": "    set prepared [scriptExecutionPrepare $reference $parameters $session $runtimeTemplate $moduleOutputDir]",
+          "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "previous_citation": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 545,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    set prepared [scriptExecutionPrepare $reference $parameters $session $runtimeTemplate $moduleOutputDir]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 545,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    set prepared [scriptExecutionPrepare $reference $parameters $session $runtimeTemplate $moduleOutputDir]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_execution_api_v1.tcl",
+              "line": 545,
+              "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+              "source_text": "    set prepared [scriptExecutionPrepare $reference $parameters $session $runtimeTemplate $moduleOutputDir]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        },
+        {
+          "path": "core/tcl/script_execution_api_v1.tcl",
+          "line": 627,
+          "sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+          "source_text": "    set rc [catch {exec {*}$command 2>@1} output options]",
+          "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "previous_citation": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 554,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    set rc [catch {exec {*}$command 2>@1} output options]",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_execution_api_v1.tcl",
+            "line": 554,
+            "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+            "source_text": "    set rc [catch {exec {*}$command 2>@1} output options]",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_execution_api_v1.tcl",
+              "line": 554,
+              "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+              "source_text": "    set rc [catch {exec {*}$command 2>@1} output options]",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+      "qualification": "Current source-only policy coupling at immutable MAIN14f2 after accepted e2cccc. Existing public disposition/reason/identity/alternatives remain unchanged; all historical preimages and old runtime evidence retained. Three private iterator helpers do not add a public API/operation/provider/grant or waive a raw profile. No runtime/GUI/latency/catalog/119W acceptance.",
+      "task_id": "MAIN-EXPOSURE-0723",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 544,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "source_context_commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+        "owner_source_sha256": "78afad8478ef76cd54b782558a21d13081f4b46633395170567bebad75d48ea6",
+        "prior_policy": {
+          "commit": "14f2da1510a94f541ea976b850a56f198f749e0f",
+          "path": "core/tcl/script_execution_api_v1.script_bridge_policy.json",
+          "sha256": "fc7346b81f7dd3c585be27b00ccb6b9cdef65c5201453a313ba196da0014293f",
+          "pointer": "/operations/2/source_successor_review"
+        },
+        "primary_body_unchanged": true,
+        "same_canonical_reader_and_public_signature": true,
+        "all_changed_transitive_helpers_runtime_validated": false,
+        "qualification": "Public list now drains private canonical continuation synchronously; describe/run exact original definitions with line shifts. Current source-only metadata; old runtime evidence and qualifications are not current GUI/runtime/catalog acceptance."
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 544,
+        "sha256": "d84261b9ddd3d80f24ecb744f7a4b087c99ae6c8ae2dec266b71a7f883055b13",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "hash_domains": {
+        "body_sha256": "literal Tcl procedure body UTF-8, including original internal leading/trailing whitespace",
+        "function_sha256": "entire original proc command UTF-8 including its terminating newline; preserved predecessor field domain"
+      },
+      "source": {
+        "path": "core/tcl/script_execution_api_v1.tcl",
+        "line": 630,
+        "sha256": "410bfab64ad9abaf3e8e28367fa0c3739837e5fde6180e48faa7acd763f4767d",
+        "owner_symbol": "::GX::scriptExecutionRun",
+        "body_sha256": "8101dade65526257702f56125eb487da8ba5d5dabda8e732d9463dd3249a499c"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011 source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P010_PRE_P011_SOURCE_POLICIES/core/tcl/script_execution_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "095320c1d1e52b385a25bcf29c6128e021c9a355f0bafd04f14caf2ee1dbd8bb",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

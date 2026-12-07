@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_numeric_source_v2.script_bridge_policy.json
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Dataset reading/display and exact Numeric input share the CORE Source API.
 proc ::GX::DatasetCurveFit::_fitOrientation {model options} {
@@ -291,7 +292,7 @@ proc ::GX::DatasetCurveFit::_uiReverseSource {w selected} {
         }
         set source [reverseSource $w $span]
     } finally {_operationEnd $w $controls}
-    set state($w,report) "";$w.right.residuals.table delete [$w.right.residuals.table children {}]
+    _diagnosticRefresh $w
     $w.actions.accept configure -state disabled;$w.actions.publish configure -state disabled
     set state($w,status) "Added $source with exact complete rows reversed through Dataset Transform; the previous source and its fits remain available."
     _saveState $w;redraw $w
@@ -328,13 +329,7 @@ proc ::GX::DatasetCurveFit::_sourceControls {w disabled {saved {}}} {
 }
 proc ::GX::DatasetCurveFit::_numericSource {key model degree initial scope selected domain options input} {
     variable state
-    if {$state($key,documentId) eq ""} {
-        set name [expr {[info exists state($key,workspaceName)]?$state($key,workspaceName):{Dataset Curve Fit}}]
-        set owner [::GX::sessionWorkspaceCreate dataset_curve_fit [::GX::sessionWorkspaceAvailableName $name] [dict create version 2 workspace_sources {} active_source "" next_source 0 next_fit 0 records {} view_bounds {} presentation [::GX::Native2D::core presentation $state($key,scene)]]]
-        set state($key,documentId) [dict get $owner workspace_id]
-        set state($key,documentGeneration) [dict get $owner generation];set state($key,documentRevision) [dict get $owner revision]
-        set state($key,savedPayload) [dict get $owner payload]
-    }
+    _ensureDocumentOwner $key
     set training [expr {$scope eq "all" ? $input : [dict get $input training]}]
     set hostKey [expr {[info exists state($key,loading)]&&$state($key,loading) ? $key : ""}]
     set parameter [::GX::datasetPublicationV2DictDefault $options parameter_variable_id ""]
@@ -433,36 +428,36 @@ proc ::GX::DatasetCurveFit::_residualColumns {w report} {
     variable state
     if {[dict get $report model] eq "complex_response"} {
         set names [split [dict get $report residual_columns] ,];set columns [linsert $names 0 row]
-        $w.right.residuals.table configure -columns $columns
-        $w.right.residuals.table heading row -text {Original source row};$w.right.residuals.table column row -width 135 -stretch 0
+        $w.right.residuals.rows.table configure -columns $columns
+        $w.right.residuals.rows.table heading row -text {Original source row};$w.right.residuals.rows.table column row -width 135 -stretch 0
         foreach column $names unit [_complexResidualUnits $report] {
-            $w.right.residuals.table heading $column -text "[string map {_ { }} $column] ($unit)"
-            $w.right.residuals.table column $column -width 185 -stretch 0
+            $w.right.residuals.rows.table heading $column -text "[string map {_ { }} $column] ($unit)"
+            $w.right.residuals.rows.table column $column -width 185 -stretch 0
         }
         return
     }
     set geometric [dict get $report parametric]
     if {[dict get $report model] eq "implicit"} {
-        $w.right.residuals.table configure -columns {row x observed fitted residual}
+        $w.right.residuals.rows.table configure -columns {row x observed fitted residual}
         foreach {column heading} {row {Original source row} x {Source X} observed {Source Y} fitted {Equation value f(X,Y,p)} residual {Equation residual: zero minus f}} {
-            $w.right.residuals.table heading $column -text $heading;$w.right.residuals.table column $column -width [expr {$column in {fitted residual}?240:135}] -stretch 1
+            $w.right.residuals.rows.table heading $column -text $heading;$w.right.residuals.rows.table column $column -width [expr {$column in {fitted residual}?240:135}] -stretch 1
         }
         return
     }
     if {[dict get $report orientation] eq "r_of_theta"} {
-        set columns {row x observed fitted residual radius theta};$w.right.residuals.table configure -columns $columns
+        set columns {row x observed fitted residual radius theta};$w.right.residuals.rows.table configure -columns $columns
         foreach {column heading} {row {Original source row} x {Source X} observed {Source Y} fitted {Fitted radius} residual {Radial residual (observed − fitted)} radius {Observed radius} theta Theta} {
-            $w.right.residuals.table heading $column -text $heading;$w.right.residuals.table column $column -width [expr {$column eq "residual" ? 230 : 135}] -stretch 1
+            $w.right.residuals.rows.table heading $column -text $heading;$w.right.residuals.rows.table column $column -width [expr {$column eq "residual" ? 230 : 135}] -stretch 1
         }
         return
     }
     set columns [expr {$geometric ? {row x observed fitted residual projected_x parameter} : {row x observed fitted residual}}]
-    $w.right.residuals.table configure -columns $columns
+    $w.right.residuals.rows.table configure -columns $columns
     set rowLabel [expr {$state($w,sourceKind) eq "dataset" ? "Dataset row" : "Sample row"}]
     set derived [expr {[::GX::datasetPublicationV2DictDefault $report orientation y_of_x] eq "x_of_y" ? "X" : "Y"}]
     foreach {column heading} [list row $rowLabel x {Source X} observed {Source Y} fitted [expr {$geometric ? "Projection Y" : "Fitted $derived"}] residual [expr {$geometric ? "Signed geometric distance" : "$derived residual (observed − fitted)"}] projected_x {Projection X} parameter {Normalized parameter}] {
         if {$column ni $columns} continue
-        $w.right.residuals.table heading $column -text $heading
-        $w.right.residuals.table column $column -width [expr {$column eq "residual" ? 210 : 135}] -stretch 1
+        $w.right.residuals.rows.table heading $column -text $heading
+        $w.right.residuals.rows.table column $column -width [expr {$column eq "residual" ? 210 : 135}] -stretch 1
     }
 }

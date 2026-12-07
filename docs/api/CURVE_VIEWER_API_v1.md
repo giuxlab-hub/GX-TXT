@@ -1,11 +1,10 @@
 # CURVE_VIEWER_API_v1
 
-Version 1, provider `viewer.curve_viewer` descriptor version 0.4.1, namespace
-`::GX::CurveViewer`, entrypoint api/curve_viewer_api_v1.tcl. The Tcl implementation
-still declares internal version 0.4.0; that is the version used in its Extension
-context, not a claim of descriptor/version equality. This is a read-only
-scientific source Viewer: presentation/Workspace changes do not overwrite source
-Datasets. Explicit canonical publication is a separate installed utility action.
+Version 1 is the compatibility API of `viewer.curve_viewer`. Its Tcl entrypoint
+is `api/curve_viewer_api_v1.tcl` and its namespace is `::GX::CurveViewer`.
+Presentation and Workspace edits preserve canonical source Datasets. Use the
+[Curve Viewer v2 API](../../plugins/modules/viewer.curve_viewer/CURVE_VIEWER_API_v2.md)
+for renderer receipts and explicit Plot publication.
 
 ## All non-underscore host calls
 
@@ -14,100 +13,80 @@ Datasets. Explicit canonical publication is a separate installed utility action.
 | `datasetIds` | Registry IDs with at least two rank-one Variables whose dtype is not literal string; this discovery heuristic is not full numeric/admission validation |
 | `open ?context={}?` | Opens/focuses `.curve_viewer`, returns its Tk path; may start asynchronous saved-source restoration |
 | `viewerDispatch action scene` | open/rerender only; delegates scene.open_context (default empty) to open; returns Tk path |
-| `add w record ?token=""? ?prepared={}?` | Adopts one source/display into an existing owned Viewer; returns record.id and takes ownership of accepted token/native display |
-| `snapshot w` | Shared NATIVE2D_PRESENTATION_SNAPSHOT_v1 display dictionary, with real labels/units/legend |
+| `add w record ?token=""? ?prepared={}?` | Adopts one canonical series into the owned 2D Plot v4 draft, returns the adopted ID and closes the supplied token. Declining a History branch raises `GX HISTORY EDIT_CANCELLED` and leaves the token with its caller. |
+| `snapshot w` | Raises `GXTXT CURVE_VIEWER LEGACY_SNAPSHOT_UNAVAILABLE` for the Plot v4 Viewer. Use the v2 `nativeReceipt w` operation for the live renderer receipt. |
 | `workspaceValidate payload` | Checks required payload keys/version; no meaningful success receipt beyond normal Tcl return |
 | `workspaceOpen id` | Activates this API and opens the named existing Workspace, returns Tk path |
 
-The last two are declared by the metadata-discovery Workspace provider. Settings
-and integrated support files add underscore callbacks, not another public
-Script family. No direct Python/Octave binding or typed C++ SDK method exists
-for CURVE_VIEWER_API_v1; Native/Curve Source/Plot SDK grants remain independent.
-These Tk/window methods are host integrations, not generic headless data calls.
+The Workspace provider declares the last two calls. The registered
+`datasetIds` operation is available to Python and Octave. The Tk/window
+operations require the owning GUI host. Native, Curve Source and Plot SDK
+grants have separate contracts.
 
 ## Context and lifetime
 
-open requires Tk, Native2D and actual Session/Document lifetime services.
-Optional context: workspace_id, workspace_name, dataset_id. A Dataset ID is only
-a preferred Add-source choice; no Dataset is automatically loaded as a curve.
-workspace_id=new starts an empty draft, an existing ID is validated for
-provider curve_viewer, and omitted ID restores the first saved owned Document
-when a window must be created. A live window with no differing requested
-Workspace is raised/reused; dataset_id only updates its preference. Switching
-requested Workspace uses the existing host's pending-work/dirty handling.
+`open` requires Tk and an active Session. For a new Viewer window,
+`workspace_id new` starts an empty draft and `workspace_name` names it for
+Workspace Save. A saved Workspace ID opens that document through its owner.
+Use `plot_ref` to start from a source Plot. When a Viewer window already
+exists, `open` raises it and returns its path. Use the Workspace host to
+switch documents with its pending-work and dirty-state handling.
 
-The scene and source tokens are owned by the Viewer. Operations check captured
-Session lifetime where their actual `_scope` call applies; direct snapshot
-itself reads the existing state and does not add an independent lifetime guard.
-Do not claim every callback has identical standalone scope validation. Dataset
-catalog changes validate live source snapshots and mark changed sources unavailable.
-Closing cancels pending loading, unsubscribes catalog/configuration, closes live
-Curve Source tokens and destroys its Native scene/window through existing owners.
+The Viewer owns its live presentation and checks the captured Session for
+renderer receipt requests. Dataset Catalog changes validate live source
+identities and mark changed sources unavailable. Closing releases the Viewer’s
+pending loading, subscriptions and native presentation through their owners.
 
 ## Source record and add ownership
 
-record is the host's inert source definition: id, request, name, visible, color,
-width, direction, optional marker=0,line_style=0,presentation_label,manual_family
-and retained display_cache. request is a real Curve Source dataset_id/X/Y stable
-Variable request, with declared filters/selection/order semantics as applicable.
-Normal UI family/member choices create independent exact requests, never join
-different member curves. Color/style affect presentation only.
+`add` takes an inert record with a canonical Dataset ID and stable X/Y Variable
+IDs under `request`. The compatibility adapter accepts the original filters,
+row ordinals and display-budget option. It maps supported styles and visibility
+to a Plot v4 series. Unsupported options, styles and visible direction markers
+raise an error.
 
-Without a token/cache, add opens and describes the exact source, obtains bounded
-display points/breaks, and creates a locked Native display actor. A supplied
-token is consumed on success. After the initial Session `_scope` check, the
-try/finally closes a supplied token on failure; rejection by that initial scope
-check occurs before this cleanup region. prepared may be a host-owned
-display result, or a validated cache-restore dict with descriptor/display/native.
-The latter native ID must already belong to this Viewer's scene; this is not
-permission to submit foreign raw handles from Script/C++ code. A failed cached
-restore falls back to canonical source preparation. Newly failed native/token
-resources are removed in finally; success stores token/native/descriptor,
-source_id/display/status=ready and returns the logical record ID.
+Plot v4 reads the canonical source and owns the rendering. The optional
+`prepared` argument remains available for caller compatibility. Existing
+prepared geometry stays with its original owner. On adoption, the call returns
+the supplied series ID or a generated ID and closes the supplied Curve Source
+token.
 
-add does not on its own refresh menus, fit/redraw, checkpoint history or save a
-Workspace. Normal source-batch host callbacks perform those actions and rollback
-their staged adopted records on failure. Do not replace those ownership/cancel
-semantics by directly mutating the internal st array.
+When a user declines to branch Scientific History, the call raises
+`GX HISTORY EDIT_CANCELLED`. The draft and redo steps remain available, and the
+caller can continue to use or close its token. Ordinary render or validation
+errors also leave token ownership with the caller. Successful adoption edits
+the Plot draft and records History. Explicit Graph publication and Workspace
+Save use their own operations.
 
-## Snapshot, persistence and shared behavior
+## Renderer receipts and Workspace persistence
 
-snapshot chooses manual or configured automatic labels, matching visible source
-Variable display labels/units. Multiple different bindings yield explicit mixed
-bindings/units axis text rather than silently selecting a common physical unit.
-It calls the shared Native2D snapshot with font 13, title Dataset curves,
-object_labels and configured legend visibility. Paths/IDs are device display
-data, not full canonical arrays or opaque Script object tokens. Scientific
-publication reopens the canonical token, rechecks source identity and delegates
-to CURVE_DATASET_EXPORT_API_v1; graphical PNG/SVG uses Extension exporters.
+The legacy `snapshot` command raises
+`GXTXT CURVE_VIEWER LEGACY_SNAPSHOT_UNAVAILABLE`. Activate
+`CURVE_VIEWER_API_v2` and call `nativeReceipt` once the Viewer has rendered a
+valid source. The result is the live Native2D widget or Native3D draft-host
+receipt. For canonical scientific values, use the Dataset or Curve Source API.
 
-Workspace payload version 1 requires records,next,presentation,view_requested;
-actual saved payload also includes selected_ids,label_preferences and managed
-history/cache fields. workspaceValidate only checks required keys and version;
-it is not deep source/schema/cache validation. Restore uses CORE cache validation
-or live source loading, with cancellation/epoch guards; unavailable archived
-sources retain identity and an unavailable status. An interrupted restore marks
-incomplete and avoids overwriting the saved Workspace.
+Current Plot v4 Workspace Save writes format version 2. Its required keys are
+`draft`, `published_ref`, `source_pins`, `next`, `layout` and `view_axes`.
+The legacy format version 1 requires `records`, `next`, `presentation` and
+`view_requested`. An existing version-1 Workspace opens read-only. Its
+explicit conversion creates a new Plot Workspace when the original records
+can be faithfully represented.
 
-Named empty drafts are unsaved until Save/real edit. Actual save uses Workspace
-and scientific History owners, capturing requested view/presentation/style and
-original source definition. Generation/revision/payload conflicts require reopen.
-Display caches are optional managed resources and canonical source remains
-authoritative. No universal load-time, global object/byte bound or complete
-scientific materialization is promised by the host API.
+`workspaceValidate` checks the format version and presence of its required
+keys. Actual decoding, Dataset admission, and source/revision checks happen
+through the Workspace and Plot owners during open, restore and Save.
 
 ## Source-backed activation example
 
-```tcl
-set w [::GX::CurveViewer::open [dict create workspace_id new workspace_name {Inspection draft}]]
-# The normal host Add-source workflow supplies validated source records.
-set imageSnapshot [::GX::CurveViewer::snapshot $w]
-```
+Run this in the Tk host with a Session open and the Curve Viewer closed. Set `datasetId`, `xVariableId` and
+`yVariableId` to an existing canonical Dataset and its numeric X/Y Variable IDs.
 
-Unexecuted illustrative host calls; require actual Tk/Session ownership. Missing
-service/source, malformed record, foreign/stale token, invalid style/schema,
-changed owner or unsupported Workspace/action raises errors or actual unavailable
-source diagnostics. Source-backed behavior does not establish native menu,
-cancel/reopen/cache/history/performance acceptance; those remain independently
-verified gates. See Curve Source, Session Workspace, Native2D Snapshot and
-Workbench Extension references for their separate public contracts.
+```tcl
+::GX::modulePublicApiActivate viewer.curve_viewer CURVE_VIEWER_API_v1
+set w [::GX::CurveViewer::open [dict create workspace_id new workspace_name {Inspection draft}]]
+set request [dict create dataset_id $datasetId x_variable_id $xVariableId y_variable_id $yVariableId]
+set seriesId [::GX::CurveViewer::add $w [dict create request $request name {Measured curve}]]
+::GX::modulePublicApiActivate viewer.curve_viewer CURVE_VIEWER_API_v2
+set receipt [::GX::CurveViewer::nativeReceipt $w]
+```

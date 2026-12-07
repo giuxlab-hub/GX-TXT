@@ -1,0 +1,16 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "catalog_script_library": {
+      "title": "Script Library",
+      "category": "Scripts",
+      "license": "GPL-3.0-or-later",
+      "source_format": "png",
+      "sha256": "0193631f1560e7648f0e367456b47847357bd6270963f83dca5f70d44c759e51",
+      "png_sha256": "267166c2248dfb911074c51fbc7b1f75638940c61d931472d023c2121690a92c",
+      "width": "192",
+      "height": "192",
+      "alpha": "1"
+    }
+  }
+}

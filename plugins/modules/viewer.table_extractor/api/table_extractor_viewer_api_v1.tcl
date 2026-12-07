@@ -1,4 +1,6 @@
 # GX-TXT Table Extractor backend API v1
+# Script Bridge operation policy: table_extractor_viewer_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 namespace eval ::GX::TableExtractor {

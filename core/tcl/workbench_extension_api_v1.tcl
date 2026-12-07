@@ -22,8 +22,12 @@ proc ::GX::workbenchExtensionCoreApis {} {
         SCRIPT_PARAMETER_DATASET_API_v1 ::GX::scriptParameterDatasetApiInfo
         PREVIEW_COMPONENT_GUI_API_v1 ::GX::datasetPreviewGuiApiInfo
         FILE_PUBLICATION_API_v1 ::GX::filePublicationApiInfo
+        DATASET_EXPORT_PROVIDER_API_v1 ::GX::datasetExportProviderApiInfo
+        PLOT_RENDER_SETTINGS_API_v1 ::GX::plotRenderSettingsApiInfo
+        DATASET_FILE_PUBLICATION_API_v1 ::GX::datasetFilePublicationPublish
         DATASET_VIEWER_API_v1 ::GX::datasetViewerApiInfo
         INTERACTIVE_DOCUMENT_API_v1 ::GX::interactiveDocumentApiInfo
+        MATHEMATICAL_MODEL_PROVIDER_API_v1 ::GX::mathematicalModelProviderApiInfo
         OCR_LAYOUT_API_v1 ::GX::OCRLayoutAPIv1::apiInfo
         RESOURCE_MANAGEMENT_API_v1 ::GX::resourceManagementApiInfo
         SCIENTIFIC_REFERENCE_LIBRARY_API_v1 ::GX::ReferenceLibraryAPIv1::apiInfo
@@ -38,6 +42,7 @@ proc ::GX::workbenchExtensionCoreApis {} {
         SCRIPT_EXECUTION_API_v1 ::GX::scriptExecutionApiInfo
         SCRIPT_LIBRARY_API_v1 ::GX::scriptLibraryApiInfo
         MODULE_TARGETED_ANALYSIS_API_v1 ::GX::moduleTargetedAnalysisApiInfo
+        QUANTITATIVE_RASTER_API_v1 ::GX::quantitativeRasterApiInfo
         COMPARISON_PLOT_API_v1 ::GX::comparisonPlotApiInfo
         SCIENTIFIC_SPECTRUM_API_v1 ::GX::SpectrumAPIv1::apiInfo
         SCIENTIFIC_SPECTRUM_IMPORT_API_v1 ::GX::SpectrumImportAPIv1::apiInfo
@@ -68,6 +73,7 @@ proc ::GX::workbenchExtensionCoreOperationContracts {api} {
         PYTHON_ENVIRONMENT_API_v1 {pythonEnvironmentAuditImports pythonEnvironmentAuditCancel pythonEnvironmentPreflight} \
         SCRIPT_EXECUTION_API_v1 {scriptRegistryProjectSave scriptRegistryProjectUpdate scriptRegistryProjectFiles scriptRegistryProjectExport scriptRegistryProjectImport scriptRegistryProvidedApiInventory} \
         SCRIPT_LIBRARY_API_v1 {viewerGuiScriptLibraryCommand viewerGuiScriptLibrarySnapshot} \
+        QUANTITATIVE_RASTER_API_v1 {quantitativeRasterApiInfo quantitativeRasterSourceInfo quantitativeRasterSubmit quantitativeRasterStatus quantitativeRasterCancel quantitativeRasterResult quantitativeRasterHistogramPage quantitativeRasterCanvasCommand} \
         SCIENTIFIC_REFERENCE_LIBRARY_API_v1 {ReferenceLibraryAPIv1::managedLibraryInfo ReferenceLibraryAPIv1::managedValidateLibrary ReferenceLibraryAPIv1::managedListSpectra ReferenceLibraryAPIv1::managedReadSpectrum ReferenceLibraryAPIv1::managedEntityInfo ReferenceLibraryAPIv1::managedBulkRank} \
         SCIENTIFIC_LIBRARY_DOMAINS_API_v1 {ScientificLibraryManagerAPIv1::getDomainSchemas ScientificLibraryManagerAPIv1::searchAcrossLibraries ScientificLibraryManagerAPIv1::relatedEntries ScientificLibraryManagerAPIv1::resolveExternalId ScientificLibraryManagerAPIv1::importLibraryRecords ScientificLibraryManagerAPIv1::domainRequest} \
         SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1 {ScientificLibraryManagerAPIv1::listSourceConnectors ScientificLibraryManagerAPIv1::registerLibrary ScientificLibraryManagerAPIv1::searchLibraryEntries ScientificLibraryManagerAPIv1::readLibraryEntry ScientificLibraryManagerAPIv1::importSourceSelection} \
@@ -267,3 +273,14 @@ proc ::GX::workbenchExtensionScriptInvoke {module action context} {
     dict set result provenance script_sha256 [dict get $info sha256];dict set result provenance script_language [dict get $info language];dict set result provenance execution_run_id [dict get $execution run_id]
     return $result
 }
+
+# Exact per-operation Script Bridge boundaries; no owner procedure changed.
+# WORKBENCH_EXTENSION_API_v1 / CORE / list / REGISTERED_TYPED_ADAPTER
+# The original owner discovers enabled installed descriptor actions and validates their categories, logical public command declarations and UI Field schemas without executing a provider. The shared list_extensions route accepts only optional bounded workbench/category strings and preserves the original logical definitions, ordered lists, mutates booleans and field metadata. Command names remain inert descriptor data, not callback or invocation authority. This safe discovery does not inherit the separate raw invocation/export lifecycle restrictions.
+# WORKBENCH_EXTENSION_API_v1 / CORE / describe / REGISTERED_TYPED_ADAPTER
+# The original owner selects one enabled installed logical module/action definition through ProviderList. The shared describe_extension route accepts only bounded module/action strings and returns that original descriptor as typed inert metadata, refusing missing or disabled actions. It neither resolves unrelated same-named CurveDigitizer operations nor activates/invokes the provider, supplies Document context, runs callbacks or publishes files. Descriptor metadata is safe independently of the later action lifecycle.
+# WORKBENCH_EXTENSION_API_v1 / CORE / invoke / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# The raw owner validates an actual Document owner/revision and installed action context, activates declared/required APIs, then invokes that installed provider command. Mutating actions additionally require the registered host begin/apply/commit/rollback transaction and original geometry/history/selection lifetime. Read-only actions do not enter those callbacks and are not excluded merely for belonging to a Workbench: each concrete action still needs its actual scientific/content/native/resource and result-bound admission; this generic caller-selected provider action supplies no universal closed profile. Shared script_context and return_result retain owner-prepared logical context and bounded inert proposals, not arbitrary raw invocation or host transaction authority. Discovery is exposed separately; full raw invocation remains unavailable through this binding.
+# WORKBENCH_EXTENSION_API_v1 / CORE / export / HOST_ONLY_JUSTIFIED
+# The original export requires a declared read-only installed exporter, its actual Document/revision/provider presentation or owned-resource context, and an explicit user-selected destination. It invokes the provider and atomically publishes the main output and validated sidecars through original File Publication, refusing collisions. An arbitrary worker destination/context is not the host output/snapshot admission. Shared discovery describes these actions but does not execute or publish them. Existing scoped Native2D/Native3D export_resource APIs remain alternatives for their own actual scene/resource contracts, not full equivalence to this destination-bearing exporter lifecycle.
+# Shared Script Bridge per-operation source contract: workbench_extension_api_v1.script_bridge_policy.json (literal owner reasons above; no added runtime authority).

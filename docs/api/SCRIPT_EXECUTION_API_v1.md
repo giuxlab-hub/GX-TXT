@@ -170,3 +170,37 @@ P033 host Registry snapshot operations extend this same owner. `scriptRegistryCo
 `resourceLifecycleDeleteScript reference ?expected?` checks active dependencies again under the existing source-owner lock and compares the full reviewed identity before the finite Registry removal. The exact validated owned record is atomically removed from the Registry namespace before cleanup; no later record reusing the ID is deleted. Unknown members, source/record corruption, locks, stale expectations and changed roots refuse. Historical Jobs, execution snapshots, external files and canonical scientific Datasets are outside this operation. `scriptRegistryRemove reference ?session? ?expected?` remains the lower-level host owner with backward-compatible arguments; user-facing deletion uses Resource Lifecycle dependency admission. These are host-only operations and grant no Script Bridge/native administrative authority.
 
 The existing Project and provided-API parsers accept an optional UTF-8 signature for syntax inspection only. Original bytes remain the size/SHA and execution snapshot authority; parsing does not normalize or rewrite source files.
+
+## Common scripting management
+
+See [COMMON_SCRIPT_MANAGEMENT_v1.md](COMMON_SCRIPT_MANAGEMENT_v1.md) and the shared machine-readable `core/contracts/common_script_management_v1.json`. Both original editors reference this same versioned contract. Existing operations remain compatible.
+
+### Asynchronous Python Pause in admitted nested calls
+
+The original bdb adapter keeps its sideband Pause/Stop polling active in nested calls belonging to the immutable admitted script/project source set, including Continue with no breakpoints. Native bdb still owns breakpoint, Step Into/Over/Out and generator semantics; unrelated library sources do not receive an added trace. Polling retains its existing 40 ms interval. Pause is cooperative at Python trace events, not a guarantee of interruption inside blocking native code. Job identity, command token, source SHA, permissions and the managed lifetime remain unchanged.
+
+## Octave declared-callable source resolution (P011-bis)
+
+A declared Octave callable resolves in the admitted immutable source scope.
+Same-named Octave path functions, including `line`, cannot silently replace the
+registered definition. CORE parses only the already validated single identifier
+into a direct-call closure before executing the unchanged source once. A cell
+adapter retains the existing ordered variadic callback arguments and one-result
+ABI. Two small separate source scopes avoid Octave static binding to CORE helper
+names or resolver variables; this does not reserve new public callable names.
+The outer resolver seals the first control bundle before user source runs and
+removes its capture capability from the source workspace. Trusted scope handles
+are bound to the exact CORE files before Project paths or the configured working
+directory can shadow those helper names; the original cwd is restored immediately.
+
+The resolved definition must belong to the exact admitted Script snapshot or a
+file in the already SHA-verified immutable Project manifest. Missing or global
+fallback definitions fail with `GXTXT:ScriptCallback:EntrypointSource`, identifying
+the declared entrypoint. No callable execution is used for discovery. Registry
+source/revision/declaration pins, original function bytes, Job supervision, Bridge
+authentication, callback release and primary-exception handling remain owned by
+the existing APIs. Ordinary non-callable Scripts retain their original dedicated
+non-static execution workspace. This provenance check is not an Octave sandbox.
+The standard module launcher and CORE Script Execution launcher select this same
+CORE implementation; the retained historical module-local implementation is not
+the registered managed execution authority.

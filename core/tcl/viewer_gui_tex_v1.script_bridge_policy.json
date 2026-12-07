@@ -1,0 +1,127 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_tex_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignTeXCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Operates a declared live TeX form, its current values, Session binding and build identity, and updates actual GUI status/editor controls. The form/window callbacks are not the underlying portable TeX document operation contract.",
+      "owner_symbol": "::GX::viewerGuiDesignTeXCommand",
+      "owner_signature": "window form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_tex_v1.tcl",
+        "line": 388,
+        "end_line": 488,
+        "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+        "body_sha256": "a5863e44998afb1931927e0929fa051bc2313577d3b9a3e7324ef021d912fde6",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 376,
+          "end_line": 476,
+          "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+          "body_sha256": "a5863e44998afb1931927e0929fa051bc2313577d3b9a3e7324ef021d912fde6"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 388,
+          "end_line": 488,
+          "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+          "body_sha256": "accc3fcf8c406b9c8712b060ca77e75a32c9fd46a3c43fa911d110257d7ebace",
+          "symbol": "::GX::viewerGuiDesignTeXCommand",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_tex_v1.tcl",
+            "line": 376,
+            "end_line": 476,
+            "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+            "body_sha256": "a5863e44998afb1931927e0929fa051bc2313577d3b9a3e7324ef021d912fde6",
+            "symbol": "::GX::viewerGuiDesignTeXCommand"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 390,
+          "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+          "source_text": "    if {$operation eq {refresh} && [dict get $::GX::ViewerGui::instances $window token] eq {}} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_tex_v1.tcl",
+            "line": 378,
+            "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+            "source_text": "if {$operation eq {refresh} && [dict get $::GX::ViewerGui::instances $window token] eq {}} {",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 416,
+          "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+          "source_text": "            dict set ::GX::ViewerGui::instances $window tex_forms $form build_identity $identity",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_tex_v1.tcl",
+            "line": 404,
+            "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+            "source_text": "dict set ::GX::ViewerGui::instances $window tex_forms $form build_identity $identity",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 417,
+          "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+          "source_text": "            dict set ::GX::ViewerGui::instances $window tex_forms $form build_state running",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_tex_v1.tcl",
+            "line": 405,
+            "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+            "source_text": "dict set ::GX::ViewerGui::instances $window tex_forms $form build_state running",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_tex_v1.tcl",
+          "line": 437,
+          "sha256": "9f8c46d412afbf16acc070fbb2a3e8ea9739f4c3c81e3f0dbbf8d7d52234a10e",
+          "source_text": "            set table [uiFieldComponentTableWidget [dict get $::GX::ViewerGui::instances $window widgets [dict get $p tex_assets]]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_tex_v1.tcl",
+            "line": 425,
+            "sha256": "4901d4d58a794f811a1bea7ca6d35b8e5be0804e27712177f25858d518fefd7c",
+            "source_text": "set table [uiFieldComponentTableWidget [dict get $::GX::ViewerGui::instances $window widgets [dict get $p tex_assets]]]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

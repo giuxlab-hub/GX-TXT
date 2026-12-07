@@ -1,0 +1,19 @@
+{
+  "status": "P012_PRIVATE_MATH_FONT_BUILD_PROVENANCE_NOT_RELEASE_ACCEPTANCE",
+  "base_commit": "caaf58ae53be355e4f869af98e6cd0cbbd1894d4",
+  "build_evidence_sha256": "47dc7001655d01e14f40571e784488ae05b064f1b47e19f24a05e0778702f082",
+  "native_library_sha256": "7cde91baac61eb504883815d8d0fc9158a3bb5bfcb24667db27e090fffcae6d6",
+  "native_sources": {
+    "core/native2d/gx2d_surface.cpp": "8d3d322628c559d35d021e3b306e8266eacb65edc7d77613fbf3dfe4ff8e8b49",
+    "core/native2d/gx2d_math_font_v1.inc": "8bdc13c5872639aa74e9c3e64524b5cab8189fddc975857c6c75e4d847ba7b5c"
+  },
+  "public_binding_sha256": "70cd449968f9c51c3b08255e23d086b93a9e965705c2888e6b9bfc27d9ae2b5b",
+  "native_author_evidence_sha256": "fbb3f743b191f037be6a490fc9bda626a7195ccf729166515341b3730c0400c8",
+  "registered_API_evidence_sha256": "7d27ffe2d771a78c1ff07e0914e6c83b72f7e4d105134800572e5fcc1b3cb418",
+  "old_text_compatibility_evidence_sha256": "eea0076550558a9e2fa957968c264ea3c225431f72910168576541f92a137e35",
+  "build_configuration": "original CMake gx2dtcl Release; private Cairo headers; no system installation",
+  "public_C_exports_unchanged": true,
+  "normal_Python_and_Octave_Jobs": "PASS",
+  "independent_acceptance_pending": true,
+  "mathematical_layout_or_Canvas_or_release_acceptance": false
+}

@@ -20,6 +20,25 @@ proc ::GX::_workspaceArchiveHistoryPath {adapter state} {
     error {Provider has no declared complete History projection in this Workspace}
 }
 proc ::GX::_workspaceArchiveTypedAt {state path} {foreach key $path {if {[lindex $state 0] ne {object}} {error {Invalid declared History projection}};set state [dict get [lindex $state 1] $key]};return $state}
+proc ::GX::_workspaceArchiveTypedReplace {state path value} {
+    if {$path eq {}} {return $value}
+    if {[lindex $state 0] ne {object}} {error {Invalid declared History projection}}
+    set fields [lindex $state 1];set key [lindex $path 0]
+    dict set fields $key [_workspaceArchiveTypedReplace [dict get $fields $key] [lrange $path 1 end] $value]
+    return [lreplace $state 1 1 $fields]
+}
+proc ::GX::_workspaceArchiveContextState {savedContext record} {
+    set state [dict get $savedContext workspace_state]
+    if {[dict exists $savedContext history_storage]} {
+        if {[dict get $savedContext history_storage] ne {text archive_record_v1}} {error {Unknown named History storage profile}}
+        set path [nativeWorkspaceDecode [dict get $savedContext history_projection]]
+        if {![llength $path] || [llength $path]>64 || [_workspaceArchiveTypedAt $state $path] ne {null {}}} {error {Invalid named History record placeholder}}
+        # Store the typed record once. Reconstruct the SAME complete state
+        # before the original owner/projection/Resource/transition guards.
+        set state [_workspaceArchiveTypedReplace $state $path $record]
+    }
+    return $state
+}
 proc ::GX::_workspaceArchiveAuxiliaryEncode {adapter auxiliary} {
     if {[dict get $adapter owner] eq {viewer.curve_workbench}} {return [nativeWorkspaceEncode {named cwb_auxiliary} $auxiliary]}
     if {[dict exists $adapter callbacks archive_auxiliary_encode]} {return [uplevel #0 [list {*}[dict get $adapter callbacks archive_auxiliary_encode] $auxiliary]]}
@@ -42,7 +61,8 @@ proc ::GX::scientificHistoryArchiveSave {window name} {
     set record [_workspaceArchiveTypedAt [dict get $snapshot state] $path]
     scientificHistoryValidate [dict get $adapter owner] [nativeWorkspaceScientificDecode $record]
     set auxiliary [_workspaceArchiveAuxiliaryEncode $adapter [historyNative auxiliary [dict get $adapter handle]]]
-    set archiveContext [list object [dict create workspace_state [dict get $snapshot state] workspace_properties [dict get $snapshot properties] history_projection [nativeWorkspaceEncode {array text} $path] channel [list text [datasetPublicationV2DictDefault [dict get $adapter callbacks] channel {}]]]]
+    set contextState [_workspaceArchiveTypedReplace [dict get $snapshot state] $path {null {}}]
+    set archiveContext [list object [dict create workspace_state $contextState workspace_properties [dict get $snapshot properties] history_projection [nativeWorkspaceEncode {array text} $path] history_storage {text archive_record_v1} channel [list text [datasetPublicationV2DictDefault [dict get $adapter callbacks] channel {}]]]]
     return [nativeWorkspaceHistorySave $snapshot $name $record $auxiliary $archiveContext]
 }
 proc ::GX::_workspaceArchiveSourceGuard {provider typedState} {
@@ -50,8 +70,48 @@ proc ::GX::_workspaceArchiveSourceGuard {provider typedState} {
     set refs {};_nativeWorkspaceTypedReferences $typedState refs
     dict for {key reference} $refs {interactiveDocumentResourceInfo $reference}
 }
+# A complete Workspace may retain independently editable domain histories.
+# Capture their live rollback records and the archive's exact redo branches
+# before preparing the single native Workspace transition.
+proc ::GX::_workspaceArchiveChannels {adapter before targetState} {
+    set windows {};set journals {}
+    if {[dict exists $adapter callbacks archive_channels]} {
+        set owner [dict get $adapter owner]
+        set windows [uplevel #0 [list {*}[dict get $adapter callbacks archive_channels] $targetState]]
+        dict for {channel window} $windows {
+            set peer [_scientificHistoryGuard $window]
+            if {![regexp {^[A-Za-z][A-Za-z0-9_]{0,63}$} $channel] ||
+                [dict get $peer callbacks channel] ne $channel || [dict get $peer owner] ne $owner ||
+                [dict get $peer document_id] ne [dict get $before id] ||
+                [dict get $peer document_generation] ne [dict get $before generation] ||
+                ![scientificHistoryViewerEditable $window]} {error {Related History channel is unavailable or busy}}
+            set h [dict get $peer handle]
+            if {[historyNative auxiliary $h] ne {} || [dict exists $peer callbacks capture_aux]} {
+                error {Related History requires an explicit auxiliary archive contract}
+            }
+            set old [_workspaceArchiveEncodeLive $peer $before [historyNative record $h]]
+            set target [_workspaceArchiveTypedAt $targetState [_workspaceArchiveHistoryPath $peer $targetState]]
+            scientificHistoryValidate $owner [nativeWorkspaceScientificDecode $target]
+            dict set journals $channel [list object [dict create old $old target $target]]
+        }
+    }
+    return [list $windows $journals]
+}
+proc ::GX::_workspaceArchiveReplaceChannels {windows journals side} {
+    dict for {channel window} $windows {
+        set record [nativeWorkspaceScientificDecode [dict get [lindex [dict get $journals $channel] 1] $side]]
+        set h [_historyHandle $window]
+        historyNative replace $h $record {} [dict get [historyNative status $h] revision]
+        historyNative flush $h 30000
+        dict set ::GX::ScientificHistory::viewers $window record [historyNative summary $h]
+        dict set ::GX::ScientificHistory::viewers $window accepted_revision [dict get [historyNative status $h] revision]
+        dict set ::GX::ScientificHistory::viewers $window browse_cursor [dict get $record cursor]
+        _historyRefreshSchedule $window
+    }
+}
 proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
     lassign [_workspaceArchiveContext $window] adapter context id
+    if {![scientificHistoryViewerEditable $window]} {error {Finish pending History work/browsing before restoring an archive}}
     set held [nativeWorkspaceMetadata $id]
     if {$review} {
         # Review without Discard side effects. Cancel preserves both timelines.
@@ -65,14 +125,14 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
         }
     }
     lassign [_workspaceArchiveContext $window] adapter context id
-    if {[dict exists $adapter hook_pending] || [dict get $adapter browsing]} {error {Finish pending History work/browsing before restoring an archive}}
+    if {![scientificHistoryViewerEditable $window]} {error {Finish pending History work/browsing before restoring an archive}}
     set before [nativeWorkspaceGet $id]
     if {[dict get $before id] ne [dict get $held id] || [dict get $before generation] ne [dict get $held generation] || [dict get $before revision] ne [dict get $held revision]} {error {Workspace changed during History review}}
     set typed [nativeWorkspaceHistoryGet $id $archive];set fields [lindex $typed 1]
     set savedContext [lindex [dict get $fields context] 1]
     set channel [datasetPublicationV2DictDefault [dict get $adapter callbacks] channel {}]
     if {[dict get $savedContext channel] ne [list text $channel]} {error {Named History belongs to a different active channel}}
-    set targetState [dict get $savedContext workspace_state];set targetProperties [dict get $savedContext workspace_properties]
+    set targetState [_workspaceArchiveContextState $savedContext [dict get $fields record]];set targetProperties [dict get $savedContext workspace_properties]
     set projection [nativeWorkspaceDecode [dict get $savedContext history_projection]]
     if {$projection ne [_workspaceArchiveHistoryPath $adapter $targetState] || ![workspaceNative typed_equal [_workspaceArchiveTypedAt $targetState $projection] [dict get $fields record]]} {error {Named History differs from its retained Workspace projection}}
     _workspaceArchiveSourceGuard [dict get $before provider_id] $targetState
@@ -90,6 +150,8 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
     set identity [_historyIdentity [dict get $adapter owner] $id $channel]
     set relative [file join metadata history [file tail [dict get $adapter path]]]
     set intent [list object [dict create owner [list text [dict get $adapter owner]] history_relative [list text $relative] history_identity [list text $identity] old_record $oldRecord target_record [dict get $fields record] old_auxiliary $oldAuxiliary target_auxiliary [dict get $fields auxiliary]]]
+    lassign [_workspaceArchiveChannels $adapter $before $targetState] peers journals
+    if {[dict size $journals]} {set intent [list object [dict merge [lindex $intent 1] [dict create channels [list object $journals]]]]}
     set handle [_nativeWorkspaceRequire]
     # A cold native store has no in-process scientific-owner admissions yet.
     # Reconsult the existing resource authority (including retired carriers)
@@ -98,11 +160,13 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
     set token [workspaceNative transition_prepare $handle $id [dict get $before generation] [dict get $before revision] $intent]
     set committed 0;set commitStarted 0
     dict set ::GX::ScientificHistory::viewers $window restoring 1
+    dict for {channel peer} $peers {dict set ::GX::ScientificHistory::viewers $peer restoring 1}
     try {
         # Owner validation/restoration occurs before either durable authority is
         # committed. Its existing guard prevents ordinary edits during restore.
         _historyRestore $window [scientificHistoryState $targetRecord] archive
         _historyRestoreAuxiliary $window $targetAuxiliary
+        _workspaceArchiveReplaceChannels $peers $journals target
         set status [historyNative status $h]
         historyNative replace $h $targetRecord $targetAuxiliary [dict get $status revision]
         historyNative flush $h 30000
@@ -119,7 +183,10 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
         # Update only owner projection caches after both authorities are durable.
         # commit may be a native no-op when its projection is already identical.
         _nativeWorkspaceMetadataAdvanced $before [nativeWorkspaceMetadata $id]
-        _historyWorkspaceSave $context
+        if {[dict exists $adapter callbacks archive_adopt]} {
+            dict for {channel peer} $peers {dict set ::GX::ScientificHistory::viewers $peer dirty 0}
+            uplevel #0 [list {*}[dict get $adapter callbacks archive_adopt] $targetState]
+        } else {_historyWorkspaceSave $context}
         _historyRefreshSchedule $window
         return $result
     } on error {message options} {
@@ -127,7 +194,8 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
             if {![catch {
                 historyNative replace $h $priorRecord $priorAuxiliary [dict get [historyNative status $h] revision]
                 historyNative flush $h 30000
-                _historyRestore $window [scientificHistoryState $priorRecord] rollback
+                _workspaceArchiveReplaceChannels $peers $journals old
+                _historyRestore $window [scientificHistoryState $priorRecord] [expr {[dict size $peers] ? "archive_rollback" : "rollback"}]
                 _historyRestoreAuxiliary $window $priorAuxiliary
                 dict set ::GX::ScientificHistory::viewers $window record [historyNative summary $h]
                 dict set ::GX::ScientificHistory::viewers $window accepted_revision [dict get [historyNative status $h] revision]
@@ -137,7 +205,10 @@ proc ::GX::scientificHistoryArchiveRestore {window archive {review 1}} {
             } rollback]} {} else {append message "\nRecovery intent retained: $rollback"}
         }
         return -options $options $message
-    } finally {dict set ::GX::ScientificHistory::viewers $window restoring 0}
+    } finally {
+        dict set ::GX::ScientificHistory::viewers $window restoring 0
+        dict for {channel peer} $peers {dict set ::GX::ScientificHistory::viewers $peer restoring 0}
+    }
 }
 proc ::GX::_workspaceArchiveEncodeLive {adapter snapshot record} {
     set provider [_workspaceProvider [dict get $snapshot provider_id]]
@@ -167,13 +238,29 @@ proc ::GX::_nativeWorkspaceTransitionRecover {handle} {
         # Open the verified actual journal before selecting the coordinator's
         # resolution. P017 correctly rejects opening an existing journal with a
         # different desired initial record; replacement is its supported API.
-        set recovered [historyNative recover $family $identity]
-        set actualRecord [dict get $recovered record]
-        set actualAuxiliary [datasetPublicationV2DictDefault $recovered auxiliary {}]
-        set h [historyNative open $owner $actualRecord $family $identity $actualAuxiliary]
-        try {historyNative replace $h $record $auxiliary [dict get [historyNative status $h] revision];historyNative flush $h 30000} finally {historyNative close $h}
+        _workspaceArchiveRecoverJournal $family $identity $owner $record $auxiliary
+        if {[dict exists $fields channels]} {
+            if {[llength $identity]!=7 || [file tail $family] ne "[dict get $entry workspace].gxh"} {error {Invalid parent for interrupted domain History}}
+            dict for {channel records} [lindex [dict get $fields channels] 1] {
+                if {![regexp {^[A-Za-z][A-Za-z0-9_]{0,63}$} $channel]} {error {Invalid interrupted History channel}}
+                set file "[file rootname $family].$channel.gxh"
+                foreach part [list $file "$file.checkpoint" "$file.lock"] {
+                    if {![catch {file lstat $part st}] && $st(type) eq {link}} {error {Interrupted History channel contains a symlink}}
+                }
+                set domainRecord [nativeWorkspaceScientificDecode [dict get [lindex $records 1] $prefix]]
+                _workspaceArchiveRecoverJournal $file [list {*}$identity channel $channel] $owner $domainRecord {}
+            }
+        }
         workspaceNative transition_finish $handle [dict get $entry token]
     }
+}
+proc ::GX::_workspaceArchiveRecoverJournal {path identity owner record auxiliary} {
+    set recovered [historyNative recover $path $identity]
+    set h [historyNative open $owner [dict get $recovered record] $path $identity [datasetPublicationV2DictDefault $recovered auxiliary {}]]
+    try {
+        historyNative replace $h $record $auxiliary [dict get [historyNative status $h] revision]
+        historyNative flush $h 30000
+    } finally {historyNative close $h}
 }
 proc ::GX::scientificHistoryArchiveMenu {window menu} {
     if {![dict exists $::GX::ScientificHistory::viewers $window]} return

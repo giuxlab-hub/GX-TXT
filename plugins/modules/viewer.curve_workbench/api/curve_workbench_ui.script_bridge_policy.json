@@ -1,0 +1,53 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_ui.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "open",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Opens the actual Workbench top-level, resolves its current Workspace/sketch state and owns the native scene, widgets and source/history callbacks. Ordinary worker provider admission cannot create that desktop lifetime.",
+      "owner_symbol": "::GX::CurveWorkbench::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_ui.tcl",
+        "line": 48,
+        "end_line": 130,
+        "sha256": "691b0fc86f909dc19d2c876d870771af3079316331b1127ebdda4846ceaf2416",
+        "body_sha256": "71d0e4efc7fff2b9795b6ab88a753da4874efd78fd0bcb86ae17e62e827ad45b"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_ui.tcl",
+          "line": 187,
+          "end_line": 399,
+          "sha256": "691b0fc86f909dc19d2c876d870771af3079316331b1127ebdda4846ceaf2416",
+          "body_sha256": "3bc9b7416cd04f2c801b098cd5b272a9c64079a98f0026f33eacb6dc664c6064",
+          "symbol": "::GX::CurveWorkbench::_openWindow"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 10,
+          "end_line": 10,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "458bdfdf1b96efb8a90670dbce2398b44531602436df4c7febbde3cf266910ad",
+          "symbol": "::GX::CurveWorkbench::_session"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_ui.tcl",
+          "line": 16,
+          "end_line": 47,
+          "sha256": "691b0fc86f909dc19d2c876d870771af3079316331b1127ebdda4846ceaf2416",
+          "body_sha256": "a13a2919426583c07ba98f29e927ab1e50e4e4db0b66c042dbb4a72bc286b66a",
+          "symbol": "::GX::CurveWorkbench::_sketchOpenReview"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

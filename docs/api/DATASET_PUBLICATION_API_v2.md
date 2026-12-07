@@ -78,6 +78,15 @@ indices. The Script adapter reshapes before column-major resource encoding;
 changing transport never changes Dataset dimension order. Already shaped
 resources and vector views retain their direct forwarding path.
 
+Python/Octave `write_variable(writer, variable_id, values [, shape])` also accepts
+an omitted or Tcl-empty shape (empty text, cell/list or numeric array). It uses
+the variable's canonical declared writer shape, including scalar and zero-size
+dimensions, through a fixed private CORE query after the execution-owned writer
+check. It does not infer Dataset shape from the supplied array. Nonempty explicit
+shapes retain the original complete-variable shape check and transport. Python
+`None` remains invalid; the Bridge has no generic Tcl null representation.
+These defaults grant no access to another execution's writer or closed writer.
+
 
 ## Publication definition
 
@@ -246,12 +255,36 @@ Both Python and Octave Bridge expose the helper and complete `declare_variable` 
 <a id="dev-055-reviewed-separate-batches"></a>
 ## Reviewed separate batches
 
+For related streamed outputs from Standard Octave modules, call
+`P = gxtxt_publication_v2_next(P, dataset_id, contract, notes)` after writing
+each preceding Dataset. The related writers share the producer, source and
+storage policy from the initial open. Each Dataset retains its own contract,
+variable schema and revision check. This path accepts up to 64 related
+Datasets with distinct IDs and supports same-owner replacement. Structured
+statistical metadata requires its individual publication workflow.
+
+Calling `gxtxt_publication_v2_finalize(P)` commits the group. To include
+the module's declared output files, pass the module's Session output directory
+as the fifth argument to `gxtxt_publication_v2_next`, then write the files
+under their declared names in `P.report_stage`. The bridge owns this managed
+staging directory and enlists the destinations in the Dataset transaction.
+An error or abort preserves previous committed outputs.
+
 `datasetPublicationV2BatchPreflight` and `datasetPublicationV2PublishBatch` accept 1..64 create-only reviewed requests. All output IDs and target paths are checked before any publisher runs; duplicate/existing outputs reject the entire batch. The default publisher is the existing `datasetPublicationV2PublishSeries`. Existing trusted host controllers may pass a command prefix and a reviewed per-request `publication_module` when preserving a specialized producer (for example core.native2d primitive reconstruction provenance). The common catalog transaction owns notification and rollback. Callback controllers must create only the reviewed new outputs and use existing Publication v2, without changing predecessors. A failed batch restores registry bytes and deletes its new registered payloads/metadata.
 
 Python/Octave `publish_series_batch` takes `{series: [ordinary_publish_series_request, ...]}`; result has `atomic`, `output_count`, `dataset_ids`, and ordinary publication receipts with raw paths removed. It shares existing units/schema/provenance validation. Scripts cannot supply a host callback.
 
 <a id="dev093-local-concurrency-and-recovery"></a>
 ## Local concurrency and recovery
+
+A Tcl producer that publishes a derived result can include `expected_source_revisions` in its publication definition. The dictionary maps declared `source_dataset_ids` to the opaque tokens returned by `datasetRevisionToken` for the inputs used in the computation. Prepare and commit both verify the supplied tokens under the Session authority lease. A changed or unavailable source prevents placement of the derived output and its structured metadata. Streaming and hashing still use the ordinary staged writer. Omitting the dictionary preserves the existing publication contract.
+
+In Octave, set `options.expected_source_revisions` to a two-column cell array containing each declared source Dataset ID and its opaque token, in the order used by `options.source_dataset_ids`. Standard Analysis roles requesting `require_source_revision=1` receive a base64-encoded token in `analysis_source.<role>.revision_base64`. The framework captures the token and public source metadata in the same Dataset transaction. Decode it before opening the publisher. An obsolete runtime configuration must be prepared again.
+
+For a single output accompanied by reports, call `P = gxtxt_publication_v2_stage_reports(P, output_dir)` after opening the writer. Write every module-declared report to `P.report_stage` and use the ordinary Finalize or Abort. The verified reports and Dataset commit together through the existing grouped transaction, including for a one-Dataset publication.
+
+
+Single X/Y series requests and individual entries in a series batch accept the same dictionary. Capture each source token before reading its values and coordinates, then pass it with the corresponding source Dataset ID. If a supplied token is stale, the writer refuses the output. In a batch, the transaction rolls back earlier outputs from that batch as well.
 
 `replace_owned=true` also permits a new ID. Prepare records an explicit creating
 or replacing operation; finalize revalidates full revision/producer/namespace and

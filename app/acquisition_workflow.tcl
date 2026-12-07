@@ -40,10 +40,37 @@ proc ::GX::importerSelectionChanged {} {
     acquisitionBrowserDescribe
 }
 
+proc ::GX::importerSessionOpenCheck {} {
+    if {!$::GX::interactiveImportQueue} return
+    if {[acquisitionPrimaryBusy]} {
+        error {Acquisition is running; cancel it or wait for completion before opening a Session.}
+    }
+    set choice $::GX::importerChoice
+    if {[string match builder.* $choice]} {
+        if {[catch {importerBuilderGet [string range $choice 8 end]}]} {
+            error {The selected custom importer is unavailable; select an installed importer before opening or creating a Session.}
+        }
+    } elseif {$choice ne {} && [moduleField $choice kind {}] ne {acquisition}} {
+        error {The selected importer is unavailable; select an installed importer before opening or creating a Session.}
+    }
+}
+
+proc ::GX::importerSessionOpened {} {
+    if {!$::GX::interactiveImportQueue} return
+    # This temporary queue follows the user's current importer, rather than
+    # the importer recorded by an earlier acquisition in the opened Manifest.
+    # Session-specific handler parameters have already loaded normally.
+    if {$::GX::importerChoice eq {}} {set ::GX::importerChoice $::GX::cfg(acquisition_module)}
+    importQueueReset
+    importerSelectionChanged
+    acquisitionBrowserRefresh
+}
+
 proc ::GX::importQueueRefreshFolderButton {} {
     set button .top.nb.acq.batch.bar.folder
     if {![winfo exists $button]} return
-    set enabled [expr {[importerBuilderSelectedId] ne "" || $::GX::cfg(acquisition_module) eq "acq.generic_csv"}]
+    set enabled [expr {[importerBuilderSelectedId] ne "" || $::GX::cfg(acquisition_module) eq "acq.generic_csv" ||
+        [acquisitionHandlerSectionField $::GX::cfg(acquisition_module) group_folders 0]}]
     $button state [expr {$enabled ? "!disabled" : "disabled"}]
 }
 
@@ -57,8 +84,10 @@ proc ::GX::importQueueAddFolder {{directory ""}} {
         set pattern [dict get $d match_regex]
     } elseif {$::GX::cfg(acquisition_module) eq "acq.generic_csv"} {
         set pattern {(?i)\.(csv|tsv|txt|dat)$}
+    } elseif {[acquisitionHandlerSectionField $::GX::cfg(acquisition_module) group_folders 0]} {
+        return [acquisitionHandlerQueueGroupedSources $::GX::cfg(acquisition_module) [list $directory]]
     } else {
-        error "Folder import is available for generic and built importers."
+        error "Folder import is unavailable for the selected importer."
     }
     set added 0
     foreach path [lsort -dictionary [glob -nocomplain -directory $directory *]] {
@@ -126,6 +155,12 @@ proc ::GX::genericCsvBatchClear {} {
 
 proc ::GX::genericCsvBatchAdd {{path ""}} {
     if {$::GX::interactiveImportQueue && $path eq ""} {
+        set module $::GX::cfg(acquisition_module)
+        if {[acquisitionHandlerSectionField $module review_options_proc {}] ne {}} {
+            set path [workspaceOpenFile acquisition_dir -title {Add acquisition source} -filetypes [acquisitionHandlerFileTypes $module]]
+            if {$path eq {}} {return {}}
+            return [acquisitionHandlerQueueGroupedSources $module [list $path]]
+        }
         set path [tk_getOpenFile -filetypes {{{Data files} {.csv .txt .tsv .dat}} {{All files} *}}]
         if {$path eq ""} { return "" }
     }
@@ -216,13 +251,25 @@ proc ::GX::refreshGenericCsvBatchVisibility {} {
 
 proc ::GX::onAcquisitionModuleChanged {} {
     variable importQueueModule
+    variable importerChoice
+    set choice $::GX::cfg(acquisition_module)
+    # A custom CSV definition has its own queue identity while sharing the
+    # generic handler. Do not discard that identity during a control refresh.
+    if {[string match builder.* $importerChoice] && $choice eq {acq.generic_csv}} {set choice $importerChoice}
     if {$::GX::interactiveImportQueue && $importQueueModule ne "" &&
-        $importQueueModule ne $::GX::cfg(acquisition_module)} {
+        $importQueueModule ne $choice} {
         importQueueReset
     }
-    set importQueueModule $::GX::cfg(acquisition_module)
+    set importQueueModule $choice
+    if {$::GX::interactiveImportQueue} {set importerChoice $choice}
     ::GX::onAcquisitionModuleChanged_before_import_queue
     refreshGenericCsvBatchVisibility
+    if {$::GX::interactiveImportQueue} {
+        refreshNativeAcquisitionConfig
+        acquisitionBrowserRefresh
+        acquisitionBrowserDescribe
+        importQueueRefreshFolderButton
+    }
 }
 
 proc ::GX::acquisitionHandlerRefreshBatchLabel {} {
@@ -258,42 +305,56 @@ proc ::GX::manifestStringV2 {} {
 # Final Manifest Format 2 loader follows fixed named predecessors.
 proc ::GX::loadManifestV2 {path} {
     set result [::GX::loadManifestV2_before_import_queue $path]
-    if {$::GX::interactiveImportQueue} { importQueueReset }
+    if {$::GX::interactiveImportQueue} {
+        importQueueReset
+        # Explicit configuration imports choose their recorded handler. Opening
+        # a Session preserves the interactive importer at Session completion.
+        if {([info exists ::GX::importerConfigurationLoad] && $::GX::importerConfigurationLoad) ||
+            ([info exists ::GX::modulePreviewLoadContext] &&
+             [dict get $::GX::modulePreviewLoadContext purpose] eq {configuration})} {
+            set ::GX::importerChoice $::GX::cfg(acquisition_module)
+            importerSelectionChanged
+            acquisitionBrowserRefresh
+        }
+    }
     return $result
 }
 
-proc ::GX::importQueuePruneSuccessful {} {
+proc ::GX::importQueuePruneSuccessful {{render 1}} {
     variable genericCsvBatchCount
     variable genericCsvBatchResult
-    variable genericCsvBatch
-    set survivors {}
-    set removed 0
-    for {set i 1} {$i <= $genericCsvBatchCount} {incr i} {
-        set status [expr {[info exists genericCsvBatchResult($i,status)] ? $genericCsvBatchResult($i,status) : "Pending"}]
-        if {$status eq "Imported"} {
-            incr removed
-        } else {
-            lappend survivors [list $status [expr {[info exists genericCsvBatchResult($i,message)] ? $genericCsvBatchResult($i,message) : ""}]]
+    set retained {}
+    set next 0
+    for {set row 1} {$row <= $genericCsvBatchCount} {incr row} {
+        if {[info exists genericCsvBatchResult($row,status)] &&
+            $genericCsvBatchResult($row,status) eq {Imported}} continue
+        dict set retained $row [incr next]
+    }
+    set removed [expr {$genericCsvBatchCount-$next}]
+    if {!$removed} {
+        if {$render} {catch {genericCsvBatchRender}}
+        return 0
+    }
+
+    # One row map keeps all descriptors, Variable maps and diagnostics aligned.
+    # Publish only the final queue so Tk never renders the intermediate rows.
+    foreach name {genericCsvBatch genericCsvBatchVar genericCsvBatchVarCount genericCsvBatchResult} {
+        upvar #0 ::GX::$name state
+        set rows {}
+        foreach {key value} [array get state] {
+            set parts [split $key ,]
+            set row [lindex $parts 0]
+            if {[dict exists $retained $row]} {
+                lset parts 0 [dict get $retained $row]
+                lappend rows [join $parts ,] $value
+            }
         }
+        array unset state *
+        array set state $rows
+        unset rows
     }
-    for {set i $genericCsvBatchCount} {$i >= 1} {incr i -1} {
-        if {[info exists genericCsvBatchResult($i,status)] && $genericCsvBatchResult($i,status) eq "Imported"} {
-            genericCsvBatchRemove $i
-        }
-    }
-    array unset genericCsvBatchResult *
-    for {set j 1} {$j <= $genericCsvBatchCount} {incr j} {
-        catch {unset genericCsvBatch($j,acquisition_status)}
-        catch {unset genericCsvBatch($j,acquisition_message)}
-    }
-    set i 0
-    foreach state $survivors {
-        incr i
-        lassign $state status message
-        if {$status ne "Pending"} { genericCsvBatchRecord $i $status $message }
-    }
-    catch {genericCsvBatchRender}
-    catch {genericCsvBatchRefreshImportButton}
+    set genericCsvBatchCount $next
+    if {$render} {catch {genericCsvBatchRender}}
     return $removed
 }
 
@@ -301,13 +362,17 @@ proc ::GX::genericCsvBatchImportIntoCurrentSessionSync {} {
     variable currentSession
     variable genericCsvBatchResult
     variable acquisitionHandlerBatchLastReport
+    if {$::GX::CsvBatchPreparation::parallel} {error {CSV acquisition is already active}}
+    set acquisitionHandlerBatchLastReport {}
     if {!$::GX::interactiveImportQueue} {
         return [::GX::genericCsvBatchImportIntoCurrentSessionSync_before_import_queue]
     }
     if {$currentSession eq "" || ![file isdirectory $currentSession]} {
         error "Create or open a Session before importing Datasets."
     }
-    loadDatasetRegistry $currentSession
+    set session [file normalize $currentSession]
+    set token [interactiveDocumentSessionToken]
+    loadDatasetRegistry $session
     set rows [genericCsvBatchPendingEnabledRows]
     if {![llength $rows]} { return $currentSession }
     set ready {}
@@ -319,7 +384,8 @@ proc ::GX::genericCsvBatchImportIntoCurrentSessionSync {} {
             lappend ready $row
         }
     }
-    if {[llength $ready]} { genericCsvBatchRunRows $currentSession $ready }
+    if {[llength $ready]} {genericCsvBatchRunRows $session $ready}
+    if {![_genericCsvBatchSessionCurrent $session $token]} {return $session}
     dict for {row reason} $rejected { genericCsvBatchRecord $row Failed $reason }
     set reports {}
     foreach row $rows {
@@ -327,8 +393,8 @@ proc ::GX::genericCsvBatchImportIntoCurrentSessionSync {} {
         set message $genericCsvBatchResult($row,message)
         lappend reports "Import row $row $status: $message"
     }
-    writeManifest [file join $currentSession metadata manifest.ini]
-    set logPath [file join $currentSession logs pipeline.log]
+    writeManifest [file join $session metadata manifest.ini] 1
+    set logPath [file join $session logs pipeline.log]
     file mkdir [file dirname $logPath]
     set log [open $logPath a]
     fconfigure $log -encoding utf-8 -translation lf

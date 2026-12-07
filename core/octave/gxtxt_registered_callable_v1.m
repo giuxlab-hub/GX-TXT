@@ -3,7 +3,9 @@ function gxtxt_registered_callable_v1(function_handle, cfg)
 % SPDX-License-Identifier: GPL-3.0-or-later
   payload = jsondecode(gxtxt_ini_get(cfg, 'registered_callable.payload_json', ''));
   handle = gxtxt_callback_register(function_handle);
+  primary_error = [];
   unwind_protect
+   try
     result = gxtxt_api_call(gxtxt_ini_get(cfg, 'registered_callable.consumer_api', ''), ...
       gxtxt_ini_get(cfg, 'registered_callable.consumer_operation', ''), {handle, payload});
     receipt = struct('format', 'gxtxt.registered_callable_result.v1');
@@ -26,8 +28,25 @@ function gxtxt_registered_callable_v1(function_handle, cfg)
     unwind_protect_cleanup
       fclose(fd);
     end_unwind_protect
+   catch err
+    primary_error = err;
+    rethrow(err);
+   end_try_catch
   unwind_protect_cleanup
-    gxtxt_callback_release(handle);
+    try
+      gxtxt_callback_release(handle);
+    catch cleanup_error
+      if (isempty(primary_error)), rethrow(cleanup_error); endif
+      % Cleanup must not replace the original consumer/callback exception.
+      % Diagnostics are secondary, and even a closed diagnostic stream cannot
+      % obscure the original identifier, message and stack being unwound.
+      try
+        fprintf(2, 'GXTXT:ScriptCallback:CleanupFailure: %s: %s\n', ...
+          cleanup_error.identifier, cleanup_error.message);
+        fflush(2);
+      catch
+      end_try_catch
+    end_try_catch
   end_unwind_protect
 endfunction
 

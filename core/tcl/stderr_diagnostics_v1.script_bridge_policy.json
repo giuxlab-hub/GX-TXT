@@ -1,0 +1,441 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/stderr_diagnostics_v1.tcl",
+  "operations": [
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "status",
+      "reason": "Returns the desktop diagnostic collector configuration, absolute log_directory, helper PID/generation, IPC state and cross-process counters. It is not filtered by Script Job or Session ownership; ordinary scientific execution does not grant this full global diagnostic/configuration projection.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read",
+      "reason": "Launches a native read over the global retained STDERR log directory, accepting only cursor/limit/max_bytes rather than an owned Job/Session predicate. Records can belong to unrelated desktop processes or scientific owners; a scientific worker grant cannot authorize that complete diagnostic stream.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "meta",
+      "reason": "Launches a native scan of the host diagnostic directory and returns its retained file device/inode/size/modified identities. This exact host storage inventory is unfiltered by Script Job/Session and does not describe a worker-owned managed resource.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export",
+      "reason": "Accepts a native diagnostic record selection and caller destination pathname, then writes a host export of retained diagnostic records. The raw destination and global captured-stream access are not worker-owned resource/publication grants.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "request",
+      "reason": "Reads status/results for a token in the process-local native diagnostics task map, including read/export results over the global host logs. The token has no transferable Script Job/Session ownership receipt, and passing a guessed string cannot authorize another host task.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cancel",
+      "reason": "Looks up a process-local native diagnostic task and changes its cancellation flag at the native mutation boundary. This map is owned by the host collector and has no Script Job/Session ownership argument; foreign process task IDs are not script capabilities.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "subscribe",
+      "reason": "Retains a caller Tcl command prefix in the global diagnostic subscribers map and later invokes it via uplevel on the host event loop. Shared Bridge data do not transport executable Tcl prefixes or ownership of this GUI/collector subscription lifetime.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "unsubscribe",
+      "reason": "Removes a token from the process-local global diagnostic subscribers map and may cancel its shared timer. The token identifies a host callback lifetime rather than a per-Script CallbackHandle, so a worker string cannot authorize subscription retirement.",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "info",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The exact info selector accepts no arguments and returns only literal API schema/build identifier, payload limit, capture_default=off, fixed numeric configuration defaults and operation names. It does not read the configured log directory, collect live status, load/start native diagnostics, retain callbacks or access captured records. Existing installed_metadata invokes only this fixed info selector and explicitly converts integer/default/list fields. Returned operation names do not register or authorize capture/configure/read/export/subscribe; actual public refusals remain proven.",
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "body_sha256": "24ac90959e6ec974604c2bab168d05aaedc44498a49cc0bd547561a6be53b37c",
+      "function_sha256": "5abd9c5b7d5d02b9172efbfde3bc3a1a487f9b6feb574710e0fac93c97ee714a",
+      "signature": "proc ::GX::stderrDiagnostics {operation args} {",
+      "guarded_public_alternative": {
+        "api_id": "STDERR_DIAGNOSTICS_API_v1",
+        "api_version": 1,
+        "provider_id": "stderr_diagnostics",
+        "operation": "info",
+        "arguments": [],
+        "binding_source": {
+          "path": "core/script_bindings/installed_metadata.py",
+          "line": 20,
+          "sha256": "ac133c9725f8ab9db813372c54bc3425a3a2cb5b9cd25d1ddd72e2f39a2c7ff8",
+          "source_text": "def invoke_api(host, api_id, operation, args):"
+        },
+        "fixed_owner_call": {
+          "path": "core/script_bindings/installed_metadata.py",
+          "line": 33,
+          "sha256": "ac133c9725f8ab9db813372c54bc3425a3a2cb5b9cd25d1ddd72e2f39a2c7ff8",
+          "source_text": "        result = host.as_dict(host.call(\"::GX::stderrDiagnostics\", \"info\"))"
+        },
+        "full_raw_contract_equivalence": false,
+        "equivalence_scope": "Fixed inert info selector call with explicit typed metadata conversion; no equivalence to the full dispatcher or other selectors/collector authority."
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "line": 112,
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "source_text": "        info {"
+        },
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "line": 114,
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "source_text": "            return [dict create schema gxtxt.stderr_api.v1 api_version 1 native_build_id dev111.p026.stderr.v1 max_payload_bytes 32768 capture_default off config_defaults [dict create max_file_bytes 10485760 max_files 5 ring_bytes 8388608] operations {info status start configure stop emit read meta export request cancel subscribe unsubscribe cleanup_preview cleanup}]"
+        },
+        {
+          "path": "core/script_bindings/installed_metadata.py",
+          "line": 32,
+          "sha256": "ac133c9725f8ab9db813372c54bc3425a3a2cb5b9cd25d1ddd72e2f39a2c7ff8",
+          "source_text": "    if api_id == \"STDERR_DIAGNOSTICS_API_v1\" and operation == \"info\":"
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        },
+        "original_before": {
+          "path": "evidence/installed_metadata_before01/RESULT.json",
+          "sha256": "0d59cdcff907c87caef24420bcb164b9c17c95883e5fb286f43b41179139a3f3"
+        },
+        "original_after": {
+          "path": "evidence/installed_metadata_after01/RESULT.json",
+          "sha256": "78a1835c5dc28bf9de541b18d2e3eef4c37fa2bebd89cf172bcb9e67f2113d20"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0802"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cleanup",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        },
+        {
+          "path": "core/diagnostics/adapter.cpp",
+          "sha256": "1fed72f89da8b8cfaac9df90a25be1238578006481ae3c951905b2fcd2fe9960",
+          "expected_postimage_match": true,
+          "line": 192,
+          "end_line": 242,
+          "symbol": null
+        },
+        {
+          "path": "core/diagnostics/adapter.cpp",
+          "sha256": "1fed72f89da8b8cfaac9df90a25be1238578006481ae3c951905b2fcd2fe9960",
+          "expected_postimage_match": true,
+          "line": 875,
+          "end_line": 888,
+          "symbol": null
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics cleanup previewGuards; native selector requires one list of at most100 distinct bounded numeric-colon guards; returns the original asynchronous task token, not a synchronous cleanup certificate.",
+      "reason": "Operates only on configured diagnostics managed files under the original directory and writer/snapshot locks. Validates complete records and all exact preview guards before mutation; rechecks each candidate before unlink and fsyncs directory. Cancellation is honored before original mutation boundary and partial removals remain in original task facts. This is collector-storage maintenance authority, not arbitrary delete-path or per-Job capability; no universal drain requirement is added.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-09",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "cleanup"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cleanup_preview",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        },
+        {
+          "path": "core/diagnostics/adapter.cpp",
+          "sha256": "1fed72f89da8b8cfaac9df90a25be1238578006481ae3c951905b2fcd2fe9960",
+          "expected_postimage_match": true,
+          "line": 192,
+          "end_line": 242,
+          "symbol": null
+        },
+        {
+          "path": "core/diagnostics/adapter.cpp",
+          "sha256": "1fed72f89da8b8cfaac9df90a25be1238578006481ae3c951905b2fcd2fe9960",
+          "expected_postimage_match": true,
+          "line": 875,
+          "end_line": 888,
+          "symbol": null
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics cleanup_preview; no selector arguments; returns original asynchronous maintenance task token.",
+      "reason": "Uses the original configured directory, managed filenames and writer/snapshot locks, bounded file enumeration and complete record parsing. Returns original file guard/record facts through the existing task owner without deleting. Nonmutating preview still observes collector-wide retained storage, not a caller-Job projection or metadata info alias.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-10",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "cleanup_preview"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configure",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics configure ?configDict?; omitted uses retained configured value; supplied dictionary passes original _validate. Returns original status/configuration result or error.",
+      "reason": "Cold branch updates process-local configured/status without loading native. Loaded branch calls original native configure and may restart desired capture; schedules original transition/subscriber tick as applicable. The directory is a future configured collector destination, not an arbitrary file-read selector. Preserve exact current global collector/timer ownership, no GUI waiver or new worker config grant.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-11",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "configure"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "emit",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics emit originDict bytearray; exactly two selector arguments. Returns accepted0/reasonoff when desired capture is off, otherwise original native emit result/errors.",
+      "reason": "Off branch is explicit refusal; enabled branch adds bytes with origin metadata to the original process-global diagnostics stream. It neither invokes a caller Tcl callback nor behaves like subscribe/read. Any future worker producer facet needs original admitted collector origin and bounded byte-array ownership, not a generic callback/path exclusion.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-12",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "emit"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "start",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics start ?configDict?; a supplied configDict passes original _validate. Omission uses the retained configured value without revalidation by this selector; start requires nonempty log_directory. Returns the original native/start status result or error.",
+      "reason": "Ensures original native collector, starts capture with actual configured storage/IPC, sets desired1 and schedules its existing transition/subscriber tick. This is original collector lifecycle and ownership, not fixed info metadata or an arbitrary GUI requirement.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-13",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "start"
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "stop",
+      "decision": "HOST_ONLY",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/stderr_diagnostics_v1.tcl",
+        "line": 104,
+        "end_line": 180,
+        "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853"
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/stderr_diagnostics_v1.tcl",
+          "sha256": "f30728bb6bded10b0cf602ea6116410e69c15be972225134f89db4959164e853",
+          "expected_postimage_match": true,
+          "line": 104,
+          "end_line": 180,
+          "symbol": "::GX::stderrDiagnostics"
+        }
+      ],
+      "raw_contract_scope": "stderrDiagnostics stop; no arguments; returns original cold status or native stop result.",
+      "reason": "Sets desired0, cancels shared collector timer/transition, uses native stop if loaded or original cold status otherwise, schedules stopping transition when needed and notifies retained subscribers through the original owner. Exact shared capture/callback lifetime is required; no global descendant-drain claim or new cancellation capability.",
+      "guarded_public_alternative": null,
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-14",
+      "owner_symbol": "::GX::stderrDiagnostics",
+      "owner_declaration": "proc ::GX::stderrDiagnostics {operation args} {",
+      "owner_dispatch_selector": "stop"
+    }
+  ]
+}

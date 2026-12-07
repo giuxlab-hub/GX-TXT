@@ -177,7 +177,13 @@ proc ::GX::datasetPreviewResolveViewer {mediaType format contract path {datasetI
         catch {set preference [configurationGet viewers.$class]}
     }
     set preference [string trim $preference]
+    # Persisted old preferences pass the same admission as newly edited ones.
+    # A malformed reserved token must never reach external process launch.
+    set preference [configurationViewerAssociationValidate $preference]
     if {[regexp {^gxtxt:([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)$} $preference -> moduleId viewerId]} {
+        viewerRequireProvider $moduleId $viewerId
+        if {![moduleIsEnabled $moduleId]} {error "Configured Viewer module '$moduleId' is disabled; enable it in Configuration > Modules or change the Viewer association."}
+        if {![viewerProviderEnabled $moduleId $viewerId]} {error "Configured Viewer '$moduleId/$viewerId' is disabled; enable its presentation or change the Viewer association."}
         return [dict create class $class mode viewer module_id $moduleId viewer_id $viewerId]
     }
     if {$preference eq "internal"} { return [dict create class $class mode preview] }
@@ -229,6 +235,8 @@ proc ::GX::datasetPreviewConfiguredOpenCommand {mediaClass {systemOnly 0}} {
     if {!$systemOnly && [llength [info commands ::GX::configurationGet]] &&
         ![catch {set configured [configurationGet viewers.$mediaClass]}] &&
         $configured ne "" && $configured ni {auto system internal}} {
+        set configured [configurationViewerAssociationValidate $configured]
+        if {[string match {gxtxt:*} $configured]} {error {A GX-TXT Viewer token must be opened through its Viewer provider, not an external command.}}
         # Viewer associations use argv-prefix lists, matching the established
         # Dataset Preview setting contract. Never invoke a shell here.
         return $configured
@@ -311,6 +319,9 @@ proc ::GX::datasetPreviewOpenCurrent {} {
         set message "No system opener is available. Configure the $cls association in Configuration > Viewers."
         if {[llength [info commands tk_messageBox]]} { tk_messageBox -icon error -title "GX-TXT" -message $message } else { error $message }
         return
+    }
+    if {[auto_execok [lindex $command 0]] eq {}} {
+        error "Configured $cls opener '[lindex $command 0]' is unavailable. Check Configuration > Viewers and the executable path."
     }
     if {[catch {exec {*}$command $path &} err]} {
         if {[llength [info commands tk_messageBox]]} { tk_messageBox -icon error -title "GX-TXT" -message "Could not open the file with the system application:\n$err" } else { error $err }

@@ -4,6 +4,7 @@ this_file = mfilename('fullpath');
 runtime_dir = fileparts(this_file);
 package_root = fileparts(fileparts(fileparts(fileparts(runtime_dir))));
 addpath(runtime_dir);
+addpath(fullfile(package_root, 'core', 'octave'));
 for directory = {'analysis', 'graphics', 'io', 'units', 'util', 'cache'}
   addpath(fullfile(package_root, 'core', 'octave', directory{1}));
 endfor

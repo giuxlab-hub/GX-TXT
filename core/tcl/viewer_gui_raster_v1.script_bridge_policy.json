@@ -1,0 +1,318 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_raster_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterBind",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads a canonical Dataset selection from a live Viewer control and mounts it into that instance raster viewport. The selector value and viewport lifetime are host GUI state; canonical Dataset/raster operations remain owned separately.",
+      "owner_symbol": "::GX::viewerGuiDesignRasterBind",
+      "owner_signature": "window component selector",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 32,
+        "end_line": 39,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+        "body_sha256": "0a6099f32d9097aff840e0b7002af8a608048401a94b034bace22f20ef5e6a80"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 32,
+          "end_line": 39,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "body_sha256": "0a6099f32d9097aff840e0b7002af8a608048401a94b034bace22f20ef5e6a80",
+          "symbol": "::GX::viewerGuiDesignRasterBind"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 36,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "set dataset $::GX::ViewerGui::values($window,$selector)",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterDescribe",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Queries the raster scene/object tokens retained in the live Viewer raster_slots and bindings tables. The exact result depends on host viewport allocations rather than a portable Dataset-only raster descriptor.",
+      "owner_symbol": "::GX::viewerGuiDesignRasterDescribe",
+      "owner_signature": "window component",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 273,
+        "end_line": 286,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+        "body_sha256": "ca5da30eea85e19f742a384cc25895f771215f103d93e621efae68eb264e99f8"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 273,
+          "end_line": 286,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "body_sha256": "ca5da30eea85e19f742a384cc25895f771215f103d93e621efae68eb264e99f8",
+          "symbol": "::GX::viewerGuiDesignRasterDescribe"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 275,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $component] || [dict get $::GX::ViewerGui::instances $window bindings $component kind] ne {raster}} {return [dict create status unbound content_kind raster]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 276,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 171,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "set runtime [dict get $::GX::ViewerGui::instances $window raster_slots $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterTool",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the live Viewer raster runtime and changes the native viewport canvas tool. Its canvas/widget handle and interactive tool state belong to the GUI event loop.",
+      "owner_symbol": "::GX::viewerGuiDesignRasterTool",
+      "owner_signature": "window component tool",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 175,
+        "end_line": 178,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+        "body_sha256": "ff6fb8b1f6e7278a473b66994342266ecfb7bf98afabe9e114e357ecd84ae6e0"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 175,
+          "end_line": 178,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "body_sha256": "ff6fb8b1f6e7278a473b66994342266ecfb7bf98afabe9e114e357ecd84ae6e0",
+          "symbol": "::GX::viewerGuiDesignRasterTool"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 170,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $component] || [dict get $::GX::ViewerGui::instances $window bindings $component kind] ne {raster}} {error {Bind a canonical raster Dataset before using image tools}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 171,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "set runtime [dict get $::GX::ViewerGui::instances $window raster_slots $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches a declared live raster action, including anchored editor/panel open/apply/cancel and viewport changes, under the Viewer semantic guard. The current form/widget bindings and GUI lifetime are required authority.",
+      "owner_symbol": "::GX::viewerGuiDesignRasterCommand",
+      "owner_signature": "window component command",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 179,
+        "end_line": 191,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+        "body_sha256": "5ac0fd66e71fe32ba33205c1fc9e6a616c6c06ba8a4e5aeae0e13b5470dd07cc"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 179,
+          "end_line": 191,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "body_sha256": "5ac0fd66e71fe32ba33205c1fc9e6a616c6c06ba8a4e5aeae0e13b5470dd07cc",
+          "symbol": "::GX::viewerGuiDesignRasterCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 181,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "_viewerGuiRasterCommandValidate [dict get $::GX::ViewerGui::instances $window design] $component $command",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterToolChecked",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Queries the active tool of the canvas resolved from the Viewer raster runtime. This is interactive viewport state requiring a live widget/instance rather than inert raster metadata.",
+      "owner_symbol": "::GX::viewerGuiDesignRasterToolChecked",
+      "owner_signature": "window component tool",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 22,
+        "end_line": 25,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+        "body_sha256": "51119aeb2582dc27490d3c33ea24e11de9e544ab95d709a6ee29465c363cb3bf"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 22,
+          "end_line": 25,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "body_sha256": "51119aeb2582dc27490d3c33ea24e11de9e544ab95d709a6ee29465c363cb3bf",
+          "symbol": "::GX::viewerGuiDesignRasterToolChecked"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 170,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $component] || [dict get $::GX::ViewerGui::instances $window bindings $component kind] ne {raster}} {error {Bind a canonical raster Dataset before using image tools}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_raster_v1.tcl",
+          "line": 171,
+          "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04",
+          "source_text": "set runtime [dict get $::GX::ViewerGui::instances $window raster_slots $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignRasterToolBindings",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiDesignRasterToolBindings",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/raster_tool_bindings dispatches to ::GX::viewerGuiDesignRasterToolBindings through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_raster_v1.tcl",
+        "line": 5,
+        "sha256": "070c1dc069a05896d9fad2cf0e202bb632185a6bcb10c5c668a7f7ff7209bd04"
+      },
+      "body_sha256": "6b5e9ec18fbf977b5f43c02bee8e72fd0313fc64262f8e7cd366d39c3106e14b",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "raster_tool_bindings",
+        "arguments": [
+          {
+            "name": "design",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "raster_tool_bindings",
+          "arguments": [
+            {
+              "name": "design",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

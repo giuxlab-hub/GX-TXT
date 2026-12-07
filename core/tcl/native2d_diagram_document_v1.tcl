@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_diagram_document_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive Native2D geometry contract for discrete symbol/port diagrams.
 # Interactive Document remains the sole persistent authority. Geometry is a

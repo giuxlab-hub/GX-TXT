@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_cad_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive GUI-host CAD context in the established NATIVE2D_API_v1 family.
 # Document-scoped NATIVE_2D_GEOMETRY_API_v1 keeps its own token/unit authority.
@@ -12,6 +13,8 @@ proc ::GX::native2DCadApiInfo {} {
     dict set info advanced_tools_host_only 1
     dict set info cad_raw_pointers 0
     dict set info cad_scientific_authority Native2D.C
+    dict set info canvas [native2DCanvasApiInfo]
+    dict set info host_commands [concat [dict get $info host_commands] [dict get [native2DCanvasApiInfo] host_commands]]
     return $info
 }
 proc ::GX::native2DCadCreate {scene {selectionSet 0} {owner {}}} {

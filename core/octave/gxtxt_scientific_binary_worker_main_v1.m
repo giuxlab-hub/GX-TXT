@@ -58,7 +58,8 @@ function v=decode(node,workspace,execution_workspace,depth)
       v=gxtxt_binary_resource_v1('read',source,node.descriptor);
     case 'cell'
       raw=node.items;if(!iscell(raw)),raw=num2cell(raw);endif
-      v=cell(1,numel(raw));for k=1:numel(raw),v{k}=decode(raw{k},workspace,execution_workspace,depth+1);endfor
+      dims=[1,numel(raw)];if(isfield(node,'shape')),dims=cell_dimensions(node.shape,numel(raw),1000000);endif
+      v=cell(dims);for k=1:numel(raw),v{k}=decode(raw{k},workspace,execution_workspace,depth+1);endfor
     case 'struct'
       v=struct();names=fieldnames(node.fields);for k=1:numel(names),v.(names{k})=decode(node.fields.(names{k}),workspace,execution_workspace,depth+1);endfor
       if(isfield(v,'__gxtxt_complex__')),v=complex(v.real,v.imaginary);
@@ -73,10 +74,20 @@ function node=encode(v,workspace,depth)
     node=struct('kind','struct','fields',fields);
   elseif(iscell(v))
     items=cell(1,numel(v));for k=1:numel(v),items{k}=encode(v{k},workspace,depth+1);endfor;node=struct('kind','cell','items',{items});
+    dims=size(v);
+    if(numel(dims)<=16&&numel(v)<=1000000&&(!isempty(v)||(all(dims<=1000000)&&prod(dims(dims!=0))<=1000000)))
+      node.shape=cell_dimensions(dims,numel(v),1000000);
+    endif
   elseif(ischar(v)),node=struct('kind','text','value',v);
   elseif(islogical(v)&&isscalar(v)),node=struct('kind','logical','value',v);
   elseif(isa(v,'double')&&isscalar(v)&&isreal(v)),node=struct('kind','number','value',sprintf('%.17g',v));
   elseif(isnumeric(v)||islogical(v))
     node=struct('kind','binary','descriptor',gxtxt_binary_resource_v1('write',workspace,v));
   else,error('GXTXT:ScientificTransport:Result','unsupported scientific result');endif
+endfunction
+function dims=cell_dimensions(shape,count,limit)
+  if(!isnumeric(shape)||!isreal(shape)||numel(shape)<2||numel(shape)>16),error('GXTXT:ScientificTransport:Shape','cell shape requires2..16 integer dimensions');endif
+  dims=double(shape(:).');
+  if(any(!isfinite(dims))||any(dims<0)||any(dims!=fix(dims))||prod(dims)!=count||count>limit),error('GXTXT:ScientificTransport:Shape','cell shape/item count mismatch or limit');endif
+  if(count==0&&(any(dims>limit)||prod(dims(dims!=0))>limit)),error('GXTXT:ScientificTransport:Shape','empty cell shape exceeds dimension/index limit');endif
 endfunction

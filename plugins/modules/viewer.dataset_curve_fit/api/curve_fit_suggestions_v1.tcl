@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_suggestions_v1.script_bridge_policy.json
 # Read-only source/model advice through the existing exact input worker and
 # public Numeric/CORE authorities. No Workspace or accepted result is created.
 # SPDX-License-Identifier: GPL-3.0-or-later

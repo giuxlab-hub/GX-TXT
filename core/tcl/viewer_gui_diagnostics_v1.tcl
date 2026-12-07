@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_diagnostics_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Typed archive/lifecycle adapter. Filtering, search, classification and display
 # policy belong to the authored C++ Viewer; no arbitrary file/Tcl access is given.
 namespace eval ::GX::ViewerDiagnostics {variable forms {}}

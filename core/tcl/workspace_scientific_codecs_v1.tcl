@@ -196,8 +196,9 @@ proc ::GX::nativeWorkspaceShapeDecode {shape typed {depth 0}} {
             if {[dict exists $::GX::WorkspaceScientificCodec::decoders $contract]} {return [uplevel #0 [list {*}[dict get $::GX::WorkspaceScientificCodec::decoders $contract] $typed]]}
             return [nativeWorkspaceDecode $typed]
         }
-        number_or_symbol {
-            if {$actual eq {real} || ($actual eq {text} && $value in $contract)} {return $value}
+        number_or_symbol - number_or_symbol_ci {
+            set symbol [expr {$kind eq {number_or_symbol_ci} ? [string tolower [string trim $value]] : $value}]
+            if {$actual eq {real} || ($actual eq {text} && $symbol in $contract)} {return $value}
             error {Scientific numeric/symbol field differs from its declared contract}
         }
         text - int - real - bool - null {
@@ -272,7 +273,7 @@ proc ::GX::_nativeWorkspacePlotAxisDecode {typed} {
     x_error {named plot_error} y_error {named plot_error}
     band {record {lower_variable_id text upper_variable_id text draw_center bool}}
     bar_bounds {record {lower_variable_id text upper_variable_id text}}
-    bar_width real bar_baseline real histogram_bins {number_or_symbol {auto}} histogram_normalization text
+    bar_width {number_or_symbol_ci {{} auto}} bar_baseline {number_or_symbol_ci {{} auto}} histogram_bins {number_or_symbol_ci {auto}} histogram_normalization text
     box_whisker_iqr real box_show_outliers bool
     cell_field {record {schema text nodes_dataset_id text node_id_variable_id text x_variable_id text y_variable_id text cell_id_variable_id text node_variable_ids {array text} scalar_variable_id text}}
 }}
@@ -307,10 +308,11 @@ proc ::GX::_nativeWorkspacePlotPresentationAxesDecode {typed} {
 }
 ::GX::nativeWorkspaceCodecDecodeRegister ::GX::_nativeWorkspacePlotPresentationAxesEncode ::GX::_nativeWorkspacePlotPresentationAxesDecode
 ::GX::nativeWorkspaceShapeRegister plot_native_presentation_values {record {
-    schema text graphics {map text} legend {map text}
+    schema text graphics {map text} legend {map text} camera {map text}
     axes {codec ::GX::_nativeWorkspacePlotPresentationAxesEncode}
     panels {map {codec ::GX::_nativeWorkspacePlotPresentationAxesEncode}}
     layout {map text} plot_config {map text}
+    series_styles {map {record {color text line_style text}}}
 }}
 proc ::GX::_nativeWorkspacePlotPresentationEncode {presentation} {
     if {![dict exists $presentation schema] || [dict get $presentation schema] ne {GXTXT_NATIVE_GRAPH_PRESENTATION_v1}} {error {Unsupported native Plot Workspace presentation schema}}
@@ -327,6 +329,12 @@ proc ::GX::_nativeWorkspacePlotPresentationDecode {typed} {
 ::GX::nativeWorkspaceShapeRegister comparison_configuration {record {schema text sources {array {named comparison_source}} mode text normalization text offset real denominator_floor real interpolation text domain text single_source_consultation bool}}
 ::GX::viewerWorkspaceCodecRegister domains comparison_forms [list ::GX::_viewerWorkspaceShapeEncode {map {record {sources {array {named comparison_source}}}}}]
 ::GX::nativeWorkspaceShapeRegister plot_spec {record {schema text graph_type text graph_id text title text multi_panel bool defaults {record {style {named plot_style}}} panels {array {record {id text title text axes {map {named plot_axis}} series {array {named plot_series}} annotations {array {named plot_annotation}}}}} output {map text} native_presentation {named plot_native_presentation} comparison {named comparison_configuration}}}
+# Shared validated XYZ PlotSpec shape; the Viewer retains its original alias.
+::GX::nativeWorkspaceShapeRegister plot_xyz_spec {record {
+    schema text graph_type text graph_id text title text dataset_id text
+    x_variable_id text y_variable_id text z_variable_id text family_variable_id text color_variable_id text
+    config {map text} axes {map {named plot_axis}} native_presentation {named plot_native_presentation}
+}}
 ::GX::nativeWorkspaceShapeRegister plot_binding {record {kind text spec {named plot_spec} context {map text} visibility {map {map bool}} view_axes {array {record {panel_id text axis text limits {array real} scale text direction text}}}}}
 ::GX::viewerWorkspaceCodecRegister bindings plot [list ::GX::_viewerWorkspaceShapeEncode {named plot_binding}]
 proc ::GX::_viewerWorkspaceBindingsDecode {typed} {
@@ -350,7 +358,8 @@ proc ::GX::_viewerWorkspaceBindingsDecode {typed} {
 ::GX::nativeWorkspaceShapeRegister native_point_mask {record {api_id text base_selected bool regions {array {named native_selection_region}} manual_rows {map int}}}
 ::GX::nativeWorkspaceShapeRegister native_comparison_frame {record {schema_version int method text reference_units {array text} target_units {array text} output_units {array text} reference_matrix {array real} target_matrix {array real}}}
 ::GX::nativeWorkspaceShapeRegister native_sketch_definition {record {
-    family text controls {array {array real}} matrix {array real} parts {array {record {definition {named native_sketch_definition} reversed bool}}}
+    family text controls {array {array real}} matrix {array real} part_identity_counter int
+    parts {array {record {definition {named native_sketch_definition} reversed bool part_id int direction {named native_direction}}}}
     nodes {array int} closed bool tolerance real radius_x real radius_y real rotation real angle_start real angle_sweep real
     tangents {array {tuple {int {array real} {array real}}}} segments {array {record {family text first int last int}}}
 }}
@@ -362,12 +371,17 @@ proc ::GX::_viewerWorkspaceBindingsDecode {typed} {
     columns {array text} source_curve_id text fit_curve_id text coordinate_space text boundary_ownership text index_base int
     row_index_base int model text sample_role text component_ids {array text} component_units {array text} entry_units text
     source_kind text source_dataset_id text source_sha256 text source_job_id text source_output_token text source_generation text
-    scientific_authority bool disposable bool point_count int width int height int source_snapshot_origin_sha256 text
+    numeric_receipt_sha256 text training_rows_sha256 text
+    scientific_authority bool disposable bool point_count int width int height int mode text source_snapshot_origin_sha256 text
     millimeters_per_working_unit real input_unit text assumed_input_unit bool source_id text geometry_sha256 text geometry_placement text geometry_role text bounds_min {array real} bounds_max {array real} transform {array real}
     native_kind text geometry_authority text working_unit text sketch_attributes {map text}
     sketch_definition {named native_sketch_definition}
     native_direction {named native_direction} reference_image {named reference_image} image_resource {resource {named resource_metadata}}
-    geometry_metadata {record {working_unit text source_kind text source_id text image_resource {resource {named resource_metadata}} raster_dataset {named raster_source}}}
+    geometry_metadata {record {
+        geometry_authority text working_unit text source_kind text source_id text
+        image_resource {resource {named resource_metadata}} raster_dataset {named raster_source}
+        coordinate_units {array text} coordinate_relations {map {record {canonical_unit text to_canonical text from_canonical text}}}
+    }}
     source_revision int inputs {map text} geometry {resource {named resource_metadata}}
 }}
 ::GX::nativeWorkspaceShapeRegister raster_snapshot {record {
@@ -388,8 +402,19 @@ proc ::GX::_viewerWorkspaceBindingsDecode {typed} {
     identity int source_guard {named source_guard} destination text expected_cases int jobs {map {named scientific_job}}
     axes {map {record {component_id text name text unit text grid {codec ::GX::_nativeWorkspaceUniformGridEncode}}}}
     admission_failures {array {record {index int id text state text error text error_code {array text} reason text stdout text stderr text}}}
-    coordination {record {state text cancel_requested bool requested_workers int worker_count int total int completed int success_count int error_count int cancelled_count int not_executed_count int fallback_reason text started_at int finished_at int completion_order {array int} run_id text api_version int}}
+    coordination {record {state text cancel_requested bool requested_workers int worker_count int total int completed int success_count int error_count int cancelled_count int not_executed_count int fallback_reason text started_at int finished_at int completion_order {array {codec ::GX::_nativeWorkspaceCircuitCaseIdEncode}} run_id text api_version int}}
 }}}]
+proc ::GX::_nativeWorkspaceCircuitCaseIdEncode {caseId} {
+    # Keep the stored integer type only when it preserves the exact identifier.
+    if {[string is wideinteger -strict $caseId] && $caseId eq [expr {wide($caseId)}]} {
+        return [list int $caseId]
+    }
+    # Text identifiers follow the scientificExecutionCircuitSweepPrepare contract.
+    if {![regexp {^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$} $caseId]} {
+        error {Invalid circuit sweep case identifier in the completion order}
+    }
+    return [list text $caseId]
+}
 proc ::GX::_nativeWorkspaceUniformGridEncode {grid} {
     set shapes {x {array real} n int step real start real stop_requested real stop_actual real mode text}
     set fields {}
@@ -405,6 +430,13 @@ proc ::GX::_viewerWorkspaceDomainsDecode {typed} {
     set result [nativeWorkspaceDecode $typed]
     if {[lindex $typed 0] ne {object}} {return $result}
     set fields [lindex $typed 1]
+    dict for {key child} $fields {
+        if {![dict exists $::GX::ViewerWorkspaceCodec::domains $key]} {error "The matching registered Viewer Workspace codec '$key' is unavailable"}
+        set encode [dict get $::GX::ViewerWorkspaceCodec::domains $key]
+        if {[dict exists $::GX::WorkspaceScientificCodec::decoders $encode]} {
+            dict set result $key [uplevel #0 [list {*}[dict get $::GX::WorkspaceScientificCodec::decoders $encode] $child]]
+        }
+    }
     if {![dict exists $fields scientific_campaigns]} {return $result}
     dict for {form campaign} [lindex [dict get $fields scientific_campaigns] 1] {
         if {![dict exists [lindex $campaign 1] axes]} continue
@@ -419,7 +451,7 @@ proc ::GX::_viewerWorkspaceDomainsDecode {typed} {
     return $result
 }
 proc ::GX::_nativeWorkspaceResourceOriginEncode {value} {
-    if {$value in {canonical_circuit native2d_raster scientific_job native2d_preview}} {return [list text $value]}
+    if {$value in {canonical_circuit native2d_raster scientific_job native2d_preview scientific_io_choice}} {return [list text $value]}
     return [_nativeWorkspaceOriginEncode $value]
 }
 proc ::GX::_nativeWorkspaceOptionalResourceEncode {reference} {

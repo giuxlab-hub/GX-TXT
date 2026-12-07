@@ -3,6 +3,45 @@ fconfigure stdout -buffering none -translation lf -encoding utf-8
 set root [file normalize [file join [file dirname [info script]] .. ..]]; set argv0 __not_main__; source [file join $root gxtxt_pipeline.tcl]; ::GX::defaults
 proc enc x {::GX::datasetB64Encode $x}; proc dec x {::GX::datasetB64Decode $x}
 proc emitError x {puts "ERROR\t[enc $x]"; flush stdout}
+proc reportFiles {session module stage} {
+    if {$stage eq {}} {return {}}
+    set output [file join $session analysis [::GX::sanitize $module]]
+    set descriptor [::GX::parseIni [file join $::root plugins modules $module module.ini]]
+    if {[::GX::descriptorValue $descriptor meta id {}] ne $module} {error {Invalid report producer}}
+    set files {}
+    foreach name [::GX::splitList [::GX::descriptorValue $descriptor outputs files {}]] {
+        if {$name in {. ..} || [file tail $name] ne $name || [file pathtype $name] ne {relative}} {
+            error {Joint report publication requires module-declared filenames}
+        }
+        set source [file join $stage $name]
+        if {[file type $source] ne {file}} {error "Missing staged report '$name'"}
+        lappend files [list $source [file join $output $name] [::GX::sha256File $source]]
+    }
+    if {![llength $files]} {error {The module has no declared report files}}
+    return $files
+}
+proc stageReports {session module destination resourceVar} {
+    upvar 1 $resourceVar resource
+    if {[file normalize $destination] ne [file join $session analysis [::GX::sanitize $module]]} {
+        error {Report destination differs from the producing module output directory}
+    }
+    if {$resource eq {}} {
+        set resource [::GX::resourceManagementAllocate dataset_publication [dict create kind directory session $session lifetime publication]]
+    }
+    return [dict get $resource path]
+}
+proc commitSet {sealed files} {
+    set results {}
+    foreach entry $sealed {
+        lappend results [::GX::_datasetPublicationV2Commit {*}$entry]
+    }
+    foreach pair $files {
+        lassign $pair source target digest
+        ::GX::datasetAuthorityEnlist $target
+        ::GX::filePublicationCopy $source $target $digest replace
+    }
+    return [dict create datasets $results output_count [llength $results] atomic 1]
+}
 proc vals x {set out {}; if {$x eq ""} {return $out}; foreach v [split $x ,] {lappend out [dec $v]}; return $out}
 proc block {kind dtype endian shape payload} {
  set kind [string toupper $kind]
@@ -27,7 +66,7 @@ proc block {kind dtype endian shape payload} {
 }
 set resourceScope {};set ownedResource {};set requestResources {}
 if {[catch {
- if {[llength $argv] ni {7 13 14 15 16}} {error "Publication bridge requires legacy/provenance arguments and optional metadata/managed transport negotiation"}
+ if {[llength $argv] ni {7 13 14 15 16 17}} {error "Publication bridge requires legacy/provenance arguments and optional metadata/managed transport negotiation"}
  lassign [lrange $argv 0 6] session module id contract storage required preferred
  set definition [dict create dataset_id $id contract $contract storage $storage capabilities_required [split $required {;}] capabilities_preferred [split $preferred {;}]]
  if {[llength $argv] >= 13} {
@@ -46,8 +85,25 @@ if {[catch {
   set metadataChannel [open $metadataPath r];fconfigure $metadataChannel -encoding utf-8
   try {dict set definition structured_metadata [read $metadataChannel]} finally {close $metadataChannel}
  }
+ if {[llength $argv] == 17} {
+  if {[lindex $argv 16] ne {source_revisions_v1} || ![dict exists $definition source_dataset_ids]} {
+   error {Invalid source revision negotiation}
+  }
+  set expected {}
+  foreach sourceId [dict get $definition source_dataset_ids] {
+   if {[gets stdin line] < 0} {error {Missing declared source revision}}
+   set record [split $line "\t"]
+   if {[llength $record] != 2 || [dec [lindex $record 0]] ne $sourceId || [dict exists $expected $sourceId]} {
+    error {Source revision record does not match declared source}
+   }
+   set token [dec [lindex $record 1]]
+   if {$token eq {}} {error {Missing source revision}}
+   dict set expected $sourceId $token
+  }
+  dict set definition expected_source_revisions $expected
+ }
  set plan [::GX::datasetPublicationV2Prepare $session $module $definition]
- if {[llength $argv]==16} {
+ if {[llength $argv]>=16} {
   if {[lindex $argv 15] ne "resources_v2"} {error {Unknown publication transport negotiation}}
   if {[dict get [::GX::datasetPublicationV2PlanInfo $plan] provider] eq "hdf5"} {
    set ownedResource [::GX::resourceManagementAllocate dataset_publication [dict create kind directory session $session lifetime publication]]
@@ -60,14 +116,21 @@ if {[catch {
  emitError $e; exit 2
 }
 set ready "READY\t[pid]\t[enc $plan]\t[enc $writer]\t[enc $::GX::datasetPublicationWriter($writer,provider)]"
-if {[llength $argv]==16} {append ready "\t[enc $resourceScope]"}
+if {[llength $argv]>=16} {append ready "\t[enc $resourceScope]"}
 puts $ready; flush stdout
 set finished 0
+set writers [list $writer]
+set ids [list $id]
+set grouped 0
+set reportResource {}
+set reportStage {}
+set failed 0
 try {
  while {[gets stdin line]>=0} {
   if {$line eq ""} continue; set p [split $line \t]; set op [string toupper [lindex $p 0]]
   set requestResources {}
   if {[catch {
+   if {$failed && $op ne "ABORT"} {error {Grouped publication failed and must be aborted}}
    switch -- $op {
     DIM {puts "OK\t[enc [::GX::datasetPublicationV2DeclareDimension $writer [dec [lindex $p 1]] [lindex $p 2] [dict create extendible [lindex $p 3]]]]"}
     VAR {
@@ -89,15 +152,63 @@ try {
     HYPER {::GX::datasetPublicationV2WriteHyperslab $writer [dec [lindex $p 1]] [split [dec [lindex $p 2]] {;}] [split [dec [lindex $p 3]] {;}] [block {*}[lrange $p 4 8]]; puts OK}
     FLUSH {::GX::datasetPublicationV2Flush $writer; puts OK}
     DIAG {puts "DIAG\t[enc [::GX::datasetPublicationV2Diagnostics $writer]]"}
-    FINALIZE {set r [::GX::datasetPublicationV2Finalize $writer]; puts "FINAL\t[enc $r]"; set finished 1}
-    ABORT {::GX::datasetPublicationV2Abort $writer; puts ABORTED; set finished 1}
+    REPORT_STAGE {
+        if {[llength $p] != 2} {error {Expected one module report destination}}
+        set reportStage [stageReports $session $module [dec [lindex $p 1]] reportResource]
+        set grouped 1
+        puts "REPORT_STAGE\t[enc $reportStage]"
+    }
+    NEXT {
+        set grouped 1
+        if {[llength $p] != 5 || [llength $writers] >= 64 || [dict exists $definition structured_metadata]} {
+            error {Invalid related Dataset declaration}
+        }
+        set nextId [dec [lindex $p 1]]
+        if {$nextId in $ids} {error "Duplicate publication ID '$nextId'"}
+        set reportOutput [dec [lindex $p 4]]
+        if {$reportOutput ne {}} {
+            set reportStage [stageReports $session $module $reportOutput reportResource]
+        }
+        set next [dict replace $definition dataset_id $nextId contract [dec [lindex $p 2]] notes [dec [lindex $p 3]]]
+        set nextPlan [::GX::datasetPublicationV2Prepare $session $module $next]
+        set provider [dict get [::GX::datasetPublicationV2PlanInfo $nextPlan] provider]
+        set scope {}
+        if {$provider eq "hdf5" && [llength $argv] >= 16} {
+            if {$ownedResource eq {}} {
+                set ownedResource [::GX::resourceManagementAllocate dataset_publication [dict create kind directory session $session lifetime publication]]
+                set resourceScope [dict get $ownedResource path]
+                set ::env(GXTXT_BRIDGE_WORKSPACE) $resourceScope
+            }
+            set scope $resourceScope
+        }
+        set writer [::GX::datasetPublicationV2OpenWriter $nextPlan]
+        lappend writers $writer
+        lappend ids $nextId
+        puts "NEXT\t[enc $provider]\t[enc $scope]\t[enc $reportStage]"
+    }
+    FINALIZE {
+        if {$grouped} {error {Related Datasets must finalize together}}
+        set r [::GX::datasetPublicationV2Finalize $writer]; puts "FINAL\t[enc $r]"; set finished 1
+    }
+    FINALIZE_SET {
+        if {!$grouped || [llength $p] != 1} {error {Expected a grouped publication}}
+        set files [reportFiles $session $module $reportStage]
+        set sealed [lmap item $writers {::GX::_datasetPublicationV2Seal $item}]
+        set r [::GX::datasetAuthorityTransaction $session commitSet $sealed $files]
+        puts "FINAL\t[enc $r]"; set finished 1
+    }
+    ABORT {foreach item $writers {catch {::GX::datasetPublicationV2Abort $item}}; puts ABORTED; set finished 1}
     default {error "Unknown Publication bridge command '$op'"}
    }; flush stdout
-  } e]} {emitError $e}
+  } e]} {if {$grouped} {set failed 1}; emitError $e}
   foreach path $requestResources {if {[file exists $path] && [file type $path] eq "file"} {file delete -- $path}}
   if {$finished} break
  }
 } finally {
- if {!$finished} {catch {::GX::datasetPublicationV2Abort $writer}}
+ if {!$finished} {foreach item $writers {catch {::GX::datasetPublicationV2Abort $item}}}
+ if {$reportResource ne {}} {
+    ::GX::resourceManagementRelease [dict get $reportResource id]
+    ::GX::resourceManagementCleanup [list [dict get $reportResource id]]
+ }
  if {$ownedResource ne ""} {::GX::resourceManagementRelease [dict get $ownedResource id];::GX::resourceManagementCleanup [list [dict get $ownedResource id]]}
 }

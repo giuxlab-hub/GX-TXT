@@ -1,0 +1,503 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_cache_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentCacheClear",
+      "owner_symbol": "::GX::interactiveDocumentCacheClear",
+      "task_id": "MAIN-EXPOSURE-0229",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Clears only this execution derived cache through the existing owner and returns explicit cleared/scientific_mutation flags. It does not delete scientific Documents, Resources or host live retention roots.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 124,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "63f9600ab6af3247df9ddccd05a48197991e0283bb98107b7c5a2e46fa07ed8f",
+      "function_sha256": "3926da8550b1a85f4b0b98677aa6ae19c62e77e5ff64887e8bd7315030af0de4",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "cache_clear",
+        "arguments": [],
+        "result_contract": "cleared true; scientific_mutation false",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 110,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "cache_clear",
+          "arguments": [],
+          "result_contract": "cleared true; scientific_mutation false",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 110,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentCacheConfigure",
+      "owner_symbol": "::GX::interactiveDocumentCacheConfigure",
+      "task_id": "MAIN-EXPOSURE-0230",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Admits only integer byte_budget/entry_budget under the existing owner bounds; affects this Bridge execution derived cache, not scientific source persistence or host global Configuration.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 116,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "84cd71c93111ca78ea4aeb636f9f57db4ee4b49b13085efe64c6b373268e1856",
+      "function_sha256": "e4c5b7ad68e2ad8e621c6b531a0bb6079bd13cb12ebd10e1c4afb12cf3698045",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "cache_configure",
+        "arguments": [
+          {
+            "name": "options",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "source-owned cache counters and policy",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 109,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "cache_configure",
+          "arguments": [
+            {
+              "name": "options",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "source-owned cache counters and policy",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 109,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentCacheStatus",
+      "owner_symbol": "::GX::interactiveDocumentCacheStatus",
+      "task_id": "MAIN-EXPOSURE-0231",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Reads only this Bridge execution derived cache counters and bounded policy/schema. Raw fallback errors and private process Session token are omitted.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 109,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "5ef76162bf728d311b59b0c9dee18448b5211a17789199faabfe23ef64ce3523",
+      "function_sha256": "2f585d37e921c1f1bbf7903c679be6574f1f49a6929212dc3dfdcb5af46aaad9",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "cache_status",
+        "arguments": [],
+        "result_contract": "cache counters without Session token or raw fallback errors",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 108,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "cache_status",
+          "arguments": [],
+          "result_contract": "cache counters without Session token or raw fallback errors",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 108,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentMetadataBatch",
+      "owner_symbol": "::GX::interactiveDocumentMetadataBatch",
+      "task_id": "MAIN-EXPOSURE-0238",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Admits at most4096 canonical identity strings in current execution Session and projects exact owner metadata without payload/storage paths.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 42,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "385e7c695d2c051462a7d221bd7fbd5d365612a5ba528a792a856e66dcfe90d2",
+      "function_sha256": "05964b038675322d22d7f93e69fed4d51af61e974b348690dd1326cf2d29d0a3",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "metadata_batch",
+        "arguments": [
+          {
+            "name": "documents",
+            "kind": "list",
+            "required": true
+          }
+        ],
+        "result_contract": "Document ID to closed metadata",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 106,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "metadata_batch",
+          "arguments": [
+            {
+              "name": "documents",
+              "kind": "list",
+              "required": true
+            }
+          ],
+          "result_contract": "Document ID to closed metadata",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 106,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentReadCached",
+      "owner_symbol": "::GX::interactiveDocumentReadCached",
+      "task_id": "MAIN-EXPOSURE-0240",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Uses only stored History policy and current execution Session; returns closed metadata plus optional exact inert UTF8 payload text. Cache bytes remain derived; original owner validates canonical SHA/revision. Native typed scientific graphs use the existing native Workspace API.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 67,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "4333bfce86f52416fb0fbf8e833e6a0eedfadb953b826d3f37eb2920a7a54ae1",
+      "function_sha256": "510944b160b6436e7ff38cebc735465b4090c763ec6d058f9ae5bd9b03410a15",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "read_cached",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "include_payload",
+            "kind": "boolean",
+            "required": false
+          }
+        ],
+        "result_contract": "closed metadata and optional inert owner payload text; native typed graphs use NATIVE_WORKSPACE_API_v1",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 105,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "read_cached",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "include_payload",
+              "kind": "boolean",
+              "required": false
+            }
+          ],
+          "result_contract": "closed metadata and optional inert owner payload text; native typed graphs use NATIVE_WORKSPACE_API_v1",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 105,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentSourceIdentities",
+      "owner_symbol": "::GX::interactiveDocumentSourceIdentities",
+      "task_id": "MAIN-EXPOSURE-0242",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Admits bounded canonical identity strings in current execution Session; projects the owner logical identity or physical stat counters as explicit exact integers, omitting raw filesystem paths.",
+      "source": {
+        "path": "core/tcl/interactive_document_cache_v1.tcl",
+        "line": 51,
+        "sha256": "1b6fdfdfb7c83d538715af3c4042fecb51a286348aa4317166fa05a5f63c14ff"
+      },
+      "body_sha256": "8f8237035493da7317666d61eec085a9961d8d6ffca017b819e9d138df328b01",
+      "function_sha256": "8e5f5c4dbb28a4a4257a930ee082811892030738c8e5431bd9594947c3d9862d",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "source_identities",
+        "arguments": [
+          {
+            "name": "documents",
+            "kind": "list",
+            "required": true
+          }
+        ],
+        "result_contract": "Document ID to closed metadata and exact source identity integers",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 107,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "source_identities",
+          "arguments": [
+            {
+              "name": "documents",
+              "kind": "list",
+              "required": true
+            }
+          ],
+          "result_contract": "Document ID to closed metadata and exact source identity integers",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 107,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    }
+  ]
+}

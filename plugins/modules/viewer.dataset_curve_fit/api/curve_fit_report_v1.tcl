@@ -96,16 +96,9 @@ proc ::GX::DatasetCurveFit::_exportPreprocessingRows {p out context} {
 }
 proc ::GX::DatasetCurveFit::_scientificReportDetails {w} {
     variable state
-    set p $state($w,preview)
-    if {$p eq {}} {error {Preview a fit before opening its scientific report}}
-    set p [dict merge $p [_sourceProvenance $w]]
-    set content [_scientificReport $p {Current preview}]
-    set dialog $w.scientificReport;catch {destroy $dialog}
-    toplevel $dialog;wm title $dialog {Scientific fit report};wm transient $dialog $w
-    text $dialog.text -wrap word -width 100 -height 30 -yscrollcommand [list $dialog.scroll set]
-    ttk::scrollbar $dialog.scroll -command [list $dialog.text yview]
-    grid $dialog.text -row 0 -column 0 -sticky nsew;grid $dialog.scroll -row 0 -column 1 -sticky ns
-    grid rowconfigure $dialog 0 -weight 1;grid columnconfigure $dialog 0 -weight 1
-    $dialog.text insert end $content;$dialog.text configure -state disabled
-    bind $dialog <Escape> [list destroy $dialog];focus $dialog.text
+    set p [_diagnosticReport $w]
+    if {$p eq {}} {error {Choose a fit before opening its scientific report}}
+    _technicalDetailsRender $w
+    _resultsSelect $w details
+    focus $w.right.details.text
 }

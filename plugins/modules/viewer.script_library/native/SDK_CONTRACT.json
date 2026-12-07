@@ -138,7 +138,21 @@
     "script_library_result",
     "scientific_preview_command",
     "scientific_preview_result",
-    "scientific_frame_bind"
+    "scientific_frame_bind",
+    "comparison_command",
+    "comparison_result",
+    "analysis_command",
+    "analysis_result",
+    "documents_command",
+    "canvas_command",
+    "canvas_result",
+    "quantitative_raster_command",
+    "quantitative_raster_result",
+    "script_bridge",
+    "script_bridge_result",
+    "native_job",
+    "native_job_result",
+    "input_text"
   ],
   "allowed_state_members": [
     "values",
@@ -212,7 +226,9 @@
         "removeLibrary",
         "registerLibrary",
         "unregisterLibrary",
-        "invokeLibraryAction"
+        "invokeLibraryAction",
+        "getLibraryInfo",
+        "readLibraryEntry"
       ]
     },
     "VIEWER_GUI_HOST_API_v1": {
@@ -234,7 +250,9 @@
         "cad_command",
         "diagnostics_command",
         "text_runs",
-        "table_set"
+        "table_set",
+        "documents_command",
+        "canvas_command"
       ]
     },
     "VIEWER_COMPONENT_DEMO_API_v1": {
@@ -266,7 +284,8 @@
         "complex_unary.magnitude",
         "complex_unary.phase_rad",
         "complex_unary.phase_deg",
-        "uniform_grid"
+        "uniform_grid",
+        "comparison_curves"
       ]
     },
     "NATIVE2D_VIEWPORT_HOST_v1": {
@@ -409,6 +428,54 @@
         "scientific_preview_command",
         "scientific_frame_bind"
       ]
+    },
+    "COMPARISON_PLOT_API_v1": {
+      "version": 1,
+      "operations": [
+        "comparison_command"
+      ]
+    },
+    "MODULE_TARGETED_ANALYSIS_API_v1": {
+      "version": 1,
+      "operations": [
+        "analysis_command"
+      ]
+    },
+    "OCR_LAYOUT_API_v1": {
+      "version": 1,
+      "operations": [
+        "languages",
+        "pdfInfo",
+        "renderPdfPage",
+        "extractImage",
+        "extractPdfPage",
+        "extractPdfDocument",
+        "toText",
+        "recognizeImageText",
+        "recognizePdfText",
+        "createSearchablePdf"
+      ]
+    },
+    "TABLE_EXTRACTOR_API_v1": {
+      "version": 1,
+      "operations": [
+        "extractDataset",
+        "extractImage",
+        "extractPdfPage",
+        "inferSchema"
+      ]
+    },
+    "DATASET_FILE_PUBLICATION_API_v1": {
+      "version": 1,
+      "operations": [
+        "datasetFilePublicationPublish"
+      ]
+    },
+    "QUANTITATIVE_RASTER_API_v1": {
+      "version": 1,
+      "operations": [
+        "command"
+      ]
     }
   },
   "profiles": {
@@ -427,7 +494,8 @@
       "NATIVE2D_VIEWPORT_HOST_v1",
       "DATASET_PUBLICATION_API_v2",
       "NATIVE_WORKSPACE_API_v1",
-      "DATASET_GROUP_API_v1"
+      "DATASET_GROUP_API_v1",
+      "COMPARISON_PLOT_API_v1"
     ],
     "document_view_v1": [
       "WORKBENCH_3D_API_v1",
@@ -449,7 +517,12 @@
       "NATIVE_WORKSPACE_API_v1",
       "DATASET_GROUP_API_v1",
       "UML_DOCUMENT_API_v1",
-      "SCRIPT_LIBRARY_API_v1"
+      "SCRIPT_LIBRARY_API_v1",
+      "COMPARISON_PLOT_API_v1",
+      "MODULE_TARGETED_ANALYSIS_API_v1",
+      "OCR_LAYOUT_API_v1",
+      "TABLE_EXTRACTOR_API_v1",
+      "DATASET_FILE_PUBLICATION_API_v1"
     ],
     "scientific_view_v1": [
       "DATASET_TRANSFORM_API_v1",
@@ -471,7 +544,13 @@
       "DATASET_PUBLICATION_API_v2",
       "NATIVE_WORKSPACE_API_v1",
       "DATASET_GROUP_API_v1",
-      "PREVIEW_COMPONENT_GUI_API_v1"
+      "PREVIEW_COMPONENT_GUI_API_v1",
+      "COMPARISON_PLOT_API_v1",
+      "MODULE_TARGETED_ANALYSIS_API_v1",
+      "OCR_LAYOUT_API_v1",
+      "TABLE_EXTRACTOR_API_v1",
+      "DATASET_FILE_PUBLICATION_API_v1",
+      "QUANTITATIVE_RASTER_API_v1"
     ]
   },
   "restricted_native_clients": {
@@ -533,6 +612,114 @@
         "component": "form",
         "left": "viewport"
       }
+    },
+    "comparison_command": {
+      "opcode": 48,
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "operation": "comparison_command",
+      "finite_operations": [
+        "discover",
+        "add_dataset",
+        "add_library",
+        "add_browser",
+        "add_opened",
+        "remove",
+        "up",
+        "down",
+        "prepare",
+        "clear",
+        "inspect",
+        "plot_fit",
+        "plot_zoom_in",
+        "plot_zoom_out",
+        "plot_cursor",
+        "plot_clear_cursor",
+        "plot_reverse_x",
+        "plot_properties",
+        "plot_legend",
+        "plot_style",
+        "plot_copy",
+        "plot_export",
+        "plot_save_variant",
+        "plot_load_variant"
+      ],
+      "result_context_key": "comparison_result"
+    },
+    "analysis_command": {
+      "opcode": 49,
+      "api_id": "MODULE_TARGETED_ANALYSIS_API_v1",
+      "operation": "analysis_command",
+      "finite_operations": [
+        "discover",
+        "submit",
+        "status",
+        "cancel",
+        "candidates",
+        "add_candidate"
+      ],
+      "result_context_key": "analysis_result"
+    },
+    "canvas_command": {
+      "opcode": 51,
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "operation": "canvas_command",
+      "finite_operations": [
+        "new",
+        "bind_source",
+        "tool_set",
+        "selection_set",
+        "object_create",
+        "object_update",
+        "object_delete",
+        "object_affine",
+        "object_duplicate",
+        "object_group",
+        "object_ungroup",
+        "copy",
+        "cut",
+        "paste",
+        "layer_create",
+        "layer_update",
+        "layer_delete",
+        "layer_assign",
+        "layer_select",
+        "layer_reorder",
+        "merge",
+        "flatten",
+        "filter",
+        "undo",
+        "redo",
+        "fit",
+        "zoom",
+        "pan",
+        "save",
+        "open",
+        "cancel",
+        "dispose",
+        "inspect",
+        "publish"
+      ],
+      "result_context_key": "canvas_result",
+      "scope": "exact declared native2d source_kind canvas component; stable logical identities only; existing scientific grants remain mandatory",
+      "request_schema": "finite operation/request through bounded typed WorkspaceValue; no paths/pixels/native pointers/resources"
+    },
+    "quantitative_raster_command": {
+      "opcode": 52,
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "operation": "command",
+      "finite_operations": [
+        "discover",
+        "submit",
+        "status",
+        "cancel",
+        "result",
+        "histogram_page",
+        "map_roi",
+        "reconnect"
+      ],
+      "result_context_key": "quantitative_raster_result",
+      "scope": "Exact declared Canvas component, canonical original samples, existing managed Job authority",
+      "request_schema": "Finite typed WorkspaceValue, no paths/native pointers/Resource values; explicit source SHA/revision"
     }
   }
 }

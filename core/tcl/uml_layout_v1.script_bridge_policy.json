@@ -1,0 +1,92 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/uml_layout_v1.tcl",
+  "operations": [
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "umlDocumentLayout",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::umlDocumentLayout",
+      "owner_signature": "receipt {options {}}",
+      "reason": "Accepts only source/source_sha256 from the receipt and reuses owner reparsing/layout/metrics, ignoring caller-derived elements/plans. Native/optional Tk/explicit conservative_headless metrics are data paths; no window ownership is required for the inert layout result.",
+      "source": {
+        "path": "core/tcl/uml_layout_v1.tcl",
+        "line": 403,
+        "end_line": 434,
+        "sha256": "57ea20218c7d0c346903d1cd5750c459d1f7574ae2e818be8beafcdc6f913ce2"
+      },
+      "body_sha256": "271776cbf05d9cadefff91e73acd421de344719ada00be2b3edf923ebeb5774b",
+      "guarded_public_alternative": {
+        "api_id": "UML_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "uml_document",
+        "operation": "layout",
+        "arguments": [
+          {
+            "name": "receipt",
+            "kind": "source and source_sha256",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "bounded font_size struct",
+            "required": false
+          }
+        ],
+        "result_contract": "Typed source-bound UML receipt; canonical revisions are execution-owned opaque values. Export returns exact bounded uint8 bytes and releases its actual owner allocation in finally; no path, lease, capability or caller-derived model authority.",
+        "binding_source": {
+          "path": "core/script_bindings/uml_document.py",
+          "line": 143,
+          "end_line": 197,
+          "symbol": "invoke",
+          "sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+          "body_sha256": "163c427dd23f9c1fd6f6682449085a3eccc4957d9934e80f5b76a5a59453f943"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "UML_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "uml_document",
+          "operation": "layout",
+          "arguments": [
+            {
+              "name": "receipt",
+              "kind": "source and source_sha256",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "bounded font_size struct",
+              "required": false
+            }
+          ],
+          "result_contract": "Typed source-bound UML receipt; canonical revisions are execution-owned opaque values. Export returns exact bounded uint8 bytes and releases its actual owner allocation in finally; no path, lease, capability or caller-derived model authority.",
+          "binding_source": {
+            "path": "core/script_bindings/uml_document.py",
+            "line": 143,
+            "end_line": 197,
+            "symbol": "invoke",
+            "sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+            "body_sha256": "163c427dd23f9c1fd6f6682449085a3eccc4957d9934e80f5b76a5a59453f943"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/uml_document/repaired02/RESULT.json",
+        "receipt_sha256": "95e26caa0b512b8a4a13c42367c87df64ebc81f6fa01358b68bdc1886ab13900",
+        "tested_owner_sha256": "bad13d54d7702c6e50b3a6999160322f0c82798bfe629ca374e40dbba90504d5",
+        "tested_owner_body_sha256": "271776cbf05d9cadefff91e73acd421de344719ada00be2b3edf923ebeb5774b",
+        "tested_binding_sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    }
+  ]
+}

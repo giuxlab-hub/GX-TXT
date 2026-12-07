@@ -1,0 +1,369 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "RF_NETWORK_API_v1",
+      "api_version": 1,
+      "provider_id": "math.rf_network",
+      "operation": "apiInfo",
+      "source_surface_id": "2ed11c407641f92889f4f79d0df7ce9067683d6cc8ed8d7ae0085ac219016b89",
+      "owner_symbol": "::GX::RFNetworkAPIv1::apiInfo",
+      "source": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 9,
+        "end_line": 11,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0",
+        "body_sha256": "0af14bda70a4781305d12088626153811c1e929bd950b31ed3d52c64d5703e94",
+        "signature": ""
+      },
+      "body_sha256": "0af14bda70a4781305d12088626153811c1e929bd950b31ed3d52c64d5703e94",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original math.rf_network owner reads its fixed installed descriptor/version and capabilities without caller-selected paths or numerical execution. The api_info adapter calls that literal original owner and preserves every field, original capability order and provider-version lexeme, typing only the declared API version. Shared registry describe metadata is a distinct contract, not a substitute for this source result. No GUI, Document mutation, callback or new scientific implementation is involved.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 51,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "RF_NETWORK_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.rf_network",
+        "operation": "api_info",
+        "binding_source": {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "invoke",
+          "function_sha256": "a2a82fc16b036eb93f28acea3d6b42d6b90ae9f3729b38dea49fa45e32dc99f3"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.rf_network/module.ini",
+          "sha256": "33cc695f381f3dc0983f8ce5332aca89a9bf97d875aaf1d5eb671e31d81bf8a4"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/operations_v1.tsv",
+          "sha256": "64625dbd0be05811a289833456196228fe83ecd597bcbb3795d4fd77af3865bf"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "_owner_profile",
+          "function_sha256": "87a5df8157559e2f2c968150a0e24415b7cedda6dfe500b98c0ec7e2d31dab58"
+        }
+      ],
+      "complete_logical_result_profile": true
+    },
+    {
+      "api_id": "RF_NETWORK_API_v1",
+      "api_version": 1,
+      "provider_id": "math.rf_network",
+      "operation": "call",
+      "source_surface_id": "d1bb46ef52c9324eaf44b65b8f7bcfc79592a70f73a65fa4a6063938fb203b16",
+      "owner_symbol": "::GX::RFNetworkAPIv1::call",
+      "source": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 39,
+        "end_line": 45,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0",
+        "body_sha256": "a9a36510911de2166c3a3f357c89815f9f9d85a1ba6d15be92103b09f5fe2f27",
+        "signature": "family action a b c {options {kind struct fields {}}}"
+      },
+      "body_sha256": "a9a36510911de2166c3a3f357c89815f9f9d85a1ba6d15be92103b09f5fe2f27",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original public call accepts family,action,a,b,c and optional typed options, checks the concatenated ID against its own source list and invokes unchanged ScientificTransportv1 and the original fixed module kernel. The new call profile forwards the exact signature; omitted options reach the original Tcl default. It uses the original resultTypes and unchanged existing result codec, preserving complete current result fields, binary64 real/complex components, shapes and unit strings in the original bounded transport profile. Existing per-family/action routes remain compatible qualified specializations; Signal bulk execution remains its separate original route. No new estimator, arbitrary Tcl prefix, scientific whitelist, local-only restriction or native-buffer/uint64 extension is introduced. Typed result representation is not a promise of raw Tcl lexical/state-interface equivalence.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 53,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "RF_NETWORK_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.rf_network",
+        "operation": "call",
+        "binding_source": {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "invoke",
+          "function_sha256": "a2a82fc16b036eb93f28acea3d6b42d6b90ae9f3729b38dea49fa45e32dc99f3"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.rf_network/module.ini",
+          "sha256": "33cc695f381f3dc0983f8ce5332aca89a9bf97d875aaf1d5eb671e31d81bf8a4"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/operations_v1.tsv",
+          "sha256": "64625dbd0be05811a289833456196228fe83ecd597bcbb3795d4fd77af3865bf"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "_owner_profile",
+          "function_sha256": "87a5df8157559e2f2c968150a0e24415b7cedda6dfe500b98c0ec7e2d31dab58"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 44,
+          "end_line": 70,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "_adapt",
+          "function_sha256": "dffd46c085640b0be0c889b1e2c012343185a2fec87299b06e8d28e2dcd59549"
+        },
+        {
+          "path": "core/tcl/scientific_provider_transport_v1.tcl",
+          "line": 201,
+          "end_line": 234,
+          "sha256": "8684319af068aa8e50a3b5feaafa2fb9b104881604519671cb37c58ca66beadf",
+          "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+          "signature": "moduleId function family action a b c options",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/scientific_provider_transport_v1.tcl",
+            "line": 197,
+            "end_line": 224,
+            "sha256": "8684319af068aa8e50a3b5feaafa2fb9b104881604519671cb37c58ca66beadf",
+            "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+            "signature": "moduleId function family action a b c options",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/scientific_provider_transport_v1.tcl",
+              "line": 196,
+              "end_line": 214,
+              "sha256": "0237dc1cbb0cc97644d19b0acbbe22b2f2f324ca17661239f4b535ecd2fb890a",
+              "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+              "signature": "moduleId function family action a b c options"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "complete_logical_result_profile": true,
+      "numerical_scope": "Original bounded binary64 ScientificTransportv1 profile; existing family/bulk typed-buffer contracts remain separate and unchanged"
+    },
+    {
+      "api_id": "RF_NETWORK_API_v1",
+      "api_version": 1,
+      "provider_id": "math.rf_network",
+      "operation": "listOperations",
+      "source_surface_id": "6653f2dfd82a7ba18904cd65e106adba84c83c0745a7b9bbfdcea9e718ff4c28",
+      "owner_symbol": "::GX::RFNetworkAPIv1::listOperations",
+      "source": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 12,
+        "end_line": 17,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0",
+        "body_sha256": "f217c631d1453733b1f5386c0db480497f650c6cfa3049727bb92964f8013c7e",
+        "signature": ""
+      },
+      "body_sha256": "f217c631d1453733b1f5386c0db480497f650c6cfa3049727bb92964f8013c7e",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner reads its fixed module operations TSV and preserves order and exact membership. list_operations calls it literally; it does not return or regenerate Script Bridge registration keys. Signal original membership appends only statistical_contract, while operation_schema, validate_operation and new adapter profiles remain separate registered names. Unknown arguments refuse; installed path/descriptor authority stays with the original module. No calculation or host GUI lifetime is required.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 55,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "RF_NETWORK_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.rf_network",
+        "operation": "list_operations",
+        "binding_source": {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "invoke",
+          "function_sha256": "a2a82fc16b036eb93f28acea3d6b42d6b90ae9f3729b38dea49fa45e32dc99f3"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.rf_network/module.ini",
+          "sha256": "33cc695f381f3dc0983f8ce5332aca89a9bf97d875aaf1d5eb671e31d81bf8a4"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/operations_v1.tsv",
+          "sha256": "64625dbd0be05811a289833456196228fe83ecd597bcbb3795d4fd77af3865bf"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "_owner_profile",
+          "function_sha256": "87a5df8157559e2f2c968150a0e24415b7cedda6dfe500b98c0ec7e2d31dab58"
+        }
+      ],
+      "complete_logical_result_profile": true
+    },
+    {
+      "api_id": "RF_NETWORK_API_v1",
+      "api_version": 1,
+      "provider_id": "math.rf_network",
+      "operation": "operationMetadata",
+      "source_surface_id": "a11fc39bcc718f000f1f39e5f44052fee698502fc73397e4f6c4c868bace4d54",
+      "owner_symbol": "::GX::RFNetworkAPIv1::operationMetadata",
+      "source": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 18,
+        "end_line": 23,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0",
+        "body_sha256": "ce59d13daa414572134c83028ee308e63ba6f6c4c4f5b888b7668a8c26d84a5a",
+        "signature": "id"
+      },
+      "body_sha256": "ce59d13daa414572134c83028ee308e63ba6f6c4c4f5b888b7668a8c26d84a5a",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner admits an actual operation ID against its fixed TSV, merges its original family/help metadata, and for Signal includes the original complete operationSchema result. operation_metadata preserves every original field, ordered argument descriptors/result fields, exact unit/default/bound lexemes and keyed full Signal schema including ui_field and final_scientific_checks. Unknown IDs retain the original owner error. This is installed data discovery, with no provider-command execution, caller file path or scientific algorithm copy.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.rf_network/api/math_rf_network_api_v1.tcl",
+        "line": 57,
+        "sha256": "63b57ac55747eca41cf721b49edf34bedd563de79dde1048120381ecbe77b2d0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "RF_NETWORK_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.rf_network",
+        "operation": "operation_metadata",
+        "binding_source": {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "invoke",
+          "function_sha256": "a2a82fc16b036eb93f28acea3d6b42d6b90ae9f3729b38dea49fa45e32dc99f3"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.rf_network/module.ini",
+          "sha256": "33cc695f381f3dc0983f8ce5332aca89a9bf97d875aaf1d5eb671e31d81bf8a4"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/operations_v1.tsv",
+          "sha256": "64625dbd0be05811a289833456196228fe83ecd597bcbb3795d4fd77af3865bf"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "da1ad5b0bf85faf4f584f3d850059c46271ac89239ee4f4ae9c6bfeb21624c88",
+          "symbol": "_owner_profile",
+          "function_sha256": "87a5df8157559e2f2c968150a0e24415b7cedda6dfe500b98c0ec7e2d31dab58"
+        },
+        {
+          "path": "plugins/modules/math.rf_network/api/family_contracts_v1.tsv",
+          "sha256": "5c52946133b64de0c9c3e464ffbe298b6159eeaf01409df841d8c4ae59a4446e"
+        }
+      ],
+      "complete_logical_result_profile": true
+    }
+  ],
+  "scope": "Exact Scientific18 source identities only; no family-wide exemption",
+  "independent_C_signoff": false
+}

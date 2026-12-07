@@ -1,0 +1,419 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentCreate",
+      "owner_symbol": "::GX::interactiveDocumentCreate",
+      "task_id": "MAIN-EXPOSURE-0232",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The raw legacy text writer accepts module/provider/format identity supplied by its trusted host and allocates ID from the read-modify-write legacy INI registry. It has no native expected generation/revision admission. This is not the native typed Workspace create contract; native/obsolete provider admission remains source-owned.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 239,
+        "end_line": 241,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentCreate",
+        "arguments": "moduleId providerId format formatVersion payload {documentId \"\"}",
+        "body_sha256": "bd961df489f5132db37eb049cec6595df9f5e68d466f3ac160fcfd1fb0d600cb",
+        "function_sha256": "7b484e37681003a825d497a1aa5552432eb86480627964adc8b9f55fc5f3f6c3",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "bd961df489f5132db37eb049cec6595df9f5e68d466f3ac160fcfd1fb0d600cb",
+      "function_sha256": "7b484e37681003a825d497a1aa5552432eb86480627964adc8b9f55fc5f3f6c3",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "NATIVE_WORKSPACE_API_v1 create/save/delete retain their own explicit typed owner/expected receipt/confirmed contracts; not equivalent aliases"
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentDelete",
+      "owner_symbol": "::GX::interactiveDocumentDelete",
+      "task_id": "MAIN-EXPOSURE-0233",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The legacy delete executes the current host History barrier, owned Resource delete plan, workbench recovery cleanup and queued lifecycle notifications. It explicitly refuses native Workspace deletion, which requires confirmed native lifecycle admission. Raw legacy deletion has neither explicit confirmation nor a held expected generation/revision receipt.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 369,
+        "end_line": 397,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentDelete",
+        "arguments": "documentId",
+        "body_sha256": "1485bbe94b171e3f1efe48adb2681e149f8b7fadea9a2a6e7e9694c9231562a0",
+        "function_sha256": "1f9f94efe50e83bad60e3188428d02ee760533690ec3bcedc2602b8d00406cb3",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "1485bbe94b171e3f1efe48adb2681e149f8b7fadea9a2a6e7e9694c9231562a0",
+      "function_sha256": "1f9f94efe50e83bad60e3188428d02ee760533690ec3bcedc2602b8d00406cb3",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "NATIVE_WORKSPACE_API_v1 create/save/delete retain their own explicit typed owner/expected receipt/confirmed contracts; not equivalent aliases"
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentExists",
+      "owner_symbol": "::GX::interactiveDocumentExists",
+      "task_id": "MAIN-EXPOSURE-0234",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Checks only a canonical Document ID in the execution Session through the existing owner and returns an explicit boolean.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 279,
+        "end_line": 283,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentExists",
+        "arguments": "documentId",
+        "body_sha256": "a04c3097268cb0b9638b5337b905a7ec05f8f4a27090f5dba021c6e222a08675",
+        "function_sha256": "a3b66e43f49a7b873f45e8368a416e45a136a46f963eeaa86dc6db756a6f2f54",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "a04c3097268cb0b9638b5337b905a7ec05f8f4a27090f5dba021c6e222a08675",
+      "function_sha256": "a3b66e43f49a7b873f45e8368a416e45a136a46f963eeaa86dc6db756a6f2f54",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "exists",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "boolean existence",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 104,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "exists",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "boolean existence",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 104,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentList",
+      "owner_symbol": "::GX::interactiveDocumentList",
+      "task_id": "MAIN-EXPOSURE-0237",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing zero-argument adapter lists canonical current execution Session Document metadata. Optional raw module/provider filters are not part of this registered signature.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 285,
+        "end_line": 299,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentList",
+        "arguments": "{moduleId \"\"} {providerId \"\"}",
+        "body_sha256": "e43c0d4655b1e19264250579c29ef4982d249bc2b5ea3a5f7039d7b181e80bfb",
+        "function_sha256": "c5a7cbed554b70e5d95b4fff834bd30817f465ad084b3c94aaf40166b9c89cc0",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "e43c0d4655b1e19264250579c29ef4982d249bc2b5ea3a5f7039d7b181e80bfb",
+      "function_sha256": "c5a7cbed554b70e5d95b4fff834bd30817f465ad084b3c94aaf40166b9c89cc0",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave preexisting current-Session Document list contains the real canonical Document; no new omission claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "list",
+        "arguments": [],
+        "result_contract": "cell of document structs",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 102,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "list",
+          "arguments": [],
+          "result_contract": "cell of document structs",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 102,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentRead",
+      "owner_symbol": "::GX::interactiveDocumentRead",
+      "task_id": "MAIN-EXPOSURE-0239",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The current adapter reads checked stored canonical Document bytes and projects closed metadata plus exact inert UTF8 text, never inferring dict/list/numeric content from Tcl internal types. Native typed graphs retain their separate native Workspace API contract.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 301,
+        "end_line": 329,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentRead",
+        "arguments": "documentId {historyPolicy stored}",
+        "body_sha256": "9e1a83ab022a7a11f9d470be2555c20d73a2f382f655bf8c23d6f6c8ced033a1",
+        "function_sha256": "c4c47ca154204ceb8a1c48292f2135105e8edb99b6fe70eb879e0704293ca631",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "9e1a83ab022a7a11f9d470be2555c20d73a2f382f655bf8c23d6f6c8ced033a1",
+      "function_sha256": "c4c47ca154204ceb8a1c48292f2135105e8edb99b6fe70eb879e0704293ca631",
+      "raw_contract_boundary": "Raw explicit current-History policy, optional selectors, arbitrary storage metadata and process-lifetime values are not granted by this exact typed projection.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python and Octave exact text/SHA, metadata/stat/cache and malformed/context negatives; authored batch13",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document",
+        "operation": "read",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "document metadata and exact inert UTF-8 payload text",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 103,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document",
+          "operation": "read",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "document metadata and exact inert UTF-8 payload text",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 103,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentSessionToken",
+      "owner_symbol": "::GX::interactiveDocumentSessionToken",
+      "task_id": "MAIN-EXPOSURE-0241",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Returns the private interpreter DocumentSessionScope token, allocated/changed with host Session lifetime. It is an opaque process-local identity for keeping actual external UI processes and callbacks alive, explicitly not persisted scientific Session identity. New cache status deliberately omits this token.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 402,
+        "end_line": 406,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentSessionToken",
+        "arguments": "",
+        "body_sha256": "002121564ce51719b47c9b8e11c93d9d614506c620ec65e03f2880013834ad99",
+        "function_sha256": "30c77976b892904aa9b458d217dbd1e79a950176c677a9b1eb8ed9394ee967e0",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "002121564ce51719b47c9b8e11c93d9d614506c620ec65e03f2880013834ad99",
+      "function_sha256": "30c77976b892904aa9b458d217dbd1e79a950176c677a9b1eb8ed9394ee967e0",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Use persisted native Workspace id/generation/revision for worker scientific identity; no token alias"
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentUpdate",
+      "owner_symbol": "::GX::interactiveDocumentUpdate",
+      "task_id": "MAIN-EXPOSURE-0243",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The raw legacy writer rewrites the legacy registry and payload without a held expected generation/revision. It explicitly refuses native Workspace IDs, whose writes require typed provider validation and expected receipt. A safe worker mutation must use that existing native owner rather than export this unpinned legacy writer.",
+      "source": {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 331,
+        "end_line": 367,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentUpdate",
+        "arguments": "documentId payload {format \"\"} {formatVersion \"\"}",
+        "body_sha256": "4ed35f424e8707709e268e818a8e7bbc3b060bca400f32089fa6820acbfa9c77",
+        "function_sha256": "a9e4505f5a76f65a80011e41fdeefefe2917934af7cade34021491f54d616087",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      "body_sha256": "4ed35f424e8707709e268e818a8e7bbc3b060bca400f32089fa6820acbfa9c77",
+      "function_sha256": "a9e4505f5a76f65a80011e41fdeefefe2917934af7cade34021491f54d616087",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "NATIVE_WORKSPACE_API_v1 create/save/delete retain their own explicit typed owner/expected receipt/confirmed contracts; not equivalent aliases"
+    }
+  ],
+  "historical_before_retained_copy_proof": {
+    "source_context_commit": null,
+    "policy_sha256": "ee82a2d76c700cd3f46ce920e8b38d1c6772e6b71dc8d6bce7a3cd9ff7334102",
+    "scope": "Historical prior source epochs/evidence remain unchanged in Git"
+  },
+  "source_context_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942",
+  "retained_copy_proof_current_source_binding": {
+    "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942",
+    "scope": "Generic CORE managed-copy proof only; strict Job/publication/current Dataset guards and all public signatures/decisions unchanged",
+    "implementation": [
+      {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 331,
+        "end_line": 367,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentUpdate",
+        "arguments": "documentId payload {format \"\"} {formatVersion \"\"}",
+        "body_sha256": "4ed35f424e8707709e268e818a8e7bbc3b060bca400f32089fa6820acbfa9c77",
+        "function_sha256": "a9e4505f5a76f65a80011e41fdeefefe2917934af7cade34021491f54d616087",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      },
+      {
+        "path": "core/tcl/interactive_document_api_v1.tcl",
+        "line": 369,
+        "end_line": 397,
+        "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+        "symbol": "::GX::interactiveDocumentDelete",
+        "arguments": "documentId",
+        "body_sha256": "1485bbe94b171e3f1efe48adb2681e149f8b7fadea9a2a6e7e9694c9231562a0",
+        "function_sha256": "1f9f94efe50e83bad60e3188428d02ee760533690ec3bcedc2602b8d00406cb3",
+        "source_commit": "fbcad31b7fd9a71e6524f73a569a372dbc077942"
+      }
+    ],
+    "qualification": "AUTHOR_SCOPE_ONLY_INDEPENDENT_SUCCESSOR_AND_MOUNTED_GUI_OPEN"
+  }
+}

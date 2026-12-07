@@ -145,24 +145,35 @@ gx3de_result gx3de_texture_load_file(gx3de_engine* engine,const char* path,
     *out=nullptr;
     try {
         if(!std::filesystem::is_regular_file(path))return GX3DE_NOT_FOUND;
-        if(std::filesystem::file_size(path)>128ull*1024*1024)return GX3DE_RANGE;
+        const auto source_budget=engine->texture_source_budget_bytes;
+        if(source_budget&&std::filesystem::file_size(path)>source_budget)return GX3DE_RANGE;
         std::ifstream file(path,std::ios::binary);unsigned char magic[8]{};
         file.read(reinterpret_cast<char*>(magic),sizeof(magic));
-        vtkSmartPointer<vtkImageData> image=vtkSmartPointer<vtkImageData>::New();
-        if(std::memcmp(magic,"\x89PNG\r\n\x1a\n",8)==0){
-            vtkNew<vtkPNGReader> reader;reader->SetFileName(path);reader->Update();
-            image->DeepCopy(reader->GetOutput());
-        }else if(magic[0]==0xff&&magic[1]==0xd8){
-            vtkNew<vtkJPEGReader> reader;reader->SetFileName(path);reader->Update();
-            image->DeepCopy(reader->GetOutput());
-        }else return GX3DE_UNSUPPORTED;
+        vtkSmartPointer<vtkImageReader2> reader;
+        if(std::memcmp(magic,"\x89PNG\r\n\x1a\n",8)==0)
+            reader=vtkSmartPointer<vtkPNGReader>::New();
+        else if(magic[0]==0xff&&magic[1]==0xd8)
+            reader=vtkSmartPointer<vtkJPEGReader>::New();
+        else return GX3DE_UNSUPPORTED;
+        reader->SetFileName(path);
+        reader->UpdateInformation();
+        const auto* extent=reader->GetDataExtent();
+        const int64_t width=int64_t(extent[1])-extent[0]+1;
+        const int64_t height=int64_t(extent[3])-extent[2]+1;
+        const auto channels=reader->GetNumberOfScalarComponents();
+        const auto scalar_bytes=vtkDataArray::GetDataTypeSize(reader->GetDataScalarType());
+        if(width<1||width>INT_MAX||height<1||height>INT_MAX||channels<1||channels>4||scalar_bytes<1)
+            return GX3DE_RANGE;
+        const auto pixel_bytes=uint64_t(channels)*scalar_bytes;
+        if(uint64_t(width)*height>SIZE_MAX/pixel_bytes)return GX3DE_RANGE;
+        const auto decoded_budget=engine->texture_decode_budget_bytes;
+        if(decoded_budget&&uint64_t(width)*height*pixel_bytes>decoded_budget)return GX3DE_RANGE;
+        reader->Update();
+        vtkSmartPointer<vtkImageData> image=reader->GetOutput();
         int dimensions[3]{};image->GetDimensions(dimensions);
         auto* scalars=image->GetPointData()->GetScalars();
-        const int channels=scalars?scalars->GetNumberOfComponents():0;
-        if(dimensions[0]<1||dimensions[1]<1||dimensions[0]>8192||dimensions[1]>8192||
-           channels<1||channels>4||
-           uint64_t(dimensions[0])*dimensions[1]*channels>256ull*1024*1024)
-            return GX3DE_RANGE;
+        if(dimensions[0]!=width||dimensions[1]!=height||!scalars||scalars->GetNumberOfComponents()!=channels)
+            return GX3DE_DEGENERATE;
         auto payload=std::make_shared<gx3de_texture_image>();
         payload->pixels=image;payload->width=dimensions[0];
         payload->height=dimensions[1];payload->channels=channels;
@@ -197,6 +208,7 @@ gx3de_result gx3de_object_planar_texture_add(gx3de_object* object,gx3de_texture*
         assignment->spec=*spec;assignment->patch=patch;
         assignment->gizmo_offset=gizmo_offset;
         object->planar_textures.push_back(assignment.get());
+        scene_object_modified(object->scene);
         *out=assignment.release();return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -342,6 +354,7 @@ gx3de_result gx3de_planar_texture_gizmo_pick(gx3de_viewport* vp,gx3de_planar_tex
 }
 gx3de_result gx3de_planar_texture_destroy(gx3de_planar_texture* assignment) {
     if(!assignment)return GX3DE_INVALID_ARGUMENT;
+    scene_object_modified(assignment->object->scene);
     erase_ptr(assignment->object->planar_textures,assignment);
     delete assignment;return GX3DE_OK;
 }

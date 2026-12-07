@@ -6,6 +6,9 @@ namespace eval ::GX::WorkspaceStatistics {}
 ::GX::nativeWorkspaceShapeRegister statistical_observation_binding {record {schema text source_id text source_sha256 text rows_sha256 text}}
 ::GX::nativeWorkspaceShapeRegister statistical_model {record {id text owner text label text profile text parameter_convention text description text parameter_ids {array text}}}
 ::GX::nativeWorkspaceShapeRegister statistical_variable_lineage {record {dataset_id text variable_id text source_row int selection_id text}}
+::GX::nativeWorkspaceShapeRegister statistical_curve_parameter_metadata {record {
+    schema text model text order int degree int parameter_ids {array text} parameter_labels {array text} unit_roles {array text}
+}}
 ::GX::nativeWorkspaceShapeRegister statistical_conditional_units {record {
     schema text model_id text parameter_id text exponent_id text predictor_unit text response_unit text unit_expression text status text
     exponent_status text exponent_role text covariance_basis text reference_magnitude real reason text exponent_value real
@@ -18,6 +21,7 @@ foreach field {has_intercept exclude_dc peak_resolved signal_zero noise_zero} {d
 foreach field {assumptions output_ids output_units cluster_ids} {dict set ::GX::WorkspaceStatistics::context $field {array text}}
 foreach field {translation regional_fit baseline_correction response_transform smoothing gls implicit complex rational surface knot_spline} {dict set ::GX::WorkspaceStatistics::context $field [list named statistical_$field]}
 dict set ::GX::WorkspaceStatistics::context conditional_parameter_units {named statistical_conditional_units}
+dict set ::GX::WorkspaceStatistics::context curve_parameter_metadata {named statistical_curve_parameter_metadata}
 ::GX::nativeWorkspaceShapeRegister statistical_context [list record $::GX::WorkspaceStatistics::context]
 unset ::GX::WorkspaceStatistics::context
 ::GX::nativeWorkspaceShapeRegister statistical_selection_plan {record {
@@ -74,6 +78,7 @@ unset ::GX::WorkspaceStatistics::context
     source_identity {codec ::GX::WorkspaceStatistics::sourceIdentityEncode} source_selection {array text} finite_scalar_policy text signal_operation text table_row_id text
     model_source_sha256 text model_binding_sha256 text sampling_seed int random_generator text numeric_backend text numeric_backend_version text group_name text
     reduction_input_shape {array int} reduction_output_shape {array int} reduction_requested_dimension int reduction_nan_policy text reduction_dimension int
+    worksheet_shape {array int} worksheet_field_shapes {map {array int}}
     native_api text reduction_binding text method text sampling_policy text
     reference_vertices int target_vertices int reference_samples int target_samples int reference_tessellated bool target_tessellated bool projection_policy text extrema_policy text
     tessellation {record {sample_budget int linear_deflection real angular_deflection real weld_tolerance real max_triangles int max_output_bytes int}} coordinate_space text plane {record {origin {array real} normal {array real} u_axis {array real}}} section_tolerance real display_rows int display_is_scientific_data bool max_source_index int
@@ -111,6 +116,7 @@ proc ::GX::WorkspaceStatistics::sourceIdentityEncode {identity} {
 ::GX::nativeWorkspaceShapeRegister statistical_numeric_solver {record {
     schema text method text requested_solver text backend_version text derivative_method text termination text solver_message text
     converged bool jacobi_scaling bool iterations int function_evaluations int jacobian_evaluations int threads_used int max_iterations int
+    solver_objective_convention text backend_summary_objective scientific_real backend_summary_objective_convention text
     solver_seconds real solver_objective scientific_real function_tolerance real gradient_tolerance real parameter_tolerance real max_seconds real loss_scale real
     parameter_scales {array real} initial_parameters {array real} lower_bounds {array scientific_real} upper_bounds {array scientific_real} fixed_mask {array real}
     strategy text loss text linear_solver text iteration_convention text multistart {named statistical_multistart}
@@ -127,11 +133,16 @@ proc ::GX::WorkspaceStatistics::sourceIdentityEncode {identity} {
     loss text max_function_evaluations int function_tolerance real gradient_tolerance real parameter_tolerance real parameter_scales {array real} initial_parameters {array real}
     lower_bounds {array scientific_real} upper_bounds {array scientific_real} fixed_mask {array real} condition_convention text scale_convention text
 }}
+::GX::nativeWorkspaceShapeRegister statistical_direct_solver {record {
+    schema text method text operation text algorithm text outcome text rank int parameter_count int dof int
+    condition_number scientific_real scaled_condition_number scientific_real condition_convention text coefficient_coordinates text design_coordinates text returned_coefficient_coordinates text
+}}
 ::GX::nativeWorkspaceShapeRegister statistical_solver_receipt {codec ::GX::WorkspaceStatistics::solverEncode}
 proc ::GX::WorkspaceStatistics::solverEncode {receipt} {
     switch -- [dict get $receipt schema] {
         gxtxt.numeric_solver_receipt.v1 {set shape statistical_numeric_solver}
         gxtxt.callback_solver_receipt.v1 {set shape statistical_callback_solver}
+        gxtxt.numeric_direct_solver_receipt.v1 {set shape statistical_direct_solver}
         default {error {Unsupported statistical solver receipt schema}}
     }
     return [::GX::nativeWorkspaceEncode [list named $shape] $receipt]
@@ -150,7 +161,7 @@ proc ::GX::WorkspaceStatistics::numericalShape {facts} {
 proc ::GX::WorkspaceStatistics::numericalEncode {facts} {tailcall ::GX::nativeWorkspaceEncode [numericalShape $facts] $facts}
 ::GX::nativeWorkspaceShapeRegister statistical_request {record {
     model_id text context {named statistical_context} numerical {codec ::GX::WorkspaceStatistics::numericalEncode} provenance {named statistical_provenance}
-    parameters {array {named statistical_parameter}} parameter_uncertainty {named statistical_parameter_uncertainty_request} solver_receipt {named statistical_solver_receipt}
+    parameters {array {named statistical_parameter}} parameter_uncertainty {named statistical_parameter_uncertainty_request} solver_receipt {named statistical_solver_receipt} solver_semantics_version int
 }}
 proc ::GX::WorkspaceStatistics::quantityShape {name item context} {
     set definition [dict get [::GX::StatisticsV1::quantities] $name]
@@ -176,7 +187,7 @@ proc ::GX::WorkspaceStatistics::quantityShape {name item context} {
 }
 ::GX::nativeWorkspaceShapeRegister statistical_result_scalar {record {
     api_id text api_version int schema text model {named statistical_model} residual {map text} parameters {array {named statistical_parameter}}
-    solver {record {status text reason text method text converged bool diagnostics {named statistical_solver_receipt}}}
+    solver {record {status text reason text method text converged bool diagnostics {named statistical_solver_receipt} convergence_status text semantics_version int method_evidence text}}
     context {named statistical_context} provenance {named statistical_provenance} assumptions {array text} request {named statistical_request}
     parameter_uncertainty {named statistical_parameter_uncertainty}
 }}
@@ -230,6 +241,7 @@ proc ::GX::WorkspaceStatistics::tableEncode {result} {
 # Nonfinite descriptors are an explicit typed scientific tag emitted only for
 # declared numeric fields, never a parseability test of ordinary text.
 proc ::GX::nativeWorkspaceScientificDecode {typed {depth 0}} {
+    if {$depth==0} {set typed [_viewerWorkspaceHistoryStorageDecode $typed]}
     if {$depth>64} {error {Scientific native graph exceeds nesting bound}}
     lassign $typed kind value
     if {$kind eq {object} && [dict keys $value] eq {classification value} && [dict get $value classification] eq {text scientific_nonfinite}} {

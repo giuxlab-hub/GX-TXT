@@ -41,9 +41,9 @@ proc ::GX::DatasetCurveFit::_smoothingApply {w owner values} {
     set state($w,status) {Smoothing selection saved. Preview again; Results → Smoothing diagnostics explains EDF, GCV and search limits.}
 }
 proc ::GX::DatasetCurveFit::_smoothingDetails {w} {
-    variable state
-    if {$state($w,preview) eq {}||![dict exists $state($w,preview) statistical_results training provenance smoothing]} {error {Preview a smoothing spline with diagnostics first}}
-    set statistics [dict get $state($w,preview) statistical_results training]
+    set report [_diagnosticReport $w]
+    if {$report eq {}||![dict exists $report statistical_results training provenance smoothing]} {error {Preview a smoothing spline with diagnostics first}}
+    set statistics [dict get $report statistical_results training]
     set content [::GX::StatisticsV1::report $statistics {n edf residual_mean_dof residual_variance_dof smoother_trace_squared smoothing_lambda smoothing_gcv_score}]
     set search [dict get $statistics provenance smoothing smoothing_selection]
     append content "\n\nSelection: [dict get $search method]; evaluations: [dict get $search evaluations]."

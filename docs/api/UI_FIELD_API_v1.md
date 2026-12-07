@@ -486,3 +486,24 @@ same shared dialog creation, presentation and physical-screen placement owner.
 Its complete text remains read-only, scrollable and copyable; Escape and normal
 window close retain parent ownership. This changes only popup placement, with no
 History, scientific, source, persistence or public capability change.
+
+## Descriptor value kinds
+
+`component_descriptor(type, properties)` preserves a supplied `max_utf8_bytes` value and its kind, as it preserves other inert supplied descriptor properties. Numeric `4` remains numeric and text `"4"` remains text. The original normalization owner enforces the bound: UTF-8 `éé` fits four bytes while `ééé` exceeds four. Omission adds no bound. Descriptor construction adds no validator, widget or callback authority.
+
+## Contained explanatory notes
+
+`::GX::uiFieldFormNote window text` requires a live original field form and
+returns its new read-only Tk label path. The label belongs inside the original
+contained-scroll form and follows its measured width. It adds no input or Apply
+argument, does not take focus and grants no Script Bridge or numerical authority.
+Use this owner for form explanations rather than packing labels over a scrolling
+viewport. `uiFieldInspectionColumnsFit` remains the existing font/row/column
+metric owner for result tables at larger Tk scaling.
+
+Trusted form adapters may use `uiFieldFormField window key` to obtain the original
+widget handle and declared descriptor for one live owned field.
+`uiFieldFormValue window key ?value?` reads its pending value or normalizes and
+updates it through the same typed field contract. Neither operation calls Apply,
+a callback, a scientific writer or Script Bridge. They allow bounded sliders and
+state selectors to share existing fields without consulting private form arrays.

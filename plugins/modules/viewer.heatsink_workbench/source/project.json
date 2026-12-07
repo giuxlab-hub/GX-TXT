@@ -1,0 +1,70 @@
+{
+  "capabilities": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "version": 1,
+      "operations": [
+        "workbench_command"
+      ]
+    }
+  ],
+  "design": "design.gxtxt-viewer",
+  "language": "cpp",
+  "module_id": "viewer.heatsink_workbench",
+  "profile": "document_view_v1",
+  "provenance": {
+    "scientific_source": null,
+    "template": "restricted_cpp_viewer_v1"
+  },
+  "schema": "gxtxt.viewer_development_project.v1",
+  "source": "handlers.cpp",
+  "tests": {
+    "events": [
+      {
+        "kind": 0,
+        "component": 0,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 3,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 4,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 6,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 7,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 9,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 40,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 41,
+        "value": 0
+      }
+    ],
+    "expected_counter": 8,
+    "expected_values": {
+      "0": 0
+    }
+  },
+  "version": "1.0.2"
+}

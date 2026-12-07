@@ -208,7 +208,7 @@ proc ::GX::importerBuilderImport {path} {
 
 proc ::GX::importerBuilderCommand {definition input output} {
     set d [importerBuilderValidate $definition]
-    set helper [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
+    set helper [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv_v3.py]
     set command [list [runtimeToolResolve python] $helper --input $input --output $output \
         --delimiter [dict get $d delimiter] --header-rows [dict get $d header_rows] \
         --encoding [dict get $d encoding] --skip-leading [dict get $d skip_leading] \

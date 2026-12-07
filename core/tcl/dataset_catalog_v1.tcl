@@ -10,82 +10,7 @@ namespace eval ::GX {
     variable datasetCatalogNotifying 0
     variable datasetSelectorState [dict create]
 }
-proc ::GX::datasetCatalogObserve {session {kind changed} {renames {}}} {
-    variable datasetCatalogState; variable datasetCatalogCounter
-    variable datasetCatalogSubscribers; variable datasetCatalogNotifying
-    variable datasetCatalogDepth
-    if {$datasetCatalogDepth || $datasetCatalogNotifying} {return}
-    if {[datasetAuthorityActive]} {set ::GX::datasetAuthorityNotification [list $session $kind $renames];return}
-    set sessionPath [expr {$session eq "" ? "" : [file normalize $session]}]
-    set token "catalog-session#[pid]-[clock clicks]"
-    set namespace [datasetNamespaceCurrentGet $session]
-    set groups [expr {[llength [info commands ::GX::_datasetGroupStoreRead]] ? [dict get [_datasetGroupStoreRead $session] groups] : {}}]
-    set entries [dict create]
-    foreach id [datasetRegistryIds] {
-        set fields [dict create]
-        foreach key [lsort [array names ::GX::datasetRegistry "$id,*"]] {
-            dict set fields [string range $key [expr {[string length $id]+1}] end] $::GX::datasetRegistry($key)
-        }
-        dict set entries $id $fields
-    }
-    set previous [dict create]
-    set revisionBefore $datasetCatalogCounter
-    if {[dict size $datasetCatalogState]} {
-        set previous [dict get $datasetCatalogState entries]
-        if {$sessionPath eq [dict get $datasetCatalogState session_path]} {
-            set token [dict get $datasetCatalogState session_token]
-            if {$kind ni {namespace groups}&&$entries eq $previous&&[dict exists $datasetCatalogState current_namespace]&&$namespace eq [dict get $datasetCatalogState current_namespace]&&[dict exists $datasetCatalogState groups]&&$groups eq [dict get $datasetCatalogState groups]} {return}
-        } else {set kind session}
-    } else {set kind session}
-    set added {}; set deleted {}; set changed {}
-    foreach id [dict keys $entries] {
-        if {![dict exists $previous $id]} {lappend added $id} elseif {[dict get $previous $id] ne [dict get $entries $id]} {lappend changed $id}
-    }
-    foreach id [dict keys $previous] {if {![dict exists $entries $id]} {lappend deleted $id}}
-    if {$kind eq "namespace"} {set changed [dict keys $entries]}
-    set receipt [dict create session_token $token revision_before $revisionBefore revision_after [incr datasetCatalogCounter] change_kind $kind added $added deleted $deleted changed $changed renames $renames dataset_ids [concat $added $deleted $changed]]
-    set history {}
-    if {[dict exists $datasetCatalogState history]} {set history [dict get $datasetCatalogState history]}
-    lappend history $receipt
-    set datasetCatalogState [dict create current_namespace $namespace session_path $sessionPath session_token $token revision $datasetCatalogCounter entries $entries groups $groups history [lrange $history end-127 end]]
-    set datasetCatalogNotifying 1
-    try {
-        dict for {subscription spec} $datasetCatalogSubscribers {
-            if {[dict get $spec session_token] ne $token && $kind ne "session"} continue
-            # Subscriber failures are advisory and cannot undo a committed Dataset.
-            catch {uplevel #0 [list {*}[dict get $spec callback] $receipt]}
-        }
-    } finally {set datasetCatalogNotifying 0}
-    # Preview is advisory derived work after commit. Its preparation runs in
-    # the existing Supervisor and cannot roll back a scientific publication.
-    if {[llength [info commands ::GX::datasetPreviewCachePublished]]} {catch {datasetPreviewCachePublished $session $receipt}}
-}
-proc ::GX::datasetCatalogRevision {{session ""}} {
-    variable currentSession; variable datasetCatalogCounter
-    variable datasetCatalogDepth; variable datasetCatalogNotifying
-    if {$session eq ""} {set session $currentSession}
-    if {!$datasetCatalogDepth && !$datasetCatalogNotifying} {
-        if {$session ne ""} {::GX::loadDatasetRegistry $session}
-        datasetCatalogObserve $session
-    }
-    return $datasetCatalogCounter
-}
-proc ::GX::datasetCatalogSnapshot {{session ""}} {
-    variable datasetCatalogState
-    datasetCatalogRevision $session
-    if {![dict size $datasetCatalogState]} {return [dict create session_token "" revision 0 dataset_ids {} datasets {}]}
-    set datasets {}
-    dict for {id fields} [dict get $datasetCatalogState entries] {
-        set item [dict create dataset_id $id]
-        foreach key {kind display_name storage_provider storage_kind canonical_sha256 row_count} {
-            dict set item $key [expr {[dict exists $fields $key] ? [dict get $fields $key] : ""}]
-        }
-        if {[dict exists $fields metadata_display_name] && [dict get $fields metadata_display_name] ne ""} {dict set item display_name [dict get $fields metadata_display_name]}
-        dict set item namespace [_datasetNamespaceFromMetadata [dict get $datasetCatalogState session_path] [_datasetMetadataReadRegistered [dict get $datasetCatalogState session_path] $id]]
-        lappend datasets $item
-    }
-    return [dict create current_namespace [dict get $datasetCatalogState current_namespace] session_token [dict get $datasetCatalogState session_token] revision [dict get $datasetCatalogState revision] dataset_ids [dict keys [dict get $datasetCatalogState entries]] datasets $datasets dataset_groups [dict values [dict get $datasetCatalogState groups]]]
-}
+# Revision/Snapshot/Observe are defined by the event projection below.
 proc ::GX::datasetCatalogChangedSince {revision {session ""}} {
     variable datasetCatalogState
     if {![string is entier -strict $revision] || $revision<0} {error "Catalog revision must be a nonnegative integer"}
@@ -123,18 +48,12 @@ proc ::GX::datasetCatalogTransaction {command args} {
     if {![string match *datasetPublicationV2Finalize_before_catalog $command] && $authoritySession ne {} && ![datasetAuthorityActive $authoritySession]} {
         return [datasetAuthorityTransaction $authoritySession ::GX::datasetCatalogTransaction $command {*}$args]
     }
-    # saveDatasetRegistry may receive an already modified in-memory registry.
-    # Never reload over it. Initialize from committed disk state only if needed.
-    if {!$datasetCatalogDepth && ![dict size $datasetCatalogState]} {
-        set pending [array get ::GX::datasetRegistry]
-        try {datasetCatalogRevision} finally {
-            array unset ::GX::datasetRegistry *
-            array set ::GX::datasetRegistry $pending
-        }
-    }
+    # Presentation initialization must never reload over pending CAS fields.
+    # The original Authority alone owns the committed registry baseline.
     incr datasetCatalogDepth
     set code [catch {uplevel 1 [list $command {*}$args]} result options]
     incr datasetCatalogDepth -1
+    if {!$code} {::GX::CatalogEvents::touch $command $args}
     if {$code && [datasetAuthorityActive]} {set ::GX::datasetAuthorityFailure $result}
     if {!$datasetCatalogDepth && !$code} {
         set session $currentSession
@@ -155,6 +74,16 @@ proc ::GX::datasetCatalogTransaction {command args} {
 }
 rename ::GX::loadDatasetRegistry ::GX::loadDatasetRegistry_before_catalog
 proc ::GX::loadDatasetRegistry {session} {
+    # Guarded runtime export already owns an authenticated Registry projection.
+    # Nested schema and source adapters use it only during that export lease.
+    if {[info exists ::GX::analysisSourceRuntimeRegistryLease] &&
+        $::GX::analysisSourceRuntimeRegistryLease eq [list $session $::GX::datasetAuthorityChannel] &&
+        [_datasetRegistryMetadataViewActive $session]} {
+        return [datasetRegistryIds]
+    }
+    if {[llength [info commands ::GX::ScientificRead::canAwait]] && [::GX::ScientificRead::canAwait registry $session]} {
+        return [::GX::ScientificRead::await registry $session {}]
+    }
     if {![datasetAuthorityActive $session]} {
         if {[datasetAuthorityReadUnchanged $session]} {
             datasetCatalogObserve $session
@@ -199,3 +128,8 @@ proc ::GX::datasetSelectorRefresh {widget} {
     dict set datasetSelectorState $widget revision $revision
     if {[dict get $state changed] ne ""} {uplevel #0 [list {*}[dict get $state changed] [datasetCatalogSnapshot]]}
 }
+
+# Replace polling presentation with the managed read-only projection. This is
+# deliberately loaded after the canonical transaction wrappers above.
+source [file join [file dirname [info script]] dataset_catalog_events_v1.tcl]
+source [file join [file dirname [info script]] dataset_plot_source_watch_v1.tcl]

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:operator-common:v1",
+  "$comment": "PROPOSED_NOT_INSTALLED. Shared closed leaf types; no generic AttributeValue or executable-object fallback.",
+  "$defs": {
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Scalar": {
+      "$ref": "urn:gxtxt:p012:scalar-value:v1"
+    },
+    "Source": {
+      "$ref": "urn:gxtxt:p012:source-reference:v1"
+    },
+    "Ids": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 128,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Id"
+      }
+    },
+    "Empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {},
+      "required": []
+    }
+  }
+}

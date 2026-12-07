@@ -1,0 +1,438 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/workbench_recovery_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "begin",
+      "owner_symbol": "::GX::workbenchRecoveryBegin",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "For a legacy scientific Document the original owner creates/reopens the saved/latest journal and marks it unclean. That selects the host recovery lifecycle and retained snapshots; a worker does not hold a host journal lifecycle or conditional journal revision merely by knowing a Document ID. The original native Workspace branch only observes its committed Store status. The shared native_lifecycle begin facet reuses that exact native status owner after held current-Session/generation/revision admission; it never dispatches into legacy journal writes and is not a full raw begin alias.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 74,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 74,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 202,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 201,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "native_lifecycle",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "native_Workspace_branch_only",
+        "action": "begin"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "checkpoint",
+      "owner_symbol": "::GX::workbenchRecoveryCheckpoint",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "For a legacy scientific Document the original owner replaces the latest committed semantic snapshot and bounded operation receipts, creating a journal when absent. These snapshots participate in original resource retention and saved/latest recovery choice; there is no held journal CAS or live host lifecycle lease in an ordinary worker call. The native Workspace branch is status-only, and the shared native_lifecycle checkpoint facet exposes that original native status owner without accepting a caller receipt or writing a legacy journal. This safe native facet is not full raw legacy checkpoint equivalence.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 83,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 83,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 204,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 203,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "native_lifecycle",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "native_Workspace_branch_only",
+        "action": "checkpoint"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "close",
+      "owner_symbol": "::GX::workbenchRecoveryClose",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The original close delegates MarkSaved. For a legacy scientific Document it advances saved/latest to the current semantic payload, clears retained receipts and marks the host recovery lifecycle clean. It must not impersonate a Workbench close or user Save from an unrelated worker. The native Workspace branch only flushes its original Store and returns status; native_lifecycle close offers that explicit native-only branch with held identity checks, without window callbacks, legacy saved-snapshot advancement or journal clearing. It is not a raw legacy close alias.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 123,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 123,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 206,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 205,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "native_lifecycle",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "native_Workspace_branch_only",
+        "action": "close"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "forget",
+      "owner_symbol": "::GX::workbenchRecoveryForget",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The original operation deletes only the Session recovery journal after Document-ID/path validation, but does not require an extant matching Document generation or a held journal revision. Deletion can erase the saved/latest recovery evidence and resource-retention roots of a host lifecycle, including obsolete journals beside a native Workspace. Generic worker identity does not supply that disposal authority. The shared inspect facet reports original bounded status; it grants no deletion and is not forget equivalence. Ordinary native History/resource disposal continues through its original explicit owner APIs.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 129,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 129,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 208,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 207,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "inspect",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "bounded_current_held_Document_status"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "inspect",
+      "owner_symbol": "::GX::workbenchRecoveryInspect",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original operation is read-only: it returns absent/clean/unclean/corrupt journal status or the original native Workspace recovery status. The shared inspect facet requires an exact current-Session Document id/generation/revision before and after the original owner, returns only factual scalar status, revision/SHA/owner fields and receipt count, and indicates available corruption diagnostics without transporting filesystem exception text, journal payloads or arbitrary historical receipts. No GUI lifetime is required for this inert observation; narrower result and held-owner admission are not full raw result equivalence.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 95,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 95,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 210,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 209,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "inspect",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "bounded_current_held_Document_status"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "mark_saved",
+      "owner_symbol": "::GX::workbenchRecoveryMarkSaved",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "For a legacy scientific Document the original operation changes saved/latest recovery snapshots, clears receipts and marks clean, preserving a corrupt existing journal rather than pretending it was repaired. An ordinary worker has no user-Save/host recovery-lifecycle admission or conditional journal revision. For a native Workspace it instead calls original nativeWorkspaceFlush and reads original Store status. native_lifecycle mark_saved exposes only that native flush/status composition with held current identity; it cannot advance or clean a legacy journal and is not full raw MarkSaved equivalence.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 112,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 112,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 212,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 211,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": null,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "native_lifecycle",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "native_Workspace_branch_only",
+        "action": "mark_saved"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    },
+    {
+      "api_id": "WORKBENCH_RECOVERY_API_v1",
+      "api_version": 1,
+      "provider_id": "workbench_recovery",
+      "operation": "resolve",
+      "owner_symbol": "::GX::workbenchRecoveryResolve",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The original legacy operation explicitly chooses saved or latest and restores its complete payload through InteractiveDocumentUpdate, advancing the scientific Document without a held-revision transaction or rebuilding the live Workbench native/Undo/selection owner. That resolution belongs to the actual host recovery choice and cannot be replaced by an arbitrary worker restore. The original native Workspace branch explicitly refuses obsolete Tcl snapshots: its committed C++ Store and native History timeline are authoritative. Shared inspect provides observation only; native_lifecycle status/flush is neither resolution nor a retired-snapshot importer.",
+      "source": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 101,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 101,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "literal_source_reason": {
+        "path": "core/tcl/workbench_recovery_api_v1.tcl",
+        "line": 214,
+        "sha256": "c46d9cee64cc69aa5f29b0c0d5a07f6c53cddaffe69be9993cfb042769d3eab2",
+        "previous_citation": {
+          "path": "core/tcl/workbench_recovery_api_v1.tcl",
+          "line": 213,
+          "sha256": "e94e32c1d0445fb683963e61129fa3159cc03912521626b8be443c38ef5287b6"
+        }
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/workbench11_demo/baseline01.json",
+          "sha256": "0fcd5d1fbbfde46fa109b33ea9963098b1905873300ba79f1da4768909e135e3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/workbench11_demo/affected03_combined.json",
+          "sha256": "e66df24cf6c7a9c2698bf20f58b02a9466b5682d503cbe5c8f2d1a3827c657d3",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "AUTHOR_SOURCE_AND_TARGETED_RUNTIME_ONLY_NOT_INDEPENDENT_C_SIGNOFF",
+      "full_raw_availability": {
+        "legacy_journal_host_operation": true,
+        "native_workspace_raw_restore_available": false,
+        "shared_legacy_mutation_available": false
+      },
+      "guarded_public_alternative": {
+        "api_id": "WORKBENCH_RECOVERY_API_v1",
+        "api_version": 1,
+        "provider_id": "workbench_recovery",
+        "operation": "inspect",
+        "binding_source": {
+          "path": "core/script_bindings/workbench_recovery.py",
+          "line": 83,
+          "sha256": "1fbc44116d16c1c7999564d66ca4fbbaafe03283072ff9ea8be014957d506898"
+        },
+        "full_raw_equivalence": false,
+        "scope": "bounded_current_held_Document_status"
+      },
+      "runtime_qualification": "Actual baseline8/client; affected Python39 and Octave38, separately recorded same exact runtime sources/private Session. Original descriptor equality, native-only status/flush, legacy read-only inspection, strict/stale/foreign refusals and unchanged legacy journals. No raw legacy restore/delete/write, provider invocation/export, GUI/nativeSDK event or independent acceptance campaign."
+    }
+  ],
+  "documentation_only": true
+}

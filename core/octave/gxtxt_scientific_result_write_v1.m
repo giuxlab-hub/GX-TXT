@@ -19,7 +19,12 @@ function write_node(fd,section,v,depth,exact_strings)
     names=fieldnames(v);fprintf(fd,'type=struct\nfields=%s\n\n',strjoin(names,';'));
     for j=1:numel(names),write_node(fd,[section '.' names{j}],v.(names{j}),depth+1,exact_strings);endfor
   elseif(iscell(v))
-    fprintf(fd,'type=cell\ncount=%d\n\n',numel(v));
+    dims=size(v);
+    fprintf(fd,'type=cell\ncount=%d\n',numel(v));
+    if(numel(dims)<=16&&numel(v)<=1000000&&(!isempty(v)||(all(dims<=1000000)&&prod(dims(dims!=0))<=1000000)))
+      fprintf(fd,'dimensions=%s\n',numbers(dims));
+    endif
+    fprintf(fd,'\n');
     for j=1:numel(v),write_node(fd,sprintf('%s.item%d',section,j),v{j},depth+1,exact_strings);endfor
   elseif(ischar(v))
     if(exact_strings)
@@ -29,14 +34,24 @@ function write_node(fd,section,v,depth,exact_strings)
   elseif(islogical(v)&&isscalar(v)),fprintf(fd,'type=boolean\nvalue=%d\n\n',v);
   elseif((isnumeric(v)||islogical(v))&&isscalar(v)&&isreal(v)),fprintf(fd,'type=number\nvalue=%s\n\n',numtext(v));
   elseif((isnumeric(v)||islogical(v))&&isscalar(v)),fprintf(fd,'type=complex_number\nreal=%s\nimaginary=%s\n\n',numtext(real(v)),numtext(imag(v)));
-  elseif((isnumeric(v)||islogical(v))&&isempty(v)),fprintf(fd,'type=vector\nvalue=\n\n');
-  elseif((isnumeric(v)||islogical(v))&&isvector(v)&&isreal(v)),fprintf(fd,'type=vector\nvalue=%s\n\n',numbers(v(:)));
-  elseif((isnumeric(v)||islogical(v))&&isvector(v)),fprintf(fd,'type=complex_vector\nreal=%s\nimaginary=%s\n\n',numbers(real(v(:))),numbers(imag(v(:))));
+  elseif((isnumeric(v)||islogical(v))&&isempty(v))
+    fprintf(fd,'type=vector\n');write_vector_dimensions(fd,v);fprintf(fd,'value=\n\n');
+  elseif((isnumeric(v)||islogical(v))&&isvector(v)&&isreal(v))
+    fprintf(fd,'type=vector\n');write_vector_dimensions(fd,v);fprintf(fd,'value=%s\n\n',numbers(v(:)));
+  elseif((isnumeric(v)||islogical(v))&&isvector(v))
+    fprintf(fd,'type=complex_vector\n');write_vector_dimensions(fd,v);fprintf(fd,'real=%s\nimaginary=%s\n\n',numbers(real(v(:))),numbers(imag(v(:))));
   elseif((isnumeric(v)||islogical(v))&&ismatrix(v)&&isreal(v)),fprintf(fd,'type=matrix\nrows=%d\ncols=%d\nvalue=%s\n\n',rows(v),columns(v),numbers(reshape(v.',[],1)));
   elseif((isnumeric(v)||islogical(v))&&ismatrix(v)),fprintf(fd,'type=complex_matrix\nrows=%d\ncols=%d\nreal=%s\nimaginary=%s\n\n',rows(v),columns(v),numbers(reshape(real(v).',[],1)),numbers(reshape(imag(v).',[],1)));
   elseif((isnumeric(v)||islogical(v))&&isreal(v)),fprintf(fd,'type=tensor\ndimensions=%s\nvalue=%s\n\n',numbers(size(v)),numbers(v(:)));
   elseif(isnumeric(v)||islogical(v)),fprintf(fd,'type=complex_tensor\ndimensions=%s\nreal=%s\nimaginary=%s\n\n',numbers(size(v)),numbers(real(v(:))),numbers(imag(v(:))));
   else error('GXTXT:ScientificTransport:Result','unsupported result field %s',section);endif
+endfunction
+function write_vector_dimensions(fd,v)
+  dims=size(v);
+  % Preserve old values outside optional empty-shape metadata bounds.
+  if(numel(dims)<=16&&(!isempty(v)||(all(dims<=1000000)&&prod(dims(dims!=0))<=1000000)))
+    fprintf(fd,'dimensions=%s\n',numbers(dims));
+  endif
 endfunction
 function s=numbers(v)
   parts=cell(numel(v),1);for k=1:numel(v),parts{k}=numtext(v(k));endfor;s=strjoin(parts,';');

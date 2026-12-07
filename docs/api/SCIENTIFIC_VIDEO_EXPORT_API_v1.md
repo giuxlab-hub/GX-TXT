@@ -88,7 +88,12 @@ capture invalidates authorization. No GUI generation is published as provenance
 or reconstructed in the headless worker. Document-backed export remains unfinished.
 Native figure text actually supplied by an admitted base scene is preserved
 within the caption bounds. Generic caption coordinates are hidden render coordinates from real
-nondegenerate bounds, with no physical calibration claim.
+nondegenerate bounds, with no physical calibration claim. For a scene without an enabled scientific
+figure, each selected sample must have visible geometry with nonzero extent on
+X, Y and Z. The native renderer checks the actual visible bounds after seeking
+the sample. A refusal identifies its zero-based source frame, including when
+the export starts partway through the timeline. Publication requires all
+selected frames to pass.
 The initial caption adapter admits strict BMP UTF-8 text and refuses controls,
 modified UTF-8/surrogates and non-BMP text rather than corrupting source labels
 or unit meaning. Export additionally requires single-line title/legend text:

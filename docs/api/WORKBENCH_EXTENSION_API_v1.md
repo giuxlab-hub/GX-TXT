@@ -51,3 +51,31 @@ original Native ownership, complete geometry, presentation and history.
 ## TASK-9 dev-052 final behavior
 
 `workbenchExtensionExport` validates optional provider sidecars (`suffix`, `bytes`) and atomically publishes the main geometry plus all sidecars with normal File Publication. Sidecar names are unique and suffixes restricted; the receipt reports published files rather than raw payload bytes. `export.native3d_geometry` is the official provider for complete STEP/STL/VTP and explicit canonical Dataset publication. It receives a host-issued document/revision/owned-resource snapshot, stages an independent Native scene, excludes nonregular roles and validates owner revision before publication. Scripts use scoped Native `export_resource` plus Dataset Publication, with no raw filesystem destination authority.
+
+
+## Shared inert descriptor discovery
+
+Provider `workbench_extension` additionally exposes `api_info()`,
+`list_extensions(workbench='', category='')` and
+`describe_extension(module_id, action_id)` through the same CORE binding for
+Python and Octave. They call the original enabled installed descriptor owners,
+preserving logical action definitions, ordered lists, mutates booleans and UI
+Field metadata. Defaults/bounds remain their original declared strings; no
+scientific value or provider command is evaluated. The API info operation list
+describes original owner contracts and is not a grant to invoke those raw calls.
+
+Existing `script_context` and `return_result` remain unchanged. They require
+host-prepared execution context or write bounded inert proposals, and do not
+apply mutations to a live Workbench. Discovery is independently safe; mutating
+Invoke still requires its actual Document/revision and registered transactional
+host. Read-only actions bypass mutation callbacks but each concrete provider's
+content/native/resource/result contract still needs its own admission. This
+binding offers no generic caller-selected raw Invoke alias. Export additionally
+uses the actual provider snapshot and user-selected destination/sidecar File
+Publication authority; metadata discovery is not an exporter capability.
+
+Focused author tests compare actual installed enabled Native2D exporter
+definitions to the original owner in both languages, preserve the existing two
+operations and exercise strict metadata/unknown-action/raw-operation refusals.
+They do not execute an exporter, mutate a Workbench, publish a file or establish
+GUI/native SDK event/lifecycle or final independent acceptance.

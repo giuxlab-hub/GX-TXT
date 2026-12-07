@@ -1,0 +1,289 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/library.spectroscopy.ir.reference/api/ir_library_provider_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "library.spectroscopy.ir.reference",
+      "provider_version": "1.2.0",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::IRLibraryTypeProviderAPIv1::apiInfo",
+      "source": {
+        "path": "plugins/modules/library.spectroscopy.ir.reference/api/ir_library_provider_api_v1.tcl",
+        "line": 5,
+        "sha256": "f2846d1c2adeadadd02193f5418e5372cfeb317b04f8af375269735b432f1bd9"
+      },
+      "body_sha256": "185dc031844c33ecfcc056ecfb199cac003573473f23c9e101d13bf03c6bbf16",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "Already registered original inert metadata method; the existing handler and typed API version remain unchanged.",
+      "guarded_public_alternative": {
+        "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+        "api_version": 1,
+        "provider_id": "library.spectroscopy.ir.reference",
+        "provider_kind": "module",
+        "operation": "apiInfo",
+        "arguments": [],
+        "binding_source": {
+          "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+          "line": 7,
+          "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+          "api_version": 1,
+          "provider_id": "library.spectroscopy.ir.reference",
+          "provider_kind": "module",
+          "operation": "apiInfo",
+          "arguments": [],
+          "binding_source": {
+            "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+            "line": 7,
+            "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+          },
+          "full_raw_equivalence": false,
+          "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_batch": true
+    },
+    {
+      "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "library.spectroscopy.ir.reference",
+      "provider_version": "1.2.0",
+      "operation": "listLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::IRLibraryTypeProviderAPIv1::listLibraries",
+      "source": {
+        "path": "plugins/modules/library.spectroscopy.ir.reference/api/ir_library_provider_api_v1.tcl",
+        "line": 9,
+        "sha256": "f2846d1c2adeadadd02193f5418e5372cfeb317b04f8af375269735b432f1bd9"
+      },
+      "body_sha256": "14dca009fa936e926d2cf6d01fa07af491c9b225951d4c7113134735ec0a97e0",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "The original IR wrapper is exactly a return-delegate to Manager queryCompatibleLibraries with fixed spectroscopy.ir.reference. The new module route uses that same existing Manager typed adapter and constant filter, returning installed logical IDs across supported registry modes. This is discovery metadata, not provider content/network/credential admission.",
+      "guarded_public_alternative": {
+        "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+        "api_version": 1,
+        "provider_id": "library.spectroscopy.ir.reference",
+        "provider_kind": "module",
+        "operation": "listLibraries",
+        "arguments": [],
+        "binding_source": {
+          "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+          "line": 20,
+          "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+          "api_version": 1,
+          "provider_id": "library.spectroscopy.ir.reference",
+          "provider_kind": "module",
+          "operation": "listLibraries",
+          "arguments": [],
+          "binding_source": {
+            "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+            "line": 20,
+            "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+          },
+          "full_raw_equivalence": false,
+          "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_batch": false,
+      "shared_original_Manager_adapter": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "compatible_libraries",
+        "fixed_arguments": [
+          "spectroscopy.ir.reference"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 608,
+          "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+        },
+        "same_original_IR_delegation_proved": "Exact source owner bodies in safe/ir_provider4/EXACT_OWNER_DISPATCH.json; fresh public route and original-owner/Manager comparisons in sealed implementation receipts.",
+        "full_arbitrary_raw_result_equivalence": false
+      }
+    },
+    {
+      "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "library.spectroscopy.ir.reference",
+      "provider_version": "1.2.0",
+      "operation": "listEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::IRLibraryTypeProviderAPIv1::listEntries",
+      "source": {
+        "path": "plugins/modules/library.spectroscopy.ir.reference/api/ir_library_provider_api_v1.tcl",
+        "line": 12,
+        "sha256": "f2846d1c2adeadadd02193f5418e5372cfeb317b04f8af375269735b432f1bd9"
+      },
+      "body_sha256": "706a80073d004a44516fa1e3e930d01e716bf6e7b1cee87ed9c7d3a17f8a6b6c",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "The original IR wrapper is exactly a return-delegate to Manager listLibraryEntries. The new finite route reuses its existing typed adapter: installed managed record, saved ordered entry IDs and existing text/frame bounds. It does not add content verification/unlock or an IR-only Library type restriction that the source does not have.",
+      "guarded_public_alternative": {
+        "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+        "api_version": 1,
+        "provider_id": "library.spectroscopy.ir.reference",
+        "provider_kind": "module",
+        "operation": "listEntries",
+        "arguments": [
+          {
+            "name": "libraryId",
+            "kind": "logical identity string",
+            "required": true
+          }
+        ],
+        "binding_source": {
+          "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+          "line": 21,
+          "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+          "api_version": 1,
+          "provider_id": "library.spectroscopy.ir.reference",
+          "provider_kind": "module",
+          "operation": "listEntries",
+          "arguments": [
+            {
+              "name": "libraryId",
+              "kind": "logical identity string",
+              "required": true
+            }
+          ],
+          "binding_source": {
+            "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+            "line": 21,
+            "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+          },
+          "full_raw_equivalence": false,
+          "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_batch": false,
+      "shared_original_Manager_adapter": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "legacy_entries",
+        "fixed_arguments": null,
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 608,
+          "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+        },
+        "same_original_IR_delegation_proved": "Exact source owner bodies in safe/ir_provider4/EXACT_OWNER_DISPATCH.json; fresh public route and original-owner/Manager comparisons in sealed implementation receipts.",
+        "full_arbitrary_raw_result_equivalence": false
+      }
+    },
+    {
+      "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "library.spectroscopy.ir.reference",
+      "provider_version": "1.2.0",
+      "operation": "readSpectrum",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::IRLibraryTypeProviderAPIv1::readSpectrum",
+      "source": {
+        "path": "plugins/modules/library.spectroscopy.ir.reference/api/ir_library_provider_api_v1.tcl",
+        "line": 15,
+        "sha256": "f2846d1c2adeadadd02193f5418e5372cfeb317b04f8af375269735b432f1bd9"
+      },
+      "body_sha256": "69b3c1d66f244542c5db23d668f0f1374f3387f42462bb0c9eb285c6064adfc7",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "The original IR wrapper is exactly a return-delegate to Manager readLibrarySpectrum. The new finite route reuses the existing typed Manager adapter and repaired managed lock, record/provider identity, credential-scope/content-gate, original provider read_spectrum, pre/post integrity and registry snapshot checks. The returned known-field projection has integer sample_count, floating endpoint bounds, binary64 NumericArray X/Y and actual textual metadata/provenance with existing frame limits; arbitrary extra raw provider fields are not promised. Direct calls preserve original generic managed-provider delegation, not an invented IR-only whitelist. Managed Reference additionally requires its interoperability flag and runs the Reference/Spectrum validation contract, so it is a distinct counterpart rather than a full raw IR alias.",
+      "guarded_public_alternative": {
+        "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+        "api_version": 1,
+        "provider_id": "library.spectroscopy.ir.reference",
+        "provider_kind": "module",
+        "operation": "readSpectrum",
+        "arguments": [
+          {
+            "name": "libraryId",
+            "kind": "logical identity string",
+            "required": true
+          },
+          {
+            "name": "spectrumId",
+            "kind": "logical identity string",
+            "required": true
+          }
+        ],
+        "binding_source": {
+          "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+          "line": 22,
+          "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "IR_LIBRARY_TYPE_PROVIDER_API_v1",
+          "api_version": 1,
+          "provider_id": "library.spectroscopy.ir.reference",
+          "provider_kind": "module",
+          "operation": "readSpectrum",
+          "arguments": [
+            {
+              "name": "libraryId",
+              "kind": "logical identity string",
+              "required": true
+            },
+            {
+              "name": "spectrumId",
+              "kind": "logical identity string",
+              "required": true
+            }
+          ],
+          "binding_source": {
+            "path": "plugins/modules/library.spectroscopy.ir.reference/api/script_bridge_binding.py",
+            "line": 22,
+            "sha256": "3652dca70032d4d1780ac418156c2d149de0aa7142c7e7f1dee7d95c040d6d9b"
+          },
+          "full_raw_equivalence": false,
+          "scope": "Same actual declared module API activated by original owner; fixed existing typed projection, no caller provider/Session/path/callback/options."
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_batch": false,
+      "shared_original_Manager_adapter": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "read_spectrum",
+        "fixed_arguments": null,
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 608,
+          "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+        },
+        "same_original_IR_delegation_proved": "Exact source owner bodies in safe/ir_provider4/EXACT_OWNER_DISPATCH.json; fresh public route and original-owner/Manager comparisons in sealed implementation receipts.",
+        "full_arbitrary_raw_result_equivalence": false
+      }
+    }
+  ]
+}

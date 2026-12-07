@@ -1,0 +1,15 @@
+{
+  "schema": "gxtxt.p011bis.b014.original_owner_proof.v1",
+  "prior_candidate_commit": "ec41470b817aff49ac3ee6a1ca9669a6cf20762e",
+  "numeric_source_only_change": "Original allocation block factored to original Fitter Workspace owner; all remaining Numeric source/orchestration bytes exactly match B013",
+  "allocation_statements_preserved": true,
+  "changed_tcl_complete": [
+    "core/tcl/native3d_gui_host_v1.tcl",
+    "core/tcl/session_workspace_gui_host.tcl",
+    "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_numeric_source_v2.tcl",
+    "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_registered_gui_v1.tcl",
+    "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_workspace_v2.tcl"
+  ],
+  "existing_module_checksum_rows": "all pass",
+  "scope": "MAIN mechanical source verification, not independent runtime acceptance"
+}

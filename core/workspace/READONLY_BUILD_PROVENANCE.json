@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.workspace.native_build.v1",
+  "scope": "Existing Store public/default/read-only APIs with private sameSession typed locator Get/CAS; author focused controls pending separate receipt; old readonly tests not retagged.",
+  "source_base": "67597e02733eaaa08e0b0b86d2a396f967334921",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "flags": "-O2 -std=c++17 -fPIC -Wall -Wextra -Wpedantic -Werror -pthread -fno-ident -ffile-prefix-map=/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/helper/cpp_frontend/workspace_locator01/build01=. -Wl,--build-id=none",
+  "packages": {
+    "tcl": "8.6.16",
+    "sqlite3": "3.46.1",
+    "openssl": "3.5.6"
+  },
+  "build_argv": [
+    "make",
+    "CXX=g++",
+    "CXXFLAGS=-O2 -std=c++17 -fPIC -Wall -Wextra -Wpedantic -Werror -pthread -fno-ident -ffile-prefix-map=/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/helper/cpp_frontend/workspace_locator01/build01=. -Wl,--build-id=none"
+  ],
+  "binary": {
+    "sha256": "701fa8870f240e69a13a8d1387957533df2a2f6c86258a583fa12ef2b35edbb8",
+    "size": 791368
+  },
+  "baseline_binary_sha256": "121d883f4aa4c3f2af5226fafcd81571492dbadfbb884f0d1f34612a5f61aa4f",
+  "baseline_provenance_sha256": "c9324146fa6dea13aad50852e8c71a51819a559a3903a00e1980e02a5e5020d3",
+  "source_files": {
+    "Makefile": {
+      "sha256": "45f9d026623c094266a1a2b9173e8498d1f36363f92abe36c8134c21d6d9786f",
+      "size": 544
+    },
+    "workspace_v1.cpp": {
+      "sha256": "99559d28cf0fb5f9e2e4875d5b2d9fe4a79076843c94b9a35b977e6a022a1998",
+      "size": 91325
+    },
+    "workspace_tcl.cpp": {
+      "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0",
+      "size": 20244
+    },
+    "workspace_v1.hpp": {
+      "sha256": "240354864f77f409467e17ac03378aa8f004e86c7280c6951f3946afa63c5de7",
+      "size": 6121
+    },
+    "workspace_json_v1.hpp": {
+      "sha256": "a3af4e266de0e20aec31ed598da043dd2ecfb91f616429f05e93e823cfa405fc",
+      "size": 10184
+    },
+    "workspace_capsule_v1.inc": {
+      "sha256": "5b7432c1b649fea200f72c0fd67775eca4dfb9acf9854b4a41b8c8f3360e620e",
+      "size": 15945
+    },
+    "workspace_transition_v1.inc": {
+      "sha256": "d207b4b6d53a2fe58be7245c306e73491c3ac1850b1c8992626961fd1ff93a82",
+      "size": 4837
+    }
+  },
+  "abi": {
+    "measurement": "Actual nm-D-defined mangled exported Store symbol names; privateImpl excluded, constructor/destructor ABI aliases counted separately.",
+    "prior_public_store_defined_symbol_count": 41,
+    "new_public_store_defined_symbol_count": 43,
+    "prior_distinct_demangled_method_signatures": 38,
+    "new_distinct_demangled_method_signatures": 40,
+    "all_prior_public_store_symbols_retained": true,
+    "added_mangled_symbols": [
+      "_ZN2gx9workspace2v15Store20admission_owners_casERKNS1_5ValueEmS3_",
+      "_ZNK2gx9workspace2v15Store20admission_owners_getERKNS1_5ValueE"
+    ],
+    "removed_mangled_symbols": [],
+    "qualification": "Exact native artifact symbol retention +unchanged singlePImpl/no virtual layout. Not wholeplatform/dependency/GUI/scientific/independent acceptance. Earlier build receipt records deduplicated demangled method counts separately and is preserved."
+  },
+  "runtime_compilation": false,
+  "tests_or_final_acceptance": "Only named current focused author controls; no old readonly test retag, GUI/Job/science/119W acceptance.",
+  "focused_author_controls": {
+    "receipt_sha256": "84d2dce911fac9cb5fc540eee05f3bc96987a1eb6fa829200daf82edbdb6c8cb",
+    "checks": 51,
+    "scope": "Fresh headless actual native Workspace/SQLite APIs incl coldprocess/readOnly/CASrollback/session/schema/exactwideint. Supervisor scope/epoch fixtures inert DATA only; Native preflight/epochauth not claimed.",
+    "failed_observer_epoch_preserved": "controls01 tuple-vs-string null observer mismatch; exact executed script retained. Narrow wantobjectsFalse observer correction in controls02, no native source change/rebuild."
+  }
+}

@@ -6,6 +6,8 @@ from __future__ import annotations
 import argparse
 import base64
 import configparser
+import ctypes
+import errno
 import hashlib
 import io
 import json
@@ -16,8 +18,9 @@ import shutil
 import stat
 import sys
 import tempfile
+import unicodedata
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 
 from session_portable_v1 import safe_rel_text, sha256_file, utc_timestamp, zip_entry_is_symlink
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "annotations"))
@@ -27,6 +30,12 @@ import portable_document_assets_v1 as document_assets
 MANIFEST = "gxtxt-resource-package.json"
 SCHEMA = "GXTXT_PORTABLE_RESOURCE_v1"
 GROUP_SCHEMA = "GXTXT_PORTABLE_RESOURCE_v2"
+NAMESPACE_SCHEMA = "GXTXT_PORTABLE_RESOURCE_v3"
+NAMESPACE_DESCRIPTOR = "namespace/descriptor.json"
+NAMESPACE_METADATA = "_gxtxt.framework.dataset_namespace"
+NAMESPACE_LOCAL_REPLACEMENT = "_gxtxt.framework.namespace_replacement_v1"
+NAMESPACE_LOCAL_GENERATION = "namespace_replacement_generation"
+NAMESPACE_GROUP_PROVENANCE = ("producer_module", "producer_api", "origin")
 MAX_ENTRIES = 10000
 MAX_UNCOMPRESSED = 4 * 1024**3
 MAX_ENTRY = 2 * 1024**3
@@ -40,10 +49,18 @@ def valid_id(value: object) -> bool:
     return isinstance(value, str) and value not in {".", ".."} and bool(ID.fullmatch(value))
 
 
-def read_json_member(zf: zipfile.ZipFile, name: str, limit: int = 8 * 1024 * 1024) -> object:
+def read_json_member(zf: zipfile.ZipFile, name: str, limit: int = 8 * 1024 * 1024,
+                     *, strict: bool = False) -> object:
     if zf.getinfo(name).file_size > limit:
         raise ValueError(f"JSON resource exceeds size limit: {name}")
-    return json.loads(zf.read(name).decode("utf-8"))
+    return json.loads(zf.read(name).decode("utf-8"), object_pairs_hook=unique_json_object if strict else None)
+
+
+def unique_json_object(pairs: list[tuple[str, object]]) -> dict:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate JSON field in namespace package")
+    return result
 
 
 def ini_sections(path: Path) -> dict[str, dict[str, str]]:
@@ -98,6 +115,26 @@ def portable_presentation(payload: bytes, normalize: bool = False) -> bytes:
     return output.getvalue().encode("utf-8")
 
 
+def publish_new_archive(staged: Path, destination: Path) -> None:
+    """Publish a complete ZIP atomically without replacing another export."""
+    if os.name == "nt":
+        os.rename(staged, destination)
+        return
+    if sys.platform.startswith("linux"):
+        # RENAME_NOREPLACE also works on filesystems without hard links.
+        rename = getattr(ctypes.CDLL(None, use_errno=True), "renameat2", None)
+        if rename is not None:
+            rename.argtypes = (ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint)
+            rename.restype = ctypes.c_int
+            at_fdcwd, rename_noreplace = -100, 1
+            if rename(at_fdcwd, os.fsencode(staged), at_fdcwd, os.fsencode(destination), rename_noreplace) == 0:
+                return
+            error = ctypes.get_errno()
+            if error not in (errno.ENOSYS, errno.EOPNOTSUPP, errno.EINVAL):
+                raise OSError(error, os.strerror(error), destination)
+    os.link(staged, destination)
+
+
 class Builder:
     def __init__(self, resource_type: str, version: str, session: Path, identity: dict, asset_plan=None):
         self.resource_type = resource_type
@@ -120,16 +157,19 @@ class Builder:
         self.content[path] = payload
         self.roles[path] = role
 
-    def dataset(self, dataset_id: str, prefix: str = "dataset", original_group: str = "") -> dict:
+    def dataset(self, dataset_id: str, prefix: str = "dataset", original_group: str = "",
+                registry: dict | None = None) -> dict:
         if not valid_id(dataset_id):
             raise ValueError("invalid Dataset ID")
-        registry = ini_sections(self.session / "metadata" / "datasets.ini").get(f"dataset.{dataset_id}")
+        if registry is None:
+            registry = ini_sections(self.session / "metadata" / "datasets.ini").get(f"dataset.{dataset_id}")
         if not registry:
             raise ValueError(f"Dataset is not registered: {dataset_id}")
         relative = registry.get("path", "")
         if not relative:
             raise ValueError("Dataset has no Canonical payload path")
         payload_override = None
+        raw_source_name = ""
         if registry.get('source_storage_policy') == 'reference' and registry.get('external_source_root'):
             from gxtxt_scientific_io import open_scoped, signature
             fd = open_scoped(registry['external_source_root'], registry['external_source_relative'])
@@ -155,12 +195,41 @@ class Builder:
             raise ValueError("Canonical Dataset SHA-256 mismatch")
         portable = {k: v for k, v in registry.items() if k not in
                     {"path", "source_raw", "storage_locator", "materialized_path", "external_source_root", "external_source_relative"}}
+        # A detached Dataset is published with new paths. Its source Session's
+        # lock receipt and file ownership cannot authorize the destination.
+        if portable.pop("dataset_user_lock", None) is not None:
+            portable.pop("immutable", None)
         if payload_override is not None:
             portable["source_storage_policy"] = "copy"
             portable["reference_snapshot_sha256"] = actual
         elif registry.get("source_raw"):
-            self.external_dependencies.append({"kind": "acquisition_raw", "dataset_id": dataset_id,
-                                               "name": Path(registry["source_raw"]).name, "embedded": False})
+            raw_value = registry["source_raw"]
+            raw_path = PurePosixPath(raw_value)
+            session_path = PurePosixPath(self.session.resolve())
+            if raw_path.is_absolute() and raw_path.is_relative_to(session_path):
+                raw_path = raw_path.relative_to(session_path)
+            windows_path = PureWindowsPath(raw_value)
+            # Canonical payloads can travel independently of their external acquisition sources.
+            if (self.resource_type == "dataset_namespace"
+                    and not raw_path.is_absolute() and not windows_path.is_absolute()):
+                raw = within(self.session, raw_path.as_posix())
+                if not raw.is_file() or raw.stat().st_size > MAX_ENTRY or sha256_file(raw) != registry.get("source_sha256"):
+                    raise ValueError(f"RAW Dataset source is missing, oversized or changed: {dataset_id}")
+                raw_source_name = "source" + raw.suffix
+                self.add(f"{prefix}/raw/{raw_source_name}", "dataset_raw_source", raw)
+            elif self.resource_type == "dataset_namespace":
+                portable["portable_raw_source_basename"] = windows_path.name
+                # The verified canonical payload is already embedded; its original
+                # RAW file is provenance, not a reference storage dependency.
+                portable.pop("source_storage_policy", None)
+            else:
+                self.external_dependencies.append({"kind": "acquisition_raw", "dataset_id": dataset_id,
+                                                   "name": windows_path.name, "embedded": False})
+        namespace = self.resource_type == "dataset_namespace"
+        if namespace:
+            portable = {key: value for key, value in portable.items()
+                        if not re.fullmatch(r"var[0-9]+_source_raw", key)}
+            portable.pop(NAMESPACE_LOCAL_GENERATION, None)
         portable["id"] = dataset_id
         if original_group:
             if not valid_id(original_group):
@@ -181,6 +250,37 @@ class Builder:
             if not variable.get("variable_id"):
                 raise ValueError("Dataset Variable schema has a missing stable ID")
             variables.append(variable)
+        # Historical producers can retain canonical column names in these
+        # references after stable Variable IDs have been assigned. Normalize
+        # only the portable projection; the source registry and payload remain
+        # untouched and the incoming stable-ID validator stays authoritative.
+        known = {variable["variable_id"] for variable in variables}
+        aliases: dict[str, set[str]] = {}
+        for variable in variables:
+            if variable.get("canonical"):
+                aliases.setdefault(variable["canonical"], set()).add(variable["variable_id"])
+        normalized_references = 0
+        for index, variable in enumerate(variables, 1):
+            for field in ("coordinate_variable_ids", "component_ids"):
+                resolved = []
+                changed = False
+                for value in re.split("[;,]", variable.get(field, "")):
+                    reference = value.strip()
+                    if not reference:
+                        continue
+                    if reference not in known:
+                        matches = aliases.get(reference, set())
+                        if len(matches) != 1:
+                            raise ValueError(f"Dataset {dataset_id} {field} has an unknown or ambiguous Variable reference: {reference}")
+                        reference = next(iter(matches))
+                        normalized_references += 1
+                        changed = True
+                    resolved.append(reference)
+                if changed:
+                    variable[field] = ";".join(resolved)
+                    portable[f"var{index}_{field}"] = variable[field]
+        if normalized_references:
+            self.warnings.append(f"Dataset {dataset_id}: normalized {normalized_references} legacy coordinate/component references to existing stable Variable IDs in the portable copy; source unchanged")
         suffix = source.suffix or ".dat"
         self.add(f"{prefix}/payload/canonical{suffix}", "canonical_payload", source if payload_override is None else payload_override)
         self.add(f"{prefix}/registry.json", "dataset_registry", json_bytes(portable))
@@ -195,6 +295,10 @@ class Builder:
             # This revision-bound producer authorization belongs only to the
             # source Dataset/Session; it is not portable provenance or data.
             metadata.pop("_gxtxt.framework.file_edit_grant", None)
+            if namespace:
+                # Recovery paths and binding generations belong to the source
+                # Session. Its scientific origin metadata remains portable.
+                metadata.pop(NAMESPACE_LOCAL_REPLACEMENT, None)
             self.add(f"{prefix}/metadata.json", "dataset_metadata", json_bytes(metadata))
             document_assets.export(self, dataset_id, prefix, metadata, self.asset_plan)
         note_rel = f"notes/datasets/{dataset_id}.md"
@@ -213,44 +317,61 @@ class Builder:
         return {"dataset_id": dataset_id, "contract": registry.get("contract", ""),
                 "format": registry.get("format", ""), "storage_provider": registry.get("storage_provider", ""),
                 "producer_module": registry.get("producer_module", registry.get("source_module", "")),
-                "producer_version": registry.get("producer_version", ""), "canonical_sha256": actual}
+                "producer_version": registry.get("producer_version", ""), "canonical_sha256": actual,
+                **({"raw_source": raw_source_name} if namespace else {})}
 
     def finish(self, archive: Path) -> dict:
-        if archive.exists():
+        archive = archive.parent.resolve() / archive.name
+        if archive.exists() or archive.is_symlink():
             raise ValueError("archive already exists")
+        namespace = self.resource_type == "dataset_namespace"
+        store_large_members = self.resource_type in {"dataset_namespace", "dataset"}
+        if namespace and len(self.content) >= MAX_ENTRIES:
+            raise ValueError("namespace archive entry count exceeds limit")
         files = []
+        total = 0
         for path, payload in sorted(self.content.items()):
+            size = len(payload) if isinstance(payload, bytes) else payload.stat().st_size
+            total += size
+            if namespace and (size > MAX_ENTRY or total > MAX_UNCOMPRESSED):
+                raise ValueError("namespace archive exceeds size limit")
             if isinstance(payload, bytes):
                 digest = hashlib.sha256(payload).hexdigest()
-                size = len(payload)
             else:
                 digest = sha256_file(payload)
-                size = payload.stat().st_size
             files.append({"path": path, "role": self.roles[path], "size": size,
                           "sha256": digest, "media_type": mimetypes.guess_type(path)[0] or "application/octet-stream"})
         group = self.resource_type == "dataset_group"
-        manifest = {"schema": GROUP_SCHEMA if group else SCHEMA, "schema_version": 2 if group else 1, "resource_type": self.resource_type,
+        schema, schema_version = (NAMESPACE_SCHEMA, 3) if namespace else (GROUP_SCHEMA, 2) if group else (SCHEMA, 1)
+        manifest = {"schema": schema, "schema_version": schema_version, "resource_type": self.resource_type,
                     "source_gxtxt_version": self.version, "created_at": utc_timestamp(),
                     "source_session_name": self.session.name, "resource_identity": self.identity,
                     "files": files, "dependencies": self.dependencies, "integrity_algorithm": "sha256",
                     "external_dependencies": self.external_dependencies,
                     "warnings": self.warnings, "unknown_fields": "ignore additive fields"}
         archive.parent.mkdir(parents=True, exist_ok=True)
-        tmp = archive.with_name(archive.name + f".tmp-{os.getpid()}")
-        try:
+        with tempfile.TemporaryDirectory(prefix=".gxtxt-resource-", dir=archive.parent) as temporary:
+            tmp = Path(temporary) / "package.zip"
             with zipfile.ZipFile(tmp, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6,
                                  allowZip64=True) as zf:
                 zf.writestr(MANIFEST, json_bytes(manifest))
-                for path, payload in sorted(self.content.items()):
+                for entry in files:
+                    path = entry["path"]
+                    payload = self.content[path]
+                    # Large highly compressible scientific data must still
+                    # satisfy the same intake ratio as an external archive.
+                    compression = zipfile.ZIP_STORED if store_large_members and entry["size"] > 1024 * 1024 else None
                     if isinstance(payload, bytes):
-                        zf.writestr(path, payload)
+                        zf.writestr(path, payload, compress_type=compression)
                     else:
-                        zf.write(payload, path)
+                        zf.write(payload, path, compress_type=compression)
             inspect(tmp)
-            os.replace(tmp, archive)
-        finally:
-            tmp.unlink(missing_ok=True)
-        return {"archive": str(archive), "sha256": sha256_file(archive), "file_count": len(files),
+            checksum = sha256_file(tmp)
+            try:
+                publish_new_archive(tmp, archive)
+            except FileExistsError:
+                raise ValueError("archive already exists") from None
+        return {"archive": str(archive), "sha256": checksum, "file_count": len(files),
                 "resource_type": self.resource_type}
 
 
@@ -278,16 +399,28 @@ def group_plan(path: Path) -> dict:
     """Decode CORE's bounded scalar plan; never evaluate transport content."""
     if path.stat().st_size > 1024 * 1024:
         raise ValueError("Dataset Group plan exceeds limit")
+    return group_from_fields(read_scalar_plan(path, 1024 * 1024))
+
+
+def read_scalar_plan(path: Path, limit: int) -> dict:
+    if path.stat().st_size > limit:
+        raise ValueError("Portable Resource plan exceeds limit")
     fields = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         key, encoded = line.split("\t", 1)
         if key in fields:
-            raise ValueError("Duplicate Dataset Group plan field")
+            raise ValueError("Duplicate Portable Resource plan field")
         fields[key] = base64.b64decode(encoded, validate=True).decode("utf-8")
+    return fields
+
+
+def group_from_fields(fields: dict, *, namespace: bool = False) -> dict:
     group = {key: fields[key] for key in ("group_id", "display_name", "group_contract", "primary_dataset_id", "namespace")}
     group["revision"] = int(fields["revision"])
     if "created_at" in fields:
         group["created_at"] = int(fields["created_at"])
+    if namespace:
+        group.update({key: fields[key] for key in NAMESPACE_GROUP_PROVENANCE if key in fields})
     # Details stay an inert Tcl dictionary string. No interpreter/eval is used
     # by the portable validator; host validates its bounded dictionary shape.
     history_count = int(fields.get("history_count", "0"))
@@ -314,12 +447,24 @@ def group_plan(path: Path) -> dict:
 
 def validate_group_tree(zf: zipfile.ZipFile, manifest: dict) -> dict:
     group = read_json_member(zf, "group/descriptor.json", 1024 * 1024)
+    def registry(dataset_id):
+        return validate_dataset_tree(zf, manifest, f"datasets/{dataset_id}", dataset_id)["registry"]
+    dataset_ids = validate_group_descriptor(group, registry)
+    identity = manifest.get("resource_identity", {})
+    if identity.get("group_id") != group["group_id"] or identity.get("group_contract") != group["group_contract"]:
+        raise ValueError("Dataset Group manifest identity/contract mismatch")
+    prefixes = tuple(f"datasets/{dataset_id}/" for dataset_id in dataset_ids)
+    for entry in manifest["files"]:
+        if entry["path"] == "group/descriptor.json" and entry["role"] == "dataset_group_descriptor":
+            continue
+        if not entry["path"].startswith(prefixes):
+            raise ValueError("Undeclared Dataset Group resource")
+    return group
+
+
+def validate_group_descriptor(group: object, registry_for) -> set[str]:
     if not isinstance(group, dict) or not valid_id(group.get("group_id")):
         raise ValueError("Invalid Dataset Group identity")
-    if manifest.get("resource_identity", {}).get("group_id") != group["group_id"]:
-        raise ValueError("Dataset Group manifest identity mismatch")
-    if manifest.get("resource_identity", {}).get("group_contract") != group.get("group_contract"):
-        raise ValueError("Dataset Group manifest contract mismatch")
     if type(group.get("revision")) is not int or group["revision"] < 1:
         raise ValueError("Invalid Dataset Group revision")
     if "created_at" in group and (type(group["created_at"]) is not int or group["created_at"] < 0):
@@ -341,7 +486,6 @@ def validate_group_tree(zf: zipfile.ZipFile, manifest: dict) -> dict:
     if not isinstance(members, list) or not 1 <= len(members) <= 1000:
         raise ValueError("Invalid Dataset Group membership")
     seen = set()
-    prefixes = []
     for member in members:
         if not isinstance(member, dict) or not valid_id(member.get("dataset_id")):
             raise ValueError("Invalid Dataset Group member")
@@ -353,22 +497,15 @@ def validate_group_tree(zf: zipfile.ZipFile, manifest: dict) -> dict:
         for key in ("contract", "canonical_sha256", "source_module", "source_sha256", "source_name"):
             if not isinstance(member.get(key), str) or len(member[key]) > 1024:
                 raise ValueError("Invalid Dataset Group member provenance")
-        prefix = f"datasets/{dataset_id}"
-        registry = validate_dataset_tree(zf, manifest, prefix, dataset_id)["registry"]
+        registry = registry_for(dataset_id)
         if registry.get("canonical_sha256") != member["canonical_sha256"] or registry.get("contract", registry.get("kind", "")) != member["contract"]:
             raise ValueError("Dataset Group member fingerprint/contract mismatch")
         if registry.get("source_module", "") != member["source_module"] or registry.get("source_sha256", "") != member["source_sha256"]:
             raise ValueError("Dataset Group source identity mismatch")
         seen.add(dataset_id)
-        prefixes.append(prefix + "/")
     if group["primary_dataset_id"] not in seen:
         raise ValueError("Dataset Group primary is not a member")
-    for entry in manifest["files"]:
-        if entry["path"] == "group/descriptor.json" and entry["role"] == "dataset_group_descriptor":
-            continue
-        if not any(entry["path"].startswith(prefix) for prefix in prefixes):
-            raise ValueError("Undeclared Dataset Group resource")
-    return group
+    return seen
 
 
 def emit_group(path: Path) -> None:
@@ -377,6 +514,9 @@ def emit_group(path: Path) -> None:
     fields["member_count"] = str(len(group["members"]))
     if "created_at" in group:
         fields["created_at"] = str(group["created_at"])
+    for key in NAMESPACE_GROUP_PROVENANCE:
+        if isinstance(group.get(key), str):
+            fields[key] = group[key]
     fields["history_count"] = str(len(group.get("history", [])))
     for index, event in enumerate(group.get("history", []), 1):
         for key, value in event.items():
@@ -386,6 +526,270 @@ def emit_group(path: Path) -> None:
             fields[f"member.{index}.{key}"] = str(int(value)) if isinstance(value, bool) else str(value)
     for key, value in fields.items():
         print(f"{key}\t{base64.b64encode(value.encode('utf-8')).decode('ascii')}")
+
+
+def namespace_value(value: object) -> str:
+    """Project legacy metadata using the same component rules as CORE."""
+    if not isinstance(value, str) or len(value.strip()) > 512:
+        raise ValueError("Invalid Dataset namespace")
+    parts = [part for raw in value.split("/") if (part := raw.strip())]
+    if not 1 <= len(parts) <= 32:
+        raise ValueError("Dataset namespace requires 1..32 components")
+    for part in parts:
+        if not (part[0].isalpha() or part[0].isdecimal() or part[0] in "_-"):
+            raise ValueError("Invalid Dataset namespace component")
+        if any(not (char.isalpha() or char.isdecimal() or char in "_.-") for char in part[1:]):
+            raise ValueError("Invalid Dataset namespace component")
+    if parts[0] == "current":
+        parts[0] = "base"
+    return "/".join(parts)
+
+
+def namespace_names(value: object, *, nonempty: bool) -> set[str]:
+    if not isinstance(value, list) or len(value) > MAX_ENTRIES or (nonempty and not value):
+        raise ValueError("Invalid Dataset namespace count")
+    names = set()
+    for name in value:
+        if namespace_value(name) != name or name.split("/")[0] == "pending" or name in names:
+            raise ValueError("Noncanonical, reserved or duplicate Dataset namespace")
+        names.add(name)
+    return names
+
+
+def validate_namespace_descriptor(descriptor: object) -> tuple[dict, dict]:
+    if not isinstance(descriptor, dict) or set(descriptor) != {"roots", "namespaces", "datasets", "groups", "external_datasets"}:
+        raise ValueError("Invalid Dataset namespace descriptor")
+    roots = namespace_names(descriptor["roots"], nonempty=True)
+    namespaces = namespace_names(descriptor["namespaces"], nonempty=True)
+    if not roots <= namespaces:
+        raise ValueError("Selected Dataset namespace roots must be present")
+    for namespace in namespaces:
+        parent = namespace.rpartition("/")[0]
+        if namespace in roots:
+            while parent:
+                if parent in roots:
+                    raise ValueError("Selected Dataset namespace roots overlap")
+                parent = parent.rpartition("/")[0]
+        elif parent not in namespaces:
+            raise ValueError("Undeclared Dataset namespace parent")
+
+    identities = {}
+    for collection, identity in (("datasets", "dataset_id"), ("groups", "group_id")):
+        required = {identity, "namespace"}
+        if collection == "datasets":
+            required.add("raw_source")
+        entries = descriptor[collection]
+        if not isinstance(entries, list) or len(entries) > MAX_ENTRIES:
+            raise ValueError(f"Invalid Dataset namespace {collection} count")
+        index = {}
+        for entry in entries:
+            if not isinstance(entry, dict) or set(entry) != required or not valid_id(entry[identity]):
+                raise ValueError(f"Invalid Dataset namespace {identity} record")
+            if collection == "datasets":
+                raw = entry["raw_source"]
+                if not isinstance(raw, str) or (raw and not re.fullmatch(r"source(?:\.[^/]+)?", raw)):
+                    raise ValueError("Invalid planned Dataset RAW source")
+            location = entry["namespace"]
+            if not isinstance(location, str) or location not in namespaces or entry[identity] in index:
+                raise ValueError(f"Duplicate or unplanned Dataset namespace {identity} placement")
+            index[entry[identity]] = location
+        identities[collection] = index
+    external = descriptor["external_datasets"]
+    if not isinstance(external, list) or len(external) > MAX_ENTRIES:
+        raise ValueError("Invalid external Dataset dependency count")
+    external_ids = set()
+    for record in external:
+        if not isinstance(record, dict) or set(record) != {"dataset_id", "canonical_sha256"} or not valid_id(record["dataset_id"]):
+            raise ValueError("Invalid external Dataset dependency record")
+        dataset_id = record["dataset_id"]
+        if dataset_id in external_ids or dataset_id in identities["datasets"]:
+            raise ValueError("Duplicate or embedded external Dataset dependency")
+        external_ids.add(dataset_id)
+        digest = record["canonical_sha256"]
+        if not isinstance(digest, str) or (digest and not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise ValueError("Invalid external Dataset fingerprint")
+    return identities["datasets"], identities["groups"]
+
+
+def dataset_dependencies(registry: dict) -> set[str]:
+    return {item for item in registry.get("source_dataset_ids", "").split(";") if item}
+
+
+def declared_external_datasets(source_registry: dict, embedded: set[str]) -> list[dict]:
+    referenced = set()
+    for dataset_id in embedded:
+        referenced.update(dataset_dependencies(source_registry[f"dataset.{dataset_id}"]))
+    result = []
+    for dataset_id in sorted(referenced - embedded):
+        record = source_registry.get(f"dataset.{dataset_id}", {})
+        digest = (record.get("canonical_sha256") or record.get("sha256") or "").lower()
+        if digest and not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("Invalid registered external Dataset fingerprint")
+        result.append({"dataset_id": dataset_id, "canonical_sha256": digest})
+    return result
+
+
+def planned_count(fields: dict, key: str, minimum: int = 0) -> int:
+    raw = fields.get(key, "")
+    if not re.fullmatch(r"[0-9]{1,5}", raw) or not minimum <= int(raw) <= MAX_ENTRIES:
+        raise ValueError(f"Invalid Dataset namespace plan count: {key}")
+    return int(raw)
+
+
+def export_namespace(session: Path, plan: Path, archive: Path, version: str, asset_plan) -> dict:
+    fields = read_scalar_plan(plan, 16 * 1024**2)
+    groups = {}
+    for key, value in fields.items():
+        if key.startswith("group."):
+            _, ordinal, field = key.split(".", 2)
+            groups.setdefault(ordinal, {})[field] = value
+    count = planned_count(fields, "group_count")
+    if set(groups) != {str(index) for index in range(1, count + 1)}:
+        raise ValueError("Dataset namespace Group plan count mismatch")
+    groups = [group_from_fields(groups[str(index)], namespace=True) for index in range(1, count + 1)]
+    descriptor = {
+        "roots": [fields[f"root.{i}"] for i in range(1, planned_count(fields, "root_count", 1) + 1)],
+        "namespaces": [fields[f"namespace.{i}"] for i in range(1, planned_count(fields, "namespace_count", 1) + 1)],
+        "datasets": [dict(dataset_id=fields[f"dataset.{i}.dataset_id"],
+                          namespace=fields[f"dataset.{i}.namespace"], raw_source="")
+                     for i in range(1, planned_count(fields, "dataset_count") + 1)],
+        "groups": [{key: group[key] for key in ("group_id", "namespace")} for group in groups],
+        "external_datasets": [],
+    }
+    datasets, _ = validate_namespace_descriptor(descriptor)
+    builder = Builder("dataset_namespace", version, session, {"roots": descriptor["roots"]}, asset_plan)
+    registry = ini_sections(within(session, "metadata/datasets.ini")) if datasets else {}
+    for item in descriptor["datasets"]:
+        dataset_id = item["dataset_id"]
+        if f"dataset.{dataset_id}" not in registry:
+            raise ValueError(f"Dataset is not registered: {dataset_id}")
+        detail = builder.dataset(dataset_id, f"datasets/{dataset_id}", registry=registry[f"dataset.{dataset_id}"])
+        item["raw_source"] = detail["raw_source"]
+    descriptor["external_datasets"] = declared_external_datasets(registry, datasets.keys())
+    validate_namespace_descriptor(descriptor)
+    encoded = json_bytes(descriptor)
+    if len(encoded) > MAX_MANIFEST:
+        raise ValueError("Dataset namespace descriptor exceeds size limit")
+    builder.add(NAMESPACE_DESCRIPTOR, "dataset_namespace_descriptor", encoded)
+    for group in groups:
+        builder.add(f"groups/{group['group_id']}/descriptor.json", "dataset_group_descriptor", json_bytes(group))
+    return builder.finish(archive)
+
+
+def namespace_zip_paths(zf: zipfile.ZipFile) -> None:
+    files = set()
+    directories = {}
+    for info in zf.infolist():
+        name = info.filename
+        parts = name.split("/")
+        if info.orig_filename != name or any(
+            re.search(r'[\\:<>"|?*\x00-\x1f]', part) or part.endswith((" ", "."))
+            or re.fullmatch(r"(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])", part.split(".")[0], re.I)
+            for part in parts
+        ):
+            raise ValueError(f"Unsafe portable namespace member path: {name}")
+        mode = stat.S_IFMT(info.external_attr >> 16)
+        if mode not in {0, stat.S_IFREG} or info.flag_bits & 1:
+            raise ValueError("Encrypted or nonregular namespace member")
+        if info.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}:
+            raise ValueError("Unsupported namespace member compression")
+        path_key = unicodedata.normalize("NFC", name).casefold()
+        if path_key in files or path_key in directories:
+            raise ValueError(f"Colliding portable namespace member path: {name}")
+        files.add(path_key)
+        for count in range(1, len(parts)):
+            directory = "/".join(parts[:count])
+            key = unicodedata.normalize("NFC", directory).casefold()
+            if key in files or directories.setdefault(key, directory) != directory:
+                raise ValueError(f"Colliding portable namespace member directory: {name}")
+
+
+def validate_namespace_tree(zf: zipfile.ZipFile, manifest: dict) -> dict:
+    descriptor = read_json_member(zf, NAMESPACE_DESCRIPTOR, MAX_MANIFEST, strict=True)
+    datasets, groups = validate_namespace_descriptor(descriptor)
+    if manifest.get("resource_identity") != {"roots": descriptor["roots"]}:
+        raise ValueError("Dataset namespace manifest identity mismatch")
+    if any(manifest.get(key) != [] for key in ("dependencies", "external_dependencies")):
+        raise ValueError("Dataset namespace cannot import undeclared dependencies")
+    dataset_entries = {key: [] for key in datasets}
+    group_files = set()
+    for entry in manifest["files"]:
+        path, role = entry["path"], entry["role"]
+        if path == NAMESPACE_DESCRIPTOR and role == "dataset_namespace_descriptor":
+            continue
+        category, _, tail = path.partition("/")
+        entity_id, _, member = tail.partition("/")
+        if category == "datasets" and entity_id in datasets and member:
+            dataset_entries[entity_id].append(entry)
+        elif category == "groups" and entity_id in groups and member == "descriptor.json" and role == "dataset_group_descriptor":
+            group_files.add(entity_id)
+        else:
+            raise ValueError(f"Undeclared Dataset namespace member: {path}")
+    if group_files != groups.keys():
+        raise ValueError("Missing Dataset namespace Group descriptor")
+
+    registries = {}
+    referenced = set()
+    for item in descriptor["datasets"]:
+        dataset_id = item["dataset_id"]
+        prefix = f"datasets/{dataset_id}"
+        declaration = {"files": dataset_entries[dataset_id]}
+        payload = validate_dataset_tree(zf, declaration, prefix, dataset_id, namespace=True)
+        raw = [f"{prefix}/raw/{item['raw_source']}"] if item["raw_source"] else []
+        if payload["roles"].get("dataset_raw_source", []) != raw:
+            raise ValueError("Dataset RAW source differs from namespace descriptor")
+        if namespace_value(payload["metadata"].get(NAMESPACE_METADATA, "base")) != datasets[dataset_id]:
+            raise ValueError("Dataset metadata namespace differs from placement")
+        registries[dataset_id] = payload["registry"]
+        referenced.update(dataset_dependencies(payload["registry"]))
+    if referenced - datasets.keys() != {item["dataset_id"] for item in descriptor["external_datasets"]}:
+        raise ValueError("Dataset namespace external dependency declaration is incomplete")
+    grouped_ids = set()
+    for group_id, location in groups.items():
+        group = read_json_member(zf, f"groups/{group_id}/descriptor.json", 1024 * 1024, strict=True)
+        if not isinstance(group, dict) or group.get("group_id") != group_id or group.get("namespace") != location:
+            raise ValueError("Dataset Group identity or namespace differs from placement")
+        for key in NAMESPACE_GROUP_PROVENANCE:
+            if key not in group:
+                continue
+            value = group[key]
+            limit = 512 * 1024 if key == "origin" else 128
+            if not isinstance(value, str) or len(value.encode("utf-8")) > limit or "\0" in value:
+                raise ValueError("Invalid Dataset Group portable provenance")
+            if key == "origin":
+                document_assets.fields(value)
+            elif not re.fullmatch(r"[A-Za-z0-9_.-]+", value):
+                raise ValueError("Invalid Dataset Group producer provenance")
+
+        def registry(dataset_id):
+            if datasets.get(dataset_id) != location or dataset_id in grouped_ids:
+                raise ValueError("Dataset Group member is missing, already grouped or outside its namespace")
+            return registries[dataset_id]
+
+        grouped_ids.update(validate_group_descriptor(group, registry))
+    return descriptor
+
+
+def emit_namespace(path: Path) -> None:
+    if path.stat().st_size > MAX_MANIFEST:
+        raise ValueError("Dataset namespace descriptor exceeds size limit")
+    descriptor = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_json_object)
+    validate_namespace_descriptor(descriptor)
+    for key, singular in (("roots", "root"), ("namespaces", "namespace"), ("datasets", "dataset"),
+                          ("groups", "group"), ("external_datasets", "external_dataset")):
+        members = descriptor[key]
+        emit_field(f"{singular}_count", str(len(members)))
+        for index, member in enumerate(members, 1):
+            prefix = f"{singular}.{index}"
+            if isinstance(member, str):
+                emit_field(prefix, member)
+            else:
+                for field, value in member.items():
+                    emit_field(f"{prefix}.{field}", value)
+
+
+def emit_field(key: str, value: str) -> None:
+    print(f"{key}\t{base64.b64encode(value.encode('utf-8')).decode('ascii')}")
 
 
 def export_graph(session: Path, artifact: Path, state_tsv: Path, note: str, metadata: str,
@@ -423,9 +827,14 @@ def export_graph(session: Path, artifact: Path, state_tsv: Path, note: str, meta
             if source.is_dir():
                 continue
             rel = source.relative_to(root).as_posix()
-            if rel == "graph.png" or (native_source and rel in {".gxtxt_plotmeta/graph.ini", ".gxtxt_plotmeta/graph.xrange.ini"}):
-                # Native scene geometry/axis sidecars are regenerated from the
-                # complete canonical spec; they are not scientific source.
+            # Both snapshot renderers write this producer receipt beside their
+            # temporary preview. Rerendering recreates it from the frozen source.
+            if rel == "graph.png.presentation.json":
+                continue
+            if rel in {"graph.png", "graph.svg", "graph.pdf"} or (native_source and rel in {".gxtxt_plotmeta/graph.ini", ".gxtxt_plotmeta/graph.xrange.ini"}):
+                # Completed render outputs are regenerated from the scientific
+                # source; the selected PNG is already the separate graph preview.
+                # Native axis sidecars are likewise derived, not scientific source.
                 continue
             payload = portable_presentation(source.read_bytes(), normalize=True) if rel == "presentation.ini" else source
             builder.add("graph/scientific/" + rel, "scientific_snapshot", payload)
@@ -450,93 +859,120 @@ def inspect(archive: Path) -> dict:
     if not archive.is_file():
         raise ValueError("resource archive does not exist")
     with zipfile.ZipFile(archive) as zf:
-        infos = zf.infolist()
-        if len(infos) > MAX_ENTRIES or not infos:
-            raise ValueError("archive entry count exceeds limit")
-        names = set()
-        total = 0
-        for item in infos:
-            name = safe_rel_text(PurePosixPath(item.filename))
-            if name != item.filename:
-                raise ValueError(f"noncanonical archive path: {item.filename}")
-            if item.is_dir() or zip_entry_is_symlink(item):
-                raise ValueError(f"directory/symlink archive entry is forbidden: {name}")
-            if name in names:
-                raise ValueError(f"duplicate archive entry: {name}")
-            names.add(name)
-            if item.file_size > MAX_ENTRY:
-                raise ValueError("archive member exceeds size limit")
-            total += item.file_size
-            if total > MAX_UNCOMPRESSED:
-                raise ValueError("archive exceeds uncompressed size limit")
-            if item.file_size > 1024 * 1024 and item.file_size / max(1, item.compress_size) > MAX_RATIO:
-                raise ValueError("archive compression ratio exceeds limit")
-        if MANIFEST not in names or zf.getinfo(MANIFEST).file_size > MAX_MANIFEST:
-            raise ValueError("resource transport manifest is missing or oversized")
-        manifest = read_json_member(zf, MANIFEST, MAX_MANIFEST)
-        is_group = manifest.get("schema") == GROUP_SCHEMA and manifest.get("schema_version") == 2 and manifest.get("resource_type") == "dataset_group"
-        if not is_group and (manifest.get("schema") != SCHEMA or manifest.get("schema_version") != 1):
-            raise ValueError("unsupported resource package schema")
-        if manifest.get("resource_type") not in {"dataset", "graph", "workspace"} and not is_group:
-            raise ValueError("unknown resource package type")
-        if manifest.get("integrity_algorithm") != "sha256":
-            raise ValueError("unsupported integrity algorithm")
-        declared = manifest.get("files")
-        if not isinstance(declared, list) or len(declared) != len(infos) - 1:
-            raise ValueError("package file declaration count mismatch")
-        checked = set()
-        for entry in declared:
-            if not isinstance(entry, dict):
-                raise ValueError("invalid package file declaration")
-            name = safe_rel_text(PurePosixPath(entry.get("path", "")))
-            if name != entry.get("path"):
-                raise ValueError("noncanonical package file declaration")
-            if name == MANIFEST or name in checked or name not in names:
-                raise ValueError(f"undeclared or duplicate package file: {name}")
-            checked.add(name)
-            item = zf.getinfo(name)
-            if entry.get("size") != item.file_size:
-                raise ValueError(f"declared byte size mismatch: {name}")
-            digest = hashlib.sha256()
-            with zf.open(item) as reader:
-                for chunk in iter(lambda: reader.read(1024 * 1024), b""):
-                    digest.update(chunk)
-            if entry.get("sha256") != digest.hexdigest():
-                raise ValueError(f"SHA-256 mismatch: {name}")
-        if checked != names - {MANIFEST}:
-            raise ValueError("archive contains undeclared files")
-        if manifest["resource_type"] == "dataset":
-            validate_dataset_tree(zf, manifest, "dataset", manifest.get("resource_identity", {}).get("dataset_id"))
-        elif manifest["resource_type"] == "graph":
-            validate_graph_tree(zf, manifest)
-        elif is_group:
-            validate_group_tree(zf, manifest)
-        else:
-            identity = read_json_member(zf, "workspace/identity.json", MAX_MANIFEST)
-            if identity != manifest.get("resource_identity"):
-                raise ValueError("workspace identity mismatch")
-            required = {"workspace_id", "name", "provider_id", "module_id", "schema", "schema_version"}
-            if not required <= identity.keys() or not all(isinstance(identity[key], str) for key in required):
-                raise ValueError("invalid workspace provider metadata")
-            if zf.getinfo("workspace/payload.utf8").file_size > 64 * 1024**2:
-                raise ValueError("workspace payload exceeds limit")
-            zf.read("workspace/payload.utf8").decode("utf-8")
-            for name in checked:
-                if name in {"workspace/identity.json", "workspace/payload.utf8", "workspace/notes.md"}:
-                    continue
-                if not re.fullmatch(r"workspace/blobs/[a-f0-9]{64}\.blob", name):
-                    raise ValueError("unexpected workspace resource")
-                if sha256_file_bytes(zf.read(name)) != Path(name).stem:
-                    raise ValueError("workspace blob identity mismatch")
-        return manifest
+        return inspect_zip(zf)
 
 
-def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expected_id: str | None) -> dict:
+def inspect_zip(zf: zipfile.ZipFile) -> dict:
+    infos = zf.infolist()
+    if len(infos) > MAX_ENTRIES or not infos:
+        raise ValueError("archive entry count exceeds limit")
+    names = set()
+    total = 0
+    for item in infos:
+        name = safe_rel_text(PurePosixPath(item.filename))
+        if name != item.filename:
+            raise ValueError(f"noncanonical archive path: {item.filename}")
+        if item.is_dir() or zip_entry_is_symlink(item):
+            raise ValueError(f"directory/symlink archive entry is forbidden: {name}")
+        if name in names:
+            raise ValueError(f"duplicate archive entry: {name}")
+        names.add(name)
+        if item.file_size > MAX_ENTRY:
+            raise ValueError("archive member exceeds size limit")
+        total += item.file_size
+        if total > MAX_UNCOMPRESSED:
+            raise ValueError("archive exceeds uncompressed size limit")
+        if item.file_size > 1024 * 1024 and item.file_size / max(1, item.compress_size) > MAX_RATIO:
+            raise ValueError("archive compression ratio exceeds limit")
+    if MANIFEST not in names or zf.getinfo(MANIFEST).file_size > MAX_MANIFEST:
+        raise ValueError("resource transport manifest is missing or oversized")
+    manifest = read_json_member(zf, MANIFEST, MAX_MANIFEST)
+    if not isinstance(manifest, dict):
+        raise ValueError("invalid resource package manifest")
+    resource_type = manifest.get("resource_type")
+    is_group = resource_type == "dataset_group"
+    is_namespace = resource_type == "dataset_namespace"
+    schema, version = (NAMESPACE_SCHEMA, 3) if is_namespace else (GROUP_SCHEMA, 2) if is_group else (SCHEMA, 1)
+    if manifest.get("schema") != schema or manifest.get("schema_version") != version:
+        raise ValueError("unsupported resource package schema")
+    if is_namespace:
+        manifest = read_json_member(zf, MANIFEST, MAX_MANIFEST, strict=True)
+        if type(manifest["schema_version"]) is not int:
+            raise ValueError("invalid namespace resource schema version")
+        for key in ("source_gxtxt_version", "source_session_name"):
+            value = manifest.get(key)
+            if not isinstance(value, str) or not value or re.search(r"[\0\r\n]", value):
+                raise ValueError(f"Invalid namespace manifest field: {key}")
+        namespace_zip_paths(zf)
+    elif resource_type not in {"dataset", "graph", "workspace", "dataset_group"}:
+        raise ValueError("unknown resource package type")
+    if manifest.get("integrity_algorithm") != "sha256":
+        raise ValueError("unsupported integrity algorithm")
+    declared = manifest.get("files")
+    if not isinstance(declared, list) or len(declared) != len(infos) - 1:
+        raise ValueError("package file declaration count mismatch")
+    checked = set()
+    for entry in declared:
+        if not isinstance(entry, dict) or not isinstance(entry.get("path"), str):
+            raise ValueError("invalid package file declaration")
+        name = safe_rel_text(PurePosixPath(entry.get("path", "")))
+        if name != entry.get("path"):
+            raise ValueError("noncanonical package file declaration")
+        if name == MANIFEST or name in checked or name not in names:
+            raise ValueError(f"undeclared or duplicate package file: {name}")
+        checked.add(name)
+        item = zf.getinfo(name)
+        if is_namespace and (type(entry.get("size")) is not int or not isinstance(entry.get("role"), str)):
+            raise ValueError("invalid namespace member size or resource role")
+        if entry.get("size") != item.file_size:
+            raise ValueError(f"declared byte size mismatch: {name}")
+        digest = hashlib.sha256()
+        with zf.open(item) as reader:
+            for chunk in iter(lambda: reader.read(1024 * 1024), b""):
+                digest.update(chunk)
+        if entry.get("sha256") != digest.hexdigest():
+            raise ValueError(f"SHA-256 mismatch: {name}")
+    if checked != names - {MANIFEST}:
+        raise ValueError("archive contains undeclared files")
+    if manifest["resource_type"] == "dataset":
+        validate_dataset_tree(zf, manifest, "dataset", manifest.get("resource_identity", {}).get("dataset_id"))
+    elif manifest["resource_type"] == "graph":
+        validate_graph_tree(zf, manifest)
+    elif is_group:
+        validate_group_tree(zf, manifest)
+    elif is_namespace:
+        validate_namespace_tree(zf, manifest)
+    else:
+        identity = read_json_member(zf, "workspace/identity.json", MAX_MANIFEST)
+        if identity != manifest.get("resource_identity"):
+            raise ValueError("workspace identity mismatch")
+        required = {"workspace_id", "name", "provider_id", "module_id", "schema", "schema_version"}
+        if not required <= identity.keys() or not all(isinstance(identity[key], str) for key in required):
+            raise ValueError("invalid workspace provider metadata")
+        if zf.getinfo("workspace/payload.utf8").file_size > 64 * 1024**2:
+            raise ValueError("workspace payload exceeds limit")
+        zf.read("workspace/payload.utf8").decode("utf-8")
+        for name in checked:
+            if name in {"workspace/identity.json", "workspace/payload.utf8", "workspace/notes.md"}:
+                continue
+            if not re.fullmatch(r"workspace/blobs/[a-f0-9]{64}\.blob", name):
+                raise ValueError("unexpected workspace resource")
+            if sha256_file_bytes(zf.read(name)) != Path(name).stem:
+                raise ValueError("workspace blob identity mismatch")
+    return manifest
+
+
+def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expected_id: str | None,
+                          *, namespace: bool = False) -> dict:
     records = [f for f in manifest["files"] if f["path"].startswith(prefix + "/")]
     by_role: dict[str, list[str]] = {}
     for record in records:
         by_role.setdefault(record["role"], []).append(record["path"])
-    if any(role not in {"canonical_payload", "dataset_registry", "variable_schema_v3", "dataset_metadata", "dataset_notes", "schema_source_snapshot", "managed_document_assets", "managed_document_asset"} for role in by_role):
+    roles = {"canonical_payload", "dataset_registry", "variable_schema_v3", "dataset_metadata",
+             "dataset_notes", "schema_source_snapshot", "managed_document_assets", "managed_document_asset"}
+    if namespace:
+        roles.add("dataset_raw_source")
+    if not by_role.keys() <= roles:
         raise ValueError("Dataset package has an unsupported role")
     for role in ("canonical_payload", "dataset_registry", "variable_schema_v3"):
         if len(by_role.get(role, [])) != 1:
@@ -553,8 +989,8 @@ def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expe
             raise ValueError("Dataset has a nonstandard resource path")
     if by_role.get("schema_source_snapshot") and not by_role["schema_source_snapshot"][0].startswith(prefix + "/schema_source/"):
         raise ValueError("Dataset has a nonstandard schema-source path")
-    registry = read_json_member(zf, by_role["dataset_registry"][0])
-    schema = read_json_member(zf, by_role["variable_schema_v3"][0], 32 * 1024 * 1024)
+    registry = read_json_member(zf, by_role["dataset_registry"][0], strict=namespace)
+    schema = read_json_member(zf, by_role["variable_schema_v3"][0], 32 * 1024 * 1024, strict=namespace)
     if not isinstance(registry, dict) or not isinstance(schema, list):
         raise ValueError("Dataset registry/schema has invalid JSON structure")
     dataset_id = registry.get("id")
@@ -568,6 +1004,8 @@ def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expe
         raise ValueError("Dataset registry contains a multiline field")
     if any(key in registry for key in ("path", "source_raw", "storage_locator", "external_source_root", "external_source_relative")):
         raise ValueError("Dataset registry contains a host-local path")
+    if "dataset_user_lock" in registry:
+        raise ValueError("A detached Dataset package cannot carry a Session lock")
     count = int(registry.get("var_count", "-1"))
     if count < 0 or count > 100000 or len(schema) != count:
         raise ValueError("Variable schema count mismatch")
@@ -584,12 +1022,43 @@ def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expe
                 raise ValueError("Variable schema has an invalid field")
             if registry.get(f"var{index}_{key}") != value:
                 raise ValueError("Registry and Variable schema disagree")
+    if namespace:
+        if any("\0" in val for val in registry.values()):
+            raise ValueError("Namespace Dataset registry contains NUL")
+        for var in schema:
+            for field in ("coordinate_variable_ids", "component_ids"):
+                references = {value.strip() for value in re.split("[;,]", var.get(field, "")) if value.strip()}
+                if not references <= seen_ids:
+                    raise ValueError(f"Dataset schema has unknown stable Variable reference: {field}")
+        for key in registry:
+            if variable_field := re.fullmatch(r"var([1-9][0-9]*)_(.+)", key):
+                index, field = variable_field.groups()
+                if len(index) > 6 or int(index) > count or field not in schema[int(index) - 1]:
+                    raise ValueError("Namespace Dataset registry has an undeclared Variable field")
+            if key in {"materialized_path", NAMESPACE_LOCAL_GENERATION} or re.fullmatch(r"var[0-9]+_source_raw", key):
+                raise ValueError("Namespace Dataset registry contains a host-local path or authority")
+        if registry.get("source_storage_policy") == "reference":
+            raise ValueError("Namespace Dataset has an unresolved external reference")
+        raw = by_role.get("dataset_raw_source", [])
+        if raw:
+            if len(raw) != 1 or not re.fullmatch(re.escape(prefix) + r"/raw/source(?:\.[^/]+)?", raw[0]):
+                raise ValueError("Invalid Dataset RAW source path")
+            if registry.get("source_sha256") != next(entry["sha256"] for entry in records if entry["path"] == raw[0]):
+                raise ValueError("Dataset RAW source SHA-256 mismatch")
+        canonical = re.escape(prefix) + r"/payload/canonical\.[^/]+"
+        if not re.fullmatch(canonical, by_role["canonical_payload"][0]):
+            raise ValueError("Invalid Dataset canonical payload path")
+        snapshots = by_role.get("schema_source_snapshot", [])
+        if snapshots and not re.fullmatch(re.escape(prefix) + r"/schema_source/[^/]+", snapshots[0]):
+            raise ValueError("Invalid Dataset schema-source path")
     payload_path = by_role["canonical_payload"][0]
     payload_sha = next(f["sha256"] for f in records if f["path"] == payload_path)
     if registry.get("canonical_sha256", registry.get("sha256", "")) != payload_sha:
         raise ValueError("Canonical Dataset SHA-256 mismatch")
+    if namespace and any(registry.get(key) != payload_sha for key in ("canonical_sha256", "sha256")):
+        raise ValueError("Incomplete or inconsistent namespace Dataset SHA-256")
     if registry.get("storage_provider") == "hdf5" or registry.get("format") in {"hdf5", "h5"}:
-        datasets = validate_hdf5_member(zf, payload_path)
+        datasets = validate_hdf5_member(zf, payload_path, check_soft_links=namespace)
         for index, variable in enumerate(schema, 1):
             locator = registry.get(f"var{index}_storage_locator", "")
             if variable.get("axis_kind") == "uniform" and not locator:
@@ -601,9 +1070,14 @@ def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expe
                 raise ValueError(f"HDF5 Variable shape mismatch: {locator}")
     metadata = {}
     if by_role.get("dataset_metadata"):
-        metadata = read_json_member(zf, by_role["dataset_metadata"][0])
+        metadata = read_json_member(zf, by_role["dataset_metadata"][0], strict=namespace)
         if not isinstance(metadata, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in metadata.items()):
             raise ValueError("Dataset metadata is not a string dictionary")
+    if namespace:
+        if {"_gxtxt.framework.file_edit_grant", NAMESPACE_LOCAL_REPLACEMENT} & metadata.keys():
+            raise ValueError("Namespace Dataset contains source-private authorization")
+        if any(re.search(r"[\0\t\r\n]", key) for key in metadata):
+            raise ValueError("Invalid namespace Dataset metadata field name")
     document_assets.validate(zf, manifest, prefix, metadata)
     if by_role.get("dataset_notes"):
         if zf.getinfo(by_role["dataset_notes"][0]).file_size > 16 * 1024 * 1024:
@@ -616,10 +1090,10 @@ def validate_dataset_tree(zf: zipfile.ZipFile, manifest: dict, prefix: str, expe
             raise ValueError("schema-source snapshot SHA-256 mismatch")
     elif registry.get("schema_source_snapshot"):
         raise ValueError("schema-source snapshot is missing")
-    return {"registry": registry, "schema": schema, "roles": by_role}
+    return {"registry": registry, "schema": schema, "roles": by_role, "metadata": metadata}
 
 
-def validate_hdf5_member(zf: zipfile.ZipFile, name: str) -> dict:
+def validate_hdf5_member(zf: zipfile.ZipFile, name: str, *, check_soft_links: bool = False) -> dict:
     """Inspect a staged HDF5 without reading data or following external links."""
     try:
         import h5py
@@ -635,6 +1109,25 @@ def validate_hdf5_member(zf: zipfile.ZipFile, name: str) -> dict:
             snapshot = name == "graph/scientific/snapshot.h5"
             if snapshot and set(file.keys()) != {"P"}:
                 raise ValueError("Graph scientific snapshot must contain only prepared P data")
+            if check_soft_links:
+                # Discover external links before resolving an internal soft
+                # link whose target could otherwise traverse one of them.
+                pending = [file]
+                hard_groups = set()
+                while pending:
+                    group = pending.pop()
+                    address = h5py.h5o.get_info(group.id).addr
+                    if address in hard_groups:
+                        continue
+                    hard_groups.add(address)
+                    for key in group:
+                        link = group.get(key, getlink=True)
+                        if isinstance(link, h5py.ExternalLink):
+                            raise ValueError(f"HDF5 external link is not portable: {name}")
+                        if isinstance(link, h5py.HardLink):
+                            item = group.get(key)
+                            if isinstance(item, h5py.Group):
+                                pending.append(item)
             def visit(group):
                 address = h5py.h5o.get_info(group.id).addr
                 if address in seen:
@@ -871,13 +1364,14 @@ def validate_graph_tree(zf: zipfile.ZipFile, manifest: dict) -> None:
 
 
 def extract(archive: Path, staging: Path) -> dict:
-    manifest = inspect(archive)
-    if staging.exists():
-        raise ValueError("private staging path already exists")
-    staging.mkdir(parents=True)
-    try:
-        with zipfile.ZipFile(archive) as zf:
-            (staging / MANIFEST).write_bytes(zf.read(MANIFEST))
+    with zipfile.ZipFile(archive) as zf:
+        manifest = inspect_zip(zf)
+        if staging.exists():
+            raise ValueError("private staging path already exists")
+        staging.mkdir(mode=0o700, parents=True)
+        try:
+            with (staging / MANIFEST).open("xb") as target:
+                target.write(zf.read(MANIFEST))
             for entry in manifest["files"]:
                 name = entry["path"]
                 target = staging / Path(name)
@@ -886,10 +1380,10 @@ def extract(archive: Path, staging: Path) -> dict:
                     shutil.copyfileobj(source, dest, 1024 * 1024)
                 if target.stat().st_size != entry["size"] or sha256_file(target) != entry["sha256"]:
                     raise ValueError(f"staged resource integrity mismatch: {name}")
-        return manifest
-    except Exception:
-        shutil.rmtree(staging)
-        raise
+            return manifest
+        except Exception:
+            shutil.rmtree(staging)
+            raise
 
 
 def emit_fields(path: Path) -> None:
@@ -951,6 +1445,10 @@ def main() -> None:
     for field in ("session", "plan", "archive", "version"):
         group.add_argument(field)
     group.add_argument("--document-assets-plan")
+    namespace = sub.add_parser("export-namespace")
+    for field in ("session", "plan", "archive", "version"):
+        namespace.add_argument(field)
+    namespace.add_argument("--document-assets-plan")
     graph = sub.add_parser("export-graph")
     for field in ("session", "artifact", "state_tsv", "note", "metadata", "annotation",
                   "render_metadata", "scientific", "dependencies", "archive", "version"):
@@ -974,23 +1472,28 @@ def main() -> None:
     state.add_argument("path")
     group_fields = sub.add_parser("emit-group")
     group_fields.add_argument("path")
+    namespace_fields = sub.add_parser("emit-namespace")
+    namespace_fields.add_argument("path")
     args = parser.parse_args()
     if args.op == "export-dataset":
         session = Path(args.session).resolve()
         builder = Builder("dataset", args.version, session, {"dataset_id": args.dataset_id}, args.document_assets_plan)
         builder.identity.update(builder.dataset(args.dataset_id, original_group=args.original_group))
-        result_lines(builder.finish(Path(args.archive).resolve()))
+        result_lines(builder.finish(Path(args.archive)))
     elif args.op == "export-group":
         group = group_plan(Path(args.plan))
         builder = Builder("dataset_group", args.version, Path(args.session).resolve(), {"group_id": group["group_id"], "group_contract": group["group_contract"]}, args.document_assets_plan)
         for member in group["members"]:
             builder.dataset(member["dataset_id"], f"datasets/{member['dataset_id']}")
         builder.add("group/descriptor.json", "dataset_group_descriptor", json_bytes(group))
-        result_lines(builder.finish(Path(args.archive).resolve()))
+        result_lines(builder.finish(Path(args.archive)))
+    elif args.op == "export-namespace":
+        result_lines(export_namespace(Path(args.session).resolve(), Path(args.plan),
+                                      Path(args.archive).absolute(), args.version, args.document_assets_plan))
     elif args.op == "export-graph":
         result_lines(export_graph(Path(args.session), Path(args.artifact), Path(args.state_tsv),
                                   args.note, args.metadata, args.annotation, args.render_metadata,
-                                  args.scientific, args.dependencies, Path(args.archive).resolve(), args.version, args.document_assets_plan))
+                                  args.scientific, args.dependencies, Path(args.archive), args.version, args.document_assets_plan))
     elif args.op == "export-workspace":
         session = Path(args.session).resolve()
         fields, blobs = {}, []
@@ -1019,7 +1522,10 @@ def main() -> None:
             builder.add("workspace/notes.md", "workspace_note", note)
         result_lines(builder.finish(Path(args.archive)))
     elif args.op == "inspect":
-        manifest = inspect(Path(args.archive))
+        with zipfile.ZipFile(args.archive) as zf:
+            manifest = inspect_zip(zf)
+            if manifest["resource_type"] == "dataset_namespace":
+                descriptor = read_json_member(zf, NAMESPACE_DESCRIPTOR, MAX_MANIFEST, strict=True)
         identity = manifest["resource_identity"]
         dependencies = manifest.get("dependencies", [])
         group_info = {}
@@ -1050,6 +1556,13 @@ def main() -> None:
             group_info = {"group_member_ids": ";".join(m["dataset_id"] for m in group["members"]),
                           "group_member_count": len(group["members"]), "group_revision": group["revision"],
                           "group_namespace": group["namespace"]}
+        elif manifest["resource_type"] == "dataset_namespace":
+            contract, provider, capture_mode, variable_ids = "", "", "dataset_namespace", ""
+            roots = descriptor["roots"]
+            group_info = {"root_count": len(roots), "root_namespace": roots[0] if len(roots) == 1 else "",
+                          "namespace_count": len(descriptor["namespaces"]),
+                          "dataset_count": len(descriptor["datasets"]), "group_count": len(descriptor["groups"]),
+                          "external_dataset_count": len(descriptor["external_datasets"])}
         elif manifest["resource_type"] == "workspace":
             contract = identity["schema"]
             provider = identity["provider_id"]
@@ -1095,11 +1608,13 @@ def main() -> None:
         emit_graph_state(Path(args.path))
     elif args.op == "emit-group":
         emit_group(Path(args.path))
+    elif args.op == "emit-namespace":
+        emit_namespace(Path(args.path))
 
 
 if __name__ == "__main__":
     try:
         main()
-    except (ValueError, OSError, zipfile.BadZipFile, json.JSONDecodeError) as exc:
+    except (ValueError, KeyError, TypeError, OSError, RecursionError, zipfile.BadZipFile) as exc:
         print(f"Portable Resource error: {exc}", file=sys.stderr)
         sys.exit(1)

@@ -38,7 +38,7 @@ proc ::GX::_sessionPortableParseOutput {text} {
 proc ::GX::sessionPortableValidate {archive} {
     set archive [file normalize $archive]
     if {![file isfile $archive]} { error "Portable Session archive not found: $archive" }
-    set cmd [list [runtimeToolRequired python] [_sessionPortableHelper] validate $archive]
+    set cmd [list [runtimeToolRequired python] -B [_sessionPortableHelper] validate $archive]
     if {[catch {set out [exec {*}$cmd 2>@1]} err opts]} { return -options $opts $err }
     return [_sessionPortableParseOutput $out]
 }
@@ -56,10 +56,17 @@ proc ::GX::sessionPortableDependencyDiagnostics {packageInfo} {
         }
         if {$id eq ""} continue
         if {[lsearch -exact $moduleOrder $id] < 0} {
-            lappend missing [dict create id $id required_version $required]
-            continue
+            # This exact canonical producer belongs to CORE, not a loadable
+            # plugin. Do not ignore arbitrary core.* IDs or absent services.
+            if {$id eq {core.dataset_transform} && [llength [info commands ::GX::datasetTransformDescribeOperation]] && ![catch {::GX::datasetTransformDescribeOperation build_family} service] && [dict get $service api_id] eq {DATASET_TRANSFORM_API_v1} && [dict get $service api_version] eq {1}} {
+                set have 1.0.0
+            } else {
+                lappend missing [dict create id $id required_version $required]
+                continue
+            }
+        } else {
+            set have [moduleField $id version ""]
         }
-        set have [moduleField $id version ""]
         if {$required ni {"" unknown missing} && $have ne "" && $have ne $required} {
             lappend different [dict create id $id required_version $required installed_version $have]
         }
@@ -85,7 +92,7 @@ proc ::GX::sessionPortableExport {session archive} {
     nativeWorkspacePortableDrain $session
     set drained [scientificHistoryPortableDrain $session]
     scientificHistoryPortableVerifySession $session [dict get $drained owned]
-    set cmd [list [runtimeToolRequired python] [_sessionPortableHelper] export $session $archive $scriptDir $version --carrier-installation [installationIdentityCurrent]]
+    set cmd [list [runtimeToolRequired python] -B [_sessionPortableHelper] export $session $archive $scriptDir $version --carrier-installation [installationIdentityCurrent]]
     foreach path [dict get $drained owned] {lappend cmd --history-owned $path}
     if {[info exists ::GX::currentSession] && $::GX::currentSession ne {} && [file normalize $::GX::currentSession] eq $session && $::GX::NativeWorkspace::handle ne {}} {lappend cmd --workspace-owned [file join $session metadata workspaces.sqlite]}
     if {[catch {set out [exec {*}$cmd 2>@1]} err opts]} { return -options $opts $err }
@@ -100,7 +107,7 @@ proc ::GX::sessionPortableImport {archive destination} {
     set destination [file normalize $destination]
     if {[file exists $destination]} { error "Destination Session already exists: $destination" }
     set worker [file join $scriptDir plugins modules acq.rigol_csv runtime gxtxt_csv_worker.m]
-    set cmd [list [runtimeToolRequired python] [_sessionPortableHelper] import [file normalize $archive] $destination --worker-file $worker]
+    set cmd [list [runtimeToolRequired python] -B [_sessionPortableHelper] import [file normalize $archive] $destination --worker-file $worker]
     if {[catch {set out [exec {*}$cmd 2>@1]} err opts]} { return -options $opts $err }
     set result [_sessionPortableParseOutput $out]
     dict set result package_info $packageInfo
@@ -200,13 +207,19 @@ proc ::GX::sessionPortableGuiImport {} {
 # Generic host staging for transactions that commit additional organizational state.
 # Existing two-argument Import keeps its contract; extraction/validation/relocation
 # remain owned by the same Portable authority.
-proc ::GX::sessionPortableStageImport {archive destination staging} {
+proc ::GX::sessionPortableStageImport {archive destination staging {update 0}} {
     variable scriptDir
     set info [sessionPortableValidate $archive]
     set destination [file normalize $destination];set staging [file normalize $staging]
-    if {[file exists $destination] || [file exists $staging] || $destination eq $staging} {error {Portable staging requires distinct unused staging and final destinations.}}
+    if {![string is boolean -strict $update]} {error {Invalid Portable staging mode}}
+    if {(!$update && [file exists $destination]) || [file exists $staging] || $destination eq $staging} {
+        error {Portable staging requires distinct staging and final destinations.}
+    }
+    if {$update && (![file isdirectory $destination] || ![datasetPublicationV2DictDefault $info update_lineage 0])} {
+        return -code error -errorcode {GX SESSION LINEAGE MISSING} {This archive has no shared Session update base.}
+    }
     set worker [file join $scriptDir plugins modules acq.rigol_csv runtime gxtxt_csv_worker.m]
-    set result [_sessionPortableParseOutput [exec [runtimeToolRequired python] [_sessionPortableHelper] import [file normalize $archive] $staging --worker-file $worker --logical-destination $destination 2>@1]]
+    set result [_sessionPortableParseOutput [exec [runtimeToolRequired python] -B [_sessionPortableHelper] import [file normalize $archive] $staging --worker-file $worker --logical-destination $destination 2>@1]]
     dict set result package_info $info
     dict set result diagnostics [sessionPortableDependencyDiagnostics $info]
     dict set result logical_destination $destination

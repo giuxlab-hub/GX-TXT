@@ -1,0 +1,191 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "catalog",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original sorted/filtering catalog is inert declared adapter data, including disabled and recognized entries. Typed projection preserves original parameter tuple ordering/default/min/max lexemes and choices, converts only original roi boolean, and does not imply actual installed-tool execution support.",
+      "owner_symbol": "::GX::SII::catalogList",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+        "line": 95,
+        "sha256": "35c43167c92716da6d0103df06f6302093a3799f844f54d7db04ca1bde621876"
+      },
+      "body_sha256": "b6511ae21152303dafb74745ecd16e5ba1ce2e537a6d9e66613d1d288267d28c",
+      "raw_signature": "{query \"\"}",
+      "raw_result_contract": "Original sorted specs: id/family/class/label/about/option/params/support/roi/reason/safety_class/input_requirements/output_requirements. Preserve disabled/recognized/executable metadata and original parameter defaults/lexemes/choices.",
+      "raw_effects": "Read-only namespace catalog built from original catalogAdd; case-insensitive substring query only, sort comparator. No engine command, tool availability probe, execution grant or GUI.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "catalog",
+        "arguments": [
+          {
+            "name": "query",
+            "kind": "optional catalog query",
+            "required": false
+          }
+        ],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+            "line": 104,
+            "sha256": "35c43167c92716da6d0103df06f6302093a3799f844f54d7db04ca1bde621876",
+            "owner_symbol": "::GX::SII::catalogCompare",
+            "arguments": "a b",
+            "body_sha256": "96887aec177dba79cd64a17041382dac34309cfff9ffd253196abecc7ec4b975",
+            "function_sha256": "f1af064dc79afb17607f12b2675e781cf33cb9aa6d1335d8bd5715e38a4ac415"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+            "line": 107,
+            "sha256": "35c43167c92716da6d0103df06f6302093a3799f844f54d7db04ca1bde621876",
+            "owner_symbol": "::GX::SII::catalogGet",
+            "arguments": "id",
+            "body_sha256": "449c994d93fac8eb5c5967dbc7b94e38281a274dd38d197bf7fdecbe3f4c4571",
+            "function_sha256": "700ea0023e25c13315e7544fb2f19111f30228fa654e3b912813748804db90e8"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+            "line": 91,
+            "sha256": "35c43167c92716da6d0103df06f6302093a3799f844f54d7db04ca1bde621876",
+            "match": "catalogAdd script Unsafe input Script"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Original sorted list of spec dictionaries, roi bool, params preserve ordered original six-field definitions/default/min/max numeric lexemes as text and choices list; support/reason/safety declarations are not actual installed-execution proof.",
+      "authority_and_lifetime": "No Dataset selector or remote branch. Original inert catalog owner; static support labels do not prove execution availability.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed.",
+      "independent_approval": false
+    }
+  ]
+}

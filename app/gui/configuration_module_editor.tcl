@@ -7,7 +7,7 @@ proc ::GX::configurationModuleEditorBuild {parent module {scope user}} {
     variable ::GX::ConfigurationEditor::session
     variable ::GX::ConfigurationEditor::contexts
     if {[dict exists $contexts $parent] && ([dict get $contexts $parent module] ne $module || [dict get $contexts $parent scope] ne $scope)} {set ::GX::ConfigurationEditor::status($parent) {}}
-    dict set contexts $parent [dict create module $module scope $scope]
+    dict set contexts $parent [dict create module $module scope $scope session_token [_configurationSessionToken]]
     # Rich forms hold their own unsaved drafts and captured conflict token.
     # A notification must not destroy them while rebuilding the projection.
     foreach child [winfo children $parent] {if {[winfo toplevel $child] ne $child} {destroy $child}}
@@ -18,7 +18,9 @@ proc ::GX::configurationModuleEditorBuild {parent module {scope user}} {
     bind $parent.scope.choice <<ComboboxSelected>> [list ::GX::configurationModuleEditorScope $parent $module]
     pack $parent.scope.label $parent.scope.choice -side left -padx 4
     pack $parent.scope -fill x -pady 5
-    ttk::label $parent.meaning -text {User defaults are global. Session overrides inherit until explicitly changed. Reset applies only to this field and scope.} -wraplength 410
+    set meaning {User defaults are global. Session overrides inherit until explicitly changed. Reset applies only to this field and scope.}
+    if {$scope eq {session}} {append meaning { Saving also records current module activation in this Session.}}
+    ttk::label $parent.meaning -text $meaning -wraplength 410
     pack $parent.meaning -fill x -pady 4
     set fields [configurationModuleFields $module];set row 0
     if {$fields eq {}} {ttk::label $parent.none -text {No configurable settings declared.};pack $parent.none -anchor w;return}
@@ -136,7 +138,14 @@ proc ::GX::configurationModuleEditorPending {parent scope} {
     return $result
 }
 proc ::GX::configurationModuleEditorSave {parent scope} {
-    if {[catch {configurationCommit [configurationModuleEditorPending $parent $scope]} message]} {
+    if {[catch {
+        set options {}
+        if {$scope eq {session}} {set options [dict create session_token [dict get $::GX::ConfigurationEditor::contexts $parent session_token]]}
+        # An explicit Session save persists its current activation state even
+        # when no parameter draft changed. The original CORE transaction owns
+        # the same manifest write, conflict checks and rollback as usual.
+        configurationCommit [configurationModuleEditorPending $parent $scope] 1 $options
+    } message]} {
         set ::GX::ConfigurationEditor::status($parent) $message;return 0
     }
     configurationModuleEditorAccept $parent $scope

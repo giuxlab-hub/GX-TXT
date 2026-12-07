@@ -1,0 +1,137 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_viewport_curve_source.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "curve_create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation opens the guarded canonical Curve Source but also creates a Tk Canvas, native scene and host callbacks/gesture bindings. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportCurveCreate",
+      "source": {
+        "path": "core/tcl/native2d_viewport_curve_source.tcl",
+        "line": 5,
+        "sha256": "663bd5bfef51786e70506f41e41fe21ec1350267285ceb189543721363028903",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native2d_viewport_curve_source.tcl",
+          "line": 5,
+          "sha256": "26d5d31dc8855428e13e35cbb87a96cd8bfcd087f0a2197fe3b34060b2ee4b76"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "361f2a4fb23e3d3fb89f72c86d94cdbe24690608a3e0cda1aa12f16f6f421c89",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "curve_describe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the live Canvas-keyed Curve record and returns its host display/status/metrics and native view. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportCurveDescribe",
+      "source": {
+        "path": "core/tcl/native2d_viewport_curve_source.tcl",
+        "line": 45,
+        "sha256": "663bd5bfef51786e70506f41e41fe21ec1350267285ceb189543721363028903",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native2d_viewport_curve_source.tcl",
+          "line": 45,
+          "sha256": "26d5d31dc8855428e13e35cbb87a96cd8bfcd087f0a2197fe3b34060b2ee4b76"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "6cded367deca7e86b24613a430d88888d46c87a255f75e6ee44a5097bdefb559",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "curve_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "This operation destroys the actual Tk Canvas, whose lifecycle retires its source subscription/native scene. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportCurveDestroy",
+      "source": {
+        "path": "core/tcl/native2d_viewport_curve_source.tcl",
+        "line": 154,
+        "sha256": "663bd5bfef51786e70506f41e41fe21ec1350267285ceb189543721363028903",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native2d_viewport_curve_source.tcl",
+          "line": 154,
+          "sha256": "26d5d31dc8855428e13e35cbb87a96cd8bfcd087f0a2197fe3b34060b2ee4b76"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "bd49edf86f67c3cbb21b74c10854747edda663e5b9cd8565a7232405ea547c4f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "curve_hit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation hit-tests the current displayed native object and may invoke its host selected callback with canonical row provenance. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportCurveHit",
+      "source": {
+        "path": "core/tcl/native2d_viewport_curve_source.tcl",
+        "line": 132,
+        "sha256": "663bd5bfef51786e70506f41e41fe21ec1350267285ceb189543721363028903",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native2d_viewport_curve_source.tcl",
+          "line": 132,
+          "sha256": "26d5d31dc8855428e13e35cbb87a96cd8bfcd087f0a2197fe3b34060b2ee4b76"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "cba1181ac5f4c33dd5dc2ede5f6147a768a257703a2378d8a3e313f64b62bd0c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "curve_navigate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the live guarded Canvas record, changes its presentation view/drag state and invokes the host view-changed callback. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportCurveNavigate",
+      "source": {
+        "path": "core/tcl/native2d_viewport_curve_source.tcl",
+        "line": 111,
+        "sha256": "663bd5bfef51786e70506f41e41fe21ec1350267285ceb189543721363028903",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native2d_viewport_curve_source.tcl",
+          "line": 111,
+          "sha256": "26d5d31dc8855428e13e35cbb87a96cd8bfcd087f0a2197fe3b34060b2ee4b76"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "c2f902a3dfc3e17047eb0593a460802bd50cec38f56d89c4e01facf64a03196f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

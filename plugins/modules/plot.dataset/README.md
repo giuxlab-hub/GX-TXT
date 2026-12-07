@@ -166,6 +166,11 @@ and impulses that stride-only decimation can miss.
 by raster width when `GXTXT_PLOT_WIDTH_PX` is available. Multiple Graph Series
 share the graph budget. Chunk working memory is bounded by `chunk_rows` and the
 selected variables; only the bounded display vectors accumulate in memory.
+For Native3D, `chunk_rows` resolves from the PlotSpec override or the module
+configuration. The declared finite numeric preference is retained. Actual
+worker reads round it to the nearest integer, use at least 100 rows and at
+most 65,536 rows per read. This bounds table-stream pages and canonical-grid
+hyperslabs without changing source rows, geometry identity or reduction policy.
 
 `stride` remains available as an explicit compatibility choice, but automatic
 large-data preparation uses extrema-preserving reduction.

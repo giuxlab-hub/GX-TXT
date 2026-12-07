@@ -1,0 +1,105 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/acquisition_managed_v1.tcl",
+  "operations": [
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "acquisitionHandlerImportSourcesAsync",
+      "reason": "Accepts host source pathnames and an explicit Session path, normalizes/opens each source, allocates a host request directory/lease/receipt and may retain a trusted Tcl completion prefix. The operation belongs to the admitting acquisition process and its private request map; raw paths, callback prefixes and local request IDs are not transferable Script Bridge source/publication grants.",
+      "owner_symbol": "::GX::acquisitionHandlerImportSourcesAsync",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/acquisition_managed_v1.tcl",
+        "line": 159,
+        "sha256": "ad24df9f25219c766347e13111989907c87065882c43f4e1032021416c63d33c"
+      },
+      "body_sha256": "6613cb3cc09c85d12287a56e33e4a67e9cf8854b3e9c3521721586f69551de53",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "acquisitionHandlerAuthorityBusy",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original observer scans only this interpreter's AcquisitionManaged requests for exact Session text and phase not finished, returning a Boolean. It performs no filesystem/source read, callback invocation, Module dispatch or Dataset mutation. The shared zero-argument projection supplies only the existing Host runtime Session, requires matching currentSession and checks the original Session-generation token before/after the fixed original call. The returned logical value observes this same actual Host interpreter only: it does not mirror a separate admitting GUI process, acquire a Dataset lock, grant mutation or establish global Session availability. The raw required Session argument remains a broader contract; unmatched arbitrary text still returns false in the original method. This safe local facet is not a HOST exemption, full raw alias or suppression of other admitting-host profiles.",
+      "owner_symbol": "::GX::acquisitionHandlerAuthorityBusy",
+      "owner_signature": "session",
+      "source": {
+        "path": "core/tcl/acquisition_managed_v1.tcl",
+        "line": 6,
+        "end_line": 10,
+        "sha256": "ad24df9f25219c766347e13111989907c87065882c43f4e1032021416c63d33c",
+        "body_sha256": "6d2253b32283352226bf7c79cb6789e5cc65e68517555f30c26ad54f71dbd3f5",
+        "definition_sha256": "d52e7b89bcf3af5c7a6e0a9d944dd9057eb9626ba90e24e9c093e748747be90f"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/interactive_document_api_v1.tcl",
+          "line": 400,
+          "end_line": 404,
+          "sha256": "ec815da87441a26afd281bb59fdd4bc2e466c39bcb0db2504f0e31bacaeb2a12",
+          "symbol": "::GX::interactiveDocumentSessionToken",
+          "qualification": "Original normalized path/device/inode Session identity authority; no token/epoch/identity assignment or new issuer."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "acquisitionHandlerAuthorityBusy",
+        "arguments": [],
+        "result_contract": "Logical Boolean from the original observer in this same runtime/current-Session Host interpreter; no separate GUI observation or Dataset mutation/lock authority.",
+        "binding_source": {
+          "path": "core/script_bindings/acquisition_status.py",
+          "line": 8,
+          "invoke_line": 42,
+          "sha256": "e519465e69900542e227f56d32099d351c9740366bccfbba70913b0de10fad63"
+        },
+        "full_raw_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "raw_contract_boundary": "Raw accepts one required Session Tcl value, compares text without normalization and observes the calling interpreter's live request map. Typed zero-argument projection binds only its original runtime/current Session, returns a logical Boolean and refuses supplied Session/context values or an in-call generation change. A fresh worker's false is not evidence that a parent GUI import is idle.",
+      "runtime_qualification": "Author focused actual Python/Octave normal shared clients proved genuine original normal acq.text_document admission active=true and original successful completion/request removal=false in each SAME Host, original Resource cleanup and canonical/source byte equality, typed arity/current/foreign/invalid Session and real inode-generation guards. Explicit private server-main attach/event-loop fixture and read-only owner traces; original Host/owners/dispatch/codec/invoke bodies unchanged. No untouched-server, parent-GUI observation, raw fullalias, generic C++ runtime or independent Bridge acceptance claim. Failed repaired01 and original before-state/source checkpoint retained.",
+      "runtime_evidence": [
+        {
+          "path": "authoring/busy0072_accea7d01/baseline01/RESULT.json",
+          "sha256": "3774e134b1fd4f7ec5819b755b4448d60d81702cbb9e4233d924d4eeb8ecad52",
+          "qualification": "Actual before-state API absence in normal Python/Octave clients, original uninstrumented server."
+        },
+        {
+          "path": "authoring/busy0072_accea7d01/repaired02/RESULT.json",
+          "sha256": "e90c48d7ef265ad4e42789d1f561ac4630021a94279f2f6315fe65722dd43ee7",
+          "qualification": "Successful focused author same-Host original admission/completion/Resource/payload and guard controls, both clients; declared instrumented fixture."
+        },
+        {
+          "path": "authoring/busy0072_accea7d01/repaired01/FAILED.json",
+          "sha256": "2f91d7d3230ddddce97ffc3795273863442528d9b76d8e49427901589c957450",
+          "qualification": "Historical failed Manifest-incomplete fixture retained, not a successful-import receipt."
+        }
+      ],
+      "source_context_commit": "accea7d60e73fcddf07b2b80ed2abf61889d34e0"
+    },
+    {
+      "api_id": "ACQUISITION_HANDLER_PLUGIN_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "acquisitionHandlerCancelAsync",
+      "owner_symbol": "::GX::acquisitionHandlerCancelAsync",
+      "owner_signature": "operation {reason {Cancelled by user}}",
+      "source": {
+        "path": "core/tcl/acquisition_managed_v1.tcl",
+        "line": 197,
+        "sha256": "ad24df9f25219c766347e13111989907c87065882c43f4e1032021416c63d33c",
+        "body_sha256": "bd75afc84f94d5268dc0cea68f10475b9f18c599cbe36118a4afd549a02cc260"
+      },
+      "decision": "HOST_ONLY",
+      "reason": "The required operation is an already-acquired token in this interpreter's AcquisitionManaged::requests map. Unknown/recovering/finished/recovery_failed tokens return 0; an already-set cancel_reason returns 1. Otherwise it records the supplied reason (default Cancelled by user), writes the captured request lease with its original Session token and cancels the retained managed request_id, returning 1. The callable has no WorkerOwner parameter/test and does not acquire a worker identity. A raw token from another interpreter neither transfers this map nor proves admitting-caller membership; cancellation must retain the original acquiring request context. This is a precise lifecycle constraint, not a GUI/filename or whole-family exclusion.",
+      "guarded_public_alternative": null,
+      "runtime_qualification": "SOURCE_ONLY_NOT_RUN; any future execution-owned cancellation route needs independent original-request admission and focused evidence."
+    }
+  ]
+}

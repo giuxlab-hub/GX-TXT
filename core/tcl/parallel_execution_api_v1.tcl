@@ -25,6 +25,7 @@ namespace eval ::GX {
     variable parallelExecutionCounter 0
     variable parallelExecutionActiveDepth 0
     variable parallelExecutionRun
+    variable parallelExecutionApiSource [file normalize [info script]]
     variable parallelExecutionProcessHelper [file normalize [file join [file dirname [info script]] .. python parallel_process_exec_v1.py]]
     variable parallelExecutionDetectedThreads [parallelExecutionHardwareThreads]
     variable parallelExecutionPolicy [dict create \
@@ -42,6 +43,7 @@ proc ::GX::parallelExecutionApiInfo {} {
         api_version $parallelExecutionApiVersion \
         work_item_identity id \
         operation_kinds {callback process} \
+        managed_process_helpers {prepare ::GX::parallelExecutionProcessPrepare current ::GX::parallelExecutionProcessPreparedCurrent async ::GX::parallelExecutionProcessPreparedAsync} \
         policy $parallelExecutionPolicy \
         nested_policy serial \
         result_order input \
@@ -367,19 +369,78 @@ proc ::GX::parallelExecutionB64 {value} {
     return [binary encode base64 -maxlen 0 [encoding convertto utf-8 $value]]
 }
 
+proc ::GX::_parallelExecutionProcessRequestText {argv workerEnv processGroup} {
+    if {![llength $argv]} {error {Process request requires an executable argv}}
+    parallelExecutionValidateEnvironment $workerEnv
+    set text "GXTXT_PARALLEL_EXEC_V1\nGROUP\t[expr {$processGroup ? 1 : 0}]\n"
+    foreach arg $argv {append text "ARG\t[parallelExecutionB64 $arg]\n"}
+    dict for {key value} $workerEnv {append text "ENV\t[parallelExecutionB64 $key]\t[parallelExecutionB64 $value]\n"}
+    return $text
+}
 proc ::GX::parallelExecutionWriteProcessRequest {runId index argv workerEnv processGroup} {
     variable parallelExecutionRun
     set path [file join $parallelExecutionRun($runId,temp_dir) [format "request-%06d.txt" $index]]
     set fd [open $path w]
-    fconfigure $fd -encoding ascii -translation lf
-    puts $fd "GXTXT_PARALLEL_EXEC_V1"
-    puts $fd "GROUP\t[expr {$processGroup ? 1 : 0}]"
-    foreach arg $argv { puts $fd "ARG\t[parallelExecutionB64 $arg]" }
-    dict for {key value} $workerEnv {
-        puts $fd "ENV\t[parallelExecutionB64 $key]\t[parallelExecutionB64 $value]"
-    }
-    close $fd
+    try {fconfigure $fd -encoding ascii -translation lf;puts -nonewline $fd [_parallelExecutionProcessRequestText $argv $workerEnv $processGroup]} finally {close $fd}
     return $path
+}
+proc ::GX::_parallelExecutionProcessAllocation {allocation} {
+    set actual [resourceManagementInspect [dict get $allocation id]]
+    foreach key {id subsystem session owner_pid owner_identity path envelope identity kind managed descendant_lease expected_bytes} {
+        if {![dict exists $allocation $key] || [dict get $allocation $key] ne [dict get $actual $key]} {error {Process Resource ownership changed}}
+    }
+    if {![dict get $actual managed] || ![dict get $actual descendant_lease] || ![dict get $actual owner_alive] ||
+        [dict get $actual owner_pid]!=[pid] || [dict get $actual kind] ne {directory} || [dict get $actual removed] || [dict get $actual released] ||
+        [dict get $actual path] ne [dict get $actual envelope] || [dict get $actual session] ne [sessionInspectionCurrentSession]} {error {Process launcher requires its current owned leased Session directory}}
+    return $actual
+}
+proc ::GX::parallelExecutionProcessPrepare {allocation argv environment {processGroup 1}} {
+    # Public process-local adapter over the SAME launcher and ScriptJob owner.
+    # Caller retains this actual Resource lease through original process drain.
+    variable parallelExecutionProcessHelper;variable parallelExecutionApiSource
+    set actual [_parallelExecutionProcessAllocation $allocation]
+    set processGroup [parallelExecutionBool $processGroup process_group]
+    dict set environment GXTXT_RESOURCE_ROOT [resourceManagementRoot]
+    dict set environment GXTXT_RESOURCE_LEASE [dict get $actual id]
+    dict set environment GXTXT_RESOURCE_STORAGE [file dirname [dict get $actual envelope]]
+    set text [_parallelExecutionProcessRequestText $argv $environment $processGroup]
+    if {[string length $text]>16384 || [dict get $actual expected_bytes]<16384} {error {Process launcher exceeds its reserved16KiB control bound}}
+    set path [file join [dict get $actual envelope] parallel-[pid]-[clock clicks].launch]
+    set channel [open $path {WRONLY CREAT EXCL} 0600]
+    try {fconfigure $channel -encoding ascii -translation lf;puts -nonewline $channel $text} finally {close $channel}
+    set sources {};foreach source [list $parallelExecutionProcessHelper $parallelExecutionApiSource] {dict set sources $source [sha256File $source]}
+    return [dict create schema gxtxt.parallel.process_prepared.v1 allocation $allocation request_path $path request_sha256 [sha256File $path] source_files $sources process_group $processGroup]
+}
+proc ::GX::parallelExecutionProcessPreparedCurrent {prepared} {
+    variable parallelExecutionProcessHelper;variable parallelExecutionApiSource
+    if {[lsort [dict keys $prepared]] ne [lsort {schema allocation request_path request_sha256 source_files process_group}] || [dict get $prepared schema] ne {gxtxt.parallel.process_prepared.v1}} {error {Invalid prepared process context}}
+    set actual [_parallelExecutionProcessAllocation [dict get $prepared allocation]]
+    if {[lsort [dict keys [dict get $prepared source_files]]] ne [lsort [list $parallelExecutionProcessHelper $parallelExecutionApiSource]]} {error {Prepared process runtime closure differs}}
+    dict for {path hash} [dict get $prepared source_files] {if {[sha256File $path] ne $hash} {error {Prepared process runtime changed}}}
+    set path [dict get $prepared request_path]
+    if {[file dirname $path] ne [dict get $actual envelope] || ![regexp {^parallel-[0-9]+-[0-9]+\.launch$} [file tail $path]]} {error {Prepared process launcher escaped its allocation}}
+    file lstat $path identity
+    if {$identity(type) ne {file} || $identity(nlink)!=1 || $identity(size)>16384 || [sha256File $path] ne [dict get $prepared request_sha256]} {error {Prepared process launcher changed}}
+    set group [parallelExecutionBool [dict get $prepared process_group] process_group]
+    set channel [open $path r]
+    try {fconfigure $channel -encoding ascii -translation lf;set text [read $channel 16385]} finally {close $channel}
+    set lines [split $text \n]
+    if {[lindex $lines 0] ne {GXTXT_PARALLEL_EXEC_V1} || [lindex $lines 1] ne "GROUP\t$group"} {error {Prepared process group differs from its launcher}}
+    foreach line [lrange $lines 2 end] {if {[string match GROUP* $line]} {error {Prepared process has repeated group authority}}}
+    return 1
+}
+proc ::GX::parallelExecutionProcessPreparedAsync {prepared payload completion options} {
+    variable parallelExecutionProcessHelper
+    parallelExecutionProcessPreparedCurrent $prepared
+    set allocation [dict get $prepared allocation]
+    if {![dict exists $options process_group] || [parallelExecutionBool [dict get $options process_group] process_group] != [dict get $prepared process_group]} {error {Prepared process group and original managed owner differ}}
+    set prior {};foreach name {GXTXT_RESOURCE_LEASE GXTXT_RESOURCE_ROOT GXTXT_RESOURCE_STORAGE} {dict set prior $name [list [info exists ::env($name)] [expr {[info exists ::env($name)]?$::env($name):{}}]]}
+    try {
+        set ::env(GXTXT_RESOURCE_LEASE) [dict get $allocation id]
+        set ::env(GXTXT_RESOURCE_ROOT) [resourceManagementRoot]
+        set ::env(GXTXT_RESOURCE_STORAGE) [file dirname [dict get $allocation envelope]]
+        return [scriptJobAsync [list [runtimeToolRequired python] -I -B $parallelExecutionProcessHelper [dict get $prepared request_path]] $payload $completion $options]
+    } finally {dict for {name old} $prior {lassign $old existed value;if {$existed} {set ::env($name) $value} else {unset -nocomplain ::env($name)}}}
 }
 
 proc ::GX::parallelExecutionBuildProcessArgv {runId index item operation options} {

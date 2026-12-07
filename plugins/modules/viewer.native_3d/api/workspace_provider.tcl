@@ -1,15 +1,26 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Presentation/source-binding persistence only; original scientific owners stay separate.
 namespace eval ::GX::Native3D {variable workspaceReceipts {};variable workspaceToken {}}
+proc ::GX::Native3D::_cameraCoordinates {value} {
+    if {[string first {;} $value] >= 0} {set value [split $value {;}]}
+    if {[llength $value] != 3} {error "A Native 3D camera vector requires three coordinates"}
+    set coordinates {}
+    foreach coordinate $value {
+        if {![string is double -strict $coordinate] || [catch {expr {double($coordinate)}} number] ||
+                !($number > -Inf && $number < Inf)} {error "A Native 3D camera coordinate must be finite"}
+        lappend coordinates $number
+    }
+    return $coordinates
+}
 proc ::GX::Native3D::_workspaceCamera {value} {
     if {$value eq {}} {return {text {}}}
-    return [::GX::nativeWorkspaceEncode {tuple {real real real}} $value]
+    return [::GX::nativeWorkspaceEncode {tuple {real real real}} [_cameraCoordinates $value]]
 }
 ::GX::nativeWorkspaceShapeRegister native3d_viewer {record {
     viewer_id text source_mode text source_dataset_id text source_path_hint text source_resource text source_sha256 text source_format text
     source_size int cache_key text cache_format_version int requested_lod text automatic_interaction_lod bool
     camera_position {codec ::GX::Native3D::_workspaceCamera} camera_target {codec ::GX::Native3D::_workspaceCamera} camera_up {codec ::GX::Native3D::_workspaceCamera}
-    projection text parallel_scale {number_or_symbol {{}}} view_angle_deg {number_or_symbol {{}}} display_mode text visible bool opacity real
+    camera_recorded bool projection text parallel_scale {number_or_symbol {{}}} view_angle_deg {number_or_symbol {{}}} display_mode text visible bool opacity real
     lighting text background_rgb text clipping_enabled bool clipping_axis text clipping_fraction real notes text imported_at text
     vtu_layers {map {record {resource_path text sha256 text scalar_array text vector_array text visible bool opacity real}}}
     dataset_layers {map {record {dataset_id text sha256 text scalar_variable text coordinates {array text} vector_variables {array text} visible bool opacity real}}}

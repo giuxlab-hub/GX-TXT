@@ -14,9 +14,11 @@ namespace eval ::GX {
     variable pluginManagerLayoutAfter {}
 }
 source [file join [file dirname [info script]] plugin_runtime_lifecycle_v1.tcl]
+source [file join [file dirname [info script]] plugin_guide_v1.tcl]
 
 proc ::GX::pluginTypeSpec {type} {
     switch -- [string tolower [string trim $type]] {
+        guide { return [dict create dir guides descriptor documentation-package.ini label Guide] }
         module { return [dict create dir modules descriptor module.ini label Module] }
         model { return [dict create dir models descriptor model.ini label {Mathematical model}] }
         instrument { return [dict create dir instruments descriptor instrument.ini label Instrument] }
@@ -122,8 +124,16 @@ proc ::GX::pluginUpdateTargetInfo {type id {explicitUpdate 0} {verifyContents 1}
     if {![file isdirectory $target] || [file type $target] eq {link}} {error "Plugin '$id' has no ordinary installed directory"}
     set descriptor [pluginDescriptorPath $target $type]
     if {![file isfile $descriptor] || [file type $descriptor] eq {link}} {error "Plugin '$id' has no ordinary descriptor"}
+    if {$type eq {guide}} {
+        if {![pluginRegistryIsManaged $id] || [pluginInstalledField $id type] ne {guide}} {error {Guide update requires its managed package identity}}
+        set info [pluginPackageRead $target]
+        return [dict create version [dict get $info version] managed 1 target $target identity [pluginVerifyInstalledInventory $target]]
+    }
     set data [parseIni $descriptor]
     if {[string trim [descriptorValue $data meta id {}]] ne $id || [descriptorValue $data meta api_version {}] ne {1}} {error "Installed plugin '$id' descriptor identity is invalid"}
+    if {$type eq {module} && [pluginBundledServiceDescriptor $data]} {
+        error "CORE service '$id' is updated with GX-TXT."
+    }
     set version [string trim [descriptorValue $data meta version {}]]
     if {$version eq {}} {error "Installed plugin '$id' version is missing"}
     set managed [pluginRegistryIsManaged $id]
@@ -205,6 +215,11 @@ proc ::GX::pluginTargetPath {type id} {
     variable scriptDir
     set id [pluginSafeId $id]
     set spec [pluginTypeSpec $type]
+    if {$type eq {guide}} {
+        foreach directory [list [file join $scriptDir plugins] [file join $scriptDir plugins guides]] {
+            if {![catch {file lstat $directory attributes}] && $attributes(type) ne {directory}} {error {Guide installation parents must be ordinary directories}}
+        }
+    }
     return [file join $scriptDir plugins [dict get $spec dir] $id]
 }
 
@@ -227,6 +242,14 @@ proc ::GX::pluginIsCore {type id} {
     set d [parseIni $descriptor]
     set raw [string tolower [string trim [descriptorValue $d meta core 0]]]
     return [expr {$raw in {1 true yes on}}]
+}
+
+# Non-selectable CORE services belong to the framework distribution. Older
+# installer receipts do not make those services managed configuration choices.
+proc ::GX::pluginBundledServiceDescriptor {data} {
+    expr {[descriptorValue $data meta kind {}] eq {service} &&
+          [string is true -strict [descriptorValue $data meta core 0]] &&
+          [string is false -strict [descriptorValue $data meta selectable 1]]}
 }
 
 proc ::GX::nativeWorkspaceDescriptorAdmission {data {label {Plugin}}} {
@@ -255,6 +278,12 @@ proc ::GX::pluginPackageRead {root} {
     set pver [string trim [descriptorValue $d package version ""]]
     if {$pver eq ""} { error "package.version is required in $mf" }
     set name [string trim [descriptorValue $d package name $id]]
+    if {$type eq {guide}} {
+        set guide [pluginGuideRead $root]
+        if {[dict get $guide id] ne $id} {error {Guide documentation/package IDs differ}}
+        pluginGuideConflicts $guide
+        return [dict create root [file normalize $root] manifest $mf id $id type $type version $pver name $name descriptor [pluginDescriptorPath $root $type] dict $d guide $guide]
+    }
     set minv [string trim [descriptorValue $d package framework_min "0.9.3"]]
     set maxv [string trim [descriptorValue $d package framework_max ""]]
     if {$minv ne "" && [pluginVersionCompare $version $minv] < 0} {
@@ -357,20 +386,28 @@ proc ::GX::pluginPackageOpen {source} {
         error "Choose a plugin-package.ini file, a package directory, or a .zip package"
     }
     if {[auto_execok unzip] eq ""} { error "ZIP plugin packages require the 'unzip' command" }
-    set listing [exec unzip -Z1 -- $source]
-    foreach line [split $listing "\n"] {
-        set line [string trim $line]
-        if {$line eq ""} continue
-        if {![pluginZipEntrySafe $line]} { error "Unsafe path in plugin ZIP: $line" }
-    }
     set stagingRoot [file join $scriptDir plugins .staging]
     file mkdir $stagingRoot
+    if {[file type $stagingRoot] ne {directory}} {error {Plugin staging root must be an ordinary directory}}
     set temp [file join $stagingRoot "open-[pid]-[clock clicks]"]
-    file mkdir $temp
-    if {[catch {exec unzip -qq -- $source -d $temp} e opts]} {
-        file delete -force $temp
+    set snapshot "$temp.zip"
+    if {[catch {
+        file copy -- $source $snapshot
+        pluginGuideValidate zip $snapshot
+        set listing [exec unzip -Z1 -- $snapshot]
+        foreach line [split $listing "\n"] {
+            set line [string trim $line]
+            if {$line eq ""} continue
+            if {![pluginZipEntrySafe $line]} {error "Unsafe path in plugin ZIP: $line"}
+        }
+        file mkdir $temp
+        exec unzip -qq -- $snapshot -d $temp
+    } e opts]} {
+        catch {file delete -force $snapshot}
+        catch {file delete -force $temp}
         return -options $opts $e
     }
+    file delete -force $snapshot
     if {[catch {pluginValidateTree $temp} e opts]} {
         file delete -force $temp
         return -options $opts $e
@@ -421,18 +458,27 @@ proc ::GX::pluginRefreshAfterChange {} {
     catch {pluginInstallRefreshButtons}
     catch {sessionActionGuiRefresh}
     catch {configurationModulesReload}
+    catch {viewerGuiRefresh}
+    catch {documentationBrowserGuidesChanged}
     if {[llength [info commands ::GX::apiBrowserCatalogChanged]]} {apiBrowserCatalogChanged}
 }
 
 # mode: install (must be absent), update (must exist and be newer), auto (install or update).
-proc ::GX::pluginInstallPackage {source {mode auto} {expectedId ""}} {
+proc ::GX::pluginInstallPackage {source {mode auto} {expectedId ""} {expectedType ""}} {
     variable scriptDir
     pluginRegistryLoad
     set info [pluginPackageOpen $source]
+    set summaryPause {}
     try {
         set id [dict get $info id]
         set type [dict get $info type]
+        if {$type eq {module} && [pluginBundledServiceDescriptor [parseIni [dict get $info descriptor]]]} {
+            error "CORE service '$id' is installed with GX-TXT."
+        }
+        set summaryPause [_scriptJobSummarySuspend]
+        if {$expectedType ne {} && $type ne $expectedType} {error "Expected a $expectedType package; selected package is $type"}
         set newver [dict get $info version]
+        if {[pluginRegistryIsManaged $id] && [pluginInstalledField $id type] ne $type} {error {Package ID conflicts with another installed package type}}
         if {$expectedId ne "" && $id ne $expectedId} { error "Selected package id '$id' does not match expected plugin '$expectedId'" }
         set target [pluginTargetPath $type $id]
         # A dangling link is still an existing protected filesystem entry.
@@ -460,7 +506,8 @@ proc ::GX::pluginInstallPackage {source {mode auto} {expectedId ""}} {
         set registryExisted [file isfile $reg]
         set registryBytes {}
         if {$registryExisted} {set f [open $reg rb];set registryBytes [read $f];close $f}
-        set plan [pluginRuntimePrepareUpdate $type $id $target]
+        if {$type eq {guide}} {set plan [dict create mode cold active_version {}]
+        } else {set plan [pluginRuntimePrepareUpdate $type $id $target]}
         set runtimeBefore [list $::GX::pluginRuntimeLoaded $::GX::pluginRuntimePending $::GX::pluginRuntimeReceipts]
         set parent [file dirname $target]
         file mkdir $parent
@@ -498,7 +545,10 @@ proc ::GX::pluginInstallPackage {source {mode auto} {expectedId ""}} {
             pluginRegistrySetFromPackage $info $oldInstalledAt
             pluginRegistryWrite
             pluginRefreshAfterChange
-            set activation [pluginRuntimeActivate $id $target $newver $plan]
+            if {$type eq {guide}} {
+                dict unset ::GX::pluginRuntimeReceipts $id
+                set activation [dict create status {Installed / readable} active_version {} reason {Data-only Guide; no activation state.}]
+            } else {set activation [pluginRuntimeActivate $id $target $newver $plan]}
         } e opts]} {
             catch {file delete -force $target}
             if {$hadTarget && [file exists $rollback]} {file rename -force $rollback $target}
@@ -531,8 +581,10 @@ proc ::GX::pluginInstallPackage {source {mode auto} {expectedId ""}} {
         }
         return -options $options $message
     } finally {
-        if {[info exists stage] && [file exists $stage]} {catch {file delete -force $stage}}
-        pluginPackageClose $info
+        try {
+            if {[info exists stage] && [file exists $stage]} {catch {file delete -force $stage}}
+            pluginPackageClose $info
+        } finally {_scriptJobSummaryResume $summaryPause}
     }
 }
 
@@ -556,9 +608,12 @@ proc ::GX::pluginUninstall {type id} {
     if {$regType ne $type} { error "Plugin '$id' is registered as type '$regType', not '$type'" }
     set target [pluginTargetPath $type $id]
     if {![file exists $target]} { error "Managed plugin directory is missing: $target" }
+    set summaryPause {}
+    try {
+    set summaryPause [_scriptJobSummarySuspend]
     # Removal cannot retain the implementation/assets for an active provider.
     # Apply the existing runtime gate before disabling or renaming anything.
-    pluginRuntimeCheckQuiescent $target
+    if {$type ne {guide}} {pluginRuntimeCheckQuiescent $target}
     if {$type eq "module" && [pluginRuntimeModuleLoaded $id]} {
         return -code error -errorcode {GX PLUGIN RESTART_REQUIRED} \
             "Plugin '$id' has a loaded implementation. Close GX-TXT and uninstall it from a fresh instance before using the plugin."
@@ -566,19 +621,30 @@ proc ::GX::pluginUninstall {type id} {
     set parent [file dirname $target]
     set rollback [file join $parent ".gx-uninstall-[pid]-[clock clicks]"]
     if {$type eq "module"} { catch {moduleSetEnabled $id 0} }
+    set registryPath [pluginRegistryPath]
+    set registryBytes {}
+    set fd [open $registryPath rb]
+    try {set registryBytes [read $fd]} finally {close $fd}
     file rename -force $target $rollback
-    if {[catch {loadModuleCatalog} e opts]} {
-        catch {file rename -force $rollback $target}
-        catch {loadModuleCatalog}
+    if {[catch {
+        loadModuleCatalog
+        foreach k [array names pluginRegistry "$id,*"] {unset pluginRegistry($k)}
+        set pos [lsearch -exact $pluginRegistryOrder $id]
+        if {$pos >= 0} {set pluginRegistryOrder [lreplace $pluginRegistryOrder $pos $pos]}
+        pluginRegistryWrite
+        pluginRefreshAfterChange
+    } e opts]} {
+        file rename -force $rollback $target
+        set fd [open $registryPath wb]
+        try {puts -nonewline $fd $registryBytes} finally {close $fd}
+        catch {pluginRefreshAfterChange}
         return -options $opts $e
     }
     catch {file delete -force $rollback}
-    foreach k [array names pluginRegistry "$id,*"] { unset pluginRegistry($k) }
-    set pos [lsearch -exact $pluginRegistryOrder $id]
-    if {$pos >= 0} { set pluginRegistryOrder [lreplace $pluginRegistryOrder $pos $pos] }
-    pluginRegistryWrite
-    pluginRefreshAfterChange
     return [dict create action uninstalled id $id type $type]
+    } finally {
+        _scriptJobSummaryResume $summaryPause
+    }
 }
 
 proc ::GX::pluginInstallChoosePackage {title} {
@@ -626,7 +692,9 @@ proc ::GX::pluginInstallUiUpdateSelected {} {
         tk_messageBox -icon error -title "Update failed" -message $e
         return
     }
-    set ::GX::ui(pluginManagerStatus) "[dict get $r status]: $id [dict get $r version] (active [dict get $r active_version])."
+    if {$type eq {guide}} {
+        set ::GX::ui(pluginManagerStatus) "Guide $id [dict get $r version]: installed / readable. No activation state."
+    } else {set ::GX::ui(pluginManagerStatus) "[dict get $r status]: $id [dict get $r version] (active [dict get $r active_version])."}
     tk_messageBox -icon info -title [dict get $r status] -message "$::GX::ui(pluginManagerStatus)\n[dict get $r reason]"
 }
 
@@ -675,7 +743,9 @@ proc ::GX::pluginInstallRefreshButtons {} {
         set runtime [pluginRuntimeInfo $id]
         set ownership [expr {$managed ? {Managed package} : {Bundled descriptor; registration occurs only after a successful explicit Update}}]
         set row [.gxPluginManager.tree item [lindex [.gxPluginManager.tree selection] 0] -values]
-        set ::GX::ui(pluginManagerStatus) "$ownership. $id. Installed [lindex $row 2]; active [dict get $runtime active_version]. [dict get $runtime reason] $updateReason"
+        if {[lindex $row 1] eq {guide}} {
+            set ::GX::ui(pluginManagerStatus) "Managed data-only Guide. $id. Installed [lindex $row 2]. No activation state. $updateReason"
+        } else {set ::GX::ui(pluginManagerStatus) "$ownership. $id. Installed [lindex $row 2]; active [dict get $runtime active_version]. [dict get $runtime reason] $updateReason"}
     } elseif {[winfo exists .gxPluginManager.status]} {
         set ::GX::ui(pluginManagerStatus) {Select an installed plugin to inspect its installed and active implementation versions.}
     }
@@ -693,8 +763,15 @@ proc ::GX::pluginManagerRefresh {} {
     if {![winfo exists .gxPluginManager.tree]} return
     set t .gxPluginManager.tree
     set selected [pluginManagerSelectedId]
-    set query [expr {[info exists ::GX::ui(pluginManagerQuery)] ? [string tolower [string trim $::GX::ui(pluginManagerQuery)]] : {}}]
-    foreach i [$t children {}] { $t delete $i }
+    # An explicit open/install/update refresh owns discovery. Filtering only
+    # changes this Treeview projection; keyboard navigation must not rescan or
+    # re-admit every installed plugin and its native artifacts.
+    if {[info exists ::GX::ui(pluginManagerRows)]} {
+        foreach i $::GX::ui(pluginManagerRows) {if {[$t exists $i]} {$t delete $i}}
+    }
+    foreach i [$t children {}] {$t delete $i}
+    set ::GX::ui(pluginManagerRows) {}
+    unset -nocomplain ::GX::ui(pluginManagerLastQuery)
     array unset ::GX::ui pluginManagerId,*
     set n 0
     set records {}
@@ -704,30 +781,58 @@ proc ::GX::pluginManagerRefresh {} {
     }
     foreach id [lsort -dictionary [dict keys $records]] {
         set record [dict get $records $id]
+        if {[dict get $record type] eq {module} && [dict exists $record fields] &&
+            [pluginBundledServiceDescriptor [dict get $record fields]]} continue
         incr n
         set bid [pluginInstalledField $id bundle_id ""]
         set bver [pluginInstalledField $id bundle_version ""]
         set btxt [expr {$bid eq "" ? "" : "$bid $bver"}]
         set runtime [pluginRuntimeInfo $id]
         set status [dict get $runtime status]
+        if {[dict get $record type] eq {guide}} {
+            set status {Guide / readable}
+            if {[catch {pluginGuideRead [pluginTargetPath guide $id]}]} {set status {Guide / Integrity error}}
+            dict set runtime active_version {}
+        }
         if {![pluginRegistryIsManaged $id]} {set status {Bundled / not registered}}
         set values [list $id [dict get $record type] [dict get $record version] $btxt [dict get $record name] [dict get $runtime active_version] $status]
-        if {$query ne {} && [string first $query [string tolower [join $values { }]]]<0} continue
         $t insert {} end -id "p$n" -values $values
+        lappend ::GX::ui(pluginManagerRows) p$n
         set ::GX::ui(pluginManagerId,p$n) $id
         if {$id eq $selected} {$t selection set p$n}
+    }
+    pluginManagerFilter
+}
+
+proc ::GX::pluginManagerFilter {} {
+    if {![winfo exists .gxPluginManager.tree]} return
+    set query [expr {[info exists ::GX::ui(pluginManagerQuery)] ? [string tolower [string trim $::GX::ui(pluginManagerQuery)]] : {}}]
+    if {[info exists ::GX::ui(pluginManagerLastQuery)] && $query eq $::GX::ui(pluginManagerLastQuery)} return
+    set ::GX::ui(pluginManagerLastQuery) $query
+    set tree .gxPluginManager.tree
+    foreach row $::GX::ui(pluginManagerRows) {
+        if {![$tree exists $row]} continue
+        if {$query eq {} || [string first $query [string tolower [join [$tree item $row -values] { }]]]>=0} {
+            $tree move $row {} end
+        } else {
+            $tree selection remove $row
+            $tree detach $row
+        }
     }
     pluginInstallRefreshButtons
 }
 
 proc ::GX::pluginManagerResetFilter {} {
     set ::GX::ui(pluginManagerQuery) {}
-    pluginManagerRefresh
+    pluginManagerFilter
     focus .gxPluginManager.search.query
 }
 
 proc ::GX::pluginManagerResize {widget width} {
-    if {$widget eq ".gxPluginManager"} {.gxPluginManager.status configure -wraplength [expr {max(220,$width-20)}]}
+    if {$widget eq ".gxPluginManager"} {
+        .gxPluginManager.status configure -wraplength [expr {max(220,$width-20)}]
+        if {[winfo exists .gxPluginManager.package.note]} {.gxPluginManager.package.note configure -wraplength [expr {max(160,$width-40)}]}
+    }
 }
 
 proc ::GX::pluginManagerTableSchedule {tree} {
@@ -751,11 +856,33 @@ proc ::GX::pluginManagerTableDispose {tree actual} {
     }
 }
 
+# This dialog projects the existing Configuration preference as an unsaved draft.
+# Only an explicit Save commits it; closing/reopening starts from its owner.
+proc ::GX::pluginManagerPackageBrowse {} {
+    set initial [pluginInstallInitialDirectory $::GX::ui(pluginManagerPackageDirectory)]
+    set directory [tk_chooseDirectory -parent .gxPluginManager -title {Default plugin package directory} -initialdir $initial -mustexist 1]
+    if {$directory ne {}} {set ::GX::ui(pluginManagerPackageDirectory) $directory}
+}
+proc ::GX::pluginManagerPackageSave {} {
+    set id plugins.package_chooser_directory
+    if {[catch {
+        configurationCommit [list [dict create id $id scope user value $::GX::ui(pluginManagerPackageDirectory) expected $::GX::ui(pluginManagerPackageBaseline)]]
+    } reason]} {
+        tk_messageBox -parent .gxPluginManager -icon error -title {Package directory was not saved} -message $reason
+        return
+    }
+    set ::GX::ui(pluginManagerPackageBaseline) [configurationGet $id]
+    set ::GX::ui(pluginManagerPackageDirectory) $::GX::ui(pluginManagerPackageBaseline)
+    set ::GX::ui(pluginManagerStatus) {Saved the initial package chooser folder in user defaults.}
+}
+
 proc ::GX::pluginManagerDialog {} {
     catch {destroy .gxPluginManager}
     toplevel .gxPluginManager
     wm title .gxPluginManager "Plugin Manager"
-    wm geometry .gxPluginManager 850x420
+    wm geometry .gxPluginManager 850x500
+    wm minsize .gxPluginManager 500 300
+    wm transient .gxPluginManager .
     grid columnconfigure .gxPluginManager 0 -weight 1
     grid rowconfigure .gxPluginManager 1 -weight 1
     set ::GX::ui(pluginManagerQuery) {}
@@ -766,7 +893,7 @@ proc ::GX::pluginManagerDialog {} {
     pack .gxPluginManager.search.label -side left -padx 4
     pack .gxPluginManager.search.reset -side right -padx 4
     pack .gxPluginManager.search.query -side left -fill x -expand 1 -padx 4
-    bind .gxPluginManager.search.query <KeyRelease> ::GX::pluginManagerRefresh
+    bind .gxPluginManager.search.query <KeyRelease> ::GX::pluginManagerFilter
     bind .gxPluginManager.search.query <Escape> ::GX::pluginManagerResetFilter
     grid .gxPluginManager.search -row 0 -column 0 -columnspan 2 -sticky ew -padx 4 -pady 6
     ttk::treeview .gxPluginManager.tree -columns {id type version bundle name active status} -show headings -selectmode browse
@@ -807,6 +934,19 @@ proc ::GX::pluginManagerDialog {} {
     ttk::label .gxPluginManager.status -textvariable ::GX::ui(pluginManagerStatus) -wraplength 820 -justify left
     grid .gxPluginManager.status -row 4 -column 0 -columnspan 2 -sticky ew -padx 8 -pady {0 8}
     bind .gxPluginManager <Configure> [list ::GX::pluginManagerResize %W %w]
+    set ::GX::ui(pluginManagerPackageBaseline) [configurationGet plugins.package_chooser_directory]
+    set ::GX::ui(pluginManagerPackageDirectory) $::GX::ui(pluginManagerPackageBaseline)
+    ttk::labelframe .gxPluginManager.package -text {Default plugin package directory} -padding 6
+    ttk::entry .gxPluginManager.package.directory -textvariable ::GX::ui(pluginManagerPackageDirectory) -width 30
+    ttk::button .gxPluginManager.package.browse -text Browse… -command ::GX::pluginManagerPackageBrowse
+    ttk::button .gxPluginManager.package.save -text {Save directory} -command ::GX::pluginManagerPackageSave
+    grid .gxPluginManager.package.directory -row 0 -column 0 -sticky ew -padx {0 6}
+    grid .gxPluginManager.package.browse -row 0 -column 1 -padx {0 6}
+    grid .gxPluginManager.package.save -row 0 -column 2
+    grid columnconfigure .gxPluginManager.package 0 -weight 1
+    ttk::label .gxPluginManager.package.note -text {Save to use this folder for ZIP/INI selection. Closing discards unsaved directory edits.} -wraplength 780 -justify left
+    grid .gxPluginManager.package.note -row 1 -column 0 -columnspan 3 -sticky ew -pady {5 0}
+    grid .gxPluginManager.package -row 5 -column 0 -columnspan 2 -sticky ew -padx 8 -pady {0 8}
     pluginManagerRefresh
 }
 

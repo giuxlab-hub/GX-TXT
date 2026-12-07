@@ -1,38 +1,76 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# One native primary menu in the established Session identity row. General
-# commands keep their existing owners; this component stores only view flags.
+# Local importer controls reuse the established actions and configuration flags.
 proc ::GX::acquisitionPrimaryMenuCreate {bar} {
-    set button $bar.acquisition
+    # Retain the existing entrypoint without allowing the retired global-row
+    # call to recreate a subsystem menu in the reserved operational status bar.
+    if {$bar ne {.top.nb.acq.browser.tools}} return
+    set button $bar.importerTools
     if {[winfo exists $button]} return
     # Tk8.6's native MenuFind/Alt/F10 traversal owns classic Menubuttons;
     # use that maintained owner rather than a separate shortcut registry.
-    menubutton $button -text Acquisition -underline 0 -menu $button.menu -font TkMenuFont -relief flat -padx 6 -pady 4
+    menubutton $button -text {Importer tools} -underline 0 -menu $button.menu -font TkMenuFont -takefocus 1 -relief raised -padx 6 -pady 4
     menu $button.menu -tearoff 0 -postcommand ::GX::acquisitionPrimaryMenuPost
-    $button.menu add checkbutton -label {Importer options} -variable ::GX::ui(acquisitionOptionsShown) -command ::GX::acquisitionOptionsToggle
-    $button.menu add separator
-    foreach {label operation} {{Importer Builder…} builder {Contracts…} contracts {Refresh importers} refresh} {
+    foreach {label operation} {{Importer Builder…} builder {Contracts…} contracts} {
         $button.menu add command -label $label -command [list ::GX::acquisitionPrimaryAction $operation]
     }
     $button.menu add separator
-    foreach {label operation} {{Current importer Help} help {About current importer} about} {
+    foreach {label operation} {{Help for current importer} help {About current importer} about} {
         $button.menu add command -label $label -command [list ::GX::acquisitionPrimaryAction $operation]
     }
-    pack $button -side left -padx 3 -before $bar.loadedSession
-    acquisitionOptionsVisibility
+    pack $button -side left -padx 3
+    native2DViewportTooltip $button {Importer Builder, Contracts, and Help/About for the selected importer.}
 }
 proc ::GX::acquisitionPrimaryBusy {} {
     return [expr {([info exists ::GX::acquisitionHandlerAsyncActive] && $::GX::acquisitionHandlerAsyncActive) ||
         ($::GX::currentSession ne {} && [acquisitionHandlerAuthorityBusy $::GX::currentSession])}]
 }
 proc ::GX::acquisitionPrimaryMenuPost {} {
-    set menu .top.sessionbar.acquisition.menu
+    set menu .top.nb.acq.browser.tools.importerTools.menu
     if {![winfo exists $menu]} return
     set busy [acquisitionPrimaryBusy]
-    foreach label {{Importer Builder…} {Contracts…} {Refresh importers} {Importer options}} {$menu entryconfigure $label -state [expr {$busy?{disabled}:{normal}}]}
+    foreach label {{Importer Builder…} {Contracts…}} {$menu entryconfigure $label -state [expr {$busy?{disabled}:{normal}}]}
     set info [acquisitionImporterInfo $::GX::importerChoice]
     $menu entryconfigure {About current importer} -state [expr {$info eq {}?{disabled}:{normal}}]
-    $menu entryconfigure {Current importer Help} -state [expr {$info ne {} && [acquisitionBrowserHelpReference $info] ne {}?{normal}:{disabled}}]
+    $menu entryconfigure {Help for current importer} -state [expr {$info ne {} && [acquisitionBrowserHelpReference $info] ne {}?{normal}:{disabled}}]
     acquisitionOptionsVisibility
+}
+proc ::GX::acquisitionLocalToolsState {args} {
+    set tools .top.nb.acq.browser.tools
+    set toggle .top.nb.acq.heading.options
+    if {![winfo exists $tools] && ![winfo exists $toggle]} return
+    if {[info exists ::GX::currentSession] && [info exists ::GX::cfg(acquisition_module)]} {
+        set busy [acquisitionPrimaryBusy]
+        set required [expr {![acquisitionOptionsCollapsible]}]
+    } else {
+        # Owner initialization/unset transitions must not leave actions enabled.
+        set busy 1;set required 0
+    }
+    set menu $tools.importerTools.menu
+    if {[winfo exists $menu]} {
+        set state [expr {$busy?{disabled}:{normal}}]
+        foreach label {{Importer Builder…} {Contracts…}} {if {[$menu entrycget $label -state] ne $state} {$menu entryconfigure $label -state $state}}
+    }
+    if {[winfo exists $tools.refresh] && [$tools.refresh instate disabled]!=$busy} {$tools.refresh state [expr {$busy?{disabled}:{!disabled}}]}
+    if {[winfo exists $toggle]} {
+        set disabled [expr {$busy || $required}]
+        if {[$toggle instate disabled]!=$disabled} {$toggle state [expr {$disabled?{disabled}:{!disabled}}]}
+        set label [expr {$required?{Importer options (required)}:{Importer options}}]
+        if {[$toggle cget -text] ne $label} {
+            $toggle configure -text $label
+            native2DViewportTooltip $toggle [expr {$required?{This importer's configuration must remain visible.}:{Show or hide the selected importer's configuration; saved field values are retained.}}]
+        }
+    }
+}
+proc ::GX::acquisitionLocalToolsChanged {args} {
+    # A view projection must never reject authoritative Session/import writes
+    # during teardown, partial construction or an owner's initialization. Defer
+    # until the import owner's busy-control snapshot/restore has completed.
+    if {[info exists ::GX::ui(acquisitionToolsScheduler)]} {catch {guiUpdateSchedulerRequest $::GX::ui(acquisitionToolsScheduler) normal}}
+    return
+}
+proc ::GX::acquisitionLocalToolsApply {} {
+    catch {acquisitionLocalToolsState}
+    return
 }
 proc ::GX::acquisitionPrimaryAction {operation} {
     if {$operation in {builder contracts refresh} && [acquisitionPrimaryBusy]} {return 0}
@@ -59,6 +97,7 @@ proc ::GX::acquisitionOptionsVisibility {} {
     variable ui
     if {![info exists ui(acquisitionOptionsPreferred)]} {set ui(acquisitionOptionsPreferred) 0}
     set ui(acquisitionOptionsShown) [expr {![acquisitionOptionsCollapsible] || $ui(acquisitionOptionsPreferred)}]
+    acquisitionLocalToolsState
     set frame .top.nb.acq.cfg
     if {![winfo exists $frame]} return
     if {$ui(acquisitionOptionsShown)} {grid $frame} else {grid remove $frame}
@@ -216,6 +255,14 @@ proc ::GX::acquisitionQueueLayout {p} {
         }
         $p.use$i configure -text {Include}
         grid $row.actions -row 4 -column 0 -columnspan 4 -sticky ew
+        if {[genericCsvBatchRowStatus $i] eq {Failed} && [info exists ::GX::genericCsvBatchResult($i,message)]} {
+            set message [string trim $::GX::genericCsvBatchResult($i,message)]
+            set first [lindex [split $message "\n"] 0]
+            if {$first eq {}} {set first {The importer returned no diagnostic.}}
+            if {[string length $first] > 240} {set first "[string range $first 0 236]…"}
+            ttk::label $row.failure -text "Import failed — $first" -wraplength 410 -justify left
+            grid $row.failure -row 5 -column 0 -columnspan 4 -sticky w -padx 4 -pady 3
+        }
         native2DViewportTooltip $p.kind$i {Proposed output contract. The source and importer determine actual published contracts; this choice does not convert units or shape. Inspect the source before choosing among a profile's multiple outputs.}
         # These existing controls keep their public widget paths. Their
         # geometry containers are younger descendants of the same parent;
@@ -236,7 +283,25 @@ proc ::GX::acquisitionBrowserBuild {} {
     ttk::labelframe $f -text {Acquisition importers}
     grid $f -row 0 -column 1 -rowspan 3 -sticky nsew -padx {5 8} -pady 5
     grid columnconfigure $f 0 -weight 1;grid rowconfigure $f 4 -weight 1
-    # Builder, Contracts and Refresh live in the primary Acquisition menu.
+    ttk::frame $f.tools -width 1
+    set ::GX::ui(acquisitionToolsScheduler) [guiUpdateSchedulerCreate $f.tools ::GX::acquisitionLocalToolsApply {normal_ms 1 adaptive_ms 1}]
+    acquisitionPrimaryMenuCreate $f.tools
+    ttk::button $f.tools.refresh -text {Refresh importers} -takefocus 1 -command [list ::GX::acquisitionPrimaryAction refresh]
+    pack $f.tools.refresh -side left -padx 3
+    native2DViewportTooltip $f.tools.refresh {Reload the existing module and saved importer definition catalogs.}
+    grid $f.tools -row 0 -column 0 -columnspan 2 -sticky ew -padx 3 -pady 3
+    bind $f.tools <Configure> {::GX::acquisitionBrowserToolsLayout %W %w}
+    set heading .top.nb.acq.heading
+    ttk::checkbutton $heading.options -text {Importer options} -takefocus 1 -variable ::GX::ui(acquisitionOptionsShown) -command ::GX::acquisitionOptionsToggle
+    native2DViewportTooltip $heading.options {Show or hide the selected importer's configuration; saved field values are retained.}
+    pack $heading.options -before $heading.description -anchor w -pady 3
+    $heading.steps configure -text {Review importer options, then add and review sources.}
+    # Observe the existing owners rather than creating a polling/status store.
+    # One subscription survives normal page rebuilds; absent widgets are safe.
+    foreach variable {::GX::acquisitionHandlerAsyncActive ::GX::currentSession ::GX::AcquisitionManaged::requests} {
+        set subscription [list {write unset} ::GX::acquisitionLocalToolsChanged]
+        if {[lsearch -exact [trace info variable $variable] $subscription]<0} {trace add variable $variable {write unset} ::GX::acquisitionLocalToolsChanged}
+    }
     ttk::label $f.searchLabel -text {Find importer (name, type or stable ID)} -width 1 -wraplength 300
     set ::GX::ui(acquisitionSearch) {}
     ttk::entry $f.search -textvariable ::GX::ui(acquisitionSearch)
@@ -264,6 +329,7 @@ proc ::GX::acquisitionBrowserBuild {} {
     bind $f.tree <Menu> {::GX::acquisitionBrowserContextKeyboard %W;break}
     bind $f.tree <Shift-F10> {::GX::acquisitionBrowserContextKeyboard %W;break}
     acquisitionBrowserRefresh
+    acquisitionPrimaryMenuPost
 }
 proc ::GX::acquisitionBrowserRowInfo {tree row} {
     if {$row eq {} || ![winfo exists $tree] || ![$tree exists $row] || [string match group:* $row]} {return {}}
@@ -383,7 +449,10 @@ proc ::GX::acquisitionBrowserRefresh {} {
 }
 proc ::GX::acquisitionBrowserSelected {} {
     set choice [lindex [.top.nb.acq.browser.tree selection] 0]
-    if {$choice eq {} || [string match group:* $choice] || $choice eq $::GX::importerChoice} return
+    if {$choice eq {} || [string match group:* $choice]} return
+    set module [expr {[string match builder.* $choice] ? {acq.generic_csv} : $choice}]
+    if {$choice eq $::GX::importerChoice && $choice eq $::GX::importQueueModule &&
+        $module eq $::GX::cfg(acquisition_module)} return
     set ::GX::importerChoice $choice
     importerSelectionChanged
 }

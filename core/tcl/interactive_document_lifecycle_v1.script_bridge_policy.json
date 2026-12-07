@@ -1,0 +1,51 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_lifecycle_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentLifecycleSubscribe",
+      "owner_symbol": "::GX::interactiveDocumentLifecycleSubscribe",
+      "task_id": "MAIN-EXPOSURE-0235",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Stores executable Tcl callback prefix, optional live Tk owner window, native Document generation/revision and process-local Session token in an interpreter-local subscriber registry; schedules after polling and idle callback delivery.",
+      "source": {
+        "path": "core/tcl/interactive_document_lifecycle_v1.tcl",
+        "line": 6,
+        "sha256": "9658cf48e669c066e359b78e5f4b39ea7a8af97dc609e6918fd77b4d3d67823e"
+      },
+      "body_sha256": "03242f63af410495c1f652b9d2767536ec7ed94894d5350f669966df83aa2b26",
+      "function_sha256": "3c1124598aa720c578be2a27f3d5327da824145d4d2176093e3a503f8d26eb55",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "interactiveDocumentLifecycleUnsubscribe",
+      "owner_symbol": "::GX::interactiveDocumentLifecycleUnsubscribe",
+      "task_id": "MAIN-EXPOSURE-0236",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Consumes a token into this same interpreter-local executable subscriber registry and may cancel the actual shared after timer. A worker-local subscription cannot refer to the owning host interpreter callback lifetime.",
+      "source": {
+        "path": "core/tcl/interactive_document_lifecycle_v1.tcl",
+        "line": 17,
+        "sha256": "9658cf48e669c066e359b78e5f4b39ea7a8af97dc609e6918fd77b4d3d67823e"
+      },
+      "body_sha256": "cd6b7cd1e297cf5dd34311c89f63de5f41c7c56119b96fbd92e788ad49c79303",
+      "function_sha256": "e1c166f90efc03ee0b49a7e1362b3cb354a5be64cf09ac13d9d6cf14042f12ec",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    }
+  ]
+}

@@ -76,7 +76,9 @@ def compose(data,root):
     source_manifest.write_text(json.dumps(dict(schema='gxtxt.print_sources.v1',files=manifest,session=data['session'],guards=str(guards)),sort_keys=True),encoding='utf-8')
     os.environ['MPLCONFIGDIR']=str(root/'matplotlib')
     from gxtxt_print_document import compose as assemble
-    pdf=root/'document.pdf';receipt=assemble(dict(schema=raw['schema'],title=raw['title'],page=page,items=items),pdf)
+    document=dict(schema=raw['schema'],title=raw['title'],page=page,items=items)
+    if 'slides' in raw:document['slides']=[dictionary(value) for value in tcl.splitlist(raw['slides'])]
+    pdf=root/'document.pdf';receipt=assemble(document,pdf)
     qpdf=shutil.which('qpdf')
     if not qpdf:raise RuntimeError('qpdf is required to validate the assembled PDF')
     run([qpdf,'--check',pdf],timeout=30)

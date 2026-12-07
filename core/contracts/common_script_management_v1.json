@@ -1,0 +1,1196 @@
+{
+  "schema": "gxtxt.common_script_management.v1",
+  "api_version": 1,
+  "languages": [
+    "Python",
+    "Octave"
+  ],
+  "owners": [
+    "SCRIPT_EXECUTION_API_v1",
+    "SCRIPT_JOB_API_v1",
+    "SCRIPT_PROJECTS_v1",
+    "RESOURCE_LIFECYCLE_API_v1"
+  ],
+  "editor_compatibility": [
+    "PYTHON_SCRIPT_EDITOR_API_v1",
+    "OCTAVE_SCRIPT_EDITOR_API_v1"
+  ],
+  "session_lifetime": "Current admitted Session only; Job actions require the original Session and exact submitted source snapshot. Registry owner_context is the original physical root identity hash.",
+  "identity_fields": {
+    "expected_sha256": "Exact verified source/composite SHA-256",
+    "expected_revision": "Positive Registry revision, including metadata-only edits",
+    "expected_record_sha256": "Exact full Registry record digest",
+    "expected_owner_context": "Original Registry root identity digest"
+  },
+  "concurrency": "Existing owner locks and compare-and-swap; new identities never overwrite. Source snapshots are immutable once submitted.",
+  "source_import_export": "Portable UTF-8 source dictionaries; original trusted-host Project ZIP Import/Export remain available for complete source-authoring archive retention. No caller filesystem paths admitted by Bridge.",
+  "native_debugger": {
+    "Python": {
+      "backend": "python.bdb",
+      "controls": [
+        "continue",
+        "into",
+        "over",
+        "out",
+        "frame",
+        "stop",
+        "pause"
+      ],
+      "pause_supported": true
+    },
+    "Octave": {
+      "backend": "gnu_octave_native",
+      "controls": [
+        "continue",
+        "into",
+        "over",
+        "out",
+        "frame",
+        "stop"
+      ],
+      "pause_supported": false,
+      "pause_error": "GXTXT:ScriptJob:Unsupported"
+    }
+  },
+  "operations": {
+    "SCRIPT_EXECUTION_API_v1": {
+      "callable_list": {
+        "name": "callable_list",
+        "summary": "Registered Script callable_list",
+        "arguments": [],
+        "argument_convention": "",
+        "result_contract": "Verified declaration/identity or bounded supervised Job receipt; no arbitrary source paths"
+      },
+      "callable_describe": {
+        "name": "callable_describe",
+        "summary": "Registered Script callable_describe",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "callable_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "reference, callable_id",
+        "result_contract": "Verified declaration/identity or bounded supervised Job receipt; no arbitrary source paths"
+      },
+      "current_callable": {
+        "name": "current_callable",
+        "summary": "Registered Script current_callable",
+        "arguments": [],
+        "argument_convention": "",
+        "result_contract": "Verified declaration/identity or bounded supervised Job receipt; no arbitrary source paths"
+      },
+      "job_wait": {
+        "name": "job_wait",
+        "summary": "Registered Script job_wait",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "timeout_seconds",
+            "kind": "integer",
+            "required": true
+          }
+        ],
+        "argument_convention": "job_id, timeout_seconds",
+        "result_contract": "Verified declaration/identity or bounded supervised Job receipt; no arbitrary source paths"
+      },
+      "job_submit": {
+        "name": "job_submit",
+        "summary": "Registered Script job_submit",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "parameters",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "reference, parameters",
+        "result_contract": "Verified declaration/identity or bounded supervised Job receipt; no arbitrary source paths"
+      },
+      "provided_api_inventory": {
+        "name": "provided_api_inventory",
+        "summary": "Inspect static PROVIDED declarations of this exact registered runtime snapshot",
+        "arguments": [],
+        "argument_convention": "No arguments; current Session, runtime module and registered source identity only",
+        "result_contract": "Typed static inventory, declared counts and path-free Registry stamp; execution_authority none. No caller Session/draft/path/owner context or public API registration."
+      },
+      "language_support": {
+        "name": "language_support",
+        "summary": "Original language-selected Script Registry owner: language_support",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          }
+        ],
+        "argument_convention": "language",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "language_support",
+        "host_owner": "moduleField/moduleIsEnabled/scriptJobDebugCapabilities",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_list": {
+        "name": "registry_list",
+        "summary": "Original language-selected Script Registry owner: registry_list",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "scope",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "user",
+              "session",
+              "all"
+            ]
+          }
+        ],
+        "argument_convention": "language, scope",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record[]",
+        "host_owner": "scriptRegistryList",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_read": {
+        "name": "registry_read",
+        "summary": "Original language-selected Script Registry owner: registry_read",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record_with_code",
+        "host_owner": "scriptRegistryDescribe/scriptRegistryReadChosenSource",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_save": {
+        "name": "registry_save",
+        "summary": "Original language-selected Script Registry owner: registry_save",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "scope",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "user",
+              "session"
+            ]
+          },
+          {
+            "name": "id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "code",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, scope, id, name, code, metadata",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistrySave",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_update": {
+        "name": "registry_update",
+        "summary": "Original language-selected Script Registry owner: registry_update",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          },
+          {
+            "name": "metadata",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "code",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference, expected, metadata, code",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistryUpdate",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_remove": {
+        "name": "registry_remove",
+        "summary": "Original language-selected Script Registry owner: registry_remove",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          }
+        ],
+        "argument_convention": "language, reference, expected",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "qualified_reference",
+        "host_owner": "resourceLifecycleDeleteScript",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_copy_snapshot": {
+        "name": "registry_copy_snapshot",
+        "summary": "Original language-selected Script Registry owner: registry_copy_snapshot",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          },
+          {
+            "name": "target_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference, expected, target_id",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistryCopySnapshot",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_assign_to_session": {
+        "name": "registry_assign_to_session",
+        "summary": "Original language-selected Script Registry owner: registry_assign_to_session",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          }
+        ],
+        "argument_convention": "language, reference, expected",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistryAssignToSession",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_export": {
+        "name": "registry_export",
+        "summary": "Original language-selected Script Registry owner: registry_export",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          }
+        ],
+        "argument_convention": "language, reference, expected",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "portable_source_package",
+        "host_owner": "scriptRegistryDescribe/scriptRegistryProjectFiles/scriptRegistryReadChosenSource",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registry_import": {
+        "name": "registry_import",
+        "summary": "Original language-selected Script Registry owner: registry_import",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "scope",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "user",
+              "session"
+            ]
+          },
+          {
+            "name": "id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "package",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, scope, id, name, package",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistrySave/scriptRegistryProjectSave",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "project_save": {
+        "name": "project_save",
+        "summary": "Original language-selected Script Registry owner: project_save",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "scope",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "user",
+              "session"
+            ]
+          },
+          {
+            "name": "id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entrypoint",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "files",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, scope, id, name, entrypoint, files, metadata",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistryProjectSave",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "project_update": {
+        "name": "project_update",
+        "summary": "Original language-selected Script Registry owner: project_update",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          },
+          {
+            "name": "metadata",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "entrypoint",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "files",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference, expected, metadata, entrypoint, files",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "registry_record",
+        "host_owner": "scriptRegistryProjectUpdate",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "project_files": {
+        "name": "project_files",
+        "summary": "Original language-selected Script Registry owner: project_files",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          }
+        ],
+        "argument_convention": "language, reference, expected",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "relative_path_to_utf8_source",
+        "host_owner": "scriptRegistryProjectFiles",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      },
+      "registered_submit": {
+        "name": "registered_submit",
+        "summary": "Original language-selected Script Registry owner: registered_submit",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          },
+          {
+            "name": "parameters",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "inputs",
+            "kind": "dictionary",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference, expected, parameters, inputs",
+        "result_contract": "Same admitted Session; Python or Octave; verified Registry reference/revision/SHA/record/owner. Complete expected identity on existing sources; no executable paths. Original errors and provider admission apply.",
+        "result_schema": "supervised_job_receipt",
+        "host_owner": "scriptJobSubmit",
+        "lifetime": "Current admitted Session and original enabled module; Registry owner identity pinned on existing-source mutations",
+        "concurrency": "Original Registry locks and complete four-field compare-and-swap; no implicit overwrite",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError"
+        ]
+      }
+    },
+    "SCRIPT_JOB_API_v1": {
+      "debug_capabilities": {
+        "name": "debug_capabilities",
+        "summary": "Read inert native debugger protocol capabilities",
+        "host_command": "::GX::scriptJobDebugCapabilities",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "Python or Octave",
+            "required": true
+          }
+        ],
+        "argument_convention": "language",
+        "result_contract": "language/backend, ordered control IDs and explicit pause availability; no Job is started"
+      },
+      "policy_read": {
+        "name": "policy_read",
+        "summary": "Read the original same-admitted LOCAL Job policy snapshot",
+        "host_command": "::GX::scriptJobPolicyRead",
+        "arguments": [],
+        "argument_convention": "no arguments",
+        "result_contract": "Original schema/configured/origin/seven positive integer policy fields/policy_sha256; no caller root, remote budget or admission lease"
+      },
+      "debug_submit": {
+        "name": "debug_submit",
+        "summary": "Original supervised native Job owner: debug_submit",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "reference",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "expected",
+            "kind": "dictionary",
+            "required": true,
+            "schema": {
+              "expected_sha256": "sha256",
+              "expected_revision": "positive integer",
+              "expected_record_sha256": "sha256",
+              "expected_owner_context": "sha256"
+            }
+          },
+          {
+            "name": "parameters",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "inputs",
+            "kind": "dictionary",
+            "required": true
+          },
+          {
+            "name": "breakpoints",
+            "kind": "value",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, reference, expected, parameters, inputs, breakpoints",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobDebugSubmit",
+        "result_schema": "supervised_job_receipt",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      },
+      "debug_read": {
+        "name": "debug_read",
+        "summary": "Original supervised native Job owner: debug_read",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "source_sha256",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, job_id, source_sha256",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobDebugRead",
+        "result_schema": "gxtxt.script_debug.v1",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      },
+      "debug_control": {
+        "name": "debug_control",
+        "summary": "Original supervised native Job owner: debug_control",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "source_sha256",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "control",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "continue",
+              "into",
+              "over",
+              "out",
+              "frame",
+              "stop",
+              "pause"
+            ]
+          },
+          {
+            "name": "frame",
+            "kind": "integer",
+            "required": true,
+            "minimum": 0,
+            "maximum": 31
+          }
+        ],
+        "argument_convention": "language, job_id, source_sha256, control, frame",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobDebugControl",
+        "result_schema": "native_control_receipt",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      },
+      "inspect": {
+        "name": "inspect",
+        "summary": "Original supervised native Job owner: inspect",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "source_sha256",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, job_id, source_sha256",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobInspect",
+        "result_schema": "script_job_inspection",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      },
+      "stream_read": {
+        "name": "stream_read",
+        "summary": "Original supervised native Job owner: stream_read",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "source_sha256",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "role",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "offset",
+            "kind": "integer",
+            "required": true,
+            "minimum": 0
+          },
+          {
+            "name": "count",
+            "kind": "integer",
+            "required": true,
+            "minimum": 4,
+            "maximum": 262144
+          },
+          {
+            "name": "tail",
+            "kind": "boolean",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, job_id, source_sha256, role, offset, count, tail",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobStreamRead",
+        "result_schema": "bounded_stream_page",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      },
+      "cancel": {
+        "name": "cancel",
+        "summary": "Original supervised native Job owner: cancel",
+        "arguments": [
+          {
+            "name": "language",
+            "kind": "string",
+            "required": true,
+            "values": [
+              "Python",
+              "Octave"
+            ]
+          },
+          {
+            "name": "job_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "source_sha256",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "argument_convention": "language, job_id, source_sha256",
+        "result_contract": "Same admitted Session and exact language/source snapshot; native state/stack/locals or bounded streams. Octave asynchronous Pause is unsupported. No shell, source paths or debugger tokens accepted.",
+        "host_owner": "scriptJobCancel",
+        "result_schema": "cancel_requested_boolean",
+        "lifetime": "Original same-Session Job and immutable exact source snapshot; native paused/running/terminal state remains authoritative",
+        "concurrency": "Debugger native sequence changes must be observed before sending another control; original Supervisor owns cancellation",
+        "error_ids": [
+          "GXTXT:ScriptBridge:InvalidArguments",
+          "GXTXT:ScriptBridge:Ownership",
+          "GXTXT:ScriptBridge:MissingProvider",
+          "GXTXT:ScriptBridge:ProviderUnavailable",
+          "GXTXT:ScriptBridge:RemoteError",
+          "GXTXT:ScriptJob:Unsupported"
+        ]
+      }
+    }
+  },
+  "errors": [
+    "GXTXT:ScriptBridge:InvalidArguments",
+    "GXTXT:ScriptBridge:Ownership",
+    "GXTXT:ScriptBridge:MissingProvider",
+    "GXTXT:ScriptBridge:ProviderUnavailable",
+    "GXTXT:ScriptBridge:RemoteError",
+    "GXTXT:ScriptJob:Unsupported"
+  ],
+  "availability": "Original module catalog and enabled-state authority; discovery does not install or enable a component. No new execution permission is granted.",
+  "direct_invocation": {
+    "schema": "gxtxt.direct_bridge_context.v1",
+    "author": "Explicit author grant and exact original typed request SHA256",
+    "run": "Explicit run grant and exact approved reference, source SHA, revision, record SHA and owner context",
+    "client_owner": "Original Supervisor client_owner CAS; protected mcp:<client_id> principal and actual Bridge PID/start identity; same-Session foreign clients are refused; dead previous process may be reattached through original CAS"
+  },
+  "definitions": {
+    "registry_record": {
+      "reference": "user:<id> or session:<id>",
+      "revision": "positive integer",
+      "sha256": "source/composite SHA256",
+      "record_sha256": "original full record SHA256",
+      "owner_context": "physical original Registry identity SHA256",
+      "parameters": "parameter name to original descriptor string fields",
+      "required_apis": "original API requirement string",
+      "language": [
+        "Python",
+        "Octave"
+      ],
+      "kind": [
+        "script",
+        "project"
+      ]
+    },
+    "portable_source_package": {
+      "schema": "gxtxt.script_sources.v1",
+      "language": [
+        "Python",
+        "Octave"
+      ],
+      "kind": [
+        "script",
+        "project"
+      ],
+      "metadata": "editable Registry metadata dictionary",
+      "entrypoint": "original source filename or admitted Project relative path",
+      "files": "relative filename to exact UTF8 source string"
+    },
+    "supervised_job_receipt": {
+      "job_id": "original Supervisor ID",
+      "state": "original lifecycle state",
+      "reference": "qualified source reference",
+      "language": [
+        "Python",
+        "Octave"
+      ],
+      "source_sha256": "immutable snapshot digest",
+      "revision": "positive integer"
+    },
+    "gxtxt.script_debug.v1": "Exact JSON projection of original native debugger receipt, including actual native stack/locals kinds; original public_receipt removes debugger credentials",
+    "bounded_stream_page": {
+      "available": "boolean",
+      "diagnostic": "string",
+      "content": "UTF8 string",
+      "offset": "nonnegative integer",
+      "next_offset": "nonnegative integer",
+      "size": "nonnegative integer",
+      "eof": "boolean",
+      "complete": "boolean when available",
+      "stream_role": [
+        "stdout",
+        "stderr",
+        "diagnostics"
+      ],
+      "source_sha256": "immutable snapshot digest when available"
+    },
+    "script_job_inspection": "Original typed scalar lifecycle fields and original parameters/inputs/diagnostics/published_datasets/output; excludes paths and credentials"
+  }
+}

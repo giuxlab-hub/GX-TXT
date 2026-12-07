@@ -246,8 +246,8 @@ proc ::AcqAudio::mediaType {isRaw probe sourcePath} {
 proc ::AcqAudio::copyExact {src dst} {
     set in [open $src r]
     set out [open $dst w]
-    fconfigure $in -translation binary -encoding binary
-    fconfigure $out -translation binary -encoding binary
+    fconfigure $in -translation binary -encoding binary -buffersize 1048576
+    fconfigure $out -translation binary -encoding binary -buffersize 1048576
     try {
         fcopy $in $out
     } finally {

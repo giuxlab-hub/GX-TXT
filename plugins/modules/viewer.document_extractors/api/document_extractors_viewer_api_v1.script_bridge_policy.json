@@ -1,0 +1,67 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.document_extractors/api/document_extractors_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "DOCUMENT_EXTRACTORS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.document_extractors",
+      "operation": "ocrDispatch",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches only open/rerender to _openOcr, which opens the actual host OCR Viewer. Its desktop widgets and callbacks are host event-loop resources; the OCR scientific provider remains a separate typed service.",
+      "owner_symbol": "::GX::DocumentExtractors::ocrDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.document_extractors/api/document_extractors_viewer_api_v1.tcl",
+        "line": 675,
+        "end_line": 677,
+        "sha256": "6b923066c800d93780195b9fce832f08ecab0f6c67f3733efb88a6a66e94ab4c",
+        "body_sha256": "576146758730c7567f105b936d8b5c5b29e414f6b70c3e8e7ff42b69efd73424"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.document_extractors/api/document_extractors_viewer_api_v1.tcl",
+          "line": 619,
+          "end_line": 673,
+          "sha256": "6b923066c800d93780195b9fce832f08ecab0f6c67f3733efb88a6a66e94ab4c",
+          "body_sha256": "3a21e2578da2b44bb35683b29e0f16aa05ef327653035b7e793da0f597686f5c",
+          "symbol": "::GX::DocumentExtractors::_openOcr"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "DOCUMENT_EXTRACTORS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.document_extractors",
+      "operation": "tableDispatch",
+      "provider_version": "1.0.2",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches only open/rerender to _openTable, which opens the actual host Table Extractor Viewer. Its desktop widgets and callbacks are host event-loop resources rather than the underlying typed table-extraction request.",
+      "owner_symbol": "::GX::DocumentExtractors::tableDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.document_extractors/api/document_extractors_viewer_api_v1.tcl",
+        "line": 678,
+        "end_line": 680,
+        "sha256": "6b923066c800d93780195b9fce832f08ecab0f6c67f3733efb88a6a66e94ab4c",
+        "body_sha256": "f0bbe63733da679801447a2a54bf68d1156b07eeccdb1e4a50861a90a46d8a8e"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.document_extractors/api/document_extractors_viewer_api_v1.tcl",
+          "line": 587,
+          "end_line": 617,
+          "sha256": "6b923066c800d93780195b9fce832f08ecab0f6c67f3733efb88a6a66e94ab4c",
+          "body_sha256": "8f054175bf9c301228cd93888e26166c890e5d1936350e675a8bfd065ceb831b",
+          "symbol": "::GX::DocumentExtractors::_openTable"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: configuration_viewer_commands.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Configuration owns command schemas and effective keys. Window adapters hold
 # callbacks only; all persisted values use the existing scoped Configuration API.
@@ -44,6 +45,17 @@ proc ::GX::viewerCommandCatalogRegister {module commands {configurationId {}} {m
         dict set normalized $id $descriptor
     }
     set previous [datasetPublicationV2DictDefault $catalogs $module {}]
+    set refreshFactory 0
+    if {$previous ne {} && [dict get $previous commands] ne $normalized && [dict get $previous field] eq $configurationId && [dict get $previous owner_module] eq $ownerModule &&
+        [dict exists [configurationFields] $configurationId] && ![dict exists $::GX::configurationSaved $configurationId] &&
+        ![datasetPublicationV2DictDefault [dict get [configurationFields] $configurationId] readonly 0] &&
+        [configurationGet $configurationId] eq [viewerShortcutsValidate $module {}]} {
+        # The original validator materializes the entire factory key map.
+        # Re-normalize only that unchanged, unsaved factory projection; a
+        # saved/edited User value or explicit Session override remains owned
+        # by Configuration, even when a new design declares different keys.
+        set refreshFactory 1
+    }
     dict set catalogs $module [dict create commands $normalized field $configurationId owner_module $ownerModule module_key $moduleKey]
     try {
         viewerShortcutsValidate $module {}
@@ -52,7 +64,9 @@ proc ::GX::viewerCommandCatalogRegister {module commands {configurationId {}} {m
             validator [list ::GX::viewerShortcutsValidate $module] structured_fields [list ::GX::viewerShortcutFields $module] \
             description {Scoped command keys; empty disables a key. Changes update menus and bindings together.}]
         if {$ownerModule eq {framework}} {set fieldDescriptor [dict remove $fieldDescriptor module_id module_key module_type];dict set fieldDescriptor scope user;dict set fieldDescriptor scopes user;dict set fieldDescriptor group General}
+        if {[dict exists [configurationFields] $configurationId] && [datasetPublicationV2DictDefault [dict get [configurationFields] $configurationId] readonly 0]} {dict set fieldDescriptor readonly 1}
         configurationRegister $configurationId $fieldDescriptor
+        if {$refreshFactory} {configurationSet $configurationId {}}
     } on error {message options} {
         if {$previous eq {}} {dict unset catalogs $module} else {dict set catalogs $module $previous}
         return -options $options $message
@@ -183,7 +197,7 @@ proc ::GX::viewerCommandApplicable {window id} {
     set callback [datasetPublicationV2DictDefault [dict get $::GX::ViewerCommands::windows $window handlers $id] applicable {}]
     return [expr {$callback eq {} || (![catch {uplevel #0 $callback} result] && $result)}]
 }
-proc ::GX::viewerCommandToolbarCreate {window frame {commandIds {}}} {
+proc ::GX::viewerCommandToolbarCreate {window frame {commandIds {}} {overlay 0}} {
     set module [dict get $::GX::ViewerCommands::windows $window module]
     if {![winfo exists $frame]} {ttk::frame $frame}
     set buttons {};set i 0
@@ -201,6 +215,10 @@ proc ::GX::viewerCommandToolbarCreate {window frame {commandIds {}}} {
         bind $widget <Leave> {catch {destroy .gxViewportTip}}
     }
     dict set ::GX::ViewerCommands::windows $window toolbar [dict create frame $frame buttons $buttons]
+    if {$overlay} {
+        dict set ::GX::ViewerCommands::windows $window toolbar overlay_surfaces {}
+        $frame configure -relief ridge -borderwidth 1
+    }
     bind $frame <Configure> [list ::GX::viewerCommandToolbarRefresh $window]
     viewerCommandToolbarRefresh $window
     return $frame
@@ -253,9 +271,34 @@ proc ::GX::viewerCommandToolbarRefresh {window} {
     dict for {id widget} [dict get $toolbar buttons] {
         if {[viewerCommandApplicable $window $id]} {lappend visible $widget;$widget state [expr {[viewerCommandEnabled $window $id]?"!disabled":"disabled"}]} else {pack forget $widget;grid remove $widget}
     }
+    set width [winfo width $frame]
+    if {[dict exists $toolbar overlay_surfaces]} {
+        set surface {}
+        foreach candidate [dict get $toolbar overlay_surfaces] {
+            if {[winfo exists $candidate] && [winfo viewable $candidate]} {set surface $candidate;break}
+        }
+        if {$surface eq {} || $visible eq {}} {
+            place forget $frame
+            viewerCommandMenusRefresh $window
+            return
+        }
+        # The overlay is anchored to the viewport in screen coordinates. Its
+        # size cannot affect the viewport or move with its scientific contents.
+        set natural 2
+        foreach widget $visible {incr natural [expr {[winfo reqwidth $widget]+6}]}
+        set width [expr {max(1,min($natural,[winfo width $surface]-20))}]
+        set location [place info $frame]
+        if {$location eq {} || [dict get $location -in] ne $surface} {
+            place $frame -in $surface -anchor nw -x 10 -y 10 -bordermode outside
+            raise $frame
+        }
+        if {[$frame cget -width]!=$width} {$frame configure -width $width}
+    }
     if {$visible ne {}} {
-        set width [winfo width $frame];set layout [uiFieldControlsLayout $frame $width $visible];set height [dict get $layout height]
-        if {[datasetPublicationV2DictDefault $toolbar layout_width 0]==$width} {set height [expr {max($height,[datasetPublicationV2DictDefault $toolbar layout_height 0])}]}
+        set border [expr {[dict exists $toolbar overlay_surfaces] ? 2 : 0}]
+        set layout [uiFieldControlsLayout $frame [expr {max(1,$width-$border)}] $visible]
+        set height [expr {[dict get $layout height]+$border}]
+        if {![dict exists $toolbar overlay_surfaces] && [datasetPublicationV2DictDefault $toolbar layout_width 0]==$width} {set height [expr {max($height,[datasetPublicationV2DictDefault $toolbar layout_height 0])}]}
         dict set ::GX::ViewerCommands::windows $window toolbar layout_width $width
         dict set ::GX::ViewerCommands::windows $window toolbar layout_height $height
         grid propagate $frame 0
@@ -278,14 +321,16 @@ proc ::GX::viewerCommandInvoke {window id} {
     return 1
 }
 
-proc ::GX::viewerCommandKey {window widget key state} {
+proc ::GX::viewerCommandKey {window widget key state {textCommands {}}} {
     if {![dict exists $::GX::ViewerCommands::windows $window] || $state & 0x8 || $state & 0x40} {return 0}
-    if {[winfo class $widget] in {Entry TEntry Text TCombobox Spinbox TSpinbox Listbox Menu}} {return 0}
+    set textInput [expr {[winfo class $widget] in {Entry TEntry Text TCombobox Spinbox TSpinbox Listbox Menu}}]
+    if {$textInput && $textCommands eq {}} {return 0}
     set chord {};if {$state & 0x4} {lappend chord Ctrl};if {$state & 0x1} {lappend chord Shift}
     if {[string length $key]==1} {set key [string tolower $key]}
     lappend chord $key;set chord [join $chord +]
     set adapter [dict get $::GX::ViewerCommands::windows $window]
     dict for {id binding} [dict get $adapter bindings] {
+        if {$textInput && $id ni $textCommands} continue
         if {$binding ne {} && $binding eq $chord && [dict exists $adapter handlers $id]} {
             set descriptor [dict get [viewerCommandCatalog [dict get $adapter module]] $id]
             if {[dict exists $descriptor context] && ![uplevel #0 [list {*}[dict get $descriptor context] $widget]]} continue

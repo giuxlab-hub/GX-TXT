@@ -34,12 +34,14 @@ proc ::GX::LibraryEntryAcquisitionDispatchAPIv1::compatibleHandlers {contract me
     }
     return $result
 }
-proc ::GX::LibraryEntryAcquisitionDispatchAPIv1::_stage {selection allocation} {
+proc ::GX::LibraryEntryAcquisitionDispatchAPIv1::_stageParameters {selection allocation} {
     foreach key {reference resource_index} {if {![dict exists $selection $key]} {error "Library selection requires $key"}}
     set index [dict get $selection resource_index]
     if {![string is integer -strict $index] || $index < -1} {error {Invalid Library resource selection}}
-    set parameters [format {{"reference":%s,"resource_index":%s,"output_dir":%s}} [_strings [dict get $selection reference]] $index [::GX::viewerDevelopmentJsonString [dict get $allocation path]]]
-    set staged [::GX::ScientificLibraryManagerAPIv1::domainRequest stage $parameters]
+    return [format {{"reference":%s,"resource_index":%s,"output_dir":%s}} [_strings [dict get $selection reference]] $index [::GX::viewerDevelopmentJsonString [dict get $allocation path]]]
+}
+proc ::GX::LibraryEntryAcquisitionDispatchAPIv1::_stage {selection allocation} {
+    set staged [::GX::ScientificLibraryManagerAPIv1::domainRequest stage [_stageParameters $selection $allocation]]
     _verifyContext $staged
     return $staged
 }
@@ -98,6 +100,7 @@ proc ::GX::LibraryEntryAcquisitionDispatchAPIv1::importSelected {session selecti
             if {$handler ni $handlers} {error {Selected Acquisition Handler is absent, disabled or incompatible}}
             set provenance {}
             foreach key {library_id entry_id revision content_sha256 source_id sha256} {dict set provenance library.$key [dict get $staged $key]}
+            if {[dict exists $staged original_sha256]} {dict set provenance library.original_sha256 [dict get $staged original_sha256]}
             if {[dict exists $staged context_sha256]} {dict set provenance library.context_sha256 [dict get $staged context_sha256]}
             _verifyContext $staged
             set imported [::GX::acquisitionHandlerImportSourceToSession $handler $session [dict get $staged source_path] [dict get $selection dataset_id] [dict get $staged content_contract] {} [dict create source_provenance $provenance destination_namespace $destinationNamespace]]

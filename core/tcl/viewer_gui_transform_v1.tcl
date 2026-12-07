@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_transform_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Finite declared actions; Dataset Transform/Numeric/Publication/Plot own science.
 # Only ephemeral operation state belongs to the existing Viewer instance.
 proc ::GX::_viewerGuiTransformDesignValidate {design} {

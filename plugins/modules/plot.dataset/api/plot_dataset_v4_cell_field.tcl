@@ -1,10 +1,21 @@
 # Generic exact cell-associated triangular field adapter. Uses existing canonical
 # Datasets, coordinate snapshots and Graph Metadata; no FEM solver or store.
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: plot_dataset_v4_cell_field.script_bridge_policy.json (source evidence; runtime admission remains with shared registry).
 proc ::GX::PlotDatasetAPIv4::validateSpec {spec} {
     _ready
+    set presentation [_get $spec native_presentation {}]
+    if {[dict exists $spec native_presentation] && [_get $presentation schema {}] ne {GXTXT_NATIVE_GRAPH_PRESENTATION_v1}} {
+        error {Unsupported native graph presentation schema}
+    }
+    if {[dict exists $presentation camera]} {::GX::viewerCameraValidate [dict get $presentation camera]}
+    foreach settings [concat [list [_get $presentation axes {}]] [dict values [_get $presentation panels {}]]] {
+        foreach field {x_format y_format y2_format z_format} {
+            if {[dict exists $settings $field]} {::GX::plotNumericTickFormatValidate [dict get $settings $field] $field}
+        }
+    }
     if {[dict exists $spec comparison]} {::GX::comparisonPlotValidate [dict get $spec comparison]}
-    set result [::GX::PlotDatasetAPIv2::validateSpec $spec];_cellFieldBindings $spec;return $result
+    set result [::GX::PlotDatasetAPIv2::validateSpec $spec];_validateXLevels $spec;_validateNative2DAspect $spec;_cellFieldBindings $spec;return $result
 }
 proc ::GX::PlotDatasetAPIv4::cellFieldSpec {dataset xVariable yVariable binding {title {Cell-associated field}}} {
     set s [dict create id cell_field dataset_id $dataset x_variable_id $xVariable y_variable_id $yVariable kind scatter axis left label $title cell_field $binding]
@@ -31,11 +42,24 @@ proc ::GX::PlotDatasetAPIv4::_cellFieldValidate {series} {
     if {[llength [dict get $b node_variable_ids]]!=3 || [llength [lsort -unique [dict get $b node_variable_ids]]]!=3} {error {Triangle connectivity requires exactly three stable node-reference variables}}
     foreach key {family_variable_id secondary_variable_id ordering_variable_id source_row_ordinals row_filters} {if {[_get $series $key {}] ne {}} {error {Cell-field topology is complete and unfiltered; publish an explicit canonical submesh before applying row/group transformations}}}
     set cell [dict get $series dataset_id];set nodes [dict get $b nodes_dataset_id]
-    foreach ds [list $cell $nodes] ids [list [concat [list [dict get $b cell_id_variable_id] [dict get $b scalar_variable_id]] [dict get $b node_variable_ids]] [list [dict get $b node_id_variable_id] [dict get $b x_variable_id] [dict get $b y_variable_id]]] {
-        foreach id $ids {set v [::GX::datasetVariableV3ById $ds $id];if {[dict get $v rank]!=1||[dict get $v dtype] ni {float16 float32 float64 int8 int16 int32 int64 uint8 uint16 uint32 uint64}} {error {Cell-field roles require real numeric rank-one canonical variables}}}
-    }
-    foreach ds [list $nodes $cell $cell $cell $cell] id [concat [list [dict get $b node_id_variable_id] [dict get $b cell_id_variable_id]] [dict get $b node_variable_ids]] {
-        if {[dict get [::GX::datasetVariableV3ById $ds $id] dtype] ni {int8 int16 int32 int64 uint8 uint16 uint32 uint64}} {error {Node/cell/connectivity identities require true integer variable types}}
+    set cellIds [concat [list [dict get $b cell_id_variable_id]] [dict get $b node_variable_ids]]
+    set nodeIds [list [dict get $b node_id_variable_id]]
+    set cellVariables [concat $cellIds [dict get $b scalar_variable_id]]
+    set nodeVariables [concat $nodeIds [list [dict get $b x_variable_id] [dict get $b y_variable_id]]]
+    foreach ds [list $cell $nodes] ids [list $cellVariables $nodeVariables] integers [list $cellIds $nodeIds] {
+        set schema {}
+        foreach variable [::GX::datasetVariableSchemaV3 $ds] {dict set schema [dict get $variable variable_id] $variable}
+        foreach id $ids {
+            if {![dict exists $schema $id]} {error "Dataset $ds has no variable_id $id"}
+            set v [dict get $schema $id]
+            set dtype [dict get $v dtype]
+            if {[dict get $v rank]!=1 || $dtype ni {float16 float32 float64 int8 int16 int32 int64 uint8 uint16 uint32 uint64}} {
+                error {Cell-field roles require real numeric rank-one canonical variables}
+            }
+            if {$id in $integers && $dtype ni {int8 int16 int32 int64 uint8 uint16 uint32 uint64}} {
+                error {Node/cell/connectivity identities require true integer variable types}
+            }
+        }
     }
     return $b
 }
@@ -47,18 +71,37 @@ proc ::GX::PlotDatasetAPIv4::_cellFieldColumns {ds ids limit} {
     }} finally {::GX::tableStreamClose $token}
     return $columns
 }
-proc ::GX::PlotDatasetAPIv4::_cellFieldDescriptor {ds x y} {set token [::GX::curveSourceOpen $::GX::currentSession [dict create dataset_id $ds x_variable_id $x y_variable_id $y display_budget 16]];try {return [::GX::curveSourceDescribe $token]} finally {::GX::curveSourceClose $token}}
+proc ::GX::PlotDatasetAPIv4::_cellFieldDescriptor {ds x y rows} {
+    # The topology stream has already counted the actual rows. Use the
+    # existing Curve Source identity/schema owners without opening a new stream.
+    set session $::GX::currentSession
+    set identities [list [::GX::curveSourceDatasetIdentity $session $ds]]
+    set variables [::GX::_curveSourceSelectedVariables $ds $x $y]
+    if {$x eq $y || $rows<1} {error {Cell-field source requires two variables and at least one row}}
+    foreach variable $variables {
+        if {[dict get $variable dtype] eq {string}} {error {Cell-field coordinates must be numeric}}
+    }
+    set request [dict create dataset_id $ds x_variable_id $x y_variable_id $y display_budget 16 start 0 count $rows]
+    set sourceId "curve-source:[::GX::datasetStorageSha256Text $session [list $identities [dict remove $request display_budget]]]"
+    return [dict create api_id CURVE_SOURCE_API_v1 api_version 1 source_id $sourceId source_kind dataset \
+        row_identity_kind dataset_row request $request row_count $rows variables $variables \
+        source_identities $identities display_budget 16 display_is_scientific_data 0]
+}
 proc ::GX::PlotDatasetAPIv4::cellFieldSourceIdentity {spec} {
     # The same complete canonical binding as the 2D owner; no renderer tokens.
     validateSpec $spec
     if {[llength [dict get $spec panels]]!=1} {error {A Native3D cell field requires exactly one panel}}
     set series [dict get [lindex [dict get $spec panels] 0] series]
     if {[llength $series]!=1 || ![dict exists [lindex $series 0] cell_field]} {error {Choose one complete cell-associated field}}
-    set s [lindex $series 0];set b [_cellFieldValidate $s];set sources {}
-    foreach ds [list [dict get $s dataset_id] [dict get $b nodes_dataset_id]] {
+    set s [lindex $series 0]
+    return [dict create spec $spec sources [_cellFieldSources $s [dict get $s cell_field]]]
+}
+proc ::GX::PlotDatasetAPIv4::_cellFieldSources {series binding} {
+    set sources {}
+    foreach ds [list [dict get $series dataset_id] [dict get $binding nodes_dataset_id]] {
         dict set sources $ds [dict create scientific_identity [::GX::datasetViewerScientificIdentity $ds] coordinates [::GX::datasetCoordinateRead $::GX::currentSession $ds]]
     }
-    return [dict create spec $spec sources $sources]
+    return $sources
 }
 proc ::GX::PlotDatasetAPIv4::_cellFieldColorRange {lo hi} {
     foreach value [list $lo $hi] {
@@ -79,6 +122,12 @@ proc ::GX::PlotDatasetAPIv4::_cellFieldColorRange {lo hi} {
 }
 proc ::GX::PlotDatasetAPIv4::cellFieldNativeScene {spec} {
     set identity [cellFieldSourceIdentity $spec]
+    set series [lindex [dict get [lindex [dict get $spec panels] 0] series] 0]
+    set key [list native_planar_scene_v1 $identity]
+    return [::GX::datasetPreviewDerivedCache $::GX::currentSession plot.dataset [dict get $series dataset_id] $key \
+        [list _cellFieldNativeScenePrepare $spec $identity]]
+}
+proc ::GX::PlotDatasetAPIv4::_cellFieldNativeScenePrepare {spec identity} {
     set s [lindex [dict get [lindex [dict get $spec panels] 0] series] 0]
     set b [dict get $s cell_field];set nodes [dict get $b nodes_dataset_id]
     set unit [dict get [::GX::datasetVariableV3ById $nodes [dict get $b x_variable_id]] unit]
@@ -86,16 +135,23 @@ proc ::GX::PlotDatasetAPIv4::cellFieldNativeScene {spec} {
     # coordinates to X units; never turn field amplitude into geometric height.
     ::GX::unitRegistryConversionPlan $unit mm
     set axes [dict create x [dict create display_unit $unit] left [dict create display_unit $unit]]
-    set field [_cellFieldSeries $s $axes]
+    set field [_cellFieldSeries $s $axes [dict get $identity sources]]
     if {[cellFieldSourceIdentity $spec] ne $identity} {error {Cell-field source changed during preparation; rebind explicitly}}
     set lo Inf;set hi -Inf
     foreach cell [dict get $field mesh_cells] {set value [lindex $cell 4];set lo [expr {min($lo,$value)}];set hi [expr {max($hi,$value)}]}
     set scalarDisplay [_cellFieldColorRange $lo $hi]
     lassign [dict get $scalarDisplay color_range] colorLo colorHi
     set view [::GX::viewerSceneDefaults];dict set view lighting 0;dict set view initial_fit_scene 1
+    set graphics [_get [_get $spec native_presentation {}] graphics {}]
+    set background [_get $graphics background {}]
+    if {$background ni {{} transparent}} {
+        set rgb [_rgb $background]
+        dict set view background_rgb $rgb;dict set view background_bottom_rgb $rgb
+    }
+    set edges [::GX::PlotDatasetAPIv2::_bool [_get $graphics cell_edges 1] cell_edges]
     set layer [dict create source_mode cell_field kind surface dataset_id [dict get $s dataset_id] source_dataset_id $nodes \
         mesh_nodes [dict get $field mesh_nodes] mesh_cells [dict get $field mesh_cells] \
-        layer_order 0 visible 1 opacity 1 representation surface_edges base_color {0.7;0.8;0.9} \
+        layer_order 0 visible 1 opacity 1 representation [expr {$edges ? {surface_edges} : {surface}}] base_color {0.7;0.8;0.9} \
         line_width 1 point_size 3 backface_culling 0 scalar_coloring 1 scalar_array cell_value \
         vector_array {} radius_array {} opacity_array {} color_array {} tube_radius 0 colormap viridis \
         scalar_unit [dict get $field scalar_unit] scalar_range "$colorLo;$colorHi" coordinate_unit $unit local_transform {} texture {} \
@@ -105,20 +161,36 @@ proc ::GX::PlotDatasetAPIv4::cellFieldNativeScene {spec} {
     return [dict create layers [dict create canonical_cell_field $layer] view $view source_identity $identity scalar_display $scalarDisplay \
         caption "XY ($unit), Z=0 · $rangeCaption · exact cells; no interpolation"]
 }
-proc ::GX::PlotDatasetAPIv4::_cellFieldSeries {series axes} {
+proc ::GX::PlotDatasetAPIv4::_cellFieldSeries {series axes {sources {}}} {
     if {{native_cell_field} ni [dict get [::GX::Native2D::core api_info] capabilities]} {error {The installed Native2D owner lacks exact cell-field support; no scatter fallback is allowed}}
     set b [_cellFieldValidate $series];set ds [dict get $series dataset_id];set nodes [dict get $b nodes_dataset_id]
     set ni [dict get $b node_id_variable_id];set nx [dict get $b x_variable_id];set ny [dict get $b y_variable_id]
-    set ci [dict get $b cell_id_variable_id];set refs [dict get $b node_variable_ids];set scalar [dict get $b scalar_variable_id]
-    set nd [_cellFieldColumns $nodes [list $ni $nx $ny] 60000];set cd [_cellFieldColumns $ds [concat [list $ci $scalar] $refs] 30000]
-    set context [::GX::datasetCoordinateRead $::GX::currentSession $nodes]
+    if {$sources eq {}} {set sources [_cellFieldSources $series $b]}
+    # Store one numerical topology for both renderers. Conversion to a view's
+    # axis units is a presentation step and cannot cause another source read.
+    set key [list cell_field_topology_v1 $b [dict get $series x_variable_id] [dict get $series y_variable_id] $sources]
+    set topology [::GX::datasetPreviewDerivedCache $::GX::currentSession plot.dataset $ds $key \
+        [list _cellFieldReadTopology $series $b $sources]]
+    set nd [dict get $topology nodes]
+    set context [dict get $sources $nodes coordinates]
     set xtarget [_get [_get $axes x {}] display_unit [dict get [::GX::datasetVariableV3ById $nodes $nx] unit]];set ytarget [_get [_get $axes left {}] display_unit [dict get [::GX::datasetVariableV3ById $nodes $ny] unit]]
     set xs [_coordinate $context $nx [dict get $nd $nx] $xtarget];set ys [_coordinate $context $ny [dict get $nd $ny] $ytarget]
     set meshNodes {};foreach id [dict get $nd $ni] x $xs y $ys {lappend meshNodes [list $id $x $y]}
+    set scalar [dict get $b scalar_variable_id]
+    set cells [dict get $topology cells]
+    return [dict merge $series [dict create kind cell_field mesh_nodes $meshNodes mesh_cells $cells mesh_dataset_id $nodes scalar_variable_id $scalar scalar_unit [dict get [::GX::datasetVariableV3ById $ds $scalar] unit] points {} source_points {} source_rows {} point_identity_kind source_cell row_count [llength $cells] coordinate_context [dict get $sources $ds coordinates] source_descriptors [dict get $topology descriptors]]]
+}
+proc ::GX::PlotDatasetAPIv4::_cellFieldReadTopology {series b sources} {
+    set ds [dict get $series dataset_id];set nodes [dict get $b nodes_dataset_id]
+    set ni [dict get $b node_id_variable_id];set nx [dict get $b x_variable_id];set ny [dict get $b y_variable_id]
+    set ci [dict get $b cell_id_variable_id];set refs [dict get $b node_variable_ids];set scalar [dict get $b scalar_variable_id]
+    set nd [_cellFieldColumns $nodes [list $ni $nx $ny] 60000];set cd [_cellFieldColumns $ds [concat [list $ci $scalar] $refs] 30000]
     lassign $refs a b c;set meshCells {};set row 0
     foreach id [dict get $cd $ci] a0 [dict get $cd $a] a1 [dict get $cd $b] a2 [dict get $cd $c] value [dict get $cd $scalar] {lappend meshCells [list $id $a0 $a1 $a2 $value $row];incr row}
-    set sources [list [_cellFieldDescriptor $ds [dict get $series x_variable_id] [dict get $series y_variable_id]] [_cellFieldDescriptor $nodes $nx $ny]]
-    return [dict merge $series [dict create kind cell_field mesh_nodes $meshNodes mesh_cells $meshCells mesh_dataset_id $nodes scalar_variable_id $scalar scalar_unit [dict get [::GX::datasetVariableV3ById $ds $scalar] unit] points {} source_points {} source_rows {} point_identity_kind source_cell row_count $row coordinate_context [::GX::datasetCoordinateRead $::GX::currentSession $ds] source_descriptors $sources]]
+    set descriptors [list [_cellFieldDescriptor $ds [dict get $series x_variable_id] [dict get $series y_variable_id] $row] \
+        [_cellFieldDescriptor $nodes $nx $ny [llength [dict get $nd $ni]]]]
+    if {[_cellFieldSources $series [dict get $series cell_field]] ne $sources} {error {Cell-field source changed during topology capture.}}
+    return [dict create nodes $nd cells $meshCells descriptors $descriptors]
 }
 proc ::GX::PlotDatasetAPIv4::_cellFieldBindings {spec} {
     set bindings {};if {[dict get $spec graph_id] eq {plot.dataset.xyz}} {return $bindings}

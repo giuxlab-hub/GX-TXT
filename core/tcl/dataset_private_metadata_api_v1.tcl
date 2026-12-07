@@ -80,16 +80,20 @@ proc ::GX::_datasetPrivateRelativeKey {key} {
     if {[_datasetMetadataReserved $key]} {error {Private updates use relative keys inside the caller's own namespace. Absolute reserved keys are forbidden.}}
     return $key
 }
-proc ::GX::_datasetPrivateUpdate {session datasetId prefix updates unsetKeys} {
-    if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::_datasetPrivateUpdate $session $datasetId $prefix $updates $unsetKeys]}
+proc ::GX::_datasetPrivateUpdate {session datasetId prefix updates unsetKeys {readBack 1}} {
+    if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::_datasetPrivateUpdate $session $datasetId $prefix $updates $unsetKeys $readBack]}
     set normalized {};set removals {}
     dict for {key value} $updates {dict set normalized $prefix[_datasetPrivateRelativeKey $key] $value}
     foreach key $unsetKeys {lappend removals $prefix[_datasetPrivateRelativeKey $key]}
     set metadata [_datasetMetadataReadAll $session $datasetId]
     dict for {key value} $normalized {dict set metadata $key $value}
     foreach key $removals {dict unset metadata $key}
-    _datasetMetadataWriteAll $session $datasetId $metadata
-    return [datasetPrivateMetadataRead $session $datasetId]
+    if {[llength [info commands ::GX::CatalogEvents::privateMetadataWrite]]} {
+        ::GX::CatalogEvents::privateMetadataWrite $session $datasetId $metadata [dict keys $normalized] $removals
+    } else {
+        _datasetMetadataWriteAll $session $datasetId $metadata
+    }
+    if {$readBack} {return [datasetPrivateMetadataRead $session $datasetId]}
 }
 proc ::GX::datasetPrivateMetadataUpdate {capability session datasetId updates} {
     if {![datasetAuthorityActive $session]} {return [datasetAuthorityTransaction $session ::GX::datasetPrivateMetadataUpdate $capability $session $datasetId $updates]}
@@ -105,6 +109,6 @@ proc ::GX::datasetPrivateMetadataUnset {capability session datasetId keys} {
 }
 # Framework organization APIs use this privileged path; modules have no
 # framework capability and cannot select this prefix through public operations.
-proc ::GX::_datasetFrameworkMetadataUpdate {session datasetId updates {unsetKeys {}}} {
-    return [_datasetPrivateUpdate $session $datasetId _gxtxt.framework. $updates $unsetKeys]
+proc ::GX::_datasetFrameworkMetadataUpdate {session datasetId updates {unsetKeys {}} {readBack 1}} {
+    return [_datasetPrivateUpdate $session $datasetId _gxtxt.framework. $updates $unsetKeys $readBack]
 }

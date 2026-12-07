@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native_cad_sketch_quick_open_exp01.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Review-only derived Sketch descriptors. Interactive Document remains the only
 # persistent scientific authority; a descriptor is never an editing source.

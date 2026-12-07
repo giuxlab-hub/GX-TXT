@@ -1,3 +1,4 @@
+# Script Bridge exact operation scope: interactive_document_lifecycle_v1.script_bridge_policy.json (owner bodies and authority unchanged).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Lifecycle notifications are delivered only after canonical deletion, at idle,
 # outside Native callback/render transactions. Receipts carry owner identity.

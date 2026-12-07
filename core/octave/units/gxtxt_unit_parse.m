@@ -5,11 +5,30 @@
 % Returns scale to canonical symbolic SI dimensions and a dimension key.
 function U = gxtxt_unit_parse(unit)
   unit=strtrim(unit);
-  unit=strrep(unit,'µ','u');unit=strrep(unit,'Ω','Ohm');unit=strrep(unit,'·','*');
+  unit=strrep(strrep(unit,'µ','u'),'μ','u');
+  unit=strrep(unit,'Ω','Ohm');unit=strrep(unit,'·','*');
+  metre='(^|[*/])((?:da|[QRYZEPTGMkhdcmunpfazyrq])?m)';
+  unit=regexprep(unit,[metre '(?:2|²)(?=$|[*/])'],'$1$2^2');
+  unit=regexprep(unit,[metre '(?:3|³)(?=$|[*/])'],'$1$2^3');
   R=gxtxt_unit_registry_lookup(unit);
   if(!isempty(fieldnames(R)) && !isempty(R.canonical_unit))
     U=struct('unit',unit,'scale',1,'dims',struct(),'dimensionless',false,'kind','registered','semantic',unit);return;
   endif
+  % Registry lookup stays live above. Only bounded built-in linear parses are cached.
+  persistent keys={} parsed={} next_slot=1;
+  eligible=ischar(unit)&&isrow(unit)&&numel(unit)<=512;
+  if(eligible)
+    index=find(strcmp(keys,unit),1);
+    if(!isempty(index)),U=parsed{index};return;endif
+  endif
+  U=parse_text_unit(unit);
+  if(eligible&&strcmp(U.kind,'linear'))
+    keys{next_slot}=unit;
+    parsed{next_slot}=U;
+    next_slot=mod(next_slot,64)+1;
+  endif
+endfunction
+function U=parse_text_unit(unit)
   sem=semantic_unit_key(unit);
   if(!isempty(sem))
     U=struct('unit',unit,'scale',1,'dims',struct(),'dimensionless',false,'kind','semantic','semantic',sem);return;
@@ -27,7 +46,7 @@ function U = gxtxt_unit_parse(unit)
     if(strcmp(tok,'1')),continue;endif
     m=regexp(tok,'^([A-Za-z]+)(?:\^([+-]?[0-9]+))?$','tokens','once');if(isempty(m)),error('GXTXT:Unit','unsupported unit token: %s',tok);endif
     sym=m{1};pw=1;if(numel(m)>1&&!isempty(m{2})),pw=str2double(m{2});endif;pw*=sign;
-    try [sc,base,bd]=single_unit(sym);
+    try [sc,bd]=single_unit(sym);
     catch
       U=struct('unit',unit,'scale',1,'dims',struct(),'dimensionless',false,'kind','opaque','semantic',unit);return;
     end_try_catch
@@ -38,26 +57,63 @@ endfunction
 function sem=semantic_unit_key(u)
   if(any(strcmp(u,{'dB','dBFS','FS','ppm','pH'}))),sem=u;else sem='';endif
 endfunction
-function [sc,base,d]=single_unit(sym)
-  % Time aliases are real units (not SI prefixes) and canonicalize to seconds.
-  if(strcmp(sym,'min')),sc=60;base='s';d=base_dims('s');return;endif
-  if(strcmp(sym,'h')),sc=3600;base='s';d=base_dims('s');return;endif
-  if(strcmp(sym,'day')),sc=86400;base='s';d=base_dims('s');return;endif
-  % Exact base symbols first, so m means metre while mA means milliampere.
-  bases={'A','V','s','Hz','Ohm','F','H','W','J','K','mol','m','g'};
-  if(any(strcmp(sym,bases))),prefix='';base=sym;else
-    prefixes={'da','G','M','k','h','d','c','m','u','n','p'};prefix='';base='';
-    for i=1:numel(prefixes),pr=prefixes{i};if(length(sym)>length(pr)&&strcmp(sym(1:length(pr)),pr)&&any(strcmp(sym(length(pr)+1:end),bases))),prefix=pr;base=sym(length(pr)+1:end);break;endif;endfor
+function [sc,d]=single_unit(sym)
+  % Time aliases take precedence over prefix splitting.
+  if(strcmp(sym,'min')),sc=60;d=base_dims('s');return;endif
+  if(strcmp(sym,'h')),sc=3600;d=base_dims('s');return;endif
+  if(strcmp(sym,'day')),sc=86400;d=base_dims('s');return;endif
+
+  persistent prefixes={'Q','R','Y','Z','E','P','T','G','M','k','h','da','d','c','m','u','n','p','f','a','z','y','r','q'};
+  persistent exponents=[30 27 24 21 18 15 12 9 6 3 2 1 -1 -2 -3 -6 -9 -12 -15 -18 -21 -24 -27 -30];
+  persistent bases={'A','V','s','Hz','Ohm','F','H','W','J','K','mol','m','g','N','Pa','C','S','Wb','T','L','l'};
+  base=sym;
+  exponent=0;
+  if(!any(strcmp(sym,bases)))
+    base='';
+    for i=1:numel(prefixes)
+      prefix=prefixes{i};
+      if(length(sym)<=length(prefix)||!strncmp(sym,prefix,length(prefix))),continue;endif
+      candidate=sym(length(prefix)+1:end);
+      if(any(strcmp(candidate,bases)))
+        base=candidate;
+        exponent=exponents(i);
+        break;
+      endif
+    endfor
     if(isempty(base)),error('GXTXT:Unit','unknown unit: %s',sym);endif
   endif
-  sc=prefix_scale(prefix);d=base_dims(base);
-endfunction
-function s=prefix_scale(p)
-  switch p,case '',s=1;case 'da',s=1e1;case 'G',s=1e9;case 'M',s=1e6;case 'k',s=1e3;case 'h',s=1e2;case 'd',s=1e-1;case 'c',s=1e-2;case 'm',s=1e-3;case 'u',s=1e-6;case 'n',s=1e-9;case 'p',s=1e-12;otherwise,error('GXTXT:Unit','unknown SI prefix');endswitch
+  if(any(strcmp(base,{'L','l'})))
+    % The litre is exactly one cubic decimetre, including in compound units.
+    exponent-=3;
+  elseif(any(strcmp(base,{'N','Pa'})))
+    % Mechanical dimensions use grams as the mass basis.
+    exponent+=3;
+  endif
+  sc=10^exponent;
+  d=base_dims(base);
 endfunction
 function d=base_dims(b)
-  d=struct();switch b
-    case 'A',d.A=1;case 'V',d.V=1;case 's',d.s=1;case 'Hz',d.s=-1;case 'Ohm',d.V=1;d.A=-1;case 'F',d.A=1;d.s=1;d.V=-1;case 'H',d.V=1;d.s=1;d.A=-1;case 'W',d.V=1;d.A=1;case 'J',d.V=1;d.A=1;d.s=1;case 'K',d.K=1;case 'mol',d.mol=1;case 'm',d.m=1;case 'g',d.g=1;
+  switch b
+    case 'A', d=struct('A',1);
+    case 'V', d=struct('V',1);
+    case 's', d=struct('s',1);
+    case 'Hz', d=struct('s',-1);
+    case 'Ohm', d=struct('V',1,'A',-1);
+    case 'F', d=struct('A',1,'s',1,'V',-1);
+    case 'H', d=struct('V',1,'s',1,'A',-1);
+    case 'W', d=struct('V',1,'A',1);
+    case 'J', d=struct('V',1,'A',1,'s',1);
+    case 'K', d=struct('K',1);
+    case 'mol', d=struct('mol',1);
+    case 'm', d=struct('m',1);
+    case 'g', d=struct('g',1);
+    case 'N', d=struct('g',1,'m',1,'s',-2);
+    case 'Pa', d=struct('g',1,'m',-1,'s',-2);
+    case 'C', d=struct('A',1,'s',1);
+    case 'S', d=struct('A',1,'V',-1);
+    case 'Wb', d=struct('V',1,'s',1);
+    case 'T', d=struct('V',1,'s',1,'m',-2);
+    case {'L','l'}, d=struct('m',3);
   endswitch
 endfunction
 function d=merge_dims(d,a,mul)

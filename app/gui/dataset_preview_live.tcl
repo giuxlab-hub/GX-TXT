@@ -1,7 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Presentation of prepared CORE Preview representations; no source reader,
 # scheduler, numerical engine or persistent selection authority lives here.
-namespace eval ::GX::PreviewLive {variable active {};variable epoch 0;variable extensionComposition 0}
+namespace eval ::GX::PreviewLive {variable active {};variable epoch 0;variable extensionComposition 0;variable renderSerial 0;variable renderTasks {};variable receiptPending {};variable receiptActive {};variable receiptHook 0;variable receiptWake 0;variable receiptClosing 0;variable receiptAuthorityTrace 0}
+namespace eval ::GX::PreviewLive {variable receiptCompiledActive {}}
+namespace eval ::GX::PreviewLive {
+    variable admissionToken {}
+    variable admittingKeys {}
+}
 proc ::GX::datasetPreviewLiveEligible {id} {
     if {[datasetField $id format] in {csv hdf5 h5} && [datasetField $id contract [datasetField $id kind]] ni {geometry.sketch}} {return 1}
     # Other data retain their original fallback unless a compatible installed
@@ -20,11 +25,24 @@ proc ::GX::datasetPreviewLiveShell {} {
     ttk::frame $f.live.actions;pack $f.live.actions -fill x -pady {1 0}
     ttk::frame $f.live.actions.nav
     pack $f.live.actions.nav -side left -padx {1 7}
-    foreach {id label operation} {fit Fit fit zoomIn {Zoom +} zoom_in zoomOut {Zoom -} zoom_out} {
+    if {![info exists ::GX::ui(previewFitToPane)]} {set ::GX::ui(previewFitToPane) 0}
+    set fit $f.live.actions.fit
+    ttk::checkbutton $fit -text Fit -variable ::GX::ui(previewFitToPane) \
+        -command ::GX::datasetPreviewLiveFitSelection
+    pack $fit -in $f.live.actions.nav -side left -padx 1 -pady 1
+    foreach event {<Enter> <FocusIn>} {
+        bind $fit $event [list ::GX::native2DViewportTooltipShow $fit {Fit the chart to the available preview width}]
+    }
+    foreach event {<Leave> <FocusOut>} {
+        bind $fit $event [list ::GX::native2DViewportTooltipHide $fit]
+    }
+    foreach {id label operation} {zoomIn {Zoom +} zoom_in zoomOut {Zoom -} zoom_out} {
         ttk::button $f.live.actions.$id -text $label -width 0 -command [list ::GX::datasetPreviewLiveView $operation]
         pack $f.live.actions.$id -in $f.live.actions.nav -side left -padx 1 -pady 1
     }
     ttk::button $f.live.actions.cancel -text {Cancel preparation} -width 0 -command ::GX::datasetPreviewLiveCancel
+    ttk::button $f.live.actions.status_details -text {Status details…} -width 0 \
+        -command ::GX::datasetPreviewLiveStatusInspect
     ttk::label $f.live.actions.status -text {Preparing a source-verified scientific view…} -anchor w -takefocus 1 -cursor hand2
     bind $f.live.actions.status <Configure> {::GX::datasetPreviewLiveRefreshStatus}
     bind $f.live.actions.status <FocusIn> [list ::GX::datasetPreviewLiveStatusTip $f.live.actions.status]
@@ -46,7 +64,7 @@ proc ::GX::datasetPreviewLiveShell {} {
     bind $f.live.selection.choice <Escape> [list ::GX::native2DViewportTooltipHide $f.live.selection.choice]
     ttk::notebook $f.live.panes;pack $f.live.panes -fill both -expand 1
     _uiFieldNotebookAttach $f.live.panes
-    bind $f.live.panes <<NotebookTabChanged>> +::GX::datasetPreviewLiveNavigationRefresh
+    bind $f.live.panes <<NotebookTabChanged>> +::GX::datasetPreviewLiveTabChanged
     foreach name {plot source quality table details choice} {ttk::frame $f.live.panes.$name}
     $f.live.panes add $f.live.panes.details -text Preview
     ttk::label $f.live.panes.details.loading -text {Preparing Dataset Preview…} -padding 12
@@ -80,7 +98,7 @@ proc ::GX::datasetPreviewLivePrimarySelected {} {
     # Existing preparation/cache owners admit native providers; the selection
     # widget never loads a renderer or creates a second provider registry.
     datasetPreviewLiveActivate [dict get $active id] 1
-    datasetPreviewLiveSetStatus {Preparing selected Preview; the previous successful view remains until preparation completes.}
+    datasetPreviewLiveSetStatus {Preparing selected Preview…}
 }
 proc ::GX::datasetPreviewLiveSelectionTip {choice} {
     if {![winfo exists $choice] || ![winfo exists [winfo parent $choice].reason]} return
@@ -136,9 +154,16 @@ proc ::GX::datasetPreviewLiveStandardTabs {id representation} {
     set panes {}
     if {[dict get $available native_model]} {$notebook add $notebook.plot -text Plot;lappend panes $notebook.plot}
     if {[dict get $available table]} {
-        foreach child [winfo children $notebook.table] {destroy $child}
-        if {![catch {datasetPreviewCreateTable $notebook.table.inspector $::GX::currentSession $id}]} {
-            pack $notebook.table.inspector -fill both -expand 1
+        set inspector $notebook.table.inspector
+        if {[winfo exists $inspector] &&
+            (![info exists ::GX::datasetPreviewPageState($inspector)] ||
+             [datasetPublicationV2DictDefault $::GX::datasetPreviewPageState($inspector) copy_source_identity {}] ne [dict get $representation source])} {
+            destroy $inspector
+        }
+        # Plot variants do not change the canonical table or its current page.
+        if {[winfo exists $inspector] ||
+            ![catch {datasetPreviewCreateTable $inspector $::GX::currentSession $id}]} {
+            pack $inspector -fill both -expand 1
             $notebook add $notebook.table -text Table;lappend panes $notebook.table
         }
     }
@@ -154,7 +179,11 @@ proc ::GX::datasetPreviewLiveStandardTabs {id representation} {
         pack $notebook.details.summary -fill x -anchor nw
         $notebook add $notebook.details -text Details;lappend panes $notebook.details
     }
-    if {$current in $panes && $current in $previous} {$notebook select $current} else {$notebook select [lindex $panes 0]}
+    if {$current in $panes && $current in $previous} {
+        $notebook select $current
+    } elseif {![info exists ::GX::ui(previewExtensionTabs)] || ![dict exists $::GX::ui(previewExtensionTabs) $current]} {
+        $notebook select [lindex $panes 0]
+    }
     return $context
 }
 proc ::GX::datasetPreviewLiveDestroyed {expected actual} {
@@ -163,9 +192,14 @@ proc ::GX::datasetPreviewLiveDestroyed {expected actual} {
 proc ::GX::datasetPreviewLiveRelease {{restore 1}} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
     incr epoch
+    _datasetPreviewLiveDropPending
+    if {[dict exists $active render_task] && [llength [info commands ::GX::PlotSourceWatch::cancelRender]]} {::GX::PlotSourceWatch::cancelRender [dict get $active render_task]}
     datasetPreviewGuiRelease
-    if {[dict exists $active key]} {datasetPreviewCacheCancel [dict get $active key]}
+    set requestKey [datasetPublicationV2DictDefault $active request_pending {}]
+    if {$requestKey ne {}} {datasetPreviewCacheCancel $requestKey}
     if {[dict exists $active subscription]} {datasetCatalogUnsubscribe [dict get $active subscription]}
+    if {[dict exists $active configuration_subscription]} {configurationUnsubscribe [dict get $active configuration_subscription]}
+    if {[dict exists $active catalog_after]} {after cancel [dict get $active catalog_after]}
     if {[info exists ::GX::ui(previewCacheWatch)]} {after cancel $::GX::ui(previewCacheWatch);unset ::GX::ui(previewCacheWatch)}
     native3DPreviewRelease .top.nb.preview.live.panes.plot
     set active {}
@@ -189,18 +223,30 @@ proc ::GX::datasetPreviewLiveRelease {{restore 1}} {
 proc ::GX::datasetPreviewLiveCancel {} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
     incr epoch
-    if {[dict exists $active key]} {datasetPreviewCacheCancel [dict get $active key]}
+    _datasetPreviewLiveDropPending
+    set requestKey [datasetPublicationV2DictDefault $active request_pending {}]
+    dict unset active request_pending
+    if {$requestKey ne {}} {datasetPreviewCacheCancel $requestKey}
+    if {[dict exists $active render_task] && [dict exists $::GX::PreviewLive::renderTasks [dict get $active render_task]]} {
+        set entry [dict get $::GX::PreviewLive::renderTasks [dict get $active render_task]]
+        if {[llength [info commands ::GX::PlotSourceWatch::cancelRender]]} {::GX::PlotSourceWatch::cancelRender [dict get $active render_task]}
+        dict unset active render_task
+        _datasetPreviewLiveRenderRestore $entry {Preparation cancelled.}
+        return
+    }
     if {[dict exists $active id] && [dict exists $active token] && ![datasetPreviewLiveRetainSelection [dict get $active id] [dict get $active token] $epoch]} return
-    datasetPreviewLiveSetStatus {Preparation cancelled; the last successful view is retained.}
+    _datasetPreviewLiveFailed {Preparation cancelled.}
 }
 proc ::GX::datasetPreviewLiveOptions {id} {
-    set options [datasetPreviewConfigurationRead $id]
-    set options [dict remove $options last_render version schema_identity types retained_visibility]
-    foreach axis {x y z} {if {[info exists ::GX::ui(previewMap,$axis)]} {dict set options $axis $::GX::ui(previewMap,$axis)}}
-    if {[info exists ::GX::ui(previewMap,filters)]} {dict set options selections $::GX::ui(previewMap,filters)}
-    if {[dict exists $::GX::PreviewLive::active primary_component]} {dict set options primary_component [dict get $::GX::PreviewLive::active primary_component]}
-    if {[dict exists $::GX::PreviewLive::active id] && [dict get $::GX::PreviewLive::active id] eq $id && [dict exists $::GX::PreviewLive::active source_window]} {
-        set request [dict get $::GX::PreviewLive::active source_window]
+    # Axis and filter controls already persist deliberate edits. Values filled
+    # automatically by a rendered plot, or left over from another Dataset's
+    # controls, must not become a new preparation request.
+    set options [_datasetPreviewConfiguredOptions $id]
+    set active $::GX::PreviewLive::active
+    if {[datasetPublicationV2DictDefault $active id {}] ne $id} {return $options}
+    if {[dict exists $active primary_component]} {dict set options primary_component [dict get $active primary_component]}
+    if {[dict exists $active source_window]} {
+        set request [dict get $active source_window]
         dict set options source_window $request
         dict set options x [dict get $request x_variable_id]
         dict set options y [dict get $request y_variable_id]
@@ -214,13 +260,22 @@ proc ::GX::datasetPreviewLiveWatchStamp {} {
     set md [datasetMetadataRead $::GX::currentSession $id]
     if {[dict exists $md curve_digitizer.source_dataset_id]} {lappend ids [dict get $md curve_digitizer.source_dataset_id]}
     if {[dict exists $active rendered_options processed_image dataset_id]} {lappend ids [dict get $active rendered_options processed_image dataset_id]}
+    dict set active watch_dependency_ids [lsort -unique $ids]
     set stamp {}
     foreach dependency [lsort -unique $ids] {
+        if {[set lock [_datasetLockRead $::GX::currentSession $dependency]] ne {}} {
+            lappend stamp $dependency [list locked [dict get $lock token]]
+            continue
+        }
         set state missing
         catch {
             set path [datasetResolvePath $::GX::currentSession $dependency]
             set state [datasetViewerStamp $dependency $path]
             lappend state metadata [datasetMetadataRead $::GX::currentSession $dependency]
+            if {[_interactiveDocumentCacheEnsure] &&
+                ![catch {::GX::NativeDocument::snapshotCache identity $path} witness]} {
+                lappend state file_identity $witness
+            }
         }
         lappend stamp $dependency $state
     }
@@ -229,6 +284,10 @@ proc ::GX::datasetPreviewLiveWatchStamp {} {
 }
 proc ::GX::datasetPreviewLiveCheck {{force 0}} {
     variable ::GX::PreviewLive::active
+    # The phased renderer already checks lifetime, source and key at every
+    # resume. A periodic observer must not rebuild its unfinished companions.
+    if {[dict exists $active render_task] &&
+        [_datasetPreviewLiveRenderCurrent [dict get $active render_task]]} return
     datasetPreviewGuiRefresh
     if {![dict exists $active rendered_key] || ![winfo exists .top.nb.preview.live]} return
     if {[catch {interactiveDocumentSessionToken} reason]} {
@@ -246,18 +305,21 @@ proc ::GX::datasetPreviewLiveCheck {{force 0}} {
     # current panes and their managed generation in that case. Session/token
     # checks above and source/provider/key invalidation below remain in force.
     set keyCurrent 0
-    if {![catch {set current [datasetPreviewCacheKey $id [dict get $active rendered_options]]}]} {
+    if {![catch {set current [datasetPreviewCacheKey $id [datasetPreviewLiveOptions $id]]}]} {
         set keyCurrent [expr {$current eq [dict get $active rendered_key]}]
     }
     if {$sameSource && $keyCurrent} return
-    if {[dict exists $active representation] && $sameSource} {
+    if {[dict exists $active representation] && $sameSource &&
+        ![_datasetPreviewLiveRetainedCurrent $id [dict get $active rendered_key]]} {
         set notebook .top.nb.preview.live.panes
         set windowId [winfo id $notebook]
         set owner [list [dict get $active id] [dict get $active token] $::GX::PreviewLive::epoch $reason]
         datasetPreviewLiveExtensionTabs $id [dict get $active representation]
         if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner]} return
     }
-    if {!$keyCurrent} {
+    if {$sameSource && !$keyCurrent} {
+        datasetPreviewLiveSetStatus {Previous render — Preview settings or renderer changed. Select Render to apply.}
+    } elseif {!$sameSource} {
         datasetPreviewLiveSetStatus {Previous render — scientific source or linked image changed. Select Render to refresh.}
         if {![datasetPublicationV2DictDefault $active stale_qualified 0]} {
             datasetDigitizerPreviewQualifyPrevious $id
@@ -275,58 +337,353 @@ proc ::GX::datasetPreviewLiveCheck {{force 0}} {
     }
 }
 proc ::GX::datasetPreviewLiveCatalogChanged {receipt} {
-    # Committed public publications invalidate presentation immediately. The
-    # common Preview observer covers external filesystem changes between events.
+    variable ::GX::PreviewLive::active
+    if {![dict exists $active id] || ![dict exists $active token]} return
+    set kind [dict get $receipt change_kind]
+    if {$kind eq {status}} {
+        set status [dict get [datasetCatalogSnapshot] projection_status]
+        if {$status in {unavailable needs_recovery}} {datasetPreviewLiveSetStatus "Retained prepared Preview — catalog $status. Use Refresh to reconcile current source."}
+        return
+    }
+    set affected [dict get $receipt dataset_ids]
+    set dependencies [concat [list [dict get $active id]] [datasetPublicationV2DictDefault $active watch_dependency_ids {}] [datasetPublicationV2DictDefault $active extension_dependency_ids {}]]
+    set relevant [expr {$kind in {session namespace groups providers resync} || ![llength $affected]}]
+    foreach id $dependencies {if {$id in $affected} {set relevant 1;break}}
+    if {!$relevant} return
+    datasetPreviewLiveScheduleCheck
+}
+proc ::GX::datasetPreviewLiveConfigurationChanged {id} {
+    # The existing Configuration owner also announces Module activation and
+    # presentation-policy changes. Coalesce its burst into one strict check.
+    datasetPreviewLiveScheduleCheck
+}
+proc ::GX::datasetPreviewLiveScheduleCheck {} {
+    variable ::GX::PreviewLive::active
+    if {![dict exists $active id] || ![dict exists $active token]} return
+    if {[dict exists $active catalog_after]} {after cancel [dict get $active catalog_after]}
+    # Commit notification must not include another full presentation guard pass
+    # in its transaction's Tk event. Scientific actions retain their own strict
+    # source checks; reconcile this view in the next owned event turn.
+    dict set active catalog_after [after 0 [list ::GX::_datasetPreviewLiveCatalogCheck [dict get $active id] [dict get $active token] $::GX::PreviewLive::epoch]]
+}
+proc ::GX::_datasetPreviewLiveCatalogCheck {id token generation} {
+    if {![datasetPreviewLiveRecoveryCurrent $id $token $generation]} return
+    dict unset ::GX::PreviewLive::active catalog_after
     datasetPreviewLiveCheck 1
+}
+# The public adoption helper remains synchronous. Only the GUI's private
+# dispatcher phases its existing presentation owners across Tk event turns.
+proc ::GX::_datasetPreviewLiveRenderCurrent {task} {
+    variable ::GX::PreviewLive::renderTasks
+    if {![dict exists $renderTasks $task]} {return 0}
+    set entry [dict get $renderTasks $task]
+    expr {[datasetPreviewLiveRecoveryCurrent [dict get $entry id] [dict get $entry token] [dict get $entry generation]] &&
+        [dict exists $::GX::PreviewLive::active render_task] && [dict get $::GX::PreviewLive::active render_task] eq $task}
+}
+proc ::GX::_datasetPreviewLiveRenderResume {task} {
+    if {[llength [info commands $task]]} {$task}
+}
+proc ::GX::_datasetPreviewLiveRenderWitness {id result} {
+    variable ::GX::PreviewLive::active
+    # Ordinary local plots can reuse the already verified key between UI
+    # phases while its source, configuration and module inputs still match.
+    # Linked images and specialized previews keep the full validation path.
+    if {[dict get $result kind] ne {native2d} || [datasetPublicationV2DictDefault $result digitizer {}] ne {} ||
+        [datasetPublicationV2DictDefault $result native_provider {}] ne {} || [dict exists $result options processed_image] ||
+        [datasetProviderFor $id] eq {remote} || [llength [dict get $result source]] != 6} {return {}}
+    set session $::GX::currentSession
+    if {[set lock [_datasetLockRead $session $id]] ne {}} {
+        set witness [list locked [dict get $lock token]]
+    } else {
+        set paths [list [datasetResolvePath $session $id] [datasetRegistryPath $session] \
+            [lindex [_datasetMetadataPath $session $id] 1] [file join $session metadata manifest.ini]]
+        set witness [_datasetPreviewFileWitness $paths 1]
+    }
+    if {$witness eq {}} {return {}}
+    return [list $witness [datasetVariableSchemaV3 $id] [datasetPreviewProviderIdentity $id] \
+        [lsort -stride 2 [array get ::GX::previewSettings]] \
+        [datasetPublicationV2DictDefault $active primary_component {}] [datasetPublicationV2DictDefault $active source_window {}]]
+}
+proc ::GX::_datasetPreviewLiveRenderYield {} {
+    variable ::GX::PreviewLive::renderTasks
+    set task [info coroutine]
+    if {$task eq {} || ![dict exists $renderTasks $task]} return
+    if {![_datasetPreviewLiveRenderCurrent $task]} {error {Preview presentation cancelled}}
+    after 0 [list ::GX::_datasetPreviewLiveRenderResume $task]
+    yield
+    if {![_datasetPreviewLiveRenderCurrent $task]} {error {Preview presentation cancelled}}
+    set entry [dict get $renderTasks $task];set result [dict get $entry result]
+    if {![datasetPublicationV2DictDefault $result current 1]} return
+    set id [dict get $entry id]
+    set witness {}
+    catch {set witness [_datasetPreviewLiveRenderWitness $id $result]}
+    if {$witness ne {} && [datasetPublicationV2DictDefault $entry witness {}] eq $witness} return
+    if {[dict get $result source] ne [datasetPreviewCacheSource $id] ||
+        [dict get $result key] ne [datasetPreviewCacheKey $id [datasetPreviewLiveOptions $id]]} {
+        error {Preview source or settings changed during presentation}
+    }
+    dict set renderTasks $task witness $witness
+}
+proc ::GX::_datasetPreviewLiveRenderStart {id result cacheHit generation {persist 0} {statusAfter {}} {requestKey {}}} {
+    variable ::GX::PreviewLive::renderTasks;variable ::GX::PreviewLive::renderSerial
+    set task ::GX::PreviewLive::render[incr renderSerial]
+    set previous [datasetPublicationV2DictDefault $::GX::PreviewLive::active representation {}]
+    if {$persist && $cacheHit && [_datasetPreviewLiveReadOnlyRestore $id $result]} {set persist 0}
+    dict set renderTasks $task [dict create id $id token [interactiveDocumentSessionToken] generation $generation result $result previous $previous persist $persist status_after $statusAfter request_key $requestKey cache_hit $cacheHit]
+    dict set ::GX::PreviewLive::active render_task $task
+    if {$statusAfter ne {}} {datasetPreviewLiveSetStatus $statusAfter
+    } elseif {[datasetPublicationV2DictDefault $result current 1]} {
+        datasetPreviewLiveSetStatus {Rendering prepared source-verified Dataset Preview…}
+    } else {datasetPreviewLiveSetStatus {Restoring the previous Dataset Preview while current preparation continues…}}
+    coroutine $task ::GX::_datasetPreviewLiveRenderTask $task $result $cacheHit
+}
+proc ::GX::_datasetPreviewLiveReadOnlyRestore {id result} {
+    if {[dict get $result kind] ne {native2d} || [datasetProviderFor $id] eq {remote} ||
+        [datasetPublicationV2DictDefault $result native_provider {}] ne {} ||
+        [datasetPublicationV2DictDefault $result digitizer {}] ne {}} {return 0}
+    dict for {host record} $::GX::PreviewCpp::mounts {
+        if {[dict exists $record editor]} {return 0}
+    }
+    # Ordinary axis and filter choices are already persisted by their
+    # editors. A receipt is still needed for a source window or provider
+    # selection, including when a new render clears one from the last view.
+    set saved [datasetPreviewConfigurationRead $id]
+    foreach field {source_window primary_component processed_image} {
+        if {[dict exists $result options $field] || [dict exists $saved last_render options $field]} {return 0}
+    }
+    return 1
+}
+proc ::GX::_datasetPreviewLiveRenderRestore {entry message} {
+    set previous [dict get $entry previous]
+    if {$previous eq {}} {_datasetPreviewLiveFailed $message;return}
+    # A previous observation may be displayed after source/settings changed,
+    # but it cannot acquire a current source receipt or live scientific guards.
+    set id [dict get $entry id]
+    if {[catch {datasetPreviewCacheSource $id} source] || $source ne [dict get $previous source] ||
+        [catch {datasetPreviewCacheKey $id [datasetPreviewLiveOptions $id]} key] || $key ne [dict get $previous key]} {
+        dict set previous current 0
+    }
+    _datasetPreviewLiveRenderStart $id $previous 1 $::GX::PreviewLive::epoch 0 $message
+}
+proc ::GX::_datasetPreviewLiveRenderTask {task result cacheHit} {
+    variable ::GX::PreviewLive::renderTasks
+    set entry [dict get $renderTasks $task];set id [dict get $entry id]
+    set failed [catch {datasetPreviewLiveAdopt $id $result $cacheHit} reason]
+    set current [_datasetPreviewLiveRenderCurrent $task]
+    if {$current && [dict get $entry request_key] ne {}} {
+        # Restoring an old frame must not replace the live preparation key:
+        # Cancel and progress continue to address the new generation's Job.
+        dict set ::GX::PreviewLive::active key [dict get $entry request_key]
+    }
+    dict unset renderTasks $task
+    if {$current} {dict unset ::GX::PreviewLive::active render_task}
+    if {!$current} return
+    if {$failed} {
+        if {[dict get $entry previous] eq {}} {_datasetPreviewLiveFailed "Preview unavailable: $reason" error
+        } elseif {[dict get $entry status_after] eq {}} {_datasetPreviewLiveRenderRestore $entry "Preview unavailable: $reason"
+        } else {datasetPreviewLiveSetStatus [dict get $entry status_after]}
+        return
+    }
+    if {[dict get $entry status_after] ne {}} {datasetPreviewLiveSetStatus [dict get $entry status_after]}
+}
+proc ::GX::_datasetPreviewLiveRetainedCurrent {id key} {
+    variable ::GX::PreviewLive::active
+    if {[datasetPublicationV2DictDefault $active source_watch_pending 0] || [datasetPublicationV2DictDefault $active source_watch_failed 0]} {return 0}
+    if {![dict exists $active rendered_key] || [dict get $active rendered_key] ne $key ||
+        ![datasetPublicationV2DictDefault $active extension_complete 0] ||
+        ![dict exists $active extension_gui_hosts] || ![dict exists $active extension_panes] ||
+        ![winfo exists .top.nb.preview.live.panes.plot.retainedXY]} {return 0}
+    if {[catch {datasetPreviewProviderIdentity $id} identity] ||
+        ![dict exists $active extensions_identity] || [dict get $active extensions_identity] ne $identity} {return 0}
+    foreach pane [dict get $active extension_panes] {if {![winfo exists $pane]} {return 0}}
+    foreach host [dict get $active extension_gui_hosts] {
+        if {[catch {_datasetPreviewGuiRequire $host}]} {return 0}
+    }
+    return 1
+}
+proc ::GX::_datasetPreviewLiveDropPending {} {
+    variable ::GX::PreviewLive::active
+    if {[dict exists $active admission_after]} {after cancel [dict get $active admission_after]}
+    dict unset active admission_after
+    dict unset active pending_admission
+}
+proc ::GX::_datasetPreviewLiveAdmissionCount {token} {
+    variable ::GX::PreviewLive::admissionToken
+    variable ::GX::PreviewLive::admittingKeys
+    if {$token ne $admissionToken} {set admissionToken $token;set admittingKeys {}}
+    dict for {key value} $admittingKeys {
+        set status [datasetPreviewCacheStatus $key]
+        if {[dict get $status status] ne {preparing} || [dict get $status job_id] ne {}} {
+            dict unset admittingKeys $key
+        }
+    }
+    return [dict size $admittingKeys]
+}
+proc ::GX::_datasetPreviewLiveAdmit {key id options callback browser needsSlot} {
+    variable ::GX::PreviewLive::active
+    set token [dict get $browser token]
+    set generation [dict get $browser generation]
+    if {$generation != $::GX::PreviewLive::epoch || [dict get $active id] ne $id ||
+        [dict get $active token] ne $token || [interactiveDocumentSessionToken] ne $token} {
+        error {Preview selection changed before admission}
+    }
+    if {[_datasetPreviewLiveHasCapacity $key $token $needsSlot]} {return 1}
+    _datasetPreviewLiveDropPending
+    dict set browser expected_key $key
+    dict set active pending_admission [list $key $id $options $callback $browser $needsSlot]
+    dict set active admission_after [after 200 [list ::GX::_datasetPreviewLiveResumeAdmission $generation]]
+    datasetPreviewLiveSetStatus {Waiting for earlier Preview preparation. You can cancel or select another Dataset.}
+    return 0
+}
+proc ::GX::_datasetPreviewLiveHasCapacity {key token needsSlot} {
+    set count [_datasetPreviewLiveAdmissionCount $token]
+    switch -- [_datasetPreviewCacheTaskScope $key $token] {
+        join {return 1}
+        foreign - cancelled {return 0}
+        default {return [expr {!$needsSlot || $count < 2}]}
+    }
+}
+proc ::GX::_datasetPreviewLiveResumeAdmission {generation} {
+    variable ::GX::PreviewLive::active
+    if {$generation != $::GX::PreviewLive::epoch || ![dict exists $active pending_admission]} return
+    dict unset active admission_after
+    lassign [dict get $active pending_admission] key id options callback browser needsSlot
+    set token [dict get $browser token]
+    if {[catch {interactiveDocumentSessionToken} current] || $current ne $token ||
+        [dict get $active id] ne $id || [dict get $active token] ne $token} {
+        _datasetPreviewLiveDropPending
+        return
+    }
+    # Inspect only in-process request state while the foreground intent waits.
+    # A previous Session can have the same immutable cache key on reopening.
+    if {![_datasetPreviewLiveHasCapacity $key $token $needsSlot]} {
+        dict set active admission_after [after 200 [list ::GX::_datasetPreviewLiveResumeAdmission $generation]]
+        return
+    }
+    dict unset active pending_admission
+    set actual [_datasetPreviewLiveRequest $id $options $callback $browser]
+    if {$generation != $::GX::PreviewLive::epoch || $actual eq {}} return
+    dict set active key $actual
+    if {[dict exists $active render_task] && [dict exists $::GX::PreviewLive::renderTasks [dict get $active render_task]]} {
+        dict set ::GX::PreviewLive::renderTasks [dict get $active render_task] request_key $actual
+    }
+}
+proc ::GX::_datasetPreviewLiveRequest {id options callback browser} {
+    variable ::GX::PreviewLive::admittingKeys
+    if {[catch {set key [_datasetPreviewCacheRequest $id $options $callback $browser]} reason]} {
+        dict unset ::GX::PreviewLive::active request_pending
+        _datasetPreviewLiveFailed "Preview unavailable: $reason" error
+        return {}
+    }
+    if {$key ne {}} {
+        set status [datasetPreviewCacheStatus $key]
+        if {[dict get $status status] eq {preparing} && [dict get $status execution_kind] eq {durable_job} &&
+            [dict get $status job_id] eq {}} {dict set admittingKeys $key 1}
+    }
+    return $key
 }
 proc ::GX::datasetPreviewLiveActivate {id {explicit 0} {sourceRequest {}}} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
-    if {[dict get [datasetViewerDescribe $id] target] ne {scientific} && [winfo exists .top.nb.preview.mapping]} {grid remove .top.nb.preview.mapping}
     if {[catch {interactiveDocumentSessionToken} token]} {
         datasetPreviewLiveSetStatus "Preview unavailable: $token Reopen the Session to retry."
         return
     }
-    set restoreOptions {}
     if {[dict exists $active id] && [dict get $active id] eq $id && [dict get $active token] eq $token && !$explicit} {
+        # A retained observation reconciles through its existing strict watch
+        # and Source owners. Repeating first-admission Describe here can throw
+        # a legitimate SHA refusal out of an asynchronous catalog callback.
         datasetPreviewLiveCheck 1
         return
     }
-    if {![dict exists $active id] || [dict get $active id] ne $id || [dict get $active token] ne $token} {
+    set newView [expr {![dict exists $active id] || [dict get $active id] ne $id || [dict get $active token] ne $token}]
+    if {$newView} {
         # Retire the previous presentation through the common owner, including
         # its legacy signature/watch. A legacy timer must not cancel this new
         # managed representation after its first activation.
         datasetPreviewStop
-        set active [dict create id $id token $token source [datasetPreviewCacheSource $id]]
+        set active [dict create id $id token $token]
         dict set active subscription [datasetCatalogSubscribe ::GX::datasetPreviewLiveCatalogChanged]
-        set ::GX::ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]
+        dict set active configuration_subscription [configurationSubscribe ::GX::datasetPreviewLiveConfigurationChanged]
         datasetPreviewLiveShell
         set w .top.nb.preview.txt;$w configure -state normal;$w delete 1.0 end;$w insert end "Dataset: $id\nPreparing scientific data through a managed CORE Job. The GUI remains available.\n";$w configure -state disabled
-        set saved [datasetPreviewConfigurationRead $id]
-        if {[dict exists $saved last_render key]} {
-            set restoreOptions [dict get $saved last_render options]
-            set prior [datasetPreviewCacheRead $id [dict get $saved last_render key] 1]
-            if {$prior ne {}} {
-                datasetPreviewLiveAdopt $id $prior 1
-                if {![dict get $prior current] || [datasetField $id storage_provider {}] eq "remote"} {
-                    set generation [incr epoch]
-                    dict set active key [datasetPreviewCacheRequest $id [dict get $prior options] [list ::GX::_datasetPreviewLiveReady $id $token $generation 0]]
-                }
-                return
-            }
+    }
+    if {[catch {datasetViewerDescribe $id} description]} {
+        _datasetPreviewLiveFailed "Preview unavailable: $description" error
+        return
+    }
+    if {[dict get $description target] ne {scientific} && [winfo exists .top.nb.preview.mapping]} {grid remove .top.nb.preview.mapping}
+    if {$newView} {
+        if {$sourceRequest eq {} && [_datasetPreviewLiveSourceGui $id $token]} {
+            # Independent previews bind directly to the Dataset. Start the
+            # generic scientific Job only when the Standard pane is requested.
+            dict set active deferred_standard 1
+            set notebook .top.nb.preview.live.panes
+            $notebook tab $notebook.details -text Standard
+            datasetPreviewLiveSetStatus {Select Standard to prepare its Plot and Table.}
+            return
         }
+        if {$sourceRequest eq {}} {_datasetPreviewLiveRestoreSelection $id}
     }
     if {$sourceRequest ne {}} {dict set active source_window [_datasetPreviewSourceRequestNormalize $id $sourceRequest]}
-    set options [expr {$explicit?[datasetPreviewLiveOptions $id]:$restoreOptions}]
-    if {$explicit} {dict set active source [datasetPreviewCacheSource $id]}
-    set generation [incr epoch]
+    dict unset active deferred_standard
+    if {[catch {
+        set options [datasetPreviewLiveOptions $id]
+        set requestedKey [datasetPreviewCacheKey $id $options]
+    } reason]} {
+        _datasetPreviewLiveFailed "Preview unavailable: $reason" error
+        return
+    }
+    if {[datasetPublicationV2DictDefault $active request_pending {}] eq $requestedKey} {return}
+    dict unset active standard_retry
+    set retry .top.nb.preview.live.panes.details.retry
+    if {[winfo exists $retry]} {destroy $retry}
+    # An identical scientific request retains the same presentation lifetime.
+    # Advancing its epoch would invalidate the guards of retained companions.
+    set sameGeneration 0
+    if {$explicit} {set sameGeneration [_datasetPreviewLiveRetainedCurrent $id $requestedKey]}
+    if {$sameGeneration && [datasetProviderFor $id] ne {remote} &&
+        ([_datasetLockRead $::GX::currentSession $id] ne {} ||
+         [file isfile [file join [datasetPreviewCachePath $::GX::currentSession $requestedKey] representation.tcldict]])} {
+        datasetPreviewLiveSetStatus {Session cache hit — source-verified retained Preview}
+        return
+    }
+    set generation [expr {$sameGeneration ? $epoch : [incr epoch]}]
+    _datasetPreviewLiveDropPending
+    dict unset active request_pending
+    if {[datasetProviderFor $id] ne {remote} &&
+        ![catch {datasetPreviewCacheRead $id $requestedKey} retained] && $retained ne {}} {
+        # A local disk hit already has a verified representation. Begin
+        # adoption directly so neither the job path nor a duplicate cache
+        # read is needed.
+        dict set active key $requestedKey
+        _datasetPreviewLiveRenderStart $id $retained 1 $generation 1
+        return
+    }
     datasetPreviewLiveSetStatus {Preparing source-verified Preview in CORE Job Supervisor…}
-    dict set active key [datasetPreviewCacheRequest $id $options [list ::GX::_datasetPreviewLiveReady $id $token $generation $explicit]]
+    dict set active request_pending $requestedKey
+    set requestKey [_datasetPreviewLiveRequest $id $options [list ::GX::_datasetPreviewLiveReady $id $token $generation $explicit] [dict create token $token generation $generation expected_key $requestedKey]]
+    if {$requestKey ne {}} {dict set active key $requestKey}
+}
+proc ::GX::_datasetPreviewLiveRestoreSelection {id} {
+    variable ::GX::PreviewLive::active
+    set saved [datasetPreviewConfigurationRead $id]
+    if {[dict exists $saved last_render options primary_component]} {
+        dict set active primary_component [dict get $saved last_render options primary_component]
+    }
+    if {![dict exists $saved last_render options source_window] ||
+        [catch {_datasetPreviewSourceRequestNormalize $id [dict get $saved last_render options source_window]} window]} return
+    foreach {axis field} {x x_variable_id y y_variable_id} {
+        if {[dict exists $saved $axis] && [dict get $saved $axis] ne [dict get $window $field]} return
+    }
+    dict set active source_window $window
 }
 proc ::GX::_datasetPreviewLivePersistReceipt {id token result} {
     set session $::GX::currentSession
+    if {[_datasetLockRead $session $id] ne {}} {return 1}
     if {![datasetAuthorityActive $session]} {
         return [datasetAuthorityTransaction $session ::GX::_datasetPreviewLivePersistReceipt $id $token $result]
     }
+    if {$::GX::DatasetPrivate::activeContext ne {}} {error {Preview receipt acknowledgement belongs to CORE}}
     # Receipt persistence never materializes automatically discovered scientific
     # controls. Recheck the actual preparation identity after widget adoption.
     if {$token ne [interactiveDocumentSessionToken] ||
@@ -340,49 +697,220 @@ proc ::GX::_datasetPreviewLivePersistReceipt {id token result} {
     dict set saved version 1
     dict set saved last_render [dict create key [dict get $result key] options [dict get $result options]]
     if {$saved eq $previous} {return 1}
-    set before [datasetRevisionToken $id $session]
+    # Revision/payload observations only acknowledge compiled read-only editor
+    # panes. Ordinary Plot and digitizer companions have no such editor: do not
+    # perform three unused scientific observations on the Tcl/Tk event loop.
+    set acknowledgeEditor 0
+    dict for {host record} $::GX::PreviewCpp::mounts {
+        if {[dict exists $record editor]} {set acknowledgeEditor 1;break}
+    }
+    if {$acknowledgeEditor} {set before [datasetRevisionToken $id $session]}
     _datasetFrameworkMetadataUpdate $session $id [dict create dataset_preview $saved]
-    set after [datasetRevisionToken $id $session]
+    if {$acknowledgeEditor} {set after [datasetRevisionToken $id $session]}
     # The successful view was mounted before this CORE-owned private receipt
     # commit. Acknowledge only that exact transaction in current readonly panes;
     # foreign stale baselines and editable drafts keep their full revision guard.
-    _previewCppReceiptCommitted $id $token $before $after [dict get [sessionInspectionDatasetPayload $id] sha256]
+    if {$acknowledgeEditor} {_previewCppReceiptCommitted $id $token $before $after [dict get [sessionInspectionDatasetPayload $id] sha256]}
     return 1
 }
 proc ::GX::_datasetPreviewLiveReady {id token generation explicit response} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
-    if {$generation!=$epoch || ![dict exists $active id] || [dict get $active id] ne $id || ![winfo exists .top.nb.preview.live]} return
+    if {$generation!=$epoch || ![dict exists $active id] || [dict get $active id] ne $id ||
+        [catch {winfo exists .top.nb.preview.live} live] || !$live} return
     if {[catch {interactiveDocumentSessionToken} current]} {
         datasetPreviewLiveSetStatus "Preview unavailable: $current Reopen the Session to retry."
         return
     }
     if {$token ne $current} return
     if {[dict get $response status] eq "preparing"} {datasetPreviewLiveSetStatus "Preview preparation: [dict get $response state] — scientific data remain in CORE";return}
-    if {[dict get $response status] ne "ready"} {if {![datasetPreviewLiveRetainSelection $id $token $generation]} return;datasetPreviewLiveSetStatus "Preview unavailable: [dict get $response message] The previous successful view is retained.";return}
-    if {[catch {datasetPreviewCacheRead $id [dict get $response key]} result]} {
+    dict unset active request_pending
+    if {[dict get $response status] ne "ready"} {
+        if {![datasetPreviewLiveRetainSelection $id $token $generation]} return
+        _datasetPreviewLiveFailed "Preview unavailable: [dict get $response message]" error
+        return
+    }
+    if {[catch {
+        set result [datasetPreviewCacheRead $id [dict get $response key]]
+        if {$result ne {} && [datasetPreviewCacheKey $id [datasetPreviewLiveOptions $id]] ne [dict get $result key]} {
+            error {Preview settings changed. Select Render to apply them.}
+        }
+    } reason]} {
         # Ready means preparation finished, not that the source is still
         # available at this callback. Keep strict read errors local to this
         # asynchronous consumer, just as for later widget admission errors.
         if {![datasetPreviewLiveRetainSelection $id $token $generation]} return
-        datasetPreviewLiveSetStatus "Preview unavailable: $result Select Render to retry."
+        _datasetPreviewLiveFailed "Preview unavailable: $reason" error
         return
     }
-    if {$result eq {}} {if {![datasetPreviewLiveRetainSelection $id $token $generation]} return;datasetPreviewLiveSetStatus {Source changed or prepared Preview failed integrity validation; Render again.};return}
-    if {[catch {datasetPreviewLiveAdopt $id $result [dict get $response cache_hit]} reason]} {
-        # A prepared source can change between cache admission and widget
-        # admission. Report this asynchronous failure without publishing it as
-        # the last render or surfacing a repeated Tk background exception.
+    if {$result eq {}} {
         if {![datasetPreviewLiveRetainSelection $id $token $generation]} return
-        datasetPreviewLiveSetStatus "Preview unavailable: $reason Select Render to retry."
+        _datasetPreviewLiveFailed {The prepared Preview is unavailable or no longer matches the current request.} error
         return
     }
-    if {$generation!=$epoch || ![dict exists $active id] || [dict get $active id] ne $id || [dict get $active token] ne $token} return
-    if {[datasetPublicationV2DictDefault $result current 1]} {
-        if {[catch {_datasetPreviewLivePersistReceipt $id $token $result} persisted] || !$persisted} {
-            datasetPreviewLiveSetStatus {The prepared view is retained; its saved render receipt was not updated. Select Render to refresh.}
-        }
+    # A verified cache hit with the same scientific key already owns this
+    # geometry and its presentation controls. Keep the existing Plot, source
+    # overlay, companion panes and selected tab instead of rebuilding them.
+    set retainedPlot .top.nb.preview.live.panes.plot.retainedXY
+    if {[dict get $response cache_hit] && [dict get $result current] &&
+        [dict exists $active rendered_key] && [dict get $active rendered_key] eq [dict get $result key] &&
+        [dict exists $active representation source] && [dict get $active representation source] eq [dict get $result source] &&
+        [dict exists $result native_model] && [winfo exists $retainedPlot] &&
+        [_datasetPreviewLiveRetainedCurrent $id [dict get $result key]]} {
+        datasetPreviewLiveSetStatus {Session cache hit — source-verified retained Preview}
+        return
+    }
+    _datasetPreviewLiveRenderStart $id $result [dict get $response cache_hit] $generation 1
+}
+
+# Bookkeeping commits use the existing fixed worker and Dataset authority.
+# Scientific generation/Jobs keep their original routes and visible progress.
+proc ::GX::_datasetPreviewReceiptEnqueue {id token generation result {compiledEditor 0}} {
+    variable ::GX::PreviewLive::receiptPending;variable ::GX::PreviewLive::receiptHook
+    if {[interactiveDocumentSessionToken] ne $token} {error {Preview receipt belongs to a previous Session lifetime}}
+    set session $::GX::currentSession
+    set instance $::GX::DocumentSessionScope::identity
+    set slot [list $instance $id]
+    set saved [datasetPreviewConfigurationRead $id]
+    if {[datasetPublicationV2DictDefault $saved last_render {}] eq
+        [dict create key [dict get $result key] options [dict get $result options]]} {return}
+    set activation [_datasetPreviewActivationSnapshot]
+    dict set receiptPending $slot [dict create session $session session_instance $instance id $id token $token generation $generation key [dict get $result key] options [dict get $result options] expected_saved $saved preview_activation $activation]
+    if {$compiledEditor} {
+        dict set receiptPending $slot compiled_editor 1
+        dict set receiptPending $slot prepared_result $result
+    }
+    if {!$receiptHook && [winfo exists .]} {
+        bind . <Destroy> +[list ::GX::_datasetPreviewReceiptShutdown %W]
+        set receiptHook 1
+    }
+    _datasetPreviewReceiptNext
+}
+proc ::GX::_datasetPreviewReceiptNext {} {
+    variable ::GX::PreviewLive::receiptPending;variable ::GX::PreviewLive::receiptActive
+    if {$receiptActive ne {} || $::GX::PreviewLive::receiptCompiledActive ne {} || ![dict size $receiptPending]} return
+    set slot {}
+    dict for {candidate entry} $receiptPending {
+        if {[llength [info commands ::GX::MetadataUi::receiptHeld]] &&
+            [::GX::MetadataUi::receiptHeld [dict get $entry session] [dict get $entry id]]} continue
+        set slot $candidate;break
+    }
+    # A live User draft holds only matching bookkeeping, never a scientific
+    # lease. Its original Save/Cancel destruction callback resumes this queue.
+    if {$slot eq {}} return
+    set entry [dict get $receiptPending $slot];dict unset receiptPending $slot
+    set receiptActive [dict create slot $slot entry $entry request {}]
+    if {[datasetPublicationV2DictDefault $entry compiled_editor 0] &&
+        [datasetPreviewLiveRecoveryCurrent [dict get $entry id] [dict get $entry token] [dict get $entry generation]]} {
+        dict set receiptActive inline_compiled 1
+        set ok [expr {![catch {set persisted [_datasetPreviewReceiptRunCompiled [dict get $entry id] [dict get $entry token] [dict get $entry prepared_result]]} reason]}]
+        if {$ok} {
+            set response [dict create ok 1 result [dict create dataset_id [dict get $entry id] key [dict get $entry key] persisted $persisted can_rebase 0]]
+        } else {set response [dict create ok 0 error $reason]}
+        _datasetPreviewReceiptDone $slot $entry $response
+        return
+    }
+    set payload [dict create schema gxtxt.preview_receipt_worker.v1 session [dict get $entry session] session_instance [dict get $entry session_instance] dataset_id [dict get $entry id] options [dict get $entry options] expected_key [dict get $entry key] expected_saved [dict get $entry expected_saved] preview_activation [dict get $entry preview_activation]]
+    if {[catch {
+        if {[string bytelength $payload]>1048576} {error {Preview receipt request exceeds1MiB}}
+        set command [list [auto_execok tclsh] [file join $::GX::scriptDir core tcl dataset_preview_worker_v1.tcl] $::GX::scriptDir]
+        # No UI lifetime or kill timer: once accepted, an atomic metadata commit
+        # must finish/recover through its owner even when the window closes.
+        set request [scriptJobAsync $command $payload [list ::GX::_datasetPreviewReceiptDone $slot $entry] {timeout_ms 0 max_bytes 2097152 process_group 0 ui_lifetime 0 separate_stderr 1 label {Dataset Preview receipt persistence}}]
+        dict set receiptActive request $request
+    } reason]} {
+        after 0 [list ::GX::_datasetPreviewReceiptDone $slot $entry [dict create ok 0 error $reason]]
     }
 }
+proc ::GX::_datasetPreviewReceiptDone {slot entry response} {
+    variable ::GX::PreviewLive::receiptPending;variable ::GX::PreviewLive::receiptActive
+    variable ::GX::PreviewLive::receiptWake
+    if {$receiptActive eq {} || [dict get $receiptActive slot] ne $slot || [dict get $receiptActive entry] ne $entry} return
+    set receiptActive {}
+    set failed [expr {![dict exists $response ok] || ![dict get $response ok]}]
+    if {!$failed} {
+        if {[catch {
+            set result [dict get $response result]
+            if {[dict get $result dataset_id] ne [dict get $entry id] || [dict get $result key] ne [dict get $entry key]} {error {Preview receipt worker returned another Dataset or key}}
+            set persisted [dict get $result persisted]
+            if {$persisted && [datasetPublicationV2DictDefault $result can_rebase 1] && [dict exists $receiptPending $slot] &&
+                [dict get $receiptPending $slot expected_saved] eq [dict get $result saved_before]} {
+                # Only this actor's verified exact postimage may rebase a newer
+                # accepted request. Foreign preferences never become our pin.
+                dict set receiptPending $slot expected_saved [dict get $result saved_after]
+            }
+        } reason]} {set failed 1}
+    } else {set reason [datasetPublicationV2DictDefault $response error {Preview receipt persistence failed}]}
+    if {($failed || !$persisted) && [datasetPreviewLiveRecoveryCurrent [dict get $entry id] [dict get $entry token] [dict get $entry generation]]} {
+        datasetPreviewLiveSetStatus {The prepared view is retained; its saved render receipt was not updated. Select Render to refresh.}
+    }
+    incr receiptWake
+    if {![winfo exists .]} {_datasetPreviewReceiptShutdown .
+    } else {after 0 ::GX::_datasetPreviewReceiptNext}
+}
+proc ::GX::_datasetPreviewReceiptRunCompiled {id token result} {
+    variable ::GX::PreviewLive::receiptCompiledActive;variable ::GX::PreviewLive::receiptWake;variable ::GX::PreviewLive::receiptActive
+    if {$receiptCompiledActive ne {}} {error {A compiled Preview acknowledgement is already pending}}
+    set receiptCompiledActive [dict create session $::GX::currentSession id $id]
+    try {return [_datasetPreviewLivePersistReceipt $id $token $result]} finally {
+        set receiptCompiledActive {};incr receiptWake
+        if {![winfo exists .]} {
+            if {$receiptActive eq {} || ![dict exists $receiptActive inline_compiled]} {_datasetPreviewReceiptShutdown .}
+        } else {after 0 ::GX::_datasetPreviewReceiptNext}
+    }
+}
+proc ::GX::_datasetPreviewReceiptShutdown {actual} {
+    variable ::GX::PreviewLive::receiptPending;variable ::GX::PreviewLive::receiptActive
+    variable ::GX::PreviewLive::receiptClosing;variable ::GX::PreviewLive::receiptWake
+    variable ::GX::PreviewLive::receiptAuthorityTrace
+    if {$actual ne {.} || $receiptClosing || ($receiptActive eq {} && ![dict size $receiptPending])} return
+    # Never wait on the synchronous acknowledgement's own suspended stack.
+    # Its finally block drains accepted queued receipts after releasing it.
+    if {$::GX::PreviewLive::receiptCompiledActive ne {}} return
+    if {[datasetAuthorityActive]} {
+        # A nested GUI close cannot wait while its foreground stack owns the
+        # Dataset lock. Resume only after the existing authority clears it.
+        if {!$receiptAuthorityTrace} {
+            trace add variable ::GX::datasetAuthorityChannel write ::GX::_datasetPreviewReceiptAuthorityReleased
+            set receiptAuthorityTrace 1
+        }
+        return
+    }
+    # The window is already gone. Drain accepted bookkeeping in the existing
+    # event loop so a newer coalesced receipt survives ordinary GUI closure.
+    # No new UI action or scientific computation is admitted here.
+    set receiptClosing 1
+    while {$receiptActive ne {} || [dict size $receiptPending]} {
+        _datasetPreviewReceiptNext
+        if {$receiptActive ne {} || [dict size $receiptPending]} {vwait ::GX::PreviewLive::receiptWake}
+    }
+}
+proc ::GX::_datasetPreviewReceiptAuthorityReleased {args} {
+    if {[datasetAuthorityActive]} return
+    trace remove variable ::GX::datasetAuthorityChannel write ::GX::_datasetPreviewReceiptAuthorityReleased
+    set ::GX::PreviewLive::receiptAuthorityTrace 0
+    _datasetPreviewReceiptShutdown .
+}
+proc ::GX::_datasetPreviewLivePersistLater {id token generation result} {
+    if {![datasetPreviewLiveRecoveryCurrent $id $token $generation]} return
+    set compiledEditor 0
+    dict for {host record} $::GX::PreviewCpp::mounts {if {[dict exists $record editor]} {set compiledEditor 1;break}}
+    if {$compiledEditor} {
+        if {[llength [info commands ::GX::MetadataUi::receiptHeld]] &&
+            [::GX::MetadataUi::receiptHeld $::GX::currentSession $id]} {
+            if {[catch {_datasetPreviewReceiptEnqueue $id $token $generation $result 1} reason]} {
+                datasetPreviewLiveSetStatus {The prepared view is retained; its saved render receipt was not updated. Select Render to refresh.}
+            }
+            return
+        }
+        # Compiled editor acknowledgement retains its exact original UI owner.
+        if {[catch {_datasetPreviewReceiptRunCompiled $id $token $result} persisted] || !$persisted} {
+            if {[datasetPreviewLiveRecoveryCurrent $id $token $generation]} {datasetPreviewLiveSetStatus {The prepared view is retained; its saved render receipt was not updated. Select Render to refresh.}}
+        }
+    } elseif {[catch {_datasetPreviewReceiptEnqueue $id $token $generation $result} reason]} {
+        if {[datasetPreviewLiveRecoveryCurrent $id $token $generation]} {datasetPreviewLiveSetStatus {The prepared view is retained; its saved render receipt was not updated. Select Render to refresh.}}
+    }
+}
+
 proc ::GX::datasetPreviewLiveRecoveryCurrent {id token generation} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
     expr {$generation==$epoch && [dict exists $active id] && [dict exists $active token] && [dict get $active id] eq $id && [dict get $active token] eq $token && [winfo exists .top.nb.preview.live.panes] && ![catch {interactiveDocumentSessionToken} current] && $current eq $token}
@@ -435,12 +963,14 @@ proc ::GX::datasetPreviewLiveAdopt {id result cacheHit} {
             ::GX::PlotDatasetAPIv4::widgetValidateSources $model {prepared_model 1 retain_presentation 1}
         }
     }
+    _datasetPreviewLiveRenderYield
     # A Render request can fail or be cancelled. Retire the accepted XYZ host
     # only when a replacement has reached adoption and source admission.
     native3DPreviewRelease $f.live.panes.plot
     if {[dict get [datasetViewerDescribe $id] target] eq {scientific} && [dict exists $result axes]} {
         scientificDatasetPreviewControls $id [dict get $result axes] [datasetPublicationV2DictDefault $result dimensions {}]
     } elseif {[winfo exists $f.mapping]} {grid remove $f.mapping}
+    _datasetPreviewLiveRenderYield
     datasetDigitizerPreviewClear
     datasetPreviewImageRelease $w
     previewDescriptorClearWidgetArtifact $w
@@ -455,15 +985,18 @@ proc ::GX::datasetPreviewLiveAdopt {id result cacheHit} {
         dict set digitizer prepared_source [dict get $result source]
         datasetDigitizerPreviewRender $w $id $digitizer
     }
+    # Source overlay and native Plot attachment are separate owner boundaries.
+    # Resume only after the private render task rechecks its pinned source.
+    _datasetPreviewLiveRenderYield
     if {[dict exists $result native_model]} {
-        foreach button {fit zoomIn zoomOut} {$f.live.actions.$button state !disabled}
+        foreach button {zoomIn zoomOut} {$f.live.actions.$button state !disabled}
         if {!$reused && ![datasetDigitizerPreviewAttachNative $id $w $model $f.live.panes.plot]} {
             ::GX::PlotDatasetAPIv4::widgetCreate $path $model {prepared_model 1 retain_presentation 1}
             pack $path -fill both -expand 1
         }
         $w insert end "[dict get $result row_count] canonical rows; [dict get $result displayed_points] display points. Full scientific data remain canonical.\nWheel zooms; middle drag pans; Fit restores the complete bounds.\n"
     } else {
-        foreach button {fit zoomIn zoomOut} {$f.live.actions.$button state disabled}
+        foreach button {zoomIn zoomOut} {$f.live.actions.$button state disabled}
         if {[dict exists $result media_artifact]} {
             set directory [datasetPreviewCachePath $::GX::currentSession [dict get $result key]]
             set class [datasetPreviewMediaClass [datasetField $id media_type] [datasetField $id format] [datasetField $id contract [datasetField $id kind]] [datasetField $id path]]
@@ -488,8 +1021,10 @@ proc ::GX::datasetPreviewLiveAdopt {id result cacheHit} {
         set loading $f.live.panes.$pane.loading
         if {[winfo exists $loading]} {destroy $loading}
     }
+    _datasetPreviewLiveRenderYield
     datasetPreviewLiveQuality $id $result
     datasetPreviewLiveStandardTabs $id $result
+    _datasetPreviewLiveRenderYield
     if {![dict exists $active primary_component] && [dict exists $result options primary_component]} {dict set active primary_component [dict get $result options primary_component]}
     set notebook $f.live.panes
     set windowId [winfo id $notebook]
@@ -499,21 +1034,67 @@ proc ::GX::datasetPreviewLiveAdopt {id result cacheHit} {
     dict set active key [dict get $result key];dict set active source [dict get $result source]
     dict set active rendered_key [dict get $result key];dict set active rendered_options [dict get $result options]
     dict set active stale_qualified 0
+    dict set active source_watch_pending 0;dict set active source_watch_failed 0
     dict set active watch_stamp [datasetPreviewLiveWatchStamp]
-    set text [expr {$current?($cacheHit?"Session cache hit — source-verified retained Preview":"Prepared retained Preview — source-verified"):"Previous render — scientific source changed"}]
-    if {$current && $cacheHit} {
-        set selected [datasetPreviewLiveOptions $id];set rendered [dict get $result options]
-        foreach field {x y z selections ordering processed_image} {
-            if {[datasetPublicationV2DictDefault $selected $field {}] ne [datasetPublicationV2DictDefault $rendered $field {}] && [dict exists $rendered $field]} {set text {Previous render — settings changed. Select Render to apply.};break}
-        }
+    set text {Previous render — scientific source changed}
+    if {$current} {
+        set text [expr {$cacheHit ? {Session cache hit — source-verified retained Preview} : {Prepared retained Preview — source-verified}}]
+    } elseif {![catch {datasetPreviewCacheSource $id} source] && $source eq [dict get $result source]} {
+        set text {Previous render — Preview settings or renderer changed. Select Render to apply.}
+    }
+    if {$current && [datasetPublicationV2DictDefault $result curve_status {}] eq {grouping_required}} {
+        set text {Canonical Table Preview: define curve grouping to draw a graph. Plot filters are not applied to the table.}
     }
     if {[dict exists $result remote_unverified]} {set text {Previous remote render — verifying authoritative source availability and revision…}}
     if {$current && [dict exists $result digitizer unavailable_selection]} {set text {Selected processed image is unavailable. Choose Original source image to render the verified original.}}
     set visibilityNotice [_datasetDigitizerPreviewVisibilityNotice $id]
     if {$visibilityNotice ne {}} {append text " — $visibilityNotice"}
     datasetPreviewLiveSetStatus $text
-    datasetPreviewActionsState
+    # Toolbar refresh can dispatch Close while reading the retained page.
+    # Hand the adopted render to the receipt owner before that event boundary.
+    set task [info coroutine]
+    set adopted 0
+    if {$current && [_datasetPreviewLiveRenderCurrent $task]} {
+        set entry [dict get $::GX::PreviewLive::renderTasks $task]
+        if {[dict get $entry persist] && [dict get $entry status_after] eq {}} {
+            set adopted 1
+            _datasetPreviewLivePersistLater $id [dict get $entry token] [dict get $entry generation] $result
+        }
+    }
+    set tableAvailable [datasetPublicationV2DictDefault $result table_available {}]
+    if {[catch {datasetPreviewActionsState $owner $windowId $tableAvailable} reason options]} {
+        if {!$adopted} {return -options $options $reason}
+        # The accepted scientific frame already owns its receipt. Report a
+        # toolbar error on that frame, including any earlier receipt warning.
+        if {[_datasetPreviewLiveRenderCurrent $task]} {
+            datasetPreviewLiveSetStatus "Preview controls could not be refreshed: $reason" error
+        }
+    }
     if {!$current} {datasetPreviewLiveCheck 1}
+}
+proc ::GX::datasetPreviewLiveSourceWatchStatus {path state} {
+    variable ::GX::PreviewLive::active
+    if {$path ne {.top.nb.preview.live.panes.plot.retainedXY} || ![dict exists $active id] ||
+        ![dict exists $active rendered_key] || ![winfo exists .top.nb.preview.live]} return
+    switch -- $state {
+        pending {
+            dict set active source_watch_pending 1
+            if {![datasetPublicationV2DictDefault $active source_watch_failed 0]} {datasetPreviewLiveSetStatus {Verifying Preview source. The previous Preview is retained.}}
+        }
+        deferred {
+            dict set active source_watch_pending 1
+            if {![datasetPublicationV2DictDefault $active source_watch_failed 0]} {datasetPreviewLiveSetStatus {Source verification is deferred. Use Refresh; the previous Preview is retained.}}
+        }
+        failed {
+            dict set active source_watch_pending 0;dict set active source_watch_failed 1
+            datasetDigitizerPreviewQualifyPrevious [dict get $active id]
+            datasetPreviewLiveSetStatus {Previous render — source verification failed. Select Render to verify again.}
+        }
+        ready {
+            dict set active source_watch_pending 0
+            if {![datasetPublicationV2DictDefault $active source_watch_failed 0] && ![datasetPublicationV2DictDefault $active stale_qualified 0]} {datasetPreviewLiveSetStatus {Source-verified retained Dataset Preview}}
+        }
+    }
 }
 proc ::GX::datasetPreviewLiveQuality {id representation} {
     set parent .top.nb.preview.live.panes.quality
@@ -618,10 +1199,13 @@ proc ::GX::datasetPreviewLiveNavigationTarget {} {
     if {![winfo exists $notebook]} {return {}}
     set selected [$notebook select]
     if {[info exists ::GX::ui(previewExtensionTabs)] && [dict exists $::GX::ui(previewExtensionTabs) $selected]} {
-        # Preserve the existing direct-Plot extension contract. Other managed
-        # presentations own their view controls; never escape to a hidden CORE
-        # pane or guess a private nested widget from the module's implementation.
+        # Scope navigation to a Plot registered in the selected component.
         if {[winfo exists $selected.plot]} {return $selected.plot}
+        if {[llength [info commands ::GX::PlotDatasetAPIv4::widgetsWithin]]} {
+            foreach graph [::GX::PlotDatasetAPIv4::widgetsWithin $selected] {
+                if {[winfo viewable $graph]} {return $graph}
+            }
+        }
         return {}
     }
     if {![winfo exists $path] || "$notebook.plot" ni [$notebook tabs] || [$notebook tab $notebook.plot -state] eq {hidden}} {return {}}
@@ -630,9 +1214,63 @@ proc ::GX::datasetPreviewLiveNavigationTarget {} {
 proc ::GX::datasetPreviewLiveNavigationRefresh {} {
     set root .top.nb.preview.live
     if {![winfo exists $root.actions.fit]} return
-    set state [expr {[datasetPreviewLiveNavigationTarget] eq {}?{disabled}:{!disabled}}]
-    foreach button {fit zoomIn zoomOut} {$root.actions.$button state $state}
+    set path [datasetPreviewLiveNavigationTarget]
+    set state [expr {$path eq {} ? {disabled} : {!disabled}}]
+    foreach button {zoomIn zoomOut} {$root.actions.$button state $state}
+    set id [datasetPublicationV2DictDefault $::GX::PreviewLive::active id {}]
+    set allowFit [expr {$path ne {} || ($id ne {} && [datasetField $id format {}] in {csv hdf5 h5})}]
+    $root.actions.fit state [expr {$allowFit ? {!disabled} : {disabled}}]
     datasetPreviewLiveHeaderLayout [expr {[info exists ::GX::ui(previewPrimaryChoices)] && [dict size $::GX::ui(previewPrimaryChoices)]>1}]
+    datasetPreviewLiveRefreshStatus
+}
+proc ::GX::datasetPreviewLiveTabChanged {} {
+    variable ::GX::PreviewLive::active
+    datasetPreviewLiveNavigationRefresh
+    if {[dict exists $active deferred_standard] || [dict exists $active standard_retry]} {
+        after idle [list ::GX::_datasetPreviewLiveOpenDeferred [dict get $active id] [dict get $active token]]
+    }
+}
+proc ::GX::_datasetPreviewLiveFailed {message {level info}} {
+    variable ::GX::PreviewLive::active
+    datasetPreviewLiveSetStatus $message $level
+    set notebook .top.nb.preview.live.panes
+    set pane $notebook.details
+    if {![dict exists $active id] || [dict exists $active rendered_key] ||
+        ![winfo exists $pane] || $pane ni [$notebook tabs]} return
+    dict set active standard_retry 1
+    if {![winfo exists $pane.retry]} {
+        ttk::button $pane.retry -text {Retry Standard Preview} \
+            -command [list ::GX::_datasetPreviewLiveOpenDeferred [dict get $active id] [dict get $active token]]
+        pack $pane.retry -side bottom -pady 8
+    }
+}
+proc ::GX::_datasetPreviewLiveOpenDeferred {id token} {
+    variable ::GX::PreviewLive::active
+    set notebook .top.nb.preview.live.panes
+    if {([dict exists $active deferred_standard] || [dict exists $active standard_retry]) && [dict get $active id] eq $id &&
+        [dict get $active token] eq $token && [winfo exists $notebook] && [$notebook select] eq "$notebook.details"} {
+        datasetPreviewLiveActivate $id 1
+    }
+}
+proc ::GX::datasetPreviewLiveFitViewport {fit} {
+    if {![llength [info commands ::GX::PlotDatasetAPIv4::widgetsWithin]]} return
+    foreach path [::GX::PlotDatasetAPIv4::widgetsWithin .top.nb.preview.live.panes] {
+        ::GX::PlotDatasetAPIv4::widgetFitViewport $path $fit
+    }
+}
+proc ::GX::datasetPreviewLiveBrowserResizing {} {
+    if {![info exists ::GX::ui(previewFitToPane)] || !$::GX::ui(previewFitToPane)} {
+        datasetPreviewLiveFitViewport 0
+    }
+}
+proc ::GX::datasetPreviewLiveFitSelection {} {
+    set fit $::GX::ui(previewFitToPane)
+    if {$fit} {
+        datasetPreviewLiveFitViewport 1
+        if {[datasetPreviewLiveNavigationTarget] ne {}} {datasetPreviewLiveView fit}
+    } else {
+        datasetPreviewLiveFitViewport 0
+    }
 }
 proc ::GX::datasetPreviewLiveView {operation} {
     if {$operation ni {fit zoom_in zoom_out}} {error {Unknown Preview navigation operation}}
@@ -643,18 +1281,21 @@ proc ::GX::datasetPreviewLiveView {operation} {
         return
     }
     set notebook .top.nb.preview.live.panes
-    $notebook select [winfo parent $path]
+    set pane [winfo parent $path]
+    if {$pane in [$notebook tabs]} {$notebook select $pane}
     if {[catch {
         switch $operation {
             fit {::GX::PlotDatasetAPIv4::widgetView $path fit}
             zoom_in {::GX::PlotDatasetAPIv4::widgetView $path zoom main 1.25 .5 .5}
             zoom_out {::GX::PlotDatasetAPIv4::widgetView $path zoom main .8 .5 .5}
         }
-    } reason]} {
+    } reason options]} {
         # Buttons are UI notifications just like wheel/Fit gestures. Keep the
         # public controller's strict guards, but report a rejected old render
         # in the existing status rather than a repeated Tk background dialog.
-        datasetPreviewLiveSetStatus "Previous render — $reason Select Render to refresh."
+        if {[llength [info commands ::GX::PlotSourceWatch::isPending]] && [::GX::PlotSourceWatch::isPending $options]} {
+            datasetPreviewLiveSetStatus $reason
+        } else {datasetPreviewLiveSetStatus "Previous render — $reason Select Render to refresh."}
     }
 }
 proc ::GX::datasetPreviewLiveSettingsChanged {} {
@@ -697,15 +1338,42 @@ proc ::GX::datasetPreviewLiveRefreshStatus {} {
     if {![winfo exists $label] || ![dict exists $active id]} return
     set text [datasetPublicationV2DictDefault $active status_2d {Preparing a source-verified scientific view…}]
     set level [datasetPublicationV2DictDefault $active status_level_2d info]
+    set notebook .top.nb.preview.live.panes
+    set cancel .top.nb.preview.live.actions.cancel
+    set independent 0
+    if {[dict exists $active deferred_standard] && [winfo exists $notebook] &&
+        [info exists ::GX::ui(previewExtensionTabs)]} {
+        set independent [dict exists $::GX::ui(previewExtensionTabs) [$notebook select]]
+    }
+    # The companion owns its preparation and status. Standard has no work
+    # to cancel while its first request is deferred.
+    if {$independent} {
+        set text {}
+        set level info
+        if {[winfo manager $cancel] ne {}} {pack forget $cancel}
+    } elseif {[winfo manager $cancel] eq {}} {
+        pack $cancel -side right -padx 3 -before $label
+    }
+    if {$text in {{Previous render — settings changed. Select Render to apply.}
+                  {Previous render — Preview settings or renderer changed. Select Render to apply.}} &&
+        [winfo exists $notebook] && [info exists ::GX::ui(previewExtensionTabs)] &&
+        [dict exists $::GX::ui(previewExtensionTabs) [$notebook select]]} {
+        set text {Standard Preview settings changed. This tab has separate controls.}
+    }
     set xyz [native3DPreviewXYZStatus .top.nb.preview.live.panes.plot [dict get $active id]]
     if {$xyz ne {}} {set text $xyz;set level info}
     dict set active status_visible_full $text
+    set details .top.nb.preview.live.actions.status_details
+    if {$level eq {error}} {
+        if {[winfo manager $details] eq {}} {pack $details -side right -padx 3 -before $label}
+    } elseif {[winfo manager $details] ne {}} {
+        pack forget $details
+    }
     set font [$label cget -font]
     if {$font eq {}} {set font [ttk::style lookup TLabel -font]}
     if {$font eq {}} {set font TkDefaultFont}
     set available [expr {max(1,[winfo width $label]-4)}]
     set summary [string map [list \n { } \r { } \t { }] $text]
-    if {$level eq {error}} {set summary {Refused…}}
     if {[string length $summary]>256} {set summary "[string range $summary 0 252]…"}
     while {[string length $summary]>1 && [font measure $font $summary]>$available} {
         set summary "[string range $summary 0 end-2]…"
@@ -762,6 +1430,38 @@ proc ::GX::datasetPreviewLiveExtensionCurrent {notebook windowId owner {composit
     if {$composition ne {} && $composition != $extensionComposition} {return 0}
     expr {$owner eq [list [datasetPublicationV2DictDefault $active id {}] [datasetPublicationV2DictDefault $active token {}] $epoch $session]}
 }
+proc ::GX::_datasetPreviewLiveSourceGuiCurrent {notebook windowId id token} {
+    variable ::GX::PreviewLive::active
+    expr {[winfo exists $notebook] && [winfo id $notebook] eq $windowId &&
+        [dict exists $active id] && [dict get $active id] eq $id &&
+        [dict get $active token] eq $token && [interactiveDocumentSessionToken] eq $token}
+}
+proc ::GX::_datasetPreviewLiveSourceGui {id token} {
+    variable ::GX::PreviewLive::active
+    set notebook .top.nb.preview.live.panes
+    set guard [list ::GX::_datasetPreviewLiveSourceGuiCurrent $notebook [winfo id $notebook] $id $token]
+    if {[catch {datasetPreviewProviderTabs $id {} 1} result]} {return 0}
+    set panes {};set ordinal 0
+    foreach tab [dict get $result tabs] {
+        if {![{*}$guard]} {return 0}
+        set module [dict get $tab component_id]
+        set tabId [dict get $tab id]
+        set pane $notebook.early[incr ordinal]
+        ttk::frame $pane
+        if {[catch {_datasetPreviewGuiMount $module $id $pane {} {} $guard $tabId} host]} {
+            destroy $pane
+            continue
+        }
+        set identity [list $module $tabId]
+        dict set panes $identity [list $pane $host]
+        $notebook add $pane -text [dict get $tab label]
+        dict set ::GX::ui(previewExtensionTabs) $pane $identity
+    }
+    if {![dict size $panes]} {return 0}
+    dict set active early_gui $panes
+    $notebook select [lindex [lindex [dict values $panes] 0] 0]
+    return 1
+}
 proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
     variable ::GX::PreviewLive::active;variable ::GX::PreviewLive::epoch
     variable ::GX::PreviewLive::extensionComposition
@@ -770,6 +1470,7 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
     if {![dict exists $active id] || [dict get $active id] ne $id || [dict get $active token] ne $session} return
     # Managed mounts service Tk while their worker is pending. A nested refresh
     # can have the same Dataset/Session/epoch and still replace this composition.
+    dict set active extension_complete 0
     set composition [incr extensionComposition]
     set windowId [winfo id $notebook]
     set owner [list [datasetPublicationV2DictDefault $active id {}] [datasetPublicationV2DictDefault $active token {}] $epoch $session]
@@ -780,20 +1481,38 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
         set priorPanes [dict keys $::GX::ui(previewExtensionTabs)]
     }
     set contributions [datasetPreviewProviderTabs $id $representation]
+    _datasetPreviewLiveRenderYield
     # Module activation/callbacks can service Tk. An obsolete composition must
     # never remove or populate the replacement Dataset's notebook.
     if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
+    set early {};set earlyPanes {}
+    dict for {identity pair} [datasetPublicationV2DictDefault $active early_gui {}] {
+        lassign $pair pane host
+        if {[winfo exists $pane] && ![catch {_datasetPreviewGuiRequire $host}]} {
+            dict set early $identity $pair
+            lappend earlyPanes $pane
+        }
+    }
+    dict set active early_gui $early
     foreach pane $priorPanes {
         if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
-        if {[winfo exists $pane]} {destroy $pane}
+        if {$pane ni $earlyPanes && [winfo exists $pane]} {destroy $pane}
     }
     if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
     set ::GX::ui(previewExtensionTabs) {}
     set diagnostics [dict get $contributions diagnostics]
     set selection [datasetPublicationV2DictDefault $contributions selection {}]
-    set ordinal 0;set dependencies {};set componentPanes {};set primaryPanes {}
+    set ordinal 0;set dependencies {};set componentPanes {};set primaryPanes {};set guiHosts {}
+    dict for {identity pair} $early {
+        lassign $identity module tabId
+        lassign $pair pane host
+        dict set ::GX::ui(previewExtensionTabs) $pane $identity
+        dict set componentPanes $module $pane
+        lappend guiHosts $host
+    }
     foreach tab [dict get $contributions tabs] {
         if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
+        if {[dict exists $early [list [dict get $tab component_id] [dict get $tab id]]]} continue
         set pane $notebook.extension${composition}_[incr ordinal]
         ttk::frame $pane
         set paneId [winfo id $pane]
@@ -801,7 +1520,8 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
             if {[dict get $tab kind] eq {gui}} {
                 set plot $notebook.plot.retainedXY
                 if {![winfo exists $plot]} {set plot {}}
-                _datasetPreviewGuiMount [dict get $tab component_id] $id $pane $representation $plot [list ::GX::datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition] [dict get $tab id]
+                set guiHost [_datasetPreviewGuiMount [dict get $tab component_id] $id $pane $representation $plot [list ::GX::datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition] [dict get $tab id]]
+                lappend guiHosts $guiHost
                 set rendered 1
             } else {set rendered [previewDescriptorTabRender $pane $tab $representation]}
         } reason]
@@ -822,6 +1542,7 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
         if {![dict exists $componentPanes $component] || ([datasetPublicationV2DictDefault $tab role complementary] eq {primary} && $component ni $primaryPanes)} {dict set componentPanes $component $pane}
         if {[datasetPublicationV2DictDefault $tab role complementary] eq {primary}} {lappend primaryPanes $component}
         if {$identity eq $previous} {$notebook select $pane}
+        _datasetPreviewLiveRenderYield
     }
     set identity [datasetPreviewProviderIdentity $id]
     if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
@@ -841,7 +1562,7 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
     }
     datasetPreviewLiveSelection $id $representation $selection $componentPanes
     if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
-    set resolution [contractVisualizerResolve [datasetField $id contract [datasetField $id kind {}]] preview $id]
+    set resolution [_contractVisualizerPreviewChoice [datasetField $id contract [datasetField $id kind {}]] $id]
     if {![datasetPreviewLiveExtensionCurrent $notebook $windowId $owner $composition]} return
     if {[dict get $resolution status] eq {selected}} {
         set module [dict get $resolution module_id]
@@ -853,6 +1574,9 @@ proc ::GX::datasetPreviewLiveExtensionTabs {id representation} {
             if {[$notebook select] ni [dict keys $::GX::ui(previewExtensionTabs)]} {$notebook select [dict get $componentPanes $module]}
         }
     }
+    dict set active extension_gui_hosts $guiHosts
+    dict set active extension_panes [dict keys $::GX::ui(previewExtensionTabs)]
+    dict set active extension_complete 1
 }
 proc ::GX::datasetPreviewLiveSelection {id representation selection componentPanes} {
     variable ::GX::PreviewLive::active

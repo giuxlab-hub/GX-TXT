@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_viewport_raster_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Reusable raster gestures in the existing ViewportHost. Geometry, ROI storage,
 # projection and transforms remain in the native scene; this is host dispatch.

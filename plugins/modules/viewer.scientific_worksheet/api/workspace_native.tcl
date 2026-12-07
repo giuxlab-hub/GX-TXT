@@ -51,12 +51,31 @@ proc ::GX::WorksheetWorkspace::predicateShape {predicate} {
 proc ::GX::WorksheetWorkspace::predicateEncode {predicate} {tailcall ::GX::nativeWorkspaceEncode [predicateShape $predicate] $predicate}
 proc ::GX::WorksheetWorkspace::predicateDecode {typed} {tailcall ::GX::nativeWorkspaceShapeDecode [predicateShape [::GX::nativeWorkspaceDecode $typed]] $typed}
 ::GX::nativeWorkspaceCodecDecodeRegister ::GX::WorksheetWorkspace::predicateEncode ::GX::WorksheetWorkspace::predicateDecode
+# The chart owner compares view_frame as an opaque equality token when restoring
+# a viewport. Preserve its exact Tcl spelling, including axis order and units.
+::GX::nativeWorkspaceShapeRegister worksheet_chart_axis_receipt {record {
+    panel_id text axis text limits {tuple {real real}} requested_limits {tuple {real real}}
+    plot_rect {array real} scale text direction text aspect text
+    ticks {array {record {value real display_value real label text device real}}}
+}}
+::GX::nativeWorkspaceShapeRegister worksheet_chart_publication {record {
+    graph {record {kind text module_id text graph_id text variant_id text plot_id text}}
+    dataset_id text source_revision int
+}}
+::GX::nativeWorkspaceShapeRegister worksheet_job_ticket {record {
+    format text job_id text identity {named worksheet_identity} source_snapshot {named worksheet_book}
+    workbook_uuid text operation text inputs {array text} options {map text} model {map text}
+}}
 set ::GX::WorksheetWorkspace::fields [dict merge [lindex [dict get $::GX::WorkspaceScientificCodec::shapes worksheet_sheet] 1] {
     format text document_id text name text revision int workbook_uuid text active_sheet text sheet_order {array text} sheets {map {named worksheet_sheet}}
     active_sheet_cache_omitted bool options {record {display_digits int calculation_mode text}}
-    presentation {record {visible_rows int first_row int display_columns {array text} first_column int}}
+    presentation {record {visible_rows int first_row int display_columns {array text} first_column int
+        navigation_extent {record {rows int columns int}}}}
     charts {map {record {id text sheet text x_column text y_columns {array text} right_columns {array text} first int last int kind text title text
-        style {named plot_style} axes {map {named plot_axis}} legend text annotations {array {named plot_annotation}} annotation text panels text geometry {array real} revision int}}}
+        style {named plot_style} axes {map {named plot_axis}} legend text annotations {array {named plot_annotation}} annotation text panels text geometry {array real} revision int
+        z_column text three_d_kind text view_frame text view_state {array {named worksheet_chart_axis_receipt}}
+        published_graphs {array {named worksheet_chart_publication}}}}}
+    managed_operation_tickets {map {named worksheet_job_ticket}}
     history_resource {resource {named resource_metadata}}
     captured_formula_resources {map {map {array {resource {named resource_metadata}}}}}
     last_script {record {job_id text source {record {reference text script_id text sha256 text language text source_resource {resource {named resource_metadata}}}}
@@ -64,5 +83,16 @@ set ::GX::WorksheetWorkspace::fields [dict merge [lindex [dict get $::GX::Worksp
 }]
 ::GX::nativeWorkspaceShapeRegister worksheet_book [list record $::GX::WorksheetWorkspace::fields]
 unset ::GX::WorksheetWorkspace::fields
-proc ::GX::WorksheetWorkspace::encode {payload} {tailcall ::GX::nativeWorkspaceShapePayloadEncode [dict get $::GX::WorkspaceScientificCodec::shapes worksheet_book] $payload}
+proc ::GX::WorksheetWorkspace::encode {payload} {
+    set typed [::GX::nativeWorkspaceShapePayloadEncode [dict get $::GX::WorkspaceScientificCodec::shapes worksheet_book] $payload]
+    # Worksheet edits can retain identical cell and sheet subtrees in many
+    # History steps. Use the existing bounded, lossless typed History storage
+    # codec (already decoded by nativeWorkspaceHistoryDecode), preserving
+    # every scientific state, resource reference and History step.
+    lassign $typed kind fields
+    if {[dict exists $fields history]} {
+        dict set fields history [::GX::_nativeWorkspaceHistoryCompactTyped [dict get $fields history]]
+    }
+    return [list $kind $fields]
+}
 proc ::GX::WorksheetWorkspace::decode {typed} {tailcall ::GX::nativeWorkspaceShapeDecode [dict get $::GX::WorkspaceScientificCodec::shapes worksheet_book] $typed}

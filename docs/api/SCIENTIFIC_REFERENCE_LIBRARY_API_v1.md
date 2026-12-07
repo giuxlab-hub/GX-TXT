@@ -46,9 +46,9 @@ and original package before/after each complete read/rank and rechecks the exact
 registration. The existing Reference owner reads the selected immutable payload
 with SQLite read-only/query-only access. No storage path is returned. Large
 managed spectra require the existing bounded Manager range-read interface;
-`managedReadSpectrum` caps complete reads at32768 samples. There is no new Script
-Bridge or restricted native grant: native producers still use their separately
-admitted scientific public host operation.
+`managedReadSpectrum` caps complete reads at32768 samples. The managed consultation contract does not grant unrestricted native access;
+native producers retain their separately admitted scientific public host operation.
+The existing shared Script Bridge routes are listed below.
 
 `managedLibraryInfo.version` is the actual managed package version;
 `scientific_version` retains the payload's original scientific-data version.
@@ -57,3 +57,37 @@ admitted scientific public host operation.
 substituted. Managed bulk ranking invokes the unchanged existing CORE numerical
 algorithm and result protocol, with the same full scanned/skipped counts. This
 is source resolution/admission, not a second ranking engine.
+
+## Existing shared typed managed routes
+
+`SCIENTIFIC_REFERENCE_LIBRARY_API_v1`, version1, provider
+`scientific_reference_library` already registers these fixed owner routes:
+
+| Original Tcl owner method | Registered operation | Public arguments |
+| --- | --- | --- |
+| `managedBulkRank` | `managed_bulk_rank` | library ID, processed X/Y, original ten-key options |
+| `managedEntityInfo` | `managed_entity_info` | library ID, entity ID |
+| `managedLibraryInfo` | `managed_library_info` | library ID |
+| `managedListSpectra` | `managed_list_spectra` | library ID, optional entity ID |
+| `managedReadSpectrum` | `managed_read_spectrum` | library ID, spectrum ID |
+| `managedValidateLibrary` | `managed_validate` | library ID |
+
+The fixed binding accepts bounded stable identity strings (up to128 characters).
+Omitted/empty entity filters retain the original whole-library list; an unknown
+valid entity yields the original empty list. Materialized Spectrum data remain
+binary64 X/Y, with typed count/endpoint fields and declared metadata/provenance.
+The original32768 complete-sample bound, managed/provider interoperability,
+credential/content/integrity/registry checks and read-only scientific owners stay
+in force. Caller paths, Session/provider overrides and callbacks are not inputs.
+
+Managed rank accepts exactly processed `x`/`y` and the original ten scientific
+options listed above. It invokes the same original prescreen helper and returns
+its candidate scores/counts; it adds no algorithm or accuracy claim. Metadata
+version/hash meanings remain as described above. The typed projections are not
+full arbitrary raw Tcl contracts or an unrestricted Library authority.
+
+Generic repaired Manager/IR spectrum calls are different owner contracts. Managed
+Reference additionally requires explicit provider interoperability and uses the
+Reference reader and original Spectrum validation. Normal generic NMR access, for
+example, does not imply this managed Reference capability. No full raw IR alias,
+new provider/API identity or fallback to unregistered flat storage is introduced.

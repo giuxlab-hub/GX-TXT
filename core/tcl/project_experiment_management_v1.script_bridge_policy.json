@@ -1,0 +1,739 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/project_experiment_management_v1.tcl",
+  "operations": [
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectNamespaceList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::projectNamespaceList",
+      "reason": "The existing shared Script Bridge registration project/namespace_list dispatches to ::GX::projectNamespaceList through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 382,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 240,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 240,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 240,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 234,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "34bcffd6d83c96e1ad64d0e29f9fd7652287b0b85c21eae0b2b9845849cf6818",
+      "guarded_public_alternative": {
+        "api_id": "PROJECT_API_v1",
+        "api_version": 1,
+        "provider_id": "project",
+        "operation": "namespace_list",
+        "arguments": [],
+        "result_contract": "namespace ID to name map",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 110,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PROJECT_API_v1",
+          "api_version": 1,
+          "provider_id": "project",
+          "operation": "namespace_list",
+          "arguments": [],
+          "result_contract": "namespace ID to name map",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 110,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectSessionNamespaceList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::projectSessionNamespaceList",
+      "reason": "The existing shared Script Bridge registration project/session_namespace_list dispatches to ::GX::projectSessionNamespaceList through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 383,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 241,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 241,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 241,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 235,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "c3945a2de6fe6077e78e4398a8fa9fbb44ed421c608da84e40e8462ead565b06",
+      "guarded_public_alternative": {
+        "api_id": "PROJECT_API_v1",
+        "api_version": 1,
+        "provider_id": "project",
+        "operation": "session_namespace_list",
+        "arguments": [
+          {
+            "name": "project_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "namespace ID to name map",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 111,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PROJECT_API_v1",
+          "api_version": 1,
+          "provider_id": "project",
+          "operation": "session_namespace_list",
+          "arguments": [
+            {
+              "name": "project_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "namespace ID to name map",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 111,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectOrganizationCatalog",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::projectOrganizationCatalog",
+      "reason": "The existing shared Script Bridge registration project/organization_catalog dispatches to ::GX::projectOrganizationCatalog through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 514,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 372,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 372,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 372,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 366,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "3d83a5d02c1819a056d68a2b6982ca3b7c04a4bfce69a3d23161afdcfb6b8ecc",
+      "guarded_public_alternative": {
+        "api_id": "PROJECT_API_v1",
+        "api_version": 1,
+        "provider_id": "project",
+        "operation": "organization_catalog",
+        "arguments": [
+          {
+            "name": "query",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "generation and typed hierarchy rows; no filesystem paths",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 112,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PROJECT_API_v1",
+          "api_version": 1,
+          "provider_id": "project",
+          "operation": "organization_catalog",
+          "arguments": [
+            {
+              "name": "query",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "generation and typed hierarchy rows; no filesystem paths",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 112,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectOrganizationCapture",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::projectOrganizationCapture",
+      "reason": "The existing shared Script Bridge registration project/organization_capture dispatches to ::GX::projectOrganizationCapture through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 487,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 345,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 345,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 345,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 339,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "978348e527173f93757755da57cc1e8d2ae8d18ee043acf8ad783bcdfd288442",
+      "guarded_public_alternative": {
+        "api_id": "PROJECT_API_v1",
+        "api_version": 1,
+        "provider_id": "project",
+        "operation": "organization_capture",
+        "arguments": [
+          {
+            "name": "node",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "inert organization capture; no write authority",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 113,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PROJECT_API_v1",
+          "api_version": 1,
+          "provider_id": "project",
+          "operation": "organization_capture",
+          "arguments": [
+            {
+              "name": "node",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "inert organization capture; no write authority",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 113,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectNamespaceCreate",
+      "reason": "Creates an installation-wide Project namespace, outside the runtime Session; the script context has no global organization-write grant.",
+      "owner_symbol": "::GX::projectNamespaceCreate",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 437,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 295,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 295,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 295,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 289,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "29e6c489c521fcacd9ac20137bc4ba3fb5dc263bc180ac922d565fe942f56ec4",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectNamespaceRename",
+      "reason": "Renames an installation-wide namespace shared by unrelated Projects; a Session script has no global namespace-write grant.",
+      "owner_symbol": "::GX::projectNamespaceRename",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 441,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 299,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 299,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 299,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 293,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "1d8372573479b3dc5bcf015d4127cf61dc355294d4c81dc12f7f58e0b13ff4ff",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectNamespaceDelete",
+      "reason": "Deletes a global namespace and reassigns every registered Project using it; the current script cannot authorize those other Projects.",
+      "owner_symbol": "::GX::projectNamespaceDelete",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 445,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 303,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 303,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 303,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 297,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "a0ea42d56f6949f4da28eb70d0da7c6a15a23d4e93d2454a2e4b1b050877b750",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectNamespaceAssign",
+      "reason": "Changes organization of an arbitrary registered Project, which need not own the current Session; no target-Project write authority is transported.",
+      "owner_symbol": "::GX::projectNamespaceAssign",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 461,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 319,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 319,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 319,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 313,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "ad4a8549d03f35da86641b7bcd002c57f9f6520ca07f3d207b8988264057358d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectSessionNamespaceCreate",
+      "reason": "Mutates the selected Project registry independently of the current Session; scripts have no target-Project organization-write receipt.",
+      "owner_symbol": "::GX::projectSessionNamespaceCreate",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 449,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 307,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 307,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 307,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 301,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "7b8222da7cf040b244dcdf9fc9eea36a568c7ef6a8db3c99987adcfa73a4bcbf",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectSessionNamespaceRename",
+      "reason": "Renames a namespace shared by other Sessions in a selected Project; Session execution does not grant their organization rights.",
+      "owner_symbol": "::GX::projectSessionNamespaceRename",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 453,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 311,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 311,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 311,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 305,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "094fa7360112f3de0e766d0a8f765019ba2607309498c4a487c0fd5930f2b6ab",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectSessionNamespaceDelete",
+      "reason": "Deletes a namespace and changes membership of all affected Experiments, including unopened Sessions; current-Session authority is insufficient.",
+      "owner_symbol": "::GX::projectSessionNamespaceDelete",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 457,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 315,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 315,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 315,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 309,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "83000f267be3aa0c4a0048c715ad9cc0d8c656a1825974996ee95e83f2bc3602",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectSessionNamespaceAssign",
+      "reason": "Rewrites Project membership and a selected Experiment's manifest, potentially outside the runtime Session; an expected generation is a stale-state guard, not permission.",
+      "owner_symbol": "::GX::projectSessionNamespaceAssign",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 471,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 329,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 329,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 329,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 323,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b7bede8d40eb3d60287af031a90000874bfb0016c00cf2ada5f7b6cb22ff829a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PROJECT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "projectOrganizationMove",
+      "reason": "Dispatches a global Project or cross-Session Experiment move from a drag capture; its generation/target strings do not grant host organization-write authority.",
+      "owner_symbol": "::GX::projectOrganizationMove",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/project_experiment_management_v1.tcl",
+        "line": 502,
+        "sha256": "f66b9e735ba899339c00962cc8996890f446238d4fe73106ff7302fb8a8e1bad",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/project_experiment_management_v1.tcl",
+          "line": 360,
+          "sha256": "415e2fbabcaf3565add2ecd46e7d5cf0314e0a852722cabab67f36cd9ded7cc5",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/project_experiment_management_v1.tcl",
+            "line": 360,
+            "sha256": "65c60084e0082abddd0842099521fa1a095556b7174dc9a77919467eb2256246",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/project_experiment_management_v1.tcl",
+              "line": 360,
+              "sha256": "cfa1c9a4c9b01bb645f0d29afa4e678b1d7217c3e7c201fbe710f7191d5f088f",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/project_experiment_management_v1.tcl",
+                "line": 354,
+                "sha256": "d1f1e9037e11e9998eaa8770af9f286bdc9f370a21a05eb2444dea2acb1539ef"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "c2d4a0cd3c4c38292946d7d1fb49a3bd45274b2dd560ace12e509384ef68f288",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    }
+  ]
+}

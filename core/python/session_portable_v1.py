@@ -13,17 +13,25 @@ import hashlib
 import os
 import re
 import shutil
+import sqlite3
 import stat
 import sys
 import tempfile
 import subprocess
 from scientific_history_portable_copy import history_read_locks
+from project_transactions import swap_update
 import time
 import zipfile
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Iterable
+
+from session_portable_transfer_v1 import (
+    LineageError, RECEIPT_NAME, RECEIPT_LIMIT, STEPS, canonical_fingerprint, issue,
+    lifecycle_lock, match_return, proof, read_state, require_idle_jobs, store_state,
+    sync_directory, transfer_write_lock,
+)
 
 PACKAGE_MANIFEST = "gxtxt-session-package.ini"
 SESSION_PREFIX = "session/"
@@ -130,8 +138,14 @@ def split_ids(value: str) -> list[str]:
 
 
 def module_version(framework_root: Path, module_id: str) -> str:
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", module_id):
+        return "missing"
     p = framework_root / "plugins" / "modules" / module_id / "module.ini"
     if not p.is_file():
+        # The canonical Dataset Transform producer is a bundled CORE service,
+        # not a module descriptor. The live importer checks the exact API.
+        if module_id == "core.dataset_transform" and (framework_root / "core" / "tcl" / "dataset_transform_api_v1.tcl").is_file():
+            return "unknown"
         return "missing"
     d = simple_ini(p)
     return d.get("meta", {}).get("version", "unknown") or "unknown"
@@ -280,6 +294,8 @@ def write_package_manifest(
     external_dependencies: list[tuple[str, str]],
     acquisition_source_rel: str,
     carrier_installation: str = "unknown",
+    transfer=None,
+    return_base=None,
 ) -> None:
     with out.open("w", encoding="utf-8", newline="\n") as fh:
         fh.write("; GX-TXT Portable Session package manifest\n")
@@ -295,6 +311,11 @@ def write_package_manifest(
         fh.write(f"dependency_count={len(dependencies)}\n")
         fh.write(f"external_dependency_count={len(external_dependencies)}\n")
         fh.write(f"acquisition_source_rel={acquisition_source_rel}\n")
+        for section, receipt in (("transfer", transfer), ("return_base", return_base)):
+            if receipt is not None:
+                fh.write(f"\n[{section}]\n")
+                for key in STEPS:
+                    fh.write(f"{key}={receipt[key]}\n")
         for i, d in enumerate(dirs, 1):
             fh.write(f"\n[directory.{i}]\npath={d.as_posix()}\n")
         for i, item in enumerate(files, 1):
@@ -310,6 +331,17 @@ def write_package_manifest(
             fh.write(f"\n[external_dependency.{i}]\npath={path}\nkind={kind}\n")
 
 
+def session_fingerprint(session: Path, files=None):
+    if files is None:
+        _, files, _ = scan_session(session)
+    _, unresolved = find_portable_acquisition_source(session, files)
+    external = Path(unresolved) if unresolved else None
+    external_input = None
+    if external is not None and external.is_file():
+        external_input = [external.stat().st_size, sha256_file(external)]
+    return canonical_fingerprint(simple_ini(session / "metadata" / "manifest.ini"), files, external_input)
+
+
 def _export_session_snapshot(session: Path, archive: Path, framework_root: Path, framework_version: str, carrier_installation: str = "unknown") -> dict[str, str]:
     native_wal = session / "metadata" / "workspaces.sqlite-wal"
     if native_wal.exists() and native_wal.stat().st_size:
@@ -318,6 +350,9 @@ def _export_session_snapshot(session: Path, archive: Path, framework_root: Path,
     framework_root = framework_root.resolve()
     dirs, files, external_deps = scan_session(session)
     acquisition_rel, unresolved = find_portable_acquisition_source(session, files)
+    transfer_state = read_state(session)
+    experiment_id = simple_ini(session / "metadata" / "manifest.ini").get("project_link", {}).get("experiment_id", "")
+    transfer = issue(carrier_installation, experiment_id, session_fingerprint(session, files))
     if unresolved:
         # When the Session manifest points to a normal user scientific source
         # outside the Session tree, make the transport package self-contained
@@ -365,9 +400,14 @@ def _export_session_snapshot(session: Path, archive: Path, framework_root: Path,
             external_dependencies=external_deps,
             acquisition_source_rel=acquisition_rel,
             carrier_installation=carrier_installation,
+            transfer=transfer,
+            return_base=transfer_state["received"],
         )
         try:
-            with zipfile.ZipFile(tmp_archive, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True) as zf:
+            # ZIP's DOS timestamp cannot represent Unix epoch zero. A
+            # portable archive must not fail on an otherwise valid file.
+            # This changes only the ZIP timestamp, never the source mtime.
+            with zipfile.ZipFile(tmp_archive, "w", compression=zipfile.ZIP_DEFLATED, allowZip64=True, strict_timestamps=False) as zf:
                 zf.write(manifest, PACKAGE_MANIFEST)
                 for d in dirs:
                     info = zipfile.ZipInfo(SESSION_PREFIX + d.as_posix().rstrip("/") + "/")
@@ -375,6 +415,16 @@ def _export_session_snapshot(session: Path, archive: Path, framework_root: Path,
                     zf.writestr(info, b"")
                 for item in files:
                     zf.write(item.source, SESSION_PREFIX + item.rel.as_posix())
+            if transfer is not None:
+                # Verify the exact archive using the original package admission
+                # before publishing its corresponding local common-base proof.
+                validate_archive(tmp_archive)
+                with transfer_write_lock(session):
+                    state = read_state(session)
+                    if state["received"] != transfer_state["received"]:
+                        raise LineageError("Session transfer base changed during export")
+                    state["issued"] = (state["issued"] + [transfer])[-RECEIPT_LIMIT:]
+                    store_state(session, state)
             os.replace(tmp_archive, archive)
         finally:
             if tmp_archive.exists():
@@ -415,7 +465,8 @@ def native_workspace_read_lock(session: Path, owned=()):
 def export_session(session: Path, archive: Path, framework_root: Path, framework_version: str, carrier_installation: str = "unknown", history_owned=(), workspace_owned=()) -> dict[str, str]:
     # The Tcl owner drains its known active writers before this synchronous
     # subprocess. Shared locks protect every other inactive native family.
-    with native_workspace_read_lock(session.resolve(), workspace_owned), history_read_locks(session.resolve(), history_owned):
+    with lifecycle_lock(session), native_workspace_read_lock(session.resolve(), workspace_owned), \
+            history_read_locks(session.resolve(), history_owned):
         return _export_session_snapshot(session, archive, framework_root, framework_version, carrier_installation)
 
 
@@ -487,6 +538,11 @@ def validate_archive(archive: Path) -> tuple[dict[str, dict[str, str]], dict[str
         pkg = manifest.get("package", {})
         if pkg.get("format_version") != PACKAGE_FORMAT:
             raise ValueError(f"unsupported portable Session package version '{pkg.get('format_version', '')}'")
+        for section in ("transfer", "return_base"):
+            if section in manifest:
+                proof(manifest[section])
+        if "transfer" in manifest and manifest["transfer"]["issuer"] != pkg.get("carrier_installation"):
+            raise LineageError("Package carrier does not match its Session transfer issuer")
         try:
             count = int(pkg.get("file_count", "-1"))
             dcount = int(pkg.get("directory_count", "-1"))
@@ -503,6 +559,8 @@ def validate_archive(archive: Path) -> tuple[dict[str, dict[str, str]], dict[str
             rec = manifest[sec]
             rel = PurePosixPath(rec.get("path", ""))
             reltxt = safe_rel_text(rel)
+            if reltxt.split("/", 1)[0] == RECEIPT_NAME:
+                raise ValueError("Portable Session archives cannot contain local transfer receipts")
             arcname = SESSION_PREFIX + reltxt
             if arcname in expected_paths:
                 raise ValueError(f"duplicate inventory path: {reltxt}")
@@ -565,7 +623,60 @@ def ini_rewrite(path: Path, updates: dict[tuple[str, str], str]) -> None:
     path.write_text("".join(out), encoding="utf-8", newline="\n")
 
 
+def restore_dataset_lock_modes(stage: Path, files: dict[str, str]) -> None:
+    registry = stage / "metadata" / "datasets.ini"
+    if not registry.is_file():
+        return
+    records = simple_ini(registry)
+    locked = [(name, rec) for name, rec in records.items()
+              if name.startswith("dataset.") and rec.get("dataset_user_lock")]
+    if not locked:
+        return
+
+    # Parse the stored Tcl dictionaries as lists, without evaluating them.
+    from tkinter import Tcl
+    split = Tcl().splitlist
+
+    def fields(value: str) -> dict[str, str]:
+        items = split(value)
+        result = dict(zip(items[::2], items[1::2]))
+        if len(result) * 2 != len(items):
+            raise ValueError("Invalid locked Dataset receipt")
+        return result
+
+    def ini_value(value: str) -> str:
+        escapes = {"\\\\": "\\", "\\r": "\r", "\\n": "\n"}
+        return re.sub(r"\\[\\rn]", lambda match: escapes[match[0]], value)
+
+    protected = set()
+    for name, rec in locked:
+        receipt = fields(ini_value(rec["dataset_user_lock"]))
+        payload = fields(receipt["payload"])["relative_path"]
+        paths = split(receipt["protected_paths"])
+        modes = fields(receipt["modes"])
+        digests = fields(receipt["digests"])
+        if (receipt.get("version") != "1" or rec.get("immutable") != "1"
+                or payload != ini_value(rec.get("path", "")) or not payload.startswith("datasets/")
+                or len(paths) != 3 or paths[0] != payload
+                or not paths[1].startswith("metadata/datasets/") or not paths[2].startswith("notes/datasets/")
+                or set(paths) != digests.keys() or protected.intersection(paths)
+                or set(modes) != {path for path in paths if digests[path]}
+                or payload not in modes):
+            raise ValueError(f"Invalid protection scope in locked Dataset receipt: {name}")
+        protected.update(paths)
+        for path in paths:
+            relative = safe_rel_text(PurePosixPath(path))
+            if relative != path or files.get(relative, "") != digests[relative]:
+                raise ValueError(f"Locked Dataset receipt differs from the verified Session archive: {name}")
+            if relative in modes:
+                mode = modes[relative]
+                if not re.fullmatch(r"[0-7]{3,5}", mode) or int(mode, 8) > 0o7777:
+                    raise ValueError(f"Invalid original mode in locked Dataset receipt: {name}")
+                (stage / relative).chmod(int(mode, 8) & ~0o222)
+
+
 def import_session(archive: Path, destination: Path, current_worker_file: str = "", logical_destination: Path | None = None) -> dict[str, str]:
+    archive_sha = sha256_file(archive)
     manifest, _ = validate_archive(archive)
     destination = destination.resolve()
     logical_destination = logical_destination.resolve() if logical_destination is not None else destination
@@ -577,6 +688,7 @@ def import_session(archive: Path, destination: Path, current_worker_file: str = 
     stage_session = stage_root / "session"
     try:
         stage_session.mkdir()
+        files = {}
         with zipfile.ZipFile(archive, "r") as zf:
             # Create declared directories first.
             dirs = []
@@ -598,12 +710,19 @@ def import_session(archive: Path, destination: Path, current_worker_file: str = 
                     shutil.copyfileobj(src, dst, length=1024 * 1024)
                 if sha256_file(target) != rec.get("sha256", "").lower():
                     raise ValueError(f"staged file integrity mismatch: {reltxt}")
+                files[reltxt] = rec["sha256"].lower()
+        restore_dataset_lock_modes(stage_session, files)
         for d in STANDARD_DIRS:
             (stage_session / d).mkdir(parents=True, exist_ok=True)
         mf = stage_session / "metadata" / "manifest.ini"
         if not mf.is_file():
             raise ValueError("staged Session has no metadata/manifest.ini")
-        simple_ini(mf)
+        session_info = simple_ini(mf)
+        if "transfer" in manifest:
+            received = manifest["transfer"]
+            if received["experiment_id"] != session_info.get("project_link", {}).get("experiment_id"):
+                raise LineageError("Package transfer proof does not match its source Experiment")
+            store_state(stage_session, {"schema": 1, "received": received, "issued": []})
 
         pkg = manifest.get("package", {})
         updates: dict[tuple[str, str], str] = {
@@ -625,6 +744,8 @@ def import_session(archive: Path, destination: Path, current_worker_file: str = 
         # checked before staging and is checked again immediately before commit.
         if destination.exists():
             raise ValueError(f"destination Session appeared during import: {destination}")
+        if sha256_file(archive) != archive_sha:
+            raise ValueError("Portable archive changed during staging")
         os.replace(stage_session, destination)
     except Exception:
         shutil.rmtree(stage_root, ignore_errors=True)
@@ -640,12 +761,174 @@ def import_session(archive: Path, destination: Path, current_worker_file: str = 
             external.append((rec.get("path", ""), rec.get("kind", "")))
     return {
         "session": str(destination),
+        "archive_sha256": archive_sha,
         "source_framework_version": manifest.get("package", {}).get("source_framework_version", ""),
         "history_rebased": str(history_rebased),
         "dependency_count": str(len(deps)),
         "external_dependency_count": str(len(external)),
     }
 
+
+
+@contextmanager
+def dataset_update_lock(session):
+    import fcntl
+
+    root = session / "metadata" / ".dataset_transactions"
+    if root.is_symlink():
+        raise ValueError("Dataset authority root must be a real directory")
+    root.mkdir(mode=0o700, exist_ok=True)
+    descriptor = os.open(root / "authority.lock", os.O_RDWR | os.O_CREAT |
+                         os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
+    try:
+        metadata = os.fstat(descriptor)
+        if (not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1
+                or metadata.st_uid != os.getuid()):
+            raise ValueError("Unsafe Dataset authority lock")
+        try:
+            fcntl.flock(descriptor, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise ValueError("A Dataset authority transaction is active; retry after it completes") from exc
+        if any(entry.name.startswith(("txn-", "stage-", "project-gate-")) for entry in root.iterdir()):
+            raise ValueError("Dataset recovery is pending; recover through the original authority")
+        yield
+    finally:
+        os.close(descriptor)
+
+
+def verify_update_stage(stage, manifest):
+    metadata = stage / "metadata"
+    if simple_ini(metadata / "manifest.ini").get("pipeline", {}).get("format") != "2":
+        raise ValueError("Session update requires the supported scientific Manifest")
+    if any(re.fullmatch(r"external_dependency\.\d+", name) for name in manifest):
+        raise ValueError("Session Update requires all external dependencies to be resolved in the archive")
+    expected_dependencies = discover_dependencies(stage, Path(__file__).resolve().parents[2])
+    if any(version in {"missing", "unknown"} for _, version in expected_dependencies):
+        raise ValueError("Session Update requires known installed providers for every staged module")
+    declared_dependencies = [(record["module_id"], record["version"])
+                             for name, record in manifest.items()
+                             if re.fullmatch(r"dependency\.\d+", name)]
+    if sorted(expected_dependencies) != sorted(declared_dependencies):
+        raise ValueError("Portable module dependencies do not match the staged Session and installed providers")
+    pending = metadata / ".dataset_transactions"
+    if pending.exists() and any(pending.iterdir()):
+        raise ValueError("The archive contains pending scientific publication state")
+    datasets = metadata / "datasets.ini"
+    if datasets.is_file():
+        for section, record in simple_ini(datasets).items():
+            if not section.startswith("dataset."):
+                continue
+            relative = record.get("path")
+            local_canonical = (record.get("canonical_access_api_version") == "2"
+                               and record.get("storage_provider") != "remote")
+            if local_canonical:
+                if not relative:
+                    raise ValueError("Canonical Dataset has no payload path: " + section)
+                if not re.fullmatch(r"[0-9a-fA-F]{64}", record.get("canonical_sha256", "")):
+                    raise ValueError("Canonical Dataset has no valid canonical SHA-256: " + section)
+            if not relative:
+                continue
+            digests = [record[key] for key in ("canonical_sha256", "sha256") if key in record]
+            if not digests:
+                continue
+            file = stage / safe_rel_text(PurePosixPath(relative))
+            if not file.is_file() or file.is_symlink():
+                raise ValueError("Canonical Dataset payload is absent: " + section)
+            actual = sha256_file(file)
+            if any(actual != declared.lower() for declared in digests):
+                raise ValueError("Canonical Dataset payload fails its declared SHA-256: " + section)
+    workspace = metadata / "workspaces.sqlite"
+    if workspace.exists():
+        if not workspace.is_file() or workspace.is_symlink() or any(
+                workspace.with_name(workspace.name + suffix).exists() for suffix in ("-wal", "-shm")):
+            raise ValueError("Archive Native Workspace is not a committed standalone database")
+        with sqlite3.connect(workspace.as_uri() + "?mode=ro&immutable=1", uri=True) as database:
+            if database.execute("PRAGMA quick_check").fetchone() != ("ok",):
+                raise ValueError("Native Workspace storage integrity failed")
+
+
+def preserve_local_organization(current_manifest, incoming):
+    local = simple_ini(current_manifest)
+    original = incoming.read_text(encoding="utf-8")
+    output = []
+    section = ""
+    preserve = {"project_link", "origin"}
+    experiment = local.get("experiment", {})
+    for line in original.splitlines():
+        text = line.strip()
+        if text.startswith("[") and text.endswith("]"):
+            section = text[1:-1].strip()
+        if section in preserve:
+            continue
+        if section == "experiment" and "=" in line and not text.startswith(("#", ";")):
+            key = line.split("=", 1)[0].strip()
+            if key in ("name", "project"):
+                if key in experiment:
+                    output.append(key + "=" + experiment[key])
+                continue
+        output.append(line)
+    for section in ("project_link", "origin"):
+        if section in local:
+            output.extend(("", "[" + section + "]"))
+            output.extend(key + "=" + value for key, value in local[section].items())
+    incoming.write_text("\n".join(output) + "\n", encoding="utf-8")
+
+
+def flush_update_tree(stage):
+    """The journal may only expose fully durable staged contents."""
+    for root, directories, files in os.walk(stage, topdown=False, followlinks=False):
+        for name in files:
+            path = Path(root, name)
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                if not stat.S_ISREG(os.fstat(fd).st_mode):
+                    raise ValueError("Unsafe file in staged Session")
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+        for name in directories:
+            if Path(root, name).is_symlink():
+                raise ValueError("Unsafe directory in staged Session")
+        sync_directory(root)
+    sync_directory(stage.parent)
+
+
+def update_session(archive, archive_sha, journal, owner, destination, issuer, experiment, project, job_root):
+    if sha256_file(archive) != archive_sha:
+        raise ValueError("Portable archive changed after staging")
+    manifest, _ = validate_archive(archive)
+    if sha256_file(archive) != archive_sha:
+        raise ValueError("Portable archive changed during update validation")
+    inherited = manifest.get("return_base")
+    if inherited is None:
+        raise LineageError("This archive has no shared Session update base")
+    destination = destination.resolve(strict=True)
+    with lifecycle_lock(destination, exclusive=True), dataset_update_lock(destination), \
+            native_workspace_read_lock(destination), history_read_locks(destination):
+        require_idle_jobs(destination, job_root)
+        local_manifest = destination / "metadata" / "manifest.ini"
+        membership = simple_ini(local_manifest).get("project_link", {})
+        if (membership.get("experiment_id") != experiment or membership.get("project_id") != project):
+            raise ValueError("The selected local Session membership changed")
+        state = read_state(destination)
+        match_return(state, inherited, issuer, experiment, session_fingerprint(destination))
+
+        def prepare(staging):
+            verify_update_stage(staging, manifest)
+            candidate = read_state(staging)
+            if manifest.get("transfer") is None or candidate["received"] != manifest["transfer"]:
+                raise LineageError("The staged archive has no matching collaborator transport proof")
+            preserve_local_organization(local_manifest, staging / "metadata" / "manifest.ini")
+            state["issued"] = [entry for entry in state["issued"] if entry != inherited]
+            store_state(staging, state)
+            flush_update_tree(staging)
+
+        recovery, cleanup_message = swap_update(journal, owner, destination, prepare)
+    result = {"session": str(destination), "recovery_path": str(recovery),
+              "experiment_id": experiment, "project_id": project}
+    if cleanup_message:
+        result["cleanup_message"] = cleanup_message
+    return result
 
 def emit(result: dict[str, str]) -> None:
     for k, v in result.items():
@@ -665,6 +948,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--workspace-owned", action="append", default=[])
     p = sub.add_parser("validate")
     p.add_argument("archive")
+    p = sub.add_parser("hold-session")
+    p.add_argument("session")
+    p = sub.add_parser("update")
+    for name in ("archive", "archive_sha", "journal", "owner", "destination", "issuer",
+                 "experiment", "project", "job_root"):
+        p.add_argument(name)
     p = sub.add_parser("import")
     p.add_argument("archive")
     p.add_argument("destination")
@@ -674,6 +963,28 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.command == "export":
             emit(export_session(Path(args.session), Path(args.archive), Path(args.framework_root), args.framework_version, args.carrier_installation, args.history_owned, args.workspace_owned))
+        elif args.command == "update":
+            emit(update_session(Path(args.archive), args.archive_sha, Path(args.journal), int(args.owner), Path(args.destination),
+                                args.issuer, args.experiment, args.project, Path(args.job_root)))
+        elif args.command == "hold-session":
+            import fcntl
+            with lifecycle_lock(Path(args.session)) as fd:
+                print("OK", flush=True)
+                for command in iter(lambda: sys.stdin.buffer.read(1), b""):
+                    if command == b"E":
+                        try:
+                            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                        except BlockingIOError:
+                            # flock conversion may relinquish the prior shared lease.
+                            fcntl.flock(fd, fcntl.LOCK_SH)
+                            print("BUSY", flush=True)
+                        else:
+                            print("OK", flush=True)
+                    elif command == b"S":
+                        fcntl.flock(fd, fcntl.LOCK_SH)
+                        print("OK", flush=True)
+                    else:
+                        break
         elif args.command == "validate":
             manifest, _ = validate_archive(Path(args.archive))
             pkg = manifest.get("package", {})
@@ -686,6 +997,7 @@ def main(argv: list[str] | None = None) -> int:
                 "file_count": pkg.get("file_count", ""),
                 "dependency_count": pkg.get("dependency_count", ""),
                 "external_dependency_count": pkg.get("external_dependency_count", ""),
+                "update_lineage": str(int("return_base" in manifest)),
             }
             for sec, rec in manifest.items():
                 m = re.fullmatch(r"dependency\.(\d+)", sec)
@@ -698,6 +1010,9 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "import":
             emit(import_session(Path(args.archive), Path(args.destination), args.worker_file, Path(args.logical_destination) if args.logical_destination else None))
         return 0
+    except LineageError as exc:
+        print(f"Portable Session lineage: {exc}", file=sys.stderr)
+        return 3
     except Exception as exc:
         print(f"Portable Session error: {exc}", file=sys.stderr)
         return 1

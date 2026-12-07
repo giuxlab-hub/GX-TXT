@@ -1,0 +1,1758 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_canvas_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCapture",
+      "owner_symbol": "::GX::native2DCanvasCapture",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 252,
+        "end_line": 298,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "171e612cee61054bb3d0cb7f18c1b1ea5f4cc503d77f51a05be89c7074374c77",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "171e612cee61054bb3d0cb7f18c1b1ea5f4cc503d77f51a05be89c7074374c77",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Captures the actual execution-owned native scene into logical object/layer identities and managed immutable native geometry Resources through the existing owner. The original canvas_snapshot codec returns native Workspace kind/value nodes, preserving Resource kind and exact metadata instead of a guessed Tcl dictionary/JSON scientific representation. Real native path/resource capture is tested in both clients.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_capture",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 48,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_capture'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 48,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_capture'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 252,
+            "end_line": 298,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "171e612cee61054bb3d0cb7f18c1b1ea5f4cc503d77f51a05be89c7074374c77",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "62d7865a44bdc2fdfcbb152cd5b3c3194fb10504c040b7bdf1bcbe77ca1c8774",
+        "current_body_sha256": "171e612cee61054bb3d0cb7f18c1b1ea5f4cc503d77f51a05be89c7074374c77",
+        "body_changed": true,
+        "meaning": "Current original resource signature retains definition/image identity and includes exact paged raw geometry/nativecuts instead of counts/displayLOD alone.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCommand",
+      "owner_symbol": "::GX::native2DCanvasCommand",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 592,
+        "end_line": 713,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "0d9caf5fcec6e4a9590e3b078d57b639e7352b2ac8a1812492ae3fe2016b2f3a",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "0d9caf5fcec6e4a9590e3b078d57b639e7352b2ac8a1812492ae3fe2016b2f3a",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The exact original finite command owner validates operation-specific fields and48KiB requests, stable logical identities, held revisions, native locks, Resource/source provenance, History and rollback before edits. Script-created instances remain unmounted, so optional GUI notification/review branches are not fabricated. Real native object creation, resource capture, Undo/Redo and degeneracy/revision/foreign/unknown-op negatives run in both clients. Editing a non-tip History still refuses without the owning explicit branch review; no confirmation is bypassed. Original fixed asynchronous raster owners retain their own Display/font/native Job requirements; absence of that context is an operation-specific owner error, not a blanket Canvas exclusion.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_command",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 49,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_command'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 49,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_command'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 592,
+            "end_line": 713,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "0d9caf5fcec6e4a9590e3b078d57b639e7352b2ac8a1812492ae3fe2016b2f3a",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "594e42ee4a2da77397d65a3b8212f4b51ab9df0ba50e17bad64d507a8380044f",
+        "current_body_sha256": "0d9caf5fcec6e4a9590e3b078d57b639e7352b2ac8a1812492ae3fe2016b2f3a",
+        "body_changed": true,
+        "meaning": "Current original finite ROI commands retain expectedrevision/source/ROIguards and call original nativegeometry owner; Undo/Redo use held transactional restore. This metadata adds no verb/grant or duplicate ROI algorithm.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCreate",
+      "owner_symbol": "::GX::native2DCanvasCreate",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 176,
+        "end_line": 222,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The source creates the existing native Canvas context, canonical Document and Scientific History without mounting a widget. The adapter fixes module identity to the actual caller, admits only the original options/provider contract and retains the returned Canvas as execution-owned. Width/height/background and Document owner validation remain original source. No second scene, History store or GUI callback is created by the adapter; native Canvas code owns all state.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_create",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 47,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_create'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 47,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_create'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 176,
+            "end_line": 222,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+        "current_body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+        "body_changed": false,
+        "meaning": "Exact original outer-braced Tcl body remains byte-identical.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasDescribe",
+      "owner_symbol": "::GX::native2DCanvasDescribe",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 714,
+        "end_line": 730,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "7d7cca11a9a97aab474340d0d96f36332aee8742019bae1271460ace8d750b11",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "7d7cca11a9a97aab474340d0d96f36332aee8742019bae1271460ace8d750b11",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns copied logical Canvas/Document/revision/history metadata and typed extent/background/layer properties for the execution-owned unmounted native context. No native scene/controller numbers are returned and optional mounted rendering/scheduler details are absent because this adapter creates no Tk mount. The same authoritative native context supplies every value; actual both-client creation/edit/History checks validate this receipt.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_describe",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 50,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_describe'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 50,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_describe'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 714,
+            "end_line": 730,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "7d7cca11a9a97aab474340d0d96f36332aee8742019bae1271460ace8d750b11",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "472a9198f5e5c152d7c178ab1033c8953d4817d30c79d23c3cd203d12f3bd930",
+        "current_body_sha256": "7d7cca11a9a97aab474340d0d96f36332aee8742019bae1271460ace8d750b11",
+        "body_changed": true,
+        "meaning": "Current original description reports selected ROI tool when present; optionalmountedpresentation context remains separate.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasDispose",
+      "owner_symbol": "::GX::native2DCanvasDispose",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 550,
+        "end_line": 570,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Disposes only this execution's existing native Canvas context through its owner, cancelling pending work, releasing owned resources and closing its retained geometry scope. Script-created instances have no widget/scheduler/photo lease to borrow from an unrelated GUI. Scientific Document data remains under its existing owner. Both clients verify successful cleanup and refusal of the closed token.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_dispose",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 50,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_dispose'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 50,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_dispose'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 550,
+            "end_line": 570,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+        "current_body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+        "body_changed": false,
+        "meaning": "Exact original outer-braced Tcl body remains byte-identical.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasRestore",
+      "owner_symbol": "::GX::native2DCanvasRestore",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 355,
+        "end_line": 357,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "body_sha256": "fbaaaf2b21be11a388d1e05256831f54bee280f6eb5e38d5665c26a6752c59ac",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "fbaaaf2b21be11a388d1e05256831f54bee280f6eb5e38d5665c26a6752c59ac",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Stages the existing snapshot/native Resources into a private replacement context, validates exact Document generation, Resource ownership/hash/schema and native geometry before swapping through the original owner. The adapter requires an execution-owned Canvas and the existing typed native graph; no caller pointer, raw file or alternate geometry algorithm is admitted. Both clients test successful real restore and foreign Document/leaf Resource refusals.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_restore",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 48,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'canvas_restore'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 48,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'canvas_restore'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 355,
+            "end_line": 357,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "body_sha256": "fbaaaf2b21be11a388d1e05256831f54bee280f6eb5e38d5665c26a6752c59ac",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "body_hash_convention": "OUTER_BRACED_TCL_BODY_LEGACY",
+      "current_b348_source_review": {
+        "baseline_commit": "71706626853dab7c756006383d27b9a56bba0027",
+        "baseline_source_sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+        "body_convention": "OUTER_BRACED_TCL_BODY",
+        "baseline_body_sha256": "ac028de5ad0ef4777057603752eec9ea1cbc8e7b81b1f30fdec09ae7bc6a93f5",
+        "current_body_sha256": "fbaaaf2b21be11a388d1e05256831f54bee280f6eb5e38d5665c26a6752c59ac",
+        "body_changed": true,
+        "meaning": "Public original restore now delegates transactional _nativeCanvasRestoreSnapshot with original Documentgeneration/resource/source checks; held History commit and latepresentation diagnostics are not reinterpreted as rollback.",
+        "historical_runtime_scope": "Old native/Python/Octave receipts stay exact717epoch, not current fullprofile/ROI/GUI/tracked/runtime acceptance."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCaptureAnnotation",
+      "owner_symbol": "::GX::native2DCanvasCaptureAnnotation",
+      "owner_signature": "handle held logical frameLogical",
+      "source": {
+        "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+        "line": 112,
+        "sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+        "body_sha256": "22fe23c9edebde371c1f9de465db41c272256b614ac43872beede59bea8d9250"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+          "source_sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+          "line": 112,
+          "signature": "proc ::GX::native2DCanvasCaptureAnnotation {handle held logical frameLogical}",
+          "arguments": "handle held logical frameLogical",
+          "definition_sha256": "f8762d59a09ad6fc705beb24307d6915e21b75e49eaeb344dedfb4f84d0a5ad4",
+          "body_sha256": "22fe23c9edebde371c1f9de465db41c272256b614ac43872beede59bea8d9250",
+          "boundary_prefix": [
+            "",
+            "    set scene {}",
+            "    try {",
+            "        set row [_nativeCanvasEditCurrent $handle $held]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires a current held edit and logical annotation/frame in that exact Canvas. Calls original native definition/style/geometry and Tk font/glyph/Document Resource owners; cleanup is followed by held/font-currentness checks. Returned glyph/presentation facts are not a free-standing numeric renderer or scientific pixel qualification.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCaptureDocumentFrame",
+      "owner_symbol": "::GX::native2DCanvasCaptureDocumentFrame",
+      "owner_signature": "handle held",
+      "source": {
+        "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+        "line": 105,
+        "sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+        "body_sha256": "115f38f43425146f5d8fb5d37cc0dbe5829b5d947ba5a4cb964b4f88e9024d57"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+          "source_sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+          "line": 105,
+          "signature": "proc ::GX::native2DCanvasCaptureDocumentFrame {handle held}",
+          "arguments": "handle held",
+          "definition_sha256": "f1cd8ea7ac77d2c88d7caf06c6775793d0336a44d9bbd232b5c23a1d8c85880e",
+          "body_sha256": "115f38f43425146f5d8fb5d37cc0dbe5829b5d947ba5a4cb964b4f88e9024d57",
+          "boundary_prefix": [
+            "",
+            "    _nativeCanvasEditCurrent $handle $held",
+            "    set scene [::GX::Native2D::core scene]",
+            "    try {set result [_nativeCanvasDocumentBasis $scene [dict get $held snapshot]]} finally {::GX::Native2D::core destroy $scene}"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Checks the held edit, creates a temporary original native scene for the held snapshot Document basis, destroys that scene in finally and rechecks the edit. A held Canvas capability, not a caller extent/Job label, supplies the basis.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCaptureImageFrame",
+      "owner_symbol": "::GX::native2DCanvasCaptureImageFrame",
+      "owner_signature": "handle held logical",
+      "source": {
+        "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+        "line": 219,
+        "sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+        "body_sha256": "38c04e4e071cb96b85e52903811a4a9aebf67a0a802dd44723e7fc569a40144b"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_projection_v1.tcl",
+          "source_sha256": "330d3a33b5ccaf965d2ec9b6910afe6871842c988272c6555e9f208cebdd5bd2",
+          "line": 219,
+          "signature": "proc ::GX::native2DCanvasCaptureImageFrame {handle held logical}",
+          "arguments": "handle held logical",
+          "definition_sha256": "e269bdb87d6e7f0b45b5eee4d9c6acb43de82f47566943fa86384e03e467b1b8",
+          "body_sha256": "38c04e4e071cb96b85e52903811a4a9aebf67a0a802dd44723e7fc569a40144b",
+          "boundary_prefix": [
+            "",
+            "    set row [_nativeCanvasEditCurrent $handle $held]",
+            "    set state [_nativeCanvasIndexedState [[dict get $row native] state]]",
+            "    set scene [dict get $state scene];set object [_nativeCanvasLogical $state objects $logical]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Uses the current held Canvas edit, original indexed native objects and the exact logical image to obtain the original frame. The raw handle/held context stays with its actual native/Document owner; no image path or cached dimensions substitute for that authority.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasClipboardPasteSnapshot",
+      "owner_symbol": "::GX::native2DCanvasClipboardPasteSnapshot",
+      "owner_signature": "handle held request",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 382,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "541d0906e3671f84f17d25fcc928b12b8715bfc6dc8eacda277894c53f423c67"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 382,
+          "signature": "proc ::GX::native2DCanvasClipboardPasteSnapshot {handle held request}",
+          "arguments": "handle held request",
+          "definition_sha256": "7798643ce2999f016543df9ae831d1a7f28e177bd0125ee338633da63df563ee",
+          "body_sha256": "541d0906e3671f84f17d25fcc928b12b8715bfc6dc8eacda277894c53f423c67",
+          "boundary_prefix": [
+            "return [_nativeCanvasClipboardPasteSnapshot $handle $held $request]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Delegates the exact handle/held/request to the original Canvas clipboard owner. Clipboard and logical object mapping are interpreter-owned and may carry Document Resources; an arbitrary serialized clipboard snapshot is not an equivalent public capability.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasCommitSnapshot",
+      "owner_symbol": "::GX::native2DCanvasCommitSnapshot",
+      "owner_signature": "handle held snapshot description {options {}}",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 185,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "fc15973c59def91561672ddbcbb7244ec4065bdac06794699d55e484e3b947c9"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 185,
+          "signature": "proc ::GX::native2DCanvasCommitSnapshot {handle held snapshot description {options {}}}",
+          "arguments": "handle held snapshot description {options {}}",
+          "definition_sha256": "954d4f07aa915c42f7133a4af1d870574916571ede1e0e74e1706f33c154ef17",
+          "body_sha256": "fc15973c59def91561672ddbcbb7244ec4065bdac06794699d55e484e3b947c9",
+          "boundary_prefix": [
+            "return [_nativeCanvasCommitSnapshot $handle $held $snapshot $description $options]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Delegates handle, held edit, candidate snapshot, description and original optional options to the existing commit/CAS/History owner. Raw held/native identities cannot be recreated from worker fields; no new commit or callback grant is made here.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasContext",
+      "owner_symbol": "::GX::native2DCanvasContext",
+      "owner_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 83,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "d60556c659304b506fd55a1e03fa4af413decdf2a2f3abe5677ac1c16988dfb5"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 83,
+          "signature": "proc ::GX::native2DCanvasContext {handle}",
+          "arguments": "handle",
+          "definition_sha256": "9362a8333cc97adb4d278200925b3f777a9d1deb1efb0d1182f5d47e2f5011e9",
+          "body_sha256": "d60556c659304b506fd55a1e03fa4af413decdf2a2f3abe5677ac1c16988dfb5",
+          "boundary_prefix": [
+            "return [_nativeCanvasContextFromRow $handle [_nativeCanvasRequire $handle]]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Returns the current admitted row projection only after _nativeCanvasRequire checks Session/Document/native currentness. Includes the actual process-local handle and original receipt/sequence/generation; descriptive serialization is not another process's owning capability.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasContextCurrent",
+      "owner_symbol": "::GX::native2DCanvasContextCurrent",
+      "owner_signature": "handle context",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 84,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "66ee1160e231c4049e089e0e08a4d75c31a8c069404a733c12d1684dc44ea4d4"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 84,
+          "signature": "proc ::GX::native2DCanvasContextCurrent {handle context}",
+          "arguments": "handle context",
+          "definition_sha256": "e2285241eb1790bd2a78c2d6f2f99c7367f46cfcc7b108ec2a8539b64f16b521",
+          "body_sha256": "66ee1160e231c4049e089e0e08a4d75c31a8c069404a733c12d1684dc44ea4d4",
+          "boundary_prefix": [
+            "",
+            "    set current [native2DCanvasContext $handle]",
+            "    if {$current ne $context} {error {Canvas owner, Session, Document or operation changed}}",
+            "    return $current"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Obtains the original current context and requires exact Tcl equality with the supplied context, returning the current original value or owner-changed error. It is a check on an existing admitted handle, not a factory for currentness/READY.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasEditCapture",
+      "owner_symbol": "::GX::native2DCanvasEditCapture",
+      "owner_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 126,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "ba8f48b0c04c0ec4eb851a698da54feafc5a8fbf9715fc29577c4357aec345f8"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 126,
+          "signature": "proc ::GX::native2DCanvasEditCapture {handle}",
+          "arguments": "handle",
+          "definition_sha256": "de56345ba423866445727f9bfc90403ca7ac82964b9788566a4372ae36f8cc08",
+          "body_sha256": "ba8f48b0c04c0ec4eb851a698da54feafc5a8fbf9715fc29577c4357aec345f8",
+          "boundary_prefix": [
+            "",
+            "    set held [_nativeCanvasEditCapture $handle]",
+            "    dict set held sequence [dict get [_nativeCanvasRequire $handle] sequence]",
+            "    return $held"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Captures the existing owner edit and inserts the current Canvas sequence after the original guard. The held native/Document/History state is a process-local CAS capability; it is not an inert arbitrary model getter.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasEditCurrent",
+      "owner_symbol": "::GX::native2DCanvasEditCurrent",
+      "owner_signature": "handle held",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 131,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "ba5986b720b6220e2d3627962967f29c7131d5f71fbedfd179aae71152724503"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 131,
+          "signature": "proc ::GX::native2DCanvasEditCurrent {handle held}",
+          "arguments": "handle held",
+          "definition_sha256": "85da885c9ebe572e7ef22ae02899cb8753770f021ae6d276acdd9f3b3e8aedfc",
+          "body_sha256": "ba5986b720b6220e2d3627962967f29c7131d5f71fbedfd179aae71152724503",
+          "boundary_prefix": [
+            "_nativeCanvasEditCurrent $handle $held;return 1"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Calls _nativeCanvasEditCurrent on the actual handle and held record, then returns 1. This predicate is meaningful only for the already-acquired original edit; accepting serialized dictionary equality alone would omit the owner checks.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasExtensionAttach",
+      "owner_symbol": "::GX::native2DCanvasExtensionAttach",
+      "owner_signature": "handle window component",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 106,
+        "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+        "body_sha256": "7eb5701a5b096b7f1e69ba7307d139f433594776c701b6571cadfc19c5b817c7"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "source_sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "line": 106,
+          "signature": "proc ::GX::native2DCanvasExtensionAttach {handle window component}",
+          "arguments": "handle window component",
+          "definition_sha256": "fa657bd80b6b7219e0d1f3b72c85b75de5ec0217265531cf4fae2922c4d921cc",
+          "body_sha256": "7eb5701a5b096b7f1e69ba7307d139f433594776c701b6571cadfc19c5b817c7",
+          "boundary_prefix": [
+            "",
+            "    _viewerGuiCanvasDefinition $window $component",
+            "    set row [_nativeCanvasRequire $handle]",
+            "    set instance [dict get $::GX::ViewerGui::instances $window]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires the exact mounted Viewer component and same Canvas/Viewer module, provider and Session. Resolves the source-admitted extension, rejects replacement and stores the real window id/component/handle/token owner. It mutates the existing attachment and requires real GUI lifetime.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasExtensionDescribe",
+      "owner_symbol": "::GX::native2DCanvasExtensionDescribe",
+      "owner_signature": "id",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 58,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "a258e2555877e1097af06595da130542cf99cf5440a6089ac5de9db602c72791"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 58,
+          "signature": "proc ::GX::native2DCanvasExtensionDescribe {id}",
+          "arguments": "id",
+          "definition_sha256": "c1f9616e5fa64b6a8c6dcbc9b060ff94d25cee8605216be38cb65ea155a804b3",
+          "body_sha256": "a258e2555877e1097af06595da130542cf99cf5440a6089ac5de9db602c72791",
+          "boundary_prefix": [
+            "",
+            "    set record [_nativeCanvasExtensionDefinition $id]",
+            "    set contract [dict get $record contract]",
+            "    dict set contract native_hooks [dict keys [dict get $contract native_hooks]]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the registered, still-activated public extension and current callback/source custody. Removes command prefixes from command entries and replaces hook values by names, then returns the original owner/contract including descriptor/entrypoint source identity. This has a candidate bounded descriptive facet, but the raw local activation/source registry and paths are not replaced by a guessed fixed metadata row.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasExtensionRegister",
+      "owner_symbol": "::GX::native2DCanvasExtensionRegister",
+      "owner_signature": "id descriptor",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 13,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "6d5432e9d46c4faf6e28c9dd5adbec2c50283f87cb2610b8a217b951ca4db0da"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 13,
+          "signature": "proc ::GX::native2DCanvasExtensionRegister {id descriptor}",
+          "arguments": "id descriptor",
+          "definition_sha256": "c22bfc61b8ce04c7c807adee70ed51a0cc0e2a626aaf07b014d7c6a4176d300b",
+          "body_sha256": "6d5432e9d46c4faf6e28c9dd5adbec2c50283f87cb2610b8a217b951ca4db0da",
+          "boundary_prefix": [
+            "",
+            "    _nativeCanvasFields $descriptor {schema module_id api_id api_version commands native_hooks viewer_hooks transient_fields scientific_provider projection_schema runtime_files} {schema module_id api_id api_version commands native_hooks viewer_hooks}",
+            "    if {![regexp {^[a-zA-Z][a-zA-Z0-9_.-]{0,127}$} $id] || [dict get $descriptor schema] ne {gxtxt.native2d.extension.v1}} {error {Invalid Native2D extension contract}}",
+            "    set module [dict get $descriptor module_id];set api [dict get $descriptor api_id]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Validates the exact module-declared public API/version and activated callback/runtime-source custody, captures descriptor/entrypoint hashes and records an immutable extension contract in this interpreter. Callback prefixes are trusted registration input, not worker-supplied strings; registration is not a metadata grant.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasImageInfo",
+      "owner_symbol": "::GX::native2DCanvasImageInfo",
+      "owner_signature": "handle logical",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 214,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "2bdf63253644d57d482724f8995e69586f2e2c40ade75b1e0e288f1135a59710"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 214,
+          "signature": "proc ::GX::native2DCanvasImageInfo {handle logical}",
+          "arguments": "handle logical",
+          "definition_sha256": "9d35a3cff92140ae0855e22b578d7c78e42a790ab575eb7506c671661fa5b607",
+          "body_sha256": "2bdf63253644d57d482724f8995e69586f2e2c40ade75b1e0e288f1135a59710",
+          "boundary_prefix": [
+            "",
+            "    set before [native2DCanvasContext $handle]",
+            "    set row [_nativeCanvasRequire $handle];set snapshot [dict get $row snapshot]",
+            "    set leaf [_nativeCanvasRasterLeaf $snapshot $logical]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Checks the current Canvas context, resolves its logical leaf/Geometry object, reconciles original native state and reads original Resource/image/attributes/canonical binding/ROI collection. Rechecks context. This read facade has reconciliation/current-source effects and returns scoped owner tokens; it does not freeze full raster bytes or certify Job lineage.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasNotify",
+      "owner_symbol": "::GX::native2DCanvasNotify",
+      "owner_signature": "handle event",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 340,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "1ecf3db9edd7eff289e0b443ab0f2e5f5780d1173047f899434aea8a2ca60060"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 340,
+          "signature": "proc ::GX::native2DCanvasNotify {handle event}",
+          "arguments": "handle event",
+          "definition_sha256": "db3bff72d84a10a0861b08202f295061ebc60a3f245053a25ea7fbcf144758f2",
+          "body_sha256": "1ecf3db9edd7eff289e0b443ab0f2e5f5780d1173047f899434aea8a2ca60060",
+          "boundary_prefix": [
+            "_nativeCanvasRequire $handle;_nativeCanvasNotify $handle $event"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires the admitted current handle then notifies its existing owner callback with event data. This is callback execution in the original Canvas lifetime, not an inert string operation.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasOperationBegin",
+      "owner_symbol": "::GX::native2DCanvasOperationBegin",
+      "owner_signature": "handle expected pending held {expectedPending {}}",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 132,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "d72a6193a94f2c16532520456c1d07ef688d23622b91af9a7ff749a43c7d4323"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 132,
+          "signature": "proc ::GX::native2DCanvasOperationBegin {handle expected pending held {expectedPending {}}}",
+          "arguments": "handle expected pending held {expectedPending {}}",
+          "definition_sha256": "c5102b5a6ae83e83a579e2720d643dfe66714e46f002faa3e0655b20b5137810",
+          "body_sha256": "d72a6193a94f2c16532520456c1d07ef688d23622b91af9a7ff749a43c7d4323",
+          "boundary_prefix": [
+            "",
+            "    # The existing scientific preflight sees the OLD sequence/pending state.",
+            "    # Only after its async owner returns may CORE admit the new operation.",
+            "    native2DCanvasContextCurrent $handle $expected"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Checks the exact current context and held edit before and after original guards; requires exact expectedPending (default empty dict) and a nonempty ownership record. Increments that owner's sequence and records pending/admission continuation. It cannot mint a new handle/held owner from a worker struct.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasOperationCancel",
+      "owner_symbol": "::GX::native2DCanvasOperationCancel",
+      "owner_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 184,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "3d17f5515015b67e3bc170d5c8047dc0e263c2086c530c76eb53327e48012806"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 184,
+          "signature": "proc ::GX::native2DCanvasOperationCancel {handle}",
+          "arguments": "handle",
+          "definition_sha256": "6467d071d6843a29bc57faf0c0a99d50659d17d3b2b45b6e3c98daffe89a02f5",
+          "body_sha256": "3d17f5515015b67e3bc170d5c8047dc0e263c2086c530c76eb53327e48012806",
+          "boundary_prefix": [
+            "_nativeCanvasCancelPending $handle;return 1"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Passes the existing handle to _nativeCanvasCancelPending and returns 1. That owner first offers its admitted extension cancellation hook, rechecks retained native/Document/receipt/Session/sequence/pending, then cancels/discards the actually acquired preparation/Job/waiter and clears its pending state. No WorkerOwner parameter is acquired or checked by this wrapper; no generic cancellation authority follows from a raw handle string.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasOperationUpdate",
+      "owner_symbol": "::GX::native2DCanvasOperationUpdate",
+      "owner_signature": "handle expected pending",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 164,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "82d97dbc372ef6f8a5673bfc651549c826ad1b54dcd377830170dd251b29788e"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 164,
+          "signature": "proc ::GX::native2DCanvasOperationUpdate {handle expected pending}",
+          "arguments": "handle expected pending",
+          "definition_sha256": "a05e4f8b752b44bbdc07978e7b2973c4037e730dae1d13304df37f02d2cd166e",
+          "body_sha256": "82d97dbc372ef6f8a5673bfc651549c826ad1b54dcd377830170dd251b29788e",
+          "boundary_prefix": [
+            "",
+            "    native2DCanvasContextCurrent $handle $expected",
+            "    if {[catch {dict size $pending}]} {error {Canvas pending ownership must be a dictionary}}",
+            "    dict set ::GX::NativeCanvas::instances $handle pending $pending"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires exact current context and a dictionary pending record, updates only that Canvas pending custody and returns its new current context. This is a live operation-state mutation, not metadata or independent async admission.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasRasterProvenance",
+      "owner_symbol": "::GX::native2DCanvasRasterProvenance",
+      "owner_signature": "reference",
+      "source": {
+        "path": "core/tcl/native2d_canvas_raster_v1.tcl",
+        "line": 4,
+        "sha256": "9ba8f859ed381b3f732c9939507133bea169c6d6950c1fbf618eff3293fab6e1",
+        "body_sha256": "05ccb92957d313f351888229c9cb9405c444ca5919a4f20ed56d4f91a4e443e7"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_raster_v1.tcl",
+          "source_sha256": "9ba8f859ed381b3f732c9939507133bea169c6d6950c1fbf618eff3293fab6e1",
+          "line": 4,
+          "signature": "proc ::GX::native2DCanvasRasterProvenance {reference}",
+          "arguments": "reference",
+          "definition_sha256": "463755be62dcdfa3cd698130e27defabee67f0116dcd7a2a1075c200ea996972",
+          "body_sha256": "05ccb92957d313f351888229c9cb9405c444ca5919a4f20ed56d4f91a4e443e7",
+          "boundary_prefix": [
+            "",
+            "    # Closed trusted-host provenance over the SAME original raster producer,",
+            "    # reader and Resource owners. This is not an arbitrary Job/freeze facade.",
+            "    nativeWorkspaceEncode {resource {named resource_metadata}} $reference"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Validates the actual Document Resource and its retained producing Job/output token/generation through original scientific/Resource owners. Requires the original completed core.native2d.raster canvas_filter/canvas_flatten producer, unchanged sources and immutable output/manifest/bytes association. Raw reference/Job strings do not replace current original Session/source/resource authority; no new freeze/render service is introduced.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasRetainResources",
+      "owner_symbol": "::GX::native2DCanvasRetainResources",
+      "owner_signature": "handle expected references",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 96,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "fa211eec76e4037db2c2950aa9203ac5bced7362c391b2c0f086e9b80f5dbeee"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 96,
+          "signature": "proc ::GX::native2DCanvasRetainResources {handle expected references}",
+          "arguments": "handle expected references",
+          "definition_sha256": "a4e29ad108935232459d0a2577298d54f4c98f2e1783c2b3b53dc4e0d3adbbbb",
+          "body_sha256": "fa211eec76e4037db2c2950aa9203ac5bced7362c391b2c0f086e9b80f5dbeee",
+          "boundary_prefix": [
+            "",
+            "    # Retention is a generic Document operation over existing verified owned",
+            "    # Resources. Callers supply neither private History nor a replacement scene.",
+            "    native2DCanvasSourcesCurrent $handle $expected"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Checks current sources/context, refuses pending work, captures the original snapshot and retains the checked outputs via the original checkpoint/Document owner. This modifies persistence/History custody even though its inputs are Resource references; it is not a pure array getter.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasSchedule",
+      "owner_symbol": "::GX::native2DCanvasSchedule",
+      "owner_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 249,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "1e0fb9832bcd3780b26145dcd05f6e1747f4dfd92523271384cd031b73ca3488"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 249,
+          "signature": "proc ::GX::native2DCanvasSchedule {handle}",
+          "arguments": "handle",
+          "definition_sha256": "c0c2ff8b8f6f005bdecaa11a3452245629368aa6071ad27f01cb49153a174178",
+          "body_sha256": "1e0fb9832bcd3780b26145dcd05f6e1747f4dfd92523271384cd031b73ca3488",
+          "boundary_prefix": [
+            "",
+            "    set row [_nativeCanvasRequire $handle]",
+            "    if {[dict get $row scheduler] ne {}} {guiUpdateSchedulerRequest [dict get $row scheduler]}"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires the original current row and requests its actual GUI update scheduler if present. Scheduling is an event-loop/lifetime effect; the scheduler token cannot be fabricated or transported as execution authority.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasSnapshot",
+      "owner_symbol": "::GX::native2DCanvasSnapshot",
+      "owner_signature": "handle args",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 186,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "fb52c2199378471b73fa0b47ec5c2c6867ad4daffcac70770f0eae68a7ab3aab"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 186,
+          "signature": "proc ::GX::native2DCanvasSnapshot {handle args}",
+          "arguments": "handle args",
+          "definition_sha256": "ba221475636afc55d8a2c5cca5afb19112d5bf9f790e94e2cd6895fc30b16e53",
+          "body_sha256": "fb52c2199378471b73fa0b47ec5c2c6867ad4daffcac70770f0eae68a7ab3aab",
+          "boundary_prefix": [
+            "switch [llength $args] {",
+            "0 {return [native2DCanvasCapture $handle]}",
+            "1 {return [native2DCanvasPaintSnapshot $handle [lindex $args 0]]}",
+            "default {error {Expected a native canvas handle, or a Tk canvas and a presentation snapshot}}",
+            "}"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "The raw host facade dispatches a single native handle to original retained Capture and the Tk canvas with a presentation snapshot to native2DCanvasPaintSnapshot. The typed canvas_capture authority continues to require an execution-owned retained token.",
+      "policy_scope": "The host-only facade includes native owner capture and a Tk paint action. Existing registered scripts keep their bounded, execution-owned canvas_capture route.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "canvas_capture",
+        "binding_source": {
+          "path": "core/script_bindings/native2d_geometry.py",
+          "line": 545,
+          "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Existing execution-owned Canvas token -> native2DCanvasCapture -> original canvas_snapshot codec. Tk painting remains a host operation."
+      },
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "The source review covers the two host signatures. Existing registered Python and Octave canvas_capture authority is unchanged.",
+      "source_order_evidence": {
+        "path": "gxtxt_pipeline.tcl",
+        "sha256": "3b65a0f96df9bda991959053389fd2bcf05d502254d89fcacf2deaf2585fe2c5",
+        "presentation_source_line": 303,
+        "canvas_source_line": 447,
+        "earlier_signature": "proc ::GX::native2DCanvasPaintSnapshot {canvas snapshot}",
+        "earlier_source": {
+          "path": "core/tcl/native2d_presentation_v1.tcl",
+          "line": 358,
+          "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd"
+        },
+        "no_full_alias_claim": true,
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "The earlier presentation painter has a distinct symbol, and the later owner facade dispatches to that painter for the Tk signature.",
+        "previous_citation": {
+          "path": "gxtxt_pipeline.tcl",
+          "sha256": "fb801a0ca8c8af6560edf3b625ec58f0a68df5dd1303096449525980a0942fd9",
+          "presentation_source_line": 303,
+          "canvas_source_line": 447,
+          "earlier_signature": "proc ::GX::native2DCanvasPaintSnapshot {canvas snapshot}",
+          "earlier_source": {
+            "path": "core/tcl/native2d_presentation_v1.tcl",
+            "line": 358,
+            "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd"
+          },
+          "no_full_alias_claim": true,
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "The earlier presentation painter has a distinct symbol, and the later owner facade dispatches to that painter for the Tk signature.",
+          "previous_citation": {
+            "path": "gxtxt_pipeline.tcl",
+            "sha256": "9d674399b0c65f3d9722288b37a5552a0dc64a03fa5e91c507565a278d4ee0c2",
+            "presentation_source_line": 303,
+            "canvas_source_line": 446,
+            "earlier_signature": "proc ::GX::native2DCanvasPaintSnapshot {canvas snapshot}",
+            "earlier_source": {
+              "path": "core/tcl/native2d_presentation_v1.tcl",
+              "line": 358,
+              "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd"
+            },
+            "no_full_alias_claim": true,
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "The earlier presentation painter has a distinct symbol, and the later owner facade dispatches to that painter for the Tk signature.",
+            "previous_citation": {
+              "path": "gxtxt_pipeline.tcl",
+              "sha256": "e1bd900cc2d34039ddcc057290b0580a5d7b79c1c25624d84eb5692db6cec66d",
+              "presentation_source_line": 303,
+              "canvas_source_line": 446,
+              "earlier_signature": "proc ::GX::native2DCanvasPaintSnapshot {canvas snapshot}",
+              "earlier_source": {
+                "path": "core/tcl/native2d_presentation_v1.tcl",
+                "line": 358,
+                "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd"
+              },
+              "no_full_alias_claim": true,
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "The earlier presentation painter has a distinct symbol, and the later owner facade dispatches to that painter for the Tk signature.",
+              "previous_citation": {
+                "path": "gxtxt_pipeline.tcl",
+                "sha256": "e1bd900cc2d34039ddcc057290b0580a5d7b79c1c25624d84eb5692db6cec66d",
+                "presentation_source_line": 303,
+                "canvas_source_line": 446,
+                "earlier_signature": "proc ::GX::native2DCanvasSnapshot {canvas snapshot}",
+                "earlier_source": {
+                  "path": "core/tcl/native2d_presentation_v1.tcl",
+                  "line": 358,
+                  "sha256": "dbb597e3051e84c342d969ff3b04444012828096a2be4a42573aca2a6024a986"
+                },
+                "no_full_alias_claim": true,
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Actual current source order only, independently of inherited earlier file hashes. No runtime or raw alias equivalence claimed.",
+                "previous_citation": {
+                  "path": "gxtxt_pipeline.tcl",
+                  "sha256": "6f79f88af0205bd7f6c619de678096a5b85b3d9035ee52f64fba2dac90c4b42b",
+                  "presentation_source_line": 303,
+                  "canvas_source_line": 443,
+                  "earlier_signature": "proc ::GX::native2DCanvasSnapshot {canvas snapshot}",
+                  "earlier_source": {
+                    "path": "core/tcl/native2d_presentation_v1.tcl",
+                    "line": 358,
+                    "sha256": "dbb597e3051e84c342d969ff3b04444012828096a2be4a42573aca2a6024a986"
+                  },
+                  "no_full_alias_claim": true,
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Actual current source order only, independently of inherited earlier file hashes. No runtime or raw alias equivalence claimed."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasSnapshotImage",
+      "owner_symbol": "::GX::native2DCanvasSnapshotImage",
+      "owner_signature": "handle resource provenance originalLogical fullPrecision {targetLogical {}} {attributes {}} {removeAttributes {}}",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 355,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "16b1f8a6196452eb59d342d6473496a032e7829eaf5fcdc8d4196b02389707ea"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 355,
+          "signature": "proc ::GX::native2DCanvasSnapshotImage {handle resource provenance originalLogical fullPrecision {targetLogical {}} {attributes {}} {removeAttributes {}}}",
+          "arguments": "handle resource provenance originalLogical fullPrecision {targetLogical {}} {attributes {}} {removeAttributes {}}",
+          "definition_sha256": "93c1d7b49cf5f54997be77e38358a0b00870baef85fb25c82bb20990f344bd0c",
+          "body_sha256": "16b1f8a6196452eb59d342d6473496a032e7829eaf5fcdc8d4196b02389707ea",
+          "boundary_prefix": [
+            "",
+            "    set context [native2DCanvasContext $handle]",
+            "    set snapshot [native2DCanvasCapture $handle]",
+            "    set original {}"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Uses actual current context, source logical object, immutable Document-generation-bound Resource/provenance references, target identity/attribute validation and the original raster geometry owner; rechecks context around creation. It creates a candidate snapshot, not a typed path/image upload or caller-supplied scientific producer.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasSourcesCurrent",
+      "owner_symbol": "::GX::native2DCanvasSourcesCurrent",
+      "owner_signature": "handle expected",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 89,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "89a8329357466ae67e5317a4b21568480c43466f47848bf3ba21928530b21571"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 89,
+          "signature": "proc ::GX::native2DCanvasSourcesCurrent {handle expected}",
+          "arguments": "handle expected",
+          "definition_sha256": "03f63ca23ae9fb5b2ecbe4a2d9353fc66a6941b242540a03149ae0fd95a885cc",
+          "body_sha256": "89a8329357466ae67e5317a4b21568480c43466f47848bf3ba21928530b21571",
+          "boundary_prefix": [
+            "",
+            "    # Public source admission over the SAME Canvas/held-Resource owner.",
+            "    # This read guard grants no edit, asynchronous adoption or gesture policy.",
+            "    native2DCanvasContextCurrent $handle $expected"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires the exact context, invokes original source admission with Resource checking and rechecks the same context. This can perform original verification/materialization and is a current owner guard, not new edit, gesture or async adoption admission.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasStatus",
+      "owner_symbol": "::GX::native2DCanvasStatus",
+      "owner_signature": "handle message",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 339,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "c0d98195a40c51c5f516aeb34528b76078bf872b4dbb3010dfa6d02cd6139ce0"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 339,
+          "signature": "proc ::GX::native2DCanvasStatus {handle message}",
+          "arguments": "handle message",
+          "definition_sha256": "6041437907cc90a33933568028bd6ba9fa34626c96cb5cab827eb5c243d8bc83",
+          "body_sha256": "c0d98195a40c51c5f516aeb34528b76078bf872b4dbb3010dfa6d02cd6139ce0",
+          "boundary_prefix": [
+            "_nativeCanvasRequire $handle;_nativeCanvasStatus $handle $message"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Requires the actual current handle and writes its owner status through _nativeCanvasStatus. A text message does not make the GUI/controller lifetime or status mutation a pure worker metadata operation.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCanvasViewInfo",
+      "owner_symbol": "::GX::native2DCanvasViewInfo",
+      "owner_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 233,
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "body_sha256": "9580f2b6606c6bebceb8d83b58ce91ce564789fad7c912047e3890036e56b298"
+      },
+      "all_current_declaration_evidence": [
+        {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "source_sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+          "line": 233,
+          "signature": "proc ::GX::native2DCanvasViewInfo {handle}",
+          "arguments": "handle",
+          "definition_sha256": "c64b69fc6ec8f8f9bd67cdae585b62d11f02d2c277f585b0bc1d05fa697e79b9",
+          "body_sha256": "9580f2b6606c6bebceb8d83b58ce91ce564789fad7c912047e3890036e56b298",
+          "boundary_prefix": [
+            "",
+            "    set row [_nativeCanvasRequire $handle]",
+            "    set state [[dict get $row native] state scalar]",
+            "    set result [dict create context [native2DCanvasContext $handle] viewport {} mount_incarnation {}]"
+          ]
+        }
+      ],
+      "decision": "HOST_ONLY",
+      "reason": "Reads the guarded original native scalar state, raster source/view/scene bounds and Canvas mount/gesture information. It returns current owner/native view data and performs original native queries; no reconstructed camera or independent pixel-equivalence authority follows.",
+      "policy_scope": "Exact raw acquired-owner signature only; not a blanket exclusion of a supported inert/guarded facet, SDK or existing eligible operation. Existing1755 keys/grants unchanged.",
+      "provider_attribution_ref": "published_canvas_provider_attribution",
+      "guarded_public_alternative": null,
+      "minimal_future_route_decision": "No new binding in this batch. Propose a bounded original-owner projection only if exact current context and complete result/side-effect contract can be carried by normal execution; independent review required before implementation.",
+      "runtime_qualification": "NOT_RUN_NEW_POLICY_SOURCE_ONLY; no native/GUI/algorithm/Job/pixel/callback qualification."
+    }
+  ],
+  "source_context_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+  "current_source_qualification": "Actual committedb348 source-only metadata. Existing public decisions/routes/defaults preserved; old runtime and initial comment/sourcepreimage fields remain historical, not requalified runtime or current-body equality.",
+  "historical_initial_source_context": {},
+  "b348_private_source_facets": [
+    {
+      "owner_symbol": "::GX::_nativeCanvasCancelPending",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Retires the original tracked admission/readiness before generic pending cancellation, preserves original accepted IDs and lets original resolve/drain finish. Actual Canvas/Document/request lifetime, not an optional GUI name, controls this helper.",
+      "raw_signature": "handle",
+      "source": {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "line": 528,
+        "end_line": 549,
+        "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+        "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "symbol": "::GX::_nativeCanvasCancelPending",
+        "arguments": "handle",
+        "body_sha256": "04d4fbd45552f2d717af5d647a469ad365542430e70e385781dee6987445f1c5",
+        "function_sha256": "fb324921a7d06908f91ed2c7fad6e145816d8d6a2f2b141345403f7ff1a522ef"
+      },
+      "body_sha256": "04d4fbd45552f2d717af5d647a469ad365542430e70e385781dee6987445f1c5",
+      "function_sha256": "fb324921a7d06908f91ed2c7fad6e145816d8d6a2f2b141345403f7ff1a522ef",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    }
+  ],
+  "b348_changed_public_wrapper_evidence": [],
+  "private_facet_classification_note": "Private DATA encoders/comparators/shape validators carry no HOST_ONLY publicomission decision. Host-context facets describe exact original Store/journal/pipe/Viewer lifetimes; no family GUI exclusion or new value/API hiding.",
+  "current_delegate_evidence": [
+    {
+      "path": "core/tcl/native2d_canvas_api_v1.tcl",
+      "line": 229,
+      "end_line": 251,
+      "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasResourceSignature",
+      "arguments": "scene object attributes",
+      "body_sha256": "3a055e451998ac7a07a616a4a146c7c3b0f39cdd90f7d22ef67a99c25d44b73f",
+      "function_sha256": "b718c15c6fe486dd1155bf78104985f877febe5f386f97756fe77f5c49f7f920"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_api_v1.tcl",
+      "line": 358,
+      "end_line": 508,
+      "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRestoreSnapshot",
+      "arguments": "handle snapshot {edit {}}",
+      "body_sha256": "9eecbb510d7e0161db5ba7fd80c1b61d37f70e710f434a38ae31feabe205cfde",
+      "function_sha256": "bbec0b237452d75fb9b63dac0b245e877944fa284575b5d0e846ab0ba60f4234"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_api_v1.tcl",
+      "line": 528,
+      "end_line": 549,
+      "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasCancelPending",
+      "arguments": "handle",
+      "body_sha256": "04d4fbd45552f2d717af5d647a469ad365542430e70e385781dee6987445f1c5",
+      "function_sha256": "fb324921a7d06908f91ed2c7fad6e145816d8d6a2f2b141345403f7ff1a522ef"
+    }
+  ],
+  "current_roi_owner_evidence": [
+    {
+      "path": "core/tcl/native2d_canvas_roi_v1.tcl",
+      "line": 5,
+      "end_line": 13,
+      "sha256": "e13463cd47fed547e3943857c988389611581a4ed297bafe43da227e2d50eec9",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRoiSchemas",
+      "arguments": "",
+      "body_sha256": "247b59a4a400723653b0cbdabcea8f9c9795d2a1125940341ebee012a7da910a",
+      "function_sha256": "feec6848df55ae5a7ef29f10f047723919f3c39b73ee5d3879d6b7530cd490eb"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_roi_v1.tcl",
+      "line": 46,
+      "end_line": 58,
+      "sha256": "e13463cd47fed547e3943857c988389611581a4ed297bafe43da227e2d50eec9",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRoiGuard",
+      "arguments": "handle request {editable 0}",
+      "body_sha256": "2b7cff6aa9c2cee9b7054ddf97874e0a73864a8ad8dad90d51f71fbd4e8f0f0e",
+      "function_sha256": "8087c7fb8af2bc32f829efb71d005ee52cfa8eb90f97b22af7326952fa580128"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_roi_v1.tcl",
+      "line": 80,
+      "end_line": 98,
+      "sha256": "e13463cd47fed547e3943857c988389611581a4ed297bafe43da227e2d50eec9",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRoiDefinition",
+      "arguments": "context definition space",
+      "body_sha256": "6bbff8963be4c87addb0ec6c9367923065390e5510491985febb33c7ad2306b0",
+      "function_sha256": "3f12837b77c3ccf39c23d31d6326b837476c936c631baeca1d5ca3bd0f8314d4"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_roi_v1.tcl",
+      "line": 99,
+      "end_line": 138,
+      "sha256": "e13463cd47fed547e3943857c988389611581a4ed297bafe43da227e2d50eec9",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRoiCommand",
+      "arguments": "handle operation request",
+      "body_sha256": "f3927439b8dd7dce57bf639ecdacdac2e49ec91e835ccd832a986e4a8a09c2dd",
+      "function_sha256": "7ba00af4b9d8e930290ba566cb5d967ff7c0a580334c0cb7921f55c8036d7940"
+    },
+    {
+      "path": "core/tcl/native2d_canvas_roi_v1.tcl",
+      "line": 165,
+      "end_line": 172,
+      "sha256": "e13463cd47fed547e3943857c988389611581a4ed297bafe43da227e2d50eec9",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "symbol": "::GX::_nativeCanvasRoiToolSet",
+      "arguments": "handle tool",
+      "body_sha256": "28f21ba42e355ee125b516477a4f2bea56657e9d32638d177d2737e18c9f40f1",
+      "function_sha256": "2a70d429d4b6edda6aa712d55e85fdfd818fb49ac38ed608878bb8bbd34a38d0"
+    }
+  ],
+  "historical_current_references_before_b348": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "ad47de84989867a8affe4d24d68f887cfc29950bd66fe0a518ca93398afd8bd8",
+    "references": [
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/0/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 223,
+          "end_line": 271,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "62d7865a44bdc2fdfcbb152cd5b3c3194fb10504c040b7bdf1bcbe77ca1c8774",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/0/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 223,
+          "end_line": 271,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "62d7865a44bdc2fdfcbb152cd5b3c3194fb10504c040b7bdf1bcbe77ca1c8774",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/1/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 482,
+          "end_line": 599,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "594e42ee4a2da77397d65a3b8212f4b51ab9df0ba50e17bad64d507a8380044f",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/1/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 482,
+          "end_line": 599,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "594e42ee4a2da77397d65a3b8212f4b51ab9df0ba50e17bad64d507a8380044f",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/2/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 176,
+          "end_line": 222,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/2/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 176,
+          "end_line": 222,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "6e4d61f0f55f5c3b06f9a1e7516a5d310e08b95d3e076e6e1bb18eb08899ad00",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/3/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 600,
+          "end_line": 616,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "472a9198f5e5c152d7c178ab1033c8953d4817d30c79d23c3cd203d12f3bd930",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/3/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 600,
+          "end_line": 616,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "472a9198f5e5c152d7c178ab1033c8953d4817d30c79d23c3cd203d12f3bd930",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/4/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 442,
+          "end_line": 462,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/4/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 442,
+          "end_line": 462,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "fea2a84052929e9bbc75918c048fc063ad7a76db58e910eca230ef301f3e7022",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/5/source",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 290,
+          "end_line": 395,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "ac028de5ad0ef4777057603752eec9ea1cbc8e7b81b1f30fdec09ae7bc6a93f5",
+          "definition_kind": "proc"
+        }
+      },
+      {
+        "policy": "core/tcl/native2d_canvas_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/5/guarded_public_alternative/evidence/1",
+        "historical_object": {
+          "path": "core/tcl/native2d_canvas_api_v1.tcl",
+          "line": 290,
+          "end_line": 395,
+          "sha256": "32499897189022b2e78d1ee37a70b9106fb41055b660d72a5859cc970e0bf3a7",
+          "body_sha256": "ac028de5ad0ef4777057603752eec9ea1cbc8e7b81b1f30fdec09ae7bc6a93f5",
+          "definition_kind": "proc"
+        }
+      }
+    ],
+    "old_private_diagnostic_and_consumer_contracts": {}
+  },
+  "p006_locked_restore_cache_order_private_facet": {
+    "documentation_only": true,
+    "source": "core/tcl/native2d_canvas_api_v1.tcl",
+    "source_sha256": "00f19b6600f0063619be83e30f4880217607523deecf35a395ae659e8fbf2bca",
+    "symbol": "::GX::_nativeCanvasRestoreSnapshot",
+    "scope": "Same private restore signature, original immutable Resource cache seeded after final object and layer locks instead of before. Lock restoration can update native image state/signature. Preserve exact original reference and provenance for unchanged restored image; genuine later geometry/image changes still compare original complete native signature. No public ABI, capability, Resource/source/digest/owner/lifetime/admission guard or scientific algorithm change.",
+    "qualification": "Author locked_image_restore03 actual native lock signature/restore/header/hiddenlockedstyle/stablecapture4PASS. Independent and realinstalled successors pending. Failed01 copiedJobSession and02 crossDocument fixture refusals preserved; no guard bypass."
+  },
+  "p006_atomic_snapshot_camera_private_facet": {
+    "scope": "Existing host-only native2DCanvasCommitSnapshot, original private staged transaction; backwards-compatible optional fifth options dictionary with only fit_bounds data. Original four-argument behavior, API/ABI names and all grants unchanged.",
+    "behavior": "Original native kernel fits ONLY the existing provisional scene; complete fitted view is appended by the SAME original scientificHistoryBranch/scientificHistoryAppend and checkpointed atomically with the image. Original Source/Resource/held-owner/sequence/CAS checks and cleanup remain; no live predecessor camera change on refusal/cancel.",
+    "authority": "No new Script Bridge/SDK operation or callback/provider/worker/node grant, application identity, engine or acceptance waiver."
+  },
+  "p006_native_accepted_snapshot_private_facet": {
+    "scope": "Original native2DCanvasCapture body factored unchanged into one private _nativeCanvasCaptureState(row,state), reused by original live capture and existing private commit staging. No parallel capture/serializer/kernel or new public/Script method.",
+    "behavior": "A new snapshot commit captures the complete actual native provisional state (including canonical native scalar spelling and original Resource caches) before the SAME History branch/append and original Document write. Undo/Redo retain their supplied original history. No native style text is reinterpreted by a new comparator and no restore equality/receipt/Job/Source guard is changed.",
+    "authority": "Existing staged Resource admission/presentation and final held-owner/sequence/CAS checks remain before accepted write; failed staging retains original visible owner/state. All original validation caps and schemas remain.",
+    "owner_symbol": "::GX::_nativeCanvasCaptureState",
+    "raw_signature": "row state",
+    "decision": "HOST_ONLY",
+    "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+    "public_registration": null,
+    "public_operation_decision": false,
+    "source_reference": {
+      "path": "core/tcl/native2d_canvas_api_v1.tcl",
+      "symbol": "::GX::_nativeCanvasCaptureState",
+      "sha256": "d65d2e562a080d6f5211a416e520262c3b02a4627a7da8db1bd6a37322596c2e"
+    },
+    "reason": "Internal row/state values carry existing CORE-owned native handles and are not public DTOs. Original public guarded native2DCanvasCapture/native2DCanvasCommitSnapshot remain the only client-facing paths. No new registration, SDK method, capability or alias."
+  },
+  "published_canvas_provider_attribution": {
+    "api_id": "NATIVE2D_API_v1",
+    "api_version": 1,
+    "provider_id": "CORE",
+    "source_authority": [
+      {
+        "path": "core/tcl/workbench_extension_api_v1.tcl",
+        "sha256": "68c11ab2e8fe144e2e3b0ee9dae29c68ea75516de373c8c78ef158033facd50a",
+        "lines": [
+          55
+        ],
+        "source_version": "CURRENT_SOURCE"
+      },
+      {
+        "path": "core/tcl/viewer_development_request.tcl",
+        "sha256": "71d2552e760ab71e7bcea641ab165abf98b34d6a4f3d47de0f67af9a57e0f102",
+        "lines": [
+          52,
+          55
+        ]
+      },
+      {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+        "lines": [
+          5,
+          17,
+          18
+        ]
+      },
+      {
+        "path": "core/tcl/native2d_canvas_api_v1.tcl",
+        "sha256": "6c1d4a99a57b245c27a5c369ad971de9ffeac2c80b0cde2414f7a8804c7317c2",
+        "lines": [
+          468,
+          471
+        ]
+      }
+    ],
+    "reason": "Literal existing CORE registration -> native2DCadApiInfo -> exact nested Canvas host_commands. Existing Script metadata provider native2d and guarded geometry provider native2d_geometry are distinct registered projections, not replacement raw owners. No inference from null provider, public spelling or directory alone.",
+    "runtime_qualification": "NOT_RUN_SOURCE_ATTRIBUTION_ONLY"
+  }
+}

@@ -39,7 +39,7 @@ def close_owned_brokers():
         except Exception:pass
 
 class ScalarBroker:
-    def __init__(self,work,source,validation,grants,environment,active):
+    def __init__(self,work,source,validation,grants,environment,active,generic_scope=None):
         enable_subreaper()
         self.active=active;self.token=uuid.uuid4().hex;self.closed=False;self.buffer=b'';self.lock=threading.Lock()
         self.receipt=work/'derived'/('scalar-broker-'+self.token+'.json')
@@ -54,7 +54,7 @@ class ScalarBroker:
         finally:signal.pthread_sigmask(signal.SIG_SETMASK,blocked)
         try:
             snapshot={key:validation[key] for key in ('source_sha256','design_sha256','project_sha256','source_tree_sha256','source_manifest') if key in validation}
-            self.send(dict(schema='gxtxt.viewer_scalar_broker.v1',source=str(source),snapshot=snapshot,grants=sorted(grants)))
+            self.send(dict(schema='gxtxt.viewer_scalar_broker.v1',source=str(source),snapshot=snapshot,grants=sorted(grants),generic_scope=generic_scope,generic_methods=sorted(set(validation.get('sdk_calls',[])) & {'script_bridge','script_bridge_result','input_text'})))
             ready=self.receive(time.monotonic()+5)
             if ready!=dict(ok=True,pid=self.child.pid):raise ValueError('Scalar broker did not admit its frozen source/grants')
         except BaseException:
@@ -63,9 +63,9 @@ class ScalarBroker:
         data=json.dumps(value,allow_nan=False,separators=(',',':')).encode()+b'\n'
         if len(data)>65536:raise ValueError('Scalar broker framing exceeds64KiB')
         self.child.stdin.write(data);self.child.stdin.flush()
-    def receive(self,deadline):
+    def receive(self,deadline,scan=True):
         while b'\n' not in self.buffer:
-            refresh_owned(self.record,self.child.pid,self.token)
+            if scan:refresh_owned(self.record,self.child.pid,self.token)
             remaining=deadline-time.monotonic()
             if remaining<=0:raise TimeoutError('Public scalar Numeric request exceeded its existing event budget')
             if not select.select([self.child.stdout],[],[],min(.1,remaining))[0]:continue
@@ -83,6 +83,39 @@ class ScalarBroker:
             except BaseException:self.close();raise
             if not result.get('ok'):raise ValueError(result.get('error','Scalar Numeric request failed'))
             return result['response'],[],result['numeric_receipts']
+    def control(self,action,**values):
+        with self.lock:
+            if self.closed:raise ValueError('Generic control broker is closed')
+            self.send(dict(control=action,**values))
+            result=self.receive(time.monotonic()+12,scan=False)
+            if not result.get('ok'):raise ValueError(result.get('error','Generic control transport refused'))
+            return result['value']
+    def spool_native(self,pointer,total,purpose='generic'):
+        import base64
+        from viewer_bridge_control_v1 import CHUNK
+        token=self.control('begin',total=total,**({'purpose':purpose} if purpose!='generic' else {}))
+        try:
+            for offset in range(0,total,CHUNK):
+                raw=ctypes.string_at(pointer+offset,min(CHUNK,total-offset))
+                self.control('append',token=token,offset=offset,bytes_base64=base64.b64encode(raw).decode('ascii'))
+            return self.control('seal',token=token)
+        except BaseException:
+            try:self.control('abort',token=token)
+            except Exception:pass
+            raise
+    def spool_generic(self,message):
+        import base64
+        from viewer_bridge_control_v1 import CHUNK
+        raw=message['text'].encode('utf-8')
+        token=self.control('begin',total=len(raw))
+        try:
+            for offset in range(0,len(raw),CHUNK):
+                self.control('append',token=token,offset=offset,bytes_base64=base64.b64encode(raw[offset:offset+CHUNK]).decode('ascii'))
+            return self.control('seal',token=token)
+        except BaseException:
+            try:self.control('abort',token=token)
+            except Exception:pass
+            raise
     def close(self):
         if self.closed:return
         self.closed=True
@@ -125,7 +158,7 @@ def main():
         raw=sys.stdin.buffer.readline(65537)
         if len(raw)>65536:raise ValueError('Scalar broker configuration exceeds bound')
         config=json.loads(raw)
-        if set(config)!={'schema','source','snapshot','grants'} or config['schema']!='gxtxt.viewer_scalar_broker.v1':raise ValueError('Invalid scalar broker configuration')
+        if set(config)!={'schema','source','snapshot','grants','generic_scope','generic_methods'} or config['schema']!='gxtxt.viewer_scalar_broker.v1':raise ValueError('Invalid scalar broker configuration')
         source=Path(config['source']);snapshot=config['snapshot'];grants=config['grants']
         if not source.is_absolute() or source.resolve()!=source:raise ValueError('Scalar source must be the fixed ordinary admitted project root')
         meta=dev.read_project(source,installed=True)
@@ -133,16 +166,67 @@ def main():
         if not isinstance(grants,list) or not set(grants)<=set(SCALAR.values()) or not set(grants)<=declared:raise ValueError('Scalar grants differ from the frozen project')
         def unchanged():
             if not dev.sources_match(source,snapshot) or any(dev.digest((source/n).read_bytes())!=snapshot[k] for n,k in [('project.json','project_sha256'),('design.gxtxt-viewer','design_sha256')]):raise ValueError('Scalar broker source revision changed')
-        unchanged();receipt.update(state='READY',snapshot=snapshot,grants=grants)
+        generic_methods=config['generic_methods'];generic_scope=config['generic_scope'];control_store=None
+        if not isinstance(generic_methods,list) or set(generic_methods)-{'script_bridge','script_bridge_result','input_text'} or (generic_scope is not None and not generic_methods):raise ValueError('Generic control eligibility differs from admitted compiled source')
+        # Scope is passed only by the original admitted compiled owner before
+        # constructors run; Numeric eligibility cannot grant generic access.
+        def control(action,payload):
+            nonlocal control_store
+            if generic_scope is None or not generic_methods:raise ValueError('Generic control was not requested by admitted compiled source')
+            from viewer_bridge_control_v1 import ControlStore,context_stream,decode_packet
+            if generic_scope.get('module')!=meta['module_id']:raise ValueError('Generic control scope is not this admitted source module')
+            if control_store is None:control_store=ControlStore(generic_scope)
+            if action=='begin' and set(payload) in ({'control','total'},{'control','total','purpose'}):
+                purpose=payload.get('purpose','generic')
+                if purpose=='input_text':
+                    if 'input_text' not in generic_methods or not any(row.get('api_id')=='VIEWER_GUI_HOST_API_v1' and row.get('version')==1 and 'value_set' in row.get('operations',[]) for row in meta['capabilities']):raise ValueError('Input write-back requires admitted GUI value_set')
+                elif purpose!='generic' or not set(generic_methods)&{'script_bridge','script_bridge_result'}:raise ValueError('Generic control purpose was not admitted')
+                return control_store.begin(payload['total'],purpose=purpose)
+            if action=='discard_inputs' and set(payload)=={'control'} and 'input_text' in generic_methods:
+                for token,row in tuple(control_store.uploads.items()):
+                    if row['purpose']!='input_text':continue
+                    if not control_store.manager.inspect(token).get('removed'):
+                        control_store.manager.release(token,state='verified_orphan');control_store.manager.cleanup([token])
+                    if control_store.manager.inspect(token).get('removed'):control_store.uploads.pop(token)
+                return True
+            if action=='append' and set(payload)=={'control','token','offset','bytes_base64'}:control_store.append(payload['token'],payload['offset'],payload['bytes_base64']);return True
+            if action=='abort' and set(payload)=={'control','token'}:control_store.abort(payload['token']);return True
+            if action=='seal' and set(payload)=={'control','token'}:
+                descriptor=control_store.seal(payload['token'])
+                from viewer_bridge_control_v1 import resource_packet
+                purpose=control_store.uploads[payload['token']]['purpose']
+                packet=resource_packet(descriptor,generic_scope,purpose=purpose)
+                if purpose=='input_text':
+                    from viewer_bridge_control_v1 import input_text_packet
+                    index,text=input_text_packet(packet)
+                    design=dev.dictionary((source/'design.gxtxt-viewer').read_text(encoding='utf-8'));components=dev.tkinter.Tcl().splitlist(design['components'])
+                    if index>len(components):raise ValueError('Input target is undeclared')
+                    component=dev.dictionary(components[index-1]);properties=dev.dictionary(component['properties']);kind=component['type']
+                    if kind not in {'field','entry','choice','combobox'} or (kind=='field' and properties.get('datatype','string') not in {'string','choice'}):raise ValueError('Input target is not a declared string/choice control')
+                    if properties.get('pcb_source_kind')=='eagle_pair_fixed_v1':raise ValueError('PCB source controls retain their original owner')
+                    from viewer_bridge_control_v1 import canonical
+                    return dict(descriptor_json=canonical(descriptor).decode(),component=index)
+                dev.validate_bridge_request(packet['operation'],packet['request'],dev.DevelopmentError)
+                from viewer_bridge_control_v1 import canonical
+                return dict(descriptor_json=canonical(descriptor).decode(),operation=packet['operation'],header_json=canonical(packet['request'] if packet['operation'] in {'status','cancel','result','read_resource','reconnect','subscribe','unsubscribe'}else {}).decode())
+            if action=='context' and set(payload)=={'control','descriptor'}:return str(context_stream(payload['descriptor'],generic_scope))
+            raise ValueError('Unknown fixed generic control I/O action')
+        unchanged();receipt.update(state='READY',snapshot=snapshot,grants=grants,generic_methods=generic_methods)
         dev.SCALAR_BROKER_CONTEXT=dict(token=token,core_requests={})
         dev.write_json(work/'derived'/name,receipt)
         print(json.dumps(dict(ok=True,pid=os.getpid())),flush=True)
         while True:
-            raw=sys.stdin.buffer.readline(8193)
+            raw=sys.stdin.buffer.readline(65537)
             if not raw:break
             try:
-                if len(raw)>8192:raise ValueError('Scalar request exceeds8KiB')
+                if len(raw)>65536:raise ValueError('Trusted broker frame exceeds64KiB')
                 payload=json.loads(raw)
+                if isinstance(payload,dict) and 'control' in payload:
+                    if payload['control']!='append':unchanged()
+                    value=control(payload['control'],payload)
+                    if payload['control']!='append':unchanged()
+                    print(json.dumps(dict(ok=True,value=value),allow_nan=False),flush=True);continue
+                if len(raw)>8192:raise ValueError('Scalar request exceeds8KiB')
                 if set(payload)!={'message','deadline'}:raise ValueError('Invalid scalar request envelope')
                 message=payload['message'];deadline=payload['deadline']
                 if not isinstance(message,dict) or set(message)!={'request','operation','component','left','right','text'} or type(message['operation'])is not int or message['operation'] not in SCALAR or type(message['request'])is not int or not 1<=message['request']<=64 or message['component']!=0 or message['text']!='':raise ValueError('Only fixed scalar SDK messages are admitted')
@@ -156,6 +240,7 @@ def main():
             print(encoded,flush=True)
     finally:
         stopping=True;limit=time.monotonic()+1.5
+        if 'control_store' in locals() and control_store is not None:control_store.close()
         # A terminating Tcl helper can fork its native backend between samples.
         # Refresh adopted descendants until the whole exact scope is empty.
         while True:

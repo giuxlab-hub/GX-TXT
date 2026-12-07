@@ -129,7 +129,14 @@ foreach {model y degree initial} {
     require {[dict get $result train_n] == 9 && [llength [dict get $result residual]] == 9} "$model result dimensions"
     require {[dict get $result train_rmse] < 1e-3} "$model RMSE"
     require {[dict get $result train_r2] > 0.999} "$model R squared"
-    require {[dict get $result converged]} "$model convergence"
+    set solver [dict get $result statistical_results training solver]
+    if {$model in {linear polynomial}} {
+        require {[dict get $solver convergence_status] eq "not_applicable"&&![dict exists $result converged]} "$model direct method must not fabricate iterative convergence"
+    } elseif {[dict exists $solver diagnostics]} {
+        require {[dict get $solver convergence_status] eq "converged"&&[dict get $result converged]} "$model provider convergence"
+    } else {
+        require {[dict get $solver convergence_status] eq "not_reported"&&![dict exists $result converged]} "$model missing receipt must remain unknown"
+    }
     require {[string first {y = } [${api}::formula $result]] == 0} "$model formula"
     puts "PASS $model"
 }

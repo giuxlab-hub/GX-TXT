@@ -1,0 +1,93 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_workbench_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignWorkbenchCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Operates the declared live 3D workbench form using its control values and projected host workbench instance. The raw window/form/widget ownership is required in addition to canonical 3D Document operations.",
+      "owner_symbol": "::GX::viewerGuiDesignWorkbenchCommand",
+      "owner_signature": "window form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+        "line": 232,
+        "end_line": 296,
+        "sha256": "580f41d54fa99e54dd3885fa2f05b1bd67f0358ed8b7ec68d9e8a3f6a08177f1",
+        "body_sha256": "e6272ac0f7d038a804fd7deb486ad73e8bbc48de91702bb50319df5575bf1464",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+          "line": 229,
+          "end_line": 293,
+          "sha256": "fc9c280fcc52470961a8b105d9b0b9ba76d4c95dc8cbfabed114cf1b61d9d386",
+          "body_sha256": "e6272ac0f7d038a804fd7deb486ad73e8bbc48de91702bb50319df5575bf1464"
+        },
+        "coverage_qualification": "Current source attribution only. Earlier runtime evidence retains its original scope; corrected Save/cold behavior needs independent acceptance."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+          "line": 232,
+          "end_line": 296,
+          "sha256": "580f41d54fa99e54dd3885fa2f05b1bd67f0358ed8b7ec68d9e8a3f6a08177f1",
+          "body_sha256": "e6272ac0f7d038a804fd7deb486ad73e8bbc48de91702bb50319df5575bf1464",
+          "symbol": "::GX::viewerGuiDesignWorkbenchCommand",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+            "line": 229,
+            "end_line": 293,
+            "sha256": "fc9c280fcc52470961a8b105d9b0b9ba76d4c95dc8cbfabed114cf1b61d9d386",
+            "body_sha256": "e6272ac0f7d038a804fd7deb486ad73e8bbc48de91702bb50319df5575bf1464",
+            "symbol": "::GX::viewerGuiDesignWorkbenchCommand"
+          },
+          "coverage_qualification": "Current source attribution only. Earlier runtime evidence retains its original scope; corrected Save/cold behavior needs independent acceptance."
+        },
+        {
+          "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+          "line": 263,
+          "sha256": "580f41d54fa99e54dd3885fa2f05b1bd67f0358ed8b7ec68d9e8a3f6a08177f1",
+          "source_text": "set projected [dict get $::GX::ViewerGui::instances $window workbench_forms $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+            "line": 260,
+            "sha256": "fc9c280fcc52470961a8b105d9b0b9ba76d4c95dc8cbfabed114cf1b61d9d386",
+            "source_text": "set projected [dict get $::GX::ViewerGui::instances $window workbench_forms $form]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current source attribution only. Earlier runtime evidence retains its original scope; corrected Save/cold behavior needs independent acceptance."
+        },
+        {
+          "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+          "line": 268,
+          "sha256": "580f41d54fa99e54dd3885fa2f05b1bd67f0358ed8b7ec68d9e8a3f6a08177f1",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $field]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_workbench_v1.tcl",
+            "line": 265,
+            "sha256": "fc9c280fcc52470961a8b105d9b0b9ba76d4c95dc8cbfabed114cf1b61d9d386",
+            "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $field]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current source attribution only. Earlier runtime evidence retains its original scope; corrected Save/cold behavior needs independent acceptance."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

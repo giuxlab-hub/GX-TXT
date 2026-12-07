@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.signal_analysis/handlers.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "SIGNAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.signal_analysis",
+      "operation": "dispatch",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host Viewer lifecycle actions to the actual Signal Analysis window owner. The live form/widget callbacks and Session lifetime must remain in the GUI process; the underlying Signal scientific service is a separate typed route.",
+      "owner_symbol": "::GX::SignalAnalysisViewer::dispatch",
+      "owner_signature": "operation scene",
+      "source": {
+        "path": "plugins/modules/viewer.signal_analysis/handlers.tcl",
+        "line": 137,
+        "end_line": 137,
+        "sha256": "23b861c62c270e08fefffe2523f9295c1ecbed07a9c192a1879a8415e8979a83",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.signal_analysis/handlers.tcl",
+          "line": 6,
+          "end_line": 14,
+          "sha256": "23b861c62c270e08fefffe2523f9295c1ecbed07a9c192a1879a8415e8979a83",
+          "body_sha256": "c7e11cabf26b65dcbbd45b55cde94a86d5d2cb2e57103cc83a37ae8452006536",
+          "symbol": "::GX::SignalAnalysisViewer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "SIGNAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.signal_analysis",
+      "operation": "open",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the actual Signal Analysis top-level with its design/handler prefixes and stores the current Session token. The GUI form and asynchronous status/publication callbacks cannot be represented by worker window strings.",
+      "owner_symbol": "::GX::SignalAnalysisViewer::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.signal_analysis/handlers.tcl",
+        "line": 6,
+        "end_line": 14,
+        "sha256": "23b861c62c270e08fefffe2523f9295c1ecbed07a9c192a1879a8415e8979a83",
+        "body_sha256": "c7e11cabf26b65dcbbd45b55cde94a86d5d2cb2e57103cc83a37ae8452006536"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+          "line": 11,
+          "end_line": 11,
+          "sha256": "976e47bf8dd040a9f4558441280f7dfb043531698056e7b104f35bf4d59c79ed",
+          "body_sha256": "48fc6a9f8824fb02afbc635160b602330e0246d728787c1809763ed8400c4b26",
+          "symbol": "::GX::SignalAnalysisViewer::design"
+        },
+        {
+          "path": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+          "line": 12,
+          "end_line": 12,
+          "sha256": "976e47bf8dd040a9f4558441280f7dfb043531698056e7b104f35bf4d59c79ed",
+          "body_sha256": "011039d928f63d610e35d6ec1287ae1bf56ae4777504a7daa79c64c8796ef3d3",
+          "symbol": "::GX::SignalAnalysisViewer::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

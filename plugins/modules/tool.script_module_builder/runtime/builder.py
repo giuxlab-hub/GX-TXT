@@ -65,6 +65,14 @@ def _source_semantics(rows: list[dict]) -> list[tuple]:
     return result
 
 
+def _preserve_source_revision_settings(rows: list[dict], prior_rows: list[dict]) -> None:
+    previous = {_source_semantics([item])[0]: item for item in prior_rows}
+    for item in rows:
+        prior = previous.get(_source_semantics([item])[0], {})
+        if "require_source_revision" in prior:
+            item["require_source_revision"] = prior["require_source_revision"]
+
+
 def reconcile_sources(data: dict, source: Path) -> dict:
     """Resolve a project against its source declaration before descriptor output."""
     discovered = declared_sources(source)
@@ -88,6 +96,8 @@ def reconcile_sources(data: dict, source: Path) -> dict:
                              "review and choose script or manual sources explicitly")
         if resolution["choice"] == "manual":
             return data
+    if manual is not None:
+        _preserve_source_revision_settings(rows, manual)
     data["sources"] = rows
     return data
 
@@ -343,6 +353,9 @@ def validate(project_path: Path) -> tuple[dict, list[tuple[Path, str, bytes]]]:
         raise ValueError(f"authoritative source must be an existing {suffix} file")
     if source.is_symlink():
         raise ValueError("source symlinks are not supported")
+    for item in data.get("sources", []):
+        if isinstance(item, dict) and type(item.get("require_source_revision", False)) is not bool:
+            raise ValueError("require_source_revision must be a JSON boolean")
     data = reconcile_sources(data, source)
     data.setdefault("sources", [] if data["profile"] == "W" else [{"id": "primary", "required": True}])
     original_entrypoint = data.get("source_entrypoint", source.name)
@@ -404,6 +417,8 @@ def validate(project_path: Path) -> tuple[dict, list[tuple[Path, str, bytes]]]:
         source_ids.add(sid)
         if type(item.get("required", sid == "primary")) is not bool:
             raise ValueError(f"source {sid} required must be a JSON boolean")
+        if type(item.get("require_source_revision", False)) is not bool:
+            raise ValueError(f"source {sid} require_source_revision must be a JSON boolean")
         contracts = single(item.get("contracts", ""), "source contract")
         if contracts and any(not ID.fullmatch(part.strip()) for part in contracts.replace(",", ";").split(";")):
             raise ValueError(f"source {sid} has an invalid Dataset contract")
@@ -448,6 +463,59 @@ def validate(project_path: Path) -> tuple[dict, list[tuple[Path, str, bytes]]]:
             if item.get("max_rows", 10**9) < item.get("min_rows", 0):
                 raise ValueError(f"table field {fid} max_rows is below min_rows")
         field_ids.add(fid)
+    # Standard Module contextual presentation is an opt-in descriptor
+    # contract. The CORE remains the owner of its runtime interpretation.
+    presentation = data.get("config_presentation", "")
+    if presentation not in ("", "contextual_v1"):
+        raise ValueError("config_presentation must be contextual_v1 or empty")
+    for item in data.get("fields", []):
+        for field in [item, *item.get("columns", [])]:
+            if "active_when" in field:
+                if presentation != "contextual_v1" or not isinstance(field["active_when"], str):
+                    raise ValueError("active_when requires contextual_v1 and a string predicate")
+                single(field["active_when"], "active_when")
+    # Expose existing CORE contextual presentation fields, not another UI.
+    for field in data.get("fields", []):
+        ui_keys = {"ui_picker", "ui_source_role", "ui_heading", "ui_help", "ui_groups", "ui_values"}
+        if not ui_keys.intersection(field):
+            continue
+        if presentation != "contextual_v1":
+            raise ValueError("Guided UI fields require contextual_v1")
+        if "ui_picker" in field and (field["type"] != "string" or field["ui_picker"] not in ("single", "ordered", "source")):
+            raise ValueError("ui_picker requires a string field and single, ordered or source")
+        if "ui_source_role" in field and (field["ui_source_role"] not in source_ids or field.get("ui_picker") not in ("single", "ordered")):
+            raise ValueError("ui_source_role must name a declared Analysis Source for a Variable picker")
+        for key in ("ui_heading", "ui_help"):
+            if key in field:
+                if not isinstance(field[key], str):
+                    raise ValueError(f"{key} must be a string")
+                single(field[key], key)
+        groups = field.get("ui_groups", [])
+        captions = field.get("ui_values", {})
+        if "ui_groups" in field or "ui_values" in field:
+            if field["type"] != "choice" or not isinstance(groups, list) or not groups or not isinstance(captions, dict):
+                raise ValueError("Grouped choices require a choice field, nonempty ui_groups list and ui_values mapping")
+            seen = set()
+            for group in groups:
+                if not isinstance(group, dict) or set(group) != {"id", "label", "values"}:
+                    raise ValueError("Each ui_groups entry requires id, label and values")
+                gid = group["id"]
+                if not isinstance(gid, str) or not KEY.fullmatch(gid) or gid in seen:
+                    raise ValueError("Invalid or duplicate UI group ID")
+                seen.add(gid)
+                if not isinstance(group["label"], str) or not isinstance(group["values"], list) or not group["values"]:
+                    raise ValueError("UI group needs label and nonempty values list")
+                single(group["label"], "UI group label")
+                if any(not isinstance(value, str) or not value or ";" in value or "\n" in value or "\r" in value for value in group["values"]):
+                    raise ValueError("Invalid grouped choice ID")
+            declared = set(field["values"].split(";"))
+            for value, info in captions.items():
+                if value not in declared or not ID.fullmatch(value) or not isinstance(info, dict) or not set(info) <= {"label", "help"}:
+                    raise ValueError("Invalid UI choice label or help")
+                for key, val in info.items():
+                    if not isinstance(val, str):
+                        raise ValueError("UI choice label/help must be text")
+                    single(val, "UI choice " + key)
     bind_ids = set()
     for item in data.get("bindings", []):
         bid = single(item.get("id", ""), "binding ID")
@@ -542,8 +610,26 @@ def validate_duplication_policy(data: dict, files: list) -> None:
     with tempfile.TemporaryDirectory(prefix="gxtxt-builder-policy-") as folder:
         path = Path(folder) / "module.ini"
         path.write_text(descriptor(data, files), encoding="utf-8")
-        result = interp.call("::GX::experimentDuplicationPolicyValidate",
-                             interp.call("::GX::parseIni", str(path)))
+        parsed = interp.call("::GX::parseIni", str(path))
+        result = interp.call("::GX::experimentDuplicationPolicyValidate", parsed)
+        if data.get("config_presentation") == "contextual_v1":
+            # This interpreter is private to build-time validation; the live
+            # module registry is not involved. Use CORE's existing condition
+            # evaluator, including its choice validation, rather than a parser
+            # with a second grammar in Python.
+            id = data["id"]
+            interp.call("set", f"::GX::moduleCatalog({id},dict)", parsed)
+            try:
+                for field in data.get("fields", []):
+                    if field.get("ui_groups"):
+                        interp.call("::GX::contextualChoiceGroups", id, field["id"])
+                    for entry in [field, *field.get("columns", [])]:
+                        if entry.get("active_when"):
+                            interp.call("::GX::moduleConfigRuleMatches", id, entry["active_when"])
+            except tkinter.TclError as exc:
+                raise ValueError(f"Invalid contextual configuration: {exc}") from exc
+            finally:
+                interp.call("unset", f"::GX::moduleCatalog({id},dict)")
     if not int(interp.call("dict", "get", result, "valid")):
         errors = interp.call("dict", "get", result, "errors")
         raise ValueError(f"Invalid Experiment Duplication Policy: {errors}")
@@ -634,20 +720,25 @@ def descriptor(data: dict, files: list[tuple[Path, str, bytes]]) -> str:
               ini_section("inputs", {"contracts": data.get("input_contracts", "")}),
               ini_section("analysis_sources", {"api_version": 1, "ids": [s["id"] for s in sources], "dynamic": 0})]
     for source in sources:
-        blocks.append(ini_section("analysis_source." + source["id"], {
-            "required": source.get("required", source["id"] == "primary"), "contracts": source.get("contracts", ""),
-            "dataset_id": source.get("dataset_id", "")}))
+        values = {"required": source.get("required", source["id"] == "primary"),
+                  "contracts": source.get("contracts", ""), "dataset_id": source.get("dataset_id", "")}
+        if source.get("require_source_revision", False):
+            values["require_source_revision"] = True
+        blocks.append(ini_section("analysis_source." + source["id"], values))
     blocks.append(ini_section("bindings", {"roles": [b["id"] for b in bindings]}))
     for binding in bindings:
         blocks.append(ini_section("binding." + binding["id"], {"label": binding.get("label", binding["id"]),
             "required": binding.get("required", True), "semantic_role": binding.get("semantic_role", "")}))
     outputs = data.get("outputs", {})
     blocks.append(ini_section("outputs", {"files": outputs.get("files", []), "datasets": outputs.get("datasets", [])}))
-    blocks.append(ini_section("config", {"fields": [f["id"] for f in fields]}))
+    config = {"fields": [f["id"] for f in fields]}
+    if data.get("config_presentation"):
+        config["presentation"] = data["config_presentation"]
+    blocks.append(ini_section("config", config))
     for field in fields:
         values = {"type": field["type"], "label": field.get("label", field["id"]),
                   "default": field.get("default", ""), "required": field.get("required", False)}
-        for key in ("values", "must_exist", "extensions", "path_kind", "dialog_title", "alpha", "allow_inherit", "persistent_default", "min", "max"):
+        for key in ("values", "must_exist", "extensions", "path_kind", "dialog_title", "alpha", "allow_inherit", "persistent_default", "min", "max", "active_when", "ui_picker", "ui_source_role", "ui_heading", "ui_help"):
             if key in field:
                 values[key] = field[key]
         if field["type"] == "table":
@@ -655,13 +746,21 @@ def descriptor(data: dict, files: list[tuple[Path, str, bytes]]) -> str:
                            "min_rows": field.get("min_rows", 0)})
             if "max_rows" in field:
                 values["max_rows"] = field["max_rows"]
+            if any("active_when" in c for c in field["columns"]):
+                values["ui_dynamic_columns"] = 1
+        if field.get("ui_groups"):
+            values["ui_groups"] = [g["id"] for g in field["ui_groups"]]
         blocks.append(ini_section("config." + field["id"], values))
+        for group in field.get("ui_groups", []):
+            blocks.append(ini_section("config." + field["id"] + ".group." + group["id"], {"label":group["label"], "values":group["values"]}))
+        for value, info in field.get("ui_values", {}).items():
+            blocks.append(ini_section("config." + field["id"] + ".value." + value, info))
         if field["type"] == "table":
             for column in field["columns"]:
                 values = {"type": column.get("type", "string"),
                           "label": column.get("label", column["id"]),
                           "required": column.get("required", False)}
-                for key in ("default", "values", "source", "source_role", "kinds"):
+                for key in ("default", "values", "source", "source_role", "kinds", "active_when"):
                     if key in column:
                         values[key] = column[key]
                 blocks.append(ini_section("config." + field["id"] + "." + column["id"], values))
@@ -719,6 +818,8 @@ def manual(data: dict, files: list[tuple[Path, str, bytes]]) -> str:
              "## Inputs", ""]
     for source in data.get("sources", [{"id": "primary", "required": True}]):
         lines.append(f"- Analysis Source `{source['id']}`: {'required' if source.get('required', True) else 'optional'}; contract `{source.get('contracts', '')}`")
+        if source.get("require_source_revision", False):
+            lines.append("  Captured source revision required. Use the prepared revision in guarded Dataset Publication.")
     for binding in data.get("bindings", []):
         lines.append(f"- Variable `{binding['id']}`: {binding.get('label', binding['id'])}")
     lines.extend(["", "## Configuration", ""])
@@ -1629,6 +1730,7 @@ def gui(*, on_ready=None, session="") -> None:
                     "This choice is recorded for this exact declaration and must be reviewed again if it changes."):
                 return
             if choice == "script":
+                _preserve_source_revision_settings(rows, data.get("sources", []))
                 data["sources"] = rows
             data["source_declaration_resolution"] = {"choice": choice, "declaration_sha256": fingerprint}
             show_project(data)
@@ -1681,10 +1783,12 @@ def gui(*, on_ready=None, session="") -> None:
         try:
             data = current_project()
             answer = form("Analysis Source", [("id", "Source ID", "secondary", None),
-                ("required", "Required", "0", ("0", "1")), ("contracts", "Dataset contracts", "", None)])
+                ("required", "Required", "0", ("0", "1")), ("contracts", "Dataset contracts", "", None),
+                ("require_source_revision", "Require source revision", "0", ("0", "1"))])
             if answer:
                 data.setdefault("sources", []).append({"id": answer["id"], "required": answer["required"] == "1",
-                    "contracts": answer["contracts"]})
+                    "contracts": answer["contracts"],
+                    "require_source_revision": answer["require_source_revision"] == "1"})
                 show_project(data)
         except Exception as exc:
             messagebox.showerror("Module Builder", str(exc))

@@ -1,0 +1,1825 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "artifacts",
+      "provider_version": "4.4.1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The unchanged original artifacts owner normalizes a fixed plot.dataset Graph/existing Variant and uses only the current admitted Session. Exact five-field inert metadata is returned through the existing shared adapter. No caller path/foreign Session, file contents, rendering or callback invocation is admitted; original owner errors and path/existing-list semantics are preserved.",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::artifacts",
+      "owner_signature": "plotRef",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 320,
+        "end_line": 337,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+        "body_sha256": "17adff9f490527961053bdfc52c0e22bbb71a45e745b82953fed681bd23a33d8"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 83,
+          "end_line": 96,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "e73a64c9204b9cb9ab94bcad6bdb2e9e50979e5a52a0d46fde357edf921e47af",
+          "symbol": "::GX::PlotDatasetAPIv1::_normalizePlotRef"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "artifacts",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          }
+        ],
+        "result_contract": "Exact output_dir, graph_artifact, render_cache, summary strings and existing string list from the original admitted Session/Graph/Variant owner. Metadata values grant no content read or operation invocation.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "runtime_qualification": "NOT_RUN for this successor; independent source-bound actual runtime review required.",
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "artifacts",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            }
+          ],
+          "result_contract": "Exact output_dir, graph_artifact, render_cache, summary strings and existing string list from the original admitted Session/Graph/Variant owner. Metadata values grant no content read or operation invocation.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Full original five-field artifacts contract, original normalization/existence/default/error behavior. Only Tcl scalar/list transport representation changes; no fields omitted, path selector, renderer/decoder or file-content grant."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "render",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Synchronously executes the legacy host render queue item through _executeQueueItem and returns execution output plus artifacts containing normalized absolute host filesystem paths. The exact process/path contract belongs to the host renderer; a worker-facing route must retain managed Job/Resource ownership instead of exporting that raw envelope.",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::render",
+      "owner_signature": "plotRef",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 461,
+        "end_line": 465,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+        "body_sha256": "ead5cdc83406557e246ee0def1923a2866aa05b903ebfc7b5f0be6773cda9937"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 451,
+          "end_line": 459,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "2b89ff678a8e0c3e4d964311f163cf7d26a30cc24665e8e90ca0fbe4b7596f48",
+          "symbol": "::GX::PlotDatasetAPIv1::_executeQueueItem"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 83,
+          "end_line": 96,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "e73a64c9204b9cb9ab94bcad6bdb2e9e50979e5a52a0d46fde357edf921e47af",
+          "symbol": "::GX::PlotDatasetAPIv1::_normalizePlotRef"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 320,
+          "end_line": 337,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "17adff9f490527961053bdfc52c0e22bbb71a45e745b82953fed681bd23a33d8",
+          "symbol": "::GX::PlotDatasetAPIv1::artifacts"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 433,
+          "end_line": 449,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "c5a51a96cb53e331c82601a988ee42d34278e93b28ef3934aa1535f3d251b72b",
+          "symbol": "::GX::PlotDatasetAPIv1::renderCommand"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "renderCommand",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Returns the host render/rerender queue item built from current framework source bindings, renderer command, environment and retained output paths. This executable host command envelope is not a portable Script Bridge scientific result or a grant for a worker to execute arbitrary command text.",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::renderCommand",
+      "owner_signature": "plotRef {operation render}",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 433,
+        "end_line": 449,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+        "body_sha256": "c5a51a96cb53e331c82601a988ee42d34278e93b28ef3934aa1535f3d251b72b"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 83,
+          "end_line": 96,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "e73a64c9204b9cb9ab94bcad6bdb2e9e50979e5a52a0d46fde357edf921e47af",
+          "symbol": "::GX::PlotDatasetAPIv1::_normalizePlotRef"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 402,
+          "end_line": 431,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "67410b484cdab9aafab19fdc42729ed3bdee4166cd4d8f30f6121f972c8d26c9",
+          "symbol": "::GX::PlotDatasetAPIv1::_renderCommandWithSeriesSource"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "rerender",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Synchronously executes the legacy host rerender queue item through _executeQueueItem and returns execution output plus artifacts containing normalized absolute host filesystem paths. The exact renderer process/path lifecycle remains host-owned; ordinary worker provider access does not grant this raw host execution/storage envelope.",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::rerender",
+      "owner_signature": "plotRef",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 467,
+        "end_line": 471,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+        "body_sha256": "2bbde69d45b6d34c0c59e049b4c5ad2b4ba25f5cc692c3f437d1d2c6c38c32b9"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 451,
+          "end_line": 459,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "2b89ff678a8e0c3e4d964311f163cf7d26a30cc24665e8e90ca0fbe4b7596f48",
+          "symbol": "::GX::PlotDatasetAPIv1::_executeQueueItem"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 83,
+          "end_line": 96,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "e73a64c9204b9cb9ab94bcad6bdb2e9e50979e5a52a0d46fde357edf921e47af",
+          "symbol": "::GX::PlotDatasetAPIv1::_normalizePlotRef"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 320,
+          "end_line": 337,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "17adff9f490527961053bdfc52c0e22bbb71a45e745b82953fed681bd23a33d8",
+          "symbol": "::GX::PlotDatasetAPIv1::artifacts"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+          "line": 433,
+          "end_line": 449,
+          "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5",
+          "body_sha256": "c5a51a96cb53e331c82601a988ee42d34278e93b28ef3934aa1535f3d251b72b",
+          "symbol": "::GX::PlotDatasetAPIv1::renderCommand"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::apiInfo",
+      "owner_signature": "",
+      "reason": "Existing metadata adapter reads original installed owner API/module/version/capabilities with typed scalars/list. Capability metadata alone grants no raw operation or v4 admission.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 61,
+        "end_line": 71,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "6e0480712ec4df2f4fe9c9797fab6f44858a7261556050a01898e023bc23f476",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "apiInfo",
+        "arguments": [],
+        "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 21,
+          "end_line": 40,
+          "symbol": "_metadata",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "apiInfo",
+          "arguments": [],
+          "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 21,
+            "end_line": 40,
+            "symbol": "_metadata",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "6e0480712ec4df2f4fe9c9797fab6f44858a7261556050a01898e023bc23f476",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "capabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::capabilities",
+      "owner_signature": "",
+      "reason": "Existing no-argument owner reads capabilities only from its fixed installed plot.dataset descriptor; no caller root/path or GUI is accepted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 45,
+        "end_line": 50,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "97fdc41039b6601864d37725431235836fdd37d6171b599a20472f04b170ec17",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "capabilities",
+        "arguments": [],
+        "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 21,
+          "end_line": 40,
+          "symbol": "_metadata",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "capabilities",
+          "arguments": [],
+          "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 21,
+            "end_line": 40,
+            "symbol": "_metadata",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "97fdc41039b6601864d37725431235836fdd37d6171b599a20472f04b170ec17",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "supports",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::supports",
+      "owner_signature": "capability",
+      "reason": "Existing metadata adapter delegates literal capability membership to the installed owner and returns its boolean; it does not invoke that capability.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 52,
+        "end_line": 54,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "7dae3a2e18b55bdafbdfb7fa42408a04d1e2952121ac767d97741a8cbaca1121",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "supports",
+        "arguments": [
+          {
+            "name": "capability",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 21,
+          "end_line": 40,
+          "symbol": "_metadata",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "supports",
+          "arguments": [
+            {
+              "name": "capability",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 21,
+            "end_line": 40,
+            "symbol": "_metadata",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "7dae3a2e18b55bdafbdfb7fa42408a04d1e2952121ac767d97741a8cbaca1121",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "requireCapability",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::requireCapability",
+      "owner_signature": "capability",
+      "reason": "Existing metadata adapter preserves supported capability success/unsupported explicit refusal. Raw capability metadata remains distinct from typed operation presence and v4 parity.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 56,
+        "end_line": 59,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "9ff279eccdb310cf9e0478d01e9b2fd7c07b6e51af1db5f5b856e25eb26dc2ef",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "requireCapability",
+        "arguments": [
+          {
+            "name": "capability",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 21,
+          "end_line": 40,
+          "symbol": "_metadata",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "requireCapability",
+          "arguments": [
+            {
+              "name": "capability",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Original typed installed owner metadata/capabilities; no invocation or v4 parity grant.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 21,
+            "end_line": 40,
+            "symbol": "_metadata",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "87a1523e513d4852b0dad2324239bc436f9ec885fc4a8c653401d352d9e0715a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "9ff279eccdb310cf9e0478d01e9b2fd7c07b6e51af1db5f5b856e25eb26dc2ef",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "createPlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::createPlot",
+      "owner_signature": "graphId {kind base} {sourceVariant \"\"}",
+      "reason": "Original owner checks declared graph/kind/source Variant and creates/enables the base or a persistent new/copied Variant. Returns the same canonical four-field identity and persists through existing manifest owner; no window is opened or scientific Dataset rewritten.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 106,
+        "end_line": 123,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "281f4728be3d66d933ea3b5a350df833eb05247ca277bb3824eb4e9155c0a928",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "createPlot",
+        "arguments": [
+          {
+            "name": "graphId",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "kind",
+            "kind": "string",
+            "required": false
+          },
+          {
+            "name": "sourceVariant",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "createPlot",
+          "arguments": [
+            {
+              "name": "graphId",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "kind",
+              "kind": "string",
+              "required": false
+            },
+            {
+              "name": "sourceVariant",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "281f4728be3d66d933ea3b5a350df833eb05247ca277bb3824eb4e9155c0a928",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "openPlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::openPlot",
+      "owner_signature": "graphId {variantId \"\"}",
+      "reason": "Original owner validates declared graph, current actual Variant and module and returns a normalized persistent reference. Despite its name it does not open Tk or a renderer.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 125,
+        "end_line": 127,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "a5bf2ceb2b96c1226398bd0791cd3398265edaf0160eaee293335178c3579951",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "openPlot",
+        "arguments": [
+          {
+            "name": "graphId",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "variantId",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "openPlot",
+          "arguments": [
+            {
+              "name": "graphId",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "variantId",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "a5bf2ceb2b96c1226398bd0791cd3398265edaf0160eaee293335178c3579951",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "deletePlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::deletePlot",
+      "owner_signature": "plotRef",
+      "reason": "Deletes only the exact existing persistent Variant through original owner/removeSpec lifecycle; base deletion still refuses and canonical scientific source Datasets remain intact.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 129,
+        "end_line": 140,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "8b123a96b0c1417afb5e1ea824bf07bc77795c2c55bd2be3da666f723343251e",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "deletePlot",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "deletePlot",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "8b123a96b0c1417afb5e1ea824bf07bc77795c2c55bd2be3da666f723343251e",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setPlotEnabled",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setPlotEnabled",
+      "owner_signature": "plotRef state",
+      "reason": "Original owner toggles only the exact base Graph/Variant enabled state. Closed typed boolean and existing persistence remain authoritative; no GUI/window or module-wide enablement authority is inferred.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 142,
+        "end_line": 153,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "a731eb5ffb9fff8bfd4ec6528932995dcfedac873f5bc6800d708acb5bb7710e",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setPlotEnabled",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "state",
+            "kind": "boolean",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setPlotEnabled",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "state",
+              "kind": "boolean",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "a731eb5ffb9fff8bfd4ec6528932995dcfedac873f5bc6800d708acb5bb7710e",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setConfig",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setConfig",
+      "owner_signature": "plotRef key value",
+      "reason": "Original owner checks descriptor-declared graph configuration key and existing single-line value contract; adapter retains literal legacy scalar strings and original manifest persistence, with no independent config store or v4 typed-setting parity claim.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 180,
+        "end_line": 193,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "06005342bf7eb090b85903932df24c5fd8e9be2d4b410237e5daa9dce8106dc8",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setConfig",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "key",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "value",
+            "kind": "scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setConfig",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "key",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "value",
+              "kind": "scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "06005342bf7eb090b85903932df24c5fd8e9be2d4b410237e5daa9dce8106dc8",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "getConfig",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::getConfig",
+      "owner_signature": "plotRef key",
+      "reason": "Reads the exact original declared base/Variant configuration/default through its owner. Legacy scalar spellings are retained as strings without new type/physical-unit inference.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 195,
+        "end_line": 203,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "bebffa8aec74a915cb593497d63ef6cec962bd40c4c480fa9f442610fcb51b67",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "getConfig",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "key",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "getConfig",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "key",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "bebffa8aec74a915cb593497d63ef6cec962bd40c4c480fa9f442610fcb51b67",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setTitle",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setTitle",
+      "owner_signature": "plotRef title",
+      "reason": "Sets only presentation title through original setConfig owner; caller text is inert and single-line. Canonical scientific values/units/producer identity remain unchanged.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 205,
+        "end_line": 207,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "0745aebc0edafdd0306bab03d54099ee2607aa810c70d6342c67896832d3a00c",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setTitle",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "title",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setTitle",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "title",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "0745aebc0edafdd0306bab03d54099ee2607aa810c70d6342c67896832d3a00c",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setSeries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setSeries",
+      "owner_signature": "plotRef seriesId fields",
+      "reason": "Original Graph Series validation/merge owns canonical Dataset/Variable IDs, axis, filters, stable order, units and declared fields. Typed result omits resolved host path, preserves exact filter/row-identity spellings and honest unavailable Variant preparation; active Use=no resolution retains original refusal.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 225,
+        "end_line": 249,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "10055cd50be6a07e1ce521c58236c9d03a00fd838a346f3090ca1cadc110881e",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setSeries",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "seriesId",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "fields",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setSeries",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "seriesId",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "fields",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "10055cd50be6a07e1ce521c58236c9d03a00fd838a346f3090ca1cadc110881e",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "getSeries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::getSeries",
+      "owner_signature": "plotRef seriesId",
+      "reason": "Resolves existing canonical Series through unchanged owner and projects IDs/units/semantic fields/typed enable/order/filter data while omitting its raw resolved filesystem path. Active disabled-variable/source guards are not bypassed.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 251,
+        "end_line": 259,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "43b9a3fe11a33fd4e09d94888690cc155c655eb89aa2550c28091252dd91b535",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "getSeries",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "seriesId",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "getSeries",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "seriesId",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "43b9a3fe11a33fd4e09d94888690cc155c655eb89aa2550c28091252dd91b535",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "listSeries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::listSeries",
+      "owner_signature": "plotRef {includeDisabled 1}",
+      "reason": "Delegates original persistent Series order and includeDisabled boolean, projecting each resolved Series without its raw path. Unknown/unavailable active bindings retain owner errors rather than fabricated scientific metadata.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 261,
+        "end_line": 266,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "0c7c28416963dc43acf2809a057b9598c1e515dc34d382372e848738c7f1c696",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "listSeries",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "includeDisabled",
+            "kind": "boolean",
+            "required": false
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "listSeries",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "includeDisabled",
+              "kind": "boolean",
+              "required": false
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "0c7c28416963dc43acf2809a057b9598c1e515dc34d382372e848738c7f1c696",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "removeSeries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::removeSeries",
+      "owner_signature": "plotRef seriesId",
+      "reason": "Removes only the exact existing Graph Series association through owner; it neither deletes nor modifies canonical Dataset payload/schema/producer data.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 268,
+        "end_line": 279,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "48c4c3a8e5f2736dc1633d78ad328f4350a29d0f6fdea7f6715fcf6a651c7586",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "removeSeries",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "seriesId",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "removeSeries",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "seriesId",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "48c4c3a8e5f2736dc1633d78ad328f4350a29d0f6fdea7f6715fcf6a651c7586",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setSeriesEnabled",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setSeriesEnabled",
+      "owner_signature": "plotRef seriesId state",
+      "reason": "Uses original setSeries merge/validation path to change a current Series enabled flag, preserving canonical IDs/filter/unit meaning; guarded result omits raw path.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 281,
+        "end_line": 283,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "b0ccf6bb3b7b6871e5a439deed8fe5ec8a74bdb28bdfe8118643a670685aa102",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setSeriesEnabled",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "seriesId",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "state",
+            "kind": "boolean",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setSeriesEnabled",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "seriesId",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "state",
+              "kind": "boolean",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "b0ccf6bb3b7b6871e5a439deed8fe5ec8a74bdb28bdfe8118643a670685aa102",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "moveSeries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::moveSeries",
+      "owner_signature": "plotRef seriesId direction",
+      "reason": "Uses original finite up/down display-order owner, retaining all Series identities. This is Graph Series presentation ordering, not a scientific source-row permutation or new ordering algorithm.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 285,
+        "end_line": 292,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "f86a71c780fd026dd07f930f370b900e7a34b64bd62b8f883bb15d76ec21dba6",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "moveSeries",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "seriesId",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "direction",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "moveSeries",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "seriesId",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "direction",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "f86a71c780fd026dd07f930f370b900e7a34b64bd62b8f883bb15d76ec21dba6",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "setSeriesOrder",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::setSeriesOrder",
+      "owner_signature": "plotRef orderedIds",
+      "reason": "Uses original owner exact complete-permutation validation; missing/duplicate IDs refuse before persistent display order is set. No second order registry is introduced.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 294,
+        "end_line": 308,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "678caf0a445b8d778c53e0b7dddaaf08e125d80c9e321ffa9cca14df6a5a5da3",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "setSeriesOrder",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          },
+          {
+            "name": "orderedIds",
+            "kind": "strings",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "setSeriesOrder",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            },
+            {
+              "name": "orderedIds",
+              "kind": "strings",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "678caf0a445b8d778c53e0b7dddaaf08e125d80c9e321ffa9cca14df6a5a5da3",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "readPlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::PlotDatasetAPIv1::readPlot",
+      "owner_signature": "plotRef",
+      "reason": "Original owner assembles exact reference/enabled/display_name/config/resolved Series and raw artifacts. Typed projection retains canonical data/presentation metadata, omits the raw artifact path map and each Series resolved path, and does not render or open an editor. Full raw result and retained-v1/v4 contracts remain distinct.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v1.tcl",
+        "line": 339,
+        "end_line": 356,
+        "sha256": "f418094d56fbe87f183adbc4f3484e0c5e48eaea003d2fccd684a8abbbcdfeb5"
+      },
+      "body_sha256": "38ae0e52c1b86b7a5b41b6da3c014baf367f55c2357f1013bf2e052ece0ed453",
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "readPlot",
+        "arguments": [
+          {
+            "name": "plotRef",
+            "kind": "ref",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+          "line": 94,
+          "end_line": 117,
+          "symbol": "invoke_api",
+          "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+          "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+          "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "readPlot",
+          "arguments": [
+            {
+              "name": "plotRef",
+              "kind": "ref",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical retained-v1 Plot/Variant/Graph Series metadata; source/artifact host paths omitted, literal legacy config strings and exact canonical identity/filter/units/order retained; no renderer, GUI, algorithm or v4 parity claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v1.py",
+            "line": 94,
+            "end_line": 117,
+            "symbol": "invoke_api",
+            "sha256": "9be754282cf4d148170f55919e5a489f4a5dd6e8b699ceb8b51f45c8a03a4526",
+            "body_sha256": "e67d5d50fbf85cd42920e4585161d6064a0743286136df0409533e3c545d6b4c",
+            "body_sha256_scope": "Exact UTF-8 complete function source span, including def line and terminating LF"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact typed argument/result projection is admitted. Resolved source/artifact paths, raw queue/render commands and v4 scientific/presentation parity are not implied; retained legacy owner behavior remains authoritative.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_legacy/repaired03/RESULT.json",
+        "receipt_sha256": "d8d2910a86bc99d09f9a8f5d5919b12b96d57fa069563ab5cba9a13f314c09ed",
+        "tested_owner_sha256": "4d2269769b8091645566b7486db99b1249530a6e0e2275ebc602f5c6bff87dc5",
+        "tested_owner_body_sha256": "38ae0e52c1b86b7a5b41b6da3c014baf367f55c2357f1013bf2e052ece0ed453",
+        "tested_binding_sha256": "e9404f07d3a17d9e714c7397e2a2b701e5518914186aa3643ada45159130ed9a"
+      },
+      "runtime_qualification": "Author actual Python/Octave/cold canonical receipts only; independent review pending. Post-comment source bytes are not rerun; unchanged owner bodies/noncomment commands are statically verified and module/catalog integrity refresh remains coordinator work."
+    }
+  ]
+}

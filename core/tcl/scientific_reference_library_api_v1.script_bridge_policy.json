@@ -1,0 +1,549 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_reference_library_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedBulkRank",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedBulkRank",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 252,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "407614eef1f1a2a824a60f1598765083ab20e1fb3bfaadea10c6c6056be3df10",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "Three required arguments: stable library ID, exact processed x/y dictionary, exact10-key scientific options. Reuses original _bulkRank managed=1, original temporary bounded XY request and unchanged read-only prescreen helper. Extra options/raw paths/callbacks are not an admitted variant. Candidate scores and full scanned/skipped counts retain original owner meaning; no global top-N accuracy claim. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. scanned/skipped int, ordered candidate dictionaries, match/full-spectrum/fingerprint scores float; no path. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_bulk_rank",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "experimental",
+            "kind": "spectrum struct",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "scanned/skipped int, ordered candidate dictionaries, match/full-spectrum/fingerprint scores float; no path",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 25,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "Three required arguments: stable library ID, exact processed x/y dictionary, exact10-key scientific options. Reuses original _bulkRank managed=1, original temporary bounded XY request and unchanged read-only prescreen helper. Extra options/raw paths/callbacks are not an admitted variant. Candidate scores and full scanned/skipped counts retain original owner meaning; no global top-N accuracy claim.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_bulk_rank",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "experimental",
+              "kind": "spectrum struct",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "scanned/skipped int, ordered candidate dictionaries, match/full-spectrum/fingerprint scores float; no path",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 25,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "Three required arguments: stable library ID, exact processed x/y dictionary, exact10-key scientific options. Reuses original _bulkRank managed=1, original temporary bounded XY request and unchanged read-only prescreen helper. Extra options/raw paths/callbacks are not an admitted variant. Candidate scores and full scanned/skipped counts retain original owner meaning; no global top-N accuracy claim.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedEntityInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedEntityInfo",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 246,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "6304b140ea7acbd8ec71132852ac5860582daca6aa74e0a496f4cfc83d2adc1e",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "Two required stable IDs; exact original managed entity lookup under Manager admitted Reference scope. Unknown entity error remains owner-defined; typed result is metadata, not arbitrary record/provider invocation. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. original entity fields with declared nested metadata/provenance dictionaries when present; no path. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_entity_info",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entity_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "original entity fields with declared nested metadata/provenance dictionaries when present; no path",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 24,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "Two required stable IDs; exact original managed entity lookup under Manager admitted Reference scope. Unknown entity error remains owner-defined; typed result is metadata, not arbitrary record/provider invocation.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_entity_info",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entity_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "original entity fields with declared nested metadata/provenance dictionaries when present; no path",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 24,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "Two required stable IDs; exact original managed entity lookup under Manager admitted Reference scope. Unknown entity error remains owner-defined; typed result is metadata, not arbitrary record/provider invocation.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedLibraryInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedLibraryInfo",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 240,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "e5b88584ca9037139acf64b1264c5de90cced362d2c278a984cfc691dc885691",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "One required stable library ID; original managed metadata. version is managed package version, scientific_version remains payload version, content_hash scientific content and managed_payload_sha256/managed_package_sha256 keep separate meanings. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. original managed metadata, declared entity/spectrum counts int, other scientific/version/hash text; path omitted. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_library_info",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "original managed metadata, declared entity/spectrum counts int, other scientific/version/hash text; path omitted",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 23,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "One required stable library ID; original managed metadata. version is managed package version, scientific_version remains payload version, content_hash scientific content and managed_payload_sha256/managed_package_sha256 keep separate meanings.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_library_info",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "original managed metadata, declared entity/spectrum counts int, other scientific/version/hash text; path omitted",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 23,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "One required stable library ID; original managed metadata. version is managed package version, scientific_version remains payload version, content_hash scientific content and managed_payload_sha256/managed_package_sha256 keep separate meanings.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedListSpectra",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedListSpectra",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 242,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "4b8f9e14eac5cd315c3abfb29b352c3276443049e723e0d72684bff8f60f170e",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "Required stable library ID and optional entity ID; omitted/empty entity retains original whole-library list, known entity filter returns ordered IDs. Unknown valid entity retains original empty list, not a new refusal. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. ordered original stable spectrum ID list; no entry bodies/source path. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_list_spectra",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entity_id",
+            "kind": "optional string",
+            "required": false
+          }
+        ],
+        "result_contract": "ordered original stable spectrum ID list; no entry bodies/source path",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 24,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "Required stable library ID and optional entity ID; omitted/empty entity retains original whole-library list, known entity filter returns ordered IDs. Unknown valid entity retains original empty list, not a new refusal.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_list_spectra",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entity_id",
+              "kind": "optional string",
+              "required": false
+            }
+          ],
+          "result_contract": "ordered original stable spectrum ID list; no entry bodies/source path",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 24,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "Required stable library ID and optional entity ID; omitted/empty entity retains original whole-library list, known entity filter returns ordered IDs. Unknown valid entity retains original empty list, not a new refusal.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedReadSpectrum",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedReadSpectrum",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 247,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "4446b0ef4770387894cc135ba00a1388881571c263bc3f6ae40c4c2f5c1f3eae",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "Two stable IDs; original managed read uses read-only SQLite, <=32768 complete samples, then Tcl Spectrum.validate/create. Requires actual provider MANAGED_REFERENCE_READ_API=1 and original managed content/credential/integrity/registration checks. This is not generic Manager/IR provider read_spectrum. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. original materialized scientific Spectrum; sample_count int, x_min/x_max float, NumericArray binary64 X/Y, metadata/provenance dictionaries, no path. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_read_spectrum",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "spectrum_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "original materialized scientific Spectrum; sample_count int, x_min/x_max float, NumericArray binary64 X/Y, metadata/provenance dictionaries, no path",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 25,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "Two stable IDs; original managed read uses read-only SQLite, <=32768 complete samples, then Tcl Spectrum.validate/create. Requires actual provider MANAGED_REFERENCE_READ_API=1 and original managed content/credential/integrity/registration checks. This is not generic Manager/IR provider read_spectrum.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_read_spectrum",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "spectrum_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "original materialized scientific Spectrum; sample_count int, x_min/x_max float, NumericArray binary64 X/Y, metadata/provenance dictionaries, no path",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 25,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "Two stable IDs; original managed read uses read-only SQLite, <=32768 complete samples, then Tcl Spectrum.validate/create. Requires actual provider MANAGED_REFERENCE_READ_API=1 and original managed content/credential/integrity/registration checks. This is not generic Manager/IR provider read_spectrum.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "managedValidateLibrary",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReferenceLibraryAPIv1::managedValidateLibrary",
+      "source": {
+        "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+        "line": 241,
+        "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+      },
+      "body_sha256": "0795ad96effee0faf4c3f79df7dd84f877e2301587c38ca91c2e5816ffa5e21a",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "One stable library ID; original managed read-only validation and original payload/content hash/shape checks. No registration, repair, write or scientific reimplementation. The existing shared registration already dispatches through the finite _MANAGED_COMMANDS map and fixed original namespace to this exact owner. original validation/library metadata, declared counts int and distinct managed/scientific version/hash values; no path. Actual installed managed record/provider interoperability flag, Manager lock/content/credential/integrity/registry admission and original read-only scientific owners remain authoritative; no new registration, parser, source path or fallback is introduced. Typed argument/result restrictions do not claim arbitrary full raw-contract equivalence.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_validate",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "original validation/library metadata, declared counts int and distinct managed/scientific version/hash values; no path",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 23,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "scope": "One stable library ID; original managed read-only validation and original payload/content hash/shape checks. No registration, repair, write or scientific reimplementation.",
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "scientific_reference_library",
+          "operation": "managed_validate",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "original validation/library metadata, declared counts int and distinct managed/scientific version/hash values; no path",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_reference_library.py",
+            "line": 23,
+            "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+          },
+          "scope": "One stable library ID; original managed read-only validation and original payload/content hash/shape checks. No registration, repair, write or scientific reimplementation.",
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "already_registered_before_this_annotation": true,
+      "managed_vs_generic_IR": "Managed Reference interoperability/read-only materialized Spectrum and original validation remain distinct from generic IR/Manager provider read_spectrum. No full raw IR alias or blanket Library grant.",
+      "source_guard_evidence": [
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1027,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba"
+        },
+        {
+          "path": "core/python/scientific_reference_library.py",
+          "line": 535,
+          "sha256": "596bca8439f9a9ea7356bf6263a27622394d9528b57a4878bda3b2fb656a5a91"
+        }
+      ],
+      "historical_author_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained original six-method normal IR/package/same-trace prescreen proof, qualified by exact current source/body continuity; not a fabricated absence or current whole-helper approval."
+      }
+    }
+  ]
+}

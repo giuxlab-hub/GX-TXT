@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_cad_projection_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive NATIVE2D_API_v1 host adapter. The Native3D public mapper supplies
 # camera projection; Native2D C owns definitions, references, snapping and drags.
@@ -205,6 +206,7 @@ oo::class create ::GX::Native2DCadProjection::Adapter {
         set config [::GX::Native2D::core grid $scene]
         set geometry {};set index 0
         set spacing [expr {[::GX::configurationGet ui.adaptive_grid_density]?16:0}]
+        ::GX::native2DApplyGridResources $scene
         foreach line [::GX::Native2D::core render_grid_presentation $scene $spacing] {
             lassign $line ax ay bx by classification
             set category [dict get {0 minor 1 major 2 axes} $classification]

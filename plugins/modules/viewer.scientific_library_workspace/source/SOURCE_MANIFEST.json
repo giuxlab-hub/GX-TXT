@@ -1,11 +1,11 @@
 {
   "source_manifest": [
     {
-      "bytes": 1988,
+      "bytes": 2037,
       "path": "handlers.cpp",
       "role": "entrypoint",
-      "sha256": "e365580bf46ed4c4d4e99df567066bdb9b1b119868afb64178b7e57c7c13646a"
+      "sha256": "ed8389e386a23a0812e21221aeba4e8add3bcfa1606bb3cfe08ca5ba8ff167dd"
     }
   ],
-  "source_tree_sha256": "98989a622b1e68905dbc4ffe52dcf8bdaf5efffc8e92e1158d1da5d19a7f517c"
+  "source_tree_sha256": "fef5b1d50f27cf4654e63a981e0de0815471b4e277c6d16f2fee04582f683194"
 }

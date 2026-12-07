@@ -109,7 +109,11 @@ proc ::GX::scriptJobsCaptureView {} {
     dict set view filter $scriptJobsUi(filter);dict set view show_hidden $scriptJobsUi(showHidden)
     dict set view geometry [wm geometry $w]
     dict set view columns [$w.jobs cget -displaycolumns]
-    foreach column [concat {#0} [scriptJobViewColumns]] {dict set view widths $column [$w.jobs column $column -width]}
+    # Tk header dragging has no maximum width. Persist a reachable width within
+    # the existing preference contract so a legal drag cannot prevent Close.
+    foreach column [concat {#0} [scriptJobViewColumns]] {
+        dict set view widths $column [expr {max(30,min(3000,[$w.jobs column $column -width]))}]
+    }
     if {[winfo height $w.split]>1} {dict set view pane [expr {double([$w.split sashpos 0])/[winfo height $w.split]}]}
     dict set view xscroll [lindex [$w.jobs xview] 0];dict set view yscroll [lindex [$w.jobs yview] 0]
     dict set view selected [lindex [$w.jobs selection] 0]

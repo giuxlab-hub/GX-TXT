@@ -13,7 +13,15 @@ target_include_directories(gxtxt_script_job_channel PRIVATE ${TCL_INCLUDE_PATH})
 target_link_libraries(gxtxt_script_job_channel PRIVATE ${TCL_LIBRARY})
 set_target_properties(gxtxt_script_job_channel PROPERTIES
   PREFIX "" OUTPUT_NAME "gxtxt_script_job_channel")
+# Separate additive service; never rebuild/promote the pinned protected-send
+# artifact to obtain this capability. Its original source and ABI stay frozen.
+add_library(gxtxt_script_job_channel_service MODULE ../script_job_channel_service_v1.c)
+target_compile_features(gxtxt_script_job_channel_service PRIVATE c_std_99)
+target_include_directories(gxtxt_script_job_channel_service PRIVATE ${TCL_INCLUDE_PATH})
+target_link_libraries(gxtxt_script_job_channel_service PRIVATE ${TCL_LIBRARY})
+set_target_properties(gxtxt_script_job_channel_service PROPERTIES
+  PREFIX "" OUTPUT_NAME "gxtxt_script_job_channel_service")
 # No configure-time execution, tests, auto-loader or product binary staging.
-install(TARGETS gxtxt_script_job_channel
+install(TARGETS gxtxt_script_job_channel gxtxt_script_job_channel_service
   LIBRARY DESTINATION core/tcl/bin
   RUNTIME DESTINATION core/tcl/bin)

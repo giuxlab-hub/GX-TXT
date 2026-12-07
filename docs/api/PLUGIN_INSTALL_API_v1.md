@@ -44,7 +44,7 @@ Required keys:
 - `api_version=1`
 - `id`: stable plugin ID; `[A-Za-z0-9._-]` only
 - `version`: plugin/package version
-- `type`: `module`, `model`, `instrument`, or `analysis_definition`
+- `type`: `module`, `model`, `instrument`, `analysis_definition`, or data-only `guide`
 
 Optional keys:
 
@@ -275,3 +275,14 @@ package and the exact prior registry, including absence of a registry file.
 Existing loaded-code, quiescence, pending restart and rollback rules still apply.
 Discovery does not make an unmanaged package removable. This CORE behavior is
 verified with separate test packages, without executing owner-supplied modules.
+
+## Data-only HTML Guides (P009)
+
+`type=guide` extends this same owner/registry/transaction. It uses
+`documentation-package.ini` version 2 instead of an executable component
+descriptor, does not register MODULE_API and has no activation state. Exact
+framework/patch/component references are advisory. The optional fourth
+`pluginInstallPackage` argument `expectedType` constrains type admission inside
+the transaction; the Guides page passes `guide`. Existing three-argument calls
+retain their behavior. See [Guide packages v2](GUIDE_PACKAGES_v2.md) for the exact
+layout, multipart identity, inventory, inert content and resource limits.

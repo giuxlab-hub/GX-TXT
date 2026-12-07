@@ -1,0 +1,1548 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_resource_api_v1.tcl",
+  "source_sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "open_writer",
+      "owner_symbol": "::GX::interactiveDocumentResourceOpenWriter",
+      "task_id": "MAIN-EXPOSURE-0898",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "e312957aae1d3da62c34463476f9a43cde368a4afcafb17622536ee9eded65cf",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "open_writer",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 12,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "open_writer",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "metadata",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 12,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 69,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceOpenWriter",
+        "body_sha256": "3d0fa45e9352cafd2b26fa0d675bc2731a3d5dcfa01ef2af5cebe0f720f7281b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 69,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceOpenWriter",
+          "body_sha256": "2307fca059393a93f76165b39f85a6401b986c2790a72308b8eef1536e732d02"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "append",
+      "owner_symbol": "::GX::interactiveDocumentResourceAppend",
+      "task_id": "MAIN-EXPOSURE-0899",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "af45ec0007761b27066527b2e758f947456795f14f9ddc821563b801258cb297",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "append",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "bytes",
+            "kind": "uint8 vector",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 13,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "append",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "bytes",
+              "kind": "uint8 vector",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 13,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 105,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceAppend",
+        "body_sha256": "eacf4182df523f9abca6b98f1f5a3b6a14e0a6c99b09f55d0f139f17607e835d",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 90,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceAppend",
+          "body_sha256": "575f3fe22d2e8dadfc0462c79158749cd9cb744729a38ae8e4ba04e7116fa3c6"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "finalize",
+      "owner_symbol": "::GX::interactiveDocumentResourceFinalize",
+      "task_id": "MAIN-EXPOSURE-0900",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "17a680362d54efbee77d7f2a9ecf63515a40750cf5f8ccbec2459a4b51c3bfe7",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "finalize",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "repair_disposable",
+            "kind": "explicit public value",
+            "required": false
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 14,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "finalize",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "repair_disposable",
+              "kind": "explicit public value",
+              "required": false
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 14,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 129,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceFinalize",
+        "body_sha256": "3d6a266f418ec5907e97ab8d21480292010d53b3f0d7498c237c6c07d087d44b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 114,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceFinalize",
+          "body_sha256": "6d240ceb7e2dc8ddc89da27fd2498e7111ea395c72a7d022e018e4b7e5584a50"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "abort",
+      "owner_symbol": "::GX::interactiveDocumentResourceAbort",
+      "task_id": "MAIN-EXPOSURE-0901",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "e80b46840f92a9c86e4f8cddcb199fb90ca61f798d68f7bce7383a989c601bdd",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "abort",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 15,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "abort",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 15,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 117,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceAbort",
+        "body_sha256": "deda99547fc142a8dbf748b5da9bc42fb07b3475911be16ff2911406d3d33a45",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 102,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceAbort",
+          "body_sha256": "380abe82ea63b72097bacbac2ef6848df82617fe341be3caecb70b222207576f"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "info",
+      "owner_symbol": "::GX::interactiveDocumentResourceInfo",
+      "task_id": "MAIN-EXPOSURE-0902",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "083e44571b5d6af8dab9ad0c9dbe2ea4658526d6e8947e8d9b31b6b8869f767f",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "info",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 16,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "info",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 16,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 178,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceInfo",
+        "body_sha256": "56589b8b55bbe289ff774becac637c8aded3f7ad26d7461d4014256a8f1f9ab1",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 131,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceInfo",
+          "body_sha256": "452ff4bfcc4c09b63274081d71add47c3e1473f7cc423976beb1ff2142f3551a"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read_chunk",
+      "owner_symbol": "::GX::interactiveDocumentResourceReadChunk",
+      "task_id": "MAIN-EXPOSURE-0903",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "075789500993860918a22a2c5c30a9f75737f3637477a202ed0d4daac0293216",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "read_chunk",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "start",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "count",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 17,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "read_chunk",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "start",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "count",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 17,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 231,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceReadChunk",
+        "body_sha256": "b7deeefbb3de768ff6cdfcd4ff3a319bc73e9e64478b29c0d39dc8de6d4d60d4",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 184,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceReadChunk",
+          "body_sha256": "61257a44876e19dfd80f87825beac2ffbaee8064e64ce9707efdc61beed68336"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read_ranges",
+      "owner_symbol": "::GX::interactiveDocumentResourceReadRanges",
+      "task_id": "MAIN-EXPOSURE-0904",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "b1c9437aa84e6371383649c0480a1e74f6eb8ab60becd68d8caab6fd1930913e",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "read_ranges",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "ranges",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 18,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "read_ranges",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "ranges",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 18,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 238,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceReadRanges",
+        "body_sha256": "a72d2f0e6b1b51a419f503ddfa05ec4432a3fd934c9d081300ceb783ff5e24e1",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 191,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceReadRanges",
+          "body_sha256": "1ba76857befa290159926dee83f40aaf0495e4f6633874ffaff1b56c9f3bb864"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "open_reader",
+      "owner_symbol": "::GX::interactiveDocumentResourceOpenReader",
+      "task_id": "MAIN-EXPOSURE-0905",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "b8bdf85669e1fc6c9dd59d3d5dd79be58293f08b21daec1eb5f57ffc9b97c39f",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "open_reader",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 19,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "open_reader",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 19,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 257,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceOpenReader",
+        "body_sha256": "dae270703ea1952b16b01b34f69cbc9201f268c8bb1657e191c1f893b0f449ea",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 210,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceOpenReader",
+          "body_sha256": "76772e57ea9ef6f786cd0e2bd3e553232681ad388263e886a31ef816d7002558"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "reader_info",
+      "owner_symbol": "::GX::interactiveDocumentResourceReaderInfo",
+      "task_id": "MAIN-EXPOSURE-0906",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "24f1b091df2a074be0310696f61870ad07c557fe883fcd3a6d9361a01c6a87e5",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "reader_info",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 20,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "reader_info",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 20,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 283,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceReaderInfo",
+        "body_sha256": "00059941ef916f8efd22b65b28aceb7a53ebebb1eec466c409baad97a4c9ab7d",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 236,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceReaderInfo",
+          "body_sha256": "9908a511557ed3cd12183a43f79859e60366360e95139e923b07b81ae84daa9e"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "next",
+      "owner_symbol": "::GX::interactiveDocumentResourceNext",
+      "task_id": "MAIN-EXPOSURE-0907",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "7ceae200366524f9f802c45e4ed873bf3532d39e9777b37021557be496467652",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "next",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "count",
+            "kind": "explicit public value",
+            "required": false
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 21,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "next",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "count",
+              "kind": "explicit public value",
+              "required": false
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 21,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 287,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceNext",
+        "body_sha256": "614209d541ac8b2a9ccab9f41caa226390bff59d00f6dcc45396c4167d43e494",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 240,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceNext",
+          "body_sha256": "1430c4d1d00800d8f207f7b8a86fa45f52872ac3d892520373751497c147a33b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "close_reader",
+      "owner_symbol": "::GX::interactiveDocumentResourceCloseReader",
+      "task_id": "MAIN-EXPOSURE-0908",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "c87acac68fc07f35d57f3faf77630b85154dcc8c6d9a45c39bafae60ce6eea87",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "close_reader",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 22,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "close_reader",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 22,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 300,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceCloseReader",
+        "body_sha256": "de4258e2c11ca9b676fe1abe42f23dc88fb469600bc20433365e129e10e4f007",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 253,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceCloseReader",
+          "body_sha256": "2e8d268184eac64df133425700fc613d567888823e568bd61973fca845b51968"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "collect",
+      "owner_symbol": "::GX::interactiveDocumentResourceCollect",
+      "task_id": "MAIN-EXPOSURE-0909",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "0f7519043518c753ebc24cd793abc834959a6829c723fad338ed88a2b5d41c1b",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 386,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceCollect",
+        "body_sha256": "70b766376eefb28eee6b692d74613f008467d6afa807b345f69be869ac6a5cae",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 336,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceCollect",
+          "body_sha256": "01b0fdd10240b89a62f537fb7918b818e943ee36673a2d80ed14393ead92205f"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "import_numeric",
+      "owner_symbol": "::GX::interactiveDocumentResourceImportNumeric",
+      "task_id": "MAIN-EXPOSURE-0910",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "7c8bb6eb94d2d7eefb5e41e6d88ac16318fec14383f690c21540197c4a5ff884",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 208,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceImportNumeric",
+        "body_sha256": "3b207866b3d76868f4bfb5fa91d53192657626bf2feb10a45872538703c49dbb",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 161,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceImportNumeric",
+          "body_sha256": "f249f33012164746f141c1e6cd9b3b613b85de29e7c1d12b95d3cab15dc5c1b3"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_store",
+      "owner_symbol": "::GX::interactiveDocumentNative2DStore",
+      "task_id": "MAIN-EXPOSURE-0911",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "bcd76d8979827db1f3b3504c33d6bee0fe2880f135600f13283425106986f091",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 472,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentNative2DStore",
+        "body_sha256": "cd794728a7cc73e76702fd8f5c5830b0fa637451cc16d9d97d194d620e87ef96",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 415,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentNative2DStore",
+          "body_sha256": "8b726f5be6d87236d0978007eab0ad40a2529c5a452b56c9355346531b65924b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_restore",
+      "owner_symbol": "::GX::interactiveDocumentNative2DRestore",
+      "task_id": "MAIN-EXPOSURE-0912",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "2b76db4637e3adc8a6b38b1d0b6b160bc8cff18982192192cdce655dc0cfdb08",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 609,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentNative2DRestore",
+        "body_sha256": "67eeab15544267bace91dbe7d7beabc1d78e363af9effcd7d173ba774f0e0127",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 552,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentNative2DRestore",
+          "body_sha256": "bfa6c06e8856e75e951ea204cfc719fd9e8d327422437b3108566372dad31bbe"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_restore_with_gaps",
+      "owner_symbol": "::GX::interactiveDocumentNative2DRestoreWithGaps",
+      "task_id": "MAIN-EXPOSURE-0913",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "function_sha256": "9848c7ed94e6509199b3bc3410ab1ca065b1b9227aa0350dc58a7b08374899ff",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 615,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentNative2DRestoreWithGaps",
+        "body_sha256": "7ee98cb7ff1d4e4ed41c012e4656b899da678fd47ba3f944d1ab4bd1412a4cfa",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 558,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentNative2DRestoreWithGaps",
+          "body_sha256": "3c3c32270d789ce4b80be3cea6cc74b4fe9849e8fa3933ca20d50b49688b6aa4"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "remap_references",
+      "decision": "UNAVAILABLE_DEPRECATED_OWNER_CONTRACT",
+      "public": true,
+      "deprecated": true,
+      "availability_scope": "full_raw_opaque_tcl_workspace_resource_remap",
+      "full_raw_available": false,
+      "not_host_only": true,
+      "not_missing_safe_registration": true,
+      "owner_symbol": "::GX::interactiveDocumentResourceRemapReferences",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "supported_profile": "marker_escape_free_text_identity",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "remap_references",
+        "full_raw_equivalence": false,
+        "available_profile": "marker_escape_free_text_identity",
+        "evidence": [
+          {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 45,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "match": "REGISTRATION['operations']['remap_references'].update("
+          },
+          {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 80,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "match": " if operation in ('references','remap_references'):"
+          },
+          {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+            "owner_symbol": "::GX::interactiveDocumentResourceApiInfo",
+            "line": 21,
+            "end_line": 39,
+            "body_sha256": "313ee812a473510bb688b4e675675565ae6b18356e9d3710f7ae187faf5529fb",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "454b742999291203a31bf37b68821124b32b6fe942147c76e6e04e207fb0a45b",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+              "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+              "owner_symbol": "::GX::interactiveDocumentResourceApiInfo",
+              "line": 21,
+              "end_line": 39,
+              "body_sha256": "e1d95c5f99fd66afe9c413f780d98f6177b7b6a119071a6d5d8acee5b2dec0f7",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "454b742999291203a31bf37b68821124b32b6fe942147c76e6e04e207fb0a45b",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          }
+        ]
+      },
+      "independent_historical_receipts": [
+        "bridge/registrations/remap_lineage01/REPORT.md",
+        "bridge/registrations/remap_lineage01/LINEAGE.json",
+        "bridge/registrations/remap_baseline_reconcile01/INDEPENDENT_VERDICT.json"
+      ],
+      "independent_approval": false,
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 630,
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "owner_symbol": "::GX::interactiveDocumentResourceRemapReferences",
+        "body_sha256": "555fd6c4e7c872a6cf5b7164d6757fd57830fdb7bf85dfdbea161bad7106648b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 573,
+          "sha256": "ee641ad5c0fd049c39b507fd5babe29b9e974783ffc4d696a9897b68304e203a",
+          "owner_symbol": "::GX::interactiveDocumentResourceRemapReferences",
+          "body_sha256": "dd5b46d6db538c9d2b5b35435e1c4e00d533b6792a44199c75d233d4842f0fb5"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/interactive_document_resource_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "4fed04d14a40d0502166d7cdd3bbd100023787a04722605977806a84d557ce94",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule.",
+  "private_implementation": [
+    {
+      "owner_symbol": "::GX::_documentResourceCollect",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "::GX::_documentResourceCollect",
+        "line": 393,
+        "end_line": 429,
+        "body_sha256": "5ea020eeee3312ed9f149e1973cbb32177e5d9ec81821e31a483f67708ace4f5",
+        "definition_sha256": "1a89b63b0955ac4d78316a82cfca0ad0b50deac66343d201366a2598deb24591",
+        "function_sha256": "1a89b63b0955ac4d78316a82cfca0ad0b50deac66343d201366a2598deb24591",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "reason": "The native Workspace or Mathematics Explorer host owns this callback."
+    },
+    {
+      "owner_symbol": "::GX::_documentResourceCollectCandidates",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "::GX::_documentResourceCollectCandidates",
+        "line": 389,
+        "end_line": 392,
+        "body_sha256": "2854dfea7f7b5aee167f4812e63840de9e1cd457a4fed84df193a1946df5e0b5",
+        "definition_sha256": "2cd8eb6f66973bdec41d726dd6be8cce0cdcbe74355cbf34f47239c7db552811",
+        "function_sha256": "2cd8eb6f66973bdec41d726dd6be8cce0cdcbe74355cbf34f47239c7db552811",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "reason": "The native Workspace or Mathematics Explorer host owns this callback."
+    },
+    {
+      "owner_symbol": "::GX::_documentResourceFinalizeWithDisposition",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "::GX::_documentResourceFinalizeWithDisposition",
+        "line": 148,
+        "end_line": 177,
+        "body_sha256": "a8ef4b1f516278bd969454f129b7458126012de07c239e294aa207fa5c23a0e1",
+        "definition_sha256": "d5f333bbc569f77feb0f377a295ef3b904cc98995c1ad395c19dfc6b9c5f839b",
+        "function_sha256": "d5f333bbc569f77feb0f377a295ef3b904cc98995c1ad395c19dfc6b9c5f839b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "reason": "The native Workspace or Mathematics Explorer host owns this callback."
+    },
+    {
+      "owner_symbol": "::GX::_documentResourceOpenWriterAt",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "::GX::_documentResourceOpenWriterAt",
+        "line": 75,
+        "end_line": 83,
+        "body_sha256": "eb52e48eb980e68243c6193ad7add8e61dd98c301da1eff156ee9a46fb72f195",
+        "definition_sha256": "9b98aa79554dd842eff5c19ce86e2b0f6d48c2feb79742816f7f5c76e96e36b9",
+        "function_sha256": "9b98aa79554dd842eff5c19ce86e2b0f6d48c2feb79742816f7f5c76e96e36b9",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "reason": "The native Workspace or Mathematics Explorer host owns this callback."
+    }
+  ]
+}

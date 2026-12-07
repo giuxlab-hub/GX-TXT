@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: curve_workbench_coordinate_declaration_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Explicit scientific interpretation of unbound/undeclared coordinates.
 # Unit Registry owns dimensions; Native2D owns geometry and canonical data stay intact.
 proc ::GX::CurveWorkbench::_coordinateDeclaration {units rationale} {

@@ -1,4 +1,6 @@
 # Replicate Curve Analysis graphics integration API v1 (v15 implementation)
+# Script Bridge operation policy: curve_replicate_graphics_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Uses the public Series Editor Extension API v1. Scientific Series identity

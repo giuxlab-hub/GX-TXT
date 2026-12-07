@@ -1,0 +1,94 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/html_viewer_api_v1.tcl",
+  "purpose": "Exact three existing installed HTML metadata/inert-render profiles; no new owner or interactive host grant.",
+  "operations": [
+    {
+      "api_id": "HTML_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.html",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The exact installed viewer.html declaration exposes this original zero-argument owner. api_info preserves all original renderer/script/resource/zoom fields and complete nested interactiveInfo fields with original conditional presence. It reports availability in this execution worker context using the original fixed installed receipt/hash/managed-command/Tk/X11/sandbox checks. It starts no HTML process, creates no parent and establishes no GUI/rendering/media verification or interactive lifetime authority.",
+      "owner_symbol": "::GX::HTMLViewer::apiInfo",
+      "source": {
+        "path": "core/tcl/html_viewer_api_v1.tcl",
+        "line": 7,
+        "sha256": "4d497ecf56bd8ad189b92de5c54ffd5f4c9a92058e107c773b42528f6227d468"
+      },
+      "body_sha256": "2548e37bbaaab08cfecc1bdd606a5ba06c8a5fcb86d7c02ae8751acf092eee56",
+      "guarded_public_alternative": {
+        "api_id": "HTML_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.html",
+        "operation": "api_info",
+        "source": {
+          "path": "plugins/modules/viewer.html/api/script_bridge_binding.py",
+          "line": 43,
+          "sha256": "8c869f08989f8c3b833152b3f59aa6ef7648a1fc85f83b7d9bd1132b0f2df095"
+        }
+      },
+      "raw_contract_equivalence": "ORIGINAL_OWNER_DATA_PROJECTION; runtime/full transport qualification retained separately, interactive host operations remain distinct",
+      "qualification": "Author source policy and exact both-client evidence only; independent controller and coherent final MAIN/catalog/module/native freeze pending."
+    },
+    {
+      "api_id": "HTML_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.html",
+      "operation": "interactiveInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "interactive_info calls only this fixed original zero-argument metadata owner. Its original <=4096-byte installed build receipt/schema/ABI/Qt/binary hash, managed command/Tk/X11 and sandbox checks decide availability/reason; all capability and conditional admission/rendering_verified/media_status fields are preserved. Original fixed sha256sum/configured-hash subprocess remains authority. Caller path/env/argv and browser launch are absent; worker-context availability is not a GUI witness.",
+      "owner_symbol": "::GX::HTMLViewer::interactiveInfo",
+      "source": {
+        "path": "core/tcl/html_viewer_api_v1.tcl",
+        "line": 28,
+        "sha256": "4d497ecf56bd8ad189b92de5c54ffd5f4c9a92058e107c773b42528f6227d468"
+      },
+      "body_sha256": "35c81618de5dcacf6d1f7cbce27d06ca3e513b2ff8249ac2d03933878f307f35",
+      "guarded_public_alternative": {
+        "api_id": "HTML_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.html",
+        "operation": "interactive_info",
+        "source": {
+          "path": "plugins/modules/viewer.html/api/script_bridge_binding.py",
+          "line": 43,
+          "sha256": "8c869f08989f8c3b833152b3f59aa6ef7648a1fc85f83b7d9bd1132b0f2df095"
+        }
+      },
+      "raw_contract_equivalence": "ORIGINAL_OWNER_DATA_PROJECTION; runtime/full transport qualification retained separately, interactive host operations remain distinct",
+      "qualification": "Author source policy and exact both-client evidence only; independent controller and coherent final MAIN/catalog/module/native freeze pending."
+    },
+    {
+      "api_id": "HTML_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.html",
+      "operation": "render",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "render calls exactly the original HTMLViewer::render\u2192documentRenderModel html\u2192NativeDocument::render\u2192GXDocumentRender. It accepts source text only and returns the complete ordered original style/text pairs, preserving Unicode and original native errors and4MiB/depth64/50000-node limits. The unchanged native owner uses NONET and inert run construction without widget/browser/JavaScript/asset loading; no parser or scientific algorithm is copied. This is not attach/open/load/navigation or source-publication authority. Generic C++ control/result domain parity remains a separate open transport question.",
+      "owner_symbol": "::GX::HTMLViewer::render",
+      "source": {
+        "path": "core/tcl/html_viewer_api_v1.tcl",
+        "line": 8,
+        "sha256": "4d497ecf56bd8ad189b92de5c54ffd5f4c9a92058e107c773b42528f6227d468"
+      },
+      "body_sha256": "6916f47ed5ab7d3ec880cfe929aa54dcd6637c5324600293200317a3a3213e6c",
+      "guarded_public_alternative": {
+        "api_id": "HTML_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.html",
+        "operation": "render",
+        "source": {
+          "path": "plugins/modules/viewer.html/api/script_bridge_binding.py",
+          "line": 43,
+          "sha256": "8c869f08989f8c3b833152b3f59aa6ef7648a1fc85f83b7d9bd1132b0f2df095"
+        }
+      },
+      "raw_contract_equivalence": "ORIGINAL_OWNER_DATA_PROJECTION; runtime/full transport qualification retained separately, interactive host operations remain distinct",
+      "qualification": "Author source policy and exact both-client evidence only; independent controller and coherent final MAIN/catalog/module/native freeze pending."
+    }
+  ]
+}

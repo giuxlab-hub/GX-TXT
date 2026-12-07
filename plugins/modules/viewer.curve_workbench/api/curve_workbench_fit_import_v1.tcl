@@ -1,4 +1,6 @@
 # Workbench owns its payload; Fitter/Numeric own the captured scientific model.
+# Script Bridge operation policy: curve_workbench_fit_import_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 proc ::GX::CurveWorkbench::openFitTransfer {workspace} {
     variable st
@@ -6,6 +8,7 @@ proc ::GX::CurveWorkbench::openFitTransfer {workspace} {
     set record [dict get $saved payload curves curve1]
     if {![dict exists $record retained_fit]||![dict exists $record conversion_provenance]} {error {Workspace is not an imported fit}}
     set w [::GX::sessionWorkspaceOpen $workspace]
+    if {$w eq {} || ![info exists st($w,document)] || $st($w,document) ne $workspace} {return {}}
     set status [dict get $record conversion_provenance geometry status]
     set label [expr {$status eq "exact"?"Exact retained model":"Sampled approximation"}]
     set st($w,status) "$label — original scientific model preserved separately in this Workspace."
@@ -32,6 +35,8 @@ proc ::GX::CurveWorkbench::importFitGeometry {name transfer {coordinateConfigura
     if {$status ni {exact sampled_required}} {error {Unknown fit geometry representation}}
     set representation [expr {$status eq "exact"?"exact retained model":"sampled approximation"}]
     set label "[dict get $transfer source_record label] ($representation)"
+    set sourceRecord [::GX::nativeWorkspaceEncode {named fitter_accepted_record} [dict get $transfer source_record]]
+    set session [::GX::interactiveDocumentSessionToken]
     ::GX::native2DEnsure;set scene [::GX::Native2D::core scene];set document {}
     try {
         set native [::GX::Native2D::core sketch_create $scene [dict get $geometry definition] 257]
@@ -46,16 +51,22 @@ proc ::GX::CurveWorkbench::importFitGeometry {name transfer {coordinateConfigura
         set created [::GX::sessionWorkspaceCreate curve_workbench $name $payload];set document [dict get $created id]
         # No reference to another owner's generation survives in the scientific
         # archive. The original source_reference remains an identity receipt only.
-        set archived [::GX::nativeWorkspaceScientificDecode [::GX::managedResourceCopyTree $document [::GX::nativeWorkspaceEncode {named fitter_accepted_record} [dict get $transfer source_record]]]]
+        set archived [::GX::nativeWorkspaceScientificDecode [::GX::managedResourceCopyTree $document $sourceRecord]]
         dict set record retained_fit [dict create schema gxtxt.retained_fit_archive.v1 source_reference [dict get $transfer source_reference] record $archived immutable_import_snapshot 1]
         dict set record conversion_provenance [dict remove $transfer source_record]
         dict set record operations [list [dict create operation import_accepted_fit representation $representation source_reference [dict get $transfer source_reference]]]
         dict set payload curves curve1 $record
-        ::GX::sessionWorkspaceUpdate $document $payload $created
+        set created [::GX::sessionWorkspaceUpdate $document $payload $created]
         ::GX::sessionWorkspaceValidate $document
         return [dict create schema gxtxt.fit_workbench_receipt.v1 workspace_id $document curve_id curve1 representation $representation reason [dict get $geometry reason] parameter_domain [dict get $geometry parameter_domain] coordinate_units $units source_reference [dict get $transfer source_reference] independent_resources 1 fit_performed 0]
     } on error {message options} {
-        if {$document ne {}} {::GX::sessionWorkspaceDelete $document}
+        if {$document ne {}} {
+            if {$session ne [::GX::interactiveDocumentSessionToken]} {
+                append message "\nThe Session changed before the new Workspace '$name' ($document) could be rolled back."
+            } elseif {[catch {::GX::sessionWorkspaceDelete $document 1 $created} cleanup]} {
+                append message "\nCould not roll back the new Workspace '$name' ($document): $cleanup"
+            }
+        }
         return -options $options $message
     } finally {::GX::Native2D::core destroy $scene}
 }

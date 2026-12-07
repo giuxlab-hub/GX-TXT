@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_export_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::Native2DExport {}
 proc ::GX::Native2DExport::_render {format context} {

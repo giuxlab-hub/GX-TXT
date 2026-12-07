@@ -1,0 +1,65 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/configuration_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "validate",
+      "decision": "HOST_ONLY",
+      "reason": "Validates a candidate value against the descriptor selected by id from the current registered Configuration schema. A Module table descriptor delegates to the original Repeatable snapshot validator (with the original empty session-table exception); other fields use _configurationNormalize and, when present, execute the host-registered validator prefix with that candidate via uplevel. The raw method does not itself save/set configuration, open a GUI, register a validator or accept caller command prefixes. Its unfiltered registered-field domain has no caller Module/Session/validator eligibility filter, so a pure UI_FIELD.normalize call or schema-only fields getter is not a full alias. This full descriptor/validator contract is distinct from its genuinely pure no-validator normalization branches; those branches are not declared intrinsically unsafe or permanently excluded here. A narrower same-owner supported-field projection would need exact descriptor/context proof rather than a blanket host/default/GUI exemption.",
+      "owner_symbol": "::GX::configurationValidate",
+      "source": {
+        "path": "core/tcl/configuration_api_v1.tcl",
+        "line": 141,
+        "end_line": 150,
+        "sha256": "255dee5a2396e2f8a36a69af89767389212bf746d3fae2b63e24cc939db22dd7"
+      },
+      "body_sha256": "631ebb55080fadc29faa3605084e873298f5cf88e7c551b4aa8296926e71c924",
+      "guarded_public_alternative": null,
+      "source_review": "Corrected SEC-FROZEN646-CONFIGURATION-VALIDATE-WRONG-OWNER-037 at immutable MAIN12589faa. The retained legacy sidecar filename does not make unrelated Module ::GX::validate the owner. Current actual configurationValidate signature/body/source and original descriptor/table dependencies reviewed; no source, registry or admission change, runtime replay or universal pure-branch closure.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "owner_signature": "id value",
+      "owner_definition_sha256": "3a41528f42893c9787b942e7cf161d4dd1cd5b84ff2144eb7e130be031bbe7c5",
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "sha256": "255dee5a2396e2f8a36a69af89767389212bf746d3fae2b63e24cc939db22dd7",
+          "symbol": "::GX::configurationFields",
+          "signature": "",
+          "line": 152,
+          "end_line": 155,
+          "body_sha256": "5aa4c55398f4044f57d556c5703afb259b2bfd72a1350c371c46bb0bae60eb65",
+          "definition_sha256": "ad4f32c83f0c35a64704d5ed2a163d321f517f3ab7f1d069f18b37294e2d510f"
+        },
+        {
+          "path": "core/tcl/configuration_api_v1.tcl",
+          "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "sha256": "255dee5a2396e2f8a36a69af89767389212bf746d3fae2b63e24cc939db22dd7",
+          "symbol": "::GX::_configurationNormalize",
+          "signature": "id value",
+          "line": 78,
+          "end_line": 139,
+          "body_sha256": "db4e2be061103f1c50197d39bcd22bf7880b6ee2577112ee60842a22eddda982",
+          "definition_sha256": "58ae01e9161946cbc290e6a749fe6d4158c1fa199a9246e832ce8c239cf4d6ea"
+        },
+        {
+          "path": "core/tcl/repeatable_config_api_v1.tcl",
+          "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "sha256": "ac9a6a085b279712f0388d14c7da862ff209315b6b94246c7f758e7a52f889ef",
+          "symbol": "::GX::repeatableConfigValidateSnapshot",
+          "signature": "module key snapshot",
+          "line": 103,
+          "end_line": 132,
+          "body_sha256": "916b9d41b87d8166e1e92089d9c1078dbe8de3308ddae29941bccbbdecb88fe7",
+          "definition_sha256": "6fdb52f73987bf1d3de248d07ff489083427903fffec6f2bcf428ee3372c9041"
+        }
+      ],
+      "safe_projection_limit": "Existing CONFIGURATION_API_v1/configuration fields, module_fields and viewer_command_catalog are closed descriptive metadata routes only; they never invoke this validator and are not validate aliases. No new provider/API, descriptor copy or second validator is proposed by this citation repair."
+    }
+  ]
+}

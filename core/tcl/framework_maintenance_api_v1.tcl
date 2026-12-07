@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: framework_maintenance_api_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Desktop maintenance orchestrates existing owners. Previews are expiring plans,
 # never a second configuration, scientific registry or persistence authority.
@@ -5,7 +6,7 @@ namespace eval ::GX::Maintenance {variable previews {};variable serial 0;variabl
 proc ::GX::frameworkMaintenanceApiInfo {} {
     return [dict create api_id FRAMEWORK_MAINTENANCE_API_v1 api_version 1 authority core_host \
         operations {status cache_preview cache_cleanup configuration_inventory configuration_export configuration_plan configuration_apply modules_inventory modules_plan modules_apply backup_inventory backup_plan backup_export backup_validate backup_restore_plan backup_restore} \
-        script_exposure host_only reason {Cross-Session desktop administration, installation paths and user settings require the trusted local host}]
+        script_exposure intentional_subset script_operations {modules_inventory} reason {Installed Module inventory is inert metadata; cross-Session desktop administration, installation paths and user settings retain their separate host authority}]
 }
 proc ::GX::_maintenancePreview {kind data} {
     variable ::GX::Maintenance::previews;variable ::GX::Maintenance::serial
@@ -221,6 +222,41 @@ proc ::GX::_maintenanceCacheAllowed row {
     expr {[dict get $row managed] && [dict get $row eligible] && [dict get $row category] in {cache_reusable temporary} &&
         ![dict get $row recovery_required] && ([dict get $row released] || ![dict get $row owner_alive])}
 }
+namespace eval ::GX::GraphicsCacheMaintenance {variable timer {};variable policy {};variable active 0}
+
+# The owner process receives the configured cache root, never Session paths.
+proc ::GX::_graphicsCacheRequest {action callback} {
+    set maximum [expr {[configurationGet graphics.cache.disk_mib]*1048576}]
+    set retention [expr {[configurationGet graphics.cache.retention_days]*86400}]
+    return [resourceManagementAsync graphics_cache [list cache_root [configurationCacheDirectory] \
+        action $action max_bytes $maximum retention_seconds $retention] $callback]
+}
+proc ::GX::_graphicsCacheReschedule {} {
+    variable ::GX::GraphicsCacheMaintenance::timer
+    variable ::GX::GraphicsCacheMaintenance::policy
+    if {![llength [info commands winfo]] || ![winfo exists .]} return
+    set observed [list [configurationGet storage.cache_dir] [configurationGet graphics.cache.disk_mib] [configurationGet graphics.cache.retention_days]]
+    if {$policy eq $observed} return
+    set policy $observed
+    if {$timer ne {}} {after cancel $timer;set timer {}}
+    if {[lindex $observed 1] || [lindex $observed 2]} {
+        set timer [after 30000 ::GX::_graphicsCacheScheduled]
+    }
+}
+proc ::GX::_graphicsCacheScheduled {} {
+    variable ::GX::GraphicsCacheMaintenance::timer
+    variable ::GX::GraphicsCacheMaintenance::active
+    set timer {}
+    if {![configurationGet graphics.cache.disk_mib] && ![configurationGet graphics.cache.retention_days]} return
+    if {!$active} {
+        if {![catch {_graphicsCacheRequest prune [list ::GX::_graphicsCacheScheduledDone]}]} {set active 1}
+    }
+    set timer [after 3600000 ::GX::_graphicsCacheScheduled]
+}
+proc ::GX::_graphicsCacheScheduledDone {code result} {
+    set ::GX::GraphicsCacheMaintenance::active 0
+}
+
 proc ::GX::frameworkMaintenanceCachePreview {ids callback} {
     if {![llength $ids] || [llength $ids]>256} {error {Select 1–256 owned disposable resources}}
     return [resourceManagementAsync inventory {rescan 1} [list ::GX::_maintenanceCachePreviewDone $ids $callback]]

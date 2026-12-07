@@ -1,0 +1,52 @@
+schema gxtxt.viewer_design.v1
+title {PCB Dataset Preview}
+module_id preview.pcb
+provider_id pcb
+version 1.1.0
+geometry 1100x720
+target preview
+preview {dataset_contracts geometry.pcb view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    source_open {arguments {window action} effect presentation}
+    drill_locate {arguments {window action} effect presentation}
+    component_locate {arguments {window action} effect presentation}
+    component_details {arguments {window action} effect presentation}
+    net_locate {arguments {window action} effect presentation}
+    net_details {arguments {window action} effect presentation}
+}
+components {
+    {id dataset_header type label parent toolbar properties {wraplength 900} layout {row 0 column 0 weight 1 sticky ew padding 8}}
+    {id contents type tabs parent canvas properties {} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id overview type tab parent contents properties {title Overview} layout {}}
+    {id overview_table type table parent overview properties {columns {Property Value} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id overview_pagination type panel parent overview properties {} layout {row 2 column 0 sticky ew}}
+    {id geometry type tab parent contents properties {title Geometry} layout {}}
+    {id geometry_panel type panel parent geometry properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id stackup type tab parent contents properties {title Stackup} layout {}}
+    {id stackup_table type table parent stackup properties {columns {Order Name Function Material {Thickness (mm)} {Depth (mm)} {Dielectric properties} Origin Source} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id stackup_pagination type panel parent stackup properties {} layout {row 3 column 0 sticky ew}}
+    {id stackup_panel type panel parent stackup properties {} layout {row 1 column 0 sticky ew}}
+    {id drill type tab parent contents properties {title Drill} layout {}}
+    {id drill_table type table parent drill properties {columns {Tool {Diameter (mm)} Operation {Start (mm)} {End (mm)} {Operations per tool} Plating {Layers traversed} Via Representation Access} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id drill_pagination type panel parent drill properties {} layout {row 2 column 0 sticky ew}}
+    {id drill_locate type action parent drill properties {label {Locate on board} action drill_locate} layout {row 1 column 0 sticky w padding 4}}
+    {id components type tab parent contents properties {title Components} layout {}}
+    {id components_table type table parent components properties {columns {Reference Value {Package / Footprint} {X (mm)} {Y (mm)} {Source rotation (°)} Side Pads Manufacturer {Part number} {Source records}} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id components_pagination type panel parent components properties {} layout {row 2 column 0 sticky ew}}
+    {id component_actions type panel parent components properties {} layout {row 1 column 0 sticky ew}}
+    {id component_locate type action parent component_actions properties {label {Locate on board} action component_locate} layout {row 0 column 0 sticky w padding 4}}
+    {id component_details type action parent component_actions properties {label {Inspect terminals and sources…} action component_details} layout {row 0 column 1 sticky w padding 4}}
+    {id nets type tab parent contents properties {title Nets} layout {}}
+    {id nets_table type table parent nets properties {columns {Name ID Components Pads Traces Vias {Design regions} {Test contacts} Provenance} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id nets_pagination type panel parent nets properties {} layout {row 2 column 0 sticky ew}}
+    {id net_actions type panel parent nets properties {} layout {row 1 column 0 sticky ew}}
+    {id net_locate type action parent net_actions properties {label {Highlight net} action net_locate} layout {row 0 column 0 sticky w padding 4}}
+    {id net_details type action parent net_actions properties {label {Inspect net members…} action net_details} layout {row 0 column 1 sticky w padding 4}}
+    {id sources type tab parent contents properties {title {Source Files}} layout {}}
+    {id sources_table type table parent sources properties {columns {Document Format {Size (bytes)} {Layer / Function} Units Status Diagnostics} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id sources_pagination type panel parent sources properties {} layout {row 2 column 0 sticky ew}}
+    {id source_open type action parent sources properties {label {Inspect selected document…} action source_open} layout {row 1 column 0 sticky w padding 4}}
+    {id footer_text type label parent footer properties {wraplength 910} layout {row 0 column 0 sticky ew weight 1 padding 8}}
+}

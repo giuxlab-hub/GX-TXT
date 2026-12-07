@@ -1,0 +1,371 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_gui_host_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "backend",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source resolves the current Session/provider scene, may stage an arbitrary source artifact, opens the live panel and starts/queues native rendering. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::Engine3D::backend",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 750,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "ad34f11a30d3e60a43f22e6d8e8e736118232dd5b9d4779a76a4f581cfa19e91",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "close",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source executes trusted close hooks, clears retained host presentation resources, stops the worker and destroys live Tk/image/timer state. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::Engine3D::close",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2441,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "8d9e7189a1fae58fa240f537c6f0c78ed1c5f83be5133b4436c9a4dc1c29f8e5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "configure",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source validates and installs trusted panel/close/edit/selection Tcl callback prefixes and changes the shared host provider identity. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::Engine3D::configureHost",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 223,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "95c9b47ec49cc63420597d1e33bd4525fabd316c63fcf58f91b7e97fca88fd04",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "mount",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source requires an existing Tk parent, removes the prior host widget and mounts the one shared Engine3D controller. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::native3DGuiHostMount",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2541,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "29495d5440dea21ef52a23f20f62e37cf4e03192ff0b6aa002b412b0f7b4fa31",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source creates a Tk toplevel/frame with controls, bindings and trusted provider hooks. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::Engine3D::panel",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2150,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "22f4f01a73549df445ccc96adad858fc06959b6270d558092477d5a12804c71f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "resume",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source validates Session token, worker/mount generation and retained scene before recreating the same host widgets/callbacks. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::native3DGuiHostResume",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2569,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "42f0733514dcfd6ac434db6b761e62ca1c864e719b53323c95be2f498e88aa3f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "rpc",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source sends an unrestricted Tcl request to the single process-local renderer worker channel and services fileevents/timers. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::Engine3D::rpc",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 362,
+        "sha256": "54e4988b5fba671193481a0e40a47778e5e19facdc5cc9cc9c7ce58ba610a7af"
+      },
+      "body_sha256": "b1802ba69560e03277475c515245eca687f6f6ebf107c4c2245dabd3082bb42c",
+      "guarded_public_alternative": null,
+      "source_review": "Current source and UTF-8 Tcl procedure-body bytes attested after physical-line list framing repair. Prior hash was historical evidence, not an assertion about the dc1add baseline body. HOST_ONLY authority and runtime non-registration are unchanged.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "suspend",
+      "decision": "HOST_ONLY",
+      "reason": "Actual source refuses active gestures/requests, captures process-local worker/mount generations and removes the actual host widget. This is existing shared host renderer/callback/lifetime authority, not a serializable independent scientific context.",
+      "owner_symbol": "::GX::native3DGuiHostSuspend",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 2561,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3"
+      },
+      "body_sha256": "0b3618f90f0d610e026f063d76a6e03250a4a3a1c057829535369ebc17915ac5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_inspect",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 205,
+        "end_line": 211,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "body_sha256": "0b2742c1144048bdd5571c053be7fe0c6859002d28dff4cfadb1c20d0e03d612",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect"
+      },
+      "body_sha256": "0b2742c1144048bdd5571c053be7fe0c6859002d28dff4cfadb1c20d0e03d612",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Enumerates copied derived presentation metadata from the existing owner cache without reading pixels, invoking native RPC or requiring a live widget. The adapter converts numeric revision/layer counts and removes the internal Session-lifetime token; it does not expose cached layer pointer handles or a new geometry authority. Real set/inspect/remove probes in both clients verify the exact current cache result.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_inspect",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 44,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"document_presentation_inspect\""
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 205,
+            "end_line": 211,
+            "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+            "body_sha256": "0b2742c1144048bdd5571c053be7fe0c6859002d28dff4cfadb1c20d0e03d612",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationInspect"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_remove",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 202,
+        "end_line": 204,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "body_sha256": "9d251547f88cee5aa22dbcd1a14aa212f807d035aedd83812de7ca1c9a93b005",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove"
+      },
+      "body_sha256": "9d251547f88cee5aa22dbcd1a14aa212f807d035aedd83812de7ca1c9a93b005",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Removes the named derived presentation snapshot through the existing owner dictionary; it performs no Document/geometry/history commit, native call or widget operation. This cache removal remains useful for stale entries and is not denied merely because the dictionary is shared within its owning interpreter. Both clients verify removal and an unchanged canonical Document revision.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_remove",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 43,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"document_presentation_remove\""
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 202,
+            "end_line": 204,
+            "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+            "body_sha256": "9d251547f88cee5aa22dbcd1a14aa212f807d035aedd83812de7ca1c9a93b005",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationRemove"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "document_presentation_set",
+      "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 185,
+        "end_line": 201,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "body_sha256": "3dcbb0a06caeda7d0d5f333f84fba06d841acf3b023c6b7640a5901c3ff3db5d",
+        "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet"
+      },
+      "body_sha256": "3dcbb0a06caeda7d0d5f333f84fba06d841acf3b023c6b7640a5901c3ff3db5d",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This owner retains a derived display-only memory-geometry snapshot after checking the current Document generation/revision and Session lifetime; it neither commits scientific payload nor invokes a renderer/widget. The adapter accepts the held Document identity with up to4096 layers/1048576 total finite XYZ vertices, bounded valid triangle/polyline/point indices and closed presentation data, injects the actual authority-side Session token, and delegates to this exact cache owner. Actual Python/Octave checks verify no Document revision change and stale/generation/foreign/shape/nonfinite rejection. A process-local dictionary and lifetime token do not by themselves make this copied-data operation host-only.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "document_presentation_set",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 42,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"document_presentation_set\""
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 185,
+            "end_line": 201,
+            "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+            "body_sha256": "3dcbb0a06caeda7d0d5f333f84fba06d841acf3b023c6b7640a5901c3ff3db5d",
+            "owner_symbol": "::GX::native3DGuiHostDocumentPresentationSet"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "native3DScenePrepare",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The existing source is a headless metadata preparation owner, with no widget/RPC requirement. New scene_prepare under this exact existing v2 API captures only an enabled registered Viewer owner and at most256 unique registered layers through original viewerSceneResolve. Current Session, provider definition, complete scientific Dataset identity and view are fingerprinted/rechecked before and after the original preparation; an optional held SHA receipt refuses changed source. Closed <=1MiB output retains typed XYZ/scalar/radius/opacity/vector column ordinals, coordinate units and verified managed texture identity/header/placement, while omitting all renderer paths and raw snapshots/callbacks. The authorized one-line scalar dispatch correction calls the same original Engine3D::column owner used by XYZ/other roles; actual scalar-only column3 now survives. Existing catch semantics for a refused scalar remain unchanged; no new numerical algorithm or blanket invalid-scalar rejection is claimed.",
+      "owner_symbol": "::GX::native3DScenePrepare",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 560,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DScenePrepare",
+        "body_sha256": "a557f6e888e74713c541f41744b7b830377f9b3f35d22576e821fe9b5908fbb3"
+      },
+      "body_sha256": "a557f6e888e74713c541f41744b7b830377f9b3f35d22576e821fe9b5908fbb3",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+        "api_version": 2,
+        "provider_id": "native3d_gui_host",
+        "operation": "scene_prepare",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 55,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "PREPARATION_REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 69,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "def _scene_prepare("
+          },
+          {
+            "path": "core/tcl/viewer_provider_api_v1.tcl",
+            "line": 573,
+            "sha256": "1acf1e4409fcdf352fd9bd4268f225f0a762e2b7186486743544d200d92dd057",
+            "owner_symbol": "::GX::viewerSceneResolve",
+            "body_sha256": "f23114f188283026ea58470fdbce109139e96d21e9d7e73ece6b37299f6e349c"
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v2.tcl",
+            "line": 82,
+            "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433",
+            "owner_symbol": "::GX::_native3DViewportScientificIdentity",
+            "body_sha256": "696196c0c86c6bf83ef007067ba47a82b69f493d846f14e1ebb8a4bd1a52af30"
+          },
+          {
+            "path": "core/tcl/native3d_gui_host_v1.tcl",
+            "line": 560,
+            "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+            "owner_symbol": "::GX::native3DScenePrepare",
+            "body_sha256": "a557f6e888e74713c541f41744b7b830377f9b3f35d22576e821fe9b5908fbb3"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/public_after02/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/viewer_provider_api_v1.tcl",
+          "line": 573,
+          "sha256": "1acf1e4409fcdf352fd9bd4268f225f0a762e2b7186486743544d200d92dd057",
+          "owner_symbol": "::GX::viewerSceneResolve",
+          "signature": "proc ::GX::viewerSceneResolve {moduleId viewerId {context {}}}",
+          "body_sha256": "f23114f188283026ea58470fdbce109139e96d21e9d7e73ece6b37299f6e349c",
+          "definition": "proc ::GX::viewerSceneResolve {moduleId viewerId {context {}}} {\n    variable viewerAttribute\n    set provider [viewerProviderDefinition $moduleId $viewerId]\n    if {$provider eq \"\"} {error \"Viewer Provider module is disabled\"}\n    if {[catch {dict size $context}]} {error \"Viewer presentation context must be a dictionary\"}\n    set layerIds [viewerLayerIds $moduleId $viewerId]\n    if {[dict exists $context presentation_layer_ids]} {\n        set selected [dict get $context presentation_layer_ids]\n        if {[catch {llength $selected}]} {error \"presentation_layer_ids must be a list of registered layer IDs\"}\n        set seen {}\n        foreach id $selected {\n            if {![viewerIdValid $id] || $id ni $layerIds} {error \"Unknown presentation layer '$id'\"}\n            if {$id in $seen} {error \"Duplicate presentation layer '$id'\"}\n            lappend seen $id\n        }\n        # A dedicated scientific presentation need not resolve unrelated stored\n        # sources. The registry and its source guards remain authoritative.\n        set layerIds $selected\n    }\n    set layers {}\n    foreach layerId $layerIds {\n        set layer [viewerLayerSet $moduleId $viewerId $layerId [viewerLayerGet $moduleId $viewerId $layerId]]\n        if {[dict get $layer source_mode] eq \"artifact\"} {\n            dict set layer absolute_path [viewerArtifactResolve [dict get $layer resource_path] [dict get $layer sha256]]\n        } else {\n            set ds [dict get $layer dataset_id]\n            foreach axis {x y z} {viewerDatasetVariableCheck $ds [dict get $layer [set axis]_variable_id]}\n            dict set layer dataset_path [dict get [sessionInspectionDatasetPayload $ds] path]\n        }\n        set attrs {}\n        foreach attr [viewerAttributeIds $moduleId $viewerId $layerId] {\n            set a [viewerAttributeSet $moduleId $viewerId $layerId $attr $viewerAttribute($moduleId,$viewerId,$layerId,$attr)]\n            if {[dict get $a resource_path] ne \"\"} {dict set a absolute_path [viewerArtifactResolve [dict get $a resource_path] [dict get $a sha256]]}\n            set role [dict get $a semantic_role]\n            if {$role ne \"\"} {\n                set definition [semanticRegistryDefinition $role]\n                dict set a semantic_registry_available [expr {$definition ne \"\" ? 1 : 0}]\n                if {$definition ne \"\"} {dict set a semantic_label [dict get $definition label]}\n            }\n            dict set attrs $attr $a\n        }\n        dict set layer attributes $attrs\n        dict set layers $layerId $layer\n    }\n    return [dict create provider $provider view [viewerSceneSet $moduleId $viewerId [viewerSceneGet $moduleId $viewerId]] layers $layers]\n}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 6,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433",
+        "owner_symbol": "::GX::native3DGuiHostApiInfoV2",
+        "signature": "proc ::GX::native3DGuiHostApiInfoV2 {}",
+        "body_sha256": "6584ce1825bdc25edb730d114fd39edc99b863e584ba314c97eb6519db4e5f79",
+        "definition": "proc ::GX::native3DGuiHostApiInfoV2 {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v2 api_version 2 operations {create configure bind unbind update navigate camera command pick subscribe unsubscribe inspect release} commands {native3DViewportCreate native3DViewportConfigure native3DViewportBind native3DViewportUnbind native3DViewportUpdate native3DViewportNavigate native3DViewportCamera native3DViewportCommand native3DViewportPick native3DViewportSubscribe native3DViewportUnsubscribe native3DViewportInspect native3DViewportRelease native3DScenePrepare native3DViewportSurface native3DGuiHostSurface} source_kinds {demo scientific managed_artifact cell_field cad_sketch} instance_limit 4 retiring_workers [dict size $::GX::Native3DCanvas::retiring] worker_ownership per_instance renderer NATIVE_3D_ENGINE_API_v1 events $::GX::Native3DCanvas::events demo display_only_RAM scientific_source VIEWER_PROVIDER_API_v1 cell_field_source PLOT_DATASET_API_v4 publication 0]\n}"
+      }
+    }
+  ]
+}

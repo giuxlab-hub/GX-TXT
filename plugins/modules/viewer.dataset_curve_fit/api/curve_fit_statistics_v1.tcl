@@ -74,6 +74,10 @@ proc ::GX::DatasetCurveFit::_interpretStatistics {key result} {
             [dict get $roleRaw operation] $roleRaw $context [dict get $facts $field] $provenance]
     }
     set training [dict get $result statistical_results training]
+    # The legacy runtime completion flag is not convergence evidence for a
+    # direct method, a fixed evaluation, or an unknown provider. Keep genuine
+    # iterative receipt flags; do not rewrite any retained historical result.
+    if {[dict get $training solver convergence_status] in {not_applicable not_reported}} {dict unset result converged}
     set plan [::GX::StatisticsV1::parameterInferencePlan $training $confidence]
     set numeric {}
     if {[dict exists $facts parameter_uncertainty]} {
@@ -129,9 +133,97 @@ proc ::GX::DatasetCurveFit::_statisticsAliasRows {result} {
 }
 proc ::GX::DatasetCurveFit::_applyStatisticsAliases {result} {
     set aliases [_statisticsAliasRows $result]
-    dict for {id row} $aliases {dict set result $id [dict get $row value]}
+    dict for {id row} $aliases {
+        dict set result $id [dict get $row value]
+        dict set result ${id}_status [dict get $row status]
+        dict set result ${id}_reason [dict get $row reason]
+    }
     dict set result statistical_aliases $aliases
+    set basis [_coefficientBasisCapture $result]
+    if {$basis ne {}} {dict set result coefficient_basis $basis}
     return $result
+}
+proc ::GX::DatasetCurveFit::_coefficientBasisCapture {result} {
+    if {[dict get $result model] ni {linear polynomial}} {return {}}
+    set basis [dict create schema gxtxt.curve_fit.coefficient_basis.v1 version 1 status not_reported \
+        reason {The retained result lacks its captured coefficient coordinates} retention captured scope training_parameter_coordinates]
+    if {![dict exists $result translation]||![dict exists $result statistical_results training context coefficient_space]} {return $basis}
+    set mapping [dict get $result translation]
+    set meaning [dict get $result statistical_results training]
+    set context [dict get $meaning context]
+    if {[dict get $context coefficient_space] ne "translated_fit"} {
+        dict set basis reason {The retained coefficient space has no registered additive-basis description}
+        return $basis
+    }
+    foreach field {version algorithm inverse_applied orientation coefficient_space u v} {
+        if {![dict exists $mapping $field]} {return $basis}
+    }
+    if {[dict get $mapping algorithm] ne "additive_positive_v1"||[dict get $mapping version]!=1||![dict get $mapping inverse_applied]||[dict get $mapping coefficient_space] ne "translated_fit"} {
+        dict set basis reason {This coordinate algorithm has no registered coefficient-basis description}
+        return $basis
+    }
+    if {![dict exists $result orientation]||![dict exists $context orientation]||![dict exists $context translation]} {return $basis}
+    set orientation [dict get $result orientation]
+    if {$orientation ni {y_of_x x_of_y r_of_theta}||$orientation ne [dict get $context orientation]||$orientation ne [dict get $mapping orientation]} {
+        dict set basis reason {The retained coefficient and coordinate orientations do not agree}
+        return $basis
+    }
+    set retained [dict get $context translation]
+    if {[lsort [dict keys $mapping]] ne [lsort [dict keys $retained]]} {return $basis}
+    dict for {field value} $mapping {
+        if {$field in {u v}} {
+            if {[lsort [dict keys $value]] ne [lsort [dict keys [dict get $retained $field]]]} {return $basis}
+            dict for {axisField axisValue} $value {if {$axisValue ne [dict get $retained $field $axisField]} {return $basis}}
+        } elseif {$value ne [dict get $retained $field]} {return $basis}
+    }
+    foreach axis {u v} {
+        foreach field {delta unit mode} {if {![dict exists $mapping $axis $field]} {return $basis}}
+    }
+    set axes [expr {$orientation eq "x_of_y" ? {Y X} : ($orientation eq "r_of_theta" ? {theta R} : {X Y})}]
+    lassign $axes independent response
+    set parameters [dict get $meaning parameters];set ids {};set entries {};set index 0
+    foreach parameter $parameters {
+        set id [dict get $parameter id];lappend ids $id
+        if {[dict get $result model] eq "polynomial"} {set power [expr {[llength $parameters]-1-$index}]
+        } elseif {$id eq "slope"} {set power 1
+        } elseif {$id eq "intercept"} {set power 0
+        } else {dict set basis reason {The retained linear parameter identity has no registered power};return $basis}
+        lappend entries [dict create id $id power $power unit [dict get $parameter unit] role [dict get $parameter role]]
+        incr index
+    }
+    set topOrder $ids
+    if {[dict get $result model] eq "linear"} {set topOrder {slope intercept}}
+    dict set basis status value;dict set basis reason {}
+    dict set basis coefficient_space [dict get $meaning context coefficient_space]
+    dict set basis orientation $orientation
+    dict set basis parameters $entries
+    dict set basis top_level_parameter_order $topOrder
+    dict set basis covariance_parameter_order $ids
+    dict set basis covariance_space [dict get $meaning context coefficient_space]
+    dict set basis coordinate_transform $mapping
+    dict set basis independent_scale 1
+    dict set basis response_scale 1
+    dict set basis independent_definition "u = $independent + ([dict get $mapping u delta])"
+    dict set basis response_definition "v = $response + ([dict get $mapping v delta])"
+    dict set basis physical_definition "$response = P($independent + ([dict get $mapping u delta])) - ([dict get $mapping v delta])"
+    dict set basis convention {Reported coefficients describe v=P(u); covariance follows the retained canonical parameter IDs in those same coordinates. Numeric solve-design normalization has already been undone.}
+    return $basis
+}
+proc ::GX::DatasetCurveFit::_coefficientBasisInfo {result} {
+    if {[dict exists $result coefficient_basis]} {
+        set basis [dict get $result coefficient_basis]
+        if {$basis ne [_coefficientBasisCapture $result]} {error {Coefficient basis differs from the retained scientific coordinates}}
+        return $basis
+    }
+    set basis [_coefficientBasisCapture $result]
+    if {$basis ne {}} {dict set basis retention derived_from_retained_context}
+    return $basis
+}
+proc ::GX::DatasetCurveFit::_coefficientBasisText {result} {
+    set basis [_coefficientBasisInfo $result]
+    if {$basis eq {}} {return {}}
+    if {[dict get $basis status] ne "value"} {return "Coefficient basis: not reported — [dict get $basis reason]"}
+    return "Reported coefficient basis: [dict get $basis independent_definition]; [dict get $basis response_definition]. Descending powers in the legacy parameter vector; covariance uses [dict get $basis covariance_parameter_order]. Physical curve: [dict get $basis physical_definition]."
 }
 proc ::GX::DatasetCurveFit::_validateStatisticsMetadata {result} {
     # Historical accepted Sessions lack this additive field. Preserve the raw
@@ -147,7 +239,13 @@ proc ::GX::DatasetCurveFit::_validateStatisticsMetadata {result} {
             if {![dict exists $saved $field]||[dict get $saved $field] ne $value} {error "Modified statistical compatibility alias $id/$field"}
         }
         if {[dict get $result $id] ne [dict get $row value]} {error "Modified statistical compatibility value $id"}
+        if {[dict exists $result ${id}_status]||[dict exists $result ${id}_reason]} {
+            foreach field {status reason} {
+                if {![dict exists $result ${id}_$field]||[dict get $result ${id}_$field] ne [dict get $row $field]} {error "Modified statistical compatibility $id/$field"}
+            }
+        }
     }
+    if {[dict exists $result coefficient_basis]&&[dict get $result coefficient_basis] ne [_coefficientBasisCapture $result]} {error {Coefficient basis differs from the retained scientific coordinates}}
     _smoothStatisticsValidate $result
     _validateNumericModelState $result
     _validateRationalMetadata $result
@@ -262,6 +360,10 @@ proc ::GX::DatasetCurveFit::_validateNumericModelState {result} {
     if {![dict exists $result numeric_model_state]} {
         if {[dict exists $result statistical_results training solver diagnostics]} {
             set schema [dict get $result statistical_results training solver diagnostics schema]
+            if {$schema eq "gxtxt.numeric_direct_solver_receipt.v1"} {
+                ::GX::StatisticsV1::validate [dict get $result statistical_results training]
+                return
+            }
             if {$schema eq "gxtxt.callback_solver_receipt.v1"} {
                 if {[dict get $result model] ne "registered"||![dict exists $result registered_model_state]} {error {Callback fit is missing its exact registered model state}}
                 return
@@ -295,10 +397,20 @@ proc ::GX::DatasetCurveFit::_validateNumericModelState {result} {
     if {[::GX::datasetPublicationV2DictDefault [dict get $statistics context] fit_geometry vertical_response] eq "orthogonal_xy"&&([dict get $model solver_options fit_geometry] ne "orthogonal_xy"||[dict get $model solver_options required_measurement_input] ne "sigma_xy")} {error {Numeric model lost its required XY uncertainty contract}}
 }
 proc ::GX::DatasetCurveFit::_requireConvergedNativeFit {result} {
+    if {[dict exists $result statistical_results training solver diagnostics]&&
+        [dict get $result statistical_results training solver diagnostics schema] eq "gxtxt.numeric_direct_solver_receipt.v1"} {
+        ::GX::StatisticsV1::validate [dict get $result statistical_results training]
+        if {[dict get $result statistical_results training solver diagnostics outcome] ne "ok"} {
+            error {The direct solve is rank deficient. Non-applicable iterative convergence does not certify an identifiable fit; inspect the retained rank and outcome before accepting or publishing.}
+        }
+    }
     if {[dict exists $result registered_model_state]&&![dict get $result registered_model_state converged]} {
         error {The registered callback solver did not converge. Inspect its retained solver message and run a new preview before accepting.}
     }
-    if {[dict exists $result statistical_results training solver diagnostics]&&![dict get $result statistical_results training solver converged]} {
+    if {[dict exists $result statistical_results training solver diagnostics]&&
+        [dict get $result statistical_results training solver diagnostics schema] ne "gxtxt.numeric_direct_solver_receipt.v1"&&
+        [dict exists $result statistical_results training solver converged]&&
+        ![dict get $result statistical_results training solver converged]} {
         error {The native solver did not converge. Inspect the solver report and preview again before accepting or publishing this fit.}
     }
 }
@@ -320,7 +432,7 @@ proc ::GX::DatasetCurveFit::_predictionLabels {} {
 }
 proc ::GX::DatasetCurveFit::_statisticalSettings {w} {
     variable state
-    set labels {unspecified {Unspecified — no confidence claim} independent_gaussian_estimated_variance {Independent Gaussian errors; variance estimated from residuals} independent_gaussian_known_sigma {Independent Gaussian errors; known absolute measurement sigma} correlated_gaussian_known_covariance {Correlated Gaussian errors; known full covariance} correlated_gaussian_estimated_scale {Correlated Gaussian errors; full covariance with estimated scale}}
+    set labels {unspecified {Unspecified — no interval claim} independent_gaussian_estimated_variance {Independent Gaussian — estimated variance} independent_gaussian_known_sigma {Independent Gaussian — known sigma} correlated_gaussian_known_covariance {Correlated Gaussian — known covariance} correlated_gaussian_estimated_scale {Correlated Gaussian — estimated scale}}
     set fields [dict create noise [dict create type choice label {Measurement error assumption} values [dict values $labels]] confidence [dict create type number label {Confidence level (between 0 and 1)} required 1]]
     dict set fields measurementKind [dict create type choice label {Training measurement role} values [dict values [_measurementLabels]]]
     dict set fields measurementVariable [dict create type choice label {Training measurement column} values [dict keys [_measurementChoices $w]]]
@@ -335,8 +447,7 @@ proc ::GX::DatasetCurveFit::_statisticalSettings {w} {
     ::GX::uiFieldFormCreate $w.statistics {Statistical assumptions and intervals} $fields \
         [dict create influence $state($w,influenceDiagnostics) noise [dict get $labels $state($w,noiseModel)] confidence $state($w,confidence) band [dict get [_predictionLabels] $state($w,predictionBand)] sigma $state($w,predictionSigma) weights $state($w,predictionWeights) measurementKind [dict get [_measurementLabels] $state($w,measurementKind)] measurementVariable $measurementLabel measurementIndependentVariable $independentLabel measurementMissing [dict get {error {Report an error} omit {Omit explicitly and record rows}} $state($w,measurementMissing)]] \
         [list ::GX::DatasetCurveFit::_statisticalApply $w $state($w,activeSource) $labels] $w
-    ttk::label $w.statistics.note -text {Intervals are pointwise marginal intervals. Nonlinear intervals use a local approximation. Known-sigma intervals require absolute measurement weights; choosing an assumption does not supply those measurements.} -wraplength 540
-    pack $w.statistics.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.statistics {Intervals are pointwise marginal intervals. Nonlinear intervals use a local approximation. Known-sigma intervals require absolute measurement weights; choosing an assumption does not supply those measurements.}
 }
 proc ::GX::DatasetCurveFit::_statisticalApply {w owner labels values} {
     variable state
@@ -386,12 +497,21 @@ proc ::GX::DatasetCurveFit::_statisticalApply {w owner labels values} {
 }
 proc ::GX::DatasetCurveFit::_resultPresentation {w} {
     variable state
-    if {![llength [info commands winfo]]||![winfo exists $w.right.report.parameters]} return
-    set result $state($w,preview)
+    if {![llength [info commands winfo]]||![winfo exists $w.right.report.parameterFrame.parameters]} return
+    set diagnosis [_diagnosticRead $w]
+    set result [dict get $diagnosis report]
+    set source [dict get $diagnosis source]
+    if {$source eq {}} {set source {Unavailable in saved fit}}
+    set state($w,fitSummary) [expr {$result eq {} ? {Choose an accepted fit or an unaccepted Preview.} :
+        "[dict get $diagnosis title] · [dict get $result model] · Source: $source"}]
     set state($w,qualityReport) {}
-    if {$result eq {}} {set state($w,report) {};_technicalDetailsRender $w;return}
+    if {$result eq {}} {
+        set state($w,report) {};_parameterTableChanged $w;_technicalDetailsRender $w;return
+    }
     if {[dict exists $result statistical_results training]} {
         set state($w,report) [formula $result]
+        set basisText [_coefficientBasisText $result]
+        if {$basisText ne {}} {append state($w,report) "\n$basisText"}
         set state($w,qualityReport) [::GX::StatisticsV1::report [dict get $result statistical_results training] {n rmse r_squared dof}]
         if {[dict exists $result statistical_results training provenance smoothing]} {
             set summary [::GX::StatisticsV1::report [dict get $result statistical_results training] {n edf smoothing_lambda smoothing_gcv_score}]
@@ -413,7 +533,12 @@ proc ::GX::DatasetCurveFit::_resultPresentation {w} {
                 append state($w,qualityReport) "\n[dict get [_predictionLabels] [dict get $plan kind]] (confidence [dict get $plan parameter_plan confidence]).\nAvailable rows: [dict get $meaning quantities prediction_available_count value] of [dict get $meaning quantities prediction_query_count value]. Assumptions: Results → Response interval details."
             } else {append state($w,qualityReport) "\nResponse interval: [dict get $plan status] — [dict get $plan reason]"}
         }
-    } else {set state($w,report) "[formula $result]\nHistorical fit: statistical interpretation was not recorded."}
+    } else {
+        set expression [::GX::datasetPublicationV2DictDefault $result physical_formula {}]
+        if {$expression eq {} && [catch {formula $result} expression]} {set expression {Stored model formula is unavailable.}}
+        set state($w,report) $expression
+        set state($w,qualityReport) {Statistical interpretation and solver qualifications were not retained for this fit.}
+    }
     set outputDomain [_outputDomainInfo $result]
     if {$outputDomain ne {}} {
         append state($w,qualityReport) "\nOutput extrapolation: [dict get $outputDomain outside_count] of [dict get $outputDomain row_count] points outside [dict get $outputDomain reference_domain] ([dict get $outputDomain reference_basis]). Orange dashed segments touch extrapolated points. This envelope does not identify excluded interior observations."
@@ -422,12 +547,14 @@ proc ::GX::DatasetCurveFit::_resultPresentation {w} {
     if {[dict get $preprocessing status] eq "value"} {
         append state($w,qualityReport) "\nInput rows: original [dict get $preprocessing original_count] ([dict get $preprocessing original_count_status]), filtered [dict get $preprocessing filtered_count], finite [dict get $preprocessing finite_count], selected [dict get $preprocessing selected_count], fitted [dict get $preprocessing fit_count]. Results → Scientific report includes exact row-stage and exclusion receipts."
     }
+    _parameterTableChanged $w
     _technicalDetailsRender $w
 }
 proc ::GX::DatasetCurveFit::_predictionDetails {w} {
     variable state
-    if {$state($w,preview) eq {}||![dict exists $state($w,preview) prediction_plan]} {error {Preview a requested response interval first}}
-    set result $state($w,preview);set plan [dict get $result prediction_plan]
+    set result [_diagnosticReport $w]
+    if {![dict exists $result prediction_plan]} {error {No response interval was retained for the active diagnostic fit.}}
+    set plan [dict get $result prediction_plan]
     if {[dict exists $result statistical_results prediction]} {
         set content "[::GX::StatisticsV1::report [dict get $result statistical_results prediction] {prediction_query_count prediction_available_count prediction_unavailable_count prediction_critical_value prediction_critical_reused prediction_covariance_roundoff_count}]\n\n[dict get $result prediction_display_note]"
     } else {set content "[dict get [_predictionLabels] [dict get $plan kind]]\n[dict get $plan status] — [dict get $plan reason]"}
@@ -443,6 +570,7 @@ proc ::GX::DatasetCurveFit::_predictionDetails {w} {
 }
 proc ::GX::DatasetCurveFit::_reportWidth {w width} {
     set width [expr {max(80,$width-[winfo reqwidth $w.right.report.scroll]-16)}]
+    if {[winfo exists $w.right.report.heading]} {$w.right.report.heading configure -wraplength $width}
     $w.right.report.result configure -wraplength $width
     $w.right.report.parameterDetail configure -wraplength $width
     $w.right.report.quality configure -wraplength $width
@@ -450,33 +578,47 @@ proc ::GX::DatasetCurveFit::_reportWidth {w width} {
 }
 proc ::GX::DatasetCurveFit::_parameterTableChanged {w args} {
     variable state
-    if {![winfo exists $w.right.report.parameters]} return
-    set tree $w.right.report.parameters
+    if {![winfo exists $w.right.report.parameterFrame.parameters]} return
+    set tree $w.right.report.parameterFrame.parameters
     $tree delete [$tree children {}];set state($w,parameterDetail) {}
-    if {$state($w,report) eq {}||$state($w,preview) eq {}||![dict exists $state($w,preview) statistical_results training]} {set state($w,qualityReport) {};_technicalDetailsRender $w;return}
-    set rows [::GX::StatisticsV1::parameterRows [dict get $state($w,preview) statistical_results training]]
+    set state($w,parameterRows) {}
+    set result [_diagnosticReport $w]
+    set rows [expr {[dict exists $result statistical_results training] ?
+        [::GX::StatisticsV1::parameterRows [dict get $result statistical_results training]] : [_diagnosticLegacyParameterRows $result]}]
     set state($w,parameterRows) $rows;set i 0
     foreach row $rows {
-        set value [dict get $row value_status];if {[dict exists $row value]} {set value [format %.9g [dict get $row value]]}
-        set se [dict get $row se_status];if {[dict exists $row standard_error]} {set se [format %.9g [dict get $row standard_error]]}
+        set value [dict get $row value_status];if {[dict exists $row value]} {set value [format %.17g [dict get $row value]]}
+        set se [dict get $row se_status];if {[dict exists $row standard_error]} {set se [format %.17g [dict get $row standard_error]]}
         set interval [dict get $row ci_status]
-        if {[dict exists $row lower]} {set interval "[format %.9g [dict get $row lower]] … [format %.9g [dict get $row upper]]"}
-        $tree insert {} end -id p[incr i] -values [list [dict get $row id] $value [dict get $row unit] $se $interval [dict get $row role]]
+        if {[dict exists $row lower]} {set interval "[format %.17g [dict get $row lower]] … [format %.17g [dict get $row upper]]"}
+        set label [::GX::datasetPublicationV2DictDefault $row label [dict get $row id]]
+        $tree insert {} end -id p[incr i] -values [list $label $value [dict get $row unit] $se $interval [dict get $row role]]
     }
-    if {$i} {$tree selection set p1;_parameterDetail $w}
+    if {$i} {$tree selection set p1;$tree focus p1;_parameterDetail $w}
+    _tableColumnsFit $tree
+}
+proc ::GX::DatasetCurveFit::_tableColumnsFit {tree} {
+    ::GX::uiFieldInspectionColumnsFit $tree
 }
 proc ::GX::DatasetCurveFit::_parameterDetail {w} {
     variable state
-    set selected [$w.right.report.parameters selection]
+    set selected [$w.right.report.parameterFrame.parameters selection]
     if {$selected eq {}} return
     set row [lindex $state($w,parameterRows) [expr {[string range [lindex $selected 0] 1 end]-1}]]
-    set state($w,parameterDetail) "[dict get $row id] — SE: [dict get $row se_status] [dict get $row se_reason]; CI: [dict get $row ci_status] [dict get $row ci_reason]"
+    set se [dict get $row se_status]
+    if {[dict exists $row standard_error]} {set se [format %.17g [dict get $row standard_error]]}
+    if {[dict get $row se_reason] ne {}} {append se " — [dict get $row se_reason]"}
+    set interval [dict get $row ci_status]
+    if {[dict exists $row lower] && [dict exists $row upper]} {set interval "[format %.17g [dict get $row lower]] … [format %.17g [dict get $row upper]]"}
+    if {[dict get $row ci_reason] ne {}} {append interval " — [dict get $row ci_reason]"}
+    set state($w,parameterDetail) "[dict get $row id] ([dict get $row unit]) — SE: $se; CI: $interval"
     if {[dict exists $row confidence]} {append state($w,parameterDetail) " (confidence [dict get $row confidence])"}
 }
 proc ::GX::DatasetCurveFit::_correlationWindow {w} {
     variable state
-    if {$state($w,preview) eq {}||![dict exists $state($w,preview) statistical_results training]} {error {Preview a current fit first}}
-    set text [::GX::StatisticsV1::parameterCorrelationReport [dict get $state($w,preview) statistical_results training]]
+    set result [_diagnosticReport $w]
+    if {![dict exists $result statistical_results training]} {error {Correlation was not retained for the active diagnostic fit.}}
+    set text [::GX::StatisticsV1::parameterCorrelationReport [dict get $result statistical_results training]]
     set dialog $w.parameterCorrelation
     if {[winfo exists $dialog]} {destroy $dialog}
     toplevel $dialog;wm title $dialog {Parameter correlation};wm transient $dialog $w
@@ -490,8 +632,9 @@ proc ::GX::DatasetCurveFit::_correlationWindow {w} {
 }
 proc ::GX::DatasetCurveFit::_solverDetails {w} {
     variable state
-    if {$state($w,preview) eq {}||![dict exists $state($w,preview) statistical_results training]} {error {Preview a current fit first}}
-    set content [_technicalResultText $state($w,preview)]
+    set result [_diagnosticReport $w]
+    if {![dict exists $result statistical_results training]} {error {Solver diagnostics were not retained for the active diagnostic fit.}}
+    set content [_technicalResultText $result]
     set dialog $w.solverDetails
     if {[winfo exists $dialog]} {destroy $dialog}
     toplevel $dialog;wm title $dialog {Solver diagnostics};wm transient $dialog $w

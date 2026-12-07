@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_plot_series_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # A declared editor for the existing canonical PlotSpec; no second trace model.
 proc ::GX::_viewerGuiPlotSeriesDesignValidate {design} {
     set ids {};foreach c [dict get $design components] {dict set ids [dict get $c id] $c}

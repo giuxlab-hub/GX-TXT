@@ -1,3 +1,415 @@
+# GX-TXT DEV112-P012
+
+- Continuous transfer Study can cascade two dimensionless stages, review the combined response and publish a Graph with the original ordered coefficients and roots. The composition is also available from managed Python and GNU Octave.
+
+- Drag a Dataset name onto a namespace in the Dataset Browser to move it. In Dataset Variables, use Up and Down within a column and Shift+Left or Shift+Right across a row.
+
+- Generic CSV recognizes numeric decimal-comma measurements in tab- and semicolon-delimited files and preserves their original spelling. Variables now synchronizes the numeric type when you change an imported column to Number or elapsed time. Both CSV readers interpret zero-padded HMS fields in base ten.
+
+- Scientific Worksheet publishes the selected table directly as a canonical Dataset from Data or the grid context menu. Column names can contain spaces, punctuation and Unicode. Publish Plot opens the native Chart workflow.
+
+- Mathematics Explorer can locate the exact minimum and maximum of the stored bilinear voltage Function on a reviewed rectangle, including tied corners and entire edges.
+
+- Mathematics Explorer can publish contour lines of a sampled physical Function on a native 3D Graph and choose how many levels to request.
+
+- Mathematics Explorer can evaluate sampled X and Y partial derivatives of a stored physical surface at a selected grid point, with units and an explicit endpoint policy.
+
+- Native3D colorbar titles preserve the ohm symbol (Ω) and narrow and thin spaces in live views and exported PNG, SVG and PDF.
+
+- Plot API v4 preserves authored symbols such as μ, µ and °C in Native3D axis and colorbar titles. Changing the display unit updates a matching source-unit suffix. Older saved scenes with outdated titles can be refreshed with Sync.
+
+- Native3D preserves scientific symbols in 3D axis titles when viewing, publishing and reopening a Graph. This includes the delta in `Δ temperature (K)`.
+
+- Mathematics Explorer can save large Algebra notebooks in managed Workspace Resources. The saved notebook retains the order of its steps, its selected Function and scientific History.
+
+- Mathematics Explorer Help includes an illustrated guide to the original toolbar commands and their menu locations in named and historical three-slot Workspaces.
+
+- Mathematics Explorer now stores stiffness and Hamiltonian energy for new single-state Legendre Datasets in explicit mechanical units. The stored schema and the reviewed scientific provenance use the same unit map.
+
+- Dataset Preview can open a 3D XYZ plot directly from Details. Closing the 3D view restores the previous pane.
+
+- Plot API v3 can create its first persistent XYZ scene in a new Session. Python and Octave scripts can build the scene before any Workspace has been saved.
+
+- Welch spectrum Plot variants now render at their saved width and height. Each dimension inherits independently, and rerendering preserves the shared Plot Dataset graph and the scientific spectrum.
+
+- Octave plots use the effective output DPI for tick, label, title and legend sizes. Historical low-DPI overrides now render dual-axis graphs at the intended text size so their left-axis rectangles can be selected. Module and variant graphics editors validate new DPI overrides against the supported 72–1200 range.
+
+- Curve Fitter now saves repeated source previews without duplicating their scientific History data. Closing the Viewer waits for the submitted Workspace revision to reach disk.
+
+- Native2D uses an installed fallback font when the primary face lacks a scientific axis-label glyph. Rotated labels retain the mathematical minus sign (U+2212) in the Curve Viewer, published Graphs and graphical exports.
+
+- Running an analysis now renders each enabled Plot variant with its registered renderer. A variant bound to a different Dataset uses that Dataset’s variable identities, units and dimensions, including canonical two-dimensional grids.
+
+- Scientific Graph ZIP export keeps the selected Graph title on import and separates the temporary render receipt from the frozen Graph, presentation and Dataset resources. Concurrent Portable Resource exports preserve the archive that first claims the destination.
+
+- In Plots, right-clicking a base Scientific dataset 3D graph opens its context menu. Graph information identifies the base artifact, and Title and labels opens its 3D controls. Persistent 3D variants with scalar color retain the Colorbar visible action.
+
+- Generic CSV Acquisition supports tables with zero header rows. The first measurement is retained in Preview and in the canonical Dataset, and each source column can receive its own alias in Variables.
+
+- Discrete Signal step, impulse and driven responses now use the declared sample period for real transfer-function, zero-pole-gain and state-space models. The discrete impulse uses the same unit sample as the complex response. Continuous impulse results include the direct-feedthrough coefficient separately from the regular waveform.
+
+- 3D Workbench keeps trajectory and field layers when capturing or restoring a camera view. Workspace Save records their source bindings for reopening.
+
+- Curve Workbench can save a section draft from 3D Studio with its orthographic reference image and source provenance.
+
+- Renaming an open Curve Viewer Workspace keeps its new revision in the originating editor. Subsequent edits can be saved, and stale editors still require a reopen.
+
+- Curve Digitalizer 2.0.28 uses the paged Results API to enumerate image Datasets at startup. Source choices remain visible while the catalog loads. Selecting an image retains the existing Dataset and image-resource checks.
+
+- Included the optional ELEC Scientific DOCX Source Import 0.1.1 package for Plugin Manager. It preserves the original document and imports logical text, tables and embedded resources.
+
+- 3D Studio and 3D Workbench accept spaces between point seeds. A rejected derived field leaves the previous scene available for rendering and camera navigation.
+
+- 3D Studio resets Dataset bindings when their source changes and checks point and trajectory layers in the native worker before registering them. An invalid opacity binding leaves the Add dialog available for correction.
+
+- Scientific MP4 export in 3D Studio and 3D Workbench identifies the source frame when caption capture fails and explains the visible-extent requirement for planar scenes.
+
+- A registered Python or Octave fit rerun can create its own Workspace while the original Curve Fitter stays open. The launching Session releases its durable database writer before the script runs.
+
+- The Numeric API computes the analytic Legendre transform of a declared real diagonal quadratic model. Its total energy retains representable residuals when large positive and negative terms cancel.
+- A Function Viewer whose source changes keeps its explanation and reopen instruction when the window is resized or shown again.
+
+- Mathematics Explorer can calculate the momenta and total Hamiltonian of one Cartesian state and publish the result with its inputs, units and coordinate order.
+
+- Function inspection in Python and Octave preserves the original Unit Registry for stored definitions, including physical surfaces, and exposes the installed operation declarations for retained Fourier Functions.
+- The Dataset Browser can open declared physical-surface Functions in the native Function Viewer using their registered model profile.
+
+- Mathematics Explorer can review and store the formal unilateral Laplace transform of a finite rectangular pulse, with its integration bounds, signal units and complete complex region of convergence.
+
+- Native 2D Graph legends show the series' line pattern and marker shape. Clicking the marker or its surrounding swatch selects the same series.
+
+- The historical Job05 AST Function reader authenticates its original model declaration and the two subsequent Viewer presentation changes.
+
+- Mathematics Explorer Study can review a stored static 6BX7-GT Function at selected voltages and publish its native surface or transfer Graph. Review identifies training-hull coverage and extrapolated samples. Published axes retain their physical units.
+
+- Scientific Worksheet keeps row and column selections after mouse release, supports backward range extension, and fills rectangles from the original top row or left column. Guided Numeric operations retain individual spectral bins and their frequencies, timing and window units, and the covariance context of GLS results.
+- Scientific Libraries shows the filename, role and digest of each retained local attachment when reviewing an edited record.
+
+- Runtime Contracts identifies module input/output references and installed embedded Preview components. Multidimensional NMRPipe spectra have a semantic owner and a source-bound Open viewer. Optional NMR calibration and processed XAS family previews display authenticated acquisition settings, and XAS plots retain the original member and source-row identities.
+
+
+- Scientific Worksheet now shows explicit model operands in their provider-defined positions. Scientific Libraries Manual entry can preview and store an original molecular SDF, including its source coordinates and attribution.
+
+- Scientific Worksheet Workspaces retain their grid navigation extent, guided Job tickets, and the native 2D and 3D Graphs published from a sheet. Repeated guided calculations submit the current scientific state without resending earlier Job tickets or edit History. Saving an unchanged Preview preserves its eligibility for Apply under the original Job.
+- Clear History in Scientific Worksheet verifies the live cells, full History and scientific resources in a protected ZIP before clearing. Reimport preserves the reviewed steps and the source checkpoint.
+- Reopening an Electromagnetics Studio Workspace restores a retained FEM Job only for its owning model. A missing or foreign Job remains identifiable in the saved Workspace while the model stays available for editing.
+- Electromagnetics Studio lists retained FEM Jobs for the selected model and keeps the Viewer History with its own Workspace when saving before switching model physics.
+
+- Surface Fitter evaluates the original accepted model after Workspace duplication or portable import. Accept fit follows the captured inputs across edits and reopening. Failed previews release the Viewer, and Help and F1 remain available after Workspace changes.
+
+- Surface Fitter retains the accepted fit and physical axes of a published grid. Retrying the same publication verifies the existing Dataset. Surface and mesh views open on the canonical grid. New and renamed Workspaces show their chosen names.
+- Statistical Analysis restores provider settings from unsaved History, offers the selected provider's choices and retains the admitted run through Workspace reopening. Statistical Analysis and Signal Analysis display their source curves using Native2D. Signal Analysis retains Job and publication references and honors the zoom direction.
+
+- Native2D honors clearances beneath titles and between above/below legends and the axes. Curve Viewer uses a Dataset’s display name when proposing source labels and preserves intentionally blank labels. The Graphics inspector explains DPI for point-sized text and the separate export dimensions.
+- Native3D uses the configured Dataset page size when streaming scatter coordinates and reading canonical grids. Changing this setting preserves the source values and geometry.
+
+- Curve Viewer distinguishes initial 3D view angles from a retained camera pose. Graphics owns 3D aspect mode and ratio. The expert editor identifies the editable axis and title fields in 2D and 3D. Updating a historical Graph preserves its identity and applies the current Inspector settings.
+- Native3D applies external legend margins and renders a single logarithmic tick when the requested step exceeds the visible interval. Multipanel 2D plots honor the shared Y-label position.
+
+- Portable Session transport now verifies recovery History against the original generation, module and provider of a durably deleted native Workspace. Import preserves that History and keeps the Workspace retired.
+
+- Replicate Curves Workspaces preserve unfinished study settings and reopen analyzed consensus results with their view and published Graph reference.
+
+- New 2D Plots honor Curve Viewer’s legend preference. Proposed series labels follow the configured character limit, while manual labels retain their full text. The 3D X-axis inspector explains its major-grid capability.
+
+- Curve Viewer resolves legend border, placement and anchor inheritance in native 2D and 3D plots. Native3D honors transparent legend backgrounds and inherited colorbar visibility. The 3D Graphics projection edits the native camera, and the grid control identifies the major grid supported by the renderer.
+
+- Legacy 3D Workbench can transfer editable sections and open-boundary projections to Curve Workbench and return to the original 3D object. Curve Workbench can insert a native point into an unlocked point curve and retain it across History and Workspace reopening.
+
+- Editing Native3D scene settings updates the rendered Graph, including reduction mode and target point count. Native2D plots can show X coordinates in dB, dBFS or FS with an explicit physical reference. The original sampled values and row identities are retained. Unsupported X uncertainty, distribution, cell and 3D level combinations report an error.
+
+- Curve Workbench can save and reopen native transform-handle gestures with their geometry, units and History.
+
+- Curve Viewer documents the editable series style keys. A dB plot can represent zero as missing while retaining its original source row and showing the finite measurements.
+
+- Curve Workbench saves exact reconstruction, approximate fit, numeric Move and working-unit conversions with their original provenance and History. Opening a duplicated Workspace restores its selection controls before measurements appear. Select X interval now selects matching points across table pages.
+
+- Curve Viewer offers separate XY and data aspect settings for 3D Graphs. The PlotSpec Field reference lists editable panel-axis keys and shows how to format X tick labels.
+
+- Script Library checks choice alternatives before saving. The Runner identifies older incomplete choices and explains how to repair them.
+
+- Curve Viewer clears the previous point’s series, row and coordinates when a new Graph frame is displayed. Cancelling a pending open retains the displayed Graph as the Update target.
+
+- Clearing the selection in Interactive Curve Builder removes the calculated Preview rows and keeps the source points. A change to the source during capture requires a fresh read.
+- Curve Viewer uses the selected 3D plot type when updating a reopened Graph. Changing a surface to scatter3 allows Family grouping on the original Dataset.
+
+- Curve Workbench retains each polygon selection vertex until Return, Finish or Escape.
+
+- Markdown Documents explains when a draft has no associated Dataset and offers Publish New. Removing images or starting a new draft frees image slots while saved documents and Workspace History retain their own assets.
+
+- Markdown Documents restores saved draft text and image assets when reopening a Workspace, including drafts saved by earlier versions.
+
+- Scientific Image Inspector preserves multi-source figures, each panel’s image edits and annotations, and the original Workspace when switching source Datasets.
+
+- Dataset Preview reuses verified Registry records across consecutive reads. A completed change invalidates the affected record, and a staged or uncertain change triggers the original guarded read.
+
+- The GNU Octave debugger preserves NaN, signed infinity and Octave NA in Locals / Globals, including their positions in numeric arrays.
+
+- Algebra can sample published finite polynomial sums that explicitly permit binary64 evaluation. The table displays each value and its ordered-addition bound with their respective Units. Earlier notation-only Functions retain their original behavior.
+- Algebra can evaluate ordered coordinates on a published polynomial Function. The sample table displays the input and output Units and the Job that produced the values.
+- Mathematics Explorer saves each Workspace’s visible tabs, panels, active page and inspector split. Settings can hide the formula canvas, operation palette, results and scientific History independently.
+- Algebra reports incompatible domains, Units and supported provider refusals in
+  the current Workspace. Job details remain available for other failures.
+
+- Add two declared scalar expression Functions with compatible inputs, Units and
+  declarations. The result retains both expression trees and their ordered Dataset
+  provenance. A separate Publish action stores it as its own Dataset.
+
+- Fractional Canvas zoom keeps the formula visible and selectable. Native text
+  shaping and mathematical glyph lookup use the same Pango font scale.
+
+- Undo and redo verified Algebra operations from the Workspace menu or with
+  Ctrl+Z and Ctrl+Y in Algebra. Saving the Workspace retains the History cursor,
+  result carriers and redo steps. A successful new calculation can start a
+  confirmed branch at an earlier result.
+
+- Fit selection now uses the largest tested font size within one pixel of a native
+  layout limit when a small selection belongs to a long formula. The Canvas
+  retains every source occurrence and the complete original LaTeX.
+
+- Save Algebra operands, ordered results and the selected formula with the Mathematics
+  Workspace. Reopen the stored native formula and reacquire current operand revisions
+  before offering another operation.
+
+- Publish a computed retained polynomial sum as a Function Dataset. Publication
+  checks both original operands at commit. Reopening the stored Function retains
+  its mathematical definition, LaTeX and historical operand references.
+
+- Mathematics providers can advertise Algebra operations. Retained polynomial
+  addition produces a new Function with both Dataset references, checked
+  domain intersections and LaTeX derived from its exact stored coefficients.
+  The Function inspector identifies the source Datasets in ordinary provenance.
+
+
+- Group Mathematics Explorer commands under File, Operations, Publish, Settings,
+  Workspace and Help. Graphs and Study share the retained Inspector and use
+  the existing calculation, publication, Workspace and native Graph owners.
+  Wrap the Graph caption to its pane and keep column headings readable at high DPI.
+
+- Validate the native presentation schema before Plot API v4 writes a Graph.
+  Preserve existing PlotSpec, metadata and notes when allocating a Variant after
+  an interrupted creation. A valid legend-free Plot can then render normally.
+
+- Preserve exact stored Function read contracts across unrelated Host updates
+  through authenticated immutable data in the existing Model packages. Require
+  unchanged scientific sources and schemas, independent current runtime checks
+  and matching original managed-worker proof; retain current-only construction,
+  publication and numerical execution semantics.
+
+- Add source-bound logical inspection of canonical mathematical Function
+  Datasets through the shared Python/Octave public API. Preserve exact typed
+  source, current Parameters, Constants, Units, domains and provenance in an
+  owned binary JSON result; keep original read contracts and lifetime guards.
+
+- Keep Graph selection and layout inspection read-only by resolving absent
+  layout defaults in the controls. Verify the current Graph source fingerprint
+  before describing a saved native PDF, preserving honest unavailable status
+  for exports from a different source state.
+
+- Export supported native 3D model geometry as PDF vectors with original
+  annotations. Preserve the complete raster frame for unsupported scenes and
+  record the actual export class and artifact identity in the atomic Graph
+  bundle. Verify the PDF before describing its class in Graph info.
+- Check PDF and SVG final writes before publication. Preserve original multiline
+  and rotated PDF annotations with their transparency, retain the visible
+  navigation cube when its footprint is safely separated, and honor the native
+  owner's unit point and stroke factors. Keep complete native-frame fallback
+  for unsupported scenes and coherent unqualified PDF backends.
+- Preserve ordinary foreground UTF-8 and literal label characters through the
+  existing native text renderer, avoiding invalid stock PDF text strings.
+- Retain clipping safeguards while permitting vector geometry when the original
+  CPU bounds and GPU clip distances prove the planes are inactive. Keep active,
+  boundary and uncertain clipping on the complete-frame path.
+
+- Separate native scientific Graph service and descriptor validation from
+  optional 3D Viewer launcher settings. Preserve original capability checks,
+  Graph/Variant/Scene storage and disabled GUI Open/Rerender admission.
+
+
+- Track completed scientific-read scratch cleanup independently of the read
+  callback. Preserve failed cleanup custody, retain original Resource safeguards,
+  and wait for confirmed cleanup before normal application close.
+- Preserve absent optional source-channel provenance during schema reads,
+  avoiding unrelated CSV metadata changes that could correctly stop a pending
+  Function Dataset Open. Retain the full Registry and source guards.
+
+- Add saved Graph inspector visibility and split preferences to Mathematics
+  Explorer through its existing Configuration and native Plot owners. Retain
+  original commands and editors; guard unfinished edits before View actions.
+  Keep device-only reflow out of Workspace dirty detection while preserving
+  model edits, viewport intent and genuine pan/zoom changes.
+
+- Add a Models tab in Configuration → Modules for installed `model.ini`
+  plugins, with existing package details, documentation and Plugin Manager.
+  Keep Models separate from Analysis & Services without activation controls
+  or changes to model registration, execution or package management.
+
+# DEV112-P011-bis candidate changes
+
+- Preserve the decoded successful observation envelope after status validation;
+  retain the independently caught B018 regression and add original-procedure
+  success/error regression checks.
+- Preserve the original registered-result and retention-observation errors in
+  their versioned framed reply protocol, including missing-root failures.
+  Keep the response leader alive until the owner consumes that frame and retain
+  the primary exception if observation cleanup also fails.
+- Recheck every captured physical Job root after worker retention observation
+  and again before returning the host retention proof. A root moved or replaced
+  during response delivery cannot yield a zero-retention certificate.
+- Preserve each selected source’s untouched style fields/components when applying
+  Fitter Style edits; avoid RGB quantization on pattern/width-only actions and
+  retain distinct opacity/RGB during component-only edits. Repeated Apply/revert
+  uses the original open form; no-op and Cancel retain the original state.
+- Preserve separate scientific and geometric Fitter aspect policies through the
+  original Native2D per-scene API.
+- Carry explicit R-squared applicability, coefficient coordinates, solver status
+  and direct-model parameter labels/units through existing scientific owners.
+- Report the actual returned-state Ceres robust objective, retaining the original
+  backend summary minimum and genuine stopping message separately.
+- Preserve complete registered Project source closures and exact callable source
+  identity; allow committed result consultation with the GUI writer retained.
+- Resolve Graphics legend defaults through the existing presentation mapping;
+  provide standard Snapshot dialog closure and bounded original Supervisor
+  witness checks for otherwise opaque managed processes.
+
+These are implemented candidate changes, not independent release acceptance.
+Registered computation now stages original typed output through CORE and imports
+through the retained parent writer, with durable artifact-only failure retention
+and original exception preservation. A separate bounded CORE writable-channel
+leaf fixes large tracked stdin/EOF progress without a Tk event loop; existing
+protected-send/credential contracts and native bounds remain unchanged.
+The complete illustrated Curve Viewer manual and public demo generator are now
+included. Final immutable independent validation, installed manual/MCP/package
+and the confirmed historical Native3D caption owner scope gate remain open.
+Consult the accompanying source-bound matrices.
+
+# GX-TXT DEV112-P011
+
+- Run admits enabled Python/Octave Analysis through the shared Registry and
+  reports the actual queued Job receipt, including script failures.
+- Curve Viewer uses native Plot v4 2D/3D drafts, explicit Graph/Variant
+  publication, typed Workspace persistence and the original scientific owners.
+- Native2D exposes retained requested bounds separately from aspect-expanded
+  display bounds, preventing progressive equal-aspect Workspace Save/reopen drift.
+- Curve Fitter separates journaled presentation from scientific History, shows
+  four result/diagnostic tabs and reuses an unchanged successful GUI Preview.
+- Failed Plot publication can be retried after owner rollback even when
+  dictionary insertion order changes; real external PlotSpec edits remain guarded
+  through the schema-typed CORE comparison.
+- The read-only Technical Details report retains configured Viewer shortcuts
+  through the existing CORE dispatcher while preserving text copying/scrolling.
+- Surface Fitter restoration and Undo/Redo now report the restored accepted/
+  preview/History state instead of retaining a stale initial instruction or success.
+- Native3D automatic figure margins use declared text bands while retaining
+  explicit margins, camera, numeric aspect, scientific axes and canonical data.
+- MCP adapter0.2.0 negotiates actual public API contracts and capabilities;
+  framework patch labels are diagnostic. Authentication and grants are retained.
+
+The accompanying independent release records define exact source/package
+acceptance and its limits. Delivery does not authorize installation or activation.
+ORION and SII remain frozen. Retained changelog follows.
+
+---
+
+# GX-TXT DEV112-P010
+
+- Add metadata-only Dataset Export provider discovery and shared export actions
+  in both Dataset Browsers. Add independently packaged exact model-space DXF for
+  canonical published Sketch geometry, physical units and finite reference intent.
+- Correct original v3/v4 Colorbar explicit0/1/inherit precedence while preserving
+  palette, scalar ranges, sources, units and scientific values.
+- Capture actual producing-renderer presentation in output-bound manifests for
+  persistent graphs and independent Variants, plus distinct scientific/rendered
+  Clone lifecycle evidence. Publish PNG/settings/calibration/vector sidecars
+  through the existing coherent File Publication owner.
+- Add original Plots row-context commands, separate editable drafts, named Session
+  presets and bounded portable profiles. Transfer compatible renderer-owned series
+  styles with explicit mapping/skips. Preserve semantic/scientific identities and
+  original numeric Axes ownership. Expose only read-only info/status/read in both
+  Script Bridge languages.
+- Add generic Mathematics schema2 named/shared/local inputs, units, reusable
+  relations, bounded physical linear systems, explicit families/functions/branches,
+  admitted-domain sampling and selected calculus. Preserve schema1 and extend the
+  existing Python/Octave binding and native Workspace owner with version2.
+- Implement the separately owner-approved bounded Mathematics controls and managed
+  cancellable calculations. Correct modal/error/focus/scrolling/toolbar/list
+  lifecycle findings through independently reviewed candidates.
+- Add reproducible five-family synthetic 2D21 Level-1 v0.1 reference generation,
+  explicit normalized/physical units and complete mathematical provenance. The
+  historical Session is never read or migrated.
+
+P010 follows deposited P009 commit
+`c0f35e2bd6e332a24aa0292d7c3712a3b004dc5c`. No production activation, unrelated
+zoom campaign, Temporal Sets or MCP work is included. ORION and SII remain frozen.
+Validation scope, inherited limits and exact package readiness are recorded in the
+P010 delivery matrix; retained earlier changelog entries follow.
+
+---
+
+# GX-TXT DEV112-P009 — cumulative integration and Plot corrections
+
+Preserve the accepted cumulative P008 source and framework version
+0.9.8.10-dev-112; advance the patch level to 009. All nine owner workstreams
+remain subject to the exact-source delivery acceptance matrix.
+
+Correct malformed Viewer token admission and provider diagnostics, extend the
+four existing metadata searches, and make Grid/Poster PDF backgrounds agree
+with their declared paper. Preserve the already-correct P008 Catalog service
+and regenerate its derived declarations for the final source.
+
+Repair the existing Plot v4/v3 routes, complete native host, camera persistence,
+typed scientific presentation, affine coordinate units and independent colour
+scalars. Preserve original canonical Dataset values and source identities.
+Historical line opacity uses the original GNUplot Cairo path, with original
+print preparation and explicit legend backgrounds. Native 3D SVG contains the
+complete original-renderer raster; it does not provide editable vector geometry.
+The original annotation painter supplies distinct arrowheads and per-object
+partial-opacity composition, with reachable properties and Notes controls.
+
+Install inert multipart HTML Guides through the existing Plugin Manager and
+documentation facilities. Expose original Scientific LaTeX build/cancel/export
+and asset/revision operations to Python and Octave. Share original Registry,
+whole-Project source identity, managed Job/stream and native debugger operations
+between both existing scripting editors. Octave asynchronous Pause remains
+explicitly unsupported by its native debugger.
+
+Add an optional independently installable MCP adapter using the original public
+Script Bridge and genuine SDK transports. Preserve client/Session/source grants,
+bounded typed scientific results, explicit recovery without mutation replay,
+reviewed source identity and locally approved redacted reports. Configuration
+and the independent package start with the service disabled and no clients.
+Source review verifies the complete original Registry identity before opening
+the Script Library, including after a desktop Session change.
+
+Retain cumulative direct installation and rollback infrastructure for pristine
+Release 2, post-P005, P006 r5, P007 and P008. No production installation is
+activated. ORION, SII and unrelated residual projects keep their existing status.
+
+# GX-TXT DEV112-P008 — cumulative GUI corrections and improvements
+
+The owner-amended scope contains52 requirements: original22, all29 supplementary
+Y items, and only supplementary J008. J010/019/023/040 and GroupC016 remain
+deferred. Categories estimate effort only; every authorized requirement is mandatory.
+
+Preserve all accepted P007 functionality. Reproduce the historical Group A
+findings on exact delivered P007 before correction: seventeen require narrow
+fixes; Backup policy staleness notification, empty Print composition rows and
+Page Setup recipe projection already work and retain no-change dispositions.
+
+Correct effective private-profile export fallback, diagnostic reachability and
+keyboard focus, canonical-input readiness labels, result-page bounds, graphics
+draft cancellation, Print selection/field/destination identity, Session Files
+and Raw INI Copy identity, instrument Notes summary refresh, generated/plain-text
+Help display, installed Plot producer version labels and unsupported Dataset
+Help export availability. Scientific algorithms and public contracts are retained.
+
+Move the existing package chooser preference to Plugin Manager using the same
+Configuration owner; add interactive view-only Viewer search to its existing
+Configuration subtab. Reuse the cumulative stopped-target installer, integrity,
+receipt and rollback infrastructure for Release2/P005/P006r5/P007. Final source,
+package hashes and independent GUI/technical/release acceptance are recorded in
+the complete P008 delivery. No owner installation is activated.
+
 # DEV111-P028-r2 — corrective incremental patch
 
 The existing Scientific Libraries Workspace contains the Records, Sources and

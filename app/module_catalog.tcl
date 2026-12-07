@@ -166,7 +166,7 @@ proc ::GX::loadManifest_v048 {path} {
     # v0.3.3: se presente, la selezione tramite ID stabili prevale sui flag legacy.
     # I manifest <=0.3.2 continuano a funzionare usando esclusivamente [analysis].
     if {[dict exists $d "modules.selected"]} {
-        applyModuleSelection [dict get $d "modules.selected"]
+        applyModuleSelection [_moduleManifestSelection [dict get $d "modules.selected"] [datasetPublicationV2DictDefault $d module_state.disabled {}]]
     }
     foreach key {run_analysis_ir run_analysis_identify run_analysis_compare run_analysis_holdled} {
         if {[dict exists $d "execution.$key"]} { set cfg($key) [dict get $d "execution.$key"] }

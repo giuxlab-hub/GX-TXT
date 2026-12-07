@@ -1,0 +1,185 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/uml_diagram_host_v1.tcl",
+  "operations": [
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "umlDiagramCommand",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::umlDiagramCommand executes the source path ::GX::umlDiagramCommand -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::umlDiagramCommand",
+      "source": {
+        "path": "core/tcl/uml_diagram_host_v1.tcl",
+        "line": 150,
+        "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd"
+      },
+      "body_sha256": "ab7e1b334b173f6ca331fefa138557e6abcc9b3f2e4163c4ab339d33ff0e67d8",
+      "source_call_path": [
+        {
+          "path": "core/tcl/uml_diagram_host_v1.tcl",
+          "line": 150,
+          "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd",
+          "symbol": "::GX::umlDiagramCommand",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "umlDiagramMount",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::umlDiagramMount executes the source path ::GX::umlDiagramMount -> font. The final font command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::umlDiagramMount",
+      "source": {
+        "path": "core/tcl/uml_diagram_host_v1.tcl",
+        "line": 17,
+        "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd"
+      },
+      "body_sha256": "a56ad054379d1e14947934cfa846f55ed4fdfb1db276d5fb76934d69c2b4c693",
+      "source_call_path": [
+        {
+          "path": "core/tcl/uml_diagram_host_v1.tcl",
+          "line": 17,
+          "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd",
+          "symbol": "::GX::umlDiagramMount",
+          "calls": "font"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "umlDocumentExportRelease",
+      "reason": "::GX::umlDocumentExportRelease accepts a raw caller-owned Resource allocation receipt, inspects its actual registry row, requires subsystem uml_document_export and the current process owner_pid, then releases/removes that managed allocation. Its allocation/PID lifecycle contract remains with the creating host. The Script Bridge export projection calls the same unchanged export owner, reads bounded exact bytes from its actual allocation, and invokes this release owner in finally before returning; no raw allocation or path escapes to a caller.",
+      "owner_symbol": "::GX::umlDocumentExportRelease",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/uml_diagram_host_v1.tcl",
+        "line": 282,
+        "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd"
+      },
+      "body_sha256": "c43fd9ed50cc3ad8b122482699e2c9c8df0056be93eee0407b5e9bc90ff02d55",
+      "guarded_public_alternative": {
+        "api_id": "UML_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "uml_document",
+        "operation": "export",
+        "source": {
+          "path": "core/script_bindings/uml_document.py",
+          "line": 125,
+          "sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c"
+        },
+        "proof": "repaired02/RESULT.json and EXPORT_LIFECYCLE.json: real UTF-8/PNG/SVG bytes both clients; 12 actual allocations all released, removed and absent on disk"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "UML_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "umlDocumentExport",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::umlDocumentExport",
+      "owner_signature": "source format {options {}}",
+      "reason": "Raw owner returns a managed allocation and path. The closed adapter instead reads only that actual allocation, checks bound/byte hash, returns exact uint8 source/PNG/SVG bytes and inert identities, and invokes unchanged owner Release in finally. No caller output path, raw allocation or lease escapes; this is not full raw Export/Release contract equivalence.",
+      "source": {
+        "path": "core/tcl/uml_diagram_host_v1.tcl",
+        "line": 252,
+        "end_line": 281,
+        "sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd"
+      },
+      "body_sha256": "8184ba9daaf421d0e67890ccae224019eb4952d86f5df68e1febb9a784780523",
+      "guarded_public_alternative": {
+        "api_id": "UML_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "uml_document",
+        "operation": "export",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "UTF-8 source",
+            "required": true
+          },
+          {
+            "name": "format",
+            "kind": "source/png/svg",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "bounded width/height/font_size struct",
+            "required": false
+          }
+        ],
+        "result_contract": "Typed source-bound UML receipt; canonical revisions are execution-owned opaque values. Export returns exact bounded uint8 bytes and releases its actual owner allocation in finally; no path, lease, capability or caller-derived model authority.",
+        "binding_source": {
+          "path": "core/script_bindings/uml_document.py",
+          "line": 143,
+          "end_line": 197,
+          "symbol": "invoke",
+          "sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+          "body_sha256": "163c427dd23f9c1fd6f6682449085a3eccc4957d9934e80f5b76a5a59453f943"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "UML_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "uml_document",
+          "operation": "export",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "UTF-8 source",
+              "required": true
+            },
+            {
+              "name": "format",
+              "kind": "source/png/svg",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "bounded width/height/font_size struct",
+              "required": false
+            }
+          ],
+          "result_contract": "Typed source-bound UML receipt; canonical revisions are execution-owned opaque values. Export returns exact bounded uint8 bytes and releases its actual owner allocation in finally; no path, lease, capability or caller-derived model authority.",
+          "binding_source": {
+            "path": "core/script_bindings/uml_document.py",
+            "line": 143,
+            "end_line": 197,
+            "symbol": "invoke",
+            "sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+            "body_sha256": "163c427dd23f9c1fd6f6682449085a3eccc4957d9934e80f5b76a5a59453f943"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/uml_document/repaired02/RESULT.json",
+        "receipt_sha256": "95e26caa0b512b8a4a13c42367c87df64ebc81f6fa01358b68bdc1886ab13900",
+        "tested_owner_sha256": "9130829fa1efd9b1b1187f90a81e8fefa4c4bf552e368d507f4df1f5af9401fd",
+        "tested_owner_body_sha256": "8184ba9daaf421d0e67890ccae224019eb4952d86f5df68e1febb9a784780523",
+        "tested_binding_sha256": "6f64599976ba72ddfde3f4315d5e7d1b85027ad7ce2940bc0be745f49133cb4c",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    }
+  ]
+}

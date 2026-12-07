@@ -61,16 +61,22 @@ gx3de_result gx3de_target_renderer_info(gx3de_target* target,
         }else backend_copy(result.last_error,sizeof result.last_error,target->diagnostic);
         *out=result;return GX3DE_OK;
     }
-    const auto renderer=backend_capability_line(target->diagnostic,"opengl renderer string");
-    const auto vendor=backend_capability_line(target->diagnostic,"opengl vendor string");
-    const auto version=backend_capability_line(target->diagnostic,"opengl version string");
-    backend_copy(result.adapter,sizeof result.adapter,renderer.empty()?vendor:renderer);
-    backend_copy(result.driver,sizeof result.driver,version);
-    if(!target->rgba.empty()) {
+    if(target->readback_pending||!target->rgba.empty()) {
+        if(!target->gl_device_parsed){
+            const auto renderer=backend_capability_line(target->gl_capabilities,"opengl renderer string");
+            target->gl_named_renderer=!renderer.empty();
+            target->gl_software_adapter=backend_software_gl(renderer);
+            target->gl_adapter=renderer.empty()?
+                backend_capability_line(target->gl_capabilities,"opengl vendor string"):renderer;
+            target->gl_driver=backend_capability_line(target->gl_capabilities,"opengl version string");
+            target->gl_device_parsed=true;
+        }
+        backend_copy(result.adapter,sizeof result.adapter,target->gl_adapter);
+        backend_copy(result.driver,sizeof result.driver,target->gl_driver);
         const char* forced=std::getenv("LIBGL_ALWAYS_SOFTWARE");
-        const bool software=backend_software_gl(renderer)||(forced&&forced[0]=='1');
+        const bool software=target->gl_software_adapter||(forced&&forced[0]=='1');
         result.execution=software?GX3DE_RENDER_EXECUTION_SOFTWARE:
-            (renderer.empty()?GX3DE_RENDER_EXECUTION_UNKNOWN:GX3DE_RENDER_EXECUTION_HARDWARE);
+            (target->gl_named_renderer?GX3DE_RENDER_EXECUTION_HARDWARE:GX3DE_RENDER_EXECUTION_UNKNOWN);
         if(software)backend_copy(result.fallback_reason,sizeof result.fallback_reason,
                                  "Mesa/software OpenGL renderer active");
     } else if(!target->diagnostic.empty()) {

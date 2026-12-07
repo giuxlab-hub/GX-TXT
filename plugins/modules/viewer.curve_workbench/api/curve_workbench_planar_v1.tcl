@@ -102,7 +102,7 @@ proc ::GX::CurveWorkbench::_planarFinish {w accept} {
         dict for {id record} $st($w,curves) {
             set definition [::GX::Native2D::core sketch_definition $st($w,scene) [dict get $record native]]
             if {$definition eq {}} {error {Return requires retained editable curve definitions}}
-            dict set definitions $id [dict create name [dict get $record name] definition $definition units [list [dict get $record working_unit] [dict get $record working_unit]]]
+            dict set definitions $id [dict create name [dict get $record name] definition $definition units [_coordinateUnits $record]]
         }
         ::GX::native3DPlanarEditAccept $st($w,planarToken) $definitions $st($w,sketchUnit) [dict create reference_opacity [expr {$st($w,referenceOpacity)/100.0}] reference_visible $st($w,referenceVisible)]
         unset st($w,planarToken)

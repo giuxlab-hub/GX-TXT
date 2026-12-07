@@ -1,0 +1,79 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/python_environment_api_v1.tcl",
+  "source_sha256": "64a17c01fe2d60b06c392f9f53688378510eefd2e4d81c2b2097162926787c1e",
+  "operations": [
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "pythonEnvironmentPreflight",
+      "owner_symbol": "::GX::pythonEnvironmentPreflight",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "PYTHON_ENVIRONMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "python_environment",
+        "operation": "preflight",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+        "binding_source": {
+          "path": "core/script_bindings/python_environment.py",
+          "line": 49,
+          "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+          "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03",
+          "source_version": "CURRENT_SOURCE"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PYTHON_ENVIRONMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "python_environment",
+          "operation": "preflight",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+          "binding_source": {
+            "path": "core/script_bindings/python_environment.py",
+            "line": 49,
+            "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+            "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03",
+            "source_version": "CURRENT_SOURCE"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0534",
+      "source": {
+        "path": "core/tcl/python_environment_api_v1.tcl",
+        "line": 8,
+        "sha256": "64a17c01fe2d60b06c392f9f53688378510eefd2e4d81c2b2097162926787c1e",
+        "owner_symbol": "::GX::pythonEnvironmentPreflight",
+        "body_sha256": "55c6e5ab55d6410e1f626f2c68e8a86ef1ed70283a835150904b7b42e5e3b2ea"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/python_environment_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "0b643087fa205b6d3afb79e83abf626d1362d6fd80cec494960b9fc4645c1aa7",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

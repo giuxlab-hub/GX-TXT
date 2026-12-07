@@ -23,13 +23,19 @@ another installed font with coverage may resolve glyph refusal; no font is
 installed automatically. Exact UML source remains available when visual display
 cannot be admitted.
 
-The matching normal CMake build receipt is
-`core/native2d/bin/BUILD_RECEIPT_P031.json`. It records source/header/binary SHA,
+The original shaped-text introduction's normal CMake build receipt is
+`core/native2d/bin/BUILD_RECEIPT_P031.json`. It records its source/header/binary SHA,
 compiler/flags and a scoped default-painter PNG comparison against the accepted
 preimage. The author probe also checks shaped Latin/Greek/Arabic/CJK PNG/SVG,
 metrics, missing ABI and glyph/version/angle refusals. These checks are not a
 scientific Plot regression suite or independent GUI acceptance. Historical P028
 receipts and immutable native module packages remain unchanged.
+
+P012 adds separately versioned bounded detailed measurements without changing
+these original commands or painter defaults. Its current native build receipt
+is `core/native2d/bin/BUILD_RECEIPT_P012_TEXT_METRICS01.json`; its new registered
+contract is [Native2D text-run metrics](NATIVE2D_TEXT_ENGINE_API_v1.md). The
+historical P031 receipt is not reinterpreted as this new binary's provenance.
 
 Primary ABI references consulted 2026-10-29:
 [PangoCairo create layout](https://docs.gtk.org/PangoCairo/func.create_layout.html),

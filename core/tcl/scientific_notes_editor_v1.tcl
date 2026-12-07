@@ -124,6 +124,7 @@ proc ::GX::scientificNotesSaveSection {w id} {
 
 proc ::GX::instrumentNoteSave {idx key text} {
     variable instruments
+    variable instrumentNoteSummary
     variable currentSession
     if {![info exists instruments($idx,module_id)]} { error "Instrument instance is no longer available." }
     set instruments($idx,field,$key) $text

@@ -239,16 +239,40 @@ Before creating or modifying a production scientific module, the implementer mus
 
 This rule is binding for new development and for migration of historical modules.
 
-## Automated ownership guard
+## Ownership review and statistical source check
 
-Run `python3 tools/check_numeric_service_boundary.py` from the framework
-root. It checks production analysis runtime `.m` calls against a deliberately
-narrow map of generic operations already advertised by `NUMERIC_API_v1`.
-The map links each call to the public capability that owns it. The
-`math.numeric` provider is excluded because it implements that service;
-acquisition parsing, GUI adapters and domain-specific formulas are outside
-the rule. A justified domain use can be exempted by a preceding comment
-`GXTXT_NUMERIC_DOMAIN_EXCEPTION: <reason>`. Review the reason with the source.
-Extend the map when a new shared numerical capability becomes public. The
-guard checks architecture placement; public numerical and real Session tests
-still establish behavior.
+The generic mathematical ownership review in sections4–9 is mandatory. Inspect
+the current public `NUMERIC_API_v1` declarations, the consumer's actual calls and
+the owning implementation; record the source paths, operations and any required
+minimal public extension. The distributed framework does not include a separate
+automated checker that proves this entire generic Numeric boundary.
+
+The shipped `tools/check_statistical_semantics.py` provides an additional source
+check for its declared statistical ownership and interpretation rules. From the
+framework root, write its report into a new external scratch location:
+
+```text
+python3 -B tools/check_statistical_semantics.py . --output /absolute/scratch/statistical-semantics-report.json
+```
+
+The checker scans the existing production roots, records source hashes and
+reports detected bypasses, unresolved dynamic calls and parse findings. It uses
+Python AST analysis, the public Tcl parser without evaluating inspected source,
+and targeted Octave/C++ parsing. Retain the process exit status and diagnostics;
+an invalid or stale exception can fail before a JSON report is written, so retain
+stderr as well. A missing report or nonzero result remains an unresolved finding.
+Its coverage limits
+are part of the report. A passing report does not establish complete ownership
+of interpolation, integration, transforms or every other generic primitive.
+
+Statistical exceptions use the actual registry
+`docs/architecture/STATISTICAL_SEMANTICS_EXCEPTIONS.json`: exact file, line, rule,
+source SHA256, owner, reason and existing test path. A source comment alone does
+not register an exemption. Review source-bound exceptions and invalidate stale
+ones. If a packaged tree omits an exception's required test fixture, obtain and
+verify the actual matching fixture through the owning development workflow;
+do not remove the exception or substitute a synthetic test to force a pass.
+See [Statistical Result Semantics](../api/STATISTICAL_RESULT_SEMANTICS_API_v1.md)
+for that checker's authority and runtime boundary. Public Numeric service tests,
+packaged-consumer discovery and real Session/Job tests remain separate required
+behavioral evidence.

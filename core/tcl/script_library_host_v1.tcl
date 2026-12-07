@@ -1,7 +1,63 @@
+# Script Bridge operation policy: script_library_host_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Trusted generic GUI client of the existing Script Registry/Project owners.
 # MAIN supplies actual module/SDK/user-event/Session admission. No fallback grant.
-namespace eval ::GX::ScriptLibraryHost {variable bindings {};variable serial 0;variable answers}
+namespace eval ::GX::ScriptLibraryHost {variable bindings {};variable serial 0;variable answers;variable readRequests {}}
+# A read-only selection retains its synchronous public return contract while
+# the existing managed process owner services Tk events during child reads.
+# The scope is suspended while waiting: unrelated callbacks retain their own
+# execution behavior and cannot borrow this Library's admission.
+proc ::GX::_scriptLibraryHostReadPending {} {
+    if {![info exists ::GX::ScriptLibraryHost::readScope] || $::GX::ScriptLibraryHost::readScope eq {}} {return 0}
+    lassign $::GX::ScriptLibraryHost::readScope window form token session frame marker
+    # Event callbacks execute at global scope. They cannot borrow a still-live
+    # selection's local stack admission during a modal or idle notification.
+    return [expr {[info level]>$frame && ![catch {uplevel #$frame {set libraryReadScopeToken}} value] && $value eq $marker}]
+}
+proc ::GX::_scriptLibraryHostReadReady {serial response} {
+    set ::GX::ScriptLibraryHost::answers($serial) $response
+}
+proc ::GX::_scriptLibraryHostReadProcess {operation arguments payload} {
+    set scope $::GX::ScriptLibraryHost::readScope
+    lassign $scope window form token session
+    set serial [incr ::GX::ScriptLibraryHost::serial]
+    set ::GX::ScriptLibraryHost::readScope {}
+    set request {}
+    try {
+        set request [scriptJobAsync [scriptProjectCommand ui_read $operation {*}$arguments] $payload \
+            [list ::GX::_scriptLibraryHostReadReady $serial] \
+            {max_bytes 134217728 process_group 1 ui_lifetime 1 label {Script Library source verification}}]
+        dict set ::GX::ScriptLibraryHost::readRequests $request [list $window $token]
+        # Fileevents and unrelated GUI callbacks start outside this module's
+        # dynamic Dataset ownership. Restore the exact caller only when its
+        # read resumes; nested callbacks enter their own original owner scope.
+        set actor $::GX::DatasetPrivate::activeContext
+        set ::GX::DatasetPrivate::activeContext {}
+        try {
+            vwait ::GX::ScriptLibraryHost::answers($serial)
+        } finally {
+            set ::GX::DatasetPrivate::activeContext $actor
+        }
+        set response $::GX::ScriptLibraryHost::answers($serial)
+        if {![dict get $response ok]} {error [dict get $response error]}
+        set context [_scriptLibraryHostGuard $window $form snapshot]
+        set record [_scriptLibraryHostGet [_scriptLibraryHostKey $window $form]]
+        if {[dict get $record binding_token] ne $token || [dict get $context session_token] ne $session} {
+            error {Script Library or Session changed during source verification; the original draft is retained}
+        }
+        return [dict get $response result]
+    } finally {
+        unset -nocomplain ::GX::ScriptLibraryHost::answers($serial)
+        dict unset ::GX::ScriptLibraryHost::readRequests $request
+        set ::GX::ScriptLibraryHost::readScope $scope
+    }
+}
+proc ::GX::_scriptLibraryHostReadDestroyed {window token actual} {
+    if {$actual ne $window} return
+    dict for {request owner} $::GX::ScriptLibraryHost::readRequests {
+        if {$owner eq [list $window $token]} {scriptJobRequestCancel $request closed}
+    }
+}
 proc ::GX::_scriptLibraryHostGuard {window form operation} {
     if {![llength [info commands ::GX::_viewerGuiScriptLibraryGuard]]} {
         error {Script Library admission is unavailable in this CORE; no operation was performed}
@@ -18,6 +74,33 @@ proc ::GX::_scriptLibraryHostGet {key} {
     return [dict get $::GX::ScriptLibraryHost::bindings $key]
 }
 proc ::GX::_scriptLibraryHostPut {key record} {dict set ::GX::ScriptLibraryHost::bindings $key $record}
+proc ::GX::_scriptLibraryHostEditorKey {window form token widget key state} {
+    if {[catch {set context [_scriptLibraryHostGuard $window $form source_notification]}]} {return 0}
+    set owner [_scriptLibraryHostKey $window $form]
+    if {![dict exists $::GX::ScriptLibraryHost::bindings $owner]} {return 0}
+    set record [_scriptLibraryHostGet $owner]
+    if {[dict get $record binding_token] ne $token} {return 0}
+    set owned [list [dict get $record parameter_text]]
+    dict for {relative source} [dict get $record sources] {lappend owned [dict get $source text]}
+    if {$widget ni $owned} {return 0}
+    # Retain configured keys, enablement and the declared Viewer action. Text
+    # Undo/clipboard/find bindings and every other Viewer keep their own keys.
+    return [viewerCommandKey $window $widget $key $state {save refresh new_user_script}]
+}
+proc ::GX::_scriptLibraryHostEditorBind {window form token text} {
+    set tag GXScriptLibraryEditor:$token
+    bind $tag <KeyPress> [format {if {[::GX::_scriptLibraryHostEditorKey %s %s %s %%W %%K %%s]} {break}} [list $window] [list $form] [list $token]]
+    bind $tag <Destroy> [list ::GX::_scriptLibraryHostEditorDestroyed $window $tag %W]
+    foreach widget [list $window $text] {
+        set tags [bindtags $widget]
+        if {$tag ni $tags} {bindtags $widget [linsert $tags 0 $tag]}
+    }
+}
+proc ::GX::_scriptLibraryHostEditorDestroyed {window tag actual} {
+    if {$window ne $actual} return
+    bind $tag <KeyPress> {}
+    bind $tag <Destroy> {}
+}
 proc ::GX::_scriptLibraryHostWidget {context role} {
     if {![dict exists $context components $role]} {error "Missing declared Script Library role '$role'"}
     set widget [dict get $context components $role]
@@ -62,10 +145,12 @@ proc ::GX::_scriptLibraryHostEnsure {window form context} {
     set parameterText [sourceSurfaceCreate $parameterHost [dict create mode editable language plaintext find_bar 1 find_bar_visible 0 change_command [list ::GX::_scriptLibraryHostChanged $window $form]]]
     pack $parameterHost -fill both -expand 1
     set record [dict create identity $identity context $context binding_token $token draft_token $token selected {} baseline {} session_token {} \
-        active_file {} sources {} source_host $sourceHost tree $tree parameter_host $parameterHost parameter_text $parameterText \
-        parameter_baseline {} parameter_definitions {} metadata_baseline {} inventory {offset 0 limit 50 total 0 records {}} \
-        row_references {} filters {scope all language all query {}} busy 0 generation 1]
+        active_file {} file_rows {} sources {} source_host $sourceHost tree $tree parameter_host $parameterHost parameter_text $parameterText \
+        parameter_baseline {} parameter_definitions {} metadata_baseline {} inventory {offset 0 limit 50 total 0 sort reference_asc records {}} \
+        row_references {} filters {scope all language all query {} sort reference_asc} busy 0 generation 1]
     dict set bindings $key $record
+    bind $window <Destroy> +[list ::GX::_scriptLibraryHostReadDestroyed $window $token %W]
+    _scriptLibraryHostEditorBind $window $form $token $parameterText
     # Native pane weights describe the authored initial proportions. Requested
     # tree/text widths otherwise consume narrow pages before weights can resize.
     set ancestor [winfo parent $source]
@@ -80,6 +165,11 @@ proc ::GX::_scriptLibraryHostEnsure {window form context} {
         viewerGuiDesignChoicesSet $window [dict get $context component_ids $role] $choices
         set value [_scriptLibraryHostValue $context $role choice]
         if {$value ni $choices} {_scriptLibraryHostSetValue $window $context $role all}
+    }
+    if {[dict exists $context component_ids sort_order]} {
+        set choices [dict values [_scriptLibraryHostSortLabels]]
+        viewerGuiDesignChoicesSet $window [dict get $context component_ids sort_order] $choices
+        if {[_scriptLibraryHostValue $context sort_order choice] ni $choices} {_scriptLibraryHostSetValue $window $context sort_order [dict get [_scriptLibraryHostSortLabels] reference_asc]}
     }
     # Generic Source/roster owner state only. The existing common Viewer callback
     # receives the declared panel ID; no worker ever obtains this widget path.
@@ -278,6 +368,7 @@ proc ::GX::_scriptLibraryHostFile {window form key context relative {initial {}}
         } on error {message options} {if {[winfo exists $frame]} {destroy $frame};return -options $options $message}
         sourceSurfaceDocumentIdentity $text [list [dict get $record selected] $relative [dict get $baseline sha256]]
         bind $text <FocusIn> +[list ::GX::_scriptLibraryHostRememberFocus $key $text]
+        _scriptLibraryHostEditorBind $window $form [dict get $record binding_token] $text
         dict set record sources $relative [dict create frame $frame text $text baseline $initial]
     }
     dict for {name source} [dict get $record sources] {pack forget [dict get $source frame]}
@@ -354,6 +445,7 @@ proc ::GX::_scriptLibraryHostBind {window form key context metadata reference {c
     set tree [dict get $record tree];$tree delete [$tree children {}]
     foreach row $treeRows {lassign $row id relative role hash;$tree insert {} end -id $id -text $relative -values [list $role $hash]}
     bind $text <FocusIn> +[list ::GX::_scriptLibraryHostRememberFocus $key $text]
+    _scriptLibraryHostEditorBind $window $form [dict get $record binding_token] $text
     dict set record sources [dict create $active [dict create frame $frame text $text baseline $code]]
     dict set record active_file $active;dict set record selected_relative_file $active
     _scriptLibraryHostPut $key $record
@@ -514,7 +606,11 @@ proc ::GX::_scriptLibraryHostSave {window form key context request} {
     # Identity consultation stays in the actual existing log, never the native
     # result/view or a new frontend. An inventory failure cannot undo a commit.
     if {![catch {_scriptLibraryHostIdentityText $saved $reference} identity]} {viewerGuiDesignTextSet $window [dict get $context component_ids record_identity] $identity}
-    _scriptLibraryHostRefreshBound $window $key $context
+    # Inventory is a disposable projection. Never block or undo this exact
+    # accepted commit while validating every unrelated registered Script.
+    if {[catch {_scriptLibraryHostInventoryRefresh $window $form $key} inventoryError]} {
+        catch {_scriptLibraryHostInventoryNote $window $form $key $inventoryError}
+    }
     _scriptLibraryHostStatus $window $context "Saved $reference · revision [dict get $saved revision]"
     return $saved
 }
@@ -525,14 +621,43 @@ proc ::GX::_scriptLibraryHostHighlight {record context {reveal 0}} {
     if {$selectedRow eq {}} {$tree selection remove [$tree selection]
     } else {$tree selection set $selectedRow;if {$reveal} {$tree see $selectedRow}}
 }
-proc ::GX::_scriptLibraryHostList {window key context request {reveal 0}} {
+proc ::GX::_scriptLibraryHostSortLabels {} {
+    return [dict create name_asc {Name A–Z} name_desc {Name Z–A} reference_asc {Reference A–Z} reference_desc {Reference Z–A}]
+}
+proc ::GX::_scriptLibraryHostSortCompare {order a b} {
+    if {$order in {name_asc name_desc}} {
+        set compared [string compare -nocase [dict get $a name] [dict get $b name]]
+        if {$compared} {return [expr {$order eq {name_desc}?-$compared:$compared}]}
+    }
+    # Fixed original Registry identity is a stable tie-break, not a caller
+    # callback, positional row ID or alternate Registry ordering authority.
+    set compared [string compare [dict get $a reference] [dict get $b reference]]
+    return [expr {$order eq {reference_desc}?-$compared:$compared}]
+}
+proc ::GX::_scriptLibraryHostSort {records order} {
+    if {![dict exists [_scriptLibraryHostSortLabels] $order]} {error {Choose a finite Script Library sort order}}
+    return [lsort -command [list ::GX::_scriptLibraryHostSortCompare $order] $records]
+}
+proc ::GX::_scriptLibraryHostListRequest {context request} {
     set scope [dict get $request scope];set language [dict get $request language];set query [dict get $request query]
+    set order [datasetPublicationV2DictDefault $request sort reference_asc]
+    if {![dict exists [_scriptLibraryHostSortLabels] $order]} {error {Choose a finite Script Library sort order}}
     set offset [dict get $request offset];set limit [dict get $request limit]
     if {$scope ni {all user session} || $language ni {all python octave} || [string length $query]>256 || [string length [encoding convertto utf-8 $query]]>1024 ||
         ![string is wideinteger -strict $offset] || $offset<0 || ![string is integer -strict $limit] || $limit<1 || $limit>100} {error {Invalid bounded Script Library query}}
     if {$scope eq {session} && [dict get $context session_token] eq {}} {error {Open a Session to browse Session scripts}}
+}
+proc ::GX::_scriptLibraryHostList {window key context request {reveal 0}} {
+    _scriptLibraryHostListRequest $context $request
+    _scriptLibraryHostInventoryCancel $key
+    return [_scriptLibraryHostListApply $window $key $context $request [scriptRegistryList [dict get $request scope]] $reveal]
+}
+proc ::GX::_scriptLibraryHostListApply {window key context request records reveal {preserveStatus 0} {refreshToken {}}} {
+    set scope [dict get $request scope];set language [dict get $request language];set query [dict get $request query]
+    set order [datasetPublicationV2DictDefault $request sort reference_asc]
+    set offset [dict get $request offset];set limit [dict get $request limit]
     set matches {};set referencePins {};set needle [string tolower $query]
-    foreach metadata [scriptRegistryList $scope] {
+    foreach metadata $records {
         if {$language ne {all} && [string tolower [dict get $metadata language]] ne $language} continue
         set reference "[dict get $metadata scope]:[dict get $metadata id]"
         if {$needle ne {} && [string first $needle [string tolower "$reference [dict get $metadata language] [dict get $metadata name] [dict get $metadata description]"]]<0} continue
@@ -542,6 +667,7 @@ proc ::GX::_scriptLibraryHostList {window key context request {reveal 0}} {
         dict set item language [string tolower [dict get $item language]]
         lappend matches $item
     }
+    set matches [_scriptLibraryHostSort $matches $order]
     if {$reveal} {
         set selected [dict get [_scriptLibraryHostGet $key] selected];set index 0
         foreach item $matches {
@@ -556,6 +682,7 @@ proc ::GX::_scriptLibraryHostList {window key context request {reveal 0}} {
     set rows {};foreach item $page {lappend rows [list [dict get $item name] [dict get $item scope] [dict get $item language] [dict get $item kind] [dict get $item id] [dict get $item version]]}
     viewerGuiDesignTableSet $window [dict get $context component_ids records] $rows
     set tree [uiFieldComponentTableWidget [_scriptLibraryHostWidget $context records]]
+    if {$refreshToken ne {}} {_scriptLibraryHostInventoryCurrent $window $key $refreshToken}
     set record [_scriptLibraryHostGet $key];set rowMap {};set index 0
     foreach row [$tree children {}] item $page {dict set rowMap $row [dict get $item reference];incr index}
     # Table row indexes are presentation only. Select by the bound stable
@@ -564,12 +691,105 @@ proc ::GX::_scriptLibraryHostList {window key context request {reveal 0}} {
     set pagePins {};foreach item $page {set reference [dict get $item reference];dict set pagePins $reference [dict get $referencePins $reference]}
     dict set record inventory_pins $pagePins
     dict set record row_references $rowMap
-    dict set record inventory [dict create offset $offset limit $limit total $total records $page]
-    dict set record filters [dict create scope $scope language $language query $query]
+    dict set record inventory [dict create offset $offset limit $limit total $total sort $order records $page]
+    dict set record filters [dict create scope $scope language $language query $query sort $order]
+    if {$refreshToken ne {}} {_scriptLibraryHostInventoryCurrent $window $key $refreshToken}
     _scriptLibraryHostPut $key $record
     foreach {role field} {scope_filter scope language_filter language search_query query} {_scriptLibraryHostSetValue $window $context $role [dict get $request $field]}
-    _scriptLibraryHostStatus $window $context "[llength $page] of $total registered Scripts · source drafts retained"
+    if {[dict exists $context component_ids sort_order]} {_scriptLibraryHostSetValue $window $context sort_order [dict get [_scriptLibraryHostSortLabels] $order]}
+    if {!$preserveStatus} {_scriptLibraryHostStatus $window $context "[llength $page] of $total registered Scripts · source drafts retained"}
 }
+# One finite, coalesced UI projection continuation in the original binding.
+# No captured view is a grant or a new baseline; every step rechecks owners.
+proc ::GX::_scriptLibraryHostInventoryCancel {key {token {}}} {
+    if {![dict exists $::GX::ScriptLibraryHost::bindings $key inventory_refresh]} return
+    set task [dict get $::GX::ScriptLibraryHost::bindings $key inventory_refresh]
+    if {$token ne {} && [dict get $task token] ne $token} return
+    if {[dict exists $task after]} {after cancel [dict get $task after]}
+    dict unset ::GX::ScriptLibraryHost::bindings $key inventory_refresh
+}
+proc ::GX::_scriptLibraryHostInventoryFields {context} {
+    set fields {}
+    foreach {role type} {scope_filter choice language_filter choice search_query entry} {dict set fields $role [_scriptLibraryHostValue $context $role $type]}
+    if {[dict exists $context component_ids sort_order]} {dict set fields sort_order [_scriptLibraryHostValue $context sort_order choice]}
+    return $fields
+}
+proc ::GX::_scriptLibraryHostInventoryCurrent {window key token {checkNamespace 1}} {
+    set record [_scriptLibraryHostGet $key]
+    if {![dict exists $record inventory_refresh] || [dict get $record inventory_refresh token] ne $token} {error {Script inventory continuation was superseded}}
+    set task [dict get $record inventory_refresh];set form [lindex $key 1]
+    set admission [_viewerGuiScriptLibraryPresentation $window $form]
+    set context [dict get $admission context]
+    if {$context ne [dict get $task context] || [dict get $admission scope] ne [dict get $task presentation_scope]} {error {Script inventory source, Session or presentation generation changed}}
+    foreach field {identity binding_token draft_token selected baseline} {
+        if {[dict get $record $field] ne [dict get $task $field]} {error {Script inventory binding or draft changed}}
+    }
+    if {[_scriptLibraryHostInventoryFields $context] ne [dict get $task fields]} {error {Script inventory filters changed}}
+    if {$checkNamespace} {_scriptRegistryListCurrent [dict get $task cursor]}
+    return $context
+}
+proc ::GX::_scriptLibraryHostInventoryNote {window form key message} {
+    # Existing local identity log only, not a failed Save or new receipt.
+    set admission [_viewerGuiScriptLibraryPresentation $window $form]
+    set context [dict get $admission context]
+    set record [_scriptLibraryHostGet $key]
+    dict set record inventory_refresh_error [string range $message 0 2047]
+    _scriptLibraryHostPut $key $record
+    set identity {};set baseline [dict get $record baseline]
+    if {$baseline ne {}} {set identity [_scriptLibraryHostIdentityText $baseline [dict get $record selected]]}
+    viewerGuiDesignTextSet $window [dict get $context component_ids record_identity] "$identity\nInventory refresh refused: [string range $message 0 2047]\nCanonical Save and local source drafts are retained; Refresh explicitly after correcting the cause."
+}
+proc ::GX::_scriptLibraryHostInventoryRefresh {window form key} {
+    set admission [_viewerGuiScriptLibraryPresentation $window $form]
+    set context [dict get $admission context];set scope [dict get $admission scope]
+    set record [_scriptLibraryHostGet $key]
+    set request [dict merge [dict get $record filters] [dict create offset [dict get $record inventory offset] limit [dict get $record inventory limit]]]
+    _scriptLibraryHostListRequest $context $request
+    if {[dict exists $record inventory_refresh]} {
+        set task [dict get $record inventory_refresh]
+        if {[dict get $task request] eq $request && ![catch {_scriptLibraryHostInventoryCurrent $window $key [dict get $task token]}]} {return [dict get $task token]}
+        _scriptLibraryHostInventoryCancel $key
+        set record [_scriptLibraryHostGet $key]
+    }
+    set token "script-library-inventory-[incr ::GX::ScriptLibraryHost::serial]"
+    set cursor [_scriptRegistryListBegin [dict get $request scope] $::GX::currentSession 1]
+    set task [dict create token $token context $context presentation_scope $scope fields [_scriptLibraryHostInventoryFields $context] request $request records {} cursor $cursor]
+    foreach field {identity binding_token draft_token selected baseline} {dict set task $field [dict get $record $field]}
+    dict set task after [after idle [list ::GX::_scriptLibraryHostInventoryStep $window $key $token]]
+    dict set record inventory_refresh $task
+    catch {dict unset record inventory_refresh_error}
+    _scriptLibraryHostPut $key $record
+    return $token
+}
+proc ::GX::_scriptLibraryHostInventoryStep {window key token} {
+    if {![dict exists $::GX::ScriptLibraryHost::bindings $key inventory_refresh] || [dict get $::GX::ScriptLibraryHost::bindings $key inventory_refresh token] ne $token} return
+    set form [lindex $key 1]
+    if {[catch {
+        set context [_scriptLibraryHostInventoryCurrent $window $key $token]
+        set task [dict get [_scriptLibraryHostGet $key] inventory_refresh]
+        set step [_scriptRegistryListNext [dict get $task cursor]]
+        dict set task cursor [dict get $step cursor]
+        if {[dict get $step has_metadata]} {dict lappend task records [dict get $step metadata]}
+        _scriptLibraryHostInventoryCurrent $window $key $token
+        if {[dict get $step done]} {
+            _scriptRegistryListCurrent [dict get $task cursor]
+            _scriptLibraryHostListApply $window $key $context [dict get $task request] [dict get $task records] 1 1 $token
+            _scriptLibraryHostInventoryCancel $key $token
+        } else {
+            dict set task after [after idle [list ::GX::_scriptLibraryHostInventoryStep $window $key $token]]
+            dict set ::GX::ScriptLibraryHost::bindings $key inventory_refresh $task
+        }
+    } message]} {
+        # Only this matching old task may retire. Never write another binding's
+        # status/draft, and never turn projection failure into Save rollback.
+        if {[dict exists $::GX::ScriptLibraryHost::bindings $key inventory_refresh] && [dict get $::GX::ScriptLibraryHost::bindings $key inventory_refresh token] eq $token} {
+            set current [expr {![catch {_scriptLibraryHostInventoryCurrent $window $key $token 0}]}]
+            _scriptLibraryHostInventoryCancel $key $token
+            if {$current} {catch {_scriptLibraryHostInventoryNote $window $form $key $message}}
+        }
+    }
+}
+
 proc ::GX::_scriptLibraryHostRefreshBound {window key context} {
     set record [_scriptLibraryHostGet $key]
     set request [dict merge [dict get $record filters] [dict create offset [dict get $record inventory offset] limit [dict get $record inventory limit]]]
@@ -613,7 +833,7 @@ proc ::GX::viewerGuiScriptLibrarySnapshot {window form} {
 proc ::GX::_scriptLibraryHostRequest {operation request} {
     if {[catch {dict size $request}]} {error {Script Library request must be an object}}
     set fields [dict get {
-        list {scope language query offset limit} select {reference expected_revision expected_sha256 review_owner}
+        list {scope language query offset limit sort} select {reference expected_revision expected_sha256 review_owner}
         new_script {scope language} new_project {scope language}
         source_select {reference relative_file expected_revision expected_sha256 expected_file_sha256}
         save {draft_token expected_revision expected_sha256}
@@ -624,7 +844,8 @@ proc ::GX::_scriptLibraryHostRequest {operation request} {
         undo {} redo {} find {} replace {} cut {} copy_text {} paste {} select_all {}
     } $operation]
     foreach field [dict keys $request] {if {$field ni $fields} {error "Unknown Script Library request field '$field'"}}
-    foreach field $fields {if {$field ni {expected_file_sha256 review_owner} && ![dict exists $request $field]} {error "Missing Script Library request field '$field'"}}
+    foreach field $fields {if {$field ni {expected_file_sha256 review_owner sort} && ![dict exists $request $field]} {error "Missing Script Library request field '$field'"}}
+    if {[dict exists $request sort] && ![dict exists [_scriptLibraryHostSortLabels] [dict get $request sort]]} {error {Choose a finite Script Library sort order}}
     if {[dict exists $request review_owner] && ![string is boolean -strict [dict get $request review_owner]]} {error {Owner review requires an exact Boolean flag}}
     foreach field {expected_revision offset limit} {if {[dict exists $request $field] && (![string is wideinteger -strict [dict get $request $field]] || [dict get $request $field]<0)} {error {Exact nonnegative integer request identity required}}}
     foreach field {expected_sha256 expected_file_sha256} {
@@ -700,10 +921,15 @@ proc ::GX::viewerGuiScriptLibraryCommand {window form operation request} {
     if {[dict get $record busy]} {error {Complete or cancel the current Script Library review first}}
     dict set record busy 1;_scriptLibraryHostPut $key $record
     set status completed;set message {};set result {}
+    if {[info exists ::GX::ScriptLibraryHost::readScope]} {set previousScope $::GX::ScriptLibraryHost::readScope} else {set previousScope {}}
+    if {$operation eq {select}} {
+        set libraryReadScopeToken "library-read-[incr ::GX::ScriptLibraryHost::serial]"
+        set ::GX::ScriptLibraryHost::readScope [list $window $form [dict get $record binding_token] [dict get $context session_token] [info level] $libraryReadScopeToken]
+    }
     try {
         switch -- $operation {
             list {_scriptLibraryHostList $window $key $context $request}
-            refresh {_scriptLibraryHostList $window $key $context [dict merge [dict get $record filters] [dict create offset [dict get $record inventory offset] limit [dict get $record inventory limit]]]]}
+            refresh {_scriptLibraryHostList $window $key $context [dict merge [dict get $record filters] [dict create offset [dict get $record inventory offset] limit [dict get $record inventory limit]]]}
             select {
                 set reference [dict get $request reference]
                 if {![dict exists $record inventory_pins $reference]} {error {Refresh the actual Script inventory before selecting this reference}}
@@ -735,24 +961,29 @@ proc ::GX::viewerGuiScriptLibraryCommand {window form operation request} {
                             set check [scriptRegistryDescribe [dict get $request reference]]
                             if {[_scriptLibraryHostExpected $check] ne $reviewedIdentity} {error {Script source, record or Registry namespace changed during selection review; the original source draft is retained}}
                             _scriptLibraryHostBind $window $form $key $context $check [dict get $request reference]
-                            # Saving the previous draft may have rebuilt its page
-                            # and queued a selection notification. Reveal the
-                            # actually requested new record before that notification.
-                            _scriptLibraryHostRefreshBound $window $key $context
+                            # Selection is read-only. A Save in the review above
+                            # already refreshes its changed Registry projection.
+                            # Reveal this stable reference without rereading every
+                            # unrelated script or reconstructing the inventory.
+                            _scriptLibraryHostHighlight [_scriptLibraryHostGet $key] $context 1
                         }
                     }
                 }
             }
             new_script {
                 if {[dict get $request scope] ni {user session} || [dict get $request language] ni {python octave}} {error {Choose a supported Script scope/language}}
-                if {[dict get $request scope] eq {session} && [dict get $context session_token] eq {}} {error {Open a Session before creating a Session script}}
-                if {![_scriptLibraryHostReview $window $form $key $context]} {set status cancelled
+                if {[dict get $request scope] eq {session} && [dict get $context session_token] eq {}} {
+                    set status cancelled
+                    set message {Open a Session before creating a Session script.}
+                    _scriptLibraryHostStatus $window $context $message
+                } elseif {![_scriptLibraryHostReview $window $form $key $context]} {set status cancelled
                 } else {
                     set context [_scriptLibraryHostGuard $window $form new_script]
                     set language [expr {[dict get $request language] eq {python}?{Python}:{Octave}}]
                     set code [expr {$language eq {Python}?"# Registered GX-TXT Python script\nfrom gxtxt import gxtxt_context\nctx = gxtxt_context()\n":"% Registered GX-TXT Octave script\nctx = gxtxt_context();\n"}]
                     set metadata [dict merge [scriptRegistryDefaults] [dict create scope [dict get $request scope] language $language revision 0 sha256 {}]]
                     _scriptLibraryHostBind $window $form $key $context $metadata {} $code
+                    _scriptLibraryHostStatus $window $context "New [string totitle [dict get $request scope]] script draft."
                 }
             }
             new_project {
@@ -801,6 +1032,7 @@ proc ::GX::viewerGuiScriptLibraryCommand {window form operation request} {
         }
         return [dict create status $status message $message result [expr {$status eq {cancelled}?{}:$result}]]
     } finally {
+        set ::GX::ScriptLibraryHost::readScope $previousScope
         if {[dict exists $::GX::ScriptLibraryHost::bindings $key] && [dict get $::GX::ScriptLibraryHost::bindings $key identity] eq [dict get $record identity]} {
             if {$operation eq {source_select}} {_scriptLibraryHostFileHighlight $key}
             dict set ::GX::ScriptLibraryHost::bindings $key busy 0
@@ -918,6 +1150,10 @@ proc ::GX::viewerGuiScriptLibraryDispose {window form} {
     set key [_scriptLibraryHostKey $window $form]
     if {![dict exists $::GX::ScriptLibraryHost::bindings $key]} return
     set record [_scriptLibraryHostGet $key]
+    _scriptLibraryHostReadDestroyed $window [dict get $record binding_token] $window
+    set tag GXScriptLibraryEditor:[dict get $record binding_token]
+    if {[winfo exists $window]} {bindtags $window [lsearch -all -inline -not -exact [bindtags $window] $tag]}
+    bind $tag <KeyPress> {};bind $tag <Destroy> {}
     foreach widget [list [dict get $record tree] [dict get $record tree]X [dict get $record tree]Y [dict get $record source_host] [dict get $record parameter_host]] {if {[winfo exists $widget]} {destroy $widget}}
     dict unset ::GX::ScriptLibraryHost::bindings $key
 }
@@ -1024,7 +1260,8 @@ proc ::GX::_scriptLibraryHostDraftValidate {snapshot} {
     if {$size>41943040} {error {Script Library draft exceeds its explicit 40 MiB controller bound}}
     _scriptLibraryHostTextViewValidate [dict get $snapshot parameter_view]
     if {[lsort [dict keys [dict get $snapshot metadata_fields]]] ne {description id language name required_apis scope version}} {error {Invalid captured metadata field schema}}
-    if {[lsort [dict keys [dict get $snapshot filters]]] ne {language query scope} || [dict get $snapshot filters scope] ni {all user session} || [dict get $snapshot filters language] ni {all python octave} || [string length [dict get $snapshot filters query]]>256} {error {Invalid captured inventory filter}}
+    set filterKeys [lsort [dict keys [dict get $snapshot filters]]]
+    if {$filterKeys ni {{language query scope} {language query scope sort}} || [dict get $snapshot filters scope] ni {all user session} || [dict get $snapshot filters language] ni {all python octave} || [string length [dict get $snapshot filters query]]>256 || ![dict exists [_scriptLibraryHostSortLabels] [datasetPublicationV2DictDefault [dict get $snapshot filters] sort reference_asc]]} {error {Invalid captured inventory filter}}
     foreach key {inventory_offset inventory_limit} {if {![string is wideinteger -strict [dict get $snapshot $key]] || [dict get $snapshot $key]<0} {error {Invalid captured inventory page}}}
     if {[dict get $snapshot inventory_limit]<1 || [dict get $snapshot inventory_limit]>100} {error {Invalid captured inventory page bound}}
     return $snapshot
@@ -1066,6 +1303,7 @@ proc ::GX::_viewerGuiScriptLibraryRestore {window form snapshot} {
                 lappend created $frame
                 set text [sourceSurfaceCreate $frame [dict create mode editable language [string tolower [dict get $snapshot baseline language]] find_bar 1 find_bar_visible 0 change_command [list ::GX::_scriptLibraryHostChanged $window $form]]]
             }
+            _scriptLibraryHostEditorBind $window $form [dict get $old binding_token] $text
             dict set candidate $relative [dict create frame $frame text $text baseline [dict get $source baseline_text]]
             dict set views $relative [dict get $source view]
         }
@@ -1094,7 +1332,7 @@ proc ::GX::_viewerGuiScriptLibraryRestore {window form snapshot} {
         dict set record parameter_baseline [dict get $snapshot parameter_baseline];dict set record parameter_definitions [dict get $snapshot parameter_definitions]
         dict set record draft_token "script-library-draft-[pid]-[incr ::GX::ScriptLibraryHost::serial]-[clock clicks]"
         dict set record session_token [expr {[dict get $snapshot baseline] ne {} && [dict get $snapshot baseline scope] eq {session}?[dict get $context session_token]:{}}]
-        dict set record filters [dict get $snapshot filters]
+        dict set record filters [dict merge {sort reference_asc} [dict get $snapshot filters]]
         set tree [dict get $record tree];$tree delete [$tree children {}];set fileRows {};set index 0
         dict for {relative file} [dict get $snapshot roster] {set id f[incr index];dict set fileRows $id $relative;$tree insert {} end -id $id -text $relative -values [list source [dict get $file sha256]]}
         dict set record file_rows $fileRows;dict set record busy 0
@@ -1105,6 +1343,10 @@ proc ::GX::_viewerGuiScriptLibraryRestore {window form snapshot} {
         dict for {relative source} $candidate {pack forget [dict get $source frame]}
         if {[dict get $record active_file] ne {}} {pack [dict get $candidate [dict get $record active_file] frame] -fill both -expand 1}
         foreach {role field} {scope_filter scope language_filter language search_query query} {_scriptLibraryHostSetValue $window $context $role [dict get $snapshot filters $field]}
+        if {[dict exists $context component_ids sort_order]} {_scriptLibraryHostSetValue $window $context sort_order [dict get [_scriptLibraryHostSortLabels] [dict get $record filters sort]]}
+        # The snapshot retains presentation, never inventory write/read pins.
+        # Rebuild the saved page from the current canonical Registry owner.
+        _scriptLibraryHostList $window $key $context [dict merge [dict get $record filters] [dict create offset [dict get $snapshot inventory_offset] limit [dict get $snapshot inventory_limit]]]
         _scriptLibraryHostStatus $window $context {Restored local source draft only; canonical Registry/SourceNote state is unchanged}
         return [_scriptLibraryHostView $key $context]
     } finally {if {[dict exists $::GX::ScriptLibraryHost::bindings $key]} {dict set ::GX::ScriptLibraryHost::bindings $key busy 0}}

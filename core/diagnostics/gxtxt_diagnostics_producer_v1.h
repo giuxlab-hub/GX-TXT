@@ -1,3 +1,5 @@
+/* Script Bridge source policy: gxtxt_diagnostics_producer_v1.script_bridge_policy.json
+ * Exact native ownership and guarded typed owner routes; documentation only. */
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Trusted CORE producer attachment. No Tcl/Tk calls, threads, queues or disk I/O.
  * Descriptor is a per-generation capability supplied only by the CORE host.

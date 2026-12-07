@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.declared-physical-surface.v1",
+  "version": "1.0.0",
+  "provider_id": "function.physical_surface_v1",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.declared-physical-surface.v1",
+  "rule_source_sha256": "06c0a7fe678970dc40ef574d102d5cb6e1d51f0ecd2611a04a4b21d4bdc3e0bf",
+  "backend_manifest": {
+    "path": "plugins/models/function.physical_surface_v1/backend.json",
+    "sha256": "87ee68297930639ce9f862d9ff9c5136e03d53be1bf7645a4a3e5f2f2f31be42"
+  }
+}

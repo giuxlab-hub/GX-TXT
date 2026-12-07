@@ -1,0 +1,582 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+  "purpose": "Exact original current-worker retained getter contracts; not desktop/native-event/source-freshness admission or independent approval.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "workingPlane",
+      "source_surface_id": "c0cb0ee31ca2244b52b992ad133db2e89320421d16d918a19f7db72d7db0e698",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original noarg getter directly reads this interpreter workingPlane dictionary. Its complete four-field nonempty value is exposed through the same owner, preserving original vector/scalar text; original idle setWorkingPlane supplies explicitly private fixture state without native send/IPC. This does not capture desktop state or add a public setter.",
+      "owner_symbol": "::GX::Native3D::workingPlane",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+        "line": 307,
+        "end_line": 307,
+        "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+      },
+      "body_sha256": "9fc15f2f65c905de77c34e894103a7c3b7c52ae04f78dbc3c883c02489b1c238",
+      "raw_signature": "",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.native_3d",
+        "operation": "workingPlane",
+        "arguments": [],
+        "result_contract": "Complete original retained value dictionary; empty default; vector cells and scalars keep original text. Current worker interpreter only, with no desktop/Document/Dataset/source epoch or automatic-clearing guarantee.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+          "line": 42,
+          "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+          "match": "if operation == 'workingPlane':"
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 31,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "# Original current-worker retained value readers;"
+          },
+          {
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 46,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "host.call('::GX::Native3D::workingPlane')"
+          }
+        ]
+      },
+      "original_fields": {
+        "default": {},
+        "populated": {
+          "origin": "Original three-item Tcl list of numeric text, retained verbatim by idle setWorkingPlane; event path uses original eventVector double conversion.",
+          "normal": "Same three-item original numeric-text list; Tcl setter has no explicit finite/nonzero/normalization test.",
+          "u_axis": "Same original list; no Tcl orthogonalization. Native active host separately normalizes/projects U.",
+          "visible": "Original setter value0/1; eventNumber decimal-text representation. No event key in stored plane."
+        },
+        "outside_contract": "No Document/source ID, Session token, channel ID, event generation, units, timestamp or native geometry handle; do not add them as if original verified authority."
+      },
+      "current_worker_only": true,
+      "desktop_capture": false,
+      "Document_or_Dataset_or_source_epoch_authority": false,
+      "automatic_clear_guarantee": false,
+      "lifetime": "Original namespace/interpreter retained state; loaded default empty. Getter neither clears nor verifies source/Session/host state. Original source/model/window/Workspace transitions do not automatically clear it. Interpreter destruction or explicit original source reinitialization is distinct.",
+      "original_state_producers": [
+        {
+          "symbol": "::GX::Native3D::setWorkingPlane",
+          "arguments": "origin normal uAxis {visible 1}",
+          "body_sha256": "60dc7efdf3420bfb5072011200a9de78d14dc813a964af4e7f2a96496c03a8db",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 268,
+            "end_line": 281,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        },
+        {
+          "symbol": "::GX::Native3D::hostReadable",
+          "arguments": "",
+          "body_sha256": "ea7818b1f898edc2605c96f52486a9fb1acfa1229359a96db6ff2e43a6b6b559",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 1807,
+            "end_line": 1973,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        },
+        {
+          "symbol": "::GX::Native3D::consumeWorkingPlaneEcho",
+          "arguments": "plane",
+          "body_sha256": "b8e67c5cbd894f0e5dafd9419c7a7cc7543050f00bb6f2ed5ed35a8dc39f3dd2",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 289,
+            "end_line": 306,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        }
+      ],
+      "source_context": [
+        {
+          "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+          "line": 76,
+          "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df",
+          "match": "variable workingPlane [dict create]"
+        },
+        {
+          "path": "core/python/gxtxt_script_bridge_server.py",
+          "line": 447,
+          "sha256": "bf1c95fdfbb7718a936f3b136ac612efb6888e89a1a04158885a527b1263fd69",
+          "match": "self.tcl = tkinter.Tcl()",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/gxtxt_script_bridge_server.py",
+            "line": 446,
+            "sha256": "e84834527a222c8c02784d3914eeed2b5e4d7befefc6670badbba500a5534814",
+            "match": "self.tcl = tkinter.Tcl()",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/python/gxtxt_script_bridge_server.py",
+              "line": 445,
+              "sha256": "42f7673e7f0b5d21f0d204b70d96388a4e5ec93f96cb8bc40138b392d2cfb48a",
+              "match": "self.tcl = tkinter.Tcl()",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/python/gxtxt_script_bridge_server.py",
+                "line": 430,
+                "sha256": "d93ddfef4264143622eb3696171670cae76252aa447076ed55a5d7cef66a5cea",
+                "match": "self.tcl = tkinter.Tcl()",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "core/python/gxtxt_script_bridge_server.py",
+                  "line": 421,
+                  "sha256": "9385f56f62867ad45c71c7e5b93a3fdd2c89ca4567ddb86ebb9dcb7ab9fdb8ff",
+                  "match": "self.tcl = tkinter.Tcl()",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "core/python/gxtxt_script_bridge_server.py",
+                    "line": 421,
+                    "sha256": "2c9d29021a02e6a8a7402143f857b6b493b54612057e996f275227b1057094c8",
+                    "match": "self.tcl = tkinter.Tcl()",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "core/python/gxtxt_script_bridge_server.py",
+                      "line": 421,
+                      "sha256": "68d3ab07db223113192f027b4a14a7f52b24be06b0db4e08859a19fdc1f6ceb1",
+                      "match": "self.tcl = tkinter.Tcl()",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "core/python/gxtxt_script_bridge_server.py",
+                        "line": 421,
+                        "sha256": "5471e57a7add27fe73a20661050b2461dcdefb4fe6fe95ba0a7a12289f9d38cc",
+                        "match": "self.tcl = tkinter.Tcl()",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "core/python/gxtxt_script_bridge_server.py",
+                          "line": 411,
+                          "sha256": "adfd7053f57f746b9179abef3154a9986875a47c05bacfaf228e615a89851e60",
+                          "match": "self.tcl = tkinter.Tcl()",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "core/python/gxtxt_script_bridge_server.py",
+                            "line": 411,
+                            "sha256": "b036b0e06ece06fb7b8d806536c2192230a89d8955131f965244cd255f3b96b1",
+                            "match": "self.tcl = tkinter.Tcl()",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "core/python/gxtxt_script_bridge_server.py",
+                              "line": 411,
+                              "sha256": "2e2bcffd37cae563f7a4241ac297600cc529d84dd742020c18cb62935d4ee538",
+                              "match": "self.tcl = tkinter.Tcl()",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "core/python/gxtxt_script_bridge_server.py",
+                                "line": 411,
+                                "sha256": "c684cdb608517afb82ddd2850e17ece1d1fca547a90ddf1acf2407989540c464",
+                                "match": "self.tcl = tkinter.Tcl()",
+                                "source_version": "CURRENT_SOURCE",
+                                "previous_citation": {
+                                  "path": "core/python/gxtxt_script_bridge_server.py",
+                                  "line": 411,
+                                  "sha256": "776f388b24bf8d401cdd6987479c5bb41f80a84fdb9e47fe731fe117f59e483a",
+                                  "match": "self.tcl = tkinter.Tcl()",
+                                  "source_version": "CURRENT_SOURCE",
+                                  "previous_citation": {
+                                    "path": "core/python/gxtxt_script_bridge_server.py",
+                                    "line": 411,
+                                    "sha256": "ea1f39e01f969a55a49dfe1e84f8de3dda2de414949d23bcc873d17d939069a9",
+                                    "match": "self.tcl = tkinter.Tcl()",
+                                    "source_version": "CURRENT_SOURCE",
+                                    "previous_citation": {
+                                      "path": "core/python/gxtxt_script_bridge_server.py",
+                                      "line": 410,
+                                      "sha256": "bf2c6a375d44a04e4a94ed27648c94b471950afd7137fc611e0301cfc5633e93",
+                                      "match": "self.tcl = tkinter.Tcl()",
+                                      "source_version": "CURRENT_SOURCE",
+                                      "previous_citation": {
+                                        "path": "core/python/gxtxt_script_bridge_server.py",
+                                        "line": 408,
+                                        "sha256": "230846071293df09f35b5cf8d20fafad91a0fc5863b99e94eabad4320a8740f8",
+                                        "match": "self.tcl = tkinter.Tcl()",
+                                        "source_version": "CURRENT_SOURCE",
+                                        "previous_citation": {
+                                          "path": "core/python/gxtxt_script_bridge_server.py",
+                                          "line": 402,
+                                          "sha256": "65da521e46cabf13eb67958c5206fdf60ddbfbfe6690e38296a78caf2a32aee0",
+                                          "match": "self.tcl = tkinter.Tcl()",
+                                          "source_version": "CURRENT_SOURCE",
+                                          "previous_citation": {
+                                            "path": "core/python/gxtxt_script_bridge_server.py",
+                                            "line": 402,
+                                            "sha256": "fdffcfc2591973d6cbc79bc51e5cead48d1824ce49d8f68254fba9bf5f311cc2",
+                                            "match": "self.tcl = tkinter.Tcl()",
+                                            "source_version": "CURRENT_SOURCE",
+                                            "previous_citation": {
+                                              "path": "core/python/gxtxt_script_bridge_server.py",
+                                              "line": 388,
+                                              "sha256": "8ba7a7a478bb4f759cff0d3c0deee09cfb6276a5fcc2b4b8453812afce370499",
+                                              "match": "self.tcl = tkinter.Tcl()",
+                                              "source_version": "CURRENT_SOURCE"
+                                            },
+                                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                          },
+                                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                        },
+                                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                      },
+                                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                    },
+                                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                  },
+                                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                },
+                                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "line": 53,
+          "sha256": "63b181cc6e368716939e607fc3b12c34d931f78c1111267a10c2821e2840a59a",
+          "match": "proc ::GX::modulePublicApiActivate {moduleId apiId}"
+        }
+      ],
+      "runtime_witness": "Actual Python/Octave41checks each over6private same-Host original idle-setter/default cases, raw/public equality and lexical/default/zero/nonfinite values; original native IPC/process/notify trace zero. Ordinary unwrapped default/argument/descriptor5checks each separately pass.",
+      "transport_qualification": "Ordered original text lists/scalars preserved without new numeric normalization/ID float conversion. Finite author Python/Octave profiles only; original potential uncapped text/large IDs versus generic C++48KiB/noNUL/node/depth/1MiB result full-domain gap remains separately OPEN. No C++/desktop/UI/Scientific61/162 closure.",
+      "nonempty_latestPick_witness": null,
+      "independent_approval": false
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "latestPick",
+      "source_surface_id": "7dd180a8c245b1a4b23844fe87bb78b8976a0dc9b89c9d83a6a0cba5c8b51a38",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original noarg getter directly reads this interpreter latestPick dictionary without IO, callbacks or native query. The fixed route preserves the original complete six-field retained-data contract and actual empty default. Only original successful VTK mouse events populate it; that nonempty event witness remains OPEN and no source/Session freshness is asserted.",
+      "owner_symbol": "::GX::Native3D::latestPick",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+        "line": 308,
+        "end_line": 308,
+        "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+      },
+      "body_sha256": "900b1c68ca6cf398e2a43c2c59ec9418d76be4a04cc7bfd6bc6285959857b870",
+      "raw_signature": "",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.native_3d",
+        "operation": "latestPick",
+        "arguments": [],
+        "result_contract": "Complete original retained value dictionary; empty default; vector cells and scalars keep original text. Current worker interpreter only, with no desktop/Document/Dataset/source epoch or automatic-clearing guarantee.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+          "line": 50,
+          "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+          "match": "if operation == 'latestPick':"
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 31,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "# Original current-worker retained value readers;"
+          },
+          {
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "host.call('::GX::Native3D::latestPick')"
+          }
+        ]
+      },
+      "original_fields": {
+        "default": {},
+        "populated": {
+          "event": "Literal pick",
+          "position": "Original eventVector list: authentic host emits3 world coordinates, owner parser returns double values or empty list.",
+          "normal": "Same original eventVector behavior for native surface normal.",
+          "cell_id": "Original eventNumber signed decimal text or empty text; no float conversion/assumed32-bit cast.",
+          "point_id": "Original eventNumber signed decimal text or empty text.",
+          "source": "Original eventValue parser text: authentic host emits primary or matching scientific-layer ID; not a canonical Dataset/Document/source SHA receipt."
+        },
+        "outside_contract": "No hit flag, viewport_xy, occurrence index, local_point, Session/Document/source generation, timestamp or freshness. Those Engine3D/core fields are a different owner."
+      },
+      "current_worker_only": true,
+      "desktop_capture": false,
+      "Document_or_Dataset_or_source_epoch_authority": false,
+      "automatic_clear_guarantee": false,
+      "lifetime": "Original namespace/interpreter retained state; loaded default empty. Getter neither clears nor verifies source/Session/host state. Original source/model/window/Workspace transitions do not automatically clear it. Interpreter destruction or explicit original source reinitialization is distinct.",
+      "original_state_producers": [
+        {
+          "symbol": "::GX::Native3D::hostReadable",
+          "arguments": "",
+          "body_sha256": "ea7818b1f898edc2605c96f52486a9fb1acfa1229359a96db6ff2e43a6b6b559",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 1807,
+            "end_line": 1973,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        },
+        {
+          "symbol": "::GX::Native3D::eventValue",
+          "arguments": "line field",
+          "body_sha256": "601987aa1c2397ff8f71f6c6954de885bb8b3127fd961c3884e84a489b7c05e0",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 208,
+            "end_line": 212,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        },
+        {
+          "symbol": "::GX::Native3D::eventNumber",
+          "arguments": "line field",
+          "body_sha256": "07cbd7411c228ccf180d4610eeb6349380be709a2324ac784167301bec24910f",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 213,
+            "end_line": 217,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        },
+        {
+          "symbol": "::GX::Native3D::eventVector",
+          "arguments": "line field",
+          "body_sha256": "599a8c3e89d2ae1947b0e1d9f7fb6bb05907ca0ec2408e1bd36dd7f51bbd467e",
+          "source": {
+            "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+            "line": 218,
+            "end_line": 228,
+            "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df"
+          }
+        }
+      ],
+      "source_context": [
+        {
+          "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+          "line": 82,
+          "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df",
+          "match": "variable latestPick [dict create]"
+        },
+        {
+          "path": "core/python/gxtxt_script_bridge_server.py",
+          "line": 447,
+          "sha256": "bf1c95fdfbb7718a936f3b136ac612efb6888e89a1a04158885a527b1263fd69",
+          "match": "self.tcl = tkinter.Tcl()",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/gxtxt_script_bridge_server.py",
+            "line": 446,
+            "sha256": "e84834527a222c8c02784d3914eeed2b5e4d7befefc6670badbba500a5534814",
+            "match": "self.tcl = tkinter.Tcl()",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/python/gxtxt_script_bridge_server.py",
+              "line": 445,
+              "sha256": "42f7673e7f0b5d21f0d204b70d96388a4e5ec93f96cb8bc40138b392d2cfb48a",
+              "match": "self.tcl = tkinter.Tcl()",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/python/gxtxt_script_bridge_server.py",
+                "line": 430,
+                "sha256": "d93ddfef4264143622eb3696171670cae76252aa447076ed55a5d7cef66a5cea",
+                "match": "self.tcl = tkinter.Tcl()",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "core/python/gxtxt_script_bridge_server.py",
+                  "line": 421,
+                  "sha256": "9385f56f62867ad45c71c7e5b93a3fdd2c89ca4567ddb86ebb9dcb7ab9fdb8ff",
+                  "match": "self.tcl = tkinter.Tcl()",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "core/python/gxtxt_script_bridge_server.py",
+                    "line": 421,
+                    "sha256": "2c9d29021a02e6a8a7402143f857b6b493b54612057e996f275227b1057094c8",
+                    "match": "self.tcl = tkinter.Tcl()",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "core/python/gxtxt_script_bridge_server.py",
+                      "line": 421,
+                      "sha256": "68d3ab07db223113192f027b4a14a7f52b24be06b0db4e08859a19fdc1f6ceb1",
+                      "match": "self.tcl = tkinter.Tcl()",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "core/python/gxtxt_script_bridge_server.py",
+                        "line": 421,
+                        "sha256": "5471e57a7add27fe73a20661050b2461dcdefb4fe6fe95ba0a7a12289f9d38cc",
+                        "match": "self.tcl = tkinter.Tcl()",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "core/python/gxtxt_script_bridge_server.py",
+                          "line": 411,
+                          "sha256": "adfd7053f57f746b9179abef3154a9986875a47c05bacfaf228e615a89851e60",
+                          "match": "self.tcl = tkinter.Tcl()",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "core/python/gxtxt_script_bridge_server.py",
+                            "line": 411,
+                            "sha256": "b036b0e06ece06fb7b8d806536c2192230a89d8955131f965244cd255f3b96b1",
+                            "match": "self.tcl = tkinter.Tcl()",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "core/python/gxtxt_script_bridge_server.py",
+                              "line": 411,
+                              "sha256": "2e2bcffd37cae563f7a4241ac297600cc529d84dd742020c18cb62935d4ee538",
+                              "match": "self.tcl = tkinter.Tcl()",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "core/python/gxtxt_script_bridge_server.py",
+                                "line": 411,
+                                "sha256": "c684cdb608517afb82ddd2850e17ece1d1fca547a90ddf1acf2407989540c464",
+                                "match": "self.tcl = tkinter.Tcl()",
+                                "source_version": "CURRENT_SOURCE",
+                                "previous_citation": {
+                                  "path": "core/python/gxtxt_script_bridge_server.py",
+                                  "line": 411,
+                                  "sha256": "776f388b24bf8d401cdd6987479c5bb41f80a84fdb9e47fe731fe117f59e483a",
+                                  "match": "self.tcl = tkinter.Tcl()",
+                                  "source_version": "CURRENT_SOURCE",
+                                  "previous_citation": {
+                                    "path": "core/python/gxtxt_script_bridge_server.py",
+                                    "line": 411,
+                                    "sha256": "ea1f39e01f969a55a49dfe1e84f8de3dda2de414949d23bcc873d17d939069a9",
+                                    "match": "self.tcl = tkinter.Tcl()",
+                                    "source_version": "CURRENT_SOURCE",
+                                    "previous_citation": {
+                                      "path": "core/python/gxtxt_script_bridge_server.py",
+                                      "line": 410,
+                                      "sha256": "bf2c6a375d44a04e4a94ed27648c94b471950afd7137fc611e0301cfc5633e93",
+                                      "match": "self.tcl = tkinter.Tcl()",
+                                      "source_version": "CURRENT_SOURCE",
+                                      "previous_citation": {
+                                        "path": "core/python/gxtxt_script_bridge_server.py",
+                                        "line": 408,
+                                        "sha256": "230846071293df09f35b5cf8d20fafad91a0fc5863b99e94eabad4320a8740f8",
+                                        "match": "self.tcl = tkinter.Tcl()",
+                                        "source_version": "CURRENT_SOURCE",
+                                        "previous_citation": {
+                                          "path": "core/python/gxtxt_script_bridge_server.py",
+                                          "line": 402,
+                                          "sha256": "65da521e46cabf13eb67958c5206fdf60ddbfbfe6690e38296a78caf2a32aee0",
+                                          "match": "self.tcl = tkinter.Tcl()",
+                                          "source_version": "CURRENT_SOURCE",
+                                          "previous_citation": {
+                                            "path": "core/python/gxtxt_script_bridge_server.py",
+                                            "line": 402,
+                                            "sha256": "fdffcfc2591973d6cbc79bc51e5cead48d1824ce49d8f68254fba9bf5f311cc2",
+                                            "match": "self.tcl = tkinter.Tcl()",
+                                            "source_version": "CURRENT_SOURCE",
+                                            "previous_citation": {
+                                              "path": "core/python/gxtxt_script_bridge_server.py",
+                                              "line": 388,
+                                              "sha256": "8ba7a7a478bb4f759cff0d3c0deee09cfb6276a5fcc2b4b8453812afce370499",
+                                              "match": "self.tcl = tkinter.Tcl()",
+                                              "source_version": "CURRENT_SOURCE"
+                                            },
+                                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                          },
+                                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                        },
+                                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                      },
+                                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                    },
+                                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                  },
+                                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                },
+                                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "line": 53,
+          "sha256": "63b181cc6e368716939e607fc3b12c34d931f78c1111267a10c2821e2840a59a",
+          "match": "proc ::GX::modulePublicApiActivate {moduleId apiId}"
+        }
+      ],
+      "runtime_witness": "Actual Python/Octave default empty in6private same-Host profiles and ordinary unwrapped first-call activation. Populated six-field semantics source-reviewed only; actual nonempty original VTK mouse-event witness OPEN/NOT_RUN. Empty/default is not live or nonempty equivalence.",
+      "transport_qualification": "Ordered original text lists/scalars preserved without new numeric normalization/ID float conversion. Finite author Python/Octave profiles only; original potential uncapped text/large IDs versus generic C++48KiB/noNUL/node/depth/1MiB result full-domain gap remains separately OPEN. No C++/desktop/UI/Scientific61/162 closure.",
+      "nonempty_latestPick_witness": "OPEN_NOT_RUN_NO_NATIVE_EVENT",
+      "independent_approval": false,
+      "original_native_event_evidence": [
+        {
+          "path": "plugins/modules/viewer.native_3d/native/src/host.cpp",
+          "line": 1671,
+          "sha256": "b73ff1e50ace803d5e885e5c68de405543b9e57c27f62d6d64f214d4e504105e",
+          "match": "else if (event == vtkCommand::LeftButtonPressEvent)"
+        },
+        {
+          "path": "plugins/modules/viewer.native_3d/native/src/host.cpp",
+          "line": 1675,
+          "sha256": "b73ff1e50ace803d5e885e5c68de405543b9e57c27f62d6d64f214d4e504105e",
+          "match": "host->picker->Pick(xy[0],xy[1],0,host->renderer)"
+        },
+        {
+          "path": "plugins/modules/viewer.native_3d/native/src/host.cpp",
+          "line": 1680,
+          "sha256": "b73ff1e50ace803d5e885e5c68de405543b9e57c27f62d6d64f214d4e504105e",
+          "match": "std::string source=\"primary\";"
+        },
+        {
+          "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+          "line": 1907,
+          "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df",
+          "match": "set picked [dict create event pick position"
+        },
+        {
+          "path": "plugins/modules/viewer.native_3d/api/native_3d_viewer_api_v1.tcl",
+          "line": 1908,
+          "sha256": "6ef5ba737fa9fee9ac1b973d7cec729a3235f2eb042fd021b95412d847f341df",
+          "match": "set ::GX::Native3D::latestPick $picked"
+        }
+      ]
+    }
+  ]
+}

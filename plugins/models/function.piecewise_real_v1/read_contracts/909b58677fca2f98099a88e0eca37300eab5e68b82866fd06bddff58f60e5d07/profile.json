@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.piecewise-real.source.v1",
+  "version": "1.0.0",
+  "provider_id": "function.piecewise_real_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.scalar-piecewise.v1",
+  "rule_source_sha256": "ac48e76dc0778a0c3009ad4158024633567a6c3ff93dc47c8622777c2c2181f1",
+  "backend_manifest": {
+    "path": "plugins/models/function.piecewise_real_v1/backend.json",
+    "sha256": "9e461b5e0757ad48efb4206a99732db26e8b4206e494c6493391e67e81433f90"
+  }
+}

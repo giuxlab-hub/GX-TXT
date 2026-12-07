@@ -1,0 +1,155 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native_cad_sketch_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "nativeCadSketchCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Actual factory requires an existing Tk parent and creates NativeCadSketch::Component owning live Canvas/viewport, canonical Document, native scene, History and trusted changed_command callback. Generic scientific grants do not serialize the parent widget/controller lifetime; exact source exclusion remains required.",
+      "owner_symbol": "::GX::nativeCadSketchCreate",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_v1.tcl",
+        "line": 13,
+        "sha256": "3d82d98096092002d82af00736131f611675429c7772e7e2870c548c139b66e3"
+      },
+      "body_sha256": "2756549c56ef96d884736d42057ea11427faa44adfbff3c1d78b3ec6710c5caa",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_sketch_command",
+      "owner_symbol": "::GX::NativeCadSketch::Component command",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_v1.tcl",
+        "line": 400,
+        "end_line": 400,
+        "sha256": "3d82d98096092002d82af00736131f611675429c7772e7e2870c548c139b66e3",
+        "body_sha256": "274f0b667bc91194fcc3d44e64b433c1df20bcf0ceafa0c9138ff784dc60f5a2",
+        "definition_kind": "method"
+      },
+      "body_sha256": "274f0b667bc91194fcc3d44e64b433c1df20bcf0ceafa0c9138ff784dc60f5a2",
+      "decision": "HOST_ONLY",
+      "reason": "This announced facade is implemented by the managed Component command/invoke methods, not a standalone raw C opcode. It guards the current Sketch/Surface/Document and delegates to native2DCadActionInvoke, which focuses the real Canvas and performs interactive tool/modal/History actions. A caller cannot replace this component with an arbitrary string/controller from another interpreter. Closed catalogue/state queries and existing canonical native geometry methods remain separate safe routes.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "kind": "DECLARED_HOST_FACADE_SPELLING; no standalone native command definition asserted",
+        "evidence": [
+          {
+            "path": "core/tcl/native2d_cad_v1.tcl",
+            "line": 9,
+            "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+            "match": "dict set info sketch_operations"
+          },
+          {
+            "path": "core/python/gxtxt_viewer_development.py",
+            "line": 440,
+            "sha256": "c370482add6ddc5330b26ce4f9c8940d914d25a99439a35d7e11d356ee2200e3",
+            "match": "for op in ('cad_sketch_create'"
+          }
+        ]
+      },
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 114,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "match": "focus [$host canvas]"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_sketch_create",
+      "owner_symbol": "::GX::nativeCadSketchCreate",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_v1.tcl",
+        "line": 13,
+        "end_line": 16,
+        "sha256": "3d82d98096092002d82af00736131f611675429c7772e7e2870c548c139b66e3",
+        "body_sha256": "05751f004f2a23f4f44112cb5f4420cec8c4baabbbd763163200e385502af606",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "05751f004f2a23f4f44112cb5f4420cec8c4baabbbd763163200e385502af606",
+      "decision": "HOST_ONLY",
+      "reason": "This declared facade delegates to nativeCadSketchCreate: its parent must be an actual current Tk widget, and the Component constructor creates a frame, borrows/creates the real Native3D viewport Surface, attaches native input/projection and Document/History callbacks. The returned OO component is a live widget/renderer/input lease, not an independently serializable scene token. Saved Sketch display and canonical geometry routes are separately exposed without that component.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "kind": "DECLARED_HOST_FACADE_SPELLING; no standalone native command definition asserted",
+        "evidence": [
+          {
+            "path": "core/tcl/native2d_cad_v1.tcl",
+            "line": 9,
+            "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+            "match": "dict set info sketch_operations"
+          },
+          {
+            "path": "core/python/gxtxt_viewer_development.py",
+            "line": 440,
+            "sha256": "c370482add6ddc5330b26ce4f9c8940d914d25a99439a35d7e11d356ee2200e3",
+            "match": "for op in ('cad_sketch_create'"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_sketch_state",
+      "owner_symbol": "::GX::NativeCadSketch::Component state",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_v1.tcl",
+        "line": 147,
+        "end_line": 153,
+        "sha256": "3d82d98096092002d82af00736131f611675429c7772e7e2870c548c139b66e3",
+        "body_sha256": "bb47b3f101615b0c3ce76f7480221289f1fbde12b5fbefb7d92292d5f6008038",
+        "definition_kind": "method"
+      },
+      "body_sha256": "bb47b3f101615b0c3ce76f7480221289f1fbde12b5fbefb7d92292d5f6008038",
+      "decision": "HOST_ONLY",
+      "reason": "The actual managed Component state method guards its live Surface/Session/Document and returns widget, viewport, native host/context maps, advanced controller and History-context names plus the internal Session token alongside scientific metadata. Those process-local receiver identities cannot be serialized as Script Bridge capabilities. The safe saved-Sketch QuickOpen/Document routes expose canonical generation/revision/unit/frame/derived layers without exporting GUI/controller/History handles; they are related projections, not an alias for the full live state.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "kind": "DECLARED_HOST_FACADE_SPELLING; no standalone native command definition asserted",
+        "evidence": [
+          {
+            "path": "core/tcl/native2d_cad_v1.tcl",
+            "line": 9,
+            "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+            "match": "dict set info sketch_operations"
+          },
+          {
+            "path": "core/python/gxtxt_viewer_development.py",
+            "line": 440,
+            "sha256": "c370482add6ddc5330b26ce4f9c8940d914d25a99439a35d7e11d356ee2200e3",
+            "match": "for op in ('cad_sketch_create'"
+          }
+        ]
+      },
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native_cad_sketch_v1.tcl",
+          "line": 137,
+          "end_line": 145,
+          "sha256": "3d82d98096092002d82af00736131f611675429c7772e7e2870c548c139b66e3",
+          "body_sha256": "9994e0fb86c4c87e84771d8d96b347e7cdbbc8eff03c6f13b307631070da631e",
+          "definition_kind": "method"
+        }
+      ]
+    }
+  ]
+}

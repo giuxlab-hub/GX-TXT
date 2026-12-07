@@ -1,0 +1,1334 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_publication_api_v2.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetProducerPublishBatchV1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+      "reason": "The existing shared Script Bridge registration dataset_publication/publish_batch dispatches to ::GX::datasetProducerPublishBatchV1 through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 1187,
+        "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+        "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 1095,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 1187,
+          "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+          "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 1095,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 1182,
+            "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+            "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 1095,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 1159,
+              "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+              "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 1095,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 1159,
+                "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+                "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 1095,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 1152,
+                  "owner_symbol": "::GX::datasetProducerPublishBatchV1",
+                  "body_sha256": "ae62802c86f362b4ff432ac51c65ddfbb576b45dbd93814379867a4c0e240f54",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 1095,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "6c895ce1b3f0909e20ee65c82d19b373b716d0c00845ba906386ffb8aa86ca7d",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "publish_batch",
+        "arguments": [
+          {
+            "name": "request",
+            "kind": "producer batch with Session token, outputs and optional dataset_group",
+            "required": true
+          }
+        ],
+        "result_contract": "atomic publication receipt and optional Group descriptor",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 124,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "publish_batch",
+          "arguments": [
+            {
+              "name": "request",
+              "kind": "producer batch with Session token, outputs and optional dataset_group",
+              "required": true
+            }
+          ],
+          "result_contract": "atomic publication receipt and optional Group descriptor",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 124,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2Abort",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2Abort",
+      "reason": "The existing shared Script Bridge registration dataset_publication/abort dispatches to ::GX::datasetPublicationV2Abort through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 846,
+        "owner_symbol": "::GX::datasetPublicationV2Abort",
+        "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 759,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 846,
+          "owner_symbol": "::GX::datasetPublicationV2Abort",
+          "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 759,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 841,
+            "owner_symbol": "::GX::datasetPublicationV2Abort",
+            "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 759,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 819,
+              "owner_symbol": "::GX::datasetPublicationV2Abort",
+              "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 759,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 819,
+                "owner_symbol": "::GX::datasetPublicationV2Abort",
+                "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 759,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 812,
+                  "owner_symbol": "::GX::datasetPublicationV2Abort",
+                  "body_sha256": "da05bb2b1ced88a9599ad0630c6e429d53183d90472ab4904f97e86111267dc3",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 759,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "07e1902fb69aa4a209430f087ae1e0021e91f71680beccd53daa63b7bea49945",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "abort",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "opaque writer token",
+            "required": true
+          }
+        ],
+        "result_contract": "empty string",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 201,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "abort",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "opaque writer token",
+              "required": true
+            }
+          ],
+          "result_contract": "empty string",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 201,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2Finalize",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2Finalize",
+      "reason": "The existing shared Script Bridge registration dataset_publication/finalize dispatches to ::GX::datasetPublicationV2Finalize through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 738,
+        "owner_symbol": "::GX::datasetPublicationV2Finalize",
+        "body_sha256": "f5912b69efa14d9d383fd0a1c218e80ee0ea1c635033da67706c5833038996f2",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 686,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 738,
+          "owner_symbol": "::GX::datasetPublicationV2Finalize",
+          "body_sha256": "f5912b69efa14d9d383fd0a1c218e80ee0ea1c635033da67706c5833038996f2",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 686,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 738,
+            "owner_symbol": "::GX::datasetPublicationV2Finalize",
+            "body_sha256": "f5912b69efa14d9d383fd0a1c218e80ee0ea1c635033da67706c5833038996f2",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 686,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 726,
+              "owner_symbol": "::GX::datasetPublicationV2Finalize",
+              "body_sha256": "bdb14a26abb8031b35cf45be1239f8d49e548b6c096db0b9714e012c79a4d57b",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 686,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 726,
+                "owner_symbol": "::GX::datasetPublicationV2Finalize",
+                "body_sha256": "bdb14a26abb8031b35cf45be1239f8d49e548b6c096db0b9714e012c79a4d57b",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 686,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 726,
+                  "owner_symbol": "::GX::datasetPublicationV2Finalize",
+                  "body_sha256": "bdb14a26abb8031b35cf45be1239f8d49e548b6c096db0b9714e012c79a4d57b",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 686,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "73c7f6617e662bbccfb8da589c0e6da5446581246680ed409fb6221fa32d1352",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "finalize",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "opaque writer token",
+            "required": true
+          }
+        ],
+        "result_contract": "publication result struct",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 196,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "finalize",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "opaque writer token",
+              "required": true
+            }
+          ],
+          "result_contract": "publication result struct",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 196,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2OpenWriter",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+      "reason": "The existing shared Script Bridge registration dataset_publication/begin dispatches to ::GX::datasetPublicationV2OpenWriter through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 276,
+        "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+        "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 239,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 276,
+          "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+          "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 239,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 276,
+            "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+            "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 239,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 264,
+              "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+              "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 239,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 264,
+                "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+                "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 239,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 264,
+                  "owner_symbol": "::GX::datasetPublicationV2OpenWriter",
+                  "body_sha256": "4b5fcda47ed31e6c0598dc8d4d69d70c596da178e2eb954af6866d5d1256f9b9",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 239,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "f25363006e52d9ee44329093c29acf0aa8e5f4323de733666f8f47248ecd9589",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "begin",
+        "arguments": [
+          {
+            "name": "definition",
+            "kind": "publication definition struct",
+            "required": true
+          }
+        ],
+        "result_contract": "opaque writer token",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 158,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "begin",
+          "arguments": [
+            {
+              "name": "definition",
+              "kind": "publication definition struct",
+              "required": true
+            }
+          ],
+          "result_contract": "opaque writer token",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 158,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2Prepare",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2Prepare",
+      "reason": "The existing shared Script Bridge registration dataset_publication/begin dispatches to ::GX::datasetPublicationV2Prepare through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 168,
+        "owner_symbol": "::GX::datasetPublicationV2Prepare",
+        "body_sha256": "9e64fd4d62537b3004d109177216d7395b0adb4fe736b7010913a07f3b94dc1a",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 140,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 168,
+          "owner_symbol": "::GX::datasetPublicationV2Prepare",
+          "body_sha256": "9e64fd4d62537b3004d109177216d7395b0adb4fe736b7010913a07f3b94dc1a",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 140,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 168,
+            "owner_symbol": "::GX::datasetPublicationV2Prepare",
+            "body_sha256": "9e64fd4d62537b3004d109177216d7395b0adb4fe736b7010913a07f3b94dc1a",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 140,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 157,
+              "owner_symbol": "::GX::datasetPublicationV2Prepare",
+              "body_sha256": "1605a524b28d8e48c5aa29f9fef0977e9d07b2ca5710051b7151d4df05422aaa",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 140,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 157,
+                "owner_symbol": "::GX::datasetPublicationV2Prepare",
+                "body_sha256": "1605a524b28d8e48c5aa29f9fef0977e9d07b2ca5710051b7151d4df05422aaa",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 140,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 157,
+                  "owner_symbol": "::GX::datasetPublicationV2Prepare",
+                  "body_sha256": "1605a524b28d8e48c5aa29f9fef0977e9d07b2ca5710051b7151d4df05422aaa",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 140,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "da2e0f13de8f54dd511795421d2cf5492d7ce455df93b68f2a148c418edd8f52",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "begin",
+        "arguments": [
+          {
+            "name": "definition",
+            "kind": "publication definition struct",
+            "required": true
+          }
+        ],
+        "result_contract": "opaque writer token",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 158,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "begin",
+          "arguments": [
+            {
+              "name": "definition",
+              "kind": "publication definition struct",
+              "required": true
+            }
+          ],
+          "result_contract": "opaque writer token",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 158,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2WriteVariable",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+      "reason": "The existing dataset_publication/write_variable operation accepts writer, variable_id, values and optional shape. Omitted or actual Tcl-empty shape uses the original declared variable shape through the fixed private owner query after the existing execution-owned writer check; no frontend schema inference/cache or parallel writer is introduced. Nonempty explicit shape retains the original owner complete-shape, value-count, dtype and provider validation and row-major/binary resource transport. None remains invalid because the shared Tcl transport rejects null. Original RequireWriter/membership/uniform-axis guards and existing execution Resource/Writer leases remain authoritative. This supports the raw omitted/empty declared-shape default on admitted typed writers; arbitrary host/foreign/closed writer receivers, callbacks or raw transport-marker authority are not admitted, and no whole raw receiver/runtime equivalence is claimed.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 573,
+        "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+        "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 530,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 573,
+          "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+          "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 530,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 573,
+            "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+            "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 530,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 561,
+              "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+              "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 530,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 561,
+                "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+                "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 530,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 561,
+                  "owner_symbol": "::GX::datasetPublicationV2WriteVariable",
+                  "body_sha256": "58504318b1fd29a95bd2a91080c0b855fb201acef097cc8fad28a448837fa363",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 530,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "9b3d5582d3d98d642b35ea7447de8dcb375bfb0da5787b51714dc96a35cc0784",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "write_variable",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "opaque writer token",
+            "required": true
+          },
+          {
+            "name": "variable_id",
+            "kind": "stable Variable ID",
+            "required": true
+          },
+          {
+            "name": "values",
+            "kind": "numeric array or cell",
+            "required": true
+          },
+          {
+            "name": "shape",
+            "kind": "dimension vector",
+            "required": false
+          }
+        ],
+        "result_contract": "empty string",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 176,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "write_variable",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "opaque writer token",
+              "required": true
+            },
+            {
+              "name": "variable_id",
+              "kind": "stable Variable ID",
+              "required": true
+            },
+            {
+              "name": "values",
+              "kind": "numeric array or cell",
+              "required": true
+            },
+            {
+              "name": "shape",
+              "kind": "dimension vector",
+              "required": false
+            }
+          ],
+          "result_contract": "empty string",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 176,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "DECLARED_SHAPE_OMITTED_AND_TCL_EMPTY_DEFAULT_SUPPORTED_FOR_EXECUTION_OWNED_TYPED_WRITERS; NOT_ARBITRARY_RAW_WRITER_RECEIVER_EQUIVALENCE",
+      "runtime_qualification": "Focused author Python/Octave and canonical byte-readback receipts are external; independent controller recheck remains separate."
+    },
+    {
+      "api_id": "DATASET_PUBLICATION_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "datasetPublicationV2WriterCapabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+      "reason": "The existing shared Script Bridge registration dataset_publication/writer_capabilities dispatches to ::GX::datasetPublicationV2WriterCapabilities through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 442,
+        "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+        "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "line": 399,
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 442,
+          "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+          "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 399,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 442,
+            "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+            "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 399,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 430,
+              "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+              "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 399,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 430,
+                "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+                "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 399,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 430,
+                  "owner_symbol": "::GX::datasetPublicationV2WriterCapabilities",
+                  "body_sha256": "cba5d3d508b2ce81ed24f93042c0a455e68cf22dfbdc994141d57a16a248b39f",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 399,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "15159da1cddfc3bc793585359314eea89a92e50169c239bba0fc8363b3411c77",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_PUBLICATION_API_v2",
+        "api_version": 2,
+        "provider_id": "dataset_publication",
+        "operation": "writer_capabilities",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "opaque writer token",
+            "required": true
+          }
+        ],
+        "result_contract": "capability booleans",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_publication.py",
+          "line": 166,
+          "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_PUBLICATION_API_v2",
+          "api_version": 2,
+          "provider_id": "dataset_publication",
+          "operation": "writer_capabilities",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "opaque writer token",
+              "required": true
+            }
+          ],
+          "result_contract": "capability booleans",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_publication.py",
+            "line": 166,
+            "sha256": "4cc5c2b16b20a0fe49a3a60045587ee037d54eaf0841db2984f7537f26f7eeff",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ],
+  "private_helpers": [
+    {
+      "symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+      "classification": "FIXED_EXISTING_WRITER_OWNER_SCHEMA_QUERY_NO_AUTHORITY_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Needs the original interpreter-local writer and canonical variable schema; RequireWriter enforces actual open/not-pending status, membership is checked and implicit uniform coordinates are refused before returning the original normalized shape. Binding checks its own execution writer set first. This is live owner schema access, not portable caller data or an omission exemption; no caller-selected method/path/schema/source/grant is accepted. All original Tcl owner bytes and declarations remain intact as the candidate prefix.",
+      "source": {
+        "path": "core/tcl/dataset_publication_api_v2.tcl",
+        "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+        "line": 1224,
+        "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+        "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+        "historical_source_proposal": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+          "line": 1131,
+          "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+          "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+        },
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "previous_citation": {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "09d498fc81490f64c9c6f63feda9d5a61e8849db7dda75496193916904cf4534",
+          "line": 1224,
+          "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+          "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "line": 1131,
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+          },
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "83325fc84aebdae79d050eac8839b5c2c473bb21e98e5b994bff324ed507bca9",
+            "line": 1219,
+            "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+            "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "line": 1131,
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+            },
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 1196,
+              "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+              "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "line": 1131,
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+              },
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 1196,
+                "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+                "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+                "hash_convention": "tcl_proc_braced_body_token_utf8",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "line": 1131,
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+                },
+                "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 1189,
+                  "owner_symbol": "::GX::_datasetPublicationV2DeclaredWriteShape",
+                  "body_sha256": "86a02154a191b63aa6bfa7fd30252a530c2a66631f64abb70dad53c2c7585910",
+                  "hash_convention": "tcl_proc_braced_body_token_utf8",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current composed source only; no runtime/admission or retrospective proposal-state claim",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "line": 1131,
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_ADDITIVE_PRIVATE_OWNER_HELPER_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "full_definition_plus_lf_sha256": "de314c08b7984160c503982a0de12d9a107340c54a1294f5aea48b54eeeca636"
+    }
+  ]
+}

@@ -2,6 +2,16 @@
 
 Analysis plugin for building and validating SPICE-oriented model artefacts using canonical datasets and the shared GX-TXT graphics/runtime APIs.
 
+The frozen parameter CSV is required. The training-domain CSV can be left
+empty. Enter portable input paths relative to the current Session root, such
+as `analysis/curvefit.family_global/fit_parameters.csv`. The historical
+generator spelling `../curvefit.family_global/fit_parameters.csv` resolves
+to the same sibling under the Session's `analysis/` directory. The module
+uses exactly the declared base for each relative spelling. Relative paths
+stay inside the Session and cannot use symbolic links. Browse continues to
+accept an explicit absolute file path. The Session manifest keeps the
+configured spelling while the analysis runtime receives the resolved path.
+
 Version 5 keeps the existing SPICE adapter, ngspice sweeps and frozen parameters.
 Numeric still computes each error summary once; the public CORE statistical API
 now supplies its interpretation, units and statuses. The legacy CSV `r2` column

@@ -1,0 +1,30 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/graph_renderer_dispatch_v1.tcl",
+  "source_sha256": "23efd10aa5d6208c101821a7b9a029b960f9e3acbdf6a3a1d664cc0baf5f9d53",
+  "documentation_only": true,
+  "operations": [
+    {
+      "owner_symbol": "::GX::graphNative3DServiceRequire",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+      "source": {
+        "path": "core/tcl/graph_renderer_dispatch_v1.tcl",
+        "sha256": "23efd10aa5d6208c101821a7b9a029b960f9e3acbdf6a3a1d664cc0baf5f9d53",
+        "owner_symbol": "::GX::graphNative3DServiceRequire",
+        "source_version": "CURRENT_SOURCE",
+        "line": 23,
+        "end_line": 28,
+        "body_sha256": "6d6e139b1b05276eb1fe2ed39252e5d33575ec79172ef18a39a5faf658714425",
+        "definition_sha256": "951a2b4be5fa0dd6e51387f7e6c0be9cfe20bbde4c52d328992447eabdca2781",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes"
+      },
+      "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required.",
+      "api_id": "GRAPH_WORKFLOW_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_native_3d_service_require"
+    }
+  ]
+}

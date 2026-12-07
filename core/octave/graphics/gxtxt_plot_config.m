@@ -5,6 +5,8 @@ function p = gxtxt_plot_config()
   p.width_px = round(gxtxt_envnum_default('GXTXT_PLOT_WIDTH_PX',1600));
   p.height_px = round(gxtxt_envnum_default('GXTXT_PLOT_HEIGHT_PX',900));
   p.dpi = round(gxtxt_envnum_default('GXTXT_PNG_DPI',200));
+  % Resolve the effective raster DPI before converting pixel-sized text.
+  if (!isfinite(p.dpi) || p.dpi < 72), p.dpi = 200; endif
   p.font_unit = lower(strtrim(gxtxt_getenv_default('GXTXT_PLOT_FONT_UNIT','px')));
   if (!any(strcmp(p.font_unit,{'px','pt'}))), p.font_unit='px'; endif
   p.font_size_input = gxtxt_envnum_default('GXTXT_PLOT_FONT_SIZE',12);
@@ -71,7 +73,6 @@ function p = gxtxt_plot_config()
 
   if (!isfinite(p.width_px) || p.width_px < 320), p.width_px = 1600; endif
   if (!isfinite(p.height_px) || p.height_px < 240), p.height_px = 900; endif
-  if (!isfinite(p.dpi) || p.dpi < 72), p.dpi = 200; endif
   if (!isfinite(p.font_size) || p.font_size <= 0), p.font_size = gxtxt_plot_font_to_points(12,p.font_unit,p.dpi); endif
   if (!isfinite(p.axis_label_font_size) || p.axis_label_font_size <= 0), p.axis_label_font_size = NaN; endif
   if (!isfinite(p.title_font_size) || p.title_font_size <= 0), p.title_font_size = NaN; endif

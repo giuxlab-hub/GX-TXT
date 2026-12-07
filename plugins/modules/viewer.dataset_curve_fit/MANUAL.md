@@ -219,6 +219,34 @@ definitions. Both published geometric axes are coordinates, with original units.
 
 **Accept all selected previews** presents one proposed name per source and validates every name before accepting the batch. Undo reverses one acceptance or the whole batch; Redo restores the same names and canonical IDs. Names survive save/reopen and explicit Dataset publication. Changing the active source or captured preview while the form is open requires reopening the form.
 
+### Plot legend
+
+The Plot includes a **Fit legend** panel. Click a name or color swatch to inspect
+that retained fit; right-click it for the existing inspect, visibility, label,
+export and publication actions. Hidden fits remain in the legend. Identical
+names are distinguished by their retained fit identity. With keyboard focus on
+a legend row, Up/Down selects a fit, Return inspects it, and Menu or Shift+F10
+opens its actions.
+
+The panel grows with the fit count and scrolls beyond ten rows. Its header can
+collapse/reopen it. The legend is viewport chrome; it does not change the native
+camera or the Plot's selection, pan and zoom gestures outside the panel. The
+existing optional curve labels remain the annotations included in plot exports.
+
+### Inspect retained accepted fits
+
+Select a row in **Accepted fits** to inspect that result's retained model, source
+and axis units, parameters, statistics and residuals. **Inspect preview** returns
+to the current unaccepted preview. Missing historical diagnostics are reported as
+unavailable; selecting a row does not run another fit. Hidden fits remain
+available for inspection.
+
+Right-click an accepted row, or press the keyboard Menu key on the selected row,
+to inspect, show/hide, label, export or publish that exact fit. Reopen the menu if
+the Session, Workspace or selected result changes. **Show curve label** places
+the retained fit name beside its curve; plot export includes visible labels.
+The accepted-fit list grows up to ten visible rows and scrolls for larger sets.
+
 ## Export and resume
 
 ### Fit independent members of a Dataset family
@@ -266,7 +294,7 @@ removed by undoing a local Workspace action.
 
 The viewer saves Dataset bindings, filters, view, selected points and accepted fits in the Session Interactive Document. A missing or changed Dataset restores as a textual **missing/stale** source entry, alongside its independently restored accepted curves. Fitting is disabled for that entry. Restore the Dataset or update its schema, then use **Reload active source**. Reload keeps the workspace source ID, resets point selection and preview, and reads the current exact source; earlier accepted curves retain their original model and frozen provenance. A failed reload leaves the existing entry and accepted curves intact.
 
-**Style sources…** applies shared RGBA/opacity, line width and pattern controls to selected sources without refitting. **Remove sources** removes selected local inputs and their previews, while retaining independently accepted curves. Those accepted curves can still be inspected, published, exported or deleted, and remain available after save/reopen even when every source has been removed.
+**Style sources…** edits RGBA/opacity, line width and pattern for the selected sources without refitting. The form initially shows the first selected source. Apply changes only the fields or color components edited since opening the form or the last successful Apply. Untouched sources retain their individual width, pattern, exact native RGB and opacity, including RGB values that cannot be represented exactly by the editor’s 8-bit hex display. Explicit RGB edits use the existing hex precision; opacity-only edits preserve each source’s RGB. Apply keeps the form open, so a later edit can revert a previously applied value. Applying unchanged values creates no new saved state. Cancel/Close discards unapplied form edits; it does not undo an earlier successful Apply. **Remove sources** removes selected local inputs and their previews, while retaining independently accepted curves. Those accepted curves can still be inspected, published, exported or deleted, and remain available after save/reopen even when every source has been removed.
 
 Large reconstructible model JSON and parameter arrays stay in owned document resources. Reports show the resource identity, size and parameter count rather than loading complete arrays into GUI fields. Small models retain their inline coefficient reports. Published Dataset metadata and other documents keep their referenced scientific blobs alive during resource collection and document deletion.
 
@@ -291,6 +319,16 @@ The bundled sample catalog includes exact/noisy arcs, quadratic/cubic Bézier, a
 CSV export keeps the accepted curve's X/Y values and writes `<csv>.metadata.ini` with its frozen model/provenance and CSV hash. Large model state is streamed to `<csv>.model.json`; the sidecar records its relative filename and SHA-256 so the exported model is reconstructible independently of the Session. Small model JSON stays inline. The common File Publication API stages the complete CSV/model/sidecar bundle and rolls back original files on failure. Exporting an older accepted fit uses that fit's saved provenance. Interactive Document resume restores model controls, accepted fits, source kind and model state without publishing a Dataset.
 
 
+### Publish one accepted fit as a mathematical Function
+
+Save the Curve Fitter Workspace and select the intended row in **Accepted fits**. With two or more fits, check the name in the publication dialog. The command uses the committed result for that row, including its source revision, coefficients, coordinate units and training interval.
+
+Choose **Results → Results and publication → Publish accepted fit as Function Dataset…**. Enter an unused **New Function Dataset ID**, review the **Function title**, and choose **Publish Function**. When the Job succeeds, the new Dataset can be opened in the Dataset Browser or evaluated from a registered Script. Linear, polynomial, exponential and PCHIP fits support this publication. Exponential publication preserves the original amplitude, rate, offset and coordinate translations. A saved registered fit with a missing pinned registration can publish a read-only descriptor with the original hashes, fit parameters and Units. Its Function Viewer inspection gives the dependency status, and evaluation and Graph publication refuse the missing callback. PCHIP retains the original Numeric state, including the knot order and ordinates. A stored PCHIP Function uses the original physical Units and refuses evaluation outside its accepted output interval. The Mathematics Explorer can inspect its notation and sample the retained model. For other models, the status explains the restriction before asking for an ID.
+
+![Curve Fitter publication dialog with Historical linear selected, a blank New Function Dataset ID, and its saved title.](docs/figures/accepted-function-publication.png)
+
+If the fit has changed since the last Workspace save, save the current Workspace, select the intended fit again and reopen the command. If publication was interrupted, check the Job and the requested Dataset ID before retrying.
+
 ## CAD workspace and native clipping
 
 Source, preview, accepted-fit, selection and residual lines are clipped to the actual Native plotting viewport before rendering. Markers/text crossing the plot are omitted; scientific coordinates and fit input stay unchanged. Auto/X=Y, zoom, pan and resize share this authority. There are no cosmetic margin masks. If controls leave less than the minimum plot size, stale drawing is cleared. The resizable sidebar scrolls independently; plot margins follow the current font metrics.
@@ -311,6 +349,8 @@ lists show fewer rows and retain normal keyboard/wheel scrolling. The residual
 checkbox can free plot space while exact residual data stays retained.
 
 ## Layout and named Workspaces
+
+When a Workspace write is pending, **Return to editing** keeps the Viewer open while the write finishes. Choose **Save** again to confirm that revision and save any subsequent edits before closing.
 
 Sources/Fit/Selection/Results/View group the existing actions. Preview fit and
 Accept stay directly accessible. The resizable left panel contains Dataset/X/Y,
@@ -798,8 +838,16 @@ report explains eligibility and the callback finite-difference method. Bounds
 are in original physical coordinates and survive acceptance, publication and
 Workspace packaging. They are pointwise intervals, not simultaneous coverage.
 
-For an accepted registered model, **Export independent model** creates Python,
-Octave, LaTeX and metadata files from the exact saved source and coefficients.
+For an accepted single-file registered model with exact UTF-8 source of at most
+1 MiB, **Export independent model** creates Python, Octave, LaTeX and metadata
+files from the exact saved source and coefficients. Multi-file registered
+Projects retain their complete manifest and all exact source files through
+Preview, acceptance, publication and Workspace reopening. Their public result
+information distinguishes the composite Project identity from its entry file.
+The current independent fitted-model exporter requires its single-source
+contract and explicitly refuses a multi-file Project. Script Library can export
+the complete original Project archive; that archive preserves source provenance
+and is not a standalone fitted-model evaluation adapter.
 The original model language and imports remain dependencies: an Octave source
 still uses Octave when called from the generated Python function, and conversely.
 No automatic source-language translation occurs. Pass an entire query vector
@@ -1230,7 +1278,7 @@ RLC-compatible declaration, input units, covariance rules, limits and Script use
 
 ## Fit a physical surface
 
-Choose **Fit → Physical surface fit…** for a physical `z=f(x,y)` model.
+Choose **Fit → Models and fitting → Physical surface fit…** to open Surface Fitter for a physical `z=f(x,y)` model. If Surface Fitter is already open, this command brings its current Workspace to the front.
 Select canonical X/Y/Z Variables, optional response sigma and an explicit
 `points` or `grid_yx` layout. Grid Z must have the exact Y/X axis dimensions.
 Review units, missing-value policy, noise assumption and physical parameters,
@@ -1273,3 +1321,65 @@ Select a saved Workspace for Notes, a managed Preview, Duplicate, Export or Dele
 ## User Manual
 
 **Help → User Manual…** or **F1** opens this Viewer's own nonmodal rendered manual window. Find, scrolling, links and Back/Forward are independent from another Viewer's manual. Repeated F1 raises this manual; closing it preserves the scientific Session and Workspace. The main GX-TXT Help page remains available separately.
+
+
+## Pure sample catalog through Script Bridge
+
+`DATASET_CURVE_FIT_API_v1` version1, provider `viewer.dataset_curve_fit`,
+operation `sampleCatalog` takes no arguments and returns all seven original
+ordered sample ID-to-label text fields, including the original Bézier labels.
+It calls the original pure catalog owner. It does not generate sample geometry,
+evaluate a model or alter any Dataset/Document. Existing fitting handlers remain
+unchanged. A bounded generic C++ request can read all seven fields through the
+same shared registration; installed Viewer/Job admission remains a separate
+runtime qualification.
+
+## Original Fitter operations through Script Bridge
+
+The same API/provider also registers `componentCatalog`, `sampleDescriptor`,
+`registeredPreviewInfo`, `publishSampleDataset` and the original key-based
+operations `loadSource`, `loadSample`, `preview`, `accept`, `acceptSources`,
+`compareFits`, `familySourcesCreate`, `publishFitDataset`, `recipeLoadSettings`,
+`registeredRecipe` and `sourceSuggestions`.
+
+Create a resource lease with `new()` and pass that opaque text in place of the
+raw Tcl key. `close(lease)` releases the original native scenes and source
+tokens. Disconnect also releases remaining leases. Leases belong to one
+execution and Session; a foreign, closed or stale lease fails. Original native
+integer IDs returned by loading or acceptance belong to that lease. They are
+not portable references. `workspaceSources(lease)` lists its source curve IDs;
+`activateSource(lease, source_curve_id)` selects one before fitting it.
+
+All other ordered arguments and omitted defaults follow the original method:
+preview degree2, empty initial/options; comparison criterion `aicc`; optional
+accepted name, batch names, source transform/expected identities and publication
+fit ID empty; recipe settings `exact=0`; source advice scope `all` with empty
+options/references. Registered model execution still uses `registered_submit`
+and the existing Script Registry and Job Supervisor.
+
+`componentCatalog` returns Numeric's actual composition model descriptors,
+including typed initial parameters. It is distinct from documentation-only
+`model_cards`. `sampleDescriptor` returns the complete original sample schema
+without generating points. Preview and retained preview fields use the existing
+owning Workspace scientific schema, including dynamic Numeric type declarations,
+empty collections, exact integer identities, nonfinite descriptors and owned
+Resource references. Transient native fields remain execution-local integers.
+Complex dictionary results additionally include `source_tcl_utf8`, the complete
+unchanged inert source value. Fields without a declared scientific schema are
+convenience projections; their Tcl representation does not establish scientific
+types. The source text is data and must never be evaluated as a script.
+
+Sample/fit publication uses the original canonical Dataset Publication and
+Namespace owners. Names, source identities, duplicate IDs, statistics and
+retained result digests keep their original admission rules. These source
+profiles do not certify generic C++ full-contract transport or independent
+release acceptance.
+
+## Time coordinates in published fits
+
+When a Cartesian fit uses an explicitly declared numeric elapsed-time
+predictor, the published Dataset keeps its time unit, reference and origin.
+The fitted response refers to that coordinate. A generated fit range uses
+the same physical time frame. The behaviour also applies to an independent Y
+in an X = f(Y) fit. Time semantics require a retained source binding and
+evidence that the predictor is in the original physical coordinates.

@@ -39,6 +39,7 @@ void Host::scientific_log(unsigned form) const {dispatch_(context_,17,form,0,0,n
 void Host::scientific_import(unsigned form,unsigned dataset_selector) const {dispatch_(context_,18,form,dataset_selector,0,nullptr);}
 void Host::plot_discover(unsigned form) const {dispatch_(context_,19,form,0,0,nullptr);}
 void Host::plot_bind(unsigned plot,unsigned form) const {dispatch_(context_,20,form,plot,0,nullptr);}
+void Host::documents_command(unsigned form,const char* operation) const {dispatch_(context_,50,form,0,0,operation);}
 void Host::document_bind(unsigned document,unsigned dataset_selector) const {dispatch_(context_,26,document,dataset_selector,0,nullptr);}
 void Host::document_command(unsigned document,const char* operation) const {dispatch_(context_,41,document,0,0,operation);}
 void Host::raster_bind(unsigned viewport,unsigned dataset_selector) const {dispatch_(context_,33,viewport,dataset_selector,0,nullptr);}
@@ -84,7 +85,18 @@ extern "C" __attribute__((visibility("default"))) int gxtxt_viewer_context_v1(
 namespace gx {
 namespace {thread_local WorkspaceValue workspace_context;
 std::string ws_quote(const std::string& text){std::ostringstream out;out<<'"';for(unsigned char c:text){if(c=='"'||c=='\\')out<<'\\'<<char(c);else if(c<32)out<<"\\u"<<std::hex<<std::setw(4)<<std::setfill('0')<<unsigned(c)<<std::dec;else out<<char(c);}out<<'"';return out.str();}
-std::string ws_json(const WorkspaceValue& v,unsigned depth=0){
+void ws_cell_shape_check(const WorkspaceValue& shape,std::size_t count){
+    if(shape.kind!=WorkspaceValue::Kind::array||shape.elements.size()<2||shape.elements.size()>16||count>1000000)throw std::runtime_error("Invalid canonical cell dimensions");
+    std::uint64_t product=1,nonzero=1;
+    for(const auto& dimension:shape.elements){
+        if(dimension.kind!=WorkspaceValue::Kind::integer||dimension.integer<0||dimension.integer>1000000)throw std::runtime_error("Cell dimensions require exact nonnegative integers");
+        auto value=static_cast<std::uint64_t>(dimension.integer);
+        if(value){if(nonzero>1000000/value)throw std::runtime_error("Cell dimension/index budget exceeded");nonzero*=value;}
+        product*=value;
+    }
+    if(product!=count)throw std::runtime_error("Cell dimensions differ from flat-F item count");
+}
+std::string ws_json(const WorkspaceValue& v,unsigned depth=0,bool cell_shapes=false){
     if(depth>64)throw std::runtime_error("Workspace value nesting exceeds 64");
     std::string kind,value;
     switch(v.kind){
@@ -93,9 +105,16 @@ std::string ws_json(const WorkspaceValue& v,unsigned depth=0){
     case WorkspaceValue::Kind::boolean:kind="bool";value=v.integer?"true":"false";break;
     case WorkspaceValue::Kind::integer:kind="int";value=std::to_string(v.integer);break;
     case WorkspaceValue::Kind::real:{if(!std::isfinite(v.real))throw std::runtime_error("Workspace real must be finite");kind="real";std::ostringstream out;out<<std::setprecision(std::numeric_limits<double>::max_digits10)<<v.real;value=out.str();break;}
-    case WorkspaceValue::Kind::object:case WorkspaceValue::Kind::resource:kind=v.kind==WorkspaceValue::Kind::object?"object":"resource";value="{";for(const auto& field:v.fields){if(value.size()>1)value+=',';value+=ws_quote(field.first)+":"+ws_json(field.second,depth+1);}value+='}';break;
-    case WorkspaceValue::Kind::array:kind="array";value="[";for(const auto& item:v.elements){if(value.size()>1)value+=',';value+=ws_json(item,depth+1);}value+=']';break;
-    }return "{\"kind\":"+ws_quote(kind)+",\"value\":"+value+"}";
+    case WorkspaceValue::Kind::object:case WorkspaceValue::Kind::resource:kind=v.kind==WorkspaceValue::Kind::object?"object":"resource";value="{";for(const auto& field:v.fields){if(value.size()>1)value+=',';value+=ws_quote(field.first)+":"+ws_json(field.second,depth+1,cell_shapes);}value+='}';break;
+    case WorkspaceValue::Kind::array:kind="array";value="[";for(const auto& item:v.elements){if(value.size()>1)value+=',';value+=ws_json(item,depth+1,cell_shapes);}value+=']';break;
+    }
+    std::string shape_json;
+    auto shape=v.fields.find("shape");
+    if(cell_shapes&&v.kind==WorkspaceValue::Kind::array&&shape!=v.fields.end()){
+        ws_cell_shape_check(shape->second,v.elements.size());shape_json=",\"shape\":[";
+        for(const auto& dimension:shape->second.elements){if(shape_json.back()!='[')shape_json+=',';shape_json+=std::to_string(dimension.integer);}shape_json+=']';
+    }
+    return "{\"kind\":"+ws_quote(kind)+",\"value\":"+value+shape_json+"}";
 }
 const WorkspaceValue& ws_field(const WorkspaceValue& object,const std::string& key){static const WorkspaceValue empty;auto it=object.fields.find(key);return it==object.fields.end()?empty:it->second;}
 }
@@ -106,26 +125,31 @@ WorkspaceValue workspace_flag(bool n){WorkspaceValue v;v.kind=WorkspaceValue::Ki
 WorkspaceValue workspace_object(std::map<std::string,WorkspaceValue> fields){WorkspaceValue v;v.kind=WorkspaceValue::Kind::object;v.fields=std::move(fields);return v;}
 WorkspaceValue workspace_array(std::vector<WorkspaceValue> elements){WorkspaceValue v;v.kind=WorkspaceValue::Kind::array;v.elements=std::move(elements);return v;}
 WorkspaceValue workspace_resource(std::map<std::string,WorkspaceValue> fields){WorkspaceValue v;v.kind=WorkspaceValue::Kind::resource;v.fields=std::move(fields);return v;}
+void Host::input_text(unsigned component,const std::string& value)const{
+    if(!component||component>512)throw std::runtime_error("Input text requires a declared one-based component");
+    auto packet=ws_json(workspace_object({{"operation",workspace_text("input_text_set")},{"request",workspace_object({{"component",workspace_integer(component)},{"value",workspace_text(value)}})}}));
+    dispatch_(context_,55,component,0,0,packet.c_str());
+}
 Workspace Host::workspace()const{return Workspace(this);}
 void Host::dataset_group_review(const WorkspaceValue& ids)const{auto request=ws_json(ids);dispatch_(context_,42,0,0,0,request.c_str());}
 void Host::dataset_group_create(const WorkspaceValue& definition,const WorkspaceValue& review)const{auto request=ws_json(workspace_object({{"definition",definition},{"review",review}}));dispatch_(context_,43,0,0,0,request.c_str());}
 void Host::dataset_publish_batch(const WorkspaceValue& value)const{auto request=ws_json(value);dispatch_(context_,44,0,0,0,request.c_str());}
 WorkspaceValue Host::dataset_producer_result()const{return ws_field(workspace_context,"dataset_producer");}
 namespace {
-void client_value_check(const WorkspaceValue& value,unsigned depth,unsigned& nodes){
-    if(depth>64||++nodes>8192)throw std::runtime_error("Typed client request exceeds its nesting/node bound");
+void client_value_check(const WorkspaceValue& value,unsigned depth,unsigned& nodes,bool generic=false){
+    if(depth>64||(++nodes>8192&&!generic))throw std::runtime_error("Typed client request exceeds its nesting/node bound");
     if(static_cast<unsigned>(value.kind)>static_cast<unsigned>(WorkspaceValue::Kind::resource))throw std::runtime_error("Invalid typed client value kind");
     if(value.kind==WorkspaceValue::Kind::resource)throw std::runtime_error("Typed client requests do not grant Resource authority");
-    if(value.kind==WorkspaceValue::Kind::text&&value.text.find('\0')!=std::string::npos)throw std::runtime_error("Typed client text must not contain NUL");
+    if(!generic&&value.kind==WorkspaceValue::Kind::text&&value.text.find('\0')!=std::string::npos)throw std::runtime_error("Typed client text must not contain NUL");
     if(value.kind==WorkspaceValue::Kind::object){
         for(const auto& field:value.fields){
-            if(field.first.find('\0')!=std::string::npos)throw std::runtime_error("Typed client field name must not contain NUL");
-            client_value_check(field.second,depth+1,nodes);
+            if(!generic&&field.first.find('\0')!=std::string::npos)throw std::runtime_error("Typed client field name must not contain NUL");
+            client_value_check(field.second,depth+1,nodes,generic);
         }
-    }else if(value.kind==WorkspaceValue::Kind::array){for(const auto& item:value.elements)client_value_check(item,depth+1,nodes);}
+    }else if(value.kind==WorkspaceValue::Kind::array){for(const auto& item:value.elements)client_value_check(item,depth+1,nodes,generic);}
 }
 std::string client_request(unsigned form,const char* operation,const WorkspaceValue& request,
-                           const char* const* operations,unsigned count){
+                           const char* const* operations,unsigned count,bool generic=false){
     if(!form||form>512)throw std::runtime_error("Typed client requires a declared one-based form");
     unsigned length=0;if(operation){while(length<65&&operation[length])++length;}
     if(!length||length>64)throw std::runtime_error("Typed client requires a finite operation name");
@@ -133,9 +157,9 @@ std::string client_request(unsigned form,const char* operation,const WorkspaceVa
     bool admitted=false;for(unsigned i=0;i<count;++i){if(name==operations[i]){admitted=true;break;}}
     if(!admitted)throw std::runtime_error("Unknown finite typed client operation");
     if(request.kind!=WorkspaceValue::Kind::object)throw std::runtime_error("Typed client request must be an object");
-    unsigned nodes=2;client_value_check(request,1,nodes);
-    auto encoded=ws_json(workspace_object({{"operation",workspace_text(name)},{"request",request}}));
-    if(encoded.size()>49152)throw std::runtime_error("Typed client request exceeds 48 KiB; identities are never truncated");
+    unsigned nodes=2;client_value_check(request,1,nodes,generic);
+    auto encoded=ws_json(workspace_object({{"operation",workspace_text(name)},{"request",request}}),0,generic);
+    if(!generic&&encoded.size()>49152)throw std::runtime_error("Typed client request exceeds 48 KiB; identities are never truncated");
     return encoded;
 }
 const WorkspaceValue* client_result(const char* name)noexcept{
@@ -152,12 +176,51 @@ void Host::script_library_command(unsigned form,const char* operation,const Work
     dispatch_(context_,45,form,0,0,encoded.c_str());
 }
 const WorkspaceValue* Host::script_library_result()const noexcept{return client_result("script_library_result");}
+void Host::script_bridge(const char* action,const WorkspaceValue& request)const{
+    // These are transport/lifecycle verbs, not an API/provider whitelist.
+    static const char* const actions[]={"list","describe","require","call","run","status","cancel","result","read_resource","reconnect","subscribe","unsubscribe"};
+    auto encoded=client_request(1,action,request,actions,sizeof(actions)/sizeof(*actions),true);
+    dispatch_(context_,53,0,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::script_bridge_result()const noexcept{return client_result("script_bridge_result");}
+void Host::native_job(const char* action,const WorkspaceValue& request)const{
+    static const char* const actions[]={"prepare","submit","status","cancel","result","reconnect","subscribe","unsubscribe"};
+    auto encoded=client_request(1,action,request,actions,sizeof(actions)/sizeof(*actions));
+    dispatch_(context_,54,0,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::native_job_result()const noexcept{return client_result("native_job_result");}
 void Host::scientific_preview_command(unsigned form,const char* operation,const WorkspaceValue& request)const{
     static const char* const operations[]={"discover","page","metadata","source"};
     auto encoded=client_request(form,operation,request,operations,sizeof(operations)/sizeof(*operations));
     dispatch_(context_,46,form,0,0,encoded.c_str());
 }
 const WorkspaceValue* Host::scientific_preview_result()const noexcept{return client_result("scientific_preview_result");}
+void Host::comparison_command(unsigned form,const char* operation)const{
+    static const char* const operations[]={"discover","add_dataset","add_library","add_browser","add_opened","remove","up","down","prepare","clear","inspect","plot_fit","plot_zoom_in","plot_zoom_out","plot_cursor","plot_clear_cursor","plot_reverse_x","plot_properties","plot_legend","plot_style","plot_copy","plot_export","plot_save_variant","plot_load_variant"};
+    auto encoded=client_request(form,operation,workspace_object(),operations,sizeof(operations)/sizeof(*operations));
+    dispatch_(context_,48,form,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::comparison_result()const noexcept{return client_result("comparison_result");}
+void Host::analysis_command(unsigned form,const char* operation)const{
+    static const char* const operations[]={"discover","submit","status","cancel","candidates","add_candidate"};
+    auto encoded=client_request(form,operation,workspace_object(),operations,sizeof(operations)/sizeof(*operations));
+    dispatch_(context_,49,form,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::analysis_result()const noexcept{return client_result("analysis_result");}
+void Host::canvas_command(unsigned component,const char* operation,const WorkspaceValue& request)const{
+    static const char* const operations[]={"new","bind_source","tool_set","selection_set","object_create","object_update","object_delete","object_affine","object_duplicate","object_group","object_ungroup","copy","cut","paste","layer_create","layer_update","layer_delete","layer_assign","layer_select","layer_reorder","merge","flatten","filter","undo","redo","fit","zoom","pan","save","open","cancel","dispose","inspect","publish"};
+    auto encoded=client_request(component,operation,request,operations,sizeof(operations)/sizeof(*operations));
+    dispatch_(context_,51,component,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::canvas_result()const noexcept{return client_result("canvas_result");}
+void Host::quantitative_raster_command(unsigned component,const char* operation,const WorkspaceValue& request)const{
+    static const char* const operations[]={"discover","submit","status","cancel","result","histogram_page","map_roi","reconnect"};
+    auto encoded=client_request(component,operation,request,operations,sizeof(operations)/sizeof(*operations));
+    dispatch_(context_,52,component,0,0,encoded.c_str());
+}
+const WorkspaceValue* Host::quantitative_raster_result()const noexcept{return client_result("quantitative_raster_result");}
+
+
 void Host::scientific_frame_bind(unsigned viewport,unsigned form)const{
     if(!viewport||viewport>512||!form||form>512)throw std::runtime_error("Frame binding requires declared one-based viewport and form components");
     dispatch_(context_,47,form,viewport,0,nullptr);
@@ -187,6 +250,70 @@ extern "C" __attribute__((visibility("default"))) int gxtxt_viewer_workspace_con
         }
         gx::workspace_context=std::move(root);return 0;
     }catch(...){return 1;}
+}
+// Script Bridge exposure: HOST_ONLY_JUSTIFIED. This raw C ABI consumes native
+// pointers/lengths and replaces a reserved owning-thread callback subtree; a
+// worker interpreter cannot supply native pointer or callback lifetime authority.
+// Safe frontend consumers use Host::script_bridge_result after original CORE
+// source/Session/Job/resource admission, never direct raw setter invocation.
+// Additive CORE transport ABI. The original Workspace ABI and small-client
+// context retain their historical limits. This transaction reconstructs only
+// the complete admitted Script Bridge receipt, never arbitrary native pointers.
+namespace {
+thread_local gx::WorkspaceValue bridge_pending;
+thread_local std::vector<gx::WorkspaceValue*> bridge_nodes;
+thread_local std::vector<unsigned> bridge_expected,bridge_added;
+thread_local unsigned bridge_count=0;
+void bridge_discard(){bridge_nodes.clear();bridge_expected.clear();bridge_added.clear();bridge_pending=gx::WorkspaceValue{};bridge_count=0;}
+}
+extern "C" __attribute__((visibility("default"))) int gxtxt_viewer_script_bridge_context_v2(
+    unsigned action,unsigned kind,unsigned parent,const char* key,unsigned key_size,
+    const char* scalar,unsigned scalar_size,unsigned children){
+    try{
+        if(action==3){bridge_discard();return 0;}
+        if(action==0){bridge_discard();if(!kind)return 1;bridge_count=kind;bridge_nodes.reserve(kind);bridge_expected.reserve(kind);bridge_added.reserve(kind);return 0;}
+        if(action==2){
+            if(!bridge_count||bridge_nodes.size()!=bridge_count||bridge_pending.kind!=gx::WorkspaceValue::Kind::object)return 1;
+            for(unsigned i=0;i<bridge_count;++i)if(bridge_added[i]!=bridge_expected[i])return 1;
+            if(gx::workspace_context.kind!=gx::WorkspaceValue::Kind::object)return 1;
+            gx::workspace_context.fields["script_bridge_result"]=std::move(bridge_pending);bridge_discard();return 0;
+        }
+        if(action!=1||!bridge_count||bridge_nodes.size()>=bridge_count||kind>6||(key_size&&!key)||(scalar_size&&!scalar))return 1;
+        gx::WorkspaceValue value;value.kind=static_cast<gx::WorkspaceValue::Kind>(kind);
+        std::string text(scalar?scalar:"",scalar_size);
+        switch(value.kind){
+        case gx::WorkspaceValue::Kind::text:value.text=std::move(text);break;
+        case gx::WorkspaceValue::Kind::integer:value.integer=std::stoll(text);break;
+        case gx::WorkspaceValue::Kind::boolean:if(text!="0"&&text!="1")return 1;value.integer=text=="1";break;
+        case gx::WorkspaceValue::Kind::real:value.real=std::stod(text);if(!std::isfinite(value.real))return 1;break;
+        case gx::WorkspaceValue::Kind::array:
+            value.elements.reserve(children);
+            if(scalar_size){
+                if(scalar_size%4||scalar_size<8||scalar_size>64)return 1;
+                gx::WorkspaceValue shape;shape.kind=gx::WorkspaceValue::Kind::array;
+                const auto* data=reinterpret_cast<const unsigned char*>(text.data());
+                for(unsigned offset=0;offset<scalar_size;offset+=4){
+                    std::uint32_t dimension=std::uint32_t(data[offset])|(std::uint32_t(data[offset+1])<<8)|(std::uint32_t(data[offset+2])<<16)|(std::uint32_t(data[offset+3])<<24);
+                    shape.elements.push_back(gx::workspace_integer(dimension));
+                }
+                gx::ws_cell_shape_check(shape,children);value.fields.emplace("shape",std::move(shape));
+            }
+            break;
+        default:break;
+        }
+        gx::WorkspaceValue* added=nullptr;unsigned index=bridge_nodes.size();
+        if(!index){if(parent||key_size)return 1;bridge_pending=std::move(value);added=&bridge_pending;}
+        else{
+            if(parent>=index||bridge_added[parent]>=bridge_expected[parent])return 1;
+            auto* container=bridge_nodes[parent];
+            if(container->kind==gx::WorkspaceValue::Kind::array){if(key_size)return 1;container->elements.push_back(std::move(value));added=&container->elements.back();}
+            else if(container->kind==gx::WorkspaceValue::Kind::object){auto result=container->fields.emplace(std::string(key?key:"",key_size),std::move(value));if(!result.second)return 1;added=&result.first->second;}
+            else return 1;
+            ++bridge_added[parent];
+        }
+        if(children&&added->kind!=gx::WorkspaceValue::Kind::object&&added->kind!=gx::WorkspaceValue::Kind::array)return 1;
+        bridge_nodes.push_back(added);bridge_expected.push_back(children);bridge_added.push_back(0);return 0;
+    }catch(...){bridge_discard();return 1;}
 }
 extern "C" __attribute__((visibility("default"))) unsigned gxtxt_viewer_workspace_hooks_v1(){
     return (gx::on_workspace_capture?1u:0u)|(gx::on_workspace_validate?2u:0u)|(gx::on_workspace_restore?4u:0u)|(gx::on_workspace_committed?8u:0u);

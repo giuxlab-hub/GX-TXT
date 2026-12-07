@@ -1,3 +1,4 @@
+# Script Bridge operation policy: ui_field_controls_layout_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Existing shared control-row layout, also usable by isolated Tk media readers.
 namespace eval ::GX::UiField {variable controlsTrailing {};variable controlsStacked {}}

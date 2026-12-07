@@ -36,7 +36,7 @@ def _manifest(host, value):
     if "member_outputs" in raw["output"]: raw["output"]["member_outputs"] = _dict(host, raw["output"]["member_outputs"])
     raw["schema_policy"] = _dict(host, raw["schema_policy"])
     options = _dict(host, raw["options"])
-    for name in ("rename", "display_labels", "target_units", "family_units", "metadata", "metadata_overrides", "baseline_options", "smoothing_options"):
+    for name in ("rename", "display_labels", "target_units", "family_units", "metadata", "metadata_overrides", "baseline_options", "smoothing_options", "row_index", "lag_lead", "missing_values", "duplicate_rows", "group_rows", "grouped_aggregation", "pivot_long_wide", "pivot_wide_long", "split_intervals", "transpose_table"):
         if name in options: options[name] = _dict(host, options[name])
     for name in ("variable_ids", "reorder", "family_axes", "members", "source_member_ids", "calibration_variable_ids"):
         if name in options: options[name] = host.as_list(options[name])
@@ -47,6 +47,27 @@ def _manifest(host, value):
     for name in ("ranges", "keys"):
         if name in options: options[name] = [host.as_list(item) for item in host.as_list(options[name])]
     if "matrix" in options: options["matrix"] = NumericArray(host.as_list(options["matrix"]))
+    if "duplicate_rows" in options:
+        d = options["duplicate_rows"]
+        d["key_variable_ids"] = host.as_list(d["key_variable_ids"])
+    if "group_rows" in options:
+        g = options["group_rows"]
+        g["key_variable_ids"] = host.as_list(g["key_variable_ids"])
+    if "grouped_aggregation" in options:
+        a = options["grouped_aggregation"]
+        a["key_variable_ids"] = host.as_list(a["key_variable_ids"])
+    if "pivot_long_wide" in options:
+        for key in ("row_key_ids","column_key_ids"):
+            options["pivot_long_wide"][key] = host.as_list(options["pivot_long_wide"][key])
+    if "pivot_wide_long" in options:
+        for key in ("row_key_ids","wide_value_ids"):
+            options["pivot_wide_long"][key] = host.as_list(options["pivot_wide_long"][key])
+    if "split_intervals" in options:
+        a=options["split_intervals"]
+        a["intervals"]=[_dict(host,item) for item in host.as_list(a["intervals"])]
+    if "transpose_table" in options:
+        t=options["transpose_table"]
+        t["value_variable_ids"]=host.as_list(t["value_variable_ids"])
     raw["options"] = options
     sources = []
     for item in host.as_list(raw["sources"]):
@@ -134,6 +155,95 @@ def _report(host, value):
     raw["variable_mapping"] = [_dict(host, item) for item in host.as_list(raw.get("variable_mapping", ()))]
     raw["compatibility_conflicts"] = host.as_list(raw.get("compatibility_conflicts", ()))
     raw["effective_options"] = _dict(host, raw.get("effective_options", ""))
+    if "row_index" in raw["effective_options"]:
+        index = _dict(host, raw["effective_options"]["row_index"])
+        index["base"] = int(index["base"])
+        raw["effective_options"]["row_index"] = index
+    if "lag_lead" in raw["effective_options"]:
+        lag = _dict(host, raw["effective_options"]["lag_lead"])
+        lag["offset"] = int(lag["offset"])
+        raw["effective_options"]["lag_lead"] = lag
+        raw["effective_options"]["lag_lead_matched_rows"] = int(raw["effective_options"]["lag_lead_matched_rows"])
+    if "missing_values" in raw["effective_options"]:
+        raw["effective_options"]["missing_values"] = _dict(host, raw["effective_options"]["missing_values"])
+        for key in ("missing_matched_rows","missing_kept_rows","missing_replaced_rows"):
+            raw["effective_options"][key] = int(raw["effective_options"][key])
+    if "duplicate_rows" in raw["effective_options"]:
+        d = _dict(host, raw["effective_options"]["duplicate_rows"])
+        d["key_variable_ids"] = host.as_list(d["key_variable_ids"])
+        raw["effective_options"]["duplicate_rows"] = d
+        raw["effective_options"]["duplicate_effective_keys"] = host.as_list(raw["effective_options"]["duplicate_effective_keys"])
+        for key in ("duplicate_group_count","duplicate_repeated_groups","duplicate_removed_rows"):
+            raw["effective_options"][key] = int(raw["effective_options"][key])
+    if "group_rows" in raw["effective_options"]:
+        g = _dict(host, raw["effective_options"]["group_rows"])
+        g["key_variable_ids"] = host.as_list(g["key_variable_ids"])
+        raw["effective_options"]["group_rows"] = g
+        for key in ("group_rows_group_count","group_rows_member_count","group_rows_repeated_groups"):
+            raw["effective_options"][key] = int(raw["effective_options"][key])
+    if "grouped_aggregation" in raw["effective_options"]:
+        a = _dict(host, raw["effective_options"]["grouped_aggregation"])
+        a["key_variable_ids"] = host.as_list(a["key_variable_ids"])
+        raw["effective_options"]["grouped_aggregation"] = a
+        for key in ("aggregation_group_count","aggregation_source_rows","aggregation_valid_rows","aggregation_excluded_rows","aggregation_undefined_sum_groups","aggregation_undefined_mean_groups"):
+            raw["effective_options"][key] = int(raw["effective_options"][key])
+    if "pivot_long_wide" in raw["effective_options"]:
+        opts=raw["effective_options"]
+        p=_dict(host,opts["pivot_long_wide"])
+        for key in ("row_key_ids","column_key_ids"):p[key]=host.as_list(p[key])
+        opts["pivot_long_wide"]=p
+        for key in ("pivot_row_count","pivot_column_count","pivot_present_cells","pivot_absent_cells"):opts[key]=int(opts[key])
+        opts["pivot_input_variables"]=[_dict(host,item) for item in host.as_list(opts["pivot_input_variables"])]
+        mapping=[]
+        for item in host.as_list(opts["pivot_column_map"]):
+            item=_dict(host,item)
+            item["column_key_values"]=[str(v) for v in host.as_list(item["column_key_values"])]
+            for key in ("column_index","first_source_row"):item[key]=int(item[key])
+            mapping.append(item)
+        opts["pivot_column_map"]=mapping
+    if "pivot_wide_long" in raw["effective_options"]:
+        opts=raw["effective_options"]
+        p=_dict(host,opts["pivot_wide_long"])
+        for key in ("row_key_ids","wide_value_ids"):p[key]=host.as_list(p[key])
+        opts["pivot_wide_long"]=p
+        for key in ("unpivot_output_rows","unpivot_absent_skipped"):opts[key]=int(opts[key])
+        mapping=[]
+        for item in host.as_list(opts["unpivot_value_map"]):
+            item=_dict(host,item)
+            if "category_values" in item:item["category_values"]=[str(v) for v in host.as_list(item["category_values"])]
+            mapping.append(item)
+        opts["unpivot_value_map"]=mapping
+        if "unpivot_original_source" in opts:
+            item=_dict(host,opts["unpivot_original_source"])
+            item["variable_ids"]=host.as_list(item["variable_ids"])
+            item["row_count"]=int(item["row_count"])
+            opts["unpivot_original_source"]=item
+    if "split_intervals" in raw["effective_options"]:
+        opts=raw["effective_options"]
+        a=_dict(host,opts["split_intervals"])
+        a["intervals"]=[_dict(host,item) for item in host.as_list(a["intervals"])]
+        opts["split_intervals"]=a
+        for key in ("split_unassigned_rows","split_overlapping_rows","split_nonfinite_rows","split_total_assignments"):opts[key]=int(opts[key])
+        opts["split_interval_parts"]=[_dict(host,item) for item in host.as_list(opts["split_interval_parts"])]
+        for item in opts["split_interval_parts"]:
+            for key in ("upper_inclusive","output_rows","row_start","row_count"):
+                if key in item:item[key]=int(item[key])
+        if "split_temporal_resolution" in opts:
+            env=_dict(host,opts["split_temporal_resolution"])
+            env["definition"]=_dict(host,env["definition"])
+            env["info"]=_dict(host,env["info"])
+            env["members"]=[_dict(host,item) for item in host.as_list(env["members"])]
+            if "segments" in env["definition"]:env["definition"]["segments"]=[_dict(host,item) for item in host.as_list(env["definition"]["segments"])]
+            opts["split_temporal_resolution"]=env
+    if "transpose_table" in raw["effective_options"]:
+        opts=raw["effective_options"]
+        t=_dict(host,opts["transpose_table"])
+        t["value_variable_ids"]=host.as_list(t["value_variable_ids"])
+        opts["transpose_table"]=t
+        for key in ("transpose_source_rows","transpose_source_columns","transpose_output_rows","transpose_output_value_columns"):opts[key]=int(opts[key])
+        for key,index in (("transpose_column_map","source_row_ordinal"),("transpose_row_map","output_row_ordinal")):
+            opts[key]=[_dict(host,item) for item in host.as_list(opts[key])]
+            for item in opts[key]:item[index]=int(item[index])
     raw["member_descriptors"] = []
     for item in host.as_list(host.as_dict(value).get("member_descriptors", ())):
         descriptor = _dict(host, item)

@@ -125,9 +125,9 @@ def provider_descriptors():
     return sorted((FRAMEWORK / "plugins" / "modules").glob("*/module.ini"))
 
 
-def providers():
+def providers(descriptors=None):
     found = {}
-    for descriptor_path in provider_descriptors():
+    for descriptor_path in provider_descriptors() if descriptors is None else descriptors:
         parser = configparser.ConfigParser(interpolation=None, strict=False)
         parser.read(descriptor_path, encoding="utf-8")
         if not parser.has_section("library_type_provider"):
@@ -164,10 +164,22 @@ def providers():
         if library_viewer_module:
             safe_id(library_viewer_module)
             safe_id(library_viewer_id)
+        included_libraries = {}
+        if parser.has_section("included_libraries"):
+            included_libraries = dict(parser.items("included_libraries"))
+            for identity, filename in included_libraries.items():
+                safe_id(identity)
+                if Path(filename).name != filename or not filename.endswith(".zip"):
+                    fail(f"Invalid included Library filename for {identity}")
         found[library_type] = {"library_type": library_type, "provider_id": module_id,
                                "provider_version": parser.get("meta", "version"),
                                "module": module,
                                "registration_schema": getattr(module, "REGISTRATION_SCHEMA", {}),
+                               "descriptor": descriptor_path,
+                               "included_library_id": parser.get("library_type_provider", "included_library_id", fallback=""),
+                               "included_package": parser.get("library_type_provider", "included_package", fallback=""),
+                               "included_previous_package": parser.get("library_type_provider", "included_previous_package", fallback=""),
+                               "included_libraries": included_libraries,
                                "entry_viewer_module": viewer_module,
                                "entry_viewer_id": viewer_id,
                                "library_viewer_module": library_viewer_module,
@@ -175,11 +187,20 @@ def providers():
     return found
 
 
-def read_package(path):
+def read_package(path, size_limit=None):
     package_path = Path(path).resolve()
     if not package_path.is_file():
         fail(f"scientific library package is missing: {package_path}")
-    with zipfile.ZipFile(package_path) as archive:
+    archive_bytes = None
+    source = package_path
+    if size_limit is not None:
+        # Keep the bounded package snapshot through validation and installation.
+        with package_path.open("rb") as stream:
+            archive_bytes = stream.read(size_limit + 1)
+        if len(archive_bytes) > size_limit:
+            fail("scientific library package exceeds the supported size")
+        source = io.BytesIO(archive_bytes)
+    with zipfile.ZipFile(source) as archive:
         infos = archive.infolist()
         names = [item.filename for item in infos]
         if len(names) != len(PACKAGE_FILES) or set(names) != PACKAGE_FILES:
@@ -187,7 +208,7 @@ def read_package(path):
         for item in infos:
             if item.is_dir() or (item.external_attr >> 16) & 0o170000 == 0o120000:
                 fail("scientific library package contains a link or directory")
-            if item.file_size > 500_000_000:
+            if item.file_size > (size_limit or 500_000_000):
                 fail("scientific library package payload exceeds the supported limit")
         descriptor = archive.read("library.ini")
         checksums = archive.read("SHA256SUMS.txt").decode("utf-8")
@@ -208,9 +229,9 @@ def read_package(path):
         safe_id(manifest[key])
     if not VERSION.fullmatch(manifest["version"]):
         fail("scientific library package version is invalid")
-    manifest["package_sha256"] = digest(package_path.read_bytes())
+    manifest["package_sha256"] = digest(archive_bytes if archive_bytes is not None else package_path.read_bytes())
     manifest["payload_sha256"] = digest(payload)
-    return manifest, payload
+    return manifest, payload, archive_bytes
 
 
 def storage_path(root, record):
@@ -225,7 +246,9 @@ def storage_path(root, record):
 
 def public_info(record):
     info = {key: value for key, value in record.items()
-            if key not in ("storage_ref", "package_ref", "entry_ids")}
+            if key not in ("storage_ref", "package_ref", "entry_ids", "entry_destinations")}
+    if record.get("entry_destinations"):
+        info["entry_count"] -= len(record["entry_destinations"])
     if record.get("state") == "installed" and record.get("storage_ref"):
         info["managed_storage_location"] = str(storage_path(managed_root(), record))
     # Historic schema-1 records remain valid without a registry migration.
@@ -488,7 +511,20 @@ def register(fields):
         registry = load_registry(root)
         previous = registry["libraries"].get(library_id)
         if previous:
-            fail(f"scientific library ID {library_id} already has a registry record")
+            same_remote_source = (mode == previous.get("mode") == "remote"
+                                  and library_type == previous.get("library_type")
+                                  and provider["provider_id"] == previous.get("provider_id")
+                                  and configuration == previous.get("provider_config"))
+            if previous.get("state") != "removed" or not same_remote_source:
+                fail(f"scientific library ID {library_id} already has a registry record")
+            # Reactivate the same source without redirecting saved references or
+            # losing its credential binding. Availability is checked on access.
+            record = dict(previous, state="installed", availability="unknown",
+                          provider_version=provider["provider_version"], updated_at=now())
+            record.pop("removed_at", None)
+            registry["libraries"][library_id] = record
+            save_registry(root, registry)
+            return public_info(record)
         record = {"library_id": library_id, "library_type": library_type,
                   "display_name": fields["display_name"], "mode": mode,
                   "provider_id": provider["provider_id"],
@@ -540,9 +576,12 @@ def select_provider(library_type, provider_id=None):
     return provider
 
 
-def install_or_update(command, package_path, expected_id=None, expected_version=None):
+def install_or_update(command, package_path, expected_id=None, expected_version=None, *,
+                      expected_type=None, size_limit=None, bundled_revision=None):
     root = managed_root()
-    manifest, payload = read_package(package_path)
+    manifest, payload, archive_bytes = read_package(package_path, size_limit)
+    if expected_type is not None and manifest["library_type"] != expected_type:
+        fail(f"Choose a package of type {expected_type}")
     provider = select_provider(manifest["library_type"], manifest["provider_id"])
     library_id = manifest["library_id"]
     if expected_id is not None and library_id != safe_id(expected_id):
@@ -550,8 +589,16 @@ def install_or_update(command, package_path, expected_id=None, expected_version=
     with locked(root):
         registry = load_registry(root)
         previous = registry["libraries"].get(library_id)
+        if bundled_revision is not None:
+            package_sha, payload_sha = bundled_revision
+            if (not previous or previous["state"]!="installed" or previous.get("entry_destinations")
+                    or previous.get("package_sha256")!=package_sha
+                    or digest(storage_path(root,previous).read_bytes())!=payload_sha):
+                fail("The installed Library differs from the original bundled release")
         if expected_version is not None and (previous or {}).get('version', '') != expected_version:
             fail('Destination Library version changed; review selection again')
+        if previous and previous.get("state") == "archived":
+            fail(f"Library {library_id} is an archived reference identity")
         if command == "install" and previous and previous["state"] == "installed":
             fail(f"scientific library {library_id} is already installed")
         if command == "update":
@@ -579,7 +626,10 @@ def install_or_update(command, package_path, expected_id=None, expected_version=
             package_copy = version_root / "package.zip"
             try:
                 os.replace(staged, target)
-                shutil.copyfile(package_path, package_copy)
+                if archive_bytes is None:
+                    shutil.copyfile(package_path, package_copy)
+                else:
+                    package_copy.write_bytes(archive_bytes)
                 record = {
                     "library_id": library_id, "library_type": manifest["library_type"],
                     "version": manifest["version"], "provider_id": provider["provider_id"],
@@ -597,6 +647,8 @@ def install_or_update(command, package_path, expected_id=None, expected_version=
                     "package_ref": str(package_copy.relative_to(root)),
                     "entry_count": len(entry_ids), "entry_ids": entry_ids,
                 }
+                if previous and previous.get("entry_destinations"):
+                    record["entry_destinations"] = previous["entry_destinations"]
                 old_target = storage_path(root, previous) if previous and previous["state"] == "installed" else None
                 provider["module"].activate(target, old_target, library_id)
                 registry["libraries"][library_id] = record
@@ -611,11 +663,119 @@ def install_or_update(command, package_path, expected_id=None, expected_version=
         return public_info(record)
 
 
-def remove(library_id):
+def archive_consolidated_libraries(sources, destination, duplicates):
+    """Retire verified registrations together while retaining original packages."""
+    root = managed_root()
+    with locked(root):
+        registry = load_registry(root)
+        records = registry["libraries"]
+        expected = {**sources, **duplicates, destination["library_id"]: destination}
+        if any(records.get(identity) != record for identity, record in expected.items()):
+            fail("Library registrations changed during consolidation")
+        for identity in sources:
+            records[identity] = dict(records[identity], state="archived",
+                                     merged_into=destination["library_id"], archived_at=now())
+        for identity in duplicates:
+            records[identity] = dict(records[identity], state="archived", archived_at=now())
+        save_registry(root, registry)
+
+
+def canonical_library_id(registry, identity, entry_id):
+    """Resolve a merged identity only for entries that the source actually owned."""
+    visited = set()
+    record = registry["libraries"].get(identity, {})
+    while True:
+        destination = record.get("entry_destinations", {}).get(entry_id)
+        if not destination and record.get("state") == "archived":
+            destination = record.get("merged_into")
+        if not destination:
+            return identity
+        if entry_id not in record["entry_ids"]:
+            return identity
+        if identity in visited:
+            fail("Archived Library reference contains a cycle")
+        visited.add(identity)
+        identity = destination
+        record = registry["libraries"].get(identity, {})
+
+
+def relocate_library_entries(source, destination, entry_ids):
+    """Keep old pins resolvable after identical records enter a new catalog."""
+    root = managed_root()
+    with locked(root):
+        registry = load_registry(root)
+        records = registry["libraries"]
+        source_id = source["library_id"]
+        destination_id = destination["library_id"]
+        if (source_id == destination_id or records.get(source_id) != source
+                or records.get(destination_id) != destination):
+            fail("Library registrations changed during entry relocation")
+        if not set(entry_ids) <= set(source["entry_ids"]) & set(destination["entry_ids"]):
+            fail("Relocated entries must exist in both Library packages")
+        moves = dict(source.get("entry_destinations", {}))
+        for identity in entry_ids:
+            if moves.setdefault(identity, destination_id) != destination_id:
+                fail("A Library entry already has a different destination")
+        records[source_id] = dict(source, entry_destinations=moves)
+        save_registry(root, registry)
+
+
+def install_included_libraries():
+    """Make shipped catalogs available on first use through the normal installer."""
+    root = managed_root()
+    existing = load_registry(root)["libraries"]
+    warnings = []
+    for library_type, provider in providers().items():
+        stock = dict(provider["included_libraries"])
+        default_id = provider["included_library_id"]
+        default_package = provider["included_package"]
+        if default_id or default_package:
+            stock[default_id] = default_package
+        for identity, filename in stock.items():
+            predecessor = provider["included_previous_package"] if identity == default_id else ""
+            previous = existing.get(identity)
+            if not (identity or filename) or (previous and (not predecessor or previous["state"]!="installed")):
+                continue
+            try:
+                if not identity or not filename or Path(filename).name != filename:
+                    fail("Invalid included Library package declaration")
+                directory = provider["descriptor"].parent.resolve()
+                package = (directory / filename).resolve()
+                if package.parent != directory:
+                    fail("Included Library package must belong to its provider")
+                if previous:
+                    if Path(predecessor).name != predecessor or previous.get("entry_destinations"):
+                        continue
+                    old = (directory / predecessor).resolve()
+                    if old.parent != directory:
+                        fail("Previous included Library package must belong to its provider")
+                    before, _, _ = read_package(old)
+                    if (before["library_id"] != identity or before["version"] != previous["version"]
+                            or before["package_sha256"] != previous.get("package_sha256")
+                            or before["payload_sha256"] != digest(storage_path(root,previous).read_bytes())):
+                        continue
+                    install_or_update("update", package, identity, expected_version=previous["version"],
+                                      expected_type=library_type, bundled_revision=(
+                                          before["package_sha256"], before["payload_sha256"]))
+                else:
+                    install_or_update("install", package, identity, expected_version="", expected_type=library_type)
+            except (ValueError, OSError, zipfile.BadZipFile) as error:
+                # A concurrent registration or upgrade wins over startup.
+                latest = load_registry(root)["libraries"].get(identity)
+                if latest == previous:
+                    warnings.append(f"{identity}: {error}")
+    return warnings
+
+
+def remove(library_id, *, expected_type=None, expected_version=None):
     root = managed_root()
     with locked(root):
         registry = load_registry(root)
         record = require_managed(require_installed(registry, library_id), "removeLibrary")
+        if expected_type is not None and record["library_type"] != expected_type:
+            fail(f"Choose an installed library of type {expected_type}")
+        if expected_version is not None and record["version"] != expected_version:
+            fail("Destination Library version changed; review selection again")
         provider = select_provider(record["library_type"], record["provider_id"])
         target = storage_path(root, record)
         provider["module"].deactivate(target, library_id)
@@ -886,6 +1046,9 @@ def _content_gate(record, provider, operation, parameters):
     if required == 'unknown' or (required == '1' and auth not in {'unlocked', 'authenticated'}):
         code = {'locked': 'credentials_locked', 'failed': 'authentication_failed',
                 'authentication_failed': 'authentication_failed'}.get(auth, 'authentication_required')
+        from scientific_library_sources import uses_inventory_token
+        if uses_inventory_token(record):
+            _content_error(code, 'Open Warehouse token and save the token issued by Giux Lab Inventory.')
         _content_error(code, 'Library provider authentication is not ready.')
     if operation in {'add_entry', 'remove_entry'}:
         if record.get('mode', 'managed') == 'managed' or str(record.get('read_only', '1')) != '0' or not capabilities['capability.mutable'] or capabilities['capability.read_only'] or observed.get('read_only') != '0':
@@ -1285,7 +1448,11 @@ def _credential_error(code, *, unknown=False):
 
 
 def _credential_bound(record):
-    return record.get('authentication') == 'credential_profile' or bool(record.get('credential_profile_id'))
+    # Old Warehouse registrations can retain a profile association on disk.
+    # This specific source now authenticates directly with its local token.
+    from scientific_library_sources import uses_inventory_token
+    return not uses_inventory_token(record) and (
+        record.get('authentication') == 'credential_profile' or bool(record.get('credential_profile_id')))
 
 
 def _credential_revision(record):
@@ -1479,7 +1646,11 @@ class _CredentialRuntime:
         import time
         self.clock = time.monotonic
         self.specification = specification
-        self.store = _credential_store(specification['configuration_file'])
+        credential_home = specification.get('credential_home')
+        # A launcher may keep its encrypted profiles outside shared project
+        # directories while retaining the actual configuration identity below.
+        store_anchor = Path(credential_home) / 'configuration.ini' if credential_home else specification['configuration_file']
+        self.store = _credential_store(store_anchor)
         self.secret = bytearray()
         self.metadata = None
         self.record_revision = None
@@ -1490,6 +1661,8 @@ class _CredentialRuntime:
         self.parent_identity = self._process_identity(specification['owner_pid'])
         self.identities = {key: self._identity(Path(specification[key])) for key in
                            ('session', 'library_root', 'configuration_file') if specification[key]}
+        if credential_home:
+            self.identities['credential_home'] = self._identity(Path(credential_home))
 
     @staticmethod
     def _process_identity(pid):
@@ -1520,7 +1693,7 @@ class _CredentialRuntime:
 
     def check_time(self):
         self.check_identity()
-        if not self.secret or self.deadline is None or self.clock() >= self.deadline:
+        if not self.secret or (self.deadline is not None and self.clock() >= self.deadline):
             self.close()
             _credential_error('credentials_locked')
 
@@ -1549,12 +1722,12 @@ class _CredentialRuntime:
         if maximum is not None:
             proposed = current + maximum
             self.call_deadline = min(self.call_deadline, proposed) if self.call_deadline is not None else proposed
-        until = self.deadline if self.deadline is not None else current + 15.0
-        if self.call_deadline is not None:
-            until = min(until, self.call_deadline)
-        # Re-arming a nested scope must never extend the ORIGINAL whole-call
-        # deadline established before discovery/import, nor the unlock TTL.
-        signal.setitimer(signal.ITIMER_REAL, max(0.001, until-current))
+        deadlines = [value for value in (self.deadline, self.call_deadline) if value is not None]
+        remaining = min(deadlines) - current if deadlines else None
+        # Idle polling checks distant explicit expiries without giving a very
+        # large interval to the OS timer. Active requests keep their own bound.
+        interval = max(0.001, remaining) if remaining is not None and remaining <= 86400 else 0
+        signal.setitimer(signal.ITIMER_REAL, interval)
 
     def finish_request(self):
         self.call_deadline = None
@@ -1615,7 +1788,7 @@ class _CredentialRuntime:
     def unlock(self, library_id, password, lifetime):
         if self.secret:
             _credential_error('temporarily_unavailable')
-        if library_id != self.specification['library_id'] or type(lifetime) is not int or not 1 <= lifetime <= 900:
+        if library_id != self.specification['library_id'] or type(lifetime) is not int or not 0 <= lifetime <= 2**63 - 1:
             _credential_error('invalid_request')
         self.arm(15)
         record, provider, _ = _content_resolve(managed_root(), library_id)
@@ -1630,7 +1803,7 @@ class _CredentialRuntime:
         self.secret = secret
         self.record_revision = _credential_revision(record)
         self.provider_identity = _credential_provider_identity(provider)
-        self.deadline = self.clock() + lifetime
+        self.deadline = self.clock() + lifetime if lifetime else None
         self.arm()
         return self.status(library_id)
 
@@ -1647,6 +1820,11 @@ class _CredentialRuntime:
                       authentication_required=required if type(required) is bool else None,
                       authentication_status='unknown' if type(required) is not bool else 'not_required' if not required else 'unconfigured',
                       expires_in_seconds=0, cleanup_pending=False)
+        from scientific_library_sources import inventory_token, uses_inventory_token
+        if uses_inventory_token(record):
+            configured = bool(inventory_token())
+            return dict(result, configured=configured, authentication_required=True,
+                        authentication_status='unlocked' if configured else 'unconfigured')
         profile_id = record.get('credential_profile_id')
         if profile_id:
             try:
@@ -1659,7 +1837,9 @@ class _CredentialRuntime:
                     if metadata != self.metadata:
                         self.close()
                         _credential_error('credentials_locked')
-                    result.update(authentication_status='unlocked', expires_in_seconds=min(900, math.ceil(self.deadline-self.clock())))
+                    remaining = (min(2**63 - 1, max(1, math.ceil(self.deadline-self.clock())))
+                                 if self.deadline is not None else 0)
+                    result.update(authentication_status='unlocked', expires_in_seconds=remaining)
             except Exception as error:
                 self.close()
                 if getattr(error, 'code', None) == 'authentication_required':
@@ -1798,7 +1978,7 @@ def _credential_runtime_main():
         interpreter = tkinter.Tcl()
         stream = sys.stdin.buffer
         while True:
-            # Expiry is armed during idle as well as bounded provider calls.
+            # Keep ownership checks during idle, with an expiry only if requested.
             if context is not None:
                 try:
                     context.check_identity()
@@ -1840,17 +2020,20 @@ def _credential_runtime_main():
                 incoming_descriptors = tuple(interpreter.splitlist(request['provider_descriptors']))
                 if operation == 'runtime_init' and not initialized and len(args) == 1:
                     spec_parts = interpreter.splitlist(args[0])
-                    if len(spec_parts) != 16:
+                    if len(spec_parts) not in {16, 18}:
                         _credential_error('invalid_request')
                     spec = dict(zip(spec_parts[::2], spec_parts[1::2]))
-                    if (set(spec) != {'protocol_version', 'role', 'owner_id', 'owner_pid', 'session',
-                                     'library_id', 'configuration_file', 'library_root'}
+                    fields = {'protocol_version', 'role', 'owner_id', 'owner_pid', 'session',
+                              'library_id', 'configuration_file', 'library_root'}
+                    if (len(spec) * 2 != len(spec_parts) or set(spec) not in (fields, fields | {'credential_home'})
                             or spec['protocol_version'] != '1' or spec['role'] not in {'runtime', 'admin'}
                             or not re.fullmatch(r'[0-9a-f]{32}', spec['owner_id'])
                             or not re.fullmatch(r'[1-9][0-9]*', spec['owner_pid'])):
                         _credential_error('invalid_request')
                     spec['owner_pid'] = int(spec['owner_pid'])
                     if spec['owner_pid'] != parent or Path(spec['library_root']) != managed_root():
+                        _credential_error('integrity_failure')
+                    if 'credential_home' in spec and not Path(spec['credential_home']).is_dir():
                         _credential_error('integrity_failure')
                     if spec['role'] == 'runtime':
                         safe_id(spec['library_id'])
@@ -1890,7 +2073,7 @@ def _credential_runtime_main():
                         _credential_error('invalid_request')
                     emit(_credential_response(result))
                 elif operation == 'credential_unlock' and len(args) == 3:
-                    if len(request['arguments'].encode('utf-8')) > 16384 or not re.fullmatch(r'[1-9][0-9]*', args[2]):
+                    if len(request['arguments'].encode('utf-8')) > 16384 or not re.fullmatch(r'0|[1-9][0-9]{0,18}', args[2]):
                         _credential_error('invalid_request')
                     failures[:] = [stamp for stamp in failures if time.monotonic()-stamp < 60]
                     if len(failures) >= 5:
@@ -2086,11 +2269,24 @@ def main(argv):
     elif action == "reference_read" and len(args) >= 2:
         _managed_reference_read(args[0],args[1],args[2:])
     elif action == "spectrum" and len(args) == 2:
-        record = require_managed(require_installed(load_registry(root), args[0]), "readLibrarySpectrum")
-        if args[1] not in record["entry_ids"]:
-            fail(f"scientific library {args[0]} has no entry {args[1]}")
-        provider = select_provider(record["library_type"], record["provider_id"])
-        spectrum = provider["module"].read_spectrum(storage_path(root, record), args[1])
+        # Preserve the legacy scientific wire while reusing the same managed
+        # lock, content policy, credential lifetime and integrity owner as the
+        # normalized content and managed Reference readers. No raw provider
+        # read is an independent grant to protected Library payloads.
+        with locked(root):
+            record, provider, fingerprint = _content_resolve(root, args[0])
+            require_managed(record, "readLibrarySpectrum")
+            if args[1] not in record["entry_ids"]:
+                fail(f"scientific library {args[0]} has no entry {args[1]}")
+            parameters = _content_parameters("read_entry", dict(entry_id=args[1]))
+            with _credential_scope(record, provider):
+                _content_gate(record, provider, "read_entry", parameters)
+                _verify_managed_record(root, record, provider)
+                spectrum = provider["module"].read_spectrum(storage_path(root, record), args[1])
+                _verify_managed_record(root, record, provider)
+                current, after = registry_snapshot(root)
+                if after != fingerprint or current["libraries"].get(record["library_id"]) != record:
+                    fail("Managed Library registration changed while its spectrum was being read.")
         fields = {key: value for key, value in spectrum.items() if key not in ("x", "y", "metadata", "provenance")}
         emit_info(fields)
         for key, value in spectrum.get("metadata", {}).items():

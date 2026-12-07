@@ -65,18 +65,24 @@ for _name, _summary, _arguments, _result in (
         argument_convention=", ".join(n for n,k in _arguments), result_convention=_result, result_contract=_result)
 
 
+def _coordinate_scalar(host, value, convert):
+    # A captured Octave scalar can retain a one-element Tcl list type.
+    # Use the original Tcl text codec; vectors remain invalid scalar text.
+    return convert(host.tcl.call('format', '%s%s', value, ''))
+
+
 def _coordinate_context(host, value):
     result=host.as_dict(value)
     for key in ("schema_version", "revision"):
-        result[key]=int(result[key])
+        result[key]=_coordinate_scalar(host,result[key],int)
     if "persistent" in result:
-        result["persistent"]=bool(int(result["persistent"]))
+        result["persistent"]=bool(_coordinate_scalar(host,result["persistent"],int))
     variables={}
     for vid,settings in host.as_dict(result["variables"]).items():
         settings=host.as_dict(settings)
         settings["source"]=host.as_dict(settings["source"])
         for key in ("view_factor", "view_pivot", "calibration_factor", "input_origin", "output_origin"):
-            settings[key]=float(settings[key])
+            settings[key]=_coordinate_scalar(host,settings[key],float)
         variables[vid]=settings
     result["variables"]=variables
     return result
@@ -104,10 +110,19 @@ def invoke(host, operation, args):
         return {str(key): {str(k): str(host.tcl.call('format','%s%s',v,'')) for k,v in host.as_dict(record).items()} for key,record in result.items()}
     if operation=="coordinate_snapshot_affine_plan" and len(args) in (3,4):
         result=host.as_dict(host.call("::GX::datasetCoordinateSnapshotAffinePlan",*args))
-        result["revision"]=int(result["revision"]);result["affine"]=bool(int(result["affine"]))
+        result["revision"]=_coordinate_scalar(host,result["revision"],int);result["affine"]=bool(_coordinate_scalar(host,result["affine"],int))
         for key in ("scale", "offset"):
-            if key in result: result[key]=float(result[key])
+            if key in result: result[key]=_coordinate_scalar(host,result[key],float)
         return result
+    if operation in ('update','unset') and hasattr(host,'direct_invocation'):
+        # The protected direct context is the authenticated local host's
+        # delegated User authority, not a scientific module identity. Use the
+        # original User owner, which preserves reserved keys and records User
+        # provenance. Registered module Jobs retain their contributor checks.
+        if len(args)!=2 or (operation=='update' and not isinstance(args[1],dict)) or (operation=='unset' and not isinstance(args[1],list)):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','Invalid direct User metadata arguments')
+        command='::GX::datasetMetadataUpdate' if operation=='update' else '::GX::datasetMetadataUnset'
+        return host.as_dict(host.call(command,host.session,*args))
     if operation in ("update", "unset", "private_update", "private_unset", "coordinate_update", "coordinate_reset") and args:
         guard = "::GX::_datasetMetadataRequireContributor" if operation in ("update", "unset") else "::GX::_datasetNamespaceRequireModuleWrite"
         host.call(guard, host.session, host.module_id, args[0])
@@ -116,7 +131,7 @@ def invoke(host, operation, args):
         return _coordinate_context(host, host.call("::GX::datasetCoordinate"+commands[operation][0], host.session, *args))
     if operation=="coordinate_inspect" and len(args)==1:
         result=host.as_dict(host.call("::GX::datasetCoordinateInspect",host.session,args[0]))
-        result["revision"]=int(result["revision"])
+        result["revision"]=_coordinate_scalar(host,result["revision"],int)
         if "context" in result:
             result["context"]=_coordinate_context(host,result["context"])
         return result
@@ -126,7 +141,7 @@ def invoke(host, operation, args):
         result=host.as_dict(host.call(*command,args[0],args[1],values,args[3] if len(args)==4 else {}))
         converted=[float(v) for v in host.as_list(result["values"])]
         result["values"]=converted[0] if shape is None else NumericArray(converted,shape)
-        result["revision"]=int(result["revision"])
+        result["revision"]=_coordinate_scalar(host,result["revision"],int)
         return result
     if operation in ("coordinate_view_range", "coordinate_snapshot_view_range") and len(args)==3:
         values,shape=_bounded_coordinate_values(args[2])
@@ -134,9 +149,9 @@ def invoke(host, operation, args):
         result=host.as_dict(host.call(*command,args[0],args[1],values))
         for key in ("canonical_range", "reference_range"):
             result[key]=NumericArray([float(v) for v in host.as_list(result[key])],[2,1])
-        result["revision"]=int(result["revision"])
+        result["revision"]=_coordinate_scalar(host,result["revision"],int)
         for key in ("view_factor", "view_pivot"):
-            result[key]=float(result[key])
+            result[key]=_coordinate_scalar(host,result[key],float)
         return result
     if operation == "private_owner" and not args:
         context = host.dataset_private_context()

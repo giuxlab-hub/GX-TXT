@@ -11,7 +11,9 @@
 #include <vector>
 #if defined(__linux__)
 #include <cerrno>
+#include <dirent.h>
 #include <fcntl.h>
+#include <sys/file.h>
 #include <sys/stat.h>
 #include <unistd.h>
 #endif
@@ -207,11 +209,114 @@ int command(ClientData, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[]) {
     }
 }
 
+int boundedCommand(ClientData, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[]) {
+    if (objc != 3) {
+        Tcl_WrongNumArgs(interp, 1, objv, "absolute_native_path max_bytes");
+        return TCL_ERROR;
+    }
+    try {
+        Tcl_WideInt limit = 0;
+        if (Tcl_GetWideIntFromObj(interp, objv[2], &limit) != TCL_OK ||
+            limit < 1 || limit > 16777280)
+            throw std::runtime_error("Bounded object capture budget must be1..16777280 bytes");
+#if defined(__linux__)
+        // Always read the descriptor. Mutable transaction staging must not
+        // infer unchanged bytes from filesystem timestamp equality alone.
+        Tcl_SetObjResult(interp, capture(interp, objv[1], static_cast<std::size_t>(limit)));
+        return TCL_OK;
+#else
+        throw std::runtime_error("Private source capture requires the supported Linux native filesystem");
+#endif
+    } catch (const std::exception &error) {
+        Tcl_SetObjResult(interp, Tcl_NewStringObj(error.what(), -1));
+        Tcl_SetErrorCode(interp, "GXTXT", "DOCUMENT", "BOUNDED_SOURCE_CAPTURE", "REFUSED", nullptr);
+        return TCL_ERROR;
+    }
+}
+
 #include "source_snapshot_cache_v1.inc"
+
+int reservedWriteCommand(ClientData, Tcl_Interp *interp, int objc, Tcl_Obj *const objv[]) {
+    if (objc != 5) {
+        Tcl_WrongNumArgs(interp, 1, objv, "absolute_native_path expected_identity bytes max_bytes");
+        return TCL_ERROR;
+    }
+    try {
+        Tcl_WideInt limit = 0;
+        if (Tcl_GetWideIntFromObj(interp, objv[4], &limit) != TCL_OK || limit < 1 || limit > 16777280)
+            throw std::runtime_error("Reserved object write budget must be1..16777280 bytes");
+        if (objv[3]->typePtr != Tcl_GetObjType("bytearray"))
+            throw std::runtime_error("Reserved object write requires an owned bytearray");
+        int length = 0;
+        const auto *bytes = Tcl_GetByteArrayFromObj(objv[3], &length);
+        if (length < 1 || length > limit)
+            throw std::runtime_error("Reserved object write exceeds its byte budget");
+#if defined(__linux__)
+        const auto name = nativePath(objv[1]);
+        auto named = namedSource(name);
+        const auto beforeName = namedStat(named, static_cast<std::size_t>(limit));
+        Descriptor fd(::openat(named.parent.get(), named.leaf.c_str(),
+                              O_WRONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK));
+        if (fd.get() < 0) throw std::runtime_error("Reserved object cannot be opened without following links");
+        struct stat before {}, after {};
+        if (::fstat(fd.get(), &before) != 0)
+            throw std::runtime_error("Reserved object descriptor cannot be inspected");
+        ordinary(before, static_cast<std::size_t>(limit));
+        if (before.st_size != 0 || !same(beforeName, before))
+            throw std::runtime_error("Reserved object must retain its empty original descriptor");
+        int fields = 0;
+        if (Tcl_DictObjSize(interp, objv[2], &fields) != TCL_OK || fields != 9)
+            throw std::runtime_error("Reserved object requires its exact nine-field identity");
+        const Tcl_WideInt values[] = {
+            wide(before.st_dev), wide(before.st_ino), wide(before.st_size),
+            wide(before.st_mode & 07777), wide(before.st_uid), wide(before.st_gid),
+            wide(before.st_nlink), nanos(before.st_mtim), nanos(before.st_ctim)
+        };
+        const char *keys[] = {"device", "inode", "size", "mode", "uid", "gid", "links", "mtime_ns", "ctime_ns"};
+        for (unsigned i = 0; i < 9; ++i) {
+            Tcl_WideInt expected = 0;
+            if (Tcl_GetWideIntFromObj(interp, snapshotField(interp, objv[2], keys[i]), &expected) != TCL_OK ||
+                expected != values[i])
+                throw std::runtime_error("Reserved object descriptor differs from its held identity");
+        }
+        // No payload write occurs until the opened descriptor is proved to be
+        // the original empty reservation. Never truncate or create a file here.
+        std::size_t written = 0;
+        for (unsigned call = 0; written < static_cast<std::size_t>(length) && call < 8192; ++call) {
+            const auto wanted = std::min<std::size_t>(65536, static_cast<std::size_t>(length) - written);
+            const auto count = ::write(fd.get(), bytes + written, wanted);
+            if (count < 0 && errno == EINTR) continue;
+            if (count <= 0) throw std::runtime_error("Reserved object descriptor write failed");
+            written += static_cast<std::size_t>(count);
+        }
+        if (written != static_cast<std::size_t>(length))
+            throw std::runtime_error("Reserved object write-call budget exceeded");
+        if (::fstat(fd.get(), &after) != 0)
+            throw std::runtime_error("Written object descriptor cannot be inspected");
+        ordinary(after, static_cast<std::size_t>(limit));
+        const auto finalName = namedStat(namedSource(name), static_cast<std::size_t>(limit));
+        if (after.st_dev != before.st_dev || after.st_ino != before.st_ino ||
+            (after.st_mode & 07777) != (before.st_mode & 07777) ||
+            after.st_uid != before.st_uid || after.st_gid != before.st_gid ||
+            after.st_nlink != before.st_nlink || after.st_size != length || !same(after, finalName))
+            throw std::runtime_error("Reserved object identity changed during its write");
+        Tcl_SetObjResult(interp, Tcl_NewWideIntObj(static_cast<Tcl_WideInt>(written)));
+        return TCL_OK;
+#else
+        throw std::runtime_error("Reserved object writes require the supported Linux native filesystem");
+#endif
+    } catch (const std::exception &error) {
+        Tcl_SetObjResult(interp, Tcl_NewStringObj(error.what(), -1));
+        Tcl_SetErrorCode(interp, "GXTXT", "DOCUMENT", "RESERVED_SOURCE_WRITE", "REFUSED", nullptr);
+        return TCL_ERROR;
+    }
+}
 }
 
 void GXDocumentSourceCaptureInit(Tcl_Interp *interp) {
     Tcl_CreateObjCommand(interp, "::GX::NativeDocument::sourceCapture", command, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "::GX::NativeDocument::boundedSourceCapture", boundedCommand, nullptr, nullptr);
+    Tcl_CreateObjCommand(interp, "::GX::NativeDocument::writeReservedSource", reservedWriteCommand, nullptr, nullptr);
     auto *cache = new SnapshotCache;
     Tcl_SetAssocData(interp, "gxtxt.document.snapshot_cache.v1", disposeSnapshotCache, cache);
     Tcl_CreateObjCommand(interp, "::GX::NativeDocument::snapshotCache", snapshotCacheCommand, cache, nullptr);

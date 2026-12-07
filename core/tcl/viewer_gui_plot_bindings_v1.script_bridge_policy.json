@@ -1,0 +1,318 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotDiscover",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads Dataset/Variable choices from the current Plot form controls and updates the actual X/Y choice widgets. This host presentation helper is not the canonical Dataset/Variable discovery operation.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotDiscover",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+        "line": 33,
+        "end_line": 44,
+        "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+        "body_sha256": "01f5c27944577f7ac3acc866fc637a0e7f824084309b7ad26c0d6474e8e02193"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 33,
+          "end_line": 44,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "body_sha256": "01f5c27944577f7ac3acc866fc637a0e7f824084309b7ad26c0d6474e8e02193",
+          "symbol": "::GX::viewerGuiDesignPlotDiscover"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 1190,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 2188,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "dict set ::GX::ViewerGui::instances $window choice_options $component $choices",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 2192,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "if {[winfo class $widget] ne {TCombobox}} {error {The component is not a public choice control}}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotBind",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Builds and binds the live Plot component from its declared form values, enforcing Viewer source/History guards and updating its widgets/bindings. Those GUI component and History lifetimes are additional to the scientific Plot spec contract.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotBind",
+      "owner_signature": "window component form {selection {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+        "line": 45,
+        "end_line": 96,
+        "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+        "body_sha256": "2f7f76abc6f1aaedd6389e5e3af86ab28c1ecfe8bd1f890c78c155eb028d337d"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 45,
+          "end_line": 96,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "body_sha256": "2f7f76abc6f1aaedd6389e5e3af86ab28c1ecfe8bd1f890c78c155eb028d337d",
+          "symbol": "::GX::viewerGuiDesignPlotBind"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 74,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "if {![dict get $::GX::ViewerGui::instances $window restoring] && [dict exists $::GX::ScientificHistory::viewers $window] && ![scientificHistoryViewerPrepareEdit $window]} {return -code error -errorcode {GX HISTORY EDIT_CANCELLED} {Plot binding cancelled before changing the waveform}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 79,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set restoring [dict get $::GX::ViewerGui::instances $window restoring]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 80,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "dict set ::GX::ViewerGui::instances $window restoring 1",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 87,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "} finally {dict set ::GX::ViewerGui::instances $window restoring $restoring}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotProbe",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the actual Plot widget, performs a display-coordinate widgetHit and joins it with that instance canonical binding. Pixel coordinates and widget ownership are host presentation context, not Dataset row selectors.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotProbe",
+      "owner_signature": "window component x y",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+        "line": 178,
+        "end_line": 199,
+        "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+        "body_sha256": "fcebad8b5130672f6ecdb9b5aad8f808d2d35b74c78197d2851ab93dd56da351"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 178,
+          "end_line": 199,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "body_sha256": "fcebad8b5130672f6ecdb9b5aad8f808d2d35b74c78197d2851ab93dd56da351",
+          "symbol": "::GX::viewerGuiDesignPlotProbe"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 180,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component].plot",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 183,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set spec [dict get $::GX::ViewerGui::instances $window bindings $component spec]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotCursor",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Uses the live Plot widget hit and applies cursor annotations to the host component binding. Its display coordinates, rendered viewport and GUI annotation lifetime cannot be serialized as a worker-only scientific operation.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotCursor",
+      "owner_signature": "window component x y",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+        "line": 167,
+        "end_line": 173,
+        "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+        "body_sha256": "d5b720479a6bdc81dd2ef00e1164687dd5e18cd7f9b4734a56f7f05df7dbc05b"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 167,
+          "end_line": 173,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "body_sha256": "d5b720479a6bdc81dd2ef00e1164687dd5e18cd7f9b4734a56f7f05df7dbc05b",
+          "symbol": "::GX::viewerGuiDesignPlotCursor"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 136,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 157,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set plot [dict get $::GX::ViewerGui::instances $window widgets $component].plot",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 79,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set restoring [dict get $::GX::ViewerGui::instances $window restoring]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 80,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "dict set ::GX::ViewerGui::instances $window restoring 1",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 87,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "} finally {dict set ::GX::ViewerGui::instances $window restoring $restoring}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignPlotCursorClear",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Clears cursor annotations through the Plot binding stored in the live Viewer component. The operation mutates that host presentation lifetime rather than an inert standalone Plot specification.",
+      "owner_symbol": "::GX::viewerGuiDesignPlotCursorClear",
+      "owner_signature": "window component",
+      "source": {
+        "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+        "line": 174,
+        "end_line": 177,
+        "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+        "body_sha256": "8010bd07844c7af93163a641557261850ac563d16a486fe616331aa02182aab5"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 174,
+          "end_line": 177,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "body_sha256": "8010bd07844c7af93163a641557261850ac563d16a486fe616331aa02182aab5",
+          "symbol": "::GX::viewerGuiDesignPlotCursorClear"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 136,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 157,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set plot [dict get $::GX::ViewerGui::instances $window widgets $component].plot",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 79,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "set restoring [dict get $::GX::ViewerGui::instances $window restoring]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 80,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "dict set ::GX::ViewerGui::instances $window restoring 1",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_plot_bindings_v1.tcl",
+          "line": 87,
+          "sha256": "109545e203eca0e98bc5a1fd2721e611bd375ce52eb885c7c5c5ede54449bbec",
+          "source_text": "} finally {dict set ::GX::ViewerGui::instances $window restoring $restoring}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

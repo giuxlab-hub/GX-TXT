@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_plot_bindings_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Canonical Dataset selection delegates all rendering and units to Plot v4.
 source [file join [file dirname [info script]] viewer_gui_plot_series_v1.tcl]
 proc ::GX::_viewerGuiPlotForm {window form} {

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_viewport_host_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Tk chrome is a sibling of the geometry canvas. Placement never touches Native
 # view state; semantic anchors are resolved only in device/widget coordinates.
@@ -588,6 +589,8 @@ proc ::GX::native2DViewportGlyph {name {size 22} {color #23344a}} {
         refresh {{17 6 13 3} {13 3 7 3} {7 3 3 8} {3 8 3 14} {3 14 8 19} {8 19 15 19} {15 19 19 14} {17 2 17 7} {17 7 12 7}}
         open {{3 8 10 8} {3 8 3 20} {3 20 16 20} {16 20 16 13} {9 13 20 2} {13 2 20 2} {20 2 20 9}}
         select {{4 2 4 19} {4 2 17 13} {4 19 9 14} {9 14 13 21} {13 21 16 19} {16 19 12 13} {12 13 17 13}}
+        padlock_closed {{5 10 5 20} {5 20 17 20} {17 20 17 10} {17 10 5 10} {8 10 8 5} {8 5 10 3} {10 3 13 3} {13 3 15 5} {15 5 15 10} {11 14 11 16}}
+        padlock_open {{5 10 5 20} {5 20 17 20} {17 20 17 10} {17 10 5 10} {8 10 8 5} {8 5 10 3} {10 3 13 3} {13 3 15 5} {15 5 15 7} {11 14 11 16}}
         roi_rectangle {{3 5 19 5} {19 5 19 17} {19 17 3 17} {3 17 3 5} {2 4 5 4} {17 18 20 18}}
         roi_polygon {{3 16 6 4} {6 4 17 3} {17 3 20 13} {20 13 12 19} {12 19 3 16} {6 3 6 6} {2 15 5 15}}
         rotate {{4 12 4 8} {4 8 8 4} {8 4 14 4} {14 4 18 8} {18 8 18 15} {18 15 14 19} {14 19 8 19} {3 6 4 12} {4 12 9 10}}

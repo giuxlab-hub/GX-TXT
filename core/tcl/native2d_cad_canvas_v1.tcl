@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_cad_canvas_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Embedded interaction owner in NATIVE2D_API_v1. Scientific state belongs to C;
 # domains admit edits and record them through their existing Document/History.

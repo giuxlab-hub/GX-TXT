@@ -18,7 +18,7 @@ REGISTRATION = {
         "begin": {"name": "begin", "summary": "Prepare and open a managed Dataset writer", "argument_convention": "publication definition struct", "result_convention": "opaque writer token"},
         "declare_dimension": {"name": "declare_dimension", "summary": "Declare a Dataset dimension", "argument_convention": "writer, dimension_id, size, options struct", "result_convention": "empty string"},
         "declare_variable": {"name": "declare_variable", "summary": "Declare a stable Dataset variable", "argument_convention": "writer, variable_id, schema struct", "result_convention": "empty string"},
-        "write_variable": {"name": "write_variable", "summary": "Write a declared variable", "argument_convention": "writer, variable_id, values, shape", "result_convention": "empty string"},
+        "write_variable": {"name": "write_variable", "summary": "Write a declared variable", "argument_convention": "writer, variable_id, values, optional shape (empty defaults to declared shape)", "result_convention": "empty string"},
         "append": {"name": "append", "summary": "Append one bounded table chunk", "argument_convention": "writer, dimension_id, variable data struct", "result_convention": "empty string"},
         "finalize": {"name": "finalize", "summary": "Commit the managed Dataset", "argument_convention": "writer", "result_convention": "publication result struct"},
         "abort": {"name": "abort", "summary": "Abort a staged Dataset writer", "argument_convention": "writer", "result_convention": "empty string"},
@@ -51,6 +51,7 @@ for _name, _fields in _ARGUMENTS.items():
     REGISTRATION["operations"][_name]["arguments"] = [
         {"name": name, "kind": kind, "required": True} for name, kind in _fields]
     REGISTRATION["operations"][_name]["result_contract"] = REGISTRATION["operations"][_name]["result_convention"]
+REGISTRATION["operations"]["write_variable"]["arguments"][-1]["required"] = False
 
 
 def _writers(host):
@@ -172,9 +173,15 @@ def invoke(host, operation, args):
     if operation == "declare_variable" and len(args) == 3 and isinstance(args[2], dict):
         host.call("::GX::datasetPublicationV2DeclareVariable", writer, args[1], args[2])
         return ""
-    if operation == "write_variable" and len(args) == 4:
+    if operation == "write_variable" and len(args) in (3, 4):
+        shape = args[3] if len(args) == 4 else ""
+        # Use the same Tcl-empty contract as the original owner. In particular,
+        # null remains invalid, while empty numeric/cell arrays encode empty.
+        if int(host.call("string", "length", shape)) == 0:
+            shape = [int(size) for size in host.as_list(host.call(
+                "::GX::_datasetPublicationV2DeclaredWriteShape", writer, args[1]))]
         with _resources(host,writer) as transport:
-            host.call("::GX::datasetPublicationV2WriteVariable", writer, args[1], _binary(args[2], args[3], **transport), args[3])
+            host.call("::GX::datasetPublicationV2WriteVariable", writer, args[1], _binary(args[2], shape, **transport), shape)
         return ""
     if operation == "append" and len(args) == 3 and isinstance(args[2], dict):
         with _resources(host,writer) as transport:

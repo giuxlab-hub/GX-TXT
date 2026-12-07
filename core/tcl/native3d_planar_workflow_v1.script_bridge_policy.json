@@ -1,0 +1,736 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_planar_workflow_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_api_info",
+      "owner_symbol": "::GX::native3DPlanarApiInfo",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 5,
+        "end_line": 7,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+        "owner_symbol": "::GX::native3DPlanarApiInfo"
+      },
+      "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Copies actual planar owner metadata with typed operation/mode lists and numeric limits. Discovery has no desktop/native render requirement and does not execute Create/Show/Focus.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_api_info",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 9,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_api_info\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_create",
+      "owner_symbol": "::GX::native3DPlanarCreate",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 33,
+        "end_line": 106,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "51ea4cc253f1f60002d4cbfc30bfad6446b10605b694d058f90ff8ff46d7c026",
+        "owner_symbol": "::GX::native3DPlanarCreate"
+      },
+      "body_sha256": "51ea4cc253f1f60002d4cbfc30bfad6446b10605b694d058f90ff8ff46d7c026",
+      "decision": "HOST_ONLY",
+      "reason": "This complete workflow imports an unrestricted host sourcePath and mutates the modern Viewer scene/layers, then unconditionally invokes native3DPlanarShow and captures a rendered reference raster. It owns desktop rollback/restoration as well as numeric preparation; its full source interface is not a bounded headless value operation. Existing numerical profile/section/projection routes remain callable through execution-owned scenes and Resources.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_edit_accept",
+      "owner_symbol": "::GX::native3DPlanarEditAccept",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 193,
+        "end_line": 245,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+        "owner_symbol": "::GX::native3DPlanarEditAccept"
+      },
+      "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Requires this execution's existing owner edit token and bounded retained definitions. The existing Native2D kernel validates/samples each definition, existing Native3D creates the profile/view Resource and the same Document owner revalidates source hash/unit/revision/Session after derivation before one checkpoint. Failure keeps the edit open and original revision. The adapter implements shape transport only, not section/profile mathematics.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_accept",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 12,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_accept\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 193,
+            "end_line": 245,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+            "owner_symbol": "::GX::native3DPlanarEditAccept"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_edit_begin",
+      "owner_symbol": "::GX::native3DPlanarEditBegin",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 175,
+        "end_line": 186,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+        "owner_symbol": "::GX::native3DPlanarEditBegin"
+      },
+      "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Captures the current canonical planar Document generation/revision/SHA/Session and prepared mode in the existing owner edit context. The adapter records the opaque edit token per execution, strips the authority-side Session token and returns explicit typed editable definitions/presentation plus inert original payload text; it does not open a widget.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_begin",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 10,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_begin\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 175,
+            "end_line": 186,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+            "owner_symbol": "::GX::native3DPlanarEditBegin"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_edit_cancel",
+      "owner_symbol": "::GX::native3DPlanarEditCancel",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 187,
+        "end_line": 192,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+        "owner_symbol": "::GX::native3DPlanarEditCancel"
+      },
+      "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Closes only this execution's existing planar edit token through the same owner, including stale drafts. It performs no scientific Document commit, layer mutation or desktop operation; remaining tokens are cancelled at execution cleanup.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_cancel",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 11,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_cancel\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 187,
+            "end_line": 192,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+            "owner_symbol": "::GX::native3DPlanarEditCancel"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_list",
+      "owner_symbol": "::GX::native3DPlanarList",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 30,
+        "end_line": 32,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+        "owner_symbol": "::GX::native3DPlanarList"
+      },
+      "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Lists canonical persisted planar workflow metadata through the existing Document owner. Listing neither reconstructs Viewer layers nor starts a render; extension list is the same source owner alias.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_list",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 9,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_list\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 30,
+            "end_line": 32,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+            "owner_symbol": "::GX::native3DPlanarList"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "planar_show",
+      "owner_symbol": "::GX::native3DPlanarShow",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 120,
+        "end_line": 146,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "ef10b0566c841ad947d118bed8f52a28986eae0ff441c5a907214b08709c4c55",
+        "owner_symbol": "::GX::native3DPlanarShow"
+      },
+      "body_sha256": "ef10b0566c841ad947d118bed8f52a28986eae0ff441c5a907214b08709c4c55",
+      "decision": "HOST_ONLY",
+      "reason": "Reconstructs modern Viewer artifacts/layers from a persisted workflow, opens the Viewer and configures the owning host callbacks and display. The complete operation changes the actual desktop scene. Canonical list/edit/read/numerical routes do not require that desktop operation and are separately admitted.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "create",
+      "owner_symbol": "::GX::native3DPlanarCreate",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 33,
+        "end_line": 106,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "51ea4cc253f1f60002d4cbfc30bfad6446b10605b694d058f90ff8ff46d7c026",
+        "owner_symbol": "::GX::native3DPlanarCreate"
+      },
+      "body_sha256": "51ea4cc253f1f60002d4cbfc30bfad6446b10605b694d058f90ff8ff46d7c026",
+      "decision": "HOST_ONLY",
+      "reason": "This complete workflow imports an unrestricted host sourcePath and mutates the modern Viewer scene/layers, then unconditionally invokes native3DPlanarShow and captures a rendered reference raster. It owns desktop rollback/restoration as well as numeric preparation; its full source interface is not a bounded headless value operation. Existing numerical profile/section/projection routes remain callable through execution-owned scenes and Resources.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_create",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "list",
+      "owner_symbol": "::GX::native3DPlanarList",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 30,
+        "end_line": 32,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+        "owner_symbol": "::GX::native3DPlanarList"
+      },
+      "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Lists canonical persisted planar workflow metadata through the existing Document owner. Listing neither reconstructs Viewer layers nor starts a render; extension list is the same source owner alias.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_list",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 9,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_list\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 30,
+            "end_line": 32,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "46919f3e65047d12f5d803fbedf208b18c892877cff22d2c4df52323987a1bf6",
+            "owner_symbol": "::GX::native3DPlanarList"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_list",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      },
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "show",
+      "owner_symbol": "::GX::native3DPlanarShow",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 120,
+        "end_line": 146,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "ef10b0566c841ad947d118bed8f52a28986eae0ff441c5a907214b08709c4c55",
+        "owner_symbol": "::GX::native3DPlanarShow"
+      },
+      "body_sha256": "ef10b0566c841ad947d118bed8f52a28986eae0ff441c5a907214b08709c4c55",
+      "decision": "HOST_ONLY",
+      "reason": "Reconstructs modern Viewer artifacts/layers from a persisted workflow, opens the Viewer and configures the owning host callbacks and display. The complete operation changes the actual desktop scene. Canonical list/edit/read/numerical routes do not require that desktop operation and are separately admitted.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_show",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "focus",
+      "owner_symbol": "::GX::native3DPlanarFocus",
+      "source": {
+        "path": "core/tcl/native3d_planar_gui_v1.tcl",
+        "line": 62,
+        "end_line": 72,
+        "sha256": "25054beed78a2d4ded34bc5c603b0e2e70a4dfe677db94bfb244970dd22baa56",
+        "body_sha256": "f6f469b0f46115ac740b306f1dcf899537e4ca37f61c4dafdccfd5c5803b3434",
+        "owner_symbol": "::GX::native3DPlanarFocus"
+      },
+      "body_sha256": "f6f469b0f46115ac740b306f1dcf899537e4ca37f61c4dafdccfd5c5803b3434",
+      "decision": "HOST_ONLY",
+      "reason": "Requires the currently active visible modern Viewer and a visible saved layer, invokes native focus_logical into a temporary image, then calls displayNativePng on the owning Tk presentation. This is actual focus/display authority, not a data-only contour query; numerical profile Resource queries remain separately callable.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "edit_begin",
+      "owner_symbol": "::GX::native3DPlanarEditBegin",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 175,
+        "end_line": 186,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+        "owner_symbol": "::GX::native3DPlanarEditBegin"
+      },
+      "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Captures the current canonical planar Document generation/revision/SHA/Session and prepared mode in the existing owner edit context. The adapter records the opaque edit token per execution, strips the authority-side Session token and returns explicit typed editable definitions/presentation plus inert original payload text; it does not open a widget.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_begin",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 10,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_begin\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 175,
+            "end_line": 186,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "f43d8178b9f2df34933f868b0772c4ccc35ac95281a916ad0475428aad8afc2a",
+            "owner_symbol": "::GX::native3DPlanarEditBegin"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_edit_begin",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      },
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "edit_accept",
+      "owner_symbol": "::GX::native3DPlanarEditAccept",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 193,
+        "end_line": 245,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+        "owner_symbol": "::GX::native3DPlanarEditAccept"
+      },
+      "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Requires this execution's existing owner edit token and bounded retained definitions. The existing Native2D kernel validates/samples each definition, existing Native3D creates the profile/view Resource and the same Document owner revalidates source hash/unit/revision/Session after derivation before one checkpoint. Failure keeps the edit open and original revision. The adapter implements shape transport only, not section/profile mathematics.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_accept",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 12,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_accept\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 193,
+            "end_line": 245,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "42582423c6331be60932e6bca11e908bbb064f3ae38f9eba583a0cc79cee6467",
+            "owner_symbol": "::GX::native3DPlanarEditAccept"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_edit_accept",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      },
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "edit_cancel",
+      "owner_symbol": "::GX::native3DPlanarEditCancel",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 187,
+        "end_line": 192,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+        "owner_symbol": "::GX::native3DPlanarEditCancel"
+      },
+      "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Closes only this execution's existing planar edit token through the same owner, including stale drafts. It performs no scientific Document commit, layer mutation or desktop operation; remaining tokens are cancelled at execution cleanup.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "planar_edit_cancel",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 11,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"planar_edit_cancel\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 187,
+            "end_line": 192,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "076f0c326fa878737591590f0a7d330fa7450e53b2eb0e08e1c6848f36486318",
+            "owner_symbol": "::GX::native3DPlanarEditCancel"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "source_alias": {
+        "canonical_operation": "planar_edit_cancel",
+        "evidence": [
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 5,
+            "end_line": 7,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "9f73c691f8735848146cf32b002cfc6be964066817bb889ac2e07337448c3d5d",
+            "owner_symbol": "::GX::native3DPlanarApiInfo"
+          },
+          {
+            "path": "docs/api/NATIVE_3D_GEOMETRY_API_v1.md",
+            "line": 242,
+            "sha256": "565369af03333aaef3f0ec97f6eb74c59eea61c835a9f056ac11b80db54fa2d8",
+            "match": "### Integrated owner workflow"
+          }
+        ]
+      },
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "origin_receipt",
+      "owner_symbol": "::GX::native3DPlanarOriginReceipt",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 249,
+        "end_line": 256,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "5246d31a5c08025791d7dbae72417da76978522f75c85b6f496c7595c1c24c27",
+        "owner_symbol": "::GX::native3DPlanarOriginReceipt"
+      },
+      "body_sha256": "5246d31a5c08025791d7dbae72417da76978522f75c85b6f496c7595c1c24c27",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns the actual registered Workbench Document/object Resource identity, generation/revision/SHA/unit and Session origin after current Resource validation. It is a copied provenance/lifetime receipt, not permission to mutate an arbitrary Workspace or an active GUI context.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "origin_receipt",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 13,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"origin_receipt\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 249,
+            "end_line": 256,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "5246d31a5c08025791d7dbae72417da76978522f75c85b6f496c7595c1c24c27",
+            "owner_symbol": "::GX::native3DPlanarOriginReceipt"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "origin_validate",
+      "owner_symbol": "::GX::native3DPlanarOriginValidate",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 257,
+        "end_line": 264,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "4fde2d8ad25994e8281598745404c9c18eeb0c7f644abb28d0daec8e568a29eb",
+        "owner_symbol": "::GX::native3DPlanarOriginValidate"
+      },
+      "body_sha256": "4fde2d8ad25994e8281598745404c9c18eeb0c7f644abb28d0daec8e568a29eb",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Verifies the existing receipt against current Session origin, Workbench owner generation/revision/SHA, object geometry SHA and physical unit. The returned scientific payload uses the existing Workbench workspaceEncode codec and existing native Workspace kind/value transport, retaining managed Resource kinds rather than erasing them into JSON. Validation itself invokes no render or destination mutation.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_geometry",
+        "operation": "origin_validate",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 13,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"origin_validate\""
+          },
+          {
+            "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+            "line": 257,
+            "end_line": 264,
+            "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+            "body_sha256": "4fde2d8ad25994e8281598745404c9c18eeb0c7f644abb28d0daec8e568a29eb",
+            "owner_symbol": "::GX::native3DPlanarOriginValidate"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_source_continuity": "api_policy/native/NATIVE3D_SOURCE_CONTINUITY.json; prior actual science receipt remains tied to frozen1760fa5; current handlers AST-identical"
+    },
+    {
+      "api_id": "NATIVE_3D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "origin_commit",
+      "owner_symbol": "::GX::native3DPlanarOriginCommit",
+      "source": {
+        "path": "core/tcl/native3d_planar_workflow_v1.tcl",
+        "line": 265,
+        "end_line": 271,
+        "sha256": "85276f7b46c903b08ec430855bfcff5517577d25b5557ebd6f092b8ade6a4e2f",
+        "body_sha256": "7ffdb2ae6c6723ba16b158971c7b6584e2f6ce855e00c4b2c4a26637bb96ce0a",
+        "owner_symbol": "::GX::native3DPlanarOriginCommit"
+      },
+      "body_sha256": "7ffdb2ae6c6723ba16b158971c7b6584e2f6ce855e00c4b2c4a26637bb96ce0a",
+      "decision": "HOST_ONLY",
+      "reason": "The complete planar-return route activates the originating Workbench destination, copies accepted Resources into its canonical model and commits through its scientific History owner, then unconditionally rerenders and restores the desktop host. Its idempotent retry also reactivates/restores the GUI. This full coupled destination/desktop workflow requires the existing Workbench host; origin receipt/validation and planar acceptance remain separately callable and are not excluded.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_planar_return.tcl",
+          "line": 116,
+          "end_line": 157,
+          "sha256": "c35ab3df4a6c0752331104d9ed31c594c39919609d83be8ad1fa15511415d1dd",
+          "body_sha256": "15d7297510456cb705a218091252b8dc4cd2b99ad658fcd5f7fb904a9e9eae4c",
+          "owner_symbol": "::GX::Workbench3D::planarAcceptResult"
+        }
+      ]
+    }
+  ]
+}

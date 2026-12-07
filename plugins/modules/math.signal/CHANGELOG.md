@@ -1,3 +1,7 @@
+# DEV112 P012
+
+- Discrete Signal step, impulse and driven responses now use the declared sample period for real transfer-function, zero-pole-gain and state-space models. The discrete impulse uses the same unit sample as the complex response. Continuous impulse results include the direct-feedthrough coefficient separately from the regular waveform.
+
 # 1.5.0 — Debian dev106
 
 Unified public source/document, managed execution and scientific Viewer integration. See the module manual and dev106 acceptance ledger for exact tested scope and remaining limits.

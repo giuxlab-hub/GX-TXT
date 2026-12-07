@@ -1,5 +1,30 @@
 # CORE Script Job API v1
 
+`::GX::scriptJobPolicyRead` is the original fixed no-argument getter for the
+selected LOCAL Supervisor. It returns schema `gxtxt.job_policy.v1`, `configured`
+boolean, `origin` (`configured` or `owner_default`), the existing seven positive
+integer `policy` fields and `policy_sha256` over canonical owner policy JSON.
+For example, `dict get [::GX::scriptJobPolicyRead] policy temp_mib` reads the
+actual per-Job temporary MiB policy. The existing shared
+`SCRIPT_JOB_API_v1`/`script_job` provider exposes zero-argument `policy_read` in
+the same admitted LOCAL runtime context, with the complete original five-field
+shape and typed boolean/seven-integer policy. Python and Octave use the same
+original Tcl owner. The caller cannot select a root, field, Job or remote target.
+The path-taking Python helper `read_policy_root(root)` remains a distinct raw
+host interface; no arbitrary-path alias is exported.
+The CLI `policy_read` runs before root/DB initialization and accepts no overrides.
+Missing root/DB uses the single original-owner default without creating storage;
+an invalid existing journal refuses rather than silently choosing defaults.
+The original SELECT runs through SQLite `mode=ro`, honoring committed WAL data.
+SQLite may create transient WAL/SHM bookkeeping for an EXISTING WAL-mode DB;
+no database/schema/settings initialization or policy mutation occurs. This is
+not a filesystem-zero-write promise. Root/database ownership, aliases and physical
+replacement are checked. Policy/fingerprint is a read-time snapshot, not an
+admission CAS, reservation lease or guarantee about later launch policy/quota.
+A local policy cannot attest a remote target budget; image-provider remote/auto
+admission requires its original owner capability or must refuse, never fall back
+to local limits. Existing legacy input/output caps and guardian authority remain.
+
 Registered Python/Octave Projects freeze and verify the entire admitted source
 tree. Job `source_sha256` is the composite Project SHA; `entrypoint_sha256` records
 the entrypoint bytes separately. Historical inspection verifies every manifest
@@ -423,3 +448,39 @@ cancels the existing managed request. Scientific calculations retain their
 asynchronous Job lifecycle. This host helper is not arbitrary C++ dispatch;
 installed Viewer startup/events execute the distributed compiled binary and
 never run a development compiler or linker.
+
+## Common scripting management
+
+See [COMMON_SCRIPT_MANAGEMENT_v1.md](COMMON_SCRIPT_MANAGEMENT_v1.md) and the shared machine-readable `core/contracts/common_script_management_v1.json`. Both original editors reference this same versioned contract. Existing operations remain compatible.
+
+## Host-owned tracked channel progress
+
+Tracked framework continuations use the original ScriptJob request table,
+process, pipe, deadlines and cancellation owner. The host metadata wait services
+only that request. It does not enter a Tk event loop or dispatch unrelated
+callbacks. Ordinary public ScriptJob submissions and MCP protocol negotiation
+retain their existing contracts.
+
+On Unix Tcl 8.6, a separate prebuilt CORE leaf
+`core/tcl/bin/gxtxt_script_job_channel_service.so` supports bounded nonblocking
+progress of the original pipe's queued stdin. Trusted framework bootstrap loads
+it before credentials or execution payloads. It is not a Script Bridge operation
+and supplies no process creation, arbitrary channel selection, payload argument
+or ownership transfer. The owner verifies and temporarily disarms its exact
+writable script handler before a zero-timeout writable-only poll/notification.
+The deferred EOF phase ends only after Tcl's final background-flush settlement;
+zero queued bytes alone do not prove that EOF has been delivered.
+
+A missing or incompatible leaf produces a precise tracked-channel capability
+error for operations that require it. The existing protected-send library,
+credential-loader pins, protected-send 64 KiB limit and authentication rules
+are unchanged. The leaf is an additional CORE library, not a replacement for
+those interfaces. No rendering library is involved.
+
+Public callable invocation and callable result receipts each retain their
+1 MiB bound. The private completed-result observer permits an independently
+bounded combined descriptor (8 MiB raw, 16 MiB wire); full scientific results
+remain managed typed Document Resources. Workspace depth, byte and node limits
+remain authoritative. A completed computation can therefore be retained as an
+artifact while a larger Preview import is refused. Completion never implies
+that a Preview was imported, accepted or published.

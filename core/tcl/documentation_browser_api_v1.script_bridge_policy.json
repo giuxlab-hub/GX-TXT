@@ -1,0 +1,173 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/documentation_browser_api_v1.tcl",
+  "purpose": "Three registered fixed original-owner data/metadata aliases; source annotations grant no additional authority.",
+  "operations": [
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserResolve",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The fixed shared-registry alias invokes the original public owner with positional string argument; original owner errors/checks retained. No host filesystem paths or asset authority transported; source content remains existing read(id) operation",
+      "owner_symbol": "::GX::documentationBrowserResolve",
+      "owner_signature": "id",
+      "source": {
+        "line": 108,
+        "end_line": 136,
+        "body_sha256": "2b966e6dfef8f841d56b3e7124f7534a595b403ebc60b9b1d8192fbd9a9ba955",
+        "path": "core/tcl/documentation_browser_api_v1.tcl",
+        "sha256": "c2aec3ba73d2be15246bedae786e1c354dd80534e2db4745d070ba2479171419"
+      },
+      "body_sha256": "2b966e6dfef8f841d56b3e7124f7534a595b403ebc60b9b1d8192fbd9a9ba955",
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "resolve",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 136,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a",
+          "match": "\"resolve\": ("
+        },
+        "full_raw_equivalence": false,
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "string",
+            "required": true
+          }
+        ]
+      },
+      "qualification": "Author actual configured Python/Octave at immutable source 817fe4883383c9d9c26624cb5a4fecdf8ee90570; complete closed DTO and actual owner errors, real installed HTML package/hash, separate twelve-call public-wire manifest/source drift refusal/restoration and fresh-context module removal. No GUI, Supervisor admission, generic C++ or independent/current-final-source acceptance.",
+      "runtime_evidence": {
+        "path": "evidence/doc_browser_data_check02/repaired01/RECEIPT.json",
+        "sha256": "2236d64b4853ab7767c0951ba6fe076d3fb88ad2f964fb3389691985c8b9520c",
+        "reference_purpose": "AUTHOR_ACTUAL_CONFIGURED_CLIENT_RECEIPT_NOT_CURRENT_SOURCE_OR_INDEPENDENT_APPROVAL"
+      }
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserModuleTutorials",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The fixed shared-registry alias invokes the original public owner with positional string argument; original owner errors/checks retained. Only original host path removed; all six existing public metadata fields/order preserved",
+      "owner_symbol": "::GX::documentationBrowserModuleTutorials",
+      "owner_signature": "module",
+      "source": {
+        "line": 137,
+        "end_line": 143,
+        "body_sha256": "4c5e35b95f81433959ed8b444fa481df69ce385318cde3c35a8b3a82b1ddbad9",
+        "path": "core/tcl/documentation_browser_api_v1.tcl",
+        "sha256": "c2aec3ba73d2be15246bedae786e1c354dd80534e2db4745d070ba2479171419"
+      },
+      "body_sha256": "4c5e35b95f81433959ed8b444fa481df69ce385318cde3c35a8b3a82b1ddbad9",
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "module_tutorials",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 137,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a",
+          "match": "\"module_tutorials\": ("
+        },
+        "full_raw_equivalence": false,
+        "arguments": [
+          {
+            "name": "module_id",
+            "kind": "string",
+            "required": true
+          }
+        ]
+      },
+      "qualification": "Author actual configured Python/Octave at immutable source 817fe4883383c9d9c26624cb5a4fecdf8ee90570; complete closed DTO and actual owner errors, real installed HTML package/hash, separate twelve-call public-wire manifest/source drift refusal/restoration and fresh-context module removal. No GUI, Supervisor admission, generic C++ or independent/current-final-source acceptance.",
+      "runtime_evidence": {
+        "path": "evidence/doc_browser_data_check02/repaired01/RECEIPT.json",
+        "sha256": "2236d64b4853ab7767c0951ba6fe076d3fb88ad2f964fb3389691985c8b9520c",
+        "reference_purpose": "AUTHOR_ACTUAL_CONFIGURED_CLIENT_RECEIPT_NOT_CURRENT_SOURCE_OR_INDEPENDENT_APPROVAL"
+      }
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserApiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original no-argument metadata owner returns fixed contract fields only; the existing family api_info alias preserves api_name, integer api_version, source and all eight ordered host_operations. These names declare owner interfaces, not Script GUI grants.",
+      "owner_symbol": "::GX::documentationBrowserApiInfo",
+      "owner_signature": "",
+      "source": {
+        "line": 13,
+        "end_line": 15,
+        "body_sha256": "0513431d7cd65017a8647b7867196ec869d72895a1693b13f4cea76be4c6345a",
+        "path": "core/tcl/documentation_browser_api_v1.tcl",
+        "sha256": "c2aec3ba73d2be15246bedae786e1c354dd80534e2db4745d070ba2479171419"
+      },
+      "body_sha256": "0513431d7cd65017a8647b7867196ec869d72895a1693b13f4cea76be4c6345a",
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "api_info",
+        "arguments": [],
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 133,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a",
+          "match": "\"api_info\": ("
+        },
+        "full_raw_equivalence": false,
+        "value_profile": "All four original fixed metadata fields and complete ordered eight-name list; no built-in registry introspection substitution or host/UI authority."
+      },
+      "runtime_evidence": {
+        "path": "evidence/doc_browser_info3/repaired02_alias_controls/RECEIPT.json",
+        "sha256": "38f10f3bbe24a54972c771145ace925d76fc930bc9069cfae44adacbe92bdae4",
+        "reference_purpose": "AUTHOR_ACTUAL_CONFIGURED_CLIENT_RECEIPT_NOT_CURRENT_SOURCE_OR_INDEPENDENT_APPROVAL"
+      },
+      "qualification": "Additional Getter37 metadata profile beyond the original eight host operation profiles. Actual configured Python/Octave original-owner equality and strict-arity/unknown-host-action refusals; small resolve DTO/list/read/empty-tutorial controls at this same binding. Final common-source/native/C++/independent qualification pending."
+    },
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserRefresh",
+      "owner_symbol": "::GX::documentationBrowserRefresh",
+      "owner_signature": "",
+      "source": {
+        "path": "core/tcl/documentation_browser_api_v1.tcl",
+        "line": 145,
+        "sha256": "c2aec3ba73d2be15246bedae786e1c354dd80534e2db4745d070ba2479171419",
+        "body_sha256": "628b3707b9315b1073d496bca69a154f59411efd83af4771146e41cb68fb2afb"
+      },
+      "body_sha256": "628b3707b9315b1073d496bca69a154f59411efd83af4771146e41cb68fb2afb",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Refresh rebuilds only this interpreter installed documentation descriptor index using fixed framework documentation/module sources. It returns document IDs and updates in-memory index state, without opening GUI or touching scientific Sessions. An adapter must bound the complete result and expose no raw installed file paths; this is not arbitrary filesystem traversal. Original private stateless Host probe passed:606 index IDs, public metadata identity; actual default registration contains only list/read. Direct registered list/read adapter behavior separately passed606 path-free records/about text/unknown-ID refusal. These are binding/source behavior proofs, not admission into the intentionally narrow scientific_presentation CORE profile. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Original CORE raw operation; existing registered provider is documentation_browser. Add exact raw-named operation on that existing provider; policy records explicit alternative, not CORE raw alias.",
+      "raw_contract_scope": "Original formals: no arguments. Rebuilds this interpreter's original documentation entry/index state from the installed framework documentation and loaded descriptor catalogs, invokes the original package index refresh, and returns the original ordered document ID list. The raw owner imposes no explicit 8192-ID, 1024-byte-per-ID or 4 MiB combined-ID limit. Original installed-source resolution/indexing errors and effects remain unchanged; the result is IDs, not entry descriptors.",
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "documentationBrowserRefresh",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "sha256": "19ef0df2b2e14d5bb36b1df699af78ff583fd865828ddf6cbe7378aa65dcd026"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2033",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required.",
+      "typed_projection_scope": "Typed adapter profile: no arguments; calls the original refresh and returns every ordered ID as text, with at most 8192 IDs, 1024 UTF-8 bytes per ID and 4 MiB combined ID text. Excess results are refused, never truncated; no descriptor paths are projected. This bounded documentation_browser provider alternative does not close the broader raw CORE alias contract."
+    }
+  ],
+  "qualification": "Six GUI rows remain separately source-scoped; two closed pathless DTO aliases plus one original fixed metadata getter. The metadata profile is additional to the original eight host-operation list. No full raw host authority, GUI behavior or final independent acceptance is claimed."
+}

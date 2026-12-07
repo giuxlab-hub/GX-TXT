@@ -1,0 +1,454 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_catalog_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCatalogRefresh",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the declared live Library form controls and stores its current page/selection/request state in ViewerGui::instances while updating widgets. It is host catalog presentation rather than the underlying Library Manager registry query.",
+      "owner_symbol": "::GX::viewerGuiDesignCatalogRefresh",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 384,
+        "end_line": 401,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "89e49e650422c138b9b33f22297b6e7da47a8b2c9e173ecd1e44772cf58669c4"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 384,
+          "end_line": 401,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "89e49e650422c138b9b33f22297b6e7da47a8b2c9e173ecd1e44772cf58669c4",
+          "symbol": "::GX::viewerGuiDesignCatalogRefresh"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 227,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "dict set ::GX::ViewerGui::instances $window catalogs $form $state",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCatalogInspect",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Uses the actual catalog listbox selection to resolve a Library and update its live form capabilities/request state. The raw widget selection and form callback lifetime are not portable Library identity arguments.",
+      "owner_symbol": "::GX::viewerGuiDesignCatalogInspect",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 402,
+        "end_line": 414,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "d68ef0ab3a72ad0b51b18d22242a5017e928f7c0c9f7ea0a7f476fd858d9475d"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 402,
+          "end_line": 414,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "d68ef0ab3a72ad0b51b18d22242a5017e928f7c0c9f7ea0a7f476fd858d9475d",
+          "symbol": "::GX::viewerGuiDesignCatalogInspect"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 227,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "dict set ::GX::ViewerGui::instances $window catalogs $form $state",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCatalogAction",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches an enabled action of the currently inspected live Library form, including embedded browser pages and guarded administration callbacks. Its actual form capability/selection state and host GUI lifetime are required authority.",
+      "owner_symbol": "::GX::viewerGuiDesignCatalogAction",
+      "owner_signature": "window form action",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 437,
+        "end_line": 502,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "99635991e5861393f97150f580792d7a0a45500e6a82f2a2bec5d0234e61eb66"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 437,
+          "end_line": 502,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "99635991e5861393f97150f580792d7a0a45500e6a82f2a2bec5d0234e61eb66",
+          "symbol": "::GX::viewerGuiDesignCatalogAction"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 227,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "dict set ::GX::ViewerGui::instances $window catalogs $form $state",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCatalogDescribe",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Returns the presentation/request state held for one declared live Library catalog form. That state includes host form requests and selections; it is not a sanitized canonical Library Manager descriptor.",
+      "owner_symbol": "::GX::viewerGuiDesignCatalogDescribe",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 503,
+        "end_line": 506,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "93116493ef69d512f733f44e16a5fca963857f1d5b4930a4e8b77c7be1b04c60"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 503,
+          "end_line": 506,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "93116493ef69d512f733f44e16a5fca963857f1d5b4930a4e8b77c7be1b04c60",
+          "symbol": "::GX::viewerGuiDesignCatalogDescribe"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 221,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window catalogs $form]} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 227,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "dict set ::GX::ViewerGui::instances $window catalogs $form $state",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 229,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "return [dict get $::GX::ViewerGui::instances $window catalogs $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignLibrarySelection",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the live embedded LibraryBrowser controller, verifies its inspected selection and current detail, and uses its declared Viewer binding. The browser controller and selection lifetime are host GUI resources, not arbitrary worker IDs.",
+      "owner_symbol": "::GX::viewerGuiDesignLibrarySelection",
+      "owner_signature": "window group",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 158,
+        "end_line": 173,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "0fdebd4e1c05e011f71ad77845b52193b90dac35d9e64879485ba6cbddcadf90"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 158,
+          "end_line": 173,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "0fdebd4e1c05e011f71ad77845b52193b90dac35d9e64879485ba6cbddcadf90",
+          "symbol": "::GX::viewerGuiDesignLibrarySelection"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 150,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {![viewerGuiDesignGuard $window] || ![dict exists $::GX::ViewerGui::instances $window library_browsers $group]} {error {The declared Library Browser is unavailable or stale}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 151,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "set controller [dict get $::GX::ViewerGui::instances $window library_browsers $group controller]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignLibraryPage",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the embedded Library browser widget group of a guarded live Viewer and focuses its declared records/sources/manual page. The operation changes host notebook/focus state rather than canonical Library data.",
+      "owner_symbol": "::GX::viewerGuiDesignLibraryPage",
+      "owner_signature": "window group page",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 131,
+        "end_line": 148,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "77beb142f16127aaf2ddb4fbab4208e98f7565604941a78de0e4979976c12ccc"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 131,
+          "end_line": 148,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "77beb142f16127aaf2ddb4fbab4208e98f7565604941a78de0e4979976c12ccc",
+          "symbol": "::GX::viewerGuiDesignLibraryPage"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 134,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window library_browsers $group]} {error {This Viewer has no embedded Library Browser group; update its compatible Scientific Libraries module}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 135,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "set browser [dict get $::GX::ViewerGui::instances $window library_browsers $group]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 137,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 140,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "while {$child ne $window && [winfo exists $child]} {",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 141,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "set parent [winfo parent $child]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignClose",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Closes the actual live Viewer using its project-draft/Workspace/Library close review and Tk destruction paths. Only the host that owns those dirty-state callbacks and window handles can perform that lifetime cleanup.",
+      "owner_symbol": "::GX::viewerGuiDesignClose",
+      "owner_signature": "window",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 184,
+        "end_line": 189,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+        "body_sha256": "ca3b6df04c79b88deb8c224ecc7c7ac471810047946d6dbe362605d409c471d3"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 184,
+          "end_line": 189,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "body_sha256": "ca3b6df04c79b88deb8c224ecc7c7ac471810047946d6dbe362605d409c471d3",
+          "symbol": "::GX::viewerGuiDesignClose"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 185,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window] || ![winfo exists $window]} return",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 186,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {[dict exists $::GX::ViewerGui::instances $window project_draft]} {return [_viewerDevelopmentProjectDraftClose $window]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 187,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {[dict exists $::GX::ViewerGui::instances $window workspace_provider]} {return [viewerGuiDesignWorkspaceClose $window]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+          "line": 185,
+          "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window] || ![winfo exists $window]} return",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiComponentInitialProperties",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiComponentInitialProperties",
+      "reason": "The existing shared Script Bridge registration viewer_gui_host/component_initial_properties dispatches to ::GX::viewerGuiComponentInitialProperties through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/viewer_gui_catalog_v1.tcl",
+        "line": 48,
+        "sha256": "d8755d431642911633d1cee43976965613288c459b5ee3b708343f8bab440ab9"
+      },
+      "body_sha256": "c27d7fd01b6ddec1d487078faae1fcd9c1ef741b679fb0d8dd2805d9112c14c8",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "component_initial_properties",
+        "arguments": [
+          {
+            "name": "type",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "design",
+            "kind": "struct",
+            "required": false
+          }
+        ],
+        "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 1,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "component_initial_properties",
+          "arguments": [
+            {
+              "name": "type",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "design",
+              "kind": "struct",
+              "required": false
+            }
+          ],
+          "result_contract": "owner-declared typed inert interface model or metadata; no widgets, files, callback invocation, source generation or replay",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 1,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/viewer_gui_model.py",
+              "line": 1,
+              "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred. CURRENT_GETTER3_SOURCE_UPDATE: the existing provider additionally exposes fixed zeroargument icon_catalog metadata through the original owner; original nonmetadata branches remain unchanged after the exact getter3 scoped inverse. Current whole-module/invoke byte equality is not asserted.",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

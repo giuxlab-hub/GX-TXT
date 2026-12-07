@@ -1,0 +1,59 @@
+{
+  "source_manifest": [
+    {
+      "bytes": 7656,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "e24e712a257746e1a503bdb5369ee225d545c629999c9a6b48a25bd6f52a5a63"
+    },
+    {
+      "bytes": 1395,
+      "path": "include/components.hpp",
+      "role": "header",
+      "sha256": "bba4da5b674a147c437a4cab7d306a83b6b7ad3c8a653c54f906eb42be6cfcdb"
+    },
+    {
+      "bytes": 2572,
+      "path": "include/observatory.hpp",
+      "role": "header",
+      "sha256": "7de83310f876bfa8a99147e60317d99dc59f62f5dc69b77d1bbcb20fc218b614"
+    },
+    {
+      "bytes": 5070,
+      "path": "src/dataset_binding.cpp",
+      "role": "translation_unit",
+      "sha256": "5e0d3deb54cfb9dfeea5700869d86603f3b03a5e1aff6e69f6f1d6dbe5e882b8"
+    },
+    {
+      "bytes": 9060,
+      "path": "src/bridge_jobs.cpp",
+      "role": "translation_unit",
+      "sha256": "30cbc3b77dde2fe6ff9e947d1cd1e850b5c00032741f03de75718abe3e788e99"
+    },
+    {
+      "bytes": 2714,
+      "path": "src/numeric_results.cpp",
+      "role": "translation_unit",
+      "sha256": "e33bb7d017faac67d04b4bb4525dccdeba7c8c04908b91b71f23922a1bfdf12f"
+    },
+    {
+      "bytes": 2600,
+      "path": "src/plot_publication.cpp",
+      "role": "translation_unit",
+      "sha256": "ac264694a45c787f748baf639cc6cdb29547bef91f241d3b0f3cdeec90a55aeb"
+    },
+    {
+      "bytes": 8202,
+      "path": "scripts/analysis_python.py",
+      "role": "script",
+      "sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+    },
+    {
+      "bytes": 8633,
+      "path": "scripts/analysis_octave.m",
+      "role": "script",
+      "sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+    }
+  ],
+  "source_tree_sha256": "3bdde755ce208551ceb54296df93afc710f1f8ae4ab3d03285ad8d8da99144fa"
+}

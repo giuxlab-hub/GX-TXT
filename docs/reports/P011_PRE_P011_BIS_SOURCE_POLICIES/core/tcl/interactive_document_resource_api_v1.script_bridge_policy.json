@@ -1,0 +1,1215 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/interactive_document_resource_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "open_writer",
+      "owner_symbol": "::GX::interactiveDocumentResourceOpenWriter",
+      "task_id": "MAIN-EXPOSURE-0898",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Creates an opaque execution-local writer for a real canonical Document through the existing owner; original owner captures Session/generation/channel identity and provenance.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 68,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "2307fca059393a93f76165b39f85a6401b986c2790a72308b8eef1536e732d02",
+      "function_sha256": "e312957aae1d3da62c34463476f9a43cde368a4afcafb17622536ee9eded65cf",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "open_writer",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "metadata",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 12,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "open_writer",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "metadata",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 12,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "append",
+      "owner_symbol": "::GX::interactiveDocumentResourceAppend",
+      "task_id": "MAIN-EXPOSURE-0899",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Accepts only a bounded uint8 vector for a writer opened by this Bridge execution. Uses a Tcl bytearray, preserving exact bytes without text/numeric reinterpretation.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 89,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "575f3fe22d2e8dadfc0462c79158749cd9cb744729a38ae8e4ba04e7116fa3c6",
+      "function_sha256": "af45ec0007761b27066527b2e758f947456795f14f9ddc821563b801258cb297",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "append",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "bytes",
+            "kind": "uint8 vector",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 13,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "append",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "bytes",
+              "kind": "uint8 vector",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 13,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "finalize",
+      "owner_symbol": "::GX::interactiveDocumentResourceFinalize",
+      "task_id": "MAIN-EXPOSURE-0900",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Requires execution-owned writer and delegates size/SHA/atomic blob publication to the existing Resource owner, then retires that local handle. Optional disposable repair retains the owner policy.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 113,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "6d240ceb7e2dc8ddc89da27fd2498e7111ea395c72a7d022e018e4b7e5584a50",
+      "function_sha256": "17a680362d54efbee77d7f2a9ecf63515a40750cf5f8ccbec2459a4b51c3bfe7",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "finalize",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "repair_disposable",
+            "kind": "explicit public value",
+            "required": false
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 14,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "finalize",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "repair_disposable",
+              "kind": "explicit public value",
+              "required": false
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 14,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "abort",
+      "owner_symbol": "::GX::interactiveDocumentResourceAbort",
+      "task_id": "MAIN-EXPOSURE-0901",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Aborts only a writer opened by this execution; cleanup releases that original owner channel/pending object and retires its local handle.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 101,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "380abe82ea63b72097bacbac2ef6848df82617fe341be3caecb70b222207576f",
+      "function_sha256": "e80b46840f92a9c86e4f8cddcb199fb90ca61f798d68f7bce7383a989c601bdd",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "abort",
+        "arguments": [
+          {
+            "name": "writer",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 15,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "abort",
+          "arguments": [
+            {
+              "name": "writer",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 15,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "info",
+      "owner_symbol": "::GX::interactiveDocumentResourceInfo",
+      "task_id": "MAIN-EXPOSURE-0902",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Validates an explicit canonical Resource reference through the existing Document/generation/SHA/size/symlink owner and returns its public receipt; it accepts no caller file pathname.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 130,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "452ff4bfcc4c09b63274081d71add47c3e1473f7cc423976beb1ff2142f3551a",
+      "function_sha256": "083e44571b5d6af8dab9ad0c9dbe2ea4658526d6e8947e8d9b31b6b8869f767f",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "info",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 16,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "info",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 16,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read_chunk",
+      "owner_symbol": "::GX::interactiveDocumentResourceReadChunk",
+      "task_id": "MAIN-EXPOSURE-0903",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Uses canonical Resource ref plus owner-bounded offset/count and returns exact uint8 bytes from the existing integrity-checked Resource reader; no file pathname selection.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 171,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "61257a44876e19dfd80f87825beac2ffbaee8064e64ce9707efdc61beed68336",
+      "function_sha256": "075789500993860918a22a2c5c30a9f75737f3637477a202ed0d4daac0293216",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "read_chunk",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "start",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "count",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 17,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "read_chunk",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "start",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "count",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 17,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read_ranges",
+      "owner_symbol": "::GX::interactiveDocumentResourceReadRanges",
+      "task_id": "MAIN-EXPOSURE-0904",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Uses the same canonical owner transaction for bounded sparse offset/count ranges, total at most1MiB, returning exact ordered uint8 vectors.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 178,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "1ba76857befa290159926dee83f40aaf0495e4f6633874ffaff1b56c9f3bb864",
+      "function_sha256": "b1c9437aa84e6371383649c0480a1e74f6eb8ab60becd68d8caab6fd1930913e",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "read_ranges",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "ranges",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 18,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "read_ranges",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "ranges",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 18,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "open_reader",
+      "owner_symbol": "::GX::interactiveDocumentResourceOpenReader",
+      "task_id": "MAIN-EXPOSURE-0905",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Creates an opaque execution-local reader for a canonical ref after original Session/generation/SHA/size validation; it does not expose a host channel or native address.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 197,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "76772e57ea9ef6f786cd0e2bd3e553232681ad388263e886a31ef816d7002558",
+      "function_sha256": "b8bdf85669e1fc6c9dd59d3d5dd79be58293f08b21daec1eb5f57ffc9b97c39f",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "open_reader",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 19,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "open_reader",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 19,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "reader_info",
+      "owner_symbol": "::GX::interactiveDocumentResourceReaderInfo",
+      "task_id": "MAIN-EXPOSURE-0906",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Requires a reader opened by this execution and returns public ref plus explicit integer offset; foreign/closed handles cannot select another owner channel.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 223,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "9908a511557ed3cd12183a43f79859e60366360e95139e923b07b81ae84daa9e",
+      "function_sha256": "24f1b091df2a074be0310696f61870ad07c557fe883fcd3a6d9361a01c6a87e5",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "reader_info",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 20,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "reader_info",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 20,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "next",
+      "owner_symbol": "::GX::interactiveDocumentResourceNext",
+      "task_id": "MAIN-EXPOSURE-0907",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Requires execution-owned reader and owner-bounded count, returning exact uint8 bytes plus explicit offset/count/eof. Owner verifies integrity on EOF.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 227,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "1430c4d1d00800d8f207f7b8a86fa45f52872ac3d892520373751497c147a33b",
+      "function_sha256": "7ceae200366524f9f802c45e4ed873bf3532d39e9777b37021557be496467652",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "next",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          },
+          {
+            "name": "count",
+            "kind": "explicit public value",
+            "required": false
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 21,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "next",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            },
+            {
+              "name": "count",
+              "kind": "explicit public value",
+              "required": false
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 21,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "close_reader",
+      "owner_symbol": "::GX::interactiveDocumentResourceCloseReader",
+      "task_id": "MAIN-EXPOSURE-0908",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Closes and retires only this execution reader; foreign/closed tokens are rejected before original owner invocation.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 240,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "2e8d268184eac64df133425700fc613d567888823e568bd61973fca845b51968",
+      "function_sha256": "c87acac68fc07f35d57f3faf77630b85154dcc8c6d9a45c39bafae60ce6eea87",
+      "raw_contract_boundary": "Only the exact registered argument kinds/counts and execution-owned handle lifetime are admitted. No arbitrary path, host live retention-root collection or raw native scene/object handle alias is implied.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave already-registered Resource11 binary/handle/range/foreign Session checks; no new absence claim",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "close_reader",
+        "arguments": [
+          {
+            "name": "reader",
+            "kind": "explicit public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+        "binding_source": {
+          "path": "core/script_bindings/interactive_document_resources.py",
+          "line": 22,
+          "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+        },
+        "binding_function_sha256": {
+          "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+          "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+          "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+          "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+          "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+          "api_version": 1,
+          "provider_id": "interactive_document_resources",
+          "operation": "close_reader",
+          "arguments": [
+            {
+              "name": "reader",
+              "kind": "explicit public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Owner receipt, execution-local handle, or bounded uint8 byte vector",
+          "binding_source": {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 22,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6"
+          },
+          "binding_function_sha256": {
+            "invoke": "e30f50c09bb29029237a8d704be2d3f701618d884a9f6acd6579c0b67b52d23e",
+            "_handles": "d98f11a8f521804d86aef11226fedd8a51a6edfa30ae39be47b7400ce1649a0f",
+            "_byte_result": "70c2a80e6bdaefab23bf766c392ddf51a28414d29e3e71f69c8f4343106a5d00",
+            "_receipt": "d4271ef8289e067092390482afcd9825db3ad3b8785df59fe9bd3bcebba5f97f",
+            "cleanup": "2618775c6b83c7c12e1b282cb43c742befb792618b7b9df3112baff5b0ec6594"
+          },
+          "full_raw_equivalence": false
+        }
+      ]
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "collect",
+      "owner_symbol": "::GX::interactiveDocumentResourceCollect",
+      "task_id": "MAIN-EXPOSURE-0909",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Requires the owning GUI's complete uncommitted live-preview retention roots. A separate script process cannot enumerate those roots; collection could remove an unsaved host resource.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 323,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "dc8888611c71310fddfbadb40765e26007ab25329975496bbd1a2fcc759a366c",
+      "function_sha256": "0f7519043518c753ebc24cd793abc834959a6829c723fad338ed88a2b5d41c1b",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "import_numeric",
+      "owner_symbol": "::GX::interactiveDocumentResourceImportNumeric",
+      "task_id": "MAIN-EXPOSURE-0910",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Accepts a trusted owner-selected runtime artifact pathname and opens it directly. Scripts use MANAGED_RESOURCE_API_v1/write_numeric with typed bytes and CORE-owned staging instead of supplying arbitrary paths.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 148,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "f249f33012164746f141c1e6cd9b3b613b85de29e7c1d12b95d3cab15dc5c1b3",
+      "function_sha256": "7c8bb6eb94d2d7eefb5e41e6d88ac16318fec14383f690c21540197c4a5ff884",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_store",
+      "owner_symbol": "::GX::interactiveDocumentNative2DStore",
+      "task_id": "MAIN-EXPOSURE-0911",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Requires an already admitted process-local native scene and object handle. Such handles are not transferable Script Bridge values; use public geometry and managed resource operations.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 393,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "0e97dde1b054b0cd882c91e59b41bb6eb96bd3d0ac5060dd81d473ed9a78e62c",
+      "function_sha256": "bcd76d8979827db1f3b3504c33d6bee0fe2880f135600f13283425106986f091",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_restore",
+      "owner_symbol": "::GX::interactiveDocumentNative2DRestore",
+      "task_id": "MAIN-EXPOSURE-0912",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Creates a native object inside a caller-owned process-local scene. A script cannot prove ownership of a host scene by transporting its integer handle.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 481,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "bfa6c06e8856e75e951ea204cfc719fd9e8d327422437b3108566372dad31bbe",
+      "function_sha256": "2b76db4637e3adc8a6b38b1d0b6b160bc8cff18982192192cdce655dc0cfdb08",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2d_restore_with_gaps",
+      "owner_symbol": "::GX::interactiveDocumentNative2DRestoreWithGaps",
+      "task_id": "MAIN-EXPOSURE-0913",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Restores into a caller-owned process-local native scene with paired native resource lifetimes. Raw scene handles cannot cross the Script Bridge safely.",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 487,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7"
+      },
+      "body_sha256": "3c3c32270d789ce4b80be3cea6cc74b4fe9849e8fa3933ca20d50b49688b6aa4",
+      "function_sha256": "9848c7ed94e6509199b3bc3410ab1ca065b1b9227aa0350dc58a7b08374899ff",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "remap_references",
+      "decision": "UNAVAILABLE_DEPRECATED_OWNER_CONTRACT",
+      "public": true,
+      "deprecated": true,
+      "availability_scope": "full_raw_opaque_tcl_workspace_resource_remap",
+      "full_raw_available": false,
+      "not_host_only": true,
+      "not_missing_safe_registration": true,
+      "owner_symbol": "::GX::interactiveDocumentResourceRemapReferences",
+      "source": {
+        "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+        "line": 502,
+        "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+        "owner_symbol": "::GX::interactiveDocumentResourceRemapReferences",
+        "body_sha256": "dd5b46d6db538c9d2b5b35435e1c4e00d533b6792a44199c75d233d4842f0fb5",
+        "function_sha256": "392d30f22a84a2afcf8fa4bd7e0d27a8d5e4c7319912916f8eda1f8d0f2307af"
+      },
+      "body_sha256": "dd5b46d6db538c9d2b5b35435e1c4e00d533b6792a44199c75d233d4842f0fb5",
+      "reason": "The full raw opaque remap owner is unavailable/deprecated across host and every shared Bridge frontend. Independent pinned r2/P001\u2013P005 original definitions validate references then reach an unconditional retired helper; pre-r2 behavior and retirement date remain unknown. The current unchanged owner validates supplied receipts, returns exact empty/marker-and-escape-free text unchanged, and explicitly refuses resource-bearing or escaped opaque text. Registration/signatures/census identity remain public and retained. Empty/marker-free identity is a supported narrower profile, not proof of nonempty resource remap. Explicit typed NATIVE_WORKSPACE_API_v1/resource_copy_tree is a separate existing owner contract, without opaque-format equivalence; no parser, HOST exemption or new scientific implementation is introduced.",
+      "supported_profile": "marker_escape_free_text_identity",
+      "guarded_public_alternative": {
+        "api_id": "INTERACTIVE_DOCUMENT_RESOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "interactive_document_resources",
+        "operation": "remap_references",
+        "full_raw_equivalence": false,
+        "available_profile": "marker_escape_free_text_identity",
+        "evidence": [
+          {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 45,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "match": "REGISTRATION['operations']['remap_references'].update("
+          },
+          {
+            "path": "core/script_bindings/interactive_document_resources.py",
+            "line": 80,
+            "sha256": "e2854494bff4efab37f8f6b4f486ee6c5afb71848b08904ce190aa21bc06c1b6",
+            "match": " if operation in ('references','remap_references'):"
+          },
+          {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 21,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "owner_symbol": "::GX::interactiveDocumentResourceApiInfo",
+            "body_sha256": "9c6db37792bcfdd4cdd979b934f47867b591e757ef690a0509f71ab125446c14",
+            "function_sha256": "f28182ee4081919a88aa3a2368ccf5c694d7d77f703d682cbe25957203cc26a0"
+          }
+        ]
+      },
+      "authority_evidence": [
+        {
+          "path": "core/tcl/session_workspace_api_v1.tcl",
+          "line": 415,
+          "sha256": "5185be6f1059eddb908d4ef6f4be276fcff74a93c6f7605865bfa0bb4a0618ca",
+          "owner_symbol": "::GX::_workspaceRemapResources",
+          "body_sha256": "9e8b88c9d5816398d1487240d2d6cf70b24522117bf919589a766a0bb0018a09",
+          "function_sha256": "e0fd0aff65f8f7ccceae8c1602d54b9667fbc4ceb9429da4ca79d8b4fd717b37"
+        }
+      ],
+      "independent_historical_receipts": [
+        "bridge/registrations/remap_lineage01/REPORT.md",
+        "bridge/registrations/remap_lineage01/LINEAGE.json",
+        "bridge/registrations/remap_baseline_reconcile01/INDEPENDENT_VERDICT.json"
+      ],
+      "independent_approval": false
+    }
+  ]
+}

@@ -14,6 +14,33 @@
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU General Public License for more details.
 
+# GXTXT_SOURCE_TRANSACTION_STARTUP_GUARD_V1
+# Before configuration, Session, Resource or catalog initialization, refuse an
+# incomplete source transaction. The installer derives this same external path
+# from the canonical installation root. No journal text is evaluated or used as
+# authority; missing, malformed and foreign pending records all fail closed.
+set gxtxtBootstrapRoot [file dirname [file normalize [info script]]]
+set gxtxtBootstrapExternal [file join [file dirname $gxtxtBootstrapRoot] \
+    .[file tail $gxtxtBootstrapRoot].gxtxt-source-transactions]
+if {![catch {file lstat $gxtxtBootstrapExternal gxtxtBootstrapExternalStat} gxtxtBootstrapExternalError gxtxtBootstrapExternalOptions]} {
+    if {$gxtxtBootstrapExternalStat(type) ne {directory}} {
+        error "Unsafe external source transaction location: $gxtxtBootstrapExternal. Keep this installation stopped."
+    }
+} elseif {[lrange [dict get $gxtxtBootstrapExternalOptions -errorcode] 0 1] ne {POSIX ENOENT}} {
+    error "Cannot establish source transaction directory: $gxtxtBootstrapExternalError. Keep this installation stopped."
+}
+set gxtxtBootstrapPending [file join $gxtxtBootstrapExternal pending.json]
+if {[catch {file lstat $gxtxtBootstrapPending gxtxtBootstrapStat} gxtxtBootstrapError gxtxtBootstrapOptions]} {
+    if {[lrange [dict get $gxtxtBootstrapOptions -errorcode] 0 1] ne {POSIX ENOENT}} {
+        error "Cannot establish source transaction state: $gxtxtBootstrapError. Keep this installation stopped and consult its external transaction directory."
+    }
+} else {
+    error "An incomplete GX-TXT source transaction protects this installation. Keep it stopped and run the matching package's recover command. External journal: $gxtxtBootstrapPending"
+}
+unset gxtxtBootstrapRoot gxtxtBootstrapExternal gxtxtBootstrapPending gxtxtBootstrapError gxtxtBootstrapOptions
+unset gxtxtBootstrapExternalError gxtxtBootstrapExternalOptions
+unset -nocomplain gxtxtBootstrapStat gxtxtBootstrapExternalStat
+
 # Source changelog (recent)
 # - 0.9.8.10-dev-022: text family/filter value selection and refresh through all GUI input paths.
 # - 0.9.8.10-dev-021: repaired Plot Dataset selectors and Curve Workbench generation/error recovery in real GUI workflows.
@@ -109,7 +136,7 @@
 # Full release history: CHANGELOG.md
 
 namespace eval ::GX {
-    variable version "0.9.8.10-dev-112"
+    variable version "0.9.8.10-dev-113"
     variable scriptDir [file dirname [file normalize [info script]]]
     variable cfg
     variable ch
@@ -245,6 +272,7 @@ source [file join $::GX::scriptDir app graph_toolbar_tips.tcl]
 source [file join $::GX::scriptDir app dataset_page_actions.tcl]
 source [file join $::GX::scriptDir app dataset_coordinate_surface.tcl]
 source [file join $::GX::scriptDir app gui dataset_browser.tcl]
+source [file join $::GX::scriptDir app gui portable_namespace_gui.tcl]
 source [file join $::GX::scriptDir app gui importer_builder_dialog.tcl]
 source [file join $::GX::scriptDir app gui script_library_dialog.tcl]
 source [file join $::GX::scriptDir app gui resource_lifecycle_dialog.tcl]
@@ -259,6 +287,8 @@ source [file join $::GX::scriptDir app run_page_redesign.tcl]
 source [file join $::GX::scriptDir core tcl single_analysis_module_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl graph_resource_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl portable_resource_api_v1.tcl]
+source [file join $::GX::scriptDir core tcl portable_namespace_v1.tcl]
+source [file join $::GX::scriptDir core tcl portable_namespace_replacement.tcl]
 source [file join $::GX::scriptDir core tcl graph_renderer_dispatch_v1.tcl]
 source [file join $::GX::scriptDir core tcl dataset_catalog_v1.tcl]
 source [file join $::GX::scriptDir core tcl dataset_group_api_v1.tcl]
@@ -284,6 +314,15 @@ source [file join $::GX::scriptDir core tcl native2d_cad_projection_v1.tcl]
 source [file join $::GX::scriptDir core tcl interactive_document_resource_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl session_workspace_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl native_workspace_api_v1.tcl]
+# Pure trusted-owner identities; definitions do not open a Store or run science.
+source [file join $::GX::scriptDir core tcl unit_registry_context_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_worker_v1.tcl]
+source [file join $::GX::scriptDir core mathematics source_projection_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_function_object_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_function_gui_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_canvas_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_function_viewer_v1.tcl]
+source [file join $::GX::scriptDir core tcl mathematical_function_browser_v1.tcl]
 source [file join $::GX::scriptDir core tcl viewer_workspace_native_v1.tcl]
 source [file join $::GX::scriptDir core tcl workspace_scientific_codecs_v1.tcl]
 source [file join $::GX::scriptDir core tcl workspace_scene3d_codecs_v1.tcl]
@@ -326,6 +365,11 @@ source [file join $::GX::scriptDir app gui interactive_document_manager.tcl]
 source [file join $::GX::scriptDir app gui configuration_modules.tcl]
 source [file join $::GX::scriptDir core tcl parameter_service_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl sketch_dataset_api_v1.tcl]
+source [file join $::GX::scriptDir core tcl dataset_export_provider_api_v1.tcl]
+source [file join $::GX::scriptDir core tcl dataset_export_provider_gui_v1.tcl]
+source [file join $::GX::scriptDir core tcl plot_render_settings_api_v1.tcl]
+source [file join $::GX::scriptDir core tcl plot_presentation_profile_v1.tcl]
+source [file join $::GX::scriptDir app plot_settings_draft_gui.tcl]
 source [file join $::GX::scriptDir core tcl parameter_editor.tcl]
 source [file join $::GX::scriptDir core tcl experiment_duplication_policy_api_v1.tcl]
 source [file join $::GX::scriptDir core tcl session_experiment_api_v1.tcl]
@@ -349,7 +393,7 @@ proc ::GX::main {} {
     if {$mpos >= 0 && [lsearch -exact $args --run] >= 0} {
         if {$mpos + 1 >= [llength $args]} { puts stderr "Missing file after --manifest"; return 2 }
         set mf [lindex $args [expr {$mpos + 1}]]
-        if {[catch {::GX::runSync $mf} err opts]} {
+        if {[catch {::GX::_runStandaloneAcquisition $mf} err opts]} {
             puts stderr $err
             return 1
         }
@@ -402,6 +446,14 @@ source [file join $::GX::scriptDir app project_experiment_browser.tcl]
 source [file join $::GX::scriptDir core tcl framework_maintenance_api_v1.tcl]
 source [file join $::GX::scriptDir app gui framework_maintenance.tcl]
 if {[file isfile [file join $::GX::scriptDir app gui framework_maintenance_catalog.tcl]]} {source [file join $::GX::scriptDir app gui framework_maintenance_catalog.tcl]}
+
+source [file join $::GX::scriptDir core tcl viewer_gui_documents_v1.tcl]
+source [file join $::GX::scriptDir core tcl native2d_canvas_api_v1.tcl]
+source [file join $::GX::scriptDir core tcl native2d_canvas_raster_v1.tcl]
+source [file join $::GX::scriptDir core tcl native2d_canvas_transfer_v1.tcl]
+source [file join $::GX::scriptDir core tcl native2d_canvas_view_v1.tcl]
+source [file join $::GX::scriptDir core tcl viewer_gui_canvas_v1.tcl]
+source [file join $::GX::scriptDir core tcl quantitative_raster_api_v1.tcl]
 
 # Source-safe entry point: tests and external tools may source this file in place
 # without relocating it and therefore without corrupting ::GX::scriptDir.

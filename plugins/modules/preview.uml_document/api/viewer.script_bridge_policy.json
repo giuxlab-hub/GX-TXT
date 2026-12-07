@@ -1,0 +1,58 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/preview.uml_document/api/viewer.tcl",
+  "purpose": "Original installed Preview callback metadata through existing fixed core reader; no new registration or GUI/native lifetime grant.",
+  "operations": [
+    {
+      "api_id": "PREVIEW_COMPONENT_GUI_API_v1",
+      "api_version": 1,
+      "provider_id": "preview.uml_document",
+      "operation": "preview",
+      "source_surface_id": "b2d261edd5ba943536d78fbe24daf177d05bc8ca82dd71d1e7db4454618867a8",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The installed preview.uml_document callback passes its fixed module/root and context to original viewerDevelopmentPreviewTabs. The existing core preview_tabs route calls that same shared owner with actual current Dataset and installed root; canonical Dataset lexical admission now delegates original datasetPublicationV2ValidateId instead of a copied128-character/first-letter rule. Complete ordered tab fields remain original owner data. Presentation enablement/mount/native-scientific grants are separate. Raw missing-ID empty results versus typed ownership refusals and no held Session/revision/SHA or pre/post source recheck remain explicit; no full raw/context/error/atomic-source alias is claimed.",
+      "owner_symbol": "::GX::Restricted_preview_uml_document::preview",
+      "source": {
+        "path": "plugins/modules/preview.uml_document/api/viewer.tcl",
+        "line": 5,
+        "sha256": "86bcceeb6571303c7710e20675f00805354984552a8321728af537827160b1fc"
+      },
+      "body_sha256": "da7f7c4e4cbde4af46ebb344a7918e148c9a17fc0481a4bf82852a603f03a163",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_DEVELOPMENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "viewer_development",
+        "operation": "preview_tabs",
+        "fixed_arguments": {
+          "module_id": "preview.uml_document"
+        },
+        "source": {
+          "path": "core/script_bindings/viewer_development_metadata.py",
+          "line": 24,
+          "sha256": "471f9a308a9b1d7d00d129d560fbac3182392b92d16cff84c135440bbfc7e5af"
+        }
+      },
+      "qualification": "Author exact source/actual matched-context both-client evidence only; independent controller/final coherent MAIN/package qualification pending.",
+      "raw_contract_equivalence": "FIXED_MODULE_CURRENT_CANONICAL_DATASET_METADATA_PROFILE; raw context and missing-ID error domains remain distinct",
+      "optional_branch_limit": "Historical 45/client Preview receipts remain unchanged for preview.uml_document. Associated01 instrumented original-owner proof and ordinary01 unmodified-server three-call/client control directly cover canonical SourceNote reads and ONLY preview.markdown_document, with a python_script source producer. They add no direct runtime proof to this module, other source owners, GUI/scientific/native runtime or atomic-currentness branches; shared source linkage is not five-module runtime credit.",
+      "associated_source_branch_evidence": {
+        "path": "authoring/priority_source_note_ini/mainf85/associated01/RESULT.json",
+        "sha256": "0c660f3ac0a7fb960d757fedb381b8deb8dde42478c503f316043bfaf2f60887",
+        "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+        "qualification": "DECLARED PRIVATE SERVER-BOOTSTRAP/READ-ONLY EXECUTION-TRACE WITNESS, not an untouched-server control. Original owner bodies/dispatch/functions retained; exact original/private server SHA pins are in RESULT.private_readonly_trace. Actual original-owner SESSION Registry Python source +original issuer/SourceNoteRead\u2192Write CAS; Python/Octave association/source and ONLY Markdown preview_tabs full same-context raw/typed current+revised equality. Host setup is not a Script write grant; no GUI/SDK/nativePreview/atomic-currentness or other source-owner proof.",
+        "tested_scope_path": "authoring/priority_source_note_ini/mainf85/associated01/EXACT_TESTED_SCOPE_AND_SOURCE_PINS.json",
+        "tested_scope_sha256": "8598fc43304f098de3581e77196f50198940cc7e2ae3dee120939ac7a8dbb87a",
+        "direct_runtime_for_this_module": false,
+        "qualification_for_this_module": "Context/source link only; no direct new runtime proof for this module.",
+        "ordinary_public_path_supplement": {
+          "path": "authoring/priority_source_note_ini/mainf85/ordinary01/RESULT.json",
+          "sha256": "daf00e30b95138a272423c467a2385097eed054120f6b33edc6926a45524b471",
+          "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+          "qualification": "ORDINARY UNMODIFIED SERVER/LAUNCHER CONTROL, no trace/bootstrap overlay. Exactly association/source/only preview.markdown_document three public calls per Python/Octave client match every held original field/code/SHA/ordered tab on genuine restored canonical python_script note; cold canonical/source preservation. No other producer/module/UI/editor/nativePreview/Scriptwrite/atomiccurrentness grant."
+        },
+        "instrumented_owner_receipt_remains_separate": true
+      }
+    }
+  ]
+}

@@ -16,6 +16,10 @@ Session shape and Resource Lifecycle protections. Actions always use the stable 
 `projectDetachExperiment eid` and `projectDetachCurrentExperiment` mean
 reassignment to Default, preserving bytes and legacy text. Ordinary association never moves a Session directory. The optional expected source Project rejects stale membership; an already-current destination is a no-op.
 
+`projectExperimentUpdateFromZip eid archive` applies a verified collaborator return to a closed local Session. The caller selects the target by its stable Experiment ID. The host checks the issued transfer identity, common source fingerprint, current membership, Job state, staged canonical data and dependencies before publication. The result dictionary contains `session`, `experiment_id`, `project_id` and `recovery_path`. An optional `cleanup_message` reports a committed replacement whose original Project still has cleanup to perform.
+
+A lineage refusal uses Tcl error code `GX SESSION LINEAGE REFUSED`. The application can then offer a separate import. A Session whose contents diverged retains its local data. If the helper dies during the directory exchange, recovery uses the durable phase and original directory identities to restore the local version or finish the committed replacement. Other Session and Dataset clients receive a recovery diagnostic until the reservation is released.
+
 Sessions created without a named Project obtain Default membership at authoritative persistence. Legacy Sessions
 are associated only as encountered, with additive project_link fields, preserving
 historical experiment.project text and legacy_project. Missing foreign Project links
@@ -23,6 +27,11 @@ are retained as previous_project_id and assigned locally to Default. No disk cra
 mass migration occurs. A live duplicate identity at another existing path is refused;
 use Portable import for an independent organizational identity. Moving a Session whose
 old location no longer exists preserves its stable Experiment ID and refreshes index.
+
+Ordinary configuration Save and `sessionPersistenceCommit` validate the Manifest and
+current Project membership inside the same transaction. An agreed peer reassignment
+is preserved when other configuration edits are saved. Contradictory Project links
+or a duplicate live Experiment path cause the write to be refused.
 
 Rename changes experiment.name and membership name, updates current GUI labels, and
 keeps acquisition directory name, bytes, stable ID and creator. Source scientific

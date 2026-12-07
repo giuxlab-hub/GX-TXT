@@ -1,3 +1,81 @@
+## DEV112 P012 — Named History
+
+Restoring a named History archive restores the saved image and annotation timelines, including their cursors and redo steps. The original image remains a verified source.
+
+## DEV112 P012 — Exact annotation coordinates
+
+Apply coordinates or press Enter to update the selected overlay in working-image pixels. The editor validates the complete geometry before recording a Figure History edit.
+
+## DEV112 P012 — Article Figure Studio
+
+Switching image sources keeps the figure in its current Workspace. Panel snapshots retain their own source fingerprint, accepted operations and image annotations. Figure annotations remain on the composed canvas.
+
+# 0.4.37 — Synchronize Native Canvas text units
+
+The mounted Annotation/text controls keep image-pixel size, px/pt display value and declared output DPI consistent after explicit font edits. Unit switches preserve image pixels; point and DPI edits preserve the declared physical value. Restored and unchanged legacy drafts are not rewritten. This change adds no public API or rendering/parity acceptance.
+
+# 0.4.36 — Refresh current scientific readiness from Status
+
+After a native Figure edit advances its Canvas/Document receipt, Status now asks the original metadata owner for current readiness instead of returning an older cached READY attachment. Strict owner, pending, source and admission guards remain in place; Status does not submit a scientific job or relabel the cached stamp. Native Figure edits continue to use their existing held-edit contract.
+
+# 0.4.35 — Preserve hidden native grid state on preference restore
+
+Restoring a hidden SII grid preserves the accepted native grid enable and snap state. Showing the grid still enables it through the existing guarded presentation projection. Original owner checks, rollback, processing and public interfaces are unchanged.
+
+# 0.4.34 — Preserve the first typed editor value and restored fields
+
+The existing module lifecycle hooks initialize the transient editor before its first edit and rebuild its current page from restored GUI fields. A missing draft no longer replaces the first entered value with catalog defaults. Fresh editors retain original defaults; explicit empty and invalid values still reach the original validators. This does not persist pending recipes, create a second state authority or alter processing algorithms, public contracts or security guards. Installed runtime and independent qualification remain separate from source-level checks.
+
+# 0.4.33 — Correct current source qualification metadata
+
+The current managed-policy qualification now describes its exact recorded source bindings. The stale 0.4.31 wording and earlier source bindings are retained explicitly as historical evidence. All implementation-version declarations agree for normal Plugin Manager delivery. Public contracts, processing algorithms, controller guards and native binaries are unchanged. Runtime and independent results retain their actually tested source and package identities.
+
+# 0.4.32 — Correct policy hashes and completed-preview cleanup
+
+A verified completed candidate now starts its original terminal-outcome acknowledgment before comparison setup can yield to Discard or close. Explicitly discarding a completed source waiting for pan-up also acknowledges that exact outcome. The original owner and terminal-state checks remain authoritative; no active or unknown Job is marked handled.
+
+The nine managed-policy function hashes match their exact owner declarations and nested records. Public operations and scientific processing algorithms are unchanged. All four implementation-version declarations agree; retained Jobs keep their producing versions.
+
+# 0.4.31 — Align implementation identities and source qualification
+
+Synchronize module, API implementation and processing-provider version declarations. Correct the policy-level description of the restored manual controls while preserving historical qualification and all public decisions. Existing Job provenance retains its producing version.
+
+# 0.4.30 — Restore original manual adjustment controls
+
+The typed editor uses its existing four parameter fields for brightness, contrast, gamma and rotation together. Both legacy SII and the typed Canvas editor share the original recipe assembly, rounding and no-op rules. Processing, security and public API contracts remain with their existing owners. Installed workflow and independent qualification are required separately.
+
+## 0.4.11 — 2026-11-08
+
+Bind the original Scientific Image Inspector Workspace provider to its declared Viewer. Native Workspace admission now follows the existing Viewer presentation enablement policy, independently of the module service selection. Provider identity, native codec, scientific algorithms, defaults and disabled-Viewer refusals are unchanged.
+
+## 0.4.10 — 2026-11-08
+
+Expand palette storage through the original ImageMagick DirectClass path before floating MIFF transfers, preserving current alpha and colorspace. Prevent repeated indexed float MIFF readback from shifting retained scientific pixels. Direct scientific rasters, original algorithms, formats, source and Resource guards remain owned by their existing implementations.
+
+## 0.4.9 — P006 public analysis-output retention
+
+- Retain analysis/publication outputs through the original generic CORE Canvas checkpoint and private History owner using a public context-guarded Resource operation. The application no longer calls CORE's private store or reads private History; its module-owned state follows the new issued context.
+
+## 0.4.8 — P006 public Canvas source validation
+
+- Replace the extracted application controller's remaining private CORE source-admission call with the generic public Canvas source-currentness facade. It retains the original held Resource/canonical-source guard and checks the complete public Canvas context before and after validation; it grants no editing or processing authority.
+
+## 0.4.7 — P006 recovery diagnostics
+
+- Preserves the original UNKNOWN readiness error without requiring success-only locator fields.
+- Leaves original recovery, cancellation and source/Document validation unchanged.
+
+## 0.4.6 — P006 public Canvas readiness
+
+- Uses the public Canvas document identity in the existing owner-readiness completion callback.
+- Preserves UNKNOWN handling, tracked-owner validation and the original scientific workflow.
+
+## 0.4.4 — P006 CORE/Viewer separation
+
+- Owns the original scientific Canvas controllers through the generic CORE extension API.
+- Uses public CORE execution, Resource, Geometry, Workspace and presentation services.
+- Preserves the existing Inspector interface and scientific algorithms; ORION completion and independent P006 qualification remain in progress.
+
 ## DEV111-P017 — CORE native History integration
 
 - Preserves the manually developed image/figure/annotation architecture while moving general and per-domain Undo state to CORE's shared native service.

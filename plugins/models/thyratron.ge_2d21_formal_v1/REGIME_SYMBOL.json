@@ -1,0 +1,41 @@
+{
+  "id": "regime",
+  "label": "Anode conduction regime",
+  "role": "formal_regime",
+  "type": {
+    "kind": "finite_enum",
+    "shape": [],
+    "members": [
+      {
+        "value_id": "before_anode_conduction",
+        "label": "before anode conduction",
+        "declared_meaning": "formal_only",
+        "operation_ids": [],
+        "origin": {
+          "kind": "declared",
+          "sources": [],
+          "statement": "Named chart regime from General Electric 2D21, printed page 3; external source digest is in the fixture bibliography."
+        }
+      },
+      {
+        "value_id": "during_anode_conduction",
+        "label": "during anode conduction",
+        "declared_meaning": "formal_only",
+        "operation_ids": [],
+        "origin": {
+          "kind": "declared",
+          "sources": [],
+          "statement": "Named chart regime from General Electric 2D21, printed page 3; external source digest is in the fixture bibliography."
+        }
+      }
+    ],
+    "comparison_semantics": "identity_only",
+    "numeric_encoding": "none",
+    "unknown_value_policy": "reject"
+  },
+  "origin": {
+    "kind": "declared",
+    "sources": [],
+    "statement": "Named chart regime from General Electric 2D21, printed page 3; external source digest is in the fixture bibliography."
+  }
+}

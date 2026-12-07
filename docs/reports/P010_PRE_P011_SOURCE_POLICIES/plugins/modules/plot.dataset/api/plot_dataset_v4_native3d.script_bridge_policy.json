@@ -1,0 +1,826 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "consultationReceipt",
+      "decision": "HOST_ONLY",
+      "reason": "Actual owning body requires a live DatasetViewer window and source-key/readiness state before returning its retained consultation receipt. The current signature carries process-local widget/renderer lifetime or trusted callback/resource authority; generic scientific grants do not serialize that owner.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 600,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0"
+      },
+      "body_sha256": "80876290ff330bc4667e1000a12f2a9cc521c8506677f9a64e4ae2484fdc2469",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "xyzConsultationChunk",
+      "decision": "HOST_ONLY",
+      "reason": "Actual owning body uses DatasetViewer window state and lifetime checks, writes the private XYZ VTP artifact, configures live tools and starts the owned mesh worker. The current signature carries process-local widget/renderer lifetime or trusted callback/resource authority; generic scientific grants do not serialize that owner.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 486,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0"
+      },
+      "body_sha256": "6308ab4ab11e950a8085d0fe3a7ebfbf317c78878f6218f493127f147c9f3348",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "xyzConsultationPrepare",
+      "decision": "HOST_ONLY",
+      "reason": "Actual owning body requires datasetViewerCheck for an existing DatasetViewer window, opens its canonical stream and schedules after-idle chunks into window-owned state. The current signature carries process-local widget/renderer lifetime or trusted callback/resource authority; generic scientific grants do not serialize that owner.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 462,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0"
+      },
+      "body_sha256": "8ae9bd9fcc0cffee4dc156b367a017d59f343d213b5460180e55e9478419e3b1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "xyzConsultationSource",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+      "owner_signature": "datasetId axes",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 445,
+        "end_line": 459,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original owner requires three distinct enabled rank-one numerical Variables and actual Dataset coordinate/payload/schema identity. Adapter captures the canonical revision/coordinate/Session snapshot BEFORE calling that owner, checks it immediately after the source/context return and before exposing the closed metadata/digest stamp. Source changes during owner return refuse; no newer snapshot may legitimize an older coordinate context.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "xyz_source",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "variable_ids",
+            "kind": "three explicit distinct Variable IDs",
+            "required": true
+          }
+        ],
+        "result_contract": "Original owner requires three distinct enabled rank-one numerical Variables and actual Dataset coordinate/payload/schema identity. Adapter captures the canonical revision/coordinate/Session snapshot BEFORE calling that owner, checks it immediately after the source/context return and before exposing the closed metadata/digest stamp. Source changes during owner return refuse; no newer snapshot may legitimize an older coordinate context.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "xyz_source",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "variable_ids",
+              "kind": "three explicit distinct Variable IDs",
+              "required": true
+            }
+          ],
+          "result_contract": "Original owner requires three distinct enabled rank-one numerical Variables and actual Dataset coordinate/payload/schema identity. Adapter captures the canonical revision/coordinate/Session snapshot BEFORE calling that owner, checks it immediately after the source/context return and before exposing the closed metadata/digest stamp. Source changes during owner return refuse; no newer snapshot may legitimize an older coordinate context.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "9dc012c9972fcba6eaafe311909222ad8b4c95284e2d81b7e1215a10c9eac7c7",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "xyzCoordinatePresentation",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+      "owner_signature": "context axes canonicalPoints",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 546,
+        "end_line": 594,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Closed Dataset/three-Variable/range adapter captures source/revision/coordinate/Session BEFORE source/context lookup, checks immediately after that lookup and after actual TableStream read, then calls unchanged xyzCoordinatePresentation and checks again. Canonical columns retain existing shared numeric_column_tokens original dtype/values plus each axis unit/value_kind/value_format and canonical_table_stream contract; mixed columns are never labeled a float64 canonical matrix. points are explicitly derived float64 display, display_is_scientific_data=false. The original Unit owner still refuses inexact integer coordinates; no bypass, new coordinate algorithm, calibration or caller arrays/context is admitted.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "xyz_coordinate_presentation",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "variable_ids",
+            "kind": "three explicit distinct Variable IDs",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "optional bounded start/count/expected_stamp",
+            "required": false
+          }
+        ],
+        "result_contract": "Closed Dataset/three-Variable/range adapter captures source/revision/coordinate/Session BEFORE source/context lookup, checks immediately after that lookup and after actual TableStream read, then calls unchanged xyzCoordinatePresentation and checks again. Canonical columns retain existing shared numeric_column_tokens original dtype/values plus each axis unit/value_kind/value_format and canonical_table_stream contract; mixed columns are never labeled a float64 canonical matrix. points are explicitly derived float64 display, display_is_scientific_data=false. The original Unit owner still refuses inexact integer coordinates; no bypass, new coordinate algorithm, calibration or caller arrays/context is admitted.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "xyz_coordinate_presentation",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "variable_ids",
+              "kind": "three explicit distinct Variable IDs",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "optional bounded start/count/expected_stamp",
+              "required": false
+            }
+          ],
+          "result_contract": "Closed Dataset/three-Variable/range adapter captures source/revision/coordinate/Session BEFORE source/context lookup, checks immediately after that lookup and after actual TableStream read, then calls unchanged xyzCoordinatePresentation and checks again. Canonical columns retain existing shared numeric_column_tokens original dtype/values plus each axis unit/value_kind/value_format and canonical_table_stream contract; mixed columns are never labeled a float64 canonical matrix. points are explicitly derived float64 display, display_is_scientific_data=false. The original Unit owner still refuses inexact integer coordinates; no bypass, new coordinate algorithm, calibration or caller arrays/context is admitted.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "9dc012c9972fcba6eaafe311909222ad8b4c95284e2d81b7e1215a10c9eac7c7",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationSource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original owner normalizes the actual canonical provider Graph, validates native persistent XYZ source or the conditional Graph Workflow producer bridge, captures original reference/fingerprint/coordinate context/Session in source_key. Closed adapter holds that raw key and canonical revision/coordinate/Session snapshot privately and immediately re-resolves/checks the exact original key before exposing an execution-owned handle plus canonical source/units metadata. No caller key/prepared source/command/path/arrays. Actual current installed149-module/37-graph catalog declares no conditional interactive_3d producer fields, so canonical native XYZ is the real exercised route; conditional producer contract is retained/source-reviewed without fabricated authority or runtime claim.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+      "owner_signature": "reference",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 383,
+        "end_line": 405,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 383,
+          "end_line": 405,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a"
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "line": 375,
+          "end_line": 543,
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "63b181cc6e368716939e607fc3b12c34d931f78c1111267a10c2821e2840a59a",
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_source",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "closed canonical provider Graph reference",
+            "required": true
+          }
+        ],
+        "result_contract": "Original owner normalizes the actual canonical provider Graph, validates native persistent XYZ source or the conditional Graph Workflow producer bridge, captures original reference/fingerprint/coordinate context/Session in source_key. Closed adapter holds that raw key and canonical revision/coordinate/Session snapshot privately and immediately re-resolves/checks the exact original key before exposing an execution-owned handle plus canonical source/units metadata. No caller key/prepared source/command/path/arrays. Actual current installed149-module/37-graph catalog declares no conditional interactive_3d producer fields, so canonical native XYZ is the real exercised route; conditional producer contract is retained/source-reviewed without fabricated authority or runtime claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 525,
+          "end_line": 532,
+          "symbol": "invoke",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_source",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "closed canonical provider Graph reference",
+              "required": true
+            }
+          ],
+          "result_contract": "Original owner normalizes the actual canonical provider Graph, validates native persistent XYZ source or the conditional Graph Workflow producer bridge, captures original reference/fingerprint/coordinate context/Session in source_key. Closed adapter holds that raw key and canonical revision/coordinate/Session snapshot privately and immediately re-resolves/checks the exact original key before exposing an execution-owned handle plus canonical source/units metadata. No caller key/prepared source/command/path/arrays. Actual current installed149-module/37-graph catalog declares no conditional interactive_3d producer fields, so canonical native XYZ is the real exercised route; conditional producer contract is retained/source-reviewed without fabricated authority or runtime claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 525,
+            "end_line": 532,
+            "symbol": "invoke",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationExportCommand",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw reference/directory command-prefix contract is not exposed. The guarded consultation_scene(handle) obtains ONLY the exact original source-owner installed exporter argv into an owned private temporary directory, including unchanged conditional producer cache/runtime/source/Variable/unit/coordinate expectation handling, executes argv without a shell and never accepts caller command/executable/environment/directory or serialized science. Canonical revision/coordinate/Session and exact original source_key are checked before/after command construction/execution. Actual current installed native XYZ exporter is positively exercised; no installed conditional producer declaration exists, so that extension branch is source-reviewed and unavailable, not fabricated or falsely runtime-qualified. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+      "owner_signature": "reference directory",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 406,
+        "end_line": 415,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 383,
+          "end_line": 405,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a"
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "line": 375,
+          "end_line": 543,
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "63b181cc6e368716939e607fc3b12c34d931f78c1111267a10c2821e2840a59a",
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 406,
+          "end_line": 415,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 333,
+          "end_line": 337,
+          "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "a7f9d1da2ca38b0f2d10e6850c3faef8729ef3f66cefa6819b0fd0b123f4a629"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 427,
+          "end_line": 444,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 416,
+          "end_line": 426,
+          "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 403,
+          "end_line": 430,
+          "symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "2b4f7a0df2e70d5a2813e46c7f83cd4e83cc16104558d9bb47dbaa076e3cb397"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 393,
+          "end_line": 399,
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "5121527f7ab7e2fc34eaecaf0f16fcf80ff0d71c19ed55b39ab54d532e5f108a"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_scene",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "opaque same-execution source handle",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw reference/directory command-prefix contract is not exposed. The guarded consultation_scene(handle) obtains ONLY the exact original source-owner installed exporter argv into an owned private temporary directory, including unchanged conditional producer cache/runtime/source/Variable/unit/coordinate expectation handling, executes argv without a shell and never accepts caller command/executable/environment/directory or serialized science. Canonical revision/coordinate/Session and exact original source_key are checked before/after command construction/execution. Actual current installed native XYZ exporter is positively exercised; no installed conditional producer declaration exists, so that extension branch is source-reviewed and unavailable, not fabricated or falsely runtime-qualified. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 525,
+          "end_line": 532,
+          "symbol": "invoke",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_scene",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "opaque same-execution source handle",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw reference/directory command-prefix contract is not exposed. The guarded consultation_scene(handle) obtains ONLY the exact original source-owner installed exporter argv into an owned private temporary directory, including unchanged conditional producer cache/runtime/source/Variable/unit/coordinate expectation handling, executes argv without a shell and never accepts caller command/executable/environment/directory or serialized science. Canonical revision/coordinate/Session and exact original source_key are checked before/after command construction/execution. Actual current installed native XYZ exporter is positively exercised; no installed conditional producer declaration exists, so that extension branch is source-reviewed and unavailable, not fabricated or falsely runtime-qualified. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 525,
+            "end_line": 532,
+            "symbol": "invoke",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationScene",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw expectedSourceKey/directory intake is narrowed to the same-execution source handle. Adapter runs original source-generated exporter, calls original consultationScene with private held key/private directory and retains its8MiB descriptor/source/layer containment/hash checks. It then independently reads only regular nonsymlink VTP files inside that actual directory, verifies hashes and16MiB-per-layer/32MiB-total/64-layer bounds, rechecks original source/fingerprint/coordinate/Session, returns original uint8 layer bytes plus closed physical-unit/view metadata, and cleans private outputs on success/error. No raw layer/resource path, command, directory, key, host pointer, caller receipt/arrays or durable publication/scene authority escapes. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+      "owner_signature": "reference expectedSourceKey directory",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 427,
+        "end_line": 444,
+        "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 383,
+          "end_line": 405,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a"
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "line": 375,
+          "end_line": 543,
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "63b181cc6e368716939e607fc3b12c34d931f78c1111267a10c2821e2840a59a",
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 406,
+          "end_line": 415,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 333,
+          "end_line": 337,
+          "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "a7f9d1da2ca38b0f2d10e6850c3faef8729ef3f66cefa6819b0fd0b123f4a629"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 427,
+          "end_line": 444,
+          "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 416,
+          "end_line": 426,
+          "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+          "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 403,
+          "end_line": 430,
+          "symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "2b4f7a0df2e70d5a2813e46c7f83cd4e83cc16104558d9bb47dbaa076e3cb397"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 393,
+          "end_line": 399,
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "5121527f7ab7e2fc34eaecaf0f16fcf80ff0d71c19ed55b39ab54d532e5f108a"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_scene",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "opaque same-execution source handle",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw expectedSourceKey/directory intake is narrowed to the same-execution source handle. Adapter runs original source-generated exporter, calls original consultationScene with private held key/private directory and retains its8MiB descriptor/source/layer containment/hash checks. It then independently reads only regular nonsymlink VTP files inside that actual directory, verifies hashes and16MiB-per-layer/32MiB-total/64-layer bounds, rechecks original source/fingerprint/coordinate/Session, returns original uint8 layer bytes plus closed physical-unit/view metadata, and cleans private outputs on success/error. No raw layer/resource path, command, directory, key, host pointer, caller receipt/arrays or durable publication/scene authority escapes. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 525,
+          "end_line": 532,
+          "symbol": "invoke",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_scene",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "opaque same-execution source handle",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw expectedSourceKey/directory intake is narrowed to the same-execution source handle. Adapter runs original source-generated exporter, calls original consultationScene with private held key/private directory and retains its8MiB descriptor/source/layer containment/hash checks. It then independently reads only regular nonsymlink VTP files inside that actual directory, verifies hashes and16MiB-per-layer/32MiB-total/64-layer bounds, rechecks original source/fingerprint/coordinate/Session, returns original uint8 layer bytes plus closed physical-unit/view metadata, and cleans private outputs on success/error. No raw layer/resource path, command, directory, key, host pointer, caller receipt/arrays or durable publication/scene authority escapes. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 525,
+            "end_line": 532,
+            "symbol": "invoke",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    }
+  ]
+}

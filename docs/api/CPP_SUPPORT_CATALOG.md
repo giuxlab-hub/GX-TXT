@@ -1,6 +1,8 @@
 # Current C/C++ Viewer support catalog
 
-Generated from the installed Development policy, SDK and runtime owners. Open this catalog from **Develop → C/C++ support catalog** in the Viewer Development Workspace. The existing rendered Markdown manual window provides find, links and scrolling.
+Derived from the distributed Development policy, SDK and runtime owners. Open this catalog from **Develop → C/C++ support catalog** in the Viewer Development Workspace. The existing rendered Markdown manual window provides find, links and scrolling.
+
+P006 synchronization draft: the complete generic control transport is integrated in MAIN `d446ace3796669efb751d87b1064684b7248a183`; the three additional SDK policy-reference comments are integrated in `97e06838dac4b61970843df0263d9582e42d9b06`. Public SDK declarations and layouts remain unchanged. Current API policies, metadata, patch marker006 and release fingerprint sealing remain pending; these development source references do not establish final SDK/ABI or installed-package qualification.
 
 ## Language and ownership
 
@@ -16,13 +18,17 @@ The compiler performs real Clang parsing and checks the fixed public on_event AB
 
 ## Project source closure
 
-One existing Viewer project contains handlers.cpp plus declared src/**/*.cpp translation units and include/**/*.hpp local headers. source_files is ordered with the unique handlers.cpp entrypoint first, at most32 files/64KiB each/1MiB total. The same official lexer/AST admits every translation unit and local header against an immutable complete source snapshot; fixed SDK linking includes every admitted unit. Source manifests retain path/role/size/SHA plus complete source/project digests. Any declared source/header edit invalidates stale runtime/build/package/debug identities. Literal reviewed includes use # or %: directives with phase2 splices; macro/external/escaped includes, numeric source remapping, trigraph/embed and header-existence queries require review. Ordinary/raw string content is inert. No authored compiler/build hook is available.
+One existing Viewer project contains `handlers.cpp`, declared `src/**/*.cpp` translation units and `include/**/*.hpp` local headers. Its ordered `source_files` also admits `scripts/**/*.py`, `scripts/**/*.m`, `jobs/**/*.cpp` and `jobs/**/*.hpp`. The unique `handlers.cpp` entrypoint comes first; the entire mixed-language closure has at most 32 files, 64 KiB per file and 1 MiB total. The official C++ lexer/AST admits the GUI translation units and their headers against that immutable source snapshot. Script sources remain inputs of the existing Script Project/Execution owner; native task units compile separately against the native Job SDK. They are not linked as GUI translation units.
+
+`script_entries` declares at most 32 named Python or Octave entrypoints, each with `language`, a declared `scripts/` `entrypoint`, optional `required_apis` and the existing `parameters` schema. `native_jobs` declares at most 32 named targets, each with 1..32 unique declared `jobs/` C++ `sources` and optional `parameters`. Names match `[A-Za-z][A-Za-z0-9_]{0,63}`; the parameter schema is bounded to 32 KiB. A declaration supplies no execution grant. Save All, Build, Export, checked import and the normal Plugin Manager preserve one project/package containing the Viewer, scripts, native tasks and all source identities. Bundled script execution requires no unrelated external Script Library package.
+
+Source manifests retain path, role, byte size, SHA256 and complete source/project digests. A declared source/header/script/task edit invalidates stale runtime/build/package/debug identities. Literal reviewed includes use `#` or `%:` directives with phase2 splices; macro/external/escaped includes, numeric source remapping, trigraph/embed and header-existence queries require review. Ordinary/raw string content is inert. No authored compiler/build hook is available.
 
 Independent Source Surface tabs retain per-file dirty state and Save All preimages; file add/rename/move/remove and checked editable package reimport delegate to the same Development owner. Original GDB/MI frames retain authentic full source names and normalized project_file identities across helper translation units and executable headers. External/native frames stay external; pending breakpoints do not establish an executable stop.
 
 ## Admitted headers and review decisions
 
-Exactly 46 explicitly admitted header identities. Each row records facilities and the architectural decision for local project logic; CORE ownership remains authoritative. Admission is not exhaustive functional or platform acceptance.
+The policy lists exactly 46 reviewed system header identities below. Each row records facilities and the architectural decision for local project logic; CORE ownership remains authoritative. Source admission additionally permits the fixed `gxtxt_native_job_v1.hpp` SDK include only from declared `jobs/` sources. The Viewer SDK is automatically supplied. A task SDK's own implementation includes do not add reviewed direct system includes for authored sources. Admission is not exhaustive functional or platform acceptance.
 
 | Exact header | Facilities, purpose and architectural review |
 | --- | --- |
@@ -75,9 +81,15 @@ Exactly 46 explicitly admitted header identities. Each row records facilities an
 
 ## Supported public Host functions
 
-Only these currently compiled SDK methods integrate the C++ author with GX-TXT. Each still requires its explicit compatible project capability, component/form and version. Discovery of another public Tcl/Script API does not admit an arbitrary C++ call.
+The SDK provides a first-class generic C++ Script Bridge frontend in addition to its existing finite GUI facades. The generic frontend selects the same union of registered script-callable operations as Python and Octave through the shared provider registry; it has no C++ per-API or per-operation whitelist. Each provider still owns version, capabilities, module context, Session/source/resource admission and any precise host-only exclusion. Discovering a public Tcl command does not make that command a registered script-callable operation.
+
+The following are the public `Host` declarations. Existing finite facades remain supported and retain their declared component/form, exact version and operation grants. Generic Bridge discovery grants no bypass of those owners.
 
 ```cpp
+void script_bridge(const char* action, const WorkspaceValue& request) const;
+const WorkspaceValue* script_bridge_result() const noexcept;
+void native_job(const char* action, const WorkspaceValue& request) const;
+const WorkspaceValue* native_job_result() const noexcept;
 void text(unsigned component, const char* value) const;
 void number(unsigned component, double value) const;
 void flag(unsigned component, bool value) const;
@@ -97,6 +109,11 @@ void scientific_log(unsigned form) const;
 void scientific_import(unsigned form, unsigned dataset_selector) const;
 void plot_discover(unsigned form) const;
 void plot_bind(unsigned plot, unsigned form) const;
+void documents_command(unsigned form, const char* operation) const;
+void canvas_command(unsigned component, const char* operation, const WorkspaceValue& request) const;
+const WorkspaceValue* canvas_result() const noexcept;
+void quantitative_raster_command(unsigned component, const char* operation, const WorkspaceValue& request) const;
+const WorkspaceValue* quantitative_raster_result() const noexcept;
 void document_bind(unsigned document, unsigned dataset_selector) const;
 void document_command(unsigned document, const char* operation) const;
 void raster_bind(unsigned viewport, unsigned dataset_selector) const;
@@ -138,9 +155,179 @@ Workspace workspace() const;
 
 Presentation operations run through the shared GUI Host. Numerical methods use Numeric; canonical diagrams use Native2D/Interactive Document; scientific forms use Scientific Execution/Jobs; scientific graphs use Plot v4. document_bind uses existing HTML/PDF/Source Surface/paged Dataset consultation. catalog_refresh/inspect/action use a declared GUI Host section and the existing Scientific Library Manager, with exact per-action grants; they do not expose a generic invoke or scientific library parser. demo is explicitly a RAM demonstration and cannot establish scientific acceptance.
 
+## Generic Script Bridge and native Jobs
+
+`script_bridge` accepts transport/lifecycle actions `list`, `describe`, `require`, `call`, `run`, `status`, `cancel`, `result`, `read_resource`, `reconnect`, `subscribe` and `unsubscribe`. These verbs route discovery, exact version/provider selection and calls through the same registry used by Python and Octave. They are not a list of permitted scientific APIs. `run` selects an installed project's declared script entrypoint. The existing Script Project/Execution and Job Supervisor own source admission, execution, resource limits, durable state and results. Operations requiring a shared stateful handle must remain in one ordinary Script Job; bundled scripts provide that execution context.
+
+Generic `list`, `describe`, `require` and `call` requests accept optional `language="Python"|"Octave"`, defaulting to Python. The language selects the actual ordinary Script Job runtime and its shared Bridge client, not a new set of eligible operations or a permission override. `call` requires `api_id`, `operation` and ordered typed `args`, with optional `api_version`, `provider_id`, canonical `inputs` and `language`; `require` carries an ordered `requirements` array. `run` takes its language from the selected declared `script_entries` record and does not accept a separate language override. Lifecycle/resource requests keep their exact Job/cursor fields and accept no language override. Unknown fields and other language values refuse.
+
+The framework-owned runners are `core/python/viewer_bridge_job_v1.py` and `core/octave/viewer_bridge_job_v1.m`. Existing Script Project admission pins the selected runner and complete source closure. Generic resource-backed submissions freeze the exact inert request in the Job's immutable control snapshot and pin its manifest in the execution inputs; legacy inline submissions retain `parameters.request_json`. Python invokes the existing `gxtxt` client. Octave uses the same original request/response packet through its shared client transport and callback/error/EOF loop. `viewer_bridge_request_v1.py` owns envelope/installed-source admission; `viewer_bridge_buffers_v1.py` verifies the immutable input manifest and resolves retained references before provider invocation. The internal `viewer_bridge_control_v1.py` delegates control transfer, retained receipts and context reconstruction to the existing ScalarBroker, ResourceManager and Script Job owners. It introduces no API registry or scientific implementation. Both runners retain typed arrays in existing Job outputs and the same complete `gxtxt.viewer_bridge_result.v1` control receipt. Nonfinite scalar values use an explicit classification tag; exact integer scalars outside int64 use a decimal-string tag. Managed buffers retain original dtype, shape and nonfinite payload bytes.
+
+`native_job` accepts `prepare`, `submit`, `status`, `cancel`, `result`, `reconnect`, `subscribe` and `unsubscribe`. Its Host submit request selects a declared entrypoint, typed parameters and optional admitted source options/managed resources, or consumes its own prepared token retained for the same Viewer/Session lifetime. The shared `native_jobs` provider exposes `info`, `describe`, `prepare`, `submit`, `status`, `cancel`, `result`, `reconnect`, `events` and `read_buffer`; provider submit consumes the prepared token. `read_buffer` validates the completed native Job's retained descriptor, output generation and SHA before returning an original-dtype array through the ordinary descriptor-capable Bridge transport. Both paths delegate to existing Scientific Execution and the same Supervisor rather than executing a task inside a GUI callback. The normal builder packages `native/jobs/NAME` and its source, executable, ABI and dependency identities. Task code includes `gxtxt_native_job_v1.hpp`, returns `gx::native_job::Result` and declares `GXTXT_NATIVE_JOB_MAIN(function)`. Exact typed arrays use the task SDK's managed binary descriptors. See [Native Job API](NATIVE_JOB_API_v1.md).
+
+Requests are typed `WorkspaceValue` objects. The historical 48 KiB inline, 8,192-node and NUL restrictions belong to finite clients and context-v1 transport; they are not global limits on the resource-backed generic frontend. Newly built generic clients transfer captured control resources and reconstruct the complete request/result through the internal context-v2 setter, preserving NUL in exact strings and dictionary keys. Existing precompiled context-v1 clients retain their small-value behavior. Resource reservation, source/Session/Job/lease admission, shared per-argument depth32 and existing native CPU/address-space/file-size budgets still apply. Complete tree reconstruction and the owning compiled callback must fit those budgets; there is no unlimited-size guarantee and failures do not truncate values. Raw `WorkspaceValue::Kind::resource` is not an arbitrary path grant. Scientific bulk arrays retain dtype, shape, byte order and nonfinite values through the existing managed binary descriptor. `read_resource` consults an authorized retained descriptor in pages of at most 16,384 bytes. See the [complete frontend contract](CPP_SCRIPT_BRIDGE_FRONTEND_v1.md).
+
+A reusable managed input is the inert logical reference `{schema: "gxtxt.viewer_bridge_input_buffer.v1", job_id, resource_id}`, with exactly those three fields. References can occur inside ordered `call.args` arrays and nested inert structs/arrays; scanning applies depth32 to each argument and refuses cycles. The owner verifies the originating completed Job, Viewer/module/client, Session/source guards and descriptor integrity before freezing the original bytes into the next Job's existing managed retention. The generic runner resolves those frozen descriptors without per-API conversion or a numerical implementation. At most 256 references and 512 MiB aggregate referenced bytes are accepted; repeated references count toward the aggregate. Manifest file SHA and producer/result/buffer SHA, generation and owner identities are checked before an API sees data. Neither a returned descriptor nor a copied `WorkspaceValue` grants arbitrary filesystem, credential, native-pointer or foreign-Job access. Public requests contain no source filesystem paths. Source-specific provider grants remain mandatory.
+
+Canonical shaped cells use the existing `WorkspaceValue::Kind::array` with integer dimensions in `fields["shape"]`; elements remain flat column-major values. Copying the value preserves this metadata. Both runners retain null, empty arrays/objects, scalar kinds, exact dictionary keys and the original cell shape. Unshaped arrays retain their existing behavior. Scientific arrays keep their separate original binary dtype/shape descriptors. Fixed CORE envelopes do not consume application argument depth.
+
+Submission first returns a pending receipt with `submission_id`; only acceptance supplies the authoritative Supervisor `job_id`. Terminal event receipt and fetched result body are distinct: after COMPLETED, request `result` for that Job and consume the result receipt. `script_bridge_result()` and `native_job_result()` are borrowed immutable pointers into the owning event snapshot; do not retain the pointer or a nested reference across another event. Copy inert receipt fields into project-owned state when needed; copies do not extend a live handle, lease or grant.
+
+The host dispatches `__script_bridge_event__` and `__native_job_event__` through nonblocking channel notification and owning-thread idle delivery. Durable events retain Job identity and sequence, source/module correlation and distinct COMPLETED, FAILED, CANCELLED and INTERRUPTED states. Consumers handle duplicate delivery and reconnect from a retained sequence. Backlog overflow reports recovery required; durable status/event replay remains authoritative. Closing a Viewer retires its subscriptions and live callbacks while retained work/results remain available for explicit guarded reconnect. Admission rechecks the installed enabled module, source/package closure, current Session origin and directory identity, optional Document/Dataset revisions and current client ownership. A callback name, method declaration, copied receipt or discovered operation supplies no grant. Host callback/channel APIs retain their owning-thread lifetime; script workers use the same durable event journal instead of Tcl callback prefixes. The [C++ frontend contract](CPP_SCRIPT_BRIDGE_FRONTEND_v1.md) describes the owning services.
+
+## Native computational task SDK
+
+The separate `gx::native_job` SDK belongs to installed computational tasks under the existing Supervisor, not the GUI Host callback. `Value` is an owned control value; `Result` is `Value::Object`. These are its public aliases, storage and constructors (definitions are inline in the supplied header):
+
+```cpp
+using Object = std::map<std::string, Value>;
+using Array = std::vector<Value>;
+std::variant<std::nullptr_t, bool, std::int64_t, double, std::string, Object, Array> data;
+Value();
+Value(bool v);
+template<class T, typename std::enable_if<std::is_integral<T>::value && !std::is_same<T,bool>::value,int>::type = 0> Value(T v);
+Value(double v);
+Value(const char* v);
+Value(std::string v);
+Value(Object v);
+Value(Array v);
+```
+
+Control integers are exact int64; an unsigned constructor value beyond int64 refuses, and scalar real constructors require finite values. Use typed managed descriptors for larger unsigned or nonfinite scientific arrays. `Buffer` exposes original managed metadata and these read methods:
+
+```cpp
+std::string dtype,units,source_alias;
+std::vector<std::size_t> shape;
+std::size_t count=0,byte_count=0;
+std::vector<unsigned char> bytes() const;
+template<class T> std::vector<T> values() const;
+```
+
+`bytes()` reads exactly the admitted byte count and refuses a changed size or payload beyond512MiB. `values<T>()` requires exact dtype, element count and byte size; it does not silently cast scientific values. Dtype-name specializations are:
+
+| C++ element type | Exact dtype |
+| --- | --- |
+| `std::int8_t` | `int8` |
+| `std::uint8_t` | `uint8` |
+| `std::int16_t` | `int16` |
+| `std::uint16_t` | `uint16` |
+| `std::int32_t` | `int32` |
+| `std::uint32_t` | `uint32` |
+| `std::int64_t` | `int64` |
+| `std::uint64_t` | `uint64` |
+| `float` | `float32` |
+| `double` | `float64` |
+| `std::complex<float>` | `complex64` |
+| `std::complex<double>` | `complex128` |
+
+The existing binary owner additionally accepts `bool` descriptors; this native SDK declares no `dtype_name<bool>()` specialization, so no `values<bool>()` convenience is claimed. `Context` exposes:
+
+```cpp
+explicit Context(std::istream& input=std::cin);
+std::int64_t integer(const std::string& name) const;
+double number(const std::string& name) const;
+bool flag(const std::string& name) const;
+std::string text(const std::string& name) const;
+const Buffer& buffer(const std::string& name) const;
+Value publish_bytes(const Buffer& source,const std::vector<unsigned char>& raw);
+Value publish_buffer(const Buffer& source);
+template<class T> Value publish_buffer(const Buffer& source,const std::vector<T>& values);
+void progress(double fraction,const std::string& stage) const;
+```
+
+The generated task main constructs Context from the admitted `gxtxt.native_job_request.v1` control input. The registered `parameters` schema supplies scalar named fields, at most256 fields and1MiB control input; integer/number/flag/text select those exact parameter types. `number()` also accepts an admitted integer as a double conversion. Managed array inputs are separate named `resources` carrying existing Document Resource receipts with `metadata.binary_descriptor` and optional units/source Variable metadata; they do not become scalar parameters or caller paths. Native preparation retains the existing Scientific Execution aggregate8MiB resource-snapshot cap; the512MiB binary transport ceiling does not raise that preparation limit. Document-bound tasks pass `options.source_guard` with document_id, generation, revision and sha256; original Session incarnation and source/module guards remain authoritative. Context exposes at most256 buffers by their admitted alias; `buffer(name)` returns a reference owned by that Context. Typed publication matches the supplied Buffer dtype/count/byte size; raw publication matches its byte size. Existing CORE validates the emitted descriptor, admitted source alias, ownership and retained output SHA, rather than trusting a returned control object as scientific authority. `progress()` is finite, monotonic and bounded to[0,1] with an escaped stage label on the original progress protocol.
+
+Native task artifacts declare `abi.buffer_descriptor_version=2`. Managed descriptors retain the original version/dtype/endian/order/shape/count/byte_count/resource_id fields: version2, little endian, column-major F order,1..16 dimensions and bounded exact byte counts. Resource IDs are logical32-hex `.bin` names. Older scalar-only artifacts retain their existing scalar protocol and refuse typed-buffer requests lacking the version2 ABI field. The SDK emits `__gxtxt_native_buffer__` version2 control descriptors; CORE retains the bytes in the existing Job outputs and returns a `gxtxt.viewer_bridge_buffer.v1` receipt with SHA/units and guarded source metadata. `publish_buffer(source)` copies the admitted bytes; the typed overload publishes matching typed output bytes. Provider `read_buffer` can recover the original typed array through the existing Bridge descriptor transport, and a retained result's logical input reference can be reused by a later generic Python or Octave call under the same manifest/Job/source guards described above. A returned alias, edited public metadata or copied Buffer supplies no foreign resource grant.
+
+Namespace wire helpers and entry factory remain public inline implementation facilities; use `GXTXT_NATIVE_JOB_MAIN(function)` for the standard entrypoint rather than replacing the owner protocol. Their source-derived declarations are:
+
+```cpp
+inline std::string quote(const std::string& v);
+inline std::string json(const Value& v);
+inline std::string unbase64(const std::string& s);
+template<class T> inline std::string dtype_name();
+template<class Function> int main(Function function);
+```
+
+`dtype_name` has exactly the12 explicit specializations listed above. The native result control object is bounded to1MiB; bulk bytes remain separate managed outputs. Serialization helpers implement this fixed transport and grant no new filesystem/source/capability authority. Native cooperating code is not an operating-system sandbox. Exact SDK declarations, task artifact identity and source/runtime dependency admission remain mandatory; this catalog provides no claim of final installed or remote acceptance.
+
+## Workspace values and owning-thread facade
+
+`Host::workspace()` exposes these public methods; it retains the same native Workspace/History owner and immutable event read snapshot. Mutations are validated and applied by CORE after the native event.
+
+```cpp
+WorkspaceValue state() const;
+WorkspaceValue property(const std::string& name) const;
+WorkspaceStatus status() const;
+std::vector<WorkspaceEntry> query(const std::string& prefix = "") const;
+void set_state(const WorkspaceValue& value) const;
+void set_property(const std::string& name, const WorkspaceValue& value) const;
+void save(bool asynchronous = false) const;
+void save_as(const std::string& name) const;
+void rename(const std::string& name) const;
+void open(const std::string& id) const;
+void close() const;
+```
+
+The value factories and optional model hooks are declared as follows. Resource fields remain logical managed references, subject to the original resource owner. The hooks must restore atomically or compensate with a previously captured value; missing hooks use the safe facade defaults.
+
+Authored Workspace hooks require the explicit `NATIVE_WORKSPACE_API_v1` `get` and `save` lifecycle grants. Their presence or a restored value does not create those grants. Ordinary finite Host/Workspace methods retain the compiler's exact capability mapping; generic Bridge/native methods defer operation admission to their shared owners instead of a second C++ capability table.
+
+```cpp
+WorkspaceValue workspace_text(std::string);
+WorkspaceValue workspace_integer(std::int64_t);
+WorkspaceValue workspace_number(double);
+WorkspaceValue workspace_flag(bool);
+WorkspaceValue workspace_object(std::map<std::string, WorkspaceValue> = {});
+WorkspaceValue workspace_array(std::vector<WorkspaceValue> = {});
+WorkspaceValue workspace_resource(std::map<std::string, WorkspaceValue>);
+WorkspaceValue on_workspace_capture() __attribute__((weak));
+void on_workspace_validate(const WorkspaceValue&) __attribute__((weak));
+void on_workspace_restore(const WorkspaceValue&) __attribute__((weak));
+void on_workspace_committed(const WorkspaceStatus&) __attribute__((weak));
+```
+
+`WorkspaceValue` is ordinary owned inert client data with null, text, boolean, int64, real, object, array and resource kinds. Its fieldwise copy/move assignment, including assignment of an authored aggregate containing such a value, carries data rather than Host authority. The committed policy correction admits only Clang's actual SDK `WorkspaceValue` implicit defaulted copy/move assignment declaration IDs; it does not grant every implicit SDK method or match arbitrary `operator=` names. `Host` capability assignment remains outside the public SDK method policy. This is the precise SDK-member admission boundary, not a general restriction on ordinary authored C++ assignment. The rule is retained in integrated runtime checkpoint `abcfbf7`; final release-source applicability remains pending.
+
+`documents_command` uses the existing declared document-extraction form and
+finite GUI Host commands for canonical PDF/image sources, page/ROI presentation,
+OCR, table review, publication and cancellation. Source selection, processing
+and publication retain their separate Session, source-SHA and capability checks.
+See [Viewer GUI Host](VIEWER_GUI_HOST_API_v1.md) for the exact form roles and
+operation names; a method declaration supplies no implicit grant.
+
 tex_command uses a complete declared TeX form and finite GUI Host operations. Source Surface, canonical TeX Workspace/Resource, managed native TeX builds, PDF consultation and File Publication retain their existing ownership. Build saves the guarded draft before running the typesetter; installed C++ execution still uses the packaged binary. The additive nonvirtual method/opcode30 preserves old Event/State/Host storage and operations1–29. See VIEWER_GUI_HOST_API_v1 for exact form and lifecycle contracts; source admission is not installed Viewer acceptance.
 
 New Viewer scientific 2D and 3D graphs require PLOT_DATASET_API_v4. PLOT_DATASET_API_v3 is deprecated and denied for new restricted declarations/source/build/export/runtime admission; preserved historical consumers keep their existing compatibility API.
+
+## Canvas and original-sample measurements
+
+`canvas_command` targets one declared `native2d` component with
+`source_kind=canvas`, using bounded typed `WorkspaceValue` requests. Existing
+Native2D/Interactive Document, Resource, Workspace and History owners implement
+editing, source binding, layers, view state and persistence. Scientific Execution
+and Dataset Publication retain their explicit additional grants. The borrowed
+immutable `canvas_result()` is next-event consultation state for the last explicit
+target, not an unrestricted feed of every Canvas. See the
+[multilayer Canvas contract](NATIVE2D_MULTILAYER_CANVAS_v1.md) for finite operations,
+receipt lifetime, diagnostics limits and source/Document guards.
+
+`quantitative_raster_command` targets that declared Canvas's original canonical
+scientific raster source. Its finite commands are `discover`, `map_roi`, `submit`,
+`status`, `cancel`, `result`, `histogram_page` and `reconnect`. Requests require
+`QUANTITATIVE_RASTER_API_v1@1/command`; measurements additionally require the
+existing Scientific Execution `submit` grant and source SHA/revision admission.
+Native2D owns ROI geometry, the existing Job Supervisor owns execution, and
+public Numeric owns statistics and histograms. Display-preview pixels never
+replace original measurements. `quantitative_raster_result()` exposes the next
+event's borrowed immutable receipt. The
+[Quantitative Raster contract](QUANTITATIVE_RASTER_API_v1.md) defines supported
+formats, coordinate/channel/alpha/nonfinite semantics, result paging, lifecycle
+and explicit refusals. Both typed clients bound requests to48KiB/8192nodes and
+refuse authored paths, native pointers and Resource values. These additive
+methods preserve Host/State/Event layout and the original entry ABI; source
+discovery alone does not qualify an installed consumer or a platform.
+
 
 ## ABI, compiler and runtime
 
@@ -156,11 +343,11 @@ c++
 /usr/lib/gcc/x86_64-linux-gnu/14/include
 ```
 
-The trusted adapter links a shared library with system libstdc++, libm and pthread (-shared -pthread -Wl,-z,defs -lstdc++ -lm). The SDK is automatically supplied. The event handler is void on_event(gx::Host&, gx::State&, const gx::Event&). State has sixteen double slots and one unsigned counter; these are bounded public event transport, not a restriction on ordinary local C++ types or project memory. Host callbacks use bounded finite values/text and enumerated operations.
+The trusted adapter links a shared library with system libstdc++, libm and pthread (-shared -pthread -Wl,-z,defs -lstdc++ -lm). The SDK is automatically supplied. The event handler is `void on_event(gx::Host&, gx::State&, const gx::Event&)`. `Event` retains `EventKind kind; unsigned component; double value;`; `State` retains `double values[16]; unsigned counter;`. `Host` retains one context pointer and one dispatch function pointer. Additive nonvirtual generic/native methods use opcodes 53/54 without replacing operations 1–52 or changing these fields or the original entry ABI. These bounded public event structures do not restrict ordinary local C++ types or project memory. Layout declarations and retained old-package runtime acceptance are separate evidence; this catalog does not infer platform-independent byte sizes.
 
 Development validates and builds once per actual source/build dependency version. Preview, Test and Export reuse the retained binary; closing and reopening an unchanged project does not rebuild it. Installed packages distribute native/viewer.so. Plugin admission verifies that artifact and SDK compatibility; normal installed startup/events load it directly without compiler/linker invocation or a silent rebuild fallback. Missing/incompatible artifacts require a precise error and a compatible package. No development compiler is needed to execute a compatible installed Viewer. Local compiled events use the existing managed persistent worker and apply their public GUI plan before the next queued pointer action; scientific Jobs remain asynchronous.
 
-Current admission/build budgets: source 65536 bytes; compile 30 seconds; active event wall budget 12 seconds. The native worker currently applies CPU3s, address-space256MiB, output-file1MiB and no core dumps. These are actual execution budgets, not a claim of hostile-code security or a general language prohibition. Purpose-specific legitimate workload changes need owner review.
+Current GUI admission/build budgets: each source 65,536 bytes within the complete 1 MiB project closure; compile timeout 30 seconds; active GUI event wall budget 12 seconds. The GUI native worker applies CPU3s, address-space256MiB, output-file1MiB and no core dumps. Native scientific tasks run separately under the existing Supervisor/Scientific Execution admitted resource policy and may outlive a GUI callback. The GUI limits do not become native task limits. Neither cooperating native code nor these budgets establish an operating-system sandbox. Purpose-specific legitimate workload changes need owner review.
 
 ## Scalar Numeric transport
 
@@ -227,104 +414,11 @@ PlotSpec. Details and scientific limits: [Comparison API](COMPARISON_PLOT_API_v1
 
 ## Synchronization fingerprints
 
-Synchronized by validation/dev111_p035_main/prepare_cpp_support.py from the current explicit inputs below. Its --check mode verifies these generated facts before packaging while retaining the reviewed explanatory sections. This is source/SDK declaration inventory; independent scientific, functional, original-ABI and installed-package acceptance remains in the release evidence.
+Final release source pins are **pending**. The current generic control semantics are documented against merged source `d446ace3796669efb751d87b1064684b7248a183` and SDK reference-comment composition `97e06838dac4b61970843df0263d9582e42d9b06`. The previous finite-only fingerprint table must not qualify the generic resource-backed route. These development source epochs are not the final release freeze; the complete declaration, implementation, policy and catalog projection must be sealed together.
 
-| Input | SHA256 |
-| --- | --- |
-| `core/development/policy_v1.json` | `9be634bd797e7d8d04f051129d0ff084cc191fc2215a0958806ebeb3929f055a` |
-| `core/development/sdk/gxtxt_viewer_sdk_v1.hpp` | `cadcfcaf2f4e36e5159f782d248478dc4f49101c793564cabeffe30b0b68c816` |
-| `core/python/gxtxt_cpp_policy.py` | `0822274b6e3e98ce890eb42be85d916463ff25fbb3bba42a3fb09d4b94f5e5bf` |
-| `core/python/gxtxt_viewer_development.py` | `905c74dbbcd8b9a677fbe7e221e744e445f05fb77fcf77f50baa270aa9ecdf37` |
-| `core/development/sdk/trusted_adapter_v1.cpp` | `09fffc74b595b05a4ae0ba88be100e1f4631320f5e5d8f19b96a7ac2ca9e345b` |
-| `core/python/gxtxt_viewer_native_worker.py` | `8f14c496c9275c59e3e1faa7a3b54eb270639ce82c833bf425c9fc167609de94` |
-| `core/python/gxtxt_viewer_scalar_broker.py` | `007748202c53ad9240df5128662f1a8be12969ced73faec35dd22b1181c87324` |
-| `core/python/gxtxt_viewer_cpp_debug.py` | `f74968107fbb00830cded8f51b2b233fbb475008f5ae605117ccfcf566ac4931` |
-| `plugins/modules/viewer.development_workspace/api/debugger.tcl` | `6e972051776cde4029f120c2b92a48225d318994f3511536c8393f56cbc2ff9d` |
-| `plugins/modules/viewer.development_workspace/api/workspace.tcl` | `90c5eac55c4698d29de77c9125fd761374ef6b8865a50a18ec7a65689a9395e3` |
-| `plugins/modules/viewer.development_workspace/api/project_files.tcl` | `f21339f2ffe2d3645fce736df02880c7642947962e43c043dd87007bebf8cf55` |
-| `core/tcl/viewer_development_api_v1.tcl` | `752c48e0f11de66406fce4c1efed5639e660f46cdaf4965c27ed7306503f9374` |
-| `core/tcl/viewer_development_api_browser_v1.tcl` | `3fc519c0d4bf4092f3e631eeaa08246616daed5504c1687d4821054436a55c15` |
-| `core/tcl/viewer_development_project_workspace_v1.tcl` | `310b6d9eaa2aee3638ff0b61b436ba8f014f8b7dfc852ffaad86373eddd002a6` |
-| `core/tcl/viewer_gui_catalog_v1.tcl` | `d86127b847f7f1ce3a1695f012822b9850916a897030e8056357c18f1b662367` |
-| `core/tcl/viewer_gui_design_v1.tcl` | `632f3055ebc0cbdc335f5c906d1b9dd3073b1ff464d75e506fd0ae69a7bc650d` |
-| `core/tcl/viewer_gui_document_v1.tcl` | `ecc51d4bbd02ee00b2ec26c84be48ac6a568c2389412816c67b3c009685a0d9c` |
-| `core/tcl/viewer_workspace_native_v1.tcl` | `106de5006ebede66f69eb3261ac1f3979dc6bbc434320e7d9c8433b0e16f589c` |
-| `core/tcl/workspace_scientific_codecs_v1.tcl` | `0dee1f462b805246d7a0d1bc945c2f1cb51f7c37a3704dd47fc03d571e45b312` |
-| `core/tcl/ui_field_api_v1.tcl` | `3c905a59388ebc24383614e92e596acffa88cf4cc0a10ae02163fd6618e099b0` |
-| `core/tcl/ui_field_viewer_regions_v1.tcl` | `0cf9be6874e6f7223f6f96aa7cd8032fd3fe3b3b2f671edee1a9306175f2d54a` |
-| `core/tcl/viewer_development_request.tcl` | `9119ca97fda8d8d07930124555ae1bbfb632b375d485e2c341c564beba3e54c3` |
-| `core/tcl/script_job_api_v1.tcl` | `d829077d0473ad5c3606a4dc6e01378aaf6f22c955713cc93835e47a92bb478e` |
-| `core/tcl/plugin_install_api_v1.tcl` | `073ad32036029eb4855de19c2a7f835ef97ed21651a7f6499b0867b388b5636f` |
-| `core/tcl/viewer_dataset_producer_v1.tcl` | `08e9c1811e3c694b0d4bfe32797ca26fc014c5bd4e52cf004c8333f0a1981e9e` |
-| `core/tcl/dataset_group_api_v1.tcl` | `9157fa531dc85d0e52d663f90886e89e62c59d1374bb79461ffd4dff862ed05f` |
-| `core/tcl/dataset_publication_api_v2.tcl` | `821eac96cd9793a50c8c5fcd956b04bac3a7a5656547c5e5855f69b2da976528` |
-| `core/python/gxtxt_script_bridge_server.py` | `49159939ec80d4ac775bd3d7cf3e530289c1efcddd7fe8d105901fc716326ac7` |
-| `core/tcl/workbench_extension_api_v1.tcl` | `1f572da3c40a2d64650482ef8283d127fa4b47511c319e4830d289cf519ff9d8` |
-| `core/tcl/uml_document_api_v1.tcl` | `dc8647a8e9591675ca300ad30f24e94aea351152c37a6a5767b33983bbfe323a` |
-| `core/tcl/uml_editor_v1.tcl` | `a79d34c59c7098f823545ace8c86da058d31da816966c3e72e258ffef1b999a4` |
-| `core/tcl/document_edit_v1.tcl` | `5591ab755eb37b0ca25fb92c73b4a7f16dc3659f3861bb00b425e6c9ec6801fa` |
-| `core/tcl/markdown_navigation_v1.tcl` | `546fdc04abc4e0b56f3f751ee384e4d5f035ec6474d632d0d0b7386a303b5505` |
-| `core/tcl/dataset_notes_api_v1.tcl` | `00df9699ca4ed5da7c53667c0a89edef1877b2fbec36477a5cc882bc81b19330` |
-| `core/tcl/viewer_development_preview_v1.tcl` | `5b6d6f0fa2ed6fa9aa2df796fbdf30b77f29b4827995a4ca1532806c97a333e1` |
-| `app/gui/dataset_preview_live.tcl` | `c81828b71d27c34df951475b4b1f6f9de01c794dd545359d2c0bf141dbef34fb` |
-| `core/tcl/dataset_preview_provider_v1.tcl` | `4e4d39172ae2459804b32250f215b2cc57d42eea281c25900555bee80429905a` |
-| `core/development/sdk/gxtxt_acquisition_sdk_v1.hpp` | `2a379c29e18f9cf565bb9876bec791eaad7408aec125249b3511067db4cbfe90` |
-| `core/development/sdk/trusted_acquisition_adapter_v1.cpp` | `da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3` |
-| `core/development/acquisition_policy_v1.json` | `ad9789192f51e0d28e955411c1d35561cbc1ff73500675892e494616d59d4c6c` |
-| `core/python/gxtxt_acquisition_project_v1.py` | `adce5f43b515df084088f7522d96c306c754925deb447baf8e82524527f4ba37` |
-| `core/python/gxtxt_acquisition_cpp_v1.py` | `90455714bd62372f36053c53f2e8287f1d07a7a72739b35cfe1fc3ae7fc39947` |
-| `core/python/gxtxt_acquisition_development_v1.py` | `8afb746803f79c5c03c0ead71ac193b4ac26bd3885a808dac9267470ac95cf1b` |
-| `core/python/gxtxt_acquisition_source_v1.py` | `b095454a30e916ebe97c08984d81fc6314d6d67e22ed081ac35a9498815fe58f` |
-| `core/python/gxtxt_acquisition_output_v1.py` | `3ac9896b05610fe2fdaacce58ee3e4f1c851958825574401766a55457b499f28` |
-| `core/python/gxtxt_acquisition_broker_v1.py` | `21aa54be4510a3a43206ff8ec40692c8b8758f751ee2113a8fc6e8a29147dbb0` |
-| `core/python/gxtxt_acquisition_native_worker_v1.py` | `13b7df1671152fd310df4f848bc1837321689865aa07ac780133cd9168ec0eb6` |
-| `core/python/gxtxt_acquisition_host_service_v1.py` | `7451b9eecb21ba3d632ec76bf2bdd507e35f8fef16ee815dbf1cdebb0c862ce9` |
-| `core/python/gxtxt_acquisition_helper_broker_v1.py` | `d76c7a886b1f659a378382040d7751066d92429719a7181514a9ff7bd89bca36` |
-| `core/python/gxtxt_acquisition_helper_worker_v1.py` | `36aa3eb7aedde00f2ea13c6932b23f3332447d5256a20e67b78c9458e08b875b` |
-| `core/python/gxtxt_acquisition_project_test_v1.py` | `c927e8d20181880529464a63d816026d1a41708401fab4720495b6f7f75ac29d` |
-| `core/python/gxtxt_preview_generation_v1.py` | `4605667fe7578b12df087907540bc9888156eb7844e499a2afb115fda3cd638c` |
-| `core/python/gxtxt_native_read_policy_v1.py` | `5d440c9bc178e0953b5cf7fa9609c777bfbfbd2062e33e0bcd21f7555ba01be3` |
-| `core/tcl/acquisition_native_v1.tcl` | `9e11cbaa4bf2bf1831898a468254ac190848774ef8bb8eb635899a887edef95d` |
-| `core/tcl/acquisition_publication_v1.tcl` | `30399b54dcd21841fb790a3f5d13c37503a5ca3d8bef9a89691b46898b8aef62` |
-| `core/tcl/viewer_development_acquisition_test_v1.tcl` | `0588e29d9e49601164ba2fa71779e0d8ba37a5d2fa51ae98d9ca1397167ffdf3` |
-| `core/tcl/viewer_development_preview_numeric_v1.tcl` | `f6aec10429366391504db7f15b93559870ada6fb62410e1ba51f3648d72cb2f4` |
-| `core/tcl/viewer_gui_numeric_preview_authoring_v1.tcl` | `84aabe1a4ed309f3a2b2e8be7d42291e3ca887127e36c59cae66f12497e08a93` |
-| `core/tcl/configuration_modules_v1.tcl` | `e1b182aa1c8079cc5b78d369223f1bac05943f5d1eff3c80ee9b7187ffd2e39d` |
-| `plugins/modules/viewer.development_workspace/api/acquisition_project.tcl` | `2f8509aed452410624fe512f95121bfada356e00c1d6831b544b93a67c3e502d` |
-| `app/gui/acquisition_plugin_builder_dialog.tcl` | `f31def6b6bda2307f68e6735bd71c00ec0a2892af89e57f8a3ebbcbe3e093deb` |
-| `plugins/modules/viewer.interface_builder/api/builder.tcl` | `411deb9c379009802efcce57460f67fc18af2064cd57de1fcb8419d091171d27` |
-| `core/tcl/dataset_preview_gui_v1.tcl` | `9d915dc9a238b4616109fa2d015558d5c2982d6814015739c84a510ea500dce0` |
-| `core/tcl/script_library_host_v1.tcl` | `ddc5ce65db13205d5f70adabc812b5c70deaeee743894acc08b2e2961a742c1b` |
-| `core/tcl/script_library_launch_v1.tcl` | `588f5463d812fae7bf142c001c1d8de18ee49d2d654a4d3ac5e9be592ad3fbd9` |
-| `core/tcl/script_library_history_v1.tcl` | `cc6c553558c32c8fb40ce754b6f13c56ae11468511fd1620b820f95ed5b21dc4` |
-| `core/tcl/script_registry_identity_v1.tcl` | `49164eb5fd9d8c52b69742afb497add7b44fbd60244d53e3f648ceb468baca62` |
-| `core/tcl/script_registry_transactions_v1.tcl` | `02aa8cf0c8e17fe6012a30226f02167c50d89036849578cc35900843bc82b2da` |
-| `core/tcl/viewer_native_clients_v1.tcl` | `d797c2e63ce6f5e2b1c88033583ea52ce1180bd2cf79888bdb2d7ceef6d7c1ee` |
-| `core/tcl/viewer_script_library_workspace_v1.tcl` | `396f7e54f7247521687c4c3c840a5f7f9a418908475e5c9412555b6945ad4409` |
-| `core/tcl/viewer_scientific_preview_v1.tcl` | `5136021446c4fe514fc6e24cd8c8f584368105090258ed574493708933e78ebe` |
-| `core/tcl/script_provided_api_v1.tcl` | `c81de05bff585bdc6a0ee17e93b31d13d01b260efc1c928b3bab79924fd06f86` |
-| `core/tcl/script_execution_api_v1.tcl` | `b531865f6767637bae02c4c25629b67c528b621a56f9c7fd3fe4a52de3a5e018` |
-| `core/tcl/source_surface_api_v1.tcl` | `2188093a939bb28521a7a93478885c852e60c9c6e28798f3f3cf6d0244878359` |
-| `core/tcl/viewer_gui_comparison_presentation_v1.tcl` | `cadbbb6d04ac728f576c735bda5fc1c28259264e537416ef986375367d10b433` |
-| `core/tcl/session_workspace_gui_host.tcl` | `368e2571ebc55bbf3c4a9c961825f4f4a5b835790b6f4652f306bff0a4642fe1` |
-| `core/tcl/comparison_plot_api_v1.tcl` | `21b5c04164d83028e0d9571e587cc59c5bdeacf350b39ce2df08f2bb342de0b7` |
-| `core/tcl/viewer_gui_comparison_v1.tcl` | `1b3e1b4043bbb670c03651d753fd5b4ca0df62dd1f3d313b054e95fdae2557c6` |
-| `core/tcl/viewer_gui_comparison_design_v1.tcl` | `1a4524459277b9febb1138e58d2bb587cf4da6e58c434d8830aa9991c1550fae` |
-| `plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl` | `b9cb95bb49589858fa4ee4c8749d9bdc8a81ac0ea87123962952619c1b438b55` |
-| `plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl` | `ceb53b974185b93d6e0e4d9180bb52a65a69bc61a7ac3c5c71b440368caf7df9` |
-| `core/tcl/dataset_preview_api_v1.tcl` | `67ef890dacea2e84a0f48be0333d781ce86c0f4bcfa522cab716bc4f7aa2bfb4` |
-| `plugins/modules/math.numeric/api/numeric_api_v1.tcl` | `7c9828794e917778d47e8cff2df233ad312f73310054d649fd7a885e1eaf7e13` |
-| `plugins/modules/math.numeric/api/octave/gxtxt_numeric_comparison_curves_v1.m` | `43971c85940f7b0baa5bd2ffdcfd2653a06828706a85f1d630ccb83a9c667189` |
-| `plugins/modules/math.numeric/runtime/gxtxt_numeric_worker_main.m` | `44010674f4b7fd62abf13be2dcb6340c76e9924035feec23f5f0323da9f7c5f1` |
-| `plugins/modules/math.numeric/api/operations_v1.tsv` | `66a80f8d39a476bab7d18fe4e921600904d2c92f40fffd12a9a372062f4a8056` |
-| `core/tcl/viewer_gui_analysis_v1.tcl` | `d5f5cfd6fd0d62f759d5a11651d0471618c5d21853dc9d8adc1b48e13a347990` |
-| `core/python/scientific_library_graph.py` | `e46a2c1951246383c1e03b5e4ab9c5c5d547d4c4e6df716ade1be47a0d9f1f41` |
-| `core/python/scientific_library_manager.py` | `df3dedfd5774001ae5b1774c0b4188bf767d505fb992ad8736e710f23933f869` |
-| `core/tcl/scientific_library_browser_v1.tcl` | `323ad5374615aae731a7c10bc123ef6f4fdf7aaafa51f903b233d12ca82c4cb2` |
-| `plugins/modules/viewer.interface_builder/api/analysis_profiles.tcl` | `dbad0bf2c13100203622158c9adcf6fc50db605623369d86b0e05aa6f16107a1` |
-| `core/tcl/project_experiment_management_v1.tcl` | `081b66943a6adfeabda7a2705e307d066e046da85ace5501d18d21782a67b7b9` |
-| `core/tcl/native2d_presentation_v1.tcl` | `dbb597e3051e84c342d969ff3b04444012828096a2be4a42573aca2a6024a986` |
-| `core/tcl/scientific_recipe_history.tcl` | `acc68a034433d38dbad27f3a02e245bdfb6687c2b2bff0b0a86fb797f21dbcb0` |
+Before shipping this catalog, MAIN must complete pending API policies, metadata/catalog and006 marker, then regenerate the complete fingerprint table against the clean final integrated checkpoint. Compare every exact public Host/Workspace declaration, factory/hook, native task SDK public declaration and dtype specialization, direct admitted header and policy call with the owning sources. Record the actual commit plus each input SHA256; do not copy hashes from a different worktree or infer working bytes from HEAD alone. The census also captures the original Event/State/Host declarations and generic/native opcodes. It does not replace a compiled layout or retained old-package runtime witness.
+
+The inputs include `core/development/policy_v1.json`, `core/development/sdk/gxtxt_viewer_sdk_v1.hpp`, `core/development/sdk/trusted_adapter_v1.cpp`, `core/development/sdk/gxtxt_native_job_v1.hpp`, the existing compiler/Project/GUI Host/Workspace owners, `viewer_project_entries_v1.py`, `viewer_bridge_request_v1.py`, `core/python/viewer_bridge_job_v1.py`, `core/octave/viewer_bridge_job_v1.m`, `viewer_bridge_buffers_v1.py`, `viewer_bridge_control_v1.py`, the shared Cell/string and Python/Octave binary codecs, the original shared Script Bridge server, native/Script Job and Scientific Execution owners, and the current owning API documents. Source hashes are extraction evidence until the final checkpoint is recorded here. Independent scientific, original-ABI, remote and normally installed-package acceptance remains in release evidence.
 
 ## UML Document client
 

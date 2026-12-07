@@ -2,6 +2,7 @@
  * arrive through CORE bounded Dataset/Curve Source access; this model owns
  * only a disposable view. Projection reuses Native2D C world/device geometry. */
 #include "gx2d_plot_v4.h"
+#include "gx2d_plot_axis_text.h"
 #include "gx2d.h"
 #include <cairo.h>
 #include <algorithm>
@@ -28,7 +29,7 @@ double value(Tcl_Interp *ip,Tcl_Obj *p){double a;if(!p||Tcl_GetDoubleFromObj(ip,
 void put(Tcl_Obj*d,const char*k,Tcl_Obj*v){Tcl_DictObjPut(nullptr,d,s(k),v);}
 Tcl_Obj *values(const std::vector<double>&a){auto v=Tcl_NewListObj(0,nullptr);for(auto x:a)Tcl_ListObjAppendElement(nullptr,v,num(x));return v;}
 struct Ref{Tcl_Obj*p=nullptr;Ref(){}Ref(Tcl_Obj*q):p(q){if(p)Tcl_IncrRefCount(p);}Ref(const Ref&r):Ref(r.p){}Ref&operator=(const Ref&r){if(r.p)Tcl_IncrRefCount(r.p);if(p)Tcl_DecrRefCount(p);p=r.p;return *this;}~Ref(){if(p)Tcl_DecrRefCount(p);}};
-struct Axis{double lo=0,hi=1;bool log=false,reverse=false,manual=false;std::string label;Ref spec;double transform(double x)const{return log?(x>0?std::log10(x):NAN):x;}double inv(double x)const{return log?std::pow(10.,x):x;}};
+struct Axis{double lo=0,hi=1;bool log=false,reverse=false,manual=false;std::string label;GxPlotCaptionMetrics caption;Ref spec;double transform(double x)const{return log?(x>0?std::log10(x):NAN):x;}double inv(double x)const{return log?std::pow(10.,x):x;}};
 struct Point{double x=0,y=0,deviceX=0,deviceY=0;std::string row;bool gap=false;};
 struct MeshCell{std::string id,row;std::array<size_t,3>nodes;double scalar;};
 struct Series{bool visible=true;std::string id,label,kind,axis,color,marker,line,step,fill;double width=1.5,size=4,opacity=1,baseline=0,barWidth=.8;std::vector<Point>points,meshNodes;std::vector<MeshCell>meshCells;double scalarMin=0,scalarMax=0,sourceScalarMin=0,sourceScalarMax=0;std::vector<double>xl,xu,yl,yu,lower,upper,barLower,barUpper;std::array<double,4>bounds;Ref original;};
@@ -132,11 +133,7 @@ void titleDraw(Tcl_Obj*out,const std::vector<std::string>&lines,double x,double 
 }
 // Keep a fitting rotated caption inside its panel using the painter's exact
 // Cairo ink extents. This changes presentation only, not axes, samples or font.
-double axisLabelCenter(const std::string&text,double center,double font,double top,double bottom){
- auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);
- cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,font);
- cairo_text_extents_t ext;cairo_text_extents(cr,text.c_str(),&ext);
- cairo_destroy(cr);cairo_surface_destroy(surface);
+double axisLabelCenter(const cairo_text_extents_t& ext,double center,double top,double bottom){
  // The shared painter centers the advance before applying its 90-degree turn.
  double first=ext.x_advance/2.-ext.x_bearing-ext.width,last=ext.x_advance/2.-ext.x_bearing;
  double room=bottom-top,ink=last-first;
@@ -145,19 +142,214 @@ double axisLabelCenter(const std::string&text,double center,double font,double t
  double low=top+margin-first,high=bottom-margin-last;
  return std::max(low,std::min(center,high));
 }
-void style(Tcl_Obj*d,Series&q,Panel&p){if(!d)return;hitTag(d,{"series",q.id,p.id,q.axis,q.id});put(d,"opacity",num(q.opacity));put(d,"clip",values({p.left,p.top,p.right,p.bottom}));if(q.line=="dashed")put(d,"dash",values({6,4}));if(q.line=="dotted")put(d,"dash",values({1,3}));if(q.line=="dashdot")put(d,"dash",values({6,3,1,3}));}
-void marker(Tcl_Obj*out,Panel&p,Series&q,double x,double y,const char*shapeOverride=nullptr){const std::string shape=shapeOverride?shapeOverride:q.marker;double r=q.size;std::string fill=q.fill=="none"?"":q.color;Tcl_Obj*d=nullptr;if(shape=="none")return;if(shape=="circle"||shape=="auto")d=primitive(out,"oval",{x-r,y-r,x+r,y+r},q.color,fill,q.width);else if(shape=="square")d=primitive(out,"rectangle",{x-r,y-r,x+r,y+r},q.color,fill,q.width);else if(shape=="diamond")d=primitive(out,"polygon",{x,y-r,x+r,y,x,y+r,x-r,y},q.color,fill,q.width);else if(shape=="triangle_up"||shape=="triangle_down"){double z=shape=="triangle_up"?1:-1;d=primitive(out,"polygon",{x,y-z*r,x+r,y+z*r,x-r,y+z*r},q.color,fill,q.width);}else{if(shape=="plus"||shape=="star"){style(primitive(out,"line",{x-r,y,x+r,y},q.color,"",q.width),q,p);d=primitive(out,"line",{x,y-r,x,y+r},q.color,"",q.width);}if(shape=="x"||shape=="star"){style(primitive(out,"line",{x-r,y-r,x+r,y+r},q.color,"",q.width),q,p);d=primitive(out,"line",{x-r,y+r,x+r,y-r},q.color,"",q.width);}}style(d,q,p);}
-Tcl_Obj*ticks(Model&m,Axis&a,double pixels){auto custom=get(m.ip,a.spec.p,"tick_positions");if(custom&&std::string(Tcl_GetString(custom))!=""){auto result=Tcl_NewListObj(0,nullptr);std::string raw=Tcl_GetString(custom),labs=text(m.ip,a.spec.p,"tick_labels");std::vector<std::string>labels;size_t at=0,pos;while((pos=labs.find(';',at))!=std::string::npos){labels.push_back(labs.substr(at,pos-at));at=pos+1;}labels.push_back(labs.substr(at));at=0;size_t i=0;do{pos=raw.find(';',at);std::string token=raw.substr(at,pos==std::string::npos?pos:pos-at);char*end;double x=strtod(token.c_str(),&end);if(end!=token.c_str()&&x>=a.lo&&x<=a.hi){auto d=Tcl_NewDictObj();put(d,"value",num(x));put(d,"label",s(i<labels.size()?labels[i]:token));Tcl_ListObjAppendElement(nullptr,result,d);}++i;at=pos+1;}while(pos!=std::string::npos);return result;}double step=number(m.ip,a.spec.p,"major_step",0);if(a.log||step>0){auto result=Tcl_NewListObj(0,nullptr);double lo=a.log?floor(log10(a.lo)):ceil(a.lo/step),hi=a.log?ceil(log10(a.hi)):floor(a.hi/step);if(hi-lo>1000)throw std::runtime_error("Requested major tick spacing exceeds bounded display capacity");double stride=a.log?std::max(1.,ceil((hi-lo)/std::max(2.,pixels/(m.font*5)))):1.;for(double n=lo;n<=hi;n+=stride){double x=a.log?pow(10,n):n*step;if(x<a.lo||x>a.hi)continue;char buf[80];snprintf(buf,sizeof(buf),"%.12g",x==0?0:x);auto d=Tcl_NewDictObj();put(d,"value",num(x));put(d,"label",s(buf));Tcl_ListObjAppendElement(nullptr,result,d);}return result;}Tcl_Obj*argv[]={s("::GX::native2DAxisPlan"),num(a.lo),num(a.hi),num(pixels),num(m.font)};for(auto p:argv)Tcl_IncrRefCount(p);int code=Tcl_EvalObjv(m.ip,5,argv,TCL_EVAL_GLOBAL);for(auto p:argv)Tcl_DecrRefCount(p);if(code!=TCL_OK)throw std::runtime_error(Tcl_GetStringResult(m.ip));auto result=get(m.ip,Tcl_GetObjResult(m.ip),"ticks");return result;}
-double axisLabelDistance(Model&m,Axis&a,double pixels){
+void strokeStyle(Tcl_Obj* item, const Series& q) {
+ if (!item) return;
+ put(item,"opacity",num(q.opacity));
+ if (q.line=="dashed") put(item,"dash",values({6,4}));
+ else if (q.line=="dotted") put(item,"dash",values({1,3}));
+ else if (q.line=="dashdot") put(item,"dash",values({6,3,1,3}));
+}
+void style(Tcl_Obj* item, const Series& q, const Panel& p) {
+ if (!item) return;
+ strokeStyle(item,q);
+ hitTag(item,{"series",q.id,p.id,q.axis,q.id});
+ put(item,"clip",values({p.left,p.top,p.right,p.bottom}));
+}
+void drawMarker(Tcl_Obj* out, const Series& q, const Panel* plot, double x, double y,
+                const std::string& shape, double r) {
+ const std::string fill=q.fill=="none"?"":q.color;
+ auto mark=[&](const char* type, const std::vector<double>& coords, const std::string& inside) {
+  auto item=primitive(out,type,coords,q.color,inside,q.width);
+  if (!plot) strokeStyle(item,q);
+  else style(item,q,*plot);
+ };
+ if (shape=="circle" || shape=="auto") mark("oval",{x-r,y-r,x+r,y+r},fill);
+ else if (shape=="square") mark("rectangle",{x-r,y-r,x+r,y+r},fill);
+ else if (shape=="diamond") mark("polygon",{x,y-r,x+r,y,x,y+r,x-r,y},fill);
+ else if (shape=="triangle_up" || shape=="triangle_down") {
+  double sign=shape=="triangle_up"?1:-1;
+  mark("polygon",{x,y-sign*r,x+r,y+sign*r,x-r,y+sign*r},fill);
+ } else {
+  if (shape=="plus" || shape=="star") {
+   mark("line",{x-r,y,x+r,y},"");
+   mark("line",{x,y-r,x,y+r},"");
+  }
+  if (shape=="x" || shape=="star") {
+   mark("line",{x-r,y-r,x+r,y+r},"");
+   mark("line",{x-r,y+r,x+r,y-r},"");
+  }
+ }
+}
+void marker(Tcl_Obj* out, const Panel& p, const Series& q, double x, double y, const char* shapeOverride=nullptr) {
+ drawMarker(out,q,&p,x,y,shapeOverride?shapeOverride:q.marker,q.size);
+}
+std::string axisTickLabel(Model&m,Axis&a,double x){
+ auto formatObject=get(m.ip,a.spec.p,"format");int formatLength=0;const char* formatBytes=formatObject?Tcl_GetStringFromObj(formatObject,&formatLength):"";
+ std::string format(formatBytes,size_t(formatLength));
+ if(format.empty()||format=="auto"||format=="inherit")format="%.12g";
+ // One bounded floating conversion; never pass an unchecked format to printf.
+ if(format.size()>64||format.find('\0')!=std::string::npos||Tcl_RegExpMatch(m.ip,format.c_str(),"^([^%\r\n]|%%)*%[-+ #0]*([0-9]{1,2})?(\\.[0-9]{1,2})?[eEfFgG]([^%\r\n]|%%)*$")!=1)
+  throw std::runtime_error("Numeric tick format must contain one bounded floating-point conversion");
+ char buffer[512];int count=snprintf(buffer,sizeof(buffer),format.c_str(),x==0?0:x);
+ if(count<0||count>=int(sizeof(buffer)))throw std::runtime_error("Numeric tick label exceeds bounded display capacity");
+ return buffer;
+}
+Tcl_Obj*ticks(Model&m,Axis&a,double pixels){auto custom=get(m.ip,a.spec.p,"tick_positions");if(custom&&std::string(Tcl_GetString(custom))!=""){auto result=Tcl_NewListObj(0,nullptr);std::string raw=Tcl_GetString(custom),labs=text(m.ip,a.spec.p,"tick_labels");std::vector<std::string>labels;size_t at=0,pos;while((pos=labs.find(';',at))!=std::string::npos){labels.push_back(labs.substr(at,pos-at));at=pos+1;}labels.push_back(labs.substr(at));at=0;size_t i=0;do{pos=raw.find(';',at);std::string token=raw.substr(at,pos==std::string::npos?pos:pos-at);char*end;double x=strtod(token.c_str(),&end);if(end!=token.c_str()&&x>=a.lo&&x<=a.hi){auto d=Tcl_NewDictObj();put(d,"value",num(x));put(d,"label",s(i<labels.size()?labels[i]:token));Tcl_ListObjAppendElement(nullptr,result,d);}++i;at=pos+1;}while(pos!=std::string::npos);return result;}double step=number(m.ip,a.spec.p,"major_step",0);
+ if(a.log||step>0){
+  auto result=Tcl_NewListObj(0,nullptr);
+  double spacing=a.log?(step>0?step:1):step;
+  double low=a.log?log10(a.lo):a.lo,high=a.log?log10(a.hi):a.hi;
+  double first=a.log&&step<=0?floor(low):ceil(low/spacing);
+  double last=a.log&&step<=0?ceil(high):floor(high/spacing);
+  if(!std::isfinite(first)||!std::isfinite(last)||last-first>1000)
+   throw std::runtime_error("Requested major tick spacing exceeds bounded display capacity");
+  double stride=a.log&&step<=0?std::max(1.,ceil((last-first)/std::max(2.,pixels/(m.font*5)))):1.;
+  for(double n=first;n<=last;n+=stride){
+   double x=a.log?pow(10,n*spacing):n*spacing;if(x<a.lo||x>a.hi)continue;
+   auto d=Tcl_NewDictObj();put(d,"value",num(x));put(d,"label",s(axisTickLabel(m,a,x)));
+   Tcl_ListObjAppendElement(nullptr,result,d);
+  }
+  return result;
+ }
+ Tcl_Obj*argv[]={s("::GX::native2DAxisPlan"),num(a.lo),num(a.hi),num(pixels),num(m.font)};
+ for(auto p:argv)Tcl_IncrRefCount(p);int code=Tcl_EvalObjv(m.ip,5,argv,TCL_EVAL_GLOBAL);
+ for(auto p:argv)Tcl_DecrRefCount(p);
+ if(code!=TCL_OK)throw std::runtime_error(Tcl_GetStringResult(m.ip));
+ auto planned=get(m.ip,Tcl_GetObjResult(m.ip),"ticks");
+ std::string format=text(m.ip,a.spec.p,"format");
+ if(format.empty()||format=="auto"||format=="inherit")return planned;
+ Ref held(planned);auto result=Tcl_NewListObj(0,nullptr);
+ for(auto tick:list(m.ip,planned)){
+  auto item=Tcl_DuplicateObj(tick);put(item,"label",s(axisTickLabel(m,a,number(m.ip,tick,"value",NAN))));
+  Tcl_ListObjAppendElement(nullptr,result,item);
+ }
+ return result;
+}
+// Keep fitting Left tick centers unchanged, but anchor wide formatted ink
+// outside the scientific border using the exact metrics used by its painter.
+double leftTickOffset(const cairo_text_extents_t& ext,double font){
+ return std::max(2.5*font,.5*font+ext.x_bearing+ext.width-ext.x_advance/2.);
+}
+double leftTickCenter(const std::string& caption,double edge,double font){
+ auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);
+ cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,font);
+ cairo_text_extents_t ext;cairo_text_extents(cr,caption.c_str(),&ext);
+ double center=edge-leftTickOffset(ext,font),left=center-ext.x_advance/2.+ext.x_bearing;
+ cairo_destroy(cr);cairo_surface_destroy(surface);
+ if(left<1)throw std::runtime_error("Viewport has insufficient Left margin for complete tick text; enlarge the Plot or increase its declared Left margin");
+ return center;
+}
+// The centered Cairo baseline leaves ink below the caption center. Reserve
+// that measured descent without changing the declared physical font size.
+double axisCaptionDescent(const cairo_text_extents_t& ext){
+ return ext.y_bearing/2.+ext.height;
+}
+double axisLabelDistance(Model&m,Axis&a,double pixels,bool right=false){
  auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);
  cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,m.font);
  double halfWidth=0;Ref planned(ticks(m,a,pixels));
- for(auto tick:list(m.ip,planned.p)){cairo_text_extents_t ext;cairo_text_extents(cr,text(m.ip,tick,"label").c_str(),&ext);halfWidth=std::max(halfWidth,ext.width/2.);}
+ for(auto tick:list(m.ip,planned.p)){cairo_text_extents_t ext;cairo_text_extents(cr,text(m.ip,tick,"label").c_str(),&ext);halfWidth=std::max(halfWidth,ext.width/2.);
+  if(!right&&leftTickOffset(ext,m.font)>2.5*m.font)
+   halfWidth=std::max(halfWidth,leftTickOffset(ext,m.font)+ext.x_advance/2.-ext.x_bearing-2.5*m.font);}
  cairo_destroy(cr);cairo_surface_destroy(surface);
  return m.font*2.5+halfWidth+6+m.axisFont/2.;
 }
 #include "gx2d_plot_caption_layout.inc"
-Tcl_Obj*draw(Model&m,int width,int height){HitScope drawHit({});m.width=std::max(240,width);m.height=std::max(180,height);auto graphics=get(m.ip,m.presentation.p,"graphics"),legend=get(m.ip,m.presentation.p,"legend"),layout=get(m.ip,m.presentation.p,"layout"),axisStyle=get(m.ip,m.presentation.p,"axes");std::string placement=text(m.ip,legend,"placement","inside");double margin=number(m.ip,legend,"margin_px",10);auto out=Tcl_NewListObj(0,nullptr);auto receipt=Tcl_NewDictObj();auto axisReceipts=Tcl_NewListObj(0,nullptr);hitTag(primitive(out,"rectangle",{0,0,double(m.width),double(m.height)},"",text(m.ip,graphics,"background","#ffffff")),{"chart","chart"});double chartTitleBottom=0;if(!m.title.empty()&&m.title!="auto"){auto lines=titleLines(m.title,m.width-24,m.titleFont);double y=std::max(18.,m.titleFont);titleDraw(out,lines,m.width/2.,y,m.titleFont,{"title","chart_title"});chartTitleBottom=y+(lines.size()-1)*m.titleFont*1.25+m.titleFont/2+8;}double panelHeight=double(m.height-45)/m.panels.size();size_t panelIndex=0;for(auto&p:m.panels){if(p.aspectApplied){p.x.lo=p.aspectRequest[0];p.y.lo=p.aspectRequest[1];p.x.hi=p.aspectRequest[2];p.y.hi=p.aspectRequest[3];p.aspectApplied=false;}p.left=m.width*number(m.ip,layout,"layout_margin_left",9)/100.;p.right=m.width*(1-number(m.ip,layout,"layout_margin_right",9)/100.);double marginHeight=m.panels.size()>1?panelHeight:m.height;p.top=marginHeight*number(m.ip,layout,"layout_margin_top",7)/100.+panelIndex*panelHeight;p.bottom=(panelIndex+1)*panelHeight-marginHeight*number(m.ip,layout,"layout_margin_bottom",8)/100.;double reserve=std::min(m.width*.25,180.);if(placement=="right")p.right-=reserve;if(placement=="left")p.left+=reserve;if(placement=="above")p.top+=m.legendFont*2+margin;if(placement=="below")p.bottom-=m.legendFont*2+margin;if(m.panels.size()>1&&panelIndex>0)p.top+=m.height*number(m.ip,layout,"layout_gap",2)/100.;if(number(m.ip,layout,"layout_auto",1)!=0){bool right=false;for(auto&q:p.series)if(q.axis=="right")right=true;p.left=std::max(p.left,axisLabelDistance(m,p.y,p.bottom-p.top)+m.axisFont/2.+8);p.right=std::min(p.right,m.width-(right?axisLabelDistance(m,p.r,p.bottom-p.top)+m.axisFont/2.+8:15));if(panelIndex==0&&chartTitleBottom>0)p.top=std::max(p.top,chartTitleBottom);if(!p.title.empty())p.top+=m.titleFont+5+(titleLines(p.title,std::max(1.,p.right-p.left),m.titleFont).size()-1)*m.titleFont*1.25;p.bottom=std::min(p.bottom,double(m.height)-m.font*2-m.axisFont-10);}++panelIndex;if(p.bottom-p.top<40)throw std::runtime_error("Viewport is too small for selected panels");if(!p.title.empty()){auto lines=titleLines(p.title,std::max(1.,p.right-p.left),m.titleFont);titleDraw(out,lines,(p.left+p.right)/2,p.top-m.titleFont-(lines.size()-1)*m.titleFont*1.25,m.titleFont,{"title",p.id+".title",p.id});}
+#include "gx2d_plot_legend_layout.inc"
+Tcl_Obj*draw(Model&m,int width,int height){
+ HitScope drawHit({});m.drawRevision=0;m.width=std::max(240,width);m.height=std::max(180,height);
+ auto graphics=get(m.ip,m.presentation.p,"graphics"),legend=get(m.ip,m.presentation.p,"legend"),layout=get(m.ip,m.presentation.p,"layout"),axisStyle=get(m.ip,m.presentation.p,"axes");
+ std::string placement=text(m.ip,legend,"placement","inside");double margin=std::max(0.,number(m.ip,legend,"margin_px",10));
+ auto out=Tcl_NewListObj(0,nullptr),receipt=Tcl_NewDictObj(),axisReceipts=Tcl_NewListObj(0,nullptr),legendReceipts=Tcl_NewListObj(0,nullptr);
+ Ref outOwner(out),receiptOwner(receipt),axesOwner(axisReceipts),legendsOwner(legendReceipts);
+ hitTag(primitive(out,"rectangle",{0,0,double(m.width),double(m.height)},"",text(m.ip,graphics,"background","#ffffff")),{"chart","chart"});
+ std::vector<Tcl_Obj*> automaticLeftCaptions;
+ // Distances refer to the clear space between text/legends and the next
+ // layout band. Missing fields retain the original automatic spacing.
+ const double titleGap=number(m.ip,layout,"layout_title_dist",NAN);
+ const double legendGap=number(m.ip,layout,"layout_legend_dist",NAN);
+ // Earlier Graphs accepted signed values while using automatic spacing.
+ const bool titleSpacing=std::isfinite(titleGap)&&titleGap>=0;
+ const bool legendSpacing=std::isfinite(legendGap)&&legendGap>=0;
+ double chartTitleBottom=0,chartTitleTail=0;
+ std::vector<std::string> chartLines;
+ if(!m.title.empty()&&m.title!="auto"){
+  chartLines=titleLines(m.title,m.width-24,m.titleFont);
+  const double y=std::max(18.,m.titleFont);
+  chartTitleTail=(chartLines.size()-1)*m.titleFont*1.25+m.titleFont/2;
+  chartTitleBottom=y+chartTitleTail+(titleSpacing?std::max(8.,titleGap):8.);
+  if(!titleSpacing)titleDraw(out,chartLines,m.width/2.,y,m.titleFont,{"title","chart_title"});
+ }
+ double panelHeight=double(m.height-45)/m.panels.size();size_t panelIndex=0;
+ struct PanelLayout {double rightCaptionDistance,xCaptionClearance;LegendLayout legend;};
+ std::vector<PanelLayout> panelLayouts;panelLayouts.reserve(m.panels.size());
+ double sharedLeft=-INFINITY,sharedRight=INFINITY;
+ // Plan the existing measured axis/legend bands before painting any panel.
+ // Stacked panels share one X domain and must also share its device mapping.
+ for(auto&p:m.panels){
+  if(p.aspectApplied){p.x.lo=p.aspectRequest[0];p.y.lo=p.aspectRequest[1];p.x.hi=p.aspectRequest[2];p.y.hi=p.aspectRequest[3];p.aspectApplied=false;}
+  p.left=m.width*number(m.ip,layout,"layout_margin_left",9)/100.;p.right=m.width*(1-number(m.ip,layout,"layout_margin_right",9)/100.);
+  double marginHeight=m.panels.size()>1?panelHeight:m.height;
+  p.top=marginHeight*number(m.ip,layout,"layout_margin_top",7)/100.+panelIndex*panelHeight;
+  p.bottom=(panelIndex+1)*panelHeight-marginHeight*number(m.ip,layout,"layout_margin_bottom",8)/100.;
+  if(m.panels.size()>1&&panelIndex>0)p.top+=m.height*number(m.ip,layout,"layout_gap",2)/100.;
+  bool rightAxis=false;for(const auto&q:p.series)if(q.axis=="right")rightAxis=true;
+  p.x.caption=gx2dPlotCaptionMetrics(p.x.label,m.axisFont);
+  p.y.caption=gx2dPlotCaptionMetrics(p.y.label,m.axisFont);
+  if(rightAxis)p.r.caption=gx2dPlotCaptionMetrics(p.r.label,m.axisFont);
+  double leftCaptionDistance=std::max(m.width*number(m.ip,layout,"layout_ylabel_dist",6)/100.,axisLabelDistance(m,p.y,p.bottom-p.top));
+  double rightCaptionDistance=rightAxis?axisLabelDistance(m,p.r,p.bottom-p.top,true):0;
+  double leftBand=leftCaptionDistance+m.axisFont/2+8,rightBand=rightAxis?rightCaptionDistance+m.axisFont/2+8:0;
+  double xCaptionClearance=p.x.label.empty()?10:std::max(10.,axisCaptionDescent(p.x.caption.extents)+1);
+  if(number(m.ip,layout,"layout_auto",1)!=0){
+   p.left=std::max(p.left,leftBand);p.right=std::min(p.right,m.width-(rightAxis?rightBand:15));
+   if(panelIndex==0&&chartTitleBottom>0)p.top=std::max(p.top,chartTitleBottom);
+   p.bottom=std::min(p.bottom,double(m.height)-m.font*2-m.axisFont-10);
+  }
+  LegendLayout seriesLegend=legendLayout(m,p,placement);
+  if(!seriesLegend.items.empty()&&placement!="inside"&&seriesLegend.width>m.width-16)throw std::runtime_error("Complete legend exceeds viewport width; enlarge the Plot or reduce its declared font/columns");
+  if(!seriesLegend.items.empty()&&placement=="right")p.right=std::min(p.right,m.width-8-seriesLegend.width-margin-rightBand);
+  if(!seriesLegend.items.empty()&&placement=="left")p.left=std::max(p.left,8+seriesLegend.width+margin+leftBand);
+  if(p.right-p.left<40)throw std::runtime_error("Viewport is too small for the measured legend and scientific axes; enlarge the Plot or reduce its declared font/columns");
+  sharedLeft=std::max(sharedLeft,p.left);sharedRight=std::min(sharedRight,p.right);
+  panelLayouts.push_back({rightCaptionDistance,xCaptionClearance,std::move(seriesLegend)});++panelIndex;
+ }
+ if(m.panels.size()>1){
+  if(sharedRight-sharedLeft<40)throw std::runtime_error("Viewport is too small for the common shared-X scientific rectangle; enlarge the Plot or reduce its declared fonts/legend");
+  for(auto&p:m.panels){p.left=sharedLeft;p.right=sharedRight;}
+ }
+ panelIndex=0;
+ for(auto&p:m.panels){
+  auto&plan=panelLayouts[panelIndex];auto&seriesLegend=plan.legend;
+  double rightCaptionDistance=plan.rightCaptionDistance,xCaptionClearance=plan.xCaptionClearance;
+  if(panelIndex==0&&titleSpacing&&!chartLines.empty()){
+   p.top=std::max(p.top,chartTitleBottom);
+   titleDraw(out,chartLines,m.width/2.,p.top-titleGap-chartTitleTail,m.titleFont,{"title","chart_title"});
+  }
+  if(!p.title.empty()){
+   auto lines=titleLines(p.title,p.right-p.left,m.titleFont);
+   const double wrapped=(lines.size()-1)*m.titleFont*1.25;
+   if(titleSpacing||number(m.ip,layout,"layout_auto",1)!=0)
+    p.top+=m.titleFont+(titleSpacing?titleGap:5.)+wrapped;
+   const double y=titleSpacing?p.top-titleGap-m.titleFont/2-wrapped:p.top-m.titleFont-wrapped;
+   titleDraw(out,lines,(p.left+p.right)/2,y,m.titleFont,{"title",p.id+".title",p.id});
+  }
+  double legendAboveY=p.top,legendBelowY=0;
+  const double verticalGap=legendSpacing?legendGap:margin;
+  if(!seriesLegend.items.empty()&&placement=="above"){
+   p.top+=seriesLegend.height+std::max(margin,verticalGap);
+   if(legendSpacing)legendAboveY=p.top-seriesLegend.height-verticalGap;
+  }
+  if(!seriesLegend.items.empty()&&placement=="below"){
+   double tileEnd=panelIndex+1==m.panels.size()?m.height:(panelIndex+1)*panelHeight;
+   legendBelowY=tileEnd-8-seriesLegend.height;
+   double captions=panelIndex+1==m.panels.size()?m.font*2+m.axisFont+10:0;
+   p.bottom=std::min(p.bottom,legendBelowY-std::max(margin,verticalGap)-captions);
+   if(legendSpacing)legendBelowY=p.bottom+captions+verticalGap;
+  }
+  double rightAxisCaptionX=placement=="right"?p.right+rightCaptionDistance:m.width-m.axisFont;
+  ++panelIndex;
+  if(p.bottom-p.top<40)throw std::runtime_error("Viewport is too small for selected panels and measured legend");
  // Reserve a real presentation band outside the scientific plot rectangle.
  // The original field bar/caption used an in-plot clipped overlay and could
  // obscure cells, collide with the series legend and truncate its unit/range.
@@ -172,7 +364,19 @@ Tcl_Obj*draw(Model&m,int width,int height){HitScope drawHit({});m.width=std::max
  CaptionLayout customCaptions;
  if(panelIndex==m.panels.size())customCaptions=captionLayout(m,p);
  double captionBand=customCaptions.shaped?customCaptions.height:0;
- if(customCaptions.shaped)p.bottom=std::min(p.bottom,double(m.height)-captionBand-m.axisFont-14);
+ if(customCaptions.shaped){
+  p.bottom=std::min(p.bottom,double(m.height)-captionBand-m.axisFont-14);
+  if(placement=="below"&&!seriesLegend.items.empty())p.bottom=std::min(p.bottom,legendBelowY-margin-captionBand-m.axisFont-14);
+ }
+ // Ordinary centered X captions need their measured ink descent. The
+ // existing shaped-caption band already reserves its own larger clearance.
+ if(panelIndex==m.panels.size()&&!customCaptions.shaped&&number(m.ip,layout,"layout_auto",1)!=0){
+  p.bottom=std::min(p.bottom,double(m.height)-m.font*2-m.axisFont-xCaptionClearance);
+  if(placement=="below"&&!seriesLegend.items.empty())
+   p.bottom=std::min(p.bottom,legendBelowY-margin-m.font*2-m.axisFont-xCaptionClearance);
+ }
+ if(placement=="inside")seriesLegend=legendLayout(m,p,placement,p.right-p.left-2*margin);
+ legendPosition(m,p,seriesLegend,placement,margin,legendAboveY,legendBelowY);
  if(customCaptions.shaped&&p.bottom-p.top<std::max(120.,8*m.font))throw std::runtime_error("Viewport is too small to retain a useful scientific plot beneath custom X captions; enlarge the plot or reduce font size");
  if(p.bottom-p.top<40)throw std::runtime_error("Viewport is too small for cell-field legend and scientific panel");
  // Equal numeric aspect is owned by the existing Native2D viewport. Keep
@@ -187,15 +391,61 @@ Tcl_Obj*draw(Model&m,int width,int height){HitScope drawHit({});m.width=std::max
   p.aspectApplied=true;
  }
  if(customCaptions.shaped){customCaptions=captionLayout(m,p);if(customCaptions.height>captionBand+.01)throw std::runtime_error("Exact custom X caption layout needs a larger viewport for the selected aspect");}
- hitTag(primitive(out,"rectangle",{p.left,p.top,p.right,p.bottom},"#526678"),{"panel",p.id,p.id});bool hasRight=false;for(auto&q:p.series)if(q.axis=="right")hasRight=true;for(auto axis:{&p.x,&p.y,&p.r}){bool x=axis==&p.x,right=axis==&p.r;if(right&&!hasRight)continue;HitScope axisHit({"axis",x?"x":right?"right":"left",p.id,x?"x":right?"right":"left"});Ref tickRef(ticks(m,*axis,x?p.right-p.left:p.bottom-p.top));auto tickReceipt=Tcl_NewDictObj();put(tickReceipt,"panel_id",s(p.id));put(tickReceipt,"axis",s(x?"x":right?"right":"left"));put(tickReceipt,"limits",values({axis->lo,axis->hi}));put(tickReceipt,"plot_rect",values({p.left,p.top,p.right,p.bottom}));put(tickReceipt,"scale",s(axis->log?"log":"linear"));put(tickReceipt,"direction",s(axis->reverse?"reverse":"normal"));put(tickReceipt,"aspect",s(p.aspect));auto positions=Tcl_NewListObj(0,nullptr);for(auto t:list(m.ip,tickRef.p)){double val=number(m.ip,t,"value",NAN);auto q=project(m,p,x?p.y:*axis,x?val:p.x.lo,x?p.y.lo:val);double pos=x?q.x:q.y;auto item=Tcl_DuplicateObj(t);put(item,"device",num(pos));Tcl_ListObjAppendElement(nullptr,positions,item);if(x){{auto grid=primitive(out,"line",{pos,p.top,pos,p.bottom},"#e2e7ed");put(grid,"grid_kind",s("major"));}if(panelIndex==m.panels.size()&&!customCaptions.shaped)label(out,pos,p.bottom+m.font+4,text(m.ip,t,"label"),0,m.font);}else{if(!right){auto grid=primitive(out,"line",{p.left,pos,p.right,pos},"#e2e7ed");put(grid,"grid_kind",s("major"));}label(out,right?p.right+m.font*2.5:p.left-m.font*2.5,pos,text(m.ip,t,"label"),0,m.font);}}if(!right){auto major=list(m.ip,tickRef.p);for(size_t j=1;j<major.size();++j){double a=number(m.ip,major[j-1],"value",NAN),b=number(m.ip,major[j],"value",NAN);for(int minor=1;minor<5;++minor){double value=axis->log?std::pow(10.,std::log10(a)+(std::log10(b)-std::log10(a))*minor/5.):a+(b-a)*minor/5.;auto q=project(m,p,x?p.y:*axis,x?value:p.x.lo,x?p.y.lo:value);auto grid=primitive(out,"line",x?std::vector<double>{q.x,p.top,q.x,p.bottom}:std::vector<double>{p.left,q.y,p.right,q.y},"#e2e7ed","",.45);if(grid){put(grid,"grid_kind",s("minor"));put(grid,"axis_minor_enabled",s(text(m.ip,axis->spec.p,"minor_grid","off")));}}}}
+ hitTag(primitive(out,"rectangle",{p.left,p.top,p.right,p.bottom},"#526678"),{"panel",p.id,p.id});bool hasRight=false;for(auto&q:p.series)if(q.axis=="right")hasRight=true;
+ std::string gridSource=text(m.ip,p.y.spec.p,"grid_source","inherit");
+ if(gridSource.empty()||gridSource=="inherit")gridSource="inherit";
+ if(gridSource=="right"&&!hasRight)gridSource="left";
+ if(gridSource!="inherit"&&gridSource!="left"&&gridSource!="right"&&gridSource!="none")throw std::runtime_error("Invalid Y grid source");
+ for(auto axis:{&p.x,&p.y,&p.r}){bool x=axis==&p.x,right=axis==&p.r;if(right&&!hasRight)continue;bool gridY=!x&&(gridSource=="inherit"?!right:gridSource==(right?"right":"left"));HitScope axisHit({"axis",x?"x":right?"right":"left",p.id,x?"x":right?"right":"left"});Ref tickRef(ticks(m,*axis,x?p.right-p.left:p.bottom-p.top));auto tickReceipt=Tcl_NewDictObj();put(tickReceipt,"panel_id",s(p.id));put(tickReceipt,"axis",s(x?"x":right?"right":"left"));put(tickReceipt,"limits",values({axis->lo,axis->hi}));put(tickReceipt,"requested_limits",p.aspectApplied&&!right?values({p.aspectRequest[x?0:1],p.aspectRequest[x?2:3]}):values({axis->lo,axis->hi}));put(tickReceipt,"plot_rect",values({p.left,p.top,p.right,p.bottom}));put(tickReceipt,"scale",s(axis->log?"log":"linear"));put(tickReceipt,"direction",s(axis->reverse?"reverse":"normal"));put(tickReceipt,"aspect",s(p.aspect));auto positions=Tcl_NewListObj(0,nullptr);for(auto t:list(m.ip,tickRef.p)){double val=number(m.ip,t,"value",NAN);auto q=project(m,p,x?p.y:*axis,x?val:p.x.lo,x?p.y.lo:val);double pos=x?q.x:q.y;auto item=Tcl_DuplicateObj(t);put(item,"device",num(pos));Tcl_ListObjAppendElement(nullptr,positions,item);if(x){{auto grid=primitive(out,"line",{pos,p.top,pos,p.bottom},"#e2e7ed");put(grid,"grid_kind",s("major"));}if(panelIndex==m.panels.size()&&!customCaptions.shaped)label(out,pos,p.bottom+m.font+4,text(m.ip,t,"label"),0,m.font);}else{if(gridY){auto grid=primitive(out,"line",{p.left,pos,p.right,pos},"#e2e7ed");put(grid,"grid_kind",s("major"));if(gridSource!="inherit")put(grid,"axis_grid_enabled",s("on"));}label(out,right?p.right+m.font*2.5:leftTickCenter(text(m.ip,t,"label"),p.left,m.font),pos,text(m.ip,t,"label"),0,m.font);}}if(x||gridY){
+ auto major=list(m.ip,tickRef.p);
+ auto minorLine=[&](double value){
+  auto q=project(m,p,x?p.y:*axis,x?value:p.x.lo,x?p.y.lo:value);
+  auto grid=primitive(out,"line",x?std::vector<double>{q.x,p.top,q.x,p.bottom}:std::vector<double>{p.left,q.y,p.right,q.y},"#e2e7ed","",.45);
+  if(grid){put(grid,"grid_kind",s("minor"));put(grid,"axis_minor_enabled",s(text(m.ip,axis->spec.p,"minor_grid","off")));}
+ };
+ if(x&&axis->log&&text(m.ip,axis->spec.p,"minor_grid")=="auto"){
+  for(int exponent=int(std::floor(std::log10(axis->lo)));exponent<=int(std::floor(std::log10(axis->hi)));++exponent){
+   double decade=std::pow(10.,exponent);
+   for(int multiplier=2;multiplier<=9;++multiplier){
+    double value=multiplier*decade;if(!std::isfinite(value)||value<=axis->lo||value>=axis->hi)continue;
+    bool coincides=false;
+    for(auto tick:major){double v=number(m.ip,tick,"value",NAN);if(std::abs(value-v)<=1e-10*std::max(std::abs(value),std::abs(v))){coincides=true;break;}}
+    if(!coincides)minorLine(value);
+   }
+  }
+ }else{
+  for(size_t j=1;j<major.size();++j){
+   double a=number(m.ip,major[j-1],"value",NAN),b=number(m.ip,major[j],"value",NAN);
+   for(int minor=1;minor<5;++minor)minorLine(axis->log?std::pow(10.,std::log10(a)+(std::log10(b)-std::log10(a))*minor/5.):a+(b-a)*minor/5.);
+  }
+ }
+}
 put(tickReceipt,"ticks",positions);Tcl_ListObjAppendElement(nullptr,axisReceipts,tickReceipt);if(x&&customCaptions.shaped)captionDraw(m,out,receipt,p,customCaptions);
  if(!axis->label.empty()&&(!x||panelIndex==m.panels.size())){
   double captionY=x?p.bottom+(customCaptions.shaped?captionBand+m.axisFont/2:m.font*2+m.axisFont):(p.top+p.bottom)/2;
-  if(!x&&number(m.ip,layout,"layout_auto",1)!=0)captionY=axisLabelCenter(axis->label,captionY,m.axisFont,m.panels.size()==1?0:(panelIndex-1)*panelHeight,m.panels.size()==1?m.height:panelIndex*panelHeight);
-  label(out,x?(p.left+p.right)/2:right?m.width-m.axisFont:p.left-(number(m.ip,layout,"layout_auto",1)!=0?std::max(m.width*number(m.ip,layout,"layout_ylabel_dist",6)/100.,axisLabelDistance(m,*axis,p.bottom-p.top)):m.width*number(m.ip,layout,"layout_ylabel_dist",6)/100.),captionY,axis->label,x?0:90,m.axisFont);
+  if(!x&&number(m.ip,layout,"layout_auto",1)!=0)captionY=axisLabelCenter(axis->caption.extents,captionY,m.panels.size()==1?0:(panelIndex-1)*panelHeight,m.panels.size()==1?m.height:panelIndex*panelHeight);
+  double captionX=x?(p.left+p.right)/2:right?rightAxisCaptionX:p.left-(number(m.ip,layout,"layout_auto",1)!=0?std::max(m.width*number(m.ip,layout,"layout_ylabel_dist",6)/100.,axisLabelDistance(m,*axis,p.bottom-p.top)):m.width*number(m.ip,layout,"layout_ylabel_dist",6)/100.);
+  // Axis positions are normalized. The Layout form expresses its common position as a percentage.
+  const double layoutCaptionX=number(m.ip,layout,"layout_ylabel_x",NAN)/100.;
+  double manualX=number(m.ip,axis->spec.p,"label_position_x",layoutCaptionX);
+  if(!x&&!right&&std::isfinite(manualX)){
+   captionX=p.left+(p.right-p.left)*manualX;
+   if(!std::isfinite(captionX))throw std::runtime_error("Manual Y-label position exceeds finite viewport coordinates");
+  }
+  if(x&&captionY+axisCaptionDescent(axis->caption.extents)>m.height-1+.1)
+   throw std::runtime_error("Viewport has insufficient bottom margin for the complete X caption; enlarge the Plot or increase its declared bottom margin");
+  auto caption=label(out,captionX,captionY,axis->label,x?0:90,m.axisFont);
+  if(axis->caption.usesFallback){
+   const auto &ext=axis->caption.extents;
+   put(caption,"plot_caption_fallback_ink",values({ext.x_bearing,ext.y_bearing,ext.width,ext.height,ext.x_advance}));
+  }
+  if(!x&&!right&&!std::isfinite(manualX))automaticLeftCaptions.push_back(caption);
  }
 }
- size_t annotationIndex=0;for(auto a:list(m.ip,p.annotations.p)){HitScope annotationHit({"annotation","annotation_"+std::to_string(++annotationIndex),p.id});auto type=text(m.ip,a,"type"),ax=text(m.ip,a,"axis","x");Axis&ay=ax=="right"?p.r:p.y;double val=number(m.ip,a,"value",0);std::string color=text(m.ip,a,"color","#777777");if(type=="reference_line"){auto q=project(m,p,ay,ax=="x"?val:p.x.lo,ax=="x"?p.y.lo:val);auto line=primitive(out,"line",ax=="x"?std::vector<double>{q.x,p.top,q.x,p.bottom}:std::vector<double>{p.left,q.y,p.right,q.y},color,"",number(m.ip,a,"line_width",1));if(line){put(line,"clip",values({p.left,p.top,p.right,p.bottom}));put(line,"opacity",num(number(m.ip,a,"opacity",1)));auto mode=text(m.ip,a,"line_style","solid");if(mode=="dashed")put(line,"dash",values({6,4}));if(mode=="dotted")put(line,"dash",values({2,3}));if(mode=="dashdot")put(line,"dash",values({6,3,2,3}));}}else if(type=="reference_region"){double low=number(m.ip,a,"min",0),high=number(m.ip,a,"max",1);auto q=project(m,p,ay,ax=="x"?low:p.x.lo,ax=="x"?p.y.lo:low),r=project(m,p,ay,ax=="x"?high:p.x.hi,ax=="x"?p.y.hi:high);auto d=primitive(out,"rectangle",{std::min(q.x,r.x),std::min(q.y,r.y),std::max(q.x,r.x),std::max(q.y,r.y)},"",color);if(d){put(d,"opacity",num(number(m.ip,a,"opacity",.15)));put(d,"clip",values({p.left,p.top,p.right,p.bottom}));}}else if(type=="text"){auto q=project(m,p,ay,number(m.ip,a,"x",0),number(m.ip,a,"y",0));auto d=primitive(out,"text",{q.x,q.y},color);if(d){put(d,"text",s(text(m.ip,a,"label")));put(d,"font_size",num(m.font));put(d,"clip",values({p.left,p.top,p.right,p.bottom}));}}}
+ size_t annotationIndex=0;for(auto a:list(m.ip,p.annotations.p)){HitScope annotationHit({"annotation","annotation_"+std::to_string(++annotationIndex),p.id});auto type=text(m.ip,a,"type"),ax=text(m.ip,a,"axis","x");Axis&ay=ax=="right"?p.r:p.y;double val=number(m.ip,a,"value",0);std::string color=text(m.ip,a,"color","#777777");if(type=="reference_line"){
+  const auto mode=text(m.ip,a,"line_style","solid");
+  if(mode=="none")continue;
+  auto q=project(m,p,ay,ax=="x"?val:p.x.lo,ax=="x"?p.y.lo:val);auto line=primitive(out,"line",ax=="x"?std::vector<double>{q.x,p.top,q.x,p.bottom}:std::vector<double>{p.left,q.y,p.right,q.y},color,"",number(m.ip,a,"line_width",1));if(line){put(line,"clip",values({p.left,p.top,p.right,p.bottom}));put(line,"opacity",num(number(m.ip,a,"opacity",1)));if(mode=="dashed")put(line,"dash",values({6,4}));if(mode=="dotted")put(line,"dash",values({2,3}));if(mode=="dashdot")put(line,"dash",values({6,3,2,3}));}}else if(type=="reference_region"){double low=number(m.ip,a,"min",0),high=number(m.ip,a,"max",1);auto q=project(m,p,ay,ax=="x"?low:p.x.lo,ax=="x"?p.y.lo:low),r=project(m,p,ay,ax=="x"?high:p.x.hi,ax=="x"?p.y.hi:high);auto d=primitive(out,"rectangle",{std::min(q.x,r.x),std::min(q.y,r.y),std::max(q.x,r.x),std::max(q.y,r.y)},"",color);if(d){put(d,"opacity",num(number(m.ip,a,"opacity",.15)));put(d,"clip",values({p.left,p.top,p.right,p.bottom}));}}else if(type=="text"){auto q=project(m,p,ay,number(m.ip,a,"x",0),number(m.ip,a,"y",0));auto d=primitive(out,"text",{q.x,q.y},color);if(d){put(d,"text",s(text(m.ip,a,"label")));put(d,"font_size",num(m.font));put(d,"clip",values({p.left,p.top,p.right,p.bottom}));}}}
  size_t si=0;for(auto&q:p.series){if(!q.visible)continue;Axis&y=q.axis=="right"?p.r:p.y;if(q.kind=="cell_field"){
  for(const auto&c:q.meshCells){std::vector<double>xy;for(auto index:c.nodes){auto&node=q.meshNodes[index];auto z=project(m,p,y,node.x,node.y);xy.insert(xy.end(),{z.x,z.y});}
   auto poly=primitive(out,"polygon",xy,"#596777",cellColor(q,c.scalar),.35);style(poly,q,p);if(poly){hitTag(poly,{"cell",c.id,p.id,q.axis,q.id});put(poly,"cell_id",s(c.id));put(poly,"source_row_ordinal",s(c.row));put(poly,"value",num(c.scalar));for(auto key:{"dataset_id","mesh_dataset_id","scalar_variable_id","scalar_unit"})put(poly,key,s(text(m.ip,q.original.p,key)));}}
@@ -223,87 +473,59 @@ put(tickReceipt,"ticks",positions);Tcl_ListObjAppendElement(nullptr,axisReceipts
  if(q.kind=="bar"||q.kind=="histogram"){double lo=i<q.barLower.size()?q.barLower[i]:q.kind=="histogram"&&i<q.lower.size()?q.lower[i]:pt.x-q.barWidth/2,hi=i<q.barUpper.size()?q.barUpper[i]:q.kind=="histogram"&&i<q.upper.size()?q.upper[i]:pt.x+q.barWidth/2;auto l=project(m,p,y,lo,q.baseline),r=project(m,p,y,hi,pt.y);style(primitive(out,"rectangle",{std::min(l.x,r.x),std::min(l.y,r.y),std::max(l.x,r.x),std::max(l.y,r.y)},q.color,q.color,q.width),q,p);}
  if(q.kind=="box_whisker"&&i<q.lower.size()&&i<q.upper.size()&&i<q.yl.size()&&i<q.yu.size()){auto l=project(m,p,y,pt.x-q.barWidth/2,q.lower[i]),r=project(m,p,y,pt.x+q.barWidth/2,q.upper[i]),low=project(m,p,y,pt.x,q.yl[i]),high=project(m,p,y,pt.x,q.yu[i]);style(primitive(out,"line",{low.x,low.y,high.x,high.y},q.color),q,p);style(primitive(out,"rectangle",{std::min(l.x,r.x),std::min(l.y,r.y),std::max(l.x,r.x),std::max(l.y,r.y)},q.color,"#ffffff",q.width),q,p);style(primitive(out,"line",{l.x,z.y,r.x,z.y},q.color,"",2),q,p);}}
  flush();for(auto o:list(m.ip,get(m.ip,q.original.p,"outliers"))){auto xy=list(m.ip,o);if(xy.size()==2){auto z=project(m,p,y,value(m.ip,xy[0]),value(m.ip,xy[1]));std::string old=q.marker;q.marker="circle";marker(out,p,q,z.x,z.y);q.marker=old;}}++si;}
-if(placement!="none"&&!p.series.empty()){
- HitScope legendHit({"legend",p.id+".legend",p.id});
- size_t count=p.series.size();
- int columns=std::max(1,int(number(m.ip,legend,"columns",1)));
- if(text(m.ip,legend,"layout","stacked")=="row")columns=count;
- columns=std::min<int>(count,columns);
- int rows=(count+columns-1)/columns;
- double longest=0;
- for(auto&q:p.series)longest=std::max(longest,double(q.label.size()));
- double cellWidth=std::max(65.,longest*m.legendFont*.59+38);
- double cellHeight=m.legendFont+7,bw=cellWidth*columns+12,bh=cellHeight*rows+10;
- std::vector<std::vector<std::string>> wrappedLabels;
- // An automatic inside legend must fit its actual panel. Keep source labels,
- // the declared font and explicit manual anchors; wrap only overflowing auto
- // captions using the same Cairo glyph metrics as the native painter.
- if(placement=="inside" && bw>p.right-p.left-2*margin){
-  double available=p.right-p.left-2*margin;
-  if(available<52)throw std::runtime_error("Viewport is too small for the automatic series legend");
-  columns=std::min(columns,std::max(1,int((available-12)/65)));
-  rows=(count+columns-1)/columns;
-  cellWidth=(available-12)/columns;
-  size_t lineCount=1;
-  for(auto&q:p.series){
-   wrappedLabels.push_back(titleLines(q.label,cellWidth-38,m.legendFont));
-   lineCount=std::max(lineCount,wrappedLabels.back().size());
-  }
-  cellHeight=m.legendFont*1.25*lineCount+7;
-  bw=cellWidth*columns+12;bh=cellHeight*rows+10;
-  if(bh>p.bottom-p.top-2*margin)throw std::runtime_error("Viewport is too small for the wrapped automatic series legend");
- }
- double lx=p.right-bw-margin,ly=p.top+margin;
- std::string preset=text(m.ip,legend,"inside_preset","northeast");
- if(preset.find("west")!=std::string::npos)lx=p.left+margin;
- if(preset.find("south")!=std::string::npos)ly=p.bottom-bh-margin;
- if(preset=="north"||preset=="south")lx=(p.left+p.right-bw)/2;
- if(placement=="right"){lx=p.right+margin;ly=p.top;}
- if(placement=="left"){lx=margin;ly=p.top;}
- if(placement=="above"){lx=(p.left+p.right-bw)/2;ly=fieldLegendBase-bh-margin;}
- if(placement=="below"){lx=(p.left+p.right-bw)/2;ly=p.bottom+m.font*3+margin;}
- if(placement=="manual"){lx=number(m.ip,legend,"manual_x",.8)*m.width;ly=(1-number(m.ip,legend,"manual_y",.8))*m.height;}
- auto background=text(m.ip,legend,"background","none"),border=text(m.ip,legend,"border","off");
- primitive(out,"rectangle",{lx,ly,lx+bw,ly+bh},border=="off"||border=="0"||border=="none"?"":text(m.ip,legend,"border_color","#596777"),background);
- size_t i=0;
- for(auto&q:p.series){
-  HitScope legendItemHit({"legend",p.id+".legend."+q.id,p.id,"",q.id});
-  int col=i%columns,row=i/columns;
-  double x=lx+8+col*cellWidth,y=ly+7+row*cellHeight+m.legendFont/2;
-  primitive(out,"line",{x,y,x+23,y},q.color,"",q.width);
-  auto align=text(m.ip,legend,"alignment","left");
-  const std::vector<std::string> lines=wrappedLabels.empty()?std::vector<std::string>{q.label}:wrappedLabels[i];
-  for(size_t line=0;line<lines.size();++line){
-   double width=lines[line].size()*m.legendFont*.59;
-   if(!wrappedLabels.empty()){
-    auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);
-    cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,m.legendFont);
-    cairo_text_extents_t ext;cairo_text_extents(cr,lines[line].c_str(),&ext);
-    width=std::max(ext.x_advance,ext.width+2*std::abs(ext.x_bearing));
-    cairo_destroy(cr);cairo_surface_destroy(surface);
-   }
-   double textX=x+30;
-   if(align=="center")textX=x+30+(cellWidth-38-width)/2;
-   if(align=="right"||align=="end")textX=x+cellWidth-8-width;
-   auto d=primitive(out,"text",{textX,y-m.legendFont/2+line*m.legendFont*1.25},"#233746");
-   put(d,"text",s(lines[line]));put(d,"font_size",num(m.legendFont));put(d,"anchor",s("nw"));
-  }
-  ++i;
- }
-}
+legendDraw(m,p,out,legendReceipts,seriesLegend,placement);
 }
 
- for(auto d:list(m.ip,out)){auto type=text(m.ip,d,"type");if(type=="line"&&text(m.ip,d,"stroke")=="#e2e7ed"){auto mode=text(m.ip,graphics,"grid_mode","major");auto xy=doubles(m.ip,d,"coords");bool vertical=xy.size()==4&&xy[0]==xy[2];auto policy=text(m.ip,axisStyle,vertical?"xgrid":"ygrid",mode);bool minor=text(m.ip,d,"grid_kind")=="minor";bool hide=policy=="off"||policy=="none"||policy=="0"||(vertical&&(policy=="horizontal"||policy=="y"))||(!vertical&&(policy=="vertical"||policy=="x"))||(minor&&policy!="both"&&policy!="minor"&&text(m.ip,d,"axis_minor_enabled")!="auto")||(!minor&&policy=="minor");if(hide)put(d,"stroke",s("none"));else {auto color=text(m.ip,axisStyle,"grid_color",text(m.ip,graphics,"grid_color","#e2e7ed"));if(color.empty())color="#e2e7ed";put(d,"stroke",s(color));}}}
+ // The original alignment option shares a physical caption column across
+ // stacked Left axes. Explicit panel/global manual positions stay authoritative.
+ if(m.panels.size()>1&&number(m.ip,layout,"align_ylabels",0)!=0&&automaticLeftCaptions.size()>1){
+  double column=INFINITY;
+  for(auto caption:automaticLeftCaptions)column=std::min(column,doubles(m.ip,caption,"coords")[0]);
+  for(auto caption:automaticLeftCaptions){auto xy=doubles(m.ip,caption,"coords");xy[0]=column;put(caption,"coords",values(xy));}
+ }
+ auto defaultGridColor=text(m.ip,graphics,"grid_color","#e2e7ed");
+ if(defaultGridColor.empty()||defaultGridColor=="inherit"||defaultGridColor=="auto")defaultGridColor="#e2e7ed";
+ for(auto d:list(m.ip,out)){
+  if(text(m.ip,d,"type")!="line"||text(m.ip,d,"stroke")!="#e2e7ed"||text(m.ip,d,"grid_kind").empty())continue;
+  auto mode=text(m.ip,graphics,"grid_mode","major");auto xy=doubles(m.ip,d,"coords");
+  bool vertical=xy.size()==4&&xy[0]==xy[2],minor=text(m.ip,d,"grid_kind")=="minor";
+  auto panelStyle=get(m.ip,get(m.ip,m.presentation.p,"panels"),text(m.ip,d,"hit_panel_id").c_str());
+  auto resolved=[&](const char*key,const std::string&fallback){
+   auto value=text(m.ip,panelStyle,key);
+   if(value.empty()||value=="inherit"||value=="auto")value=text(m.ip,axisStyle,key);
+   return value.empty()||value=="inherit"||value=="auto"?fallback:value;
+  };
+  auto policy=resolved(vertical?"xgrid":"ygrid",mode);
+  bool hide=policy=="off"||policy=="none"||policy=="0"||
+   (vertical&&(policy=="horizontal"||policy=="y"))||(!vertical&&(policy=="vertical"||policy=="x"))||
+   (minor&&policy!="both"&&policy!="minor"&&text(m.ip,d,"axis_minor_enabled")!="auto")||(!minor&&policy=="minor");
+  if(!vertical&&!minor&&text(m.ip,d,"axis_grid_enabled")=="on")hide=false;
+  if(hide)put(d,"stroke",s("none"));
+  else put(d,"stroke",s(resolved("grid_color",defaultGridColor)));
+ }
 size_t resident=0,bytes=0;uint64_t sourceRows=0;for(auto&p:m.panels)for(auto&q:p.series){resident+=q.points.size();bytes+=q.points.capacity()*sizeof(Point);sourceRows+=(uint64_t)number(m.ip,q.original.p,"row_count",q.points.size());}
 put(receipt,"resident_point_count",Tcl_NewWideIntObj(resident));put(receipt,"resident_point_capacity_bytes",Tcl_NewWideIntObj(bytes));put(receipt,"point_copy_count",Tcl_NewWideIntObj(resident));put(receipt,"point_copy_batches",Tcl_NewIntObj(1));put(receipt,"selected_series_source_rows",Tcl_NewWideIntObj(sourceRows));put(receipt,"memory_accounting",s("Native Point vector capacity only; excludes allocator, row-string heaps, Tcl input objects and painter display lists"));
-put(receipt,"native_presentation",m.presentation.p?m.presentation.p:Tcl_NewDictObj());put(receipt,"axes",axisReceipts);put(receipt,"width",Tcl_NewIntObj(m.width));put(receipt,"height",Tcl_NewIntObj(m.height));put(receipt,"revision",Tcl_NewWideIntObj(m.revision));put(receipt,"owner",s("Native2D.C++.PlotDataset.v4"));m.receipt=Ref(receipt);m.hitPrimitives=Ref(out);m.drawRevision=m.revision;put(receipt,"hit_geometry_owner",s("Same Native2D painter display list; exact point identities have priority"));auto result=Tcl_NewDictObj();put(result,"primitives",out);put(result,"receipt",receipt);return result;}
+put(receipt,"native_presentation",m.presentation.p?m.presentation.p:Tcl_NewDictObj());put(receipt,"axes",axisReceipts);put(receipt,"legends",legendReceipts);put(receipt,"width",Tcl_NewIntObj(m.width));put(receipt,"height",Tcl_NewIntObj(m.height));put(receipt,"revision",Tcl_NewWideIntObj(m.revision));put(receipt,"owner",s("Native2D.C++.PlotDataset.v4"));put(receipt,"hit_geometry_owner",s("Same Native2D painter display list; exact point identities have priority"));m.receipt=Ref(receipt);m.hitPrimitives=Ref(out);m.drawRevision=m.revision;auto result=Tcl_NewDictObj();put(result,"primitives",out);put(result,"receipt",receipt);return result;}
 double segmentDistance(double x,double y,double ax,double ay,double bx,double by){double dx=bx-ax,dy=by-ay,den=dx*dx+dy*dy,t=den?std::clamp(((x-ax)*dx+(y-ay)*dy)/den,0.,1.):0.;return std::hypot(x-ax-t*dx,y-ay-t*dy);}
 bool paintedHit(Model&m,Tcl_Obj*d,double x,double y){
  auto xy=doubles(m.ip,d,"coords"),clip=doubles(m.ip,d,"clip");if(xy.size()<2||number(m.ip,d,"opacity",1)<=0)return false;
  if(clip.size()==4&&(x<clip[0]||y<clip[1]||x>clip[2]||y>clip[3]))return false;
  auto type=text(m.ip,d,"type"),stroke=text(m.ip,d,"stroke"),fill=text(m.ip,d,"fill");bool hasStroke=!stroke.empty()&&stroke!="none",hasFill=!fill.empty()&&fill!="none";double tolerance=std::max(3.,number(m.ip,d,"width",1)/2+2);
  if(type=="text"&&text(m.ip,d,"text_engine")=="PangoCairo") {auto size=doubles(m.ip,d,"text_layout_size");if(size.size()!=2)return false;bool nw=text(m.ip,d,"anchor","center")=="nw";double left=xy[0]-(nw?0:size[0]/2),top=xy[1]-(nw?0:size[1]/2);return x>=left-2&&x<=left+size[0]+2&&y>=top-2&&y<=top+size[1]+2;}
- if(type=="text") {if(!hasStroke||text(m.ip,d,"text").empty())return false;auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);cairo_select_font_face(cr,text(m.ip,d,"font_family","sans").c_str(),CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,number(m.ip,d,"font_size",12));cairo_text_extents_t ex;cairo_text_extents(cr,text(m.ip,d,"text").c_str(),&ex);cairo_destroy(cr);cairo_surface_destroy(surface);double angle=number(m.ip,d,"angle",0)*3.141592653589793/180.,dx=x-xy[0],dy=y-xy[1],lx=cos(angle)*dx-sin(angle)*dy,ly=sin(angle)*dx+cos(angle)*dy;bool nw=text(m.ip,d,"anchor","center")=="nw";double left=(nw?0:-ex.x_advance/2)+ex.x_bearing,top=(nw?-ex.y_bearing:-ex.y_bearing/2)+ex.y_bearing;return lx>=left-2&&lx<=left+ex.width+2&&ly>=top-2&&ly<=top+ex.height+2;}
+ if(type=="text") {
+  if(!hasStroke||text(m.ip,d,"text").empty())return false;
+  cairo_text_extents_t ex{};
+  if(get(m.ip,d,"plot_caption_fallback_ink")){
+   auto bounds=doubles(m.ip,d,"plot_caption_fallback_ink");
+   if(bounds.size()!=5)return false;
+   ex={bounds[0],bounds[1],bounds[2],bounds[3],bounds[4],0.};
+  } else {
+   auto surface=cairo_image_surface_create(CAIRO_FORMAT_A8,1,1);auto cr=cairo_create(surface);
+   cairo_select_font_face(cr,text(m.ip,d,"font_family","sans").c_str(),CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);
+   cairo_set_font_size(cr,number(m.ip,d,"font_size",12));cairo_text_extents(cr,text(m.ip,d,"text").c_str(),&ex);
+   cairo_destroy(cr);cairo_surface_destroy(surface);
+  }
+  double angle=number(m.ip,d,"angle",0)*3.141592653589793/180.,dx=x-xy[0],dy=y-xy[1],lx=cos(angle)*dx-sin(angle)*dy,ly=sin(angle)*dx+cos(angle)*dy;bool nw=text(m.ip,d,"anchor","center")=="nw";double left=(nw?0:-ex.x_advance/2)+ex.x_bearing,top=(nw?-ex.y_bearing:-ex.y_bearing/2)+ex.y_bearing;return lx>=left-2&&lx<=left+ex.width+2&&ly>=top-2&&ly<=top+ex.height+2;}
  if(type=="rectangle"&&xy.size()==4){double l=std::min(xy[0],xy[2]),r=std::max(xy[0],xy[2]),t=std::min(xy[1],xy[3]),b=std::max(xy[1],xy[3]);if(text(m.ip,d,"hit_kind")=="panel")return x>=l&&x<=r&&y>=t&&y<=b;if(hasFill&&x>=l&&x<=r&&y>=t&&y<=b)return true;return hasStroke&&std::min({segmentDistance(x,y,l,t,r,t),segmentDistance(x,y,r,t,r,b),segmentDistance(x,y,r,b,l,b),segmentDistance(x,y,l,b,l,t)})<=tolerance;}
  if(type=="oval"&&xy.size()==4){double rx=std::abs(xy[2]-xy[0])/2,ry=std::abs(xy[3]-xy[1])/2;if(rx<=0||ry<=0)return false;double norm=std::hypot((x-(xy[0]+xy[2])/2)/rx,(y-(xy[1]+xy[3])/2)/ry);return hasFill?norm<=1:hasStroke&&std::abs(norm-1)*std::min(rx,ry)<=tolerance;}
  if(type=="polygon"&&hasFill){bool inside=false;size_t count=xy.size()/2;for(size_t i=0,j=count-1;i<count;j=i++){double xi=xy[2*i],yi=xy[2*i+1],xj=xy[2*j],yj=xy[2*j+1];if((yi>y)!=(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)inside=!inside;}if(inside)return true;if(text(m.ip,d,"hit_kind")=="cell"){for(size_t i=0,j=count-1;i<count;j=i++)if(segmentDistance(x,y,xy[2*j],xy[2*j+1],xy[2*i],xy[2*i+1])<=1e-7)return true;return false;}}
@@ -312,13 +534,29 @@ bool paintedHit(Model&m,Tcl_Obj*d,double x,double y){
 Tcl_Obj*hit(Model&m,double x,double y){auto out=Tcl_NewDictObj();put(out,"hit",Tcl_NewIntObj(0));if(!std::isfinite(x)||!std::isfinite(y)||!m.hitPrimitives.p||m.drawRevision!=m.revision)return out;
  double best=64;for(auto&p:m.panels)for(auto&q:p.series)if(q.visible&&q.opacity>0)for(auto&pt:q.points){double d=pow(pt.deviceX-x,2)+pow(pt.deviceY-y,2);if(d<best&&pt.deviceX>=p.left&&pt.deviceX<=p.right&&pt.deviceY>=p.top&&pt.deviceY<=p.bottom){best=d;Tcl_SetStringObj(out,"",0);put(out,"hit",Tcl_NewIntObj(1));put(out,"kind",s("point"));put(out,"object_kind",s("point"));put(out,"panel_id",s(p.id));put(out,"series_id",s(q.id));put(out,"source_series_id",s(text(m.ip,q.original.p,"source_series_id",q.id)));put(out,"point_identity_kind",s(pt.row.empty()?"derived_statistic":"source_row"));if(!pt.row.empty())put(out,"source_row_ordinal",s(pt.row));put(out,"x",num(pt.x));put(out,"y",num(pt.y));put(out,"distance_pixels",num(sqrt(d)));}}if(best<64)return out;
  int priority=-1;for(auto d:list(m.ip,m.hitPrimitives.p)){auto kind=text(m.ip,d,"hit_kind");if(kind.empty()||get(m.ip,d,"grid_kind")||!paintedHit(m,d,x,y))continue;int rank=kind=="chart"?0:kind=="panel"?1:kind=="axis"?3:kind=="series"?5:kind=="annotation"?text(m.ip,d,"type")=="rectangle"?2:6:7;if(rank<priority)continue;priority=rank;Tcl_SetStringObj(out,"",0);put(out,"hit",Tcl_NewIntObj(1));put(out,"kind",s(kind));put(out,"object_kind",s(kind));put(out,"object_id",s(text(m.ip,d,"hit_id")));for(auto names:{std::pair<const char*,const char*>{"hit_panel_id","panel_id"},{"hit_axis","axis"},{"hit_series_id","series_id"}}){auto v=get(m.ip,d,names.first);if(v)put(out,names.second,v);}if(kind=="cell")for(auto key:{"cell_id","source_row_ordinal","value","dataset_id","mesh_dataset_id","scalar_variable_id","scalar_unit"}){auto v=get(m.ip,d,key);if(v)put(out,key,v);}}
+ // An entry owns its swatch even when the caption is empty or the marker is hollow.
+ if(m.receipt.p && (priority<7 || (text(m.ip,out,"kind")=="legend" && !get(m.ip,out,"series_id")))){
+  auto legends=list(m.ip,get(m.ip,m.receipt.p,"legends"));
+  for(auto legend=legends.rbegin();legend!=legends.rend();++legend){
+   auto entries=list(m.ip,get(m.ip,*legend,"items"));
+   for(auto entry=entries.rbegin();entry!=entries.rend();++entry){
+    auto box=doubles(m.ip,*entry,"sample_box");
+    if(box.size()!=4 || x<box[0] || x>box[2] || y<box[1] || y>box[3])continue;
+    auto panel=text(m.ip,*legend,"panel_id"),series=text(m.ip,*entry,"series_id");
+    Tcl_SetStringObj(out,"",0);
+    put(out,"hit",Tcl_NewIntObj(1));put(out,"kind",s("legend"));put(out,"object_kind",s("legend"));
+    put(out,"object_id",s(panel+".legend."+series));put(out,"panel_id",s(panel));put(out,"series_id",s(series));
+    return out;
+   }
+  }
+ }
  // Axis spines are the actual shared panel border, not arbitrary viewport fractions.
  if(priority<3)for(auto&p:m.panels)if(x>=p.left-3&&x<=p.right+3&&y>=p.top-3&&y<=p.bottom+3){std::string axis;if(std::abs(x-p.left)<=3)axis="left";if(std::abs(y-p.bottom)<=3)axis="x";if(std::abs(x-p.right)<=3)for(auto&q:p.series)if(q.axis=="right")axis="right";if(!axis.empty()){Tcl_SetStringObj(out,"",0);put(out,"hit",Tcl_NewIntObj(1));put(out,"kind",s("axis"));put(out,"object_kind",s("axis"));put(out,"object_id",s(axis));put(out,"panel_id",s(p.id));put(out,"axis",s(axis));}}
  return out;
 }
 Tcl_Obj*distribution(Tcl_Interp*ip,Tcl_Obj*request){std::ifstream in(text(ip,request,"xy_file"),std::ios::binary);if(!in)throw std::runtime_error("Exact numerical input resource is unavailable");std::vector<double>sample,xSample;double pair[2];double scale=number(ip,request,"scale",1),offset=number(ip,request,"offset",0);while(in.read(reinterpret_cast<char*>(pair),16)){double y=pair[1]*scale+offset;if(std::isfinite(y)){sample.push_back(y);xSample.push_back(pair[0]);}}if(!in.eof())throw std::runtime_error("Incomplete exact numerical input");if(sample.empty())throw std::runtime_error("Distribution has no finite source samples");auto out=Tcl_NewDictObj();auto points=Tcl_NewListObj(0,nullptr);auto rows=Tcl_NewListObj(0,nullptr);auto emit=[&](double x,double y){Tcl_Obj*a[2]={num(x),num(y)};Tcl_ListObjAppendElement(nullptr,points,Tcl_NewListObj(2,a));};std::sort(sample.begin(),sample.end());std::string kind=text(ip,request,"kind");if(kind=="bar_width"){std::sort(xSample.begin(),xSample.end());double spacing=INFINITY;for(size_t i=1;i<xSample.size();++i)if(xSample[i]>xSample[i-1])spacing=std::min(spacing,xSample[i]-xSample[i-1]);if(!std::isfinite(spacing))spacing=1;put(out,"bar_width",num(spacing*number(ip,request,"bar_width",.8)*std::abs(number(ip,request,"x_scale",1))));return out;}double lo=sample.front(),hi=sample.back();put(out,"point_identity_kind",s("derived_statistic"));put(out,"sample_count",Tcl_NewWideIntObj(sample.size()));if(kind=="histogram"){int bins=int(number(ip,request,"histogram_bins",std::max(5.,std::min(100.,ceil(sqrt(double(sample.size())))))));bins=std::max(2,std::min(512,bins));if(lo==hi){double pad=std::max(.5,std::abs(lo)*.05);lo-=pad;hi+=pad;}double step=(hi-lo)/bins;std::vector<double>counts(bins,0),lower,upper;for(double x:sample)++counts[std::max(0,std::min(bins-1,int((x-lo)/step)))];auto norm=text(ip,request,"histogram_normalization","count");double factor=norm=="probability"?1./sample.size():norm=="density"?1./(sample.size()*step):1;double highest=0;for(int i=0;i<bins;++i){double h=counts[i]*factor;emit(lo+(i+.5)*step,h);lower.push_back(lo+i*step);upper.push_back(lo+(i+1)*step);highest=std::max(highest,h);}put(out,"lower",values(lower));put(out,"upper",values(upper));put(out,"bar_width",num(step));put(out,"full_bounds",values({lo,0,hi,highest}));}else{auto q=[&](double p){double pos=(sample.size()-1)*p;size_t low=floor(pos),high=ceil(pos);return sample[low]+(pos-low)*(sample[high]-sample[low]);};double q1=q(.25),med=q(.5),q3=q(.75),mult=number(ip,request,"box_whisker_iqr",1.5);auto low=std::lower_bound(sample.begin(),sample.end(),q1-mult*(q3-q1)),high=std::upper_bound(sample.begin(),sample.end(),q3+mult*(q3-q1));double wlo=low==sample.end()?lo:*low,whi=high==sample.begin()?hi:*(high-1);double position=number(ip,request,"position",1);emit(position,med);put(out,"lower",values({q1}));put(out,"upper",values({q3}));put(out,"y_lower",values({wlo}));put(out,"y_upper",values({whi}));put(out,"bar_width",num(.56));auto outliers=Tcl_NewListObj(0,nullptr);if(text(ip,request,"box_show_outliers","1")!="0")for(double y:sample)if(y<wlo||y>whi){Tcl_Obj*a[2]={num(position),num(y)};Tcl_ListObjAppendElement(nullptr,outliers,Tcl_NewListObj(2,a));}put(out,"outliers",outliers);put(out,"full_bounds",values({position-.4,lo,position+.4,hi}));}put(out,"points",points);put(out,"source_rows",rows);put(out,"scientific_sample_count",Tcl_NewWideIntObj(sample.size()));return out;}
 void cleanup(ClientData d,Tcl_Interp*){delete(State*)d;}
-int command(ClientData data,Tcl_Interp*ip,int n,Tcl_Obj*const v[]){auto state=(State*)data;try{if(n<2)throw std::runtime_error("Expected native Plot operation");std::string op=Tcl_GetString(v[1]);if(op=="api_info"){auto out=Tcl_NewDictObj();put(out,"api_id",s("NATIVE_PLOT_BACKEND_v1"));put(out,"api_version",Tcl_NewIntObj(1));put(out,"plot_api_version",Tcl_NewIntObj(4));put(out,"capabilities",s("comparison_shared_x_interaction atomic_view_state atomic_shared_x_restore"));Tcl_SetObjResult(ip,out);return TCL_OK;}if(op=="distribution"){if(n!=3)throw std::runtime_error("Expected exact distribution input");Tcl_SetObjResult(ip,distribution(ip,v[2]));return TCL_OK;}if(op=="create"){if(n!=3)throw std::runtime_error("Usage: plot_v4 create model");std::string id="native-plot-v4#"+std::to_string(++state->serial);state->models[id]=parse(ip,v[2]);Tcl_SetObjResult(ip,s(id));return TCL_OK;}if(n<3)throw std::runtime_error("Expected native Plot model token");std::string token=Tcl_GetString(v[2]);auto it=state->models.find(token);if(it==state->models.end())throw std::runtime_error("Unknown or destroyed native Plot model");auto&m=*it->second;if(op=="destroy"){state->models.erase(it);return TCL_OK;}if(op=="visibility"){int visible;if(n!=6||Tcl_GetBooleanFromObj(ip,v[5],&visible)!=TCL_OK)throw std::runtime_error("Expected panel ID, series ID and boolean visibility");for(auto&p:m.panels)if(p.id==Tcl_GetString(v[3]))for(auto&q:p.series)if(q.id==Tcl_GetString(v[4])){q.visible=visible;++m.revision;return TCL_OK;}throw std::runtime_error("Unknown retained series identity");}if(op=="configure"){if(n!=4)throw std::runtime_error("Expected replacement model");auto next=parse(ip,v[3]);next->revision=m.revision+1;it->second=std::move(next);return TCL_OK;}if(op=="draw"){int w,h;if(n!=5||Tcl_GetIntFromObj(ip,v[3],&w)!=TCL_OK||Tcl_GetIntFromObj(ip,v[4],&h)!=TCL_OK)throw std::runtime_error("Expected width and height");Tcl_SetObjResult(ip,draw(m,w,h));return TCL_OK;}if(op=="receipt"){if(m.receipt.p)Tcl_SetObjResult(ip,m.receipt.p);return TCL_OK;}if(op=="hit"){if(n!=5)throw std::runtime_error("Expected device X and Y");Tcl_SetObjResult(ip,hit(m,value(ip,v[3]),value(ip,v[4])));return TCL_OK;}if(op=="fit"){fit(m);++m.revision;return TCL_OK;}if(op=="restore"){if(n!=4)throw std::runtime_error("Expected receipt axis view state");struct Change{Axis*a;double lo,hi;};std::vector<Change>changes;std::set<Axis*>seen;for(auto item:list(ip,v[3])){std::string panel=text(ip,item,"panel_id"),name=text(ip,item,"axis");Axis*a=nullptr;for(auto&p:m.panels)if(p.id==panel){a=name=="x"?&p.x:name=="left"?&p.y:name=="right"?&p.r:nullptr;break;}if(!a||!seen.insert(a).second)throw std::runtime_error("Unknown or duplicate restored axis identity");if(text(ip,item,"scale",a->log?"log":"linear")!=(a->log?"log":"linear")||text(ip,item,"direction",a->reverse?"reverse":"normal")!=(a->reverse?"reverse":"normal"))throw std::runtime_error("Restored view axis scale or direction changed");auto range=doubles(ip,item,"limits");if(range.size()!=2||!std::isfinite(range[0])||!std::isfinite(range[1])||!(range[1]>range[0])||!std::isfinite(a->transform(range[0]))||!std::isfinite(a->transform(range[1])))throw std::runtime_error("Invalid restored axis limits");changes.push_back({a,range[0],range[1]});}if(changes.empty())throw std::runtime_error("Restored view state contains no axes");
+int command(ClientData data,Tcl_Interp*ip,int n,Tcl_Obj*const v[]){auto state=(State*)data;try{if(n<2)throw std::runtime_error("Expected native Plot operation");std::string op=Tcl_GetString(v[1]);if(op=="api_info"){auto out=Tcl_NewDictObj();put(out,"api_id",s("NATIVE_PLOT_BACKEND_v1"));put(out,"api_version",Tcl_NewIntObj(1));put(out,"plot_api_version",Tcl_NewIntObj(4));put(out,"capabilities",s("comparison_shared_x_interaction atomic_view_state atomic_shared_x_restore requested_axis_limits"));Tcl_SetObjResult(ip,out);return TCL_OK;}if(op=="distribution"){if(n!=3)throw std::runtime_error("Expected exact distribution input");Tcl_SetObjResult(ip,distribution(ip,v[2]));return TCL_OK;}if(op=="create"){if(n!=3)throw std::runtime_error("Usage: plot_v4 create model");std::string id="native-plot-v4#"+std::to_string(++state->serial);state->models[id]=parse(ip,v[2]);Tcl_SetObjResult(ip,s(id));return TCL_OK;}if(n<3)throw std::runtime_error("Expected native Plot model token");std::string token=Tcl_GetString(v[2]);auto it=state->models.find(token);if(it==state->models.end())throw std::runtime_error("Unknown or destroyed native Plot model");auto&m=*it->second;if(op=="destroy"){state->models.erase(it);return TCL_OK;}if(op=="visibility"){int visible;if(n!=6||Tcl_GetBooleanFromObj(ip,v[5],&visible)!=TCL_OK)throw std::runtime_error("Expected panel ID, series ID and boolean visibility");for(auto&p:m.panels)if(p.id==Tcl_GetString(v[3]))for(auto&q:p.series)if(q.id==Tcl_GetString(v[4])){q.visible=visible;++m.revision;return TCL_OK;}throw std::runtime_error("Unknown retained series identity");}if(op=="configure"){if(n!=4)throw std::runtime_error("Expected replacement model");auto next=parse(ip,v[3]);next->revision=m.revision+1;it->second=std::move(next);return TCL_OK;}if(op=="draw"){int w,h;if(n!=5||Tcl_GetIntFromObj(ip,v[3],&w)!=TCL_OK||Tcl_GetIntFromObj(ip,v[4],&h)!=TCL_OK)throw std::runtime_error("Expected width and height");Tcl_SetObjResult(ip,draw(m,w,h));return TCL_OK;}if(op=="receipt"){if(m.receipt.p)Tcl_SetObjResult(ip,m.receipt.p);return TCL_OK;}if(op=="hit"){if(n!=5)throw std::runtime_error("Expected device X and Y");Tcl_SetObjResult(ip,hit(m,value(ip,v[3]),value(ip,v[4])));return TCL_OK;}if(op=="fit"){fit(m);++m.revision;return TCL_OK;}if(op=="restore"){if(n!=4)throw std::runtime_error("Expected receipt axis view state");struct Change{Axis*a;double lo,hi;};std::vector<Change>changes;std::set<Axis*>seen;for(auto item:list(ip,v[3])){std::string panel=text(ip,item,"panel_id"),name=text(ip,item,"axis");Axis*a=nullptr;for(auto&p:m.panels)if(p.id==panel){a=name=="x"?&p.x:name=="left"?&p.y:name=="right"?&p.r:nullptr;break;}if(!a||!seen.insert(a).second)throw std::runtime_error("Unknown or duplicate restored axis identity");if(text(ip,item,"scale",a->log?"log":"linear")!=(a->log?"log":"linear")||text(ip,item,"direction",a->reverse?"reverse":"normal")!=(a->reverse?"reverse":"normal"))throw std::runtime_error("Restored view axis scale or direction changed");auto range=doubles(ip,item,get(ip,item,"requested_limits")?"requested_limits":"limits");if(range.size()!=2||!std::isfinite(range[0])||!std::isfinite(range[1])||!(range[1]>range[0])||!std::isfinite(a->transform(range[0]))||!std::isfinite(a->transform(range[1])))throw std::runtime_error("Invalid restored axis limits");changes.push_back({a,range[0],range[1]});}if(changes.empty())throw std::runtime_error("Restored view state contains no axes");
 if(m.sharedXInteractive){
  Axis* shared=nullptr;double low=0,high=0;
  for(const auto&c:changes)for(auto&p:m.panels)if(c.a==&p.x){
@@ -330,7 +568,12 @@ if(m.sharedXInteractive){
   for(auto&p:m.panels)if(!seen.count(&p.x))changes.push_back({&p.x,low,high});
  }
 }
-for(auto&c:changes){c.a->lo=c.lo;c.a->hi=c.hi;}for(auto&p:m.panels)p.aspectApplied=false;++m.revision;return TCL_OK;}if(op=="view"){
+// Validation is complete. Recover requested bounds before applying a partial
+// restore, so an unmentioned axis never inherits device aspect expansion.
+for(auto&p:m.panels)if(p.aspectApplied&&std::any_of(changes.begin(),changes.end(),[&](const Change&c){return c.a==&p.x||c.a==&p.y||c.a==&p.r;})){
+ p.x.lo=p.aspectRequest[0];p.y.lo=p.aspectRequest[1];p.x.hi=p.aspectRequest[2];p.y.hi=p.aspectRequest[3];p.aspectApplied=false;
+}
+for(auto&c:changes){c.a->lo=c.lo;c.a->hi=c.hi;}++m.revision;return TCL_OK;}if(op=="view"){
  if(n<5)throw std::runtime_error("Expected panel ID and zoom/pan/limits");
  std::string id=Tcl_GetString(v[3]),action=Tcl_GetString(v[4]);
  for(auto&p:m.panels)if(p.id==id){

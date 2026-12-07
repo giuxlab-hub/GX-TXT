@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_workbench_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Typed presentation of the original canonical Workbench3D owner. No geometry
 # algorithms, renderer, model, resource or scientific History are duplicated.
 proc ::GX::_viewerGuiWorkbenchDesignValidate {design} {
@@ -215,6 +217,9 @@ proc ::GX::_viewerGuiWorkbenchDirty {window form} {
     if {![_viewerGuiWorkbenchOwned $window $form]} {return 0}
     set info [::GX::Workbench3D::guiInspect]
     if {[dict get $info status] ne {ready}} {return 0}
+    # Accepted geometry History can be durable before its Document projection.
+    # Reuse that owner's dirty state before deciding whether Save must flush it.
+    if {[::GX::Workbench3D::workspaceDirty]} {return 1}
     if {[datasetPublicationV2DictDefault $info sketch_pending 0] || [datasetPublicationV2DictDefault $info sketch_dirty 0]} {return 1}
     return [expr {[_viewerGuiWorkbenchStamp $info] ne [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] workbench_saved {}] $form {}]}]
 }
@@ -288,4 +293,20 @@ proc ::GX::viewerGuiDesignWorkbenchCommand {window form operation} {
     }
     viewerGuiTraceEmit $window $form geometry $detail
     return $info
+}
+
+# Private teardown through the same typed close owner as the visible form.
+# No scientific work is performed for an unbound or another Viewer's host.
+proc ::GX::_viewerGuiWorkbenchClose {window} {
+    if {![dict exists $::GX::ViewerGui::instances $window workbench_forms]} {return 1}
+    if {![winfo exists $window]} {return 0}
+    set incarnation [winfo id $window]
+    foreach form [dict keys [dict get $::GX::ViewerGui::instances $window workbench_forms]] {
+        if {![_viewerGuiWorkbenchOwned $window $form]} continue
+        # Preserve the original typed dirty/Save requirement as well as the
+        # underlying native Workspace preparation and scientific History guard.
+        viewerGuiDesignWorkbenchCommand $window $form close
+        if {![winfo exists $window] || [winfo id $window] ne $incarnation} {return 0}
+    }
+    return 1
 }

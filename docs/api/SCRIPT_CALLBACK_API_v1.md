@@ -91,3 +91,22 @@ predictors are transported once, and each consumed prediction is released before
 the next evaluation. ODE, calculus and constrained vector results use the same
 output-release helper. Scientific algorithms and statistical interpretation do
 not move into CORE transport.
+
+## Repeated Octave frames and primary-error preservation
+
+The original nonblocking Octave transport clears the preceding frame's stream
+state before each fresh frame read. A complete newline can coexist with a stale
+EOF flag after EAGAIN; that flag does not establish that the live server closed
+its response channel. The original LF framing, 64 MiB frame bound, callback IDs,
+timeout and genuine EOF/child-exit checks remain in force. No solver or second
+Bridge is selected by this correction.
+
+In the CORE-owned registered-callable runner, a callback-release failure during
+an existing consumer exception is logged separately and does not replace the
+original identifier, message or stack. Release failure after an otherwise
+successful consumer still fails normally. The Python CORE callback argument/
+output cleanup follows the same rule: preserve an active primary exception and
+attach/log secondary cleanup details; a cleanup failure with no primary exception
+still propagates. These are lifecycle guarantees, not permission to ignore an
+unknown or foreign callback. Public registration/release signatures, resource
+ownership, authentication and execution restrictions remain unchanged.

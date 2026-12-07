@@ -63,3 +63,43 @@ refitting axes or reading scientific source data. Picking ignores hidden series.
 Source/session revision guards remain owned by the existing Plot widget; registry
 notifications and cached file stamps trigger exact source validation only when
 needed. Pure visibility retains native model token, point buffers and view bounds.
+
+
+## Exact original newSpec values through Script Bridge
+
+The existing `PLOT_DATASET_API_v2` version2, `PLOT_DATASET_API_v3` version3
+and `PLOT_DATASET_API_v4` version4 registrations expose `newSpec` with its
+original flat text option/value arguments. No arguments uses all defaults:
+`-graph_id plot.dataset.xy`, `-title auto`, `-panel_id main` and
+`-multi_panel auto`. The original owner alone handles unknown options, odd
+argument counts, repeated options (last value wins), Boolean spellings and
+`auto`. Existing `new_spec(graph_id,title)` remains its narrower unchanged
+operation. No v1 `newSpec` is introduced.
+
+The complete original spec is returned through the existing `_plot_spec`
+projection: schema, graph type/ID/title, nested defaults/style, panel ID/axes/
+series/annotations, output and optional explicit multi-panel value. Original text semantics preserve Unicode, NUL and scientific-looking lexemes.
+Native Octave NUL requires the shared String codec at both endpoints. The
+older base client truncated native NUL; fixture-loaded NUL text did not prove
+native fidelity. Separate targeted Python and Octave witnesses against the
+shared codec preserve native NUL, repeated NUL, Unicode, empty strings and
+nested panel IDs through all three original owners, plus original TSV owners.
+Those exact codec-overlay receipts do not replace the older bounded fixture
+receipts or establish final coherent MAIN composition. No newSpec NUL
+rejection or original owner exclusion is introduced. Tcl syntax in a
+title/panel value is inert data. Construction does not validate canonical
+Dataset/Graph/panel admission; later original `validateSpec`/publication owners
+still perform their checks. No plot, native window, Dataset, Document,
+scientific result or renderer is created by this value constructor.
+
+The three facade contracts remain distinct: v2 calls its original pure owner;
+v3 runs original v1/v2 activation; v4 runs original native readiness before
+delegating to the same v2 constructor. Actual dependency/readiness errors remain
+errors. Returning a spec does not imply successful native rendering or change
+the existing deprecated-v3 new-Viewer admission contract.
+
+Actual bounded Python/Octave owner comparisons and generic C++ packet profiles
+are separately recorded. The original text domain has no owner size cap;
+generic C++ still bounds complete control requests to48KiB,8192nodes/depth64
+and forbids NUL, with1MiB retained control results. These limits are not a full
+uncapped text alias and managed numeric arrays do not substitute for text.

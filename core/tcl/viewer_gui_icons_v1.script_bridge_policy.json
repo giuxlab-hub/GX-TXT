@@ -1,0 +1,234 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_icons_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiIconImport",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Normalizes a caller-selected local file path and runs the configured image decoder/import helper on it. This is host filesystem/decoder authority rather than inline validated icon data or an admitted managed resource selector.",
+      "owner_symbol": "::GX::viewerGuiIconImport",
+      "owner_signature": "path title category license",
+      "source": {
+        "path": "core/tcl/viewer_gui_icons_v1.tcl",
+        "line": 37,
+        "end_line": 42,
+        "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089",
+        "body_sha256": "4b3c1fbd8d75d85dfb3fc3e2bee827fc9c82ec90e5d6b44149c837759f8ee7e4"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_icons_v1.tcl",
+          "line": 37,
+          "end_line": 42,
+          "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089",
+          "body_sha256": "4b3c1fbd8d75d85dfb3fc3e2bee827fc9c82ec90e5d6b44149c837759f8ee7e4",
+          "symbol": "::GX::viewerGuiIconImport"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiIconCatalog",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiIconCatalog",
+      "owner_signature": "",
+      "source": {
+        "path": "core/tcl/viewer_gui_icons_v1.tcl",
+        "line": 6,
+        "sha256": "c8c0f2fc2d023472ef975bb98576e54826ed56743cc9e7e246bcfdc5cc154c8f",
+        "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d"
+      },
+      "body_sha256": "15efe18eae2d95fe4af5331b728ed7b373c14ad8b8fe6dcae96f8002ba75ff8e",
+      "function_sha256": "684876719ee2bad47d6f2f919e063ef04e9b52243cabd0722a684d261d292444",
+      "reason": "The fixed zeroargument viewer_gui_host/icon_catalog invokes the original CORE viewerGuiIconCatalog and its original fixed catalog helper. It returns complete declared inert discovery metadata, not callbacks or callable values. The original helper alone enforces ordinary fixed assets/catalog, <=65536byte catalog,1..128icons, <=262144byte source assets, declared SHA when supplied, ID/text/schema/image validation. The binding preserves count/width/height as integers and all remaining original metadata text including fixed CORE paths; returned paths are data, not a callerpath reader/import grant. No rendering/stock batch/icon import/GUI construction/free method dispatch is admitted. Original configured Python/tool errors propagate.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "icon_catalog",
+        "arguments": [],
+        "result_contract": "Complete original fixed CORE catalog; schema/authority text, integer count, icon ID dictionary with width/height integers and all original text metadata including fixed asset path/provenance text. Discovery grants no filesystem reader.",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 6,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "VIEWER_GUI_HOST_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_gui_host",
+          "operation": "icon_catalog",
+          "arguments": [],
+          "result_contract": "Complete original fixed CORE catalog; schema/authority text, integer count, icon ID dictionary with width/height integers and all original text metadata including fixed asset path/provenance text. Discovery grants no filesystem reader.",
+          "binding_source": {
+            "path": "core/script_bindings/viewer_gui_model.py",
+            "line": 6,
+            "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact zeroargument discovery/result shape for the current fixed original catalog; not any other icon method/GUI/process/filesystem authority.",
+      "runtime_qualification": "Focused new author Python/Octave metadata and original-bound checks; independent/final installed qualification remains separate."
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer_gui_host",
+      "operation": "viewerGuiIconEdit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiIconEdit",
+      "source": {
+        "path": "core/tcl/viewer_gui_icons_v1.tcl",
+        "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "viewer_gui_host",
+        "operation": "viewerGuiIconEdit",
+        "binding_source": "core/script_bindings/viewer_gui_model.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiIconEdit",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_gui_icons_v1.tcl",
+          "line": 149,
+          "end_line": 186,
+          "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_gui_icons_v1.tcl",
+            "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089",
+            "expected_postimage_match": true,
+            "line": 149,
+            "end_line": 186,
+            "symbol": "::GX::viewerGuiIconEdit"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiIconEdit {design operation args}; original put/rename/remove selector guards, referenced-icon checks, then original IconsValidate; returns design with updated icons and rewritten references where required.",
+        "reason": "Manipulates logical inline icon data and references and validates assets via original helper/cache; it does not import arbitrary paths, compose widgets or execute callback text. api_info or an icon-catalog getter is not this edit.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-26",
+        "owner_symbol": "::GX::viewerGuiIconEdit",
+        "owner_declaration": "proc ::GX::viewerGuiIconEdit {design operation args} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD complete icon/design codec and original selector/inline-asset helper baseline. Future value adapter must call original owner, retain reference edits, all asset fields and helper effects; no Python image renderer or GUI grant.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer_gui_host",
+      "operation": "viewerGuiIconsValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiIconsValidate",
+      "source": {
+        "path": "core/tcl/viewer_gui_icons_v1.tcl",
+        "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "viewer_gui_host",
+        "operation": "viewerGuiIconsValidate",
+        "binding_source": "core/script_bindings/viewer_gui_model.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiIconsValidate",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_gui_icons_v1.tcl",
+          "line": 50,
+          "end_line": 62,
+          "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_gui_icons_v1.tcl",
+            "sha256": "4fa13fafe3a74049de03174ea6d2921514c859ce6765e36bc664ef0ef2778089",
+            "expected_postimage_match": true,
+            "line": 50,
+            "end_line": 62,
+            "symbol": "::GX::viewerGuiIconsValidate"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiIconsValidate {icons}; <=64 icons/2MiB, stable lowercase logical IDs; consults original asset validation cache, invokes fixed installed Python helper validate via inline stdin when needed; returns original icons.",
+        "reason": "No caller path or widget is required. Helper subprocess and bounded process-local cache mutation are declared dependencies, not a generic native GUI or arbitrary-program exclusion. Original asset/helper errors remain authoritative.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-27",
+        "owner_symbol": "::GX::viewerGuiIconsValidate",
+        "owner_declaration": "proc ::GX::viewerGuiIconsValidate {icons} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD exact inline asset codec, normal helper admission and baseline before adapter. Preserve whole catalog/bytes and original error/cache semantics; never implement icon validation/rendering in the bridge or raise original bounds.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    }
+  ]
+}

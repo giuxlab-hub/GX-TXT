@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-namespace eval ::GX::Native2DRaster {variable resources {};variable cache {};variable feedback {};variable dimensions {};variable workers {}}
+namespace eval ::GX::Native2DRaster {variable resources {};variable cache {};variable history {};variable feedback {};variable dimensions {};variable workers {}}
 proc ::GX::native2DReferenceImageBind {scene object resource} {
     variable ::GX::Native2DRaster::resources
     interactiveDocumentResourceInfo $resource
@@ -41,14 +41,46 @@ proc ::GX::native2DCanvasReferenceImages {scene canvas} {
     variable ::GX::Native2DRaster::cache
     lassign [::GX::Native2D::core view $scene] width height left top right bottom
     set width [expr {int($width)}];set height [expr {int($height)}]
-    if {$width<16||$height<16||$width>4096||$height>4096} return
+    if {$width<16||$height<16} return
     set rows [_native2DImageRows $scene]
     if {$rows eq {}} {if {[dict exists $::GX::Native2DRaster::workers $canvas]} {dict set ::GX::Native2DRaster::workers $canvas desired {};dict set ::GX::Native2DRaster::workers $canvas pending {}};return}
-    set plan "size\t$width\t$height\t0 0 0 0\t[list $left $top [expr {$width-$right}] [expr {$height-$bottom}]]\n[join $rows \n]\n"
+    set budget [list [configurationGet viewers.native2d.raster_cache_entries] [configurationGet viewers.native2d.raster_cache_mib]]
+    set frameBudget [configurationGet viewers.native2d.framebuffer_mib]
+    set referenceBudget [configurationGet viewers.native2d.reference_raster_mib]
+    set plan "size\t$width\t$height\t0 0 0 0\t[list $left $top [expr {$width-$right}] [expr {$height-$bottom}]]\t$budget\t$frameBudget\t$referenceBudget\n[join $rows \n]\n"
     set signature [list $scene $plan]
     _native2DRasterRequest $canvas $signature $plan
     _native2DRasterPresent $canvas
 }
+proc ::GX::_native2DRasterTrimHistory {canvas} {
+    variable ::GX::Native2DRaster::history
+    if {![dict exists $history $canvas frames]} return
+    set frames [dict get $history $canvas frames]
+    set bytes [dict get $history $canvas bytes]
+    set countLimit [configurationGet viewers.native2d.raster_preview_cache_entries]
+    set byteLimit [expr {[configurationGet viewers.native2d.raster_preview_cache_mib]*1048576}]
+    while {($countLimit && [dict size $frames]>$countLimit) || ($byteLimit && $bytes>$byteLimit)} {
+        dict for {oldest entry} $frames {break}
+        incr bytes -[dict get $entry bytes]
+        image delete [dict get $entry image]
+        dict unset frames $oldest
+    }
+    dict set history $canvas [dict create frames $frames bytes $bytes]
+}
+
+proc ::GX::_native2DRasterSetCurrent {canvas entry} {
+    variable ::GX::Native2DRaster::cache
+    variable ::GX::Native2DRaster::history
+    if {[dict exists $cache $canvas]} {
+        set previous [dict get $cache $canvas]
+        set priorHistory [datasetPublicationV2DictDefault $history $canvas [dict create bytes 0]]
+        dict set history $canvas bytes [expr {[dict get $priorHistory bytes]+[dict get $previous bytes]}]
+        dict set history $canvas frames [dict get $previous signature] $previous
+        _native2DRasterTrimHistory $canvas
+    }
+    dict set cache $canvas $entry
+}
+
 # The interactive presenter never starts a synchronous Python process. Each
 # canvas owns one worker and one replaceable pending plan, so input cannot build
 # a render queue. The synchronous preview/export path below remains guarded.
@@ -63,11 +95,24 @@ proc ::GX::_native2DRasterRequest {canvas signature plan} {
         fileevent $channel readable [list ::GX::_native2DRasterReady $canvas]
     }
     dict set workers $canvas desired $signature
+    _native2DRasterTrimHistory $canvas
+    if {[dict exists $cache $canvas signature]&&[dict get $cache $canvas signature] eq $signature} {
+        dict set workers $canvas pending {}
+        return
+    }
+    variable ::GX::Native2DRaster::history
+    if {[dict exists $history $canvas frames $signature]} {
+        set entry [dict get $history $canvas frames $signature]
+        dict unset history $canvas frames $signature
+        dict set history $canvas bytes [expr {[dict get $history $canvas bytes]-[dict get $entry bytes]}]
+        _native2DRasterSetCurrent $canvas $entry
+        dict set workers $canvas pending {}
+        return
+    }
     if {[dict get $workers $canvas busy]} {
         dict set workers $canvas pending [list $signature $plan]
         return
     }
-    if {[dict exists $cache $canvas signature]&&[dict get $cache $canvas signature] eq $signature} return
     dict set workers $canvas busy 1
     dict set workers $canvas signature $signature
     puts [dict get $workers $canvas channel] [binary encode base64 -maxlen 0 [encoding convertto utf-8 $plan]]
@@ -90,9 +135,10 @@ proc ::GX::_native2DRasterReady {canvas} {
     # An obsolete frame never replaces pixels for a newer desired view or a
     # hidden image. Keep the previous complete raster until the latest is ready.
     if {[dict get $workers $canvas desired] eq [dict get $workers $canvas signature]} {
-        if {![dict exists $cache $canvas image]} {dict set cache $canvas image [image create photo]}
-        [dict get $cache $canvas image] configure -data $result -format png
-        dict set cache $canvas signature [dict get $workers $canvas signature]
+        set photo [image create photo -data $result -format png]
+        _native2DRasterSetCurrent $canvas [dict create image $photo \
+            signature [dict get $workers $canvas signature] \
+            bytes [expr {4*wide([image width $photo])*[image height $photo]}]]
         _native2DRasterPresent $canvas
     }
     dict set workers $canvas busy 0
@@ -104,7 +150,8 @@ proc ::GX::_native2DRasterPresent {canvas} {
     variable ::GX::Native2DRaster::cache
     if {![dict exists $cache $canvas image]||![winfo exists $canvas]} return
     set x 0;set y 0
-    if {[dict exists $cache $canvas signature]&&[dict exists $::GX::Native2DRaster::workers $canvas desired]} {
+    if {[dict exists $cache $canvas signature]&&[dict exists $::GX::Native2DRaster::workers $canvas desired]
+        &&[dict get $cache $canvas signature] ne [dict get $::GX::Native2DRaster::workers $canvas desired]} {
         set oldPlan [lindex [dict get $cache $canvas signature] 1]
         set newPlan [lindex [dict get $::GX::Native2DRaster::workers $canvas desired] 1]
         set oldRows [split [string trim $oldPlan] \n];set newRows [split [string trim $newPlan] \n]
@@ -120,14 +167,27 @@ proc ::GX::_native2DRasterPresent {canvas} {
         }
     }
     set items [$canvas find withtag native_reference_images]
-    if {$items eq {}} {set item [$canvas create image $x $y -anchor nw -image [dict get $cache $canvas image] -tags native_reference_images]} else {set item [lindex $items 0];$canvas coords $item $x $y}
+    set photo [dict get $cache $canvas image]
+    if {$items eq {}} {
+        set item [$canvas create image $x $y -anchor nw -image $photo -tags native_reference_images]
+    } else {
+        set item [lindex $items 0]
+        if {[$canvas itemcget $item -image] ne $photo} {$canvas itemconfigure $item -image $photo}
+        $canvas coords $item $x $y
+    }
     $canvas lower $item
     if {[llength [$canvas find withtag native_plot_background]]} {$canvas raise $item native_plot_background}
 }
 
 proc ::GX::native2DCanvasPreview {scene document mode {options {}}} {
+    tailcall _native2DCanvasPreviewStyled $scene $document $mode $options {}
+}
+# The Workbench supplies the same presentation styles used on its canvas.
+# Drawing a thumbnail leaves the retained scene and scientific snapshot intact.
+proc ::GX::_native2DCanvasPreviewStyled {scene document mode options objectStyles} {
     if {$mode ni {current fit}} {error {Preview mode must be current or fit}}
-    foreach key [dict keys $options] {if {$key ni {width height padding background grid axes reference_images dimensions constraints annotations point_budget output_format output_file include_construction_reference}} {error "Unknown preview option '$key'"}}
+    foreach key [dict keys $options] {if {$key ni {width height padding background grid axes reference_images dimensions constraints annotations annotation_definitions annotation_background point_budget output_format output_file include_construction_reference}} {error "Unknown preview option '$key'"}}
+    set annotationBackground [uiFieldNormalize {type boolean} [datasetPublicationV2DictDefault $options annotation_background 0]]
     set saved [::GX::Native2D::core view_state $scene]
     set feedback [datasetPublicationV2DictDefault $::GX::Native2DRaster::feedback $scene {}]
     set visibility {}
@@ -151,9 +211,12 @@ proc ::GX::native2DCanvasPreview {scene document mode {options {}}} {
         set background [datasetPublicationV2DictDefault $options background [::GX::Native2D::core background $scene]]
         lassign [::GX::Native2D::core view $scene] unused unused left top right bottom
         fconfigure $channel -encoding utf-8 -translation lf
-        puts $channel "size\t$width\t$height\t$background\t[list $left $top [expr {$width-$right}] [expr {$height-$bottom}]]"
+        set budget [list [configurationGet viewers.native2d.raster_cache_entries] [configurationGet viewers.native2d.raster_cache_mib]]
+        set frameBudget [configurationGet viewers.native2d.framebuffer_mib]
+        set referenceBudget [configurationGet viewers.native2d.reference_raster_mib]
+        puts $channel "size\t$width\t$height\t$background\t[list $left $top [expr {$width-$right}] [expr {$height-$bottom}]]\t$budget\t$frameBudget\t$referenceBudget"
         if {[datasetPublicationV2DictDefault $options reference_images 1]} {foreach row [_native2DImageRows $scene] {puts $channel $row}}
-        set snapshot [native2DPresentationSnapshot $scene [dict create point_budget [datasetPublicationV2DictDefault $options point_budget 4096] include_construction_reference [datasetPublicationV2DictDefault $options include_construction_reference 1]]]
+        set snapshot [native2DPresentationSnapshot $scene [dict create point_budget [datasetPublicationV2DictDefault $options point_budget 4096] include_construction_reference [datasetPublicationV2DictDefault $options include_construction_reference 1] annotations [datasetPublicationV2DictDefault $options annotation_definitions {}]]]
         foreach primitive [dict get $snapshot grid_primitives] {
             set axes [expr {[dict get $primitive classification]==2}]
             if {![datasetPublicationV2DictDefault $options [expr {$axes?"axes":"grid"}] 1]} continue
@@ -162,7 +225,22 @@ proc ::GX::native2DCanvasPreview {scene document mode {options {}}} {
         foreach object [dict get $snapshot objects] {
             if {[::GX::Native2D::core image_get $scene [dict get $object id]] ne {}} continue
             set style [dict get $object style]
-            foreach path [dict get $object paths] {
+            set paths [dict get $object paths]
+            set id [dict get $object id]
+            if {[dict exists $objectStyles $id]} {
+                set display [dict get $objectStyles $id]
+                if {![dict get $display visible]} continue
+                dict set style color [dict get $display color]
+                dict set style line_width [dict get $display line_width]
+                if {[dict get $display points_only] && [dict get $object kind] eq {curve}} {
+                    set paths {}
+                    set budget [datasetPublicationV2DictDefault $options point_budget 4096]
+                    foreach point [dict get [::GX::Native2D::core render_lod $scene $id $budget] points] {
+                        puts $channel "point\t[dict get $style color]\t3\t$point"
+                    }
+                }
+            }
+            foreach path $paths {
                 if {[llength $path]>1} {puts $channel "line\t[dict get $style color]\t[dict get $style line_width]\t[concat {*}$path]\t[dict get $style line_style]"} elseif {[llength $path]==1} {puts $channel "point\t[dict get $style color]\t3\t[lindex $path 0]"}
             }
             foreach entry [native2DPresentationMarkers $object] {
@@ -175,7 +253,12 @@ proc ::GX::native2DCanvasPreview {scene document mode {options {}}} {
         }
         set readable [uiFieldColorToRGBA [uiFieldColorReadableText [uiFieldColorFromRGBA $background]]]
         if {[datasetPublicationV2DictDefault $options annotations 0]} {
-            foreach text [dict get $snapshot texts] {puts $channel "label\t$readable\t[dict get $text position]\t[binary encode base64 -maxlen 0 [encoding convertto utf-8 [dict get $text text]]]\t[dict get $text anchor]\t[dict get $text font_size]\t[dict get $text rotation]"}
+            foreach text [dict get $snapshot texts] {
+                set color [expr {[dict exists $text annotation_id] ? [dict get $text color] : $readable}]
+                set row "label\t$color\t[dict get $text position]\t[binary encode base64 -maxlen 0 [encoding convertto utf-8 [dict get $text text]]]\t[dict get $text anchor]\t[dict get $text font_size]\t[dict get $text rotation]"
+                if {$annotationBackground && [dict exists $text annotation_id]} {append row "\t$background"}
+                puts $channel $row
+            }
         }
         foreach relationship [::GX::Native2D::core constraint_list $scene] {
             if {[dict get $relationship disabled]} continue
@@ -222,6 +305,12 @@ proc ::GX::native2DRasterCanvasDispose {canvas} {
         dict unset ::GX::Native2DRaster::workers $canvas
     }
     if {[dict exists $::GX::Native2DRaster::cache $canvas]} {catch {image delete [dict get $::GX::Native2DRaster::cache $canvas image]};dict unset ::GX::Native2DRaster::cache $canvas}
+    if {[dict exists $::GX::Native2DRaster::history $canvas frames]} {
+        dict for {signature entry} [dict get $::GX::Native2DRaster::history $canvas frames] {
+            catch {image delete [dict get $entry image]}
+        }
+        dict unset ::GX::Native2DRaster::history $canvas
+    }
 }
 
 proc ::GX::_native2DImageRows {scene} {
@@ -234,12 +323,33 @@ proc ::GX::_native2DImageRows {scene} {
 }
 
 proc ::GX::_native2DImageDimensions {resource} {
+    variable ::GX::Native2DRaster::dimensions
     set key [list [interactiveDocumentSessionToken] [dict get $resource document_id] [datasetPublicationV2DictDefault $resource owner_generation {}] [dict get $resource sha256]]
-    if {![dict exists $::GX::Native2DRaster::dimensions $key]} {
+    set budget [configurationGet viewers.native2d.reference_raster_mib]
+    if {[dict exists $dimensions $key]} {
+        set result [dict get $dimensions $key]
+        dict unset dimensions $key
+    } else {
         interactiveDocumentResourceInfo $resource
         set path [file join [_documentResourceRoot [dict get $resource document_id] 1] [dict get $resource sha256].blob]
-        if {[dict size $::GX::Native2DRaster::dimensions]>=256} {set ::GX::Native2DRaster::dimensions {}}
-        dict set ::GX::Native2DRaster::dimensions $key [_native2DRasterHelper info $path]
+        set result {}
+        if {[llength [info commands ::GX::_nativeCanvasExtensionImageDimensions]]} {
+            set result [_nativeCanvasExtensionImageDimensions $resource]
+        }
+        if {$result eq {}} {
+            set result [_native2DRasterHelper info $path --reference-mib $budget]
+        }
     }
-    return [dict get $::GX::Native2DRaster::dimensions $key]
+    dict set dimensions $key $result
+    set limit [configurationGet viewers.native2d.raster_cache_entries]
+    while {$limit && [dict size $dimensions]>$limit} {
+        dict for {oldest value} $dimensions {break}
+        dict unset dimensions $oldest
+    }
+    lassign $result width height
+    set required [expr {4*wide($width)*wide($height)}]
+    if {$budget && $required>$budget*1048576} {
+        error "Native2D reference raster requires $required RGBA bytes, exceeding the configured $budget MiB source budget"
+    }
+    return $result
 }

@@ -1,0 +1,136 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_documents_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDocumentsCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches document extraction through the live form, current Session and Scientific History checkpoint and updates its bound components. The GUI form/history/callback ownership is additional to the canonical extraction provider data contract.",
+      "owner_symbol": "::GX::viewerGuiDesignDocumentsCommand",
+      "owner_signature": "w form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_documents_v1.tcl",
+        "line": 652,
+        "end_line": 717,
+        "sha256": "13d5b96c1dbaf5a726c35bd0da93217d8e14bf787d72e06490f92c38e496e3ec",
+        "symbol": "::GX::viewerGuiDesignDocumentsCommand",
+        "arguments": "w form operation",
+        "body_sha256": "a7b6ddea106c710135c89d79c07c190eb0b310f39746df75684e3aae6c4237ac",
+        "function_sha256": "490e0aa8a8e0a08c06704d5c56c0e81199f76193a31c3302bce42c8162e6aef4",
+        "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_documents_v1.tcl",
+          "line": 652,
+          "end_line": 717,
+          "sha256": "13d5b96c1dbaf5a726c35bd0da93217d8e14bf787d72e06490f92c38e496e3ec",
+          "body_sha256": "a7b6ddea106c710135c89d79c07c190eb0b310f39746df75684e3aae6c4237ac",
+          "symbol": "::GX::viewerGuiDesignDocumentsCommand",
+          "arguments": "w form operation",
+          "function_sha256": "490e0aa8a8e0a08c06704d5c56c0e81199f76193a31c3302bce42c8162e6aef4",
+          "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba"
+        },
+        {
+          "path": "core/tcl/viewer_gui_documents_v1.tcl",
+          "line": 270,
+          "sha256": "13d5b96c1dbaf5a726c35bd0da93217d8e14bf787d72e06490f92c38e496e3ec",
+          "source_text": "if {[dict exists $::GX::ScientificHistory::viewers $w] && ![dict get $::GX::ViewerGui::instances $w restoring]} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba"
+        },
+        {
+          "path": "core/tcl/viewer_gui_documents_v1.tcl",
+          "line": 59,
+          "sha256": "13d5b96c1dbaf5a726c35bd0da93217d8e14bf787d72e06490f92c38e496e3ec",
+          "source_text": "if {![winfo exists $w]} return",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT",
+          "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ],
+  "historical_source_policy_before_preclose_correction": {
+    "classification": "HISTORICAL_SOURCE_EVIDENCE_NOT_CURRENT_IMPLEMENTATION",
+    "policy_sha256": "a2282200c4ce6466b366150c0d98fe60456aa8ee5ecab8abc51dd84131d51fcb",
+    "operations": [
+      {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiDesignDocumentsCommand",
+        "provider_version": "0.9.8.10-dev-112",
+        "decision": "HOST_ONLY",
+        "reason": "Dispatches document extraction through the live form, current Session and Scientific History checkpoint and updates its bound components. The GUI form/history/callback ownership is additional to the canonical extraction provider data contract.",
+        "owner_symbol": "::GX::viewerGuiDesignDocumentsCommand",
+        "owner_signature": "w form operation",
+        "source": {
+          "path": "core/tcl/viewer_gui_documents_v1.tcl",
+          "line": 649,
+          "end_line": 714,
+          "sha256": "a28537274cb5e739acf1674c745c5a0a47d5c5b1788949fd1ad4b5e585df4acc",
+          "body_sha256": "a7b6ddea106c710135c89d79c07c190eb0b310f39746df75684e3aae6c4237ac"
+        },
+        "source_references": [
+          {
+            "path": "core/tcl/viewer_gui_documents_v1.tcl",
+            "line": 649,
+            "end_line": 714,
+            "sha256": "a28537274cb5e739acf1674c745c5a0a47d5c5b1788949fd1ad4b5e585df4acc",
+            "body_sha256": "a7b6ddea106c710135c89d79c07c190eb0b310f39746df75684e3aae6c4237ac",
+            "symbol": "::GX::viewerGuiDesignDocumentsCommand"
+          },
+          {
+            "path": "core/tcl/viewer_gui_documents_v1.tcl",
+            "line": 270,
+            "sha256": "a28537274cb5e739acf1674c745c5a0a47d5c5b1788949fd1ad4b5e585df4acc",
+            "source_text": "if {[dict exists $::GX::ScientificHistory::viewers $w] && ![dict get $::GX::ViewerGui::instances $w restoring]} {",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          {
+            "path": "core/tcl/viewer_gui_documents_v1.tcl",
+            "line": 59,
+            "sha256": "a28537274cb5e739acf1674c745c5a0a47d5c5b1788949fd1ad4b5e585df4acc",
+            "source_text": "if {![winfo exists $w]} return",
+            "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+          }
+        ],
+        "guarded_public_alternative": null,
+        "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+        "language_status": {
+          "Python": "HOST_INTERFACE_NOT_REGISTERED",
+          "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+          "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+        }
+      }
+    ]
+  },
+  "p006_preclose_source_binding": {
+    "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba",
+    "qualification": "SOURCE_ONLY_PENDING_AUTHOR_RUNTIME_AND_INDEPENDENT_REVIEW",
+    "scope": "Existing operation source definitions/anchors rebound after generic Workspace prepare callback. All prior runtime evidence retains its original identity and scope; no acceptance promotion or change to admissions, alternatives, language status or public contracts.",
+    "history_prepare": {
+      "path": "core/tcl/viewer_gui_documents_v1.tcl",
+      "line": 288,
+      "end_line": 295,
+      "sha256": "13d5b96c1dbaf5a726c35bd0da93217d8e14bf787d72e06490f92c38e496e3ec",
+      "symbol": "::GX::_viewerGuiHistoryBeforeTransition",
+      "arguments": "w {action {}}",
+      "body_sha256": "27dd9fc5a1540a9dc2b3773c6b3c1eff129088f65a9ce0e93485ed2e66edae56",
+      "function_sha256": "dabdd9436e322506740033a4ab7c09fed07e2272137ac2cead964d1177b6373b",
+      "source_commit": "5efaa35f809b3898df305e7b59c56cbc6d7bcfba"
+    }
+  }
+}

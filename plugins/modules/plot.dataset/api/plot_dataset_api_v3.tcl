@@ -1,3 +1,4 @@
+# Script Bridge exact newSpec value policy: plot_dataset_api_v3.script_bridge_policy.json; original owner bodies unchanged.
 # GX-TXT Plot Dataset API v3: current facade over stable PlotSpec v2,
 # detached snapshots, and the dedicated interactive 3D service.
 namespace eval ::GX::PlotDatasetAPIv3 {
@@ -25,7 +26,25 @@ proc ::GX::PlotDatasetAPIv3::_octave {args} {
         [_service plot_dataset_snapshot.m] {*}$args 2>@1]
 }
 
-proc ::GX::PlotDatasetAPIv3::_presentationRuntime {source target graph variant} {
+proc ::GX::PlotDatasetAPIv3::_presentationRuntime {source target graph variant {artifact {}}} {
+    set frozen {}
+    if {$artifact ne {} && ![catch {
+        set rendered [::GX::plotRenderSettingsRead [::GX::graphResourceRefForPath $artifact]]
+        if {[dict get $rendered status] ne {available}} {error {No complete verified source record}}
+        set presentation [dict get $rendered snapshot presentation settings]
+        set graphics [dict get $presentation graphics]
+        set runtime [::GX::datasetPublicationV2DictDefault $presentation runtime_config {}]
+        # The original CORE environment catalog owns names. Actual renderer
+        # runtime values supply values, never the mutable current GUI defaults.
+        foreach entry [::GX::plotEnv plot.dataset] {
+            if {![regexp {^(GXTXT_PLOT_([A-Z0-9_]+))=} $entry -> environment suffix] || [string match *_FILE $environment]} continue
+            set field [string tolower $suffix]
+            if {[dict exists $runtime $field]} {dict set frozen $environment [dict get $runtime $field]}
+        }
+        dict for {field environment} [::GX::moduleGraphicsEnvMap] {
+            if {[dict exists $graphics $field]} {dict set frozen $environment [dict get $graphics $field]}
+        }
+    }]} {}
     set stream [open $target w]
     fconfigure $stream -encoding utf-8 -translation lf
     puts $stream "\[runtime\]\nsession=private_session\noutput_dir=.\n"
@@ -36,7 +55,7 @@ proc ::GX::PlotDatasetAPIv3::_presentationRuntime {source target graph variant} 
     set keep 0
     foreach line [split [read $input] "\n"] {
         if {[regexp {^\[([^]]+)\]$} [string trim $line] -> section]} {
-            set keep [expr {$section in {module_graphics graphics_effective} ||
+            set keep [expr {($section eq {module_graphics} || ($section eq {graphics_effective} && $frozen eq {})) ||
                 [string match "plot.plot.dataset.*" $section] ||
                 [string match "legend.plot.dataset.*" $section] ||
                 [string match "axis.plot.dataset.*" $section] ||
@@ -47,6 +66,10 @@ proc ::GX::PlotDatasetAPIv3::_presentationRuntime {source target graph variant} 
         }
     }
     close $input
+    if {$frozen ne {}} {
+        puts $stream "\n\[graphics_effective\]"
+        dict for {environment value} $frozen {::GX::putKV $stream $environment $value}
+    }
     close $stream
 }
 
@@ -234,7 +257,13 @@ proc ::GX::PlotDatasetAPIv3::writePointIndex {artifact destination} {
 
 # The caller owns destinationDir and must keep it outside the visible Plots
 # tree until this operation succeeds. No source Dataset is read during render.
-proc ::GX::PlotDatasetAPIv3::captureForArtifact {artifact destinationDir} {
+proc ::GX::PlotDatasetAPIv3::captureForArtifact {artifact destinationDir {dimensions {}}} {
+    dict for {field value} $dimensions {
+        if {$field ni {width_px height_px} || $value in {{} inherit}} {
+            error {Expected explicit raster width_px or height_px}
+        }
+        ::GX::plotVariantGraphicsValidateValue $field $value
+    }
     ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2
     set ref [::GX::PlotDatasetAPIv2::plotRefForArtifact $artifact]
     if {$ref eq ""} { error "Plot Dataset does not own this graph artifact." }
@@ -259,7 +288,17 @@ proc ::GX::PlotDatasetAPIv3::captureForArtifact {artifact destinationDir} {
         set specPath [::GX::PlotDatasetAPIv2::_specPath $ref]
         if {[file isfile $specPath]} { file copy -- $specPath [file join $private [file tail $specPath]] }
     }
-    _presentationRuntime $runtime [file join $destinationDir presentation.ini] $graph $variant
+    set presentation [file join $destinationDir presentation.ini]
+    _presentationRuntime $runtime $presentation $graph $variant $artifact
+    if {[dict size $dimensions]} {
+        set stream [open $presentation a]
+        try {
+            puts $stream "\n\[graphics_effective\]"
+            dict for {field value} $dimensions {
+                ::GX::putKV $stream [dict get [::GX::moduleGraphicsEnvMap] $field] $value
+            }
+        } finally {close $stream}
+    }
     renderSnapshot $destinationDir $graph
     return [dict create graph_id $graph source_variant $variant snapshot snapshot.h5]
 }

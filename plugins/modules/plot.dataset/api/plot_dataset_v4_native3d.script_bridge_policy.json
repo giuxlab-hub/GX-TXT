@@ -1,0 +1,2648 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+  "source_sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "consultationReceipt",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1483,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+        "body_sha256": "e2e69fdface37515b617cb4c2a29aab4fe96f0f25ac506f50a8619fcf158f80a",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1308,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+          "body_sha256": "e2e69fdface37515b617cb4c2a29aab4fe96f0f25ac506f50a8619fcf158f80a",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1303,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+            "body_sha256": "e2e69fdface37515b617cb4c2a29aab4fe96f0f25ac506f50a8619fcf158f80a",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 1142,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+              "body_sha256": "e2e69fdface37515b617cb4c2a29aab4fe96f0f25ac506f50a8619fcf158f80a",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 1142,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationReceipt",
+                "body_sha256": "e2e69fdface37515b617cb4c2a29aab4fe96f0f25ac506f50a8619fcf158f80a"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "xyzConsultationChunk",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1369,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+        "body_sha256": "48b38d69abb69bd2c1c12ab10b4976f4cd9f48578c9b8fc5abe296470e4d379e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1194,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+          "body_sha256": "48b38d69abb69bd2c1c12ab10b4976f4cd9f48578c9b8fc5abe296470e4d379e",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1189,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+            "body_sha256": "48b38d69abb69bd2c1c12ab10b4976f4cd9f48578c9b8fc5abe296470e4d379e",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 1028,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+              "body_sha256": "48b38d69abb69bd2c1c12ab10b4976f4cd9f48578c9b8fc5abe296470e4d379e",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 1028,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationChunk",
+                "body_sha256": "48b38d69abb69bd2c1c12ab10b4976f4cd9f48578c9b8fc5abe296470e4d379e"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "xyzConsultationPrepare",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1345,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+        "body_sha256": "b2f99262601b24a14944f926854db93ba63d19ec2e6849ffbcb7ea624e4d2367",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1170,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+          "body_sha256": "b2f99262601b24a14944f926854db93ba63d19ec2e6849ffbcb7ea624e4d2367",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1165,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+            "body_sha256": "b2f99262601b24a14944f926854db93ba63d19ec2e6849ffbcb7ea624e4d2367",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 1004,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+              "body_sha256": "b2f99262601b24a14944f926854db93ba63d19ec2e6849ffbcb7ea624e4d2367",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 1004,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationPrepare",
+                "body_sha256": "b2f99262601b24a14944f926854db93ba63d19ec2e6849ffbcb7ea624e4d2367"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "xyzConsultationSource",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+      "owner_signature": "datasetId axes",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 1200,
+          "end_line": 1243,
+          "body_sha256": "7462a6bf5fe4a05531d2e90cfe03ad28eda31395aa3f2ced8e577c39e3f6984e",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 1048,
+            "end_line": 1092,
+            "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 964,
+              "end_line": 1008,
+              "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 964,
+                "end_line": 1008,
+                "body_sha256": "2dbe5f2d028f7da571c13b974701b53ca60394d066e8b8b914663dec80d5b96c",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "xyz_source",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "variable_ids",
+            "kind": "three explicit distinct Variable IDs",
+            "required": true
+          }
+        ],
+        "result_contract": "Original owner requires three distinct enabled rank-one numerical Variables and actual Dataset coordinate/payload/schema identity. Adapter captures the canonical revision/coordinate/Session snapshot BEFORE calling that owner, checks it immediately after the source/context return and before exposing the closed metadata/digest stamp. Source changes during owner return refuse; no newer snapshot may legitimize an older coordinate context.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 335,
+          "end_line": 351,
+          "symbol": "_canonical",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 334,
+            "end_line": 350,
+            "symbol": "_canonical",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 329,
+                "end_line": 345,
+                "symbol": "_canonical",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "xyz_source",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "variable_ids",
+              "kind": "three explicit distinct Variable IDs",
+              "required": true
+            }
+          ],
+          "result_contract": "Original owner requires three distinct enabled rank-one numerical Variables and actual Dataset coordinate/payload/schema identity. Adapter captures the canonical revision/coordinate/Session snapshot BEFORE calling that owner, checks it immediately after the source/context return and before exposing the closed metadata/digest stamp. Source changes during owner return refuse; no newer snapshot may legitimize an older coordinate context.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 335,
+            "end_line": 351,
+            "symbol": "_canonical",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 334,
+                "end_line": 350,
+                "symbol": "_canonical",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 329,
+                  "end_line": 345,
+                  "symbol": "_canonical",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "9dc012c9972fcba6eaafe311909222ad8b4c95284e2d81b7e1215a10c9eac7c7",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1328,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+        "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1153,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+          "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1148,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+            "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 987,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+              "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 987,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::xyzConsultationSource",
+                "body_sha256": "9bde11fcc7a1f2c3d78244166e6be636db48bf3b6e4b9339fd4927f0c9c7e007"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "xyzCoordinatePresentation",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+      "owner_signature": "context axes canonicalPoints",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 1200,
+          "end_line": 1243,
+          "body_sha256": "7462a6bf5fe4a05531d2e90cfe03ad28eda31395aa3f2ced8e577c39e3f6984e",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 1048,
+            "end_line": 1092,
+            "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 964,
+              "end_line": 1008,
+              "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 964,
+                "end_line": 1008,
+                "body_sha256": "2dbe5f2d028f7da571c13b974701b53ca60394d066e8b8b914663dec80d5b96c",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "xyz_coordinate_presentation",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "variable_ids",
+            "kind": "three explicit distinct Variable IDs",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "optional bounded start/count/expected_stamp",
+            "required": false
+          }
+        ],
+        "result_contract": "Closed Dataset/three-Variable/range adapter captures source/revision/coordinate/Session BEFORE source/context lookup, checks immediately after that lookup and after actual TableStream read, then calls unchanged xyzCoordinatePresentation and checks again. Canonical columns retain existing shared numeric_column_tokens original dtype/values plus each axis unit/value_kind/value_format and canonical_table_stream contract; mixed columns are never labeled a float64 canonical matrix. points are explicitly derived float64 display, display_is_scientific_data=false. The original Unit owner still refuses inexact integer coordinates; no bypass, new coordinate algorithm, calibration or caller arrays/context is admitted.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 335,
+          "end_line": 351,
+          "symbol": "_canonical",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 334,
+            "end_line": 350,
+            "symbol": "_canonical",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 329,
+                "end_line": 345,
+                "symbol": "_canonical",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "xyz_coordinate_presentation",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "variable_ids",
+              "kind": "three explicit distinct Variable IDs",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "optional bounded start/count/expected_stamp",
+              "required": false
+            }
+          ],
+          "result_contract": "Closed Dataset/three-Variable/range adapter captures source/revision/coordinate/Session BEFORE source/context lookup, checks immediately after that lookup and after actual TableStream read, then calls unchanged xyzCoordinatePresentation and checks again. Canonical columns retain existing shared numeric_column_tokens original dtype/values plus each axis unit/value_kind/value_format and canonical_table_stream contract; mixed columns are never labeled a float64 canonical matrix. points are explicitly derived float64 display, display_is_scientific_data=false. The original Unit owner still refuses inexact integer coordinates; no bypass, new coordinate algorithm, calibration or caller arrays/context is admitted.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 335,
+            "end_line": 351,
+            "symbol": "_canonical",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 334,
+                "end_line": 350,
+                "symbol": "_canonical",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 329,
+                  "end_line": 345,
+                  "symbol": "_canonical",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "9dc012c9972fcba6eaafe311909222ad8b4c95284e2d81b7e1215a10c9eac7c7",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1429,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+        "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1254,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+          "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1249,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+            "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 1088,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+              "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 1088,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::xyzCoordinatePresentation",
+                "body_sha256": "b02d6acbc2cfa0a68f756a76f97b2a4248b8ce4da573e77ad0e8570485f95b26"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationSource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+      "owner_signature": "reference",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1266,
+          "end_line": 1288,
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1091,
+            "end_line": 1113,
+            "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1086,
+              "end_line": 1108,
+              "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 925,
+                "end_line": 947,
+                "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 925,
+                  "end_line": 947,
+                  "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "cc957d6aeb79613dc4061ce40a30be4b046dd50ecb5c68e11d10940632ce03ca",
+          "line": 435,
+          "end_line": 603,
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "b3273788ec8681bf747a765f44419deb1c8d57208327b32076bc83e73883539d",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::graphWorkflowScientific3DSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_source",
+        "arguments": [
+          {
+            "name": "reference",
+            "kind": "closed canonical provider Graph reference",
+            "required": true
+          }
+        ],
+        "result_contract": "Original owner normalizes the actual canonical provider Graph, validates native persistent XYZ source or the conditional Graph Workflow producer bridge, captures original reference/fingerprint/coordinate context/Session in source_key. Closed adapter holds that raw key and canonical revision/coordinate/Session snapshot privately and immediately re-resolves/checks the exact original key before exposing an execution-owned handle plus canonical source/units metadata. No caller key/prepared source/command/path/arrays. Actual current installed149-module/37-graph catalog declares no conditional interactive_3d producer fields, so canonical native XYZ is the real exercised route; conditional producer contract is retained/source-reviewed without fabricated authority or runtime claim.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 531,
+          "end_line": 538,
+          "symbol": "invoke",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 530,
+            "end_line": 537,
+            "symbol": "invoke",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 525,
+                "end_line": 532,
+                "symbol": "invoke",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_source",
+          "arguments": [
+            {
+              "name": "reference",
+              "kind": "closed canonical provider Graph reference",
+              "required": true
+            }
+          ],
+          "result_contract": "Original owner normalizes the actual canonical provider Graph, validates native persistent XYZ source or the conditional Graph Workflow producer bridge, captures original reference/fingerprint/coordinate context/Session in source_key. Closed adapter holds that raw key and canonical revision/coordinate/Session snapshot privately and immediately re-resolves/checks the exact original key before exposing an execution-owned handle plus canonical source/units metadata. No caller key/prepared source/command/path/arrays. Actual current installed149-module/37-graph catalog declares no conditional interactive_3d producer fields, so canonical native XYZ is the real exercised route; conditional producer contract is retained/source-reviewed without fabricated authority or runtime claim.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 531,
+            "end_line": 538,
+            "symbol": "invoke",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 530,
+                "end_line": 537,
+                "symbol": "invoke",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 525,
+                  "end_line": 532,
+                  "symbol": "invoke",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1266,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+        "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1091,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1086,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 925,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 925,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationExportCommand",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+      "owner_signature": "reference directory",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1266,
+          "end_line": 1288,
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1091,
+            "end_line": 1113,
+            "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1086,
+              "end_line": 1108,
+              "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 925,
+                "end_line": 947,
+                "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 925,
+                  "end_line": 947,
+                  "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "cc957d6aeb79613dc4061ce40a30be4b046dd50ecb5c68e11d10940632ce03ca",
+          "line": 435,
+          "end_line": 603,
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "b3273788ec8681bf747a765f44419deb1c8d57208327b32076bc83e73883539d",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::graphWorkflowScientific3DSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1289,
+          "end_line": 1298,
+          "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1114,
+            "end_line": 1123,
+            "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1109,
+              "end_line": 1118,
+              "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 948,
+                "end_line": 957,
+                "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 948,
+                  "end_line": 957,
+                  "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1173,
+          "end_line": 1197,
+          "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 998,
+            "end_line": 1022,
+            "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 993,
+              "end_line": 1017,
+              "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 832,
+                "end_line": 856,
+                "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 832,
+                  "end_line": 856,
+                  "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1310,
+          "end_line": 1327,
+          "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1135,
+            "end_line": 1152,
+            "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1130,
+              "end_line": 1147,
+              "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 969,
+                "end_line": 986,
+                "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 969,
+                  "end_line": 986,
+                  "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1299,
+          "end_line": 1309,
+          "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1124,
+            "end_line": 1134,
+            "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1119,
+              "end_line": 1129,
+              "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 958,
+                "end_line": 968,
+                "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 958,
+                  "end_line": 968,
+                  "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "sha256": "83aca8f0ad7e564a6ec3e6b844c098bac80b45e885f821467f0c25d64b7deb74",
+          "line": 453,
+          "end_line": 480,
+          "body_sha256": "2b4f7a0df2e70d5a2813e46c7f83cd4e83cc16104558d9bb47dbaa076e3cb397",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4020c56dd95ddd82bfba114c266f5c29a1e68caa3d03558ee9600abf3d7ad67d",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "sha256": "83aca8f0ad7e564a6ec3e6b844c098bac80b45e885f821467f0c25d64b7deb74",
+          "line": 442,
+          "end_line": 449,
+          "body_sha256": "0d4bf1cefea9dd7242caec67d9ec2f832f543bc805d90c3cf931086254e3f9c7",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "f57beaf921f6d30f7d4bfc54db7bc5cf61e504e33df2ed10218e27f5467dfb2f",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_scene",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "opaque same-execution source handle",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw reference/directory command-prefix contract is not exposed. The guarded consultation_scene(handle) obtains ONLY the exact original source-owner installed exporter argv into an owned private temporary directory, including unchanged conditional producer cache/runtime/source/Variable/unit/coordinate expectation handling, executes argv without a shell and never accepts caller command/executable/environment/directory or serialized science. Canonical revision/coordinate/Session and exact original source_key are checked before/after command construction/execution. Actual current installed native XYZ exporter is positively exercised; no installed conditional producer declaration exists, so that extension branch is source-reviewed and unavailable, not fabricated or falsely runtime-qualified. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 531,
+          "end_line": 538,
+          "symbol": "invoke",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 530,
+            "end_line": 537,
+            "symbol": "invoke",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 525,
+                "end_line": 532,
+                "symbol": "invoke",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_scene",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "opaque same-execution source handle",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw reference/directory command-prefix contract is not exposed. The guarded consultation_scene(handle) obtains ONLY the exact original source-owner installed exporter argv into an owned private temporary directory, including unchanged conditional producer cache/runtime/source/Variable/unit/coordinate expectation handling, executes argv without a shell and never accepts caller command/executable/environment/directory or serialized science. Canonical revision/coordinate/Session and exact original source_key are checked before/after command construction/execution. Actual current installed native XYZ exporter is positively exercised; no installed conditional producer declaration exists, so that extension branch is source-reviewed and unavailable, not fabricated or falsely runtime-qualified. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 531,
+            "end_line": 538,
+            "symbol": "invoke",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 530,
+                "end_line": 537,
+                "symbol": "invoke",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 525,
+                  "end_line": 532,
+                  "symbol": "invoke",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1289,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+        "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1114,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1109,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+            "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 948,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+              "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 948,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "consultationScene",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+      "owner_signature": "reference expectedSourceKey directory",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1266,
+          "end_line": 1288,
+          "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1091,
+            "end_line": 1113,
+            "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1086,
+              "end_line": 1108,
+              "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 925,
+                "end_line": 947,
+                "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 925,
+                  "end_line": 947,
+                  "body_sha256": "4b717ef8966983f1475c28f968e43e8018f095af188c5626eb66b26eab858b4a",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "9786535b942c941d947cc6922368414dd83bf84b0823b4f7ff39f0fef592b18f",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationSource",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "core/tcl/graph_workflow_api_v1.tcl",
+          "symbol": "::GX::graphWorkflowScientific3DSource",
+          "sha256": "cc957d6aeb79613dc4061ce40a30be4b046dd50ecb5c68e11d10940632ce03ca",
+          "line": 435,
+          "end_line": 603,
+          "body_sha256": "e4600a04b938c9a50d9493169f5b843771ffce9ab43769fe608f796d126760af",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "b3273788ec8681bf747a765f44419deb1c8d57208327b32076bc83e73883539d",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::graphWorkflowScientific3DSource",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1289,
+          "end_line": 1298,
+          "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1114,
+            "end_line": 1123,
+            "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1109,
+              "end_line": 1118,
+              "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 948,
+                "end_line": 957,
+                "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 948,
+                  "end_line": 957,
+                  "body_sha256": "dd22ce1c4c9b3b43d477e4c16fa09333eb462bd86369a0fd171cca8abcaa8f71",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "1c70ee87580ec7858ca25d72cf724085c3c0221f4ef15ae5b79fd8b4ec61910e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationExportCommand",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1173,
+          "end_line": 1197,
+          "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 998,
+            "end_line": 1022,
+            "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 993,
+              "end_line": 1017,
+              "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 832,
+                "end_line": 856,
+                "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 832,
+                  "end_line": 856,
+                  "body_sha256": "d94427d877336aa54b4931f3d55a7139a4577231295796c0446ace9041bbb231",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "27b7f4832a0e5822253c60e84d62ce3da298a9f58c3aedfa969604e128706ce7",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::previewExportCommand",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1310,
+          "end_line": 1327,
+          "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1135,
+            "end_line": 1152,
+            "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1130,
+              "end_line": 1147,
+              "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 969,
+                "end_line": 986,
+                "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 969,
+                  "end_line": 986,
+                  "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "4c429bb5c66d49d87bbc5594c0f57aefa27a85f88acb27982056791049b3db7e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+          "line": 1299,
+          "end_line": 1309,
+          "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+            "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+            "line": 1124,
+            "end_line": 1134,
+            "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+            "body_sha256_convention": "tcl_procedure_body_utf8",
+            "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+              "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+              "line": 1119,
+              "end_line": 1129,
+              "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+                "line": 958,
+                "end_line": 968,
+                "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate.",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                  "symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                  "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                  "line": 958,
+                  "end_line": 968,
+                  "body_sha256": "498775d4639cf727ddefb898bacac5d4ad137fd34d28186fbbe2707141b73b36",
+                  "body_sha256_convention": "tcl_procedure_body_utf8",
+                  "function_sha256": "4b85e82499fcd7cffa772a92ea2e7655f3735e310208cc6b6a66bb41c36e4f3e",
+                  "function_sha256_convention": "complete_tcl_command_utf8",
+                  "owner_symbol": "::GX::PlotDatasetAPIv4::_consultationLayers",
+                  "source_version": "CURRENT_SOURCE",
+                  "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+                }
+              }
+            }
+          }
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "sha256": "83aca8f0ad7e564a6ec3e6b844c098bac80b45e885f821467f0c25d64b7deb74",
+          "line": 453,
+          "end_line": 480,
+          "body_sha256": "2b4f7a0df2e70d5a2813e46c7f83cd4e83cc16104558d9bb47dbaa076e3cb397",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "4020c56dd95ddd82bfba114c266f5c29a1e68caa3d03558ee9600abf3d7ad67d",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "sha256": "83aca8f0ad7e564a6ec3e6b844c098bac80b45e885f821467f0c25d64b7deb74",
+          "line": 442,
+          "end_line": 449,
+          "body_sha256": "0d4bf1cefea9dd7242caec67d9ec2f832f543bc805d90c3cf931086254e3f9c7",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "f57beaf921f6d30f7d4bfc54db7bc5cf61e504e33df2ed10218e27f5467dfb2f",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDataset3DAPIv1::_previewCommand",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "consultation_scene",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "opaque same-execution source handle",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw expectedSourceKey/directory intake is narrowed to the same-execution source handle. Adapter runs original source-generated exporter, calls original consultationScene with private held key/private directory and retains its8MiB descriptor/source/layer containment/hash checks. It then independently reads only regular nonsymlink VTP files inside that actual directory, verifies hashes and16MiB-per-layer/32MiB-total/64-layer bounds, rechecks original source/fingerprint/coordinate/Session, returns original uint8 layer bytes plus closed physical-unit/view metadata, and cleans private outputs on success/error. No raw layer/resource path, command, directory, key, host pointer, caller receipt/arrays or durable publication/scene authority escapes. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 531,
+          "end_line": 538,
+          "symbol": "invoke",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 530,
+            "end_line": 537,
+            "symbol": "invoke",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 525,
+                "end_line": 532,
+                "symbol": "invoke",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "consultation_scene",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "opaque same-execution source handle",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw expectedSourceKey/directory intake is narrowed to the same-execution source handle. Adapter runs original source-generated exporter, calls original consultationScene with private held key/private directory and retains its8MiB descriptor/source/layer containment/hash checks. It then independently reads only regular nonsymlink VTP files inside that actual directory, verifies hashes and16MiB-per-layer/32MiB-total/64-layer bounds, rechecks original source/fingerprint/coordinate/Session, returns original uint8 layer bytes plus closed physical-unit/view metadata, and cleans private outputs on success/error. No raw layer/resource path, command, directory, key, host pointer, caller receipt/arrays or durable publication/scene authority escapes. Native exporter inherits the canonical managed owner process group; local completion/error cleanup follows only recorded exporter/subtree start identities through the existing CORE drain/reap primitives, holding private files until drained. Actual managed Job cancellation removes its inherited descendant-leased scratch Resource after the original exporter/native child drain. Headless auxiliary Cancel/RequestsShutdown mechanics are tested separately; no full GUI window campaign or standalone hard-kill/finalizer/resource-cleanup guarantee is claimed.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 531,
+            "end_line": 538,
+            "symbol": "invoke",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 530,
+              "end_line": 537,
+              "symbol": "invoke",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 530,
+                "end_line": 537,
+                "symbol": "invoke",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "8adb8f885a79a439f76a93926b4afb179f71438b8a00fa1ba8c11e95d81e5674",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 525,
+                  "end_line": 532,
+                  "symbol": "invoke",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f78cf0b66b635a964ec5fd54e89d12d1b5412c895218c10bbc5c952e07231396",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed source handle/managed native-byte projection only; full raw host argv/directory/key/receipt interface is not admitted. Conditional external producer branch retains original owner expectations and is unavailable in actual installed descriptors; no producer runtime positive or new scientific algorithm/owner is claimed.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/RESULT.json",
+        "receipt_sha256": "fc65a8ada7835ae8160139fd0a24605f82993bf606c70c1c53220c7ef0b8f059",
+        "tested_owner_sha256": "e686ec03b11494f08547976d09ac2cad1cbcb8dba26ef1d2d6a1b69812a2afe0",
+        "tested_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "actual_runtime_branch": "CURRENT_INSTALLED_CANONICAL_NATIVE_XYZ",
+        "native_byte_readback": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/repaired05/NATIVE_BYTE_READBACK.json",
+        "native_byte_readback_sha256": "7242d4d03722e56f6d4bdfcc1e5f80216f55b9d7c773acbc49e6b88bec740bcb"
+      },
+      "conditional_producer_branch_evidence": {
+        "catalog_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_consultation/catalog02/RESULT.json",
+        "catalog_receipt_sha256": "6152ed3213d0d20beecfac084ef2e9940fa9897298ed78298ebd727de32c0afa",
+        "current_declared_providers": 0,
+        "qualification": "UNAVAILABLE_CURRENT_INSTALLED_CATALOG; original expectation/exporter source reviewed/preserved, no producer runtime claim"
+      },
+      "runtime_qualification": "Author actual Python/Octave native XYZ/source/physical-unit/VTP/cleanup proof only; conditional producer branch unavailable/source-reviewed. No owning Tcl source change; independent final qualification pending.",
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1310,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+        "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 1135,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+          "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 1130,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+            "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 969,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+              "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 969,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::consultationScene",
+                "body_sha256": "32a4ac04679d880d074674d0d716082f0c24232a3659c12d113347f49a6c2487"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "interactiveScene",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "line": 1005,
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+        "body_sha256": "0b08c9ca9cb4758c01e421adb90895f857c7e07a29a9357e31ef49d9db780d8e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "line": 861,
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+          "body_sha256": "0b08c9ca9cb4758c01e421adb90895f857c7e07a29a9357e31ef49d9db780d8e",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "line": 856,
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+            "body_sha256": "0b08c9ca9cb4758c01e421adb90895f857c7e07a29a9357e31ef49d9db780d8e",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+              "line": 695,
+              "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+              "body_sha256": "0b08c9ca9cb4758c01e421adb90895f857c7e07a29a9357e31ef49d9db780d8e",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+                "line": 695,
+                "sha256": "c6af7d902149b23f6a00b78059ff5a0e512764bab4324ea49eb9ec23debd85a2",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::interactiveScene",
+                "body_sha256": "0b08c9ca9cb4758c01e421adb90895f857c7e07a29a9357e31ef49d9db780d8e"
+              },
+              "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+            },
+            "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "independent_acceptance": false,
+      "reason": "Trusted host scoped projection of only the active owned native representation through original CORE Viewer Scene/Layer; no alternate renderer/store or Script grant."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "_nativeExportReceiptValidate",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceiptValidate",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private native export receipt/Graph report owner; no new Script operation or caller-controlled publication grant.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceiptValidate",
+        "source_version": "CURRENT_SOURCE",
+        "line": 672,
+        "end_line": 713,
+        "body_sha256": "89ef7f7878a9f736b3f4f87c8d7f54c959fd0529a7513c5bc490b0501a25651d",
+        "definition_sha256": "4b694c77ce2faf1e4c9f3f9a21d440818bc62998a1320314c02f494742b1a6b8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceiptValidate",
+          "source_version": "CURRENT_SOURCE",
+          "line": 543,
+          "end_line": 584,
+          "body_sha256": "f00889a781cc0035dc82076257cdf9504fe3b116b92767bc82db0d3f26b10a74",
+          "definition_sha256": "4b694c77ce2faf1e4c9f3f9a21d440818bc62998a1320314c02f494742b1a6b8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "definition_sha256_convention": "tcl_proc_full_command_bytes",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceiptValidate",
+            "source_version": "CURRENT_SOURCE",
+            "line": 543,
+            "end_line": 584,
+            "body_sha256": "f00889a781cc0035dc82076257cdf9504fe3b116b92767bc82db0d3f26b10a74",
+            "definition_sha256": "4b694c77ce2faf1e4c9f3f9a21d440818bc62998a1320314c02f494742b1a6b8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "definition_sha256_convention": "tcl_proc_full_command_bytes"
+          }
+        }
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "_nativeExportReceipt",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceipt",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private native export receipt/Graph report owner; no new Script operation or caller-controlled publication grant.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceipt",
+        "source_version": "CURRENT_SOURCE",
+        "line": 714,
+        "end_line": 721,
+        "body_sha256": "dd79e5aeee388e2b527fb03eecc966e162ed0045ea2e899956fdfab313a7bdcc",
+        "definition_sha256": "22a69243c123da8b002b4d757b180365d07f6effcd468b90b63af26874280f9d",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceipt",
+          "source_version": "CURRENT_SOURCE",
+          "line": 585,
+          "end_line": 592,
+          "body_sha256": "616f433163c9540b0550b0b6be6b4191122fcaef088357cab9639f746c37c12c",
+          "definition_sha256": "22a69243c123da8b002b4d757b180365d07f6effcd468b90b63af26874280f9d",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "definition_sha256_convention": "tcl_proc_full_command_bytes",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_nativeExportReceipt",
+            "source_version": "CURRENT_SOURCE",
+            "line": 585,
+            "end_line": 592,
+            "body_sha256": "616f433163c9540b0550b0b6be6b4191122fcaef088357cab9639f746c37c12c",
+            "definition_sha256": "22a69243c123da8b002b4d757b180365d07f6effcd468b90b63af26874280f9d",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "definition_sha256_convention": "tcl_proc_full_command_bytes"
+          }
+        }
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "_nativePdfExportInfo",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::_nativePdfExportInfo",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private native export receipt/Graph report owner; no new Script operation or caller-controlled publication grant.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::_nativePdfExportInfo",
+        "source_version": "CURRENT_SOURCE",
+        "line": 798,
+        "end_line": 857,
+        "body_sha256": "74389e8fcf387745761cb6fe420ae9a605f67991789a65183662cb9c25ccb466",
+        "definition_sha256": "84af7598f0adbb5b3fb91bc01af146e43e0cb4da633d0c7704db585ba7a505b2",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_nativePdfExportInfo",
+          "source_version": "CURRENT_SOURCE",
+          "line": 668,
+          "end_line": 727,
+          "body_sha256": "3e146b729d31a33709a1a1e6b2b385dd3484ffd7628ce84b54b6df1632b45c21",
+          "definition_sha256": "84af7598f0adbb5b3fb91bc01af146e43e0cb4da633d0c7704db585ba7a505b2",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "definition_sha256_convention": "tcl_proc_full_command_bytes",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_nativePdfExportInfo",
+            "source_version": "CURRENT_SOURCE",
+            "line": 663,
+            "end_line": 722,
+            "body_sha256": "3e146b729d31a33709a1a1e6b2b385dd3484ffd7628ce84b54b6df1632b45c21",
+            "definition_sha256": "84af7598f0adbb5b3fb91bc01af146e43e0cb4da633d0c7704db585ba7a505b2",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "definition_sha256_convention": "tcl_proc_full_command_bytes"
+          }
+        }
+      }
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.script_bridge_policy.json",
+  "retained_baseline_sha256": "79a8cbcbe4383882a6d796288dea497f7a54d3a8a3fec81441c5e2510976b6ed",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule.",
+  "core_graph_service_current_facet": {
+    "owner_symbol": "::GX::PlotDatasetAPIv4::_3dReady",
+    "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+    "reason": "Scientific service lookup uses the original installed descriptor and all original capability/data checks independently of optional launcher settings. Existing GUI Open/Rerender admission, pending-plugin handling, cached registration, contained script/declared API activation, original canonical Graph/Scene/Layer/Unit/source/CAS owners and historical/animation policies remain unchanged. This private fixed service grants no caller-controlled allowDisabled argument or raw Script capability.",
+    "source": {
+      "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+      "sha256": "61b046816ec890784e7809dc0435e9beab83d7b5b0af0bbb0977ea87ac8c53ea",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::_3dReady",
+      "source_version": "CURRENT_SOURCE",
+      "line": 4,
+      "end_line": 10,
+      "body_sha256": "c023c96884a85c570396329d897139bc540b57b4fe16f6de09778cba4bcbfab8",
+      "definition_sha256": "985941a329f982eb09c5a4b64d4228d3228f42a712c3ace0b7d1ce48130fc405",
+      "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+      "definition_sha256_convention": "tcl_proc_full_command_bytes",
+      "previous_citation": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+        "sha256": "7695f176b4a474db0757324574d664d08272065143751bc2c536033bf6f9bd79",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::_3dReady",
+        "source_version": "CURRENT_SOURCE",
+        "line": 4,
+        "end_line": 10,
+        "body_sha256": "3075ac115c15650e662c40416ba917cc54d1ef42b186bcf1c98e0b8cca5f3200",
+        "definition_sha256": "985941a329f982eb09c5a4b64d4228d3228f42a712c3ace0b7d1ce48130fc405",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+          "sha256": "8ffade9aa1a27adcecca35e33456302e13e5e79ee8e488822ae9fb171a4dab0b",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_3dReady",
+          "source_version": "CURRENT_SOURCE",
+          "line": 4,
+          "end_line": 10,
+          "body_sha256": "3075ac115c15650e662c40416ba917cc54d1ef42b186bcf1c98e0b8cca5f3200",
+          "definition_sha256": "985941a329f982eb09c5a4b64d4228d3228f42a712c3ace0b7d1ce48130fc405",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "definition_sha256_convention": "tcl_proc_full_command_bytes",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_native3d.tcl",
+            "sha256": "e493e3c1ba987cbc4fb176fcee604edf6b501888c2ef6e96bb3711a5a2f67dd8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_3dReady",
+            "source_version": "CURRENT_SOURCE",
+            "line": 4,
+            "end_line": 10,
+            "body_sha256": "3075ac115c15650e662c40416ba917cc54d1ef42b186bcf1c98e0b8cca5f3200",
+            "definition_sha256": "985941a329f982eb09c5a4b64d4228d3228f42a712c3ace0b7d1ce48130fc405",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "definition_sha256_convention": "tcl_proc_full_command_bytes"
+          },
+          "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+        },
+        "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+      },
+      "coverage_qualification": "Current source citation only; prior runtime evidence keeps its original scope. Native/Graph/UI acceptance is separate."
+    },
+    "qualification": "Source classification only; actual persistence/cold/native/export/GUI and independent acceptance remain required."
+  },
+  "native_export_graph_info_facet": {
+    "path": "app/graph_browser.tcl",
+    "sha256": "d2b3a294ac7c934ea4401ea25dc04e7eca4328f7f86e0c96e7a35164c110dc61",
+    "owner_symbol": "::GX::graphInfoDialog",
+    "source_version": "CURRENT_SOURCE",
+    "line": 209,
+    "end_line": 275,
+    "body_sha256": "7698143329595a3b8cc69ac10532c40a9352dcddb45df68096549ae20aed6f01",
+    "definition_sha256": "eb447bc037230a1f138cd388987319de63ff57a951a88f35a84ec86d8191e779",
+    "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+    "definition_sha256_convention": "tcl_proc_full_command_bytes"
+  },
+  "native_export_transport_sources": [
+    {
+      "path": "core/native3d/renderer_worker.tcl",
+      "sha256": "ab9aa4595fdb376b94c5a56e36cb79c5fc6d98426f50cf6e2437efbc8fcaae72",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/gx3de_viewer_tcl.cpp",
+      "sha256": "a4ce683194e2a4e2c9836403fdfca3bea57a056e1e8a687583e2eca35838f1e4",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/src/native_3d_vector_export_impl.inc",
+      "sha256": "8e1a9fbb75535143b9557f7525bea6fac6a77d26a79a5c2f0ad732c29c000b58",
+      "source_version": "CURRENT_SOURCE"
+    }
+  ],
+  "native_export_pdf_backend_sources": [
+    {
+      "path": "core/native3d/CMakeLists.txt",
+      "sha256": "c89e677e212f5420327f81f03c1b95b85f32c09e6113768cd2e4489f160119ae",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/cmake/write_private_gl2ps_digest.cmake",
+      "sha256": "f9a4a0de66588066d12cffe7022eb5b60d509e5828247a36285f095984aaee14",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/COPYING.GL2PS",
+      "sha256": "57d35babc96d65b6971dee279d40d4271989465da12726a0c9d8456ee6829358",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/COPYING.LGPL",
+      "sha256": "1dfab741fe12676a0a7e8166ad4a74670cb536ddff56b84b36a48fab28a1a110",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/README.md",
+      "sha256": "36976758ed3b20835f0807a121d56844f13457b3b3d20da824fc58afee5e6e89",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/SOURCE.json",
+      "sha256": "77bc2c277d8aff34ddaca444611f38467e7fcc6707c4397625c6fba1e6fe43db",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/gl2ps.c",
+      "sha256": "30e91c6666e74593d02dbbcc2fa5e9b2d40765e0aabbcbbb2c888a5d45bd6107",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/third_party/gl2ps_pdf_rgba_v1/gl2ps.h",
+      "sha256": "1952cecb94ba5f923e353a06f17de45c636d46ddb3ba30428211b19705b1ecb1",
+      "source_version": "CURRENT_SOURCE"
+    },
+    {
+      "path": "core/native3d/lib/gl2ps-1.4.2-gxtxt-pdf-rgba1/libgl2ps.so.1.4",
+      "sha256": "a47e849d562339db5b03103304826d8cc71d33b67d635a0534d2a36545f31897",
+      "source_version": "CURRENT_SOURCE"
+    }
+  ]
+}

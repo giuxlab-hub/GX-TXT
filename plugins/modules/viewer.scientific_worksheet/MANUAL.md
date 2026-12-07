@@ -30,11 +30,13 @@ Sheet tabs sit below the grid. **+** creates a sheet; Insert provides rename, du
 
 **Data → Columns / Ranges…** sets a column display name/unit or a named range. For example, name column B `Voltage` and define `voltages` as B1:B10; formulas can use `=numeric.mean(voltages)` or `=Voltage[2]`. A acts on A only; AA and AB retain their separate identities. Renaming a sheet updates parsed references while preserving quoted text.
 
-**Data → Sort / Filter…** performs bounded table preparation on the Workbook snapshot. Sorting and restoring source order preserve exact source-row lineage. Filtering hides rows without renumbering them or rewriting a Dataset. **Convert Unit…** applies an explicit compatible CORE Unit Registry conversion to the selection; incompatible or opaque semantic conversions reject.
+**Data → Sort / Filter…** performs bounded table preparation on the Workbook snapshot. Sorting and restoring source order preserve exact source-row lineage. Filtering hides rows without renumbering them or rewriting a Dataset. **Convert Unit…** uses the CORE Unit Registry to convert the selection. Supported physical conversions include L to m³ and mg/L to g/m³ of the same substance. Converted formula cells become fixed values and retain their original source lineage.
 
 ## Durable History
 
 Undo/Redo and Previous/Next/Return to latest use the shared CORE Scientific Recipe History. The timeline, Details and explicit Branch / Restart here operate on the same retained semantic steps. Browsing is read-only until an explicit branch is confirmed. Cancelling that confirmation leaves scientific state unchanged. Clear History is guarded and offers an external Workspace backup first.
+
+**Protected History backup.** In History → Clear History…, Yes opens a file chooser. Choose a new ZIP filename. GX-TXT saves and verifies the current Workbook, its full scientific History and its referenced resources before clearing the local History. Importing the ZIP creates a Workspace with its own identity and journal. Undo and Redo follow the saved steps. The Workspace property `worksheet_history_checkpoint` records the originating journal revision, cursor and step count. Retained scientific Jobs keep their original owners. No clears without a backup. Cancel or a failed backup leaves the local History available.
 
 Cell, paste/fill, sheet, Dataset binding, sorting/filtering, unit, operation and chart edits are recorded as semantic actions. One completed drag or paste is one step. Published Datasets, external exports and published Graphs are explicit side effects and are not silently deleted by local Undo. Save/Open retains History; it is not a process-local list of twenty snapshots. The CORE limit is 4096 steps and an 8 MiB recipe; larger saved scientific checkpoints use the existing Document-owned resource authority. Large unsaved work must be saved before managed scientific execution or resource-backed checkpoints.
 
@@ -51,6 +53,79 @@ References can be relative (A1), fixed ($A$1), or mixed (A$1, $A1). Copy and Fil
 ~~~
 
 Scalar results occupy one cell. A vector spills downward and a matrix spills across rows and columns. A blocked destination reports #SPILL! without overwriting an occupied cell. Blank, boolean, text, numeric, missing, Dataset-bound, and derived cells remain distinct.
+
+## Elementary constants, angular conversions and symbolic identities
+
+Use `pi()` and `e()` for full binary64 mathematical constants; bare
+`pi` and `e` also work when no named range or indexed column takes precedence.
+The function forms are unambiguous. `deg2rad(angle)` and `rad2deg(angle)`
+use the existing CORE Unit Registry and return the corresponding declared
+unit. An input may be unlabelled (interpreted in the explicit source unit)
+or already carry that source unit. Mixed or incompatible units and
+nonfinite inputs are rejected. Scalar, vector and matrix shapes are
+preserved, within the existing 20,000-cell bound. `sind`, `cosd`, `tand`
+take degrees and return dimensionless values, using the existing Numeric
+trigonometric kernels after conversion. As with ordinary floating-point
+trigonometry, a mathematical zero may have a small rounding residual.
+Existing `numeric.sin/cos/tan` formulas continue to expect radians;
+use the explicit degree functions or an angular conversion. A degree-labelled
+input is rejected by the radian trigonometric formulas. The Unit Registry
+now supports scalar addition, subtraction and comparisons of compatible
+angles, multiplication/division by a dimensionless scalar, and a ratio
+of two angles. Compound angular units remain unsupported. For example,
+`=deg2rad(45)*2` returns 1.5707963267948966 rad.
+
+~~~text
+=pi()
+=2*pi()*100
+=deg2rad(vector(0,45,90,180))
+=rad2deg(numeric.atan2(1,1))
+=sind(30)
+=cosd(A1:A5)
+~~~
+
+The Worksheet also supports bounded, exact symbolic trigonometric
+transformations. In Functions, search for `symbolic`, select an operation,
+then **Insert formula**. Edit its example in Cell & Formula and press
+**Apply**. The first operand is quoted expression text or a reference to
+a text cell. The transformed expression is a text result; it is not
+executed as a Worksheet formula. The result can feed another symbolic
+transformation or an explicit evaluation.
+
+~~~text
+=symbolic.product_to_sum("2*cos(w*t+phi)*cos(w*t)")
+=symbolic.sum_to_product("sin(a)+sin(b)")
+=symbolic.trig_expand("cos(a-b)")
+=symbolic.power_reduce("sin(a)^2")
+=symbolic.trig_simplify("sin(a)^2+cos(a)^2")
+=symbolic.evaluate("sin(a)+cos(b)",record("a",pi()/2,"b",0))
+~~~
+
+The first example returns `cos(phi) + cos(2 * w * t + phi)`.
+The transformations cover sine/cosine products (also mixed products),
+sums and differences of like trigonometric functions, angle addition
+and subtraction, double angles, squared sine/cosine power reduction,
+and the Pythagorean identity. Each transformation makes one bottom-up
+pass; unsupported subexpressions remain unchanged apart from elementary
+exact structural normalization. This is not a general computer algebra
+system. It does not solve equations, differentiate symbolically,
+integrate symbolically or assume branch-dependent square-root identities.
+Identities hold on the common real domain of the expressions.
+
+The grammar accepts decimal/scientific literals, identifiers, `pi`, `e`,
+parentheses, +, -, *, /, ^, sin, cos, tan (including their numeric.*
+spellings), with ordinary mathematical exponent precedence. Symbolic
+variables are not Worksheet references, even when they resemble cell
+addresses. For numerical evaluation, supply explicit named dimensionless or radian-labelled
+finite scalar bindings; trigonometric angles are in radians. A symbol
+must be bound unless it is pi or e. Example: if B1 contains the symbolic
+result above, use
+`=symbolic.evaluate(B1,record("w",2,"t",0.5,"phi",pi()/4))`.
+No external script or arbitrary code is executed. Expressions are limited
+to 8192 characters, 1536 tokens, a bounded nesting depth and 512 tree
+nodes, including transformed results. A transformation exceeding these
+bounds reports an error. As with other Worksheet formulas, the stored
+formula and result remain distinct, and Save/Open retains the formula.
 
 Statistical scalar formulas (mean, median, extrema, sum, population/sample
 variance and standard deviation, RMS, quantile, covariance, correlation and MAD)
@@ -97,7 +172,7 @@ The formula parser accepts only its documented data grammar. It does not evaluat
 
 ## Bind a canonical Dataset
 
-Choose **Data → Bind Dataset…**, select a current Session Dataset and one or more canonical variables, then set the destination column/row, optional Dataset Selection and row limit. The picker shows actual Variable IDs, kinds, names and units; destination columns extend through ZZ. Explicit `A=variable_id B=variable_id` mapping remains available.
+Choose **Data → Bind Dataset…**, select a current Session Dataset and one or more canonical variables, then set the destination column/row, optional Dataset Selection and row limit. The picker checks compatibility and shows Variable IDs, kinds, names and units when you select a Dataset. The preview shows up to four available rows. Destination columns extend through ZZ. Explicit `A=variable_id B=variable_id` mapping remains available.
 
 Binding reads public Table Stream pages and copies a snapshot of at most **20,000 source rows per binding**. Each bound cell retains Dataset/Variable identity, absolute source-row ordinal, optional Selection, unit and original value. Rebind explicitly to refresh a changed source. CSV and supported HDF5 paths use the same canonical access authority; no physical column position is inferred.
 
@@ -113,13 +188,23 @@ The Worksheet calls public Numeric, Signal, RF Network and Magnetics providers; 
 
 Select a table range, then choose **Insert → Native chart from selection**, or use **Add selection** in the Chart tab. Source columns extend through ZZ; each chart uses an explicit bounded row interval of at most 20,000 rows. Several live Native2D charts can share the resizable chart area. Drag a chart header to move it or its lower-right grip to resize it. Click a native point or object to select it. Wheel zooms, middle-button drag pans, and double-click fits the complete selected source.
 
-The left Chart tab edits the title, X/Y and right-Y columns, source rows, representation, line/marker style, legend, axis bounds/scales and text annotation. Its property form scrolls independently. Compatible Y units are explicitly converted for a common display through CORE Unit Registry; original values, units and source-row lineage remain intact. Incompatible dimensions require separate panels or an appropriate independent right axis. A completed move or resize is one History transaction. Workspace Save retains every chart descriptor and layout.
+The left Chart tab edits the title, X/Y and right-Y columns, source rows, representation, line/marker style, legend, axis bounds/scales and text annotation. Its property form scrolls independently. Compatible Y units are explicitly converted for a common display through CORE Unit Registry; original values, units and source-row lineage remain intact. Incompatible dimensions require separate panels or an appropriate independent right axis. A completed move or resize is one History transaction. Workspace Save retains every chart descriptor and layout. The initial chart
+area allows extra height for longer vertical legends. If the native renderer
+cannot fit the complete legend, axes or other required content, the chart
+header and existing Chart status report the rendering error. Enlarge the
+chart or its area (or explicitly select another legend placement). No data
+series or legend item is silently hidden. The warning clears on a successful
+draw.
 
 **Publish immutable Graph to Plots** first publishes a canonical immutable Dataset with exact scientific provenance, then its native Graph variant. Later Workbook edits do not alter that retained Graph. Existing Plots actions, including Info, Notes, USE, rerender, Clone/Edit and portable export, retain the native owner. **Publish and open authentic Native3D** additionally requires a genuine Z column and uses the existing Native3D host.
 
 ## Publication and errors
 
-**Data → Publish Dataset…** publishes a standalone canonical Dataset through the existing publication workflow. **Data → Charts / Publish…** restores the left inspector and opens its native Chart tab. Save the Workbook first. Canonical Dataset publication records exact source Dataset/Variable IDs, selected original rows, units and derivation lineage. A committed Dataset remains a real result if a later graph/export phase fails; the reported receipt identifies partial completion. Live charts use the public native v4 owner described below; existing standalone v3 consumers remain unchanged.
+Save the Worksheet as a Workspace. Select the rectangular table, then choose **Data → Publish Dataset…** or right-click inside the selection and choose **Publish Dataset…**. Review the cell range and enter a new Dataset ID. Enable **Use first selected row as column headings** only if that row contains headings. You can edit each variable name, including names such as `Voltage drop (µV)` and `Sample, “A”`. The names appear in the canonical Dataset. Stable variable IDs follow the Worksheet letters, for example `column_B`.
+
+Each selected column becomes one variable, including a single column without an X axis. Keep numbers, text and booleans in separate columns. The table keeps its rows, units, calculated values, formulas and source references. Missing cells carry a separate mask. Numeric columns that combine missing values with integers too large for exact binary64 representation need separate publication. A selection may contain up to 20,000 cells. A header-only selection or a table containing only blank cells cannot be published.
+
+For a graph, choose **Data → Publish Plot / Charts…**, configure the axes in the Chart tab, then choose **Publish immutable Graph to Plots**. The Graph refers to its published backing Dataset. If Graph publication fails after the Dataset commits, the receipt identifies that Dataset.
 
 A parse error preserves its formula source. `#CIRC!` identifies a dependency cycle, `#REF!` a missing reference, `#UNIT!` incompatible units, `#SPILL!` a blocked output region and `#VALUE!` unsupported data or arguments. Correct or cancel the draft; use Data / Lineage for details. Missing, explicit NaN, text, complex and finite numeric values retain their distinct meanings.
 
@@ -333,10 +418,9 @@ These foundation routines do not provide parameter covariance or intervals.
 
 ## Dev102 spreadsheet workflow (Worksheet 2.1)
 
-Use Data → Bind Dataset. Namespace and search are at the top; only compatible
-canonical tables appear. PDF/image/mesh and unsupported dimensional data are
-excluded. Select Variables using Ctrl/Shift; their labels, exact IDs, units/types
-and four-row inline preview are visible. Choose a destination column/row and row
+Use Data → Bind Dataset. Use namespace and search to find a Dataset. Its Variables and preview appear
+when you select it. Unsupported choices show a reason. Select Variables with
+Ctrl or Shift. Choose a destination column/row and row
 limit. The optional subset list belongs only to the chosen Dataset. Advanced
 retains explicit mappings. A changed source refuses until refreshed.
 
@@ -393,3 +477,5 @@ mixed units with the public Unit Registry before reducing them. A selected Chart
 replaces cell-only contextual controls with existing Chart edit/publish/remove
 actions. Publication creates the ordinary immutable Dataset and editable Plot v4
 Graph Variant. See `docs/api/SCIENTIFIC_WORKSHEET_DEV102.md` for bounds and contracts.
+
+In the Functions inspector, enter each explicit model in the field named **model**. A filter or polynomial model can be a Worksheet expression such as `record("coefficients",vector(2,1))`. Operations that take a model name accept a quoted name. Numeric operations that declare an options record as a data operand take that record once in the options operand. Other operations use the provider options field where applicable. Reserved Signal operand slots are read-only.

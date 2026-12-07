@@ -32,7 +32,7 @@ proc ::GX::_datasetMetadataRequireDataset {session datasetId} {
     set session [file normalize $session]
     set datasetId [string trim $datasetId]
     if {$datasetId eq ""} { error "Dataset metadata requires a Dataset ID." }
-    loadDatasetRegistry $session
+    if {![_datasetRegistryMetadataViewActive $session]} {loadDatasetRegistry $session}
     if {[datasetField $datasetId id ""] eq ""} { error "Dataset '$datasetId' is not registered in this session." }
     return [list $session $datasetId]
 }
@@ -149,9 +149,16 @@ proc ::GX::_datasetMetadataPath {session datasetId {record {}}} {
 }
 
 proc ::GX::_datasetMetadataReadAll {session datasetId} {
+    if {[set lock [_datasetLockRead $session $datasetId]] ne {}} {return [dict get $lock metadata]}
     if {$session eq {} || ![file isdirectory $session]} {error {Dataset metadata requires an existing session.}}
     set session [file normalize $session];set datasetId [string trim $datasetId]
     if {$datasetId eq {}} {error {Dataset metadata requires a Dataset ID.}}
+    if {[_datasetRegistryMetadataViewActive $session]} {
+        # Reuse only the same original Authority command's validated view;
+        # preserve pending fields and the exact existing full-byte parser.
+        _sessionInspectionRequire $session
+        return [_datasetMetadataReadRegistered $session $datasetId]
+    }
     # An explicit foreign Session read must not replace the live catalog or
     # registry, even transiently while callbacks observe the current Session.
     # Session Inspection already owns canonical registry decoding; the same
@@ -169,11 +176,41 @@ proc ::GX::_datasetMetadataReadRegistered {session datasetId} {
     return [_datasetMetadataReadRecord $session $datasetId $record]
 }
 proc ::GX::_datasetMetadataReadRecord {session datasetId record} {
+    return [_datasetMetadataReadRecordWithSource $session $datasetId $record source]
+}
+
+# Return the original metadata and identify the exact input used by the decoder.
+proc ::GX::_datasetMetadataReadRecordWithSource {session datasetId record sourceVariable} {
+    upvar 1 $sourceVariable source
     if {[dict get $record id] ne $datasetId} {error {Metadata Dataset record identity differs.}}
-    if {[datasetPublicationV2DictDefault $record storage_provider {}] eq {remote}} {return [datasetPublicationV2DictDefault $record remote_metadata_values {}]}
+    if {[set lock [_datasetLockRead $session $datasetId]] ne {}} {
+        set source [list locked [dict get $lock token] [dict get $lock metadata_sha256]]
+        return [dict get $lock metadata]
+    }
+    if {[datasetPublicationV2DictDefault $record storage_provider {}] eq {remote}} {
+        set source remote_inline_record
+        return [datasetPublicationV2DictDefault $record remote_metadata_values {}]
+    }
     lassign [_datasetMetadataPath $session $datasetId $record] rel path
-    if {![file isfile $path]} { return [dict create] }
-    set parsed [parseIni $path]
+    if {![file isfile $path]} {
+        set source absent
+        return [dict create]
+    }
+    # Compare the complete current bytes on every read. Large published Quality
+    # reports are decoded repeatedly by Preview source guards; file timestamps
+    # alone cannot safely identify an unchanged scientific metadata resource.
+    variable datasetMetadataDecoded
+    if {![info exists datasetMetadataDecoded]} {set datasetMetadataDecoded {}}
+    set fd [open $path rb]
+    try {set bytes [read $fd]} finally {close $fd}
+    set source [list local $bytes]
+    set cacheKey [list $session $datasetId $path]
+    if {[dict exists $datasetMetadataDecoded $cacheKey] &&
+        [dict get $datasetMetadataDecoded $cacheKey bytes] eq $bytes} {
+        return [dict get $datasetMetadataDecoded $cacheKey result]
+    }
+    set parsed {};set section {}
+    foreach line [split [string map [list \r\n \n \r \n] [encoding convertfrom utf-8 $bytes]] \n] {_parseIniLine $line section parsed}
     if {![dict exists $parsed dataset_metadata.dataset_id] ||
         [dict get $parsed dataset_metadata.dataset_id] ne $datasetId} {
         error "Dataset metadata identity does not match Dataset ID '$datasetId'."
@@ -186,6 +223,19 @@ proc ::GX::_datasetMetadataReadRecord {session datasetId record} {
         _datasetMetadataValidateKey $key
         dict set result $key [dict get $parsed $name]
     }
+    # Keep at most eight decoded resources and 16 MiB of encoded input. The
+    # cache is only an optimization: errors and changed bytes always reparse.
+    dict unset datasetMetadataDecoded $cacheKey
+    if {[string length $bytes]<=16777216} {
+        set retained [string length $bytes]
+        dict for {key entry} $datasetMetadataDecoded {incr retained [string length [dict get $entry bytes]]}
+        while {[dict size $datasetMetadataDecoded]>=8 || $retained>16777216} {
+            set oldest [lindex [dict keys $datasetMetadataDecoded] 0]
+            incr retained -[string length [dict get $datasetMetadataDecoded $oldest bytes]]
+            dict unset datasetMetadataDecoded $oldest
+        }
+        dict set datasetMetadataDecoded $cacheKey [dict create bytes $bytes result $result]
+    }
     return $result
 }
 
@@ -193,6 +243,7 @@ proc ::GX::_datasetMetadataWriteAll {session datasetId metadata} {
     variable datasetRegistry
     if {[catch {dict size $metadata}]} { error "Dataset metadata must be a dictionary." }
     lassign [_datasetMetadataRequireDataset $session $datasetId] session datasetId
+    _datasetLockAssertWritable $datasetId
     set normalized [dict create]
     foreach key [dict keys $metadata] {
         set valid [_datasetMetadataValidateKey $key]
@@ -203,8 +254,12 @@ proc ::GX::_datasetMetadataWriteAll {session datasetId metadata} {
     file mkdir [file dirname $path]
     set updated [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"]
     set temporary [format "%s.tmp.%s.%s" $path [pid] [clock clicks]]
+    set permissions {}
+    if {$::tcl_platform(platform) eq {unix} && [file isfile $path]} {
+        set permissions [file attributes $path -permissions]
+    }
     if {[catch {
-        set fd [open $temporary w]
+        set fd [_datasetRegistryOpenTemporary $temporary $permissions]
         fconfigure $fd -encoding utf-8 -translation lf
         puts $fd "; GX-TXT Dataset Metadata API v1"
         puts $fd "; SPDX-License-Identifier: GPL-3.0-or-later"
@@ -239,7 +294,7 @@ proc ::GX::_datasetMetadataWriteAll {session datasetId metadata} {
     set revision [expr {[info exists datasetRegistry($datasetId,structured_metadata_revision)] ? $datasetRegistry($datasetId,structured_metadata_revision) : 0}]
     set datasetRegistry($datasetId,structured_metadata_revision) [expr {$revision+1}]
     set datasetRegistry($datasetId,metadata_display_name) [expr {[dict exists $normalized dataset.display_name] ? [dict get $normalized dataset.display_name] : ""}]
-    if {[catch {saveDatasetRegistry $session} err options]} {
+    if {[catch {_datasetRegistrySaveOne $session $datasetId $fields} err options]} {
         foreach field $fields {
             lassign [dict get $previous $field] existed value
             if {$existed} { set datasetRegistry($datasetId,$field) $value } else { catch {unset datasetRegistry($datasetId,$field)} }
@@ -252,7 +307,7 @@ proc ::GX::_datasetMetadataWriteAll {session datasetId metadata} {
             lassign [dict get $previous $field] existed value
             if {$existed} { set datasetRegistry($datasetId,$field) $value } else { catch {unset datasetRegistry($datasetId,$field)} }
         }
-        catch {saveDatasetRegistry $session}
+        catch {_datasetRegistrySaveOne $session $datasetId $fields}
         catch {file delete -force -- $temporary}
         return -options $options $err
     }
@@ -274,21 +329,25 @@ proc ::GX::datasetMetadataWrite {session datasetId metadata} {
     set before [_datasetMetadataReadAll $session $datasetId]
     ::GX::StatisticsV1::validateMetadataReplacement [_datasetMetadataFilter $before 0] $normalized
     set private [_datasetMetadataFilter $before 1]
-    set path [_datasetMetadataWriteAll $session $datasetId [dict merge $normalized $private]]
+    set combined [dict merge $normalized $private]
     set actor User
     if {$::GX::DatasetPrivate::activeContext ne {}} {set actor module:[dict get $::GX::DatasetPrivate::activeContext module_id]}
     set changed {}
     dict for {key value} $normalized {if {![dict exists $before $key] || [dict get $before $key] ne $value} {lappend changed $key}}
     set actors $::GX::DatasetPrivate::publicationActors
     if {$actors eq {}} {
-        _datasetMetadataOriginRecord $session $datasetId $actor $changed $before
+        dict set combined _gxtxt.framework.metadata_origins [_datasetMetadataOriginProjection $session $combined $actor $changed $before]
     } else {
         set byActor {}
         foreach key $changed {dict lappend byActor [datasetPublicationV2DictDefault $actors $key [dict get $actors default]] $key}
-        dict for {contributor keys} $byActor {_datasetMetadataOriginRecord $session $datasetId $contributor $keys $before}
-        if {$byActor eq {}} {_datasetMetadataOriginRecord $session $datasetId System {} $before}
+        if {$byActor eq {}} {dict set byActor System {}}
+        dict for {contributor keys} $byActor {
+            dict set combined _gxtxt.framework.metadata_origins [_datasetMetadataOriginProjection $session $combined $contributor $keys $before]
+        }
     }
-    return $path
+    # Publish values and their verified attributions together under the same
+    # sidecar/Registry mutation. Intermediate unattributed metadata is unused.
+    return [_datasetMetadataWriteAll $session $datasetId $combined]
 }
 
 proc ::GX::datasetMetadataUpdate {session datasetId updates} {
@@ -418,29 +477,21 @@ proc ::GX::datasetMetadataEditorExport {} {
 }
 
 proc ::GX::datasetMetadataEditorSave {} {
-    variable currentSession
-    variable datasetMetadataEditorDataset
-    variable datasetMetadataEditorData
-    if {[catch {datasetPageEditorRequire metadata;_datasetMetadataUserSave $currentSession $datasetMetadataEditorDataset $datasetMetadataEditorData} err]} {
-        tk_messageBox -parent .top.nb.channels.metadataEditor -icon error -type ok -title "Dataset metadata" -message $err
-        return 0
-    }
-    setStatus "Structured metadata saved for dataset $datasetMetadataEditorDataset." 100
-    datasetPageEditorEnd metadata
-    return 1
+    return [::GX::MetadataUi::saveEditor]
 }
 
 proc ::GX::datasetMetadataEditorOpen {datasetId} {
-    variable currentSession
+    ::GX::MetadataUi::openEditor $datasetId
+}
+
+# The fixed managed read supplies a coherent User snapshot and original revision.
+# Constructing its editor must not repeat scientific filesystem reads in Tk.
+proc ::GX::datasetMetadataEditorBuild {datasetId metadata} {
     variable datasetMetadataEditorDataset
     variable datasetMetadataEditorData
     variable datasetMetadataEditorKey
-    if {[catch {set metadata [datasetMetadataUserFields $currentSession $datasetId]} err]} {
-        tk_messageBox -parent .top -icon error -type ok -title "Dataset metadata" -message $err
-        return
-    }
     datasetPageBuildViews
-    if {[catch {datasetPageEditorBegin metadata $datasetId} message]} {setStatus $message 100;return}
+    if {[catch {datasetPageEditorBegin metadata $datasetId [dict create user $metadata]} message]} {setStatus $message 100;return}
     set datasetMetadataEditorDataset $datasetId
     set datasetMetadataEditorData $metadata
     set datasetMetadataEditorKey ""

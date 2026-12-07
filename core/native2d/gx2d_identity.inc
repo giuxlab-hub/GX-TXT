@@ -1,6 +1,30 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 static fragment *fragment_find(gx2d_scene *s,gx2d_id id){size_t i;if(!s)return NULL;for(i=0;i<s->fragment_count;++i)if(s->fragments[i].id==id)return &s->fragments[i];return NULL;}
-static void identity_remove_all(gx2d_scene *s,gx2d_id id){size_t i;for(i=0;i<s->attribute_count;){if(s->attributes[i].owner==id){free(s->attributes[i].key);free(s->attributes[i].value);memmove(s->attributes+i,s->attributes+i+1,(s->attribute_count-i-1)*sizeof(attribute));--s->attribute_count;}else ++i;}}
+/* Keep attributes contiguous by owner and keep original key order within
+ * that owner. Canvas presentation can find each metadata run directly. */
+static size_t attribute_owner_start(const gx2d_scene *s,gx2d_id owner){
+    size_t first=0,last=s->attribute_count;
+    if(last&&s->attributes[last-1].owner<owner)return last;
+    while(first<last){
+        const size_t middle=first+(last-first)/2;
+        if(s->attributes[middle].owner<owner)first=middle+1;
+        else last=middle;
+    }
+    return first;
+}
+static void identity_remove_all(gx2d_scene *s,gx2d_id id){
+    const size_t first=attribute_owner_start(s,id);
+    size_t end=first;
+    while(end<s->attribute_count&&s->attributes[end].owner==id){
+        free(s->attributes[end].key);
+        free(s->attributes[end].value);
+        ++end;
+    }
+    if(end!=first){
+        memmove(s->attributes+first,s->attributes+end,(s->attribute_count-end)*sizeof(attribute));
+        s->attribute_count-=end-first;
+    }
+}
 static selection_set *selection_set_find(gx2d_scene *s,gx2d_id id){size_t i;if(!s)return NULL;for(i=0;i<s->selection_set_count;++i)if(s->selection_sets[i].id==id)return &s->selection_sets[i];return NULL;}
 static int identity_owner(const gx2d_scene *s,gx2d_id id){return !id||cobj(s,id)||lyr((gx2d_scene *)s,id)||fragment_find((gx2d_scene *)s,id)||selection_set_find((gx2d_scene *)s,id);}
 static int identity_utf8(const char *text,size_t limit){const unsigned char *p=(const unsigned char *)text;size_t used=0;if(!p)return 0;
@@ -12,25 +36,77 @@ static int identity_utf8(const char *text,size_t limit){const unsigned char *p=(
     }return 1;
 }
 static char *identity_copy(const char *value){size_t n=strlen(value)+1;char *p=(char *)malloc(n);if(p)memcpy(p,value,n);return p;}
-gx2d_status gx2d_attribute_set(gx2d_scene *s,gx2d_id owner,const char *key,const char *value){size_t i;char *copy,*keycopy;attribute *all;
-    if(!s||!identity_utf8(key,1024)||!*key||!strchr(key,'.')||!identity_utf8(value,16384))return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
-    if(!strcmp(key,"gx.geometry_role")&&(!cobj(s,owner)||cobj(s,owner)->kind==GX2D_GROUP||(strcmp(value,"regular")&&strcmp(value,"construction")&&strcmp(value,"reference"))))return GX2D_INVALID;
-    for(i=0;i<s->attribute_count;++i)if(s->attributes[i].owner==owner&&!strcmp(s->attributes[i].key,key))break;
-    copy=identity_copy(value);if(!copy)return GX2D_NOMEM;
-    if(i<s->attribute_count){free(s->attributes[i].value);s->attributes[i].value=copy;return GX2D_OK;}
-    if(s->attribute_count>=4096){free(copy);return GX2D_RANGE;}keycopy=identity_copy(key);if(!keycopy){free(copy);return GX2D_NOMEM;}
-    all=(attribute *)realloc(s->attributes,(s->attribute_count+1)*sizeof(*all));if(!all){free(keycopy);free(copy);return GX2D_NOMEM;}
-    s->attributes=all;all[s->attribute_count++]=(attribute){owner,keycopy,copy};return GX2D_OK;
+gx2d_status gx2d_attribute_set(gx2d_scene *s,gx2d_id owner,const char *key,const char *value){
+    if(!s||!identity_utf8(key,1024)||!*key||!strchr(key,'.')||!identity_utf8(value,16384))return GX2D_INVALID;
+    if(s->dragging)return GX2D_BUSY;
+    if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
+    if(!strcmp(key,"gx.geometry_role")){
+        const object *o=cobj(s,owner);
+        if(!o||o->kind==GX2D_GROUP||(strcmp(value,"regular")&&strcmp(value,"construction")&&strcmp(value,"reference")))return GX2D_INVALID;
+    }
+    size_t index=attribute_owner_start(s,owner);
+    for(;index<s->attribute_count&&s->attributes[index].owner==owner;++index){
+        attribute *item=s->attributes+index;
+        if(strcmp(item->key,key))continue;
+        if(!strcmp(item->value,value))return GX2D_OK;
+        char *copy=identity_copy(value);
+        if(!copy)return GX2D_NOMEM;
+        free(item->value);
+        item->value=copy;
+        return GX2D_OK;
+    }
+    const size_t max_count=PTRDIFF_MAX/sizeof(attribute);
+    if(s->attribute_count==max_count)return GX2D_RANGE;
+    char *copy=identity_copy(value),*keycopy=identity_copy(key);
+    if(!copy||!keycopy){free(copy);free(keycopy);return GX2D_NOMEM;}
+    if(s->attribute_count==s->attribute_capacity){
+        size_t capacity=s->attribute_capacity;
+        if(!capacity)capacity=64;
+        else capacity=capacity<=max_count/2?2*capacity:max_count;
+        attribute *grown=(attribute *)realloc(s->attributes,capacity*sizeof(*grown));
+        if(!grown){free(keycopy);free(copy);return GX2D_NOMEM;}
+        s->attributes=grown;
+        s->attribute_capacity=capacity;
+    }
+    attribute *all=s->attributes;
+    memmove(all+index+1,all+index,(s->attribute_count-index)*sizeof(*all));
+    all[index]=(attribute){owner,keycopy,copy};
+    ++s->attribute_count;
+    return GX2D_OK;
 }
-gx2d_status gx2d_attribute_get(const gx2d_scene *s,gx2d_id owner,const char *key,const char **out){size_t i;if(!s||!key||!out)return GX2D_INVALID;if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
-    for(i=0;i<s->attribute_count;++i)if(s->attributes[i].owner==owner&&!strcmp(s->attributes[i].key,key)){*out=s->attributes[i].value;return GX2D_OK;}return GX2D_NOT_FOUND;
+gx2d_status gx2d_attribute_get(const gx2d_scene *s,gx2d_id owner,const char *key,const char **out){
+    if(!s||!key||!out)return GX2D_INVALID;
+    if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
+    for(size_t i=attribute_owner_start(s,owner);i<s->attribute_count&&s->attributes[i].owner==owner;++i){
+        if(strcmp(s->attributes[i].key,key))continue;
+        *out=s->attributes[i].value;
+        return GX2D_OK;
+    }
+    return GX2D_NOT_FOUND;
 }
-gx2d_status gx2d_attribute_remove(gx2d_scene *s,gx2d_id owner,const char *key){size_t i;if(!s||!key)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;
-    for(i=0;i<s->attribute_count;++i)if(s->attributes[i].owner==owner&&!strcmp(s->attributes[i].key,key)){free(s->attributes[i].key);free(s->attributes[i].value);memmove(s->attributes+i,s->attributes+i+1,(s->attribute_count-i-1)*sizeof(attribute));--s->attribute_count;return GX2D_OK;}return GX2D_NOT_FOUND;
+gx2d_status gx2d_attribute_remove(gx2d_scene *s,gx2d_id owner,const char *key){
+    if(!s||!key)return GX2D_INVALID;
+    if(s->dragging)return GX2D_BUSY;
+    for(size_t i=attribute_owner_start(s,owner);i<s->attribute_count&&s->attributes[i].owner==owner;++i){
+        if(strcmp(s->attributes[i].key,key))continue;
+        free(s->attributes[i].key);
+        free(s->attributes[i].value);
+        memmove(s->attributes+i,s->attributes+i+1,(s->attribute_count-i-1)*sizeof(attribute));
+        --s->attribute_count;
+        return GX2D_OK;
+    }
+    return GX2D_NOT_FOUND;
 }
-gx2d_status gx2d_attribute_keys(const gx2d_scene *s,gx2d_id owner,const char **keys,size_t cap,size_t *count){size_t i,n=0;if(!s||!count)return GX2D_INVALID;if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
-    for(i=0;i<s->attribute_count;++i)if(s->attributes[i].owner==owner)++n;if(keys&&cap<n)return GX2D_RANGE;
-    n=0;for(i=0;i<s->attribute_count;++i)if(s->attributes[i].owner==owner){if(keys)keys[n]=s->attributes[i].key;++n;}*count=n;return GX2D_OK;
+gx2d_status gx2d_attribute_keys(const gx2d_scene *s,gx2d_id owner,const char **keys,size_t cap,size_t *count){
+    if(!s||!count)return GX2D_INVALID;
+    if(!identity_owner(s,owner))return GX2D_NOT_FOUND;
+    const size_t first=attribute_owner_start(s,owner);
+    size_t end=first;
+    while(end<s->attribute_count&&s->attributes[end].owner==owner)++end;
+    if(keys&&cap<end-first)return GX2D_RANGE;
+    if(keys)for(size_t i=first;i<end;++i)keys[i-first]=s->attributes[i].key;
+    *count=end-first;
+    return GX2D_OK;
 }
 gx2d_status gx2d_set_name(gx2d_scene *s,gx2d_id owner,const char *name){if(!name||!*name)return GX2D_INVALID;return gx2d_attribute_set(s,owner,"gx.name",name);}
 gx2d_status gx2d_get_name(const gx2d_scene *s,gx2d_id owner,const char **name){return gx2d_attribute_get(s,owner,"gx.name",name);}
@@ -55,8 +131,8 @@ gx2d_status gx2d_fragment_ids(const gx2d_scene *s,gx2d_id *ids,size_t cap,size_t
 gx2d_status gx2d_fragment_update(gx2d_scene *s,gx2d_id id,const gx2d_fragment_spec *spec){fragment *f;gx2d_status code;if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;f=fragment_find(s,id);if(!f)return GX2D_NOT_FOUND;
     code=fragment_validate(s,spec);if(code!=GX2D_OK)return code;f->value=(gx2d_fragment){*spec,fragment_epoch(cobj(s,spec->parent),spec),1,0};return GX2D_OK;
 }
-gx2d_status gx2d_fragment_delete(gx2d_scene *s,gx2d_id id){fragment *f;size_t index,i;if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;f=fragment_find(s,id);if(!f)return GX2D_NOT_FOUND;index=(size_t)(f-s->fragments);
-    for(i=0;i<s->attribute_count;){if(s->attributes[i].owner==id){free(s->attributes[i].key);free(s->attributes[i].value);memmove(s->attributes+i,s->attributes+i+1,(s->attribute_count-i-1)*sizeof(attribute));--s->attribute_count;}else ++i;}
+gx2d_status gx2d_fragment_delete(gx2d_scene *s,gx2d_id id){fragment *f;size_t index;if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;f=fragment_find(s,id);if(!f)return GX2D_NOT_FOUND;index=(size_t)(f-s->fragments);
+    identity_remove_all(s,id);
     memmove(s->fragments+index,s->fragments+index+1,(s->fragment_count-index-1)*sizeof(fragment));--s->fragment_count;return GX2D_OK;
 }
 static gx2d_status fragment_point(const object *o,const gx2d_fragment_spec *spec,double t,gx2d_point *out){double position=spec->first+(spec->last-spec->first)*t;size_t i;if(!isfinite(position))return GX2D_RANGE;
@@ -101,8 +177,13 @@ gx2d_status gx2d_fragment_materialize(gx2d_scene *s,gx2d_id fragment_id,size_t t
     code=gx2d_add_geometry(s,total==1?GX2D_POINT_OBJECT:GX2D_CURVE,points,total,out);free(points);return code;
 }
 
-static gx2d_status identity_copy_all(gx2d_scene *s,gx2d_id source,gx2d_id target){size_t i,n=s->attribute_count;gx2d_status code;
-    for(i=0;i<n;++i)if(s->attributes[i].owner==source){const char *key=s->attributes[i].key,*value=s->attributes[i].value;code=gx2d_attribute_set(s,target,key,value);if(code!=GX2D_OK)return code;}
+static gx2d_status identity_copy_all(gx2d_scene *s,gx2d_id source,gx2d_id target){
+    /* The transform operation has just allocated the target's larger ID.
+     * Inserting its attributes cannot move the source owner's run. */
+    for(size_t i=attribute_owner_start(s,source);i<s->attribute_count&&s->attributes[i].owner==source;++i){
+        const gx2d_status code=gx2d_attribute_set(s,target,s->attributes[i].key,s->attributes[i].value);
+        if(code!=GX2D_OK)return code;
+    }
     return GX2D_OK;
 }
 

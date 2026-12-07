@@ -1,0 +1,61 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "SECTION_PROFILE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.section_profile",
+      "operation": "viewerDispatch",
+      "provider_version": "1.1.2",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host Viewer open/rerender actions to the actual Section Profile window owner. The Tk/native presentation callbacks and desktop lifetime remain host resources rather than a data-only section-profile query.",
+      "owner_symbol": "::GX::SectionProfile::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+        "line": 1088,
+        "end_line": 1103,
+        "sha256": "3a9fbdf58fa5c1c842372e3558837da93ab8bb97523c2cd97c6acb8e9d4cfa96",
+        "body_sha256": "0237e8a6803f6a1c1e5a4ddeab183eda1c14d7b4aad111b3ad37f7b6afcb3e79"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+          "line": 150,
+          "end_line": 152,
+          "sha256": "3a9fbdf58fa5c1c842372e3558837da93ab8bb97523c2cd97c6acb8e9d4cfa96",
+          "body_sha256": "3e6b9fb3d759dc4040c99d672e68016ad1bd3d8a14d9501bbc599f682ff53cc5",
+          "symbol": "::GX::SectionProfile::_datasetIds"
+        },
+        {
+          "path": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+          "line": 12,
+          "end_line": 16,
+          "sha256": "3a9fbdf58fa5c1c842372e3558837da93ab8bb97523c2cd97c6acb8e9d4cfa96",
+          "body_sha256": "2e4a644e55790b6231260ee64bb2fd08a10618f251843e8857afde8c998f744a",
+          "symbol": "::GX::SectionProfile::_get"
+        },
+        {
+          "path": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+          "line": 962,
+          "end_line": 1087,
+          "sha256": "3a9fbdf58fa5c1c842372e3558837da93ab8bb97523c2cd97c6acb8e9d4cfa96",
+          "body_sha256": "2b3fd719f380810c1e4c8291f5a5abc732c7af12d0ec64a1e5a683c06319e407",
+          "symbol": "::GX::SectionProfile::_widget"
+        },
+        {
+          "path": "plugins/modules/viewer.section_profile/api/section_profile_viewer_api_v1.tcl",
+          "symbol": "::GX::SectionProfile::_refreshSources",
+          "line": 588,
+          "end_line": 611,
+          "sha256": "3a9fbdf58fa5c1c842372e3558837da93ab8bb97523c2cd97c6acb8e9d4cfa96",
+          "body_sha256": "81b54a7efb7fde3444d0b6ec8341966b0c7c3b52aa48630024d0d9e1b086ef08"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

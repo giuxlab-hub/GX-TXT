@@ -1,0 +1,170 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_texture_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "layer_texture_anchor",
+      "decision": "HOST_ONLY",
+      "reason": "This complete screen-to-source anchor operation requires the actual retained rendered viewport and its current object/layer list. The native textureAnchor adapter refuses an absent state.viewport, calls gx3de_viewport_pick on screen XY, finds the exact hit.object in state.objects, then resolves a source triangle/local anchor using that actual pick. A standalone PNG/placement descriptor cannot substitute for this current scene/camera/object identity. Data-only texture validation/binding remain separately callable; this exclusion is specifically the rendered viewport pick context.",
+      "owner_symbol": "::GX::native3DLayerTextureAnchor",
+      "source": {
+        "path": "core/tcl/native3d_texture_v1.tcl",
+        "line": 39,
+        "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8"
+      },
+      "body_sha256": "58a7c3ef51952f42e544e0f3a541817bef628991796be2210effac74fe6a7978",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "authority_evidence": [
+        {
+          "path": "core/native3d/gx3de_viewer_tcl.cpp",
+          "line": 1266,
+          "sha256": "f908f43a2dad03c13d9da9cdd501239431a662266821e5bf5503ad0e343ee6b2",
+          "match": "if(!state.viewport)throw std::runtime_error(\"Render the actual source geometry"
+        },
+        {
+          "path": "core/native3d/gx3de_viewer_tcl.cpp",
+          "line": 1268,
+          "sha256": "f908f43a2dad03c13d9da9cdd501239431a662266821e5bf5503ad0e343ee6b2",
+          "match": "gx3de_viewport_pick(state.viewport"
+        },
+        {
+          "path": "core/native3d/gx3de_viewer_tcl.cpp",
+          "line": 1269,
+          "sha256": "f908f43a2dad03c13d9da9cdd501239431a662266821e5bf5503ad0e343ee6b2",
+          "match": "std::find_if(state.objects.begin(),state.objects.end(),[&](const auto &item){return item.first==hit.object;}"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "layer_texture_validate",
+      "owner_symbol": "::GX::native3DLayerTextureValidate",
+      "source": {
+        "path": "core/tcl/native3d_texture_v1.tcl",
+        "line": 4,
+        "end_line": 27,
+        "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8",
+        "body_sha256": "b3b8a9842f4af4e9948b316f005035dfffd6ae8fe13f12153201b43b2e04af62",
+        "owner_symbol": "::GX::native3DLayerTextureValidate"
+      },
+      "body_sha256": "b3b8a9842f4af4e9948b316f005035dfffd6ae8fe13f12153201b43b2e04af62",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Delegates the data-only descriptor to its exact existing owner: current managed Resource identity/hash,33bytes..128MiB bound, PNG signature/IHDR, RGBA8/16bit dimensions<=8192 and<=16million pixels, captured header metadata, source-layer SHA, nonnegative source identities, finite local anchor/placement, positive extents, booleans and Unit Registry conversion. It calls no renderer RPC, binds no layer and makes no full PNG pixel-decode claim. Foreign/damaged Resources and changed header/placement/unit refuse in actual Python/Octave probes.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "layer_texture_validate",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 40,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"layer_texture_validate\""
+          },
+          {
+            "path": "core/tcl/native3d_texture_v1.tcl",
+            "line": 4,
+            "end_line": 27,
+            "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8",
+            "body_sha256": "b3b8a9842f4af4e9948b316f005035dfffd6ae8fe13f12153201b43b2e04af62",
+            "owner_symbol": "::GX::native3DLayerTextureValidate"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_owner_after10/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "layer_texture_bind",
+      "owner_symbol": "::GX::native3DLayerTextureBind",
+      "source": {
+        "path": "core/tcl/native3d_texture_v1.tcl",
+        "line": 28,
+        "end_line": 38,
+        "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8",
+        "body_sha256": "a9b1ea74b5f911044049942a48974ffd904537539f2a108cf800431249fa341b",
+        "owner_symbol": "::GX::native3DLayerTextureBind"
+      },
+      "body_sha256": "a9b1ea74b5f911044049942a48974ffd904537539f2a108cf800431249fa341b",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The exact owner issues only the fixed capabilities query (managed_planar_texture), reads the current verified managed PNG header, validates source-layer identity/placement/unit through native3DLayerTextureValidate and updates the same registered Viewer layer via viewerLayerSet. No render RPC, viewport pick, arbitrary command/path or new texture algorithm is exposed. The existing public VIEWER_PROVIDER_API_v1.layer_set already admits this layer metadata mutation through the same validator; actual both-client fixtures bind a verified RGBA PNG to a native-generated STL artifact and reject damaged/foreign Resources, invalid extent/unit and missing layers.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "native3d_gui_host",
+        "operation": "layer_texture_bind",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native3d_geometry.py",
+            "line": 41,
+            "sha256": "53aaa515636814b09db948dc71e1ad5a517913a952c1109f4b59d5b64c4c851b",
+            "match": "\"layer_texture_bind\""
+          },
+          {
+            "path": "core/tcl/native3d_texture_v1.tcl",
+            "line": 28,
+            "end_line": 38,
+            "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8",
+            "body_sha256": "a9b1ea74b5f911044049942a48974ffd904537539f2a108cf800431249fa341b",
+            "owner_symbol": "::GX::native3DLayerTextureBind"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native3d_host_after02/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native3d_texture_v1.tcl",
+          "line": 4,
+          "end_line": 27,
+          "sha256": "b7704f2b7debd36e799a1fc2552ed602cb58a1ff6e6bba924bd86dca1d9137f8",
+          "body_sha256": "b3b8a9842f4af4e9948b316f005035dfffd6ae8fe13f12153201b43b2e04af62",
+          "owner_symbol": "::GX::native3DLayerTextureValidate"
+        },
+        {
+          "path": "core/tcl/viewer_provider_api_v1.tcl",
+          "line": 534,
+          "end_line": 539,
+          "sha256": "ef403c04acfca6b66291d5b233260655a96432c36ffa3b9d27d7fe58127fc72f",
+          "body_sha256": "839d72a6ee16354b85506fce4d991e815482e2740c82ca26015544d16c3097c6",
+          "owner_symbol": "::GX::viewerLayerSet",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_provider_api_v1.tcl",
+            "line": 511,
+            "end_line": 516,
+            "sha256": "1acf1e4409fcdf352fd9bd4268f225f0a762e2b7186486743544d200d92dd057",
+            "body_sha256": "839d72a6ee16354b85506fce4d991e815482e2740c82ca26015544d16c3097c6",
+            "owner_symbol": "::GX::viewerLayerSet"
+          },
+          "coverage_qualification": "Current source attribution only. Unchanged procedures retain their exact original body hashes/conventions; prior runtime evidence retains its own source scope. Current disabled-service runtime acceptance is separate."
+        },
+        {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 80,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a",
+          "match": "\"layer_set\":",
+          "api_id": "VIEWER_PROVIDER_API_v1",
+          "api_version": 1,
+          "provider_id": "viewer_provider",
+          "operation": "layer_set"
+        }
+      ]
+    }
+  ]
+}

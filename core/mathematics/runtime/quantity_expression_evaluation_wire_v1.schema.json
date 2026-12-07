@@ -1,0 +1,394 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:quantity-expression-evaluation-wire:v1",
+  "title": "Ordered binary64 samples of a physical expression with registered Numeric process receipts",
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "true": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "logical"
+        },
+        "value": {
+          "const": true
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer_scalar"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_scalar"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+        }
+      }
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "shape",
+        "array_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_array"
+        },
+        "array_id": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "values": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "binary": {
+          "type": "object"
+        },
+        "binary_path": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "values"
+          ]
+        },
+        {
+          "required": [
+            "binary"
+          ]
+        },
+        {
+          "required": [
+            "binary_path"
+          ]
+        }
+      ]
+    },
+    "numeric": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vector"
+        },
+        {
+          "$ref": "#/$defs/number"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "fields"
+  ],
+  "properties": {
+    "kind": {
+      "const": "struct"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "result"
+      ],
+      "properties": {
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "registered_execution_performed",
+                "numeric_operation",
+                "numeric_actor_sha256",
+                "numeric_source_sha256",
+                "source_definition_sha256",
+                "profile_sha256",
+                "unit_context_sha256",
+                "query_values_sha256",
+                "result_values_sha256",
+                "program_sha256",
+                "branch_executions"
+              ],
+              "properties": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "const": "gxtxt.quantity-expression.evaluation.v1"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "registered_execution_performed": {
+                  "$ref": "#/$defs/true"
+                },
+                "numeric_operation": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "const": "expression_evaluate"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "numeric_actor_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "numeric_source_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "source_definition_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "profile_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "unit_context_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "query_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "result_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "program_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "branch_executions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "items"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 4096,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "kind",
+                          "fields"
+                        ],
+                        "properties": {
+                          "kind": {
+                            "const": "struct"
+                          },
+                          "fields": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "schema",
+                              "backend_sha256",
+                              "before_sha256",
+                              "after_sha256",
+                              "child_pid",
+                              "executed_source_count",
+                              "loaded_library_count",
+                              "actual_child_runtime_checked"
+                            ],
+                            "properties": {
+                              "schema": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "backend_sha256": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "before_sha256": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "after_sha256": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "child_pid": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "executed_source_count": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "loaded_library_count": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "actual_child_runtime_checked": {
+                                "$ref": "#/$defs/true"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "coordinate_unit",
+                "unit",
+                "xq",
+                "yq"
+              ],
+              "properties": {
+                "schema": {
+                  "allOf": [
+                    {
+                      "$ref": "#/$defs/text"
+                    },
+                    {
+                      "properties": {
+                        "value": {
+                          "const": "gxtxt.quantity-expression.binary64-result.v1"
+                        }
+                      }
+                    }
+                  ]
+                },
+                "coordinate_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "xq": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "yq": {
+                  "$ref": "#/$defs/numeric"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

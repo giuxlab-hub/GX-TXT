@@ -59,11 +59,15 @@ function out=gxtxt_numeric_curve_models_v1(operation,varargin)
         order=double(opts.order);
         if(!isscalar(order)||!isfinite(order)||order<1||order!=fix(order)),error('GXTXT:Numeric','Fourier order must be a positive integer');endif
         if(numel(x)<2*order+1),error('GXTXT:Numeric','Fourier order requires at least 2N+1 independent samples');endif
+        [sorted_x,idx]=sort(x);
+        step=diff(sorted_x);
+        % Both admission tests compare dimensionless ratios so changing units
+        % preserves the inferred period and the choice of Fourier solver.
+        uniform_grid=all(isfinite(step)) && all(step>0) && max(abs(step./step(1)-1))<=1e-9;
         if(isfield(opts,'period')&&!isempty(opts.period))
           period=double(opts.period);basis='explicit_period';
         else
-          sorted_x=sort(x);step=diff(sorted_x);
-          if(all(step>0)&&max(abs(step-step(1)))<=1e-9*max(1,abs(step(1))))
+          if(uniform_grid)
             period=numel(x)*step(1);basis='uniform_grid_extent';
           else
             period=max(x)-min(x);basis='training_domain_span';
@@ -71,15 +75,12 @@ function out=gxtxt_numeric_curve_models_v1(operation,varargin)
         endif
         if(!isscalar(period)||!isfinite(period)||period<=0),error('GXTXT:Numeric','Fourier period must be positive');endif
         origin=min(x);omega=2*pi/period;
-        [sorted_x,idx]=sort(x);sorted_y=y(idx);
-        step=diff(sorted_x);
-        uniform_cycle=all(step>0)&&max(abs(step-step(1)))<=1e-9*max(1,abs(step(1)))&&...
-          abs(numel(x)*step(1)-period)<=1e-8*max(1,period);
+        uniform_cycle=uniform_grid && abs(numel(x)*(step(1)/period)-1)<=1e-8;
         if(uniform_cycle)
           % Exact orthogonal Fourier basis on one uniformly sampled period.
           % This also makes high requested orders practical without a dense
           % 2001-column least-squares design for N=1000.
-          spectrum=fft(sorted_y)/numel(x);
+          spectrum=fft(y(idx))/numel(x);
           coefficients=zeros(2*order+1,1);coefficients(1)=real(spectrum(1));
           for k=1:order
             coefficients(2*k)=2*real(spectrum(k+1));
@@ -101,6 +102,9 @@ function out=gxtxt_numeric_curve_models_v1(operation,varargin)
       otherwise
         error('GXTXT:Numeric','unsupported curve model %s',model);
     endswitch
+    if(any(strcmp(model,{'fourier','quadratic_bezier','cubic_bezier'})))
+      out.parameter_metadata=gxtxt_numeric_curve_parameter_metadata_v1(out);
+    endif
     out.source_count=numel(x);
   elseif(strcmp(operation,'residual'))
     model=varargin{1};x=double(varargin{2}(:));y=double(varargin{3}(:));

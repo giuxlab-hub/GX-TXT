@@ -1,0 +1,401 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_job_request.tcl",
+  "documentation_only": true,
+  "source_context_commit": "2f7babaca5b3e6139f5bfc2a1265987d0596120a",
+  "scope": "NEW SCOPED private implementation metadata only, not whole API coverage or a publicoperation/registry/SDK/service grant.",
+  "operations": [],
+  "b348_private_source_facets": [],
+  "b348_changed_public_wrapper_evidence": [],
+  "private_facet_classification_note": "Private DATA encoders/comparators/shape validators carry no HOST_ONLY publicomission decision. Host-context facets describe exact original Store/journal/pipe/Viewer lifetimes; no family GUI exclusion or new value/API hiding.",
+  "top_level_source_facet": {
+    "owner_symbol": null,
+    "definition_kind": "TOP_LEVEL_ORIGINAL_PREPARER_SCRIPT",
+    "source": {
+      "path": "core/tcl/script_job_request.tcl",
+      "line": 1,
+      "end_line": 249,
+      "sha256": "8c68cc5a2b1a48e5f23d6573391849fffc69838f7e70ca1a9e0a552fc4fa72e9",
+      "source_context_commit": "2f7babaca5b3e6139f5bfc2a1265987d0596120a",
+      "proposed_postimage_state": "COMMITTED_GENERIC_RUNTIME_ORIGIN_METADATA_FIX"
+    },
+    "decision": "HOST_ONLY",
+    "reason": "Original HOST_ONLY fixed preparer and all original request/lease/readiness/admission/Source/Workspace/Resource guards remain. Runtime job_origin.classification now uses the already-derived trusted envelope.origin instead of a fixed core_service literal, preserving service identity for strict authenticated inspection. No caller field or environment becomes authority, no public operation or grant is added, no old Job/runtime is rewritten. Original source formatter and tracked cleanup contracts remain unchanged."
+  },
+  "historical_current_references_before_b348": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": null,
+    "references": [],
+    "old_private_diagnostic_and_consumer_contracts": {}
+  },
+  "current_source_qualification": "Committed generic runtime-origin metadata correction: the original preparer writes the SAME trusted envelope origin to runtime.ini. Scientific provider Describe/Inspect classification can agree while the Inspector retains exact installed reference/bootstrap SHA authentication. Dataset preview origin remains core_service. Source, lease, admission, Job and Resource guards and public contracts are unchanged. Earlier comment-only/docread proofs retain their exact historical identities; this qualification is not a new runtime PASS.",
+  "docread_0baf_source_delta": {
+    "scope": "SOURCE_ONLY_PRIVATE_DOCREAD_DIAGNOSTIC_AND_FIXED_READER_ARGV_NOT_PUBLIC_API_GRANT",
+    "formatter": {
+      "source": {
+        "path": "core/tcl/scientific_execution_api_v1.tcl",
+        "line": 553,
+        "end_line": 566,
+        "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+        "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "symbol": "::GX::_scientificExecutionDocReadDiagnosticBound",
+        "arguments": "text",
+        "body_sha256": "94a6db848e0e0f254d51afa67bd6ec05038ae20832d0fd6045865169b47bf3d4",
+        "function_sha256": "975e87fbe028993ed0a0bc81eb110eefa3c13dea3e88ae730dad9469f022fc0f"
+      },
+      "classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Input text only; computes original Tcl UTF8 string bytelength and returns unchanged text if at most8192 bytes. Overflow returns an explicit TRUNCATED/original_bytes prefix followed by a bounded CHARACTER PREFIX of the input. It reads no Session, owner table, file, process or callback and issues no authority.",
+      "result": "Tcl text at most8192 Tcl UTF8 bytes. Not a trailing tail. Truncated value is not guaranteed a Tcl dictionary or complete original options; no lossless structured DTO promise."
+    },
+    "source_guard": {
+      "source": {
+        "path": "core/tcl/scientific_execution_api_v1.tcl",
+        "line": 567,
+        "end_line": 593,
+        "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+        "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "symbol": "::GX::_scientificExecutionSourcesCurrent",
+        "arguments": "identities",
+        "body_sha256": "8b908e7341cd00ac1caaa8e8c6180f503beb7b0272843a88748ec0c36d09b489",
+        "function_sha256": "f6f9d388a04d87d72d7528a4059fdab9186cf534150d15a52b817ed99865d776"
+      },
+      "reason": "The original interactiveDocumentRead and generation/revision/SHA/Dataset guards remain. Catch captures actual code/message/options and returns the SAME public message and GX SCIENTIFIC STALE_SOURCE with one private return-option diagnostic; no read is bypassed or fabricated.",
+      "pre_truncation_fields": [
+        "schema",
+        "callsite",
+        "phase",
+        "caller_phase",
+        "document_id",
+        "caught_code",
+        "original_message",
+        "original_options"
+      ],
+      "caller_phase": "UNKNOWN",
+      "schema": "gxtxt.scientific_docread_diagnostic.v1"
+    },
+    "private_tracked_constructor": {
+      "source": {
+        "path": "core/tcl/script_job_api_v1.tcl",
+        "line": 835,
+        "end_line": 877,
+        "sha256": "e3218dec594cbba65d3e260a8a51e3687668e29addbd1ec37bb6957231c9eba8",
+        "symbol": "::GX::_scriptJobSubmitCoreTracked",
+        "arguments": "service parameters options callback",
+        "body_sha256": "c4fb66edbe55c7f6d389c6f5dace0a59d43cc31bceedd85c8227e219d8774fd5",
+        "function_sha256": "319b478fdea3c100e9c681d85d479bcdb8eee3b7ef4cbb6bfcfe02dea66029cc",
+        "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE"
+      },
+      "reason": "After original LOCAL scientific-provider, readiness, binding, Session and current destination checks, appends the existing fixed --workspace-read-only argument if absent at argv end, before ID/helper issuance. No request-selected mode, arbitrary argv, writer unlock, new worker ENV or new public signature/grant. Ordinary/default/untracked constructors remain unchanged."
+    },
+    "request_formatter": {
+      "source": {
+        "path": "core/tcl/script_job_request.tcl",
+        "line": 1,
+        "end_line": 249,
+        "sha256": "8c68cc5a2b1a48e5f23d6573391849fffc69838f7e70ca1a9e0a552fc4fa72e9",
+        "source_context_commit": "2f7babaca5b3e6139f5bfc2a1265987d0596120a",
+        "proposed_postimage_state": "COMMITTED_GENERIC_RUNTIME_ORIGIN_METADATA_FIX"
+      },
+      "reason": "Only nonempty trackedAdmission plus actual private return option adds bounded TEXT diagnostic_tail to the existing failure reply. This request formatter keeps the original untracked three fields ok/error/error_code. Historical scriptJobReadable may independently append stderr/diagnostic_tail: no end-to-end no-untracked-tail claim. Actual public Bridge message-only contract is unchanged.",
+      "reader_bootstrap": "Existing argv validation and ENV bootstrap try/finally executable body unchanged; restores exact prior ENV presence/value before defaults/preparation/Supervisor/worker. This scoped reader does not unlock a writer."
+    },
+    "proof_qualification": "Fresh author controls/inert constructor leaves and original-source peer receipts remain historical qualified evidence. No reviewer runtime, real Job, GUI, Supervisor, worker, ABI, all-operation coverage or historical5ccc hidden-exception claim.",
+    "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+    "current_context_qualification": "Mixed actual SCI11ca and explicitly UNAPPLIED comment-only constructor/preparer postimages; not a claim all source bytes exist in11ca."
+  },
+  "docread_0baf_private_scope": "Pure formatter DATA utility carries no HOST/public omission. Existing owner/Session/argv authorities retained; private diagnostic TEXT not a new public error DTO.",
+  "historical_current_references_before_docread_0baf": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "8bda8d7ded66f84ef4495f3092bd37519fb14d01833cf08192cfce47ebbe7753",
+    "references": [
+      {
+        "pointer": "/top_level_source_facet/source",
+        "historical_object": {
+          "path": "core/tcl/script_job_request.tcl",
+          "line": 1,
+          "end_line": 244,
+          "sha256": "44e6d2a1485173f113a8cfa4650c2b26fbe8b7aa19f07493faaccdc6304ecf27",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca"
+        }
+      }
+    ]
+  },
+  "historical_current_references_before_direct_flatten_11ca": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "531cff00d7b18b8fd8649c88c4cb32c9da5ebfded2d25e9c2f765255e75e3570",
+    "references": [
+      {
+        "pointer": "/top_level_source_facet/source",
+        "historical_object": {
+          "path": "core/tcl/script_job_request.tcl",
+          "line": 1,
+          "end_line": 249,
+          "sha256": "70a606497963f155165b10ad8f34fdb849974d04fa4c28e9c653a53808588566",
+          "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df"
+        }
+      },
+      {
+        "pointer": "/docread_0baf_source_delta/formatter/source",
+        "historical_object": {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 531,
+          "end_line": 544,
+          "sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+          "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+          "symbol": "::GX::_scientificExecutionDocReadDiagnosticBound",
+          "arguments": "text",
+          "body_sha256": "94a6db848e0e0f254d51afa67bd6ec05038ae20832d0fd6045865169b47bf3d4",
+          "function_sha256": "975e87fbe028993ed0a0bc81eb110eefa3c13dea3e88ae730dad9469f022fc0f"
+        }
+      },
+      {
+        "pointer": "/docread_0baf_source_delta/source_guard/source",
+        "historical_object": {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 545,
+          "end_line": 571,
+          "sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+          "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+          "symbol": "::GX::_scientificExecutionSourcesCurrent",
+          "arguments": "identities",
+          "body_sha256": "8b908e7341cd00ac1caaa8e8c6180f503beb7b0272843a88748ec0c36d09b489",
+          "function_sha256": "f6f9d388a04d87d72d7528a4059fdab9186cf534150d15a52b817ed99865d776"
+        }
+      },
+      {
+        "pointer": "/docread_0baf_source_delta/private_tracked_constructor/source",
+        "historical_object": {
+          "path": "core/tcl/script_job_api_v1.tcl",
+          "line": 835,
+          "end_line": 877,
+          "sha256": "68fb76317ec55758a907f5cdabad99b53f026971497b8104d76d8d5511473e2d",
+          "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+          "symbol": "::GX::_scriptJobSubmitCoreTracked",
+          "arguments": "service parameters options callback",
+          "body_sha256": "c4fb66edbe55c7f6d389c6f5dace0a59d43cc31bceedd85c8227e219d8774fd5",
+          "function_sha256": "319b478fdea3c100e9c681d85d479bcdb8eee3b7ef4cbb6bfcfe02dea66029cc"
+        }
+      },
+      {
+        "pointer": "/docread_0baf_source_delta/request_formatter/source",
+        "historical_object": {
+          "path": "core/tcl/script_job_request.tcl",
+          "line": 1,
+          "end_line": 249,
+          "sha256": "70a606497963f155165b10ad8f34fdb849974d04fa4c28e9c653a53808588566",
+          "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df"
+        }
+      }
+    ]
+  },
+  "historical_docread_contract_before_direct_flatten": {
+    "scope": "SOURCE_ONLY_PRIVATE_DOCREAD_DIAGNOSTIC_AND_FIXED_READER_ARGV_NOT_PUBLIC_API_GRANT",
+    "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+    "formatter": {
+      "source": {
+        "path": "core/tcl/scientific_execution_api_v1.tcl",
+        "line": 531,
+        "end_line": 544,
+        "sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+        "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+        "symbol": "::GX::_scientificExecutionDocReadDiagnosticBound",
+        "arguments": "text",
+        "body_sha256": "94a6db848e0e0f254d51afa67bd6ec05038ae20832d0fd6045865169b47bf3d4",
+        "function_sha256": "975e87fbe028993ed0a0bc81eb110eefa3c13dea3e88ae730dad9469f022fc0f"
+      },
+      "classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Input text only; computes original Tcl UTF8 string bytelength and returns unchanged text if at most8192 bytes. Overflow returns an explicit TRUNCATED/original_bytes prefix followed by a bounded CHARACTER PREFIX of the input. It reads no Session, owner table, file, process or callback and issues no authority.",
+      "result": "Tcl text at most8192 Tcl UTF8 bytes. Not a trailing tail. Truncated value is not guaranteed a Tcl dictionary or complete original options; no lossless structured DTO promise."
+    },
+    "source_guard": {
+      "source": {
+        "path": "core/tcl/scientific_execution_api_v1.tcl",
+        "line": 545,
+        "end_line": 571,
+        "sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+        "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+        "symbol": "::GX::_scientificExecutionSourcesCurrent",
+        "arguments": "identities",
+        "body_sha256": "8b908e7341cd00ac1caaa8e8c6180f503beb7b0272843a88748ec0c36d09b489",
+        "function_sha256": "f6f9d388a04d87d72d7528a4059fdab9186cf534150d15a52b817ed99865d776"
+      },
+      "reason": "The original interactiveDocumentRead and generation/revision/SHA/Dataset guards remain. Catch captures actual code/message/options and returns the SAME public message and GX SCIENTIFIC STALE_SOURCE with one private return-option diagnostic; no read is bypassed or fabricated.",
+      "pre_truncation_fields": [
+        "schema",
+        "callsite",
+        "phase",
+        "caller_phase",
+        "document_id",
+        "caught_code",
+        "original_message",
+        "original_options"
+      ],
+      "caller_phase": "UNKNOWN",
+      "schema": "gxtxt.scientific_docread_diagnostic.v1"
+    },
+    "private_tracked_constructor": {
+      "source": {
+        "path": "core/tcl/script_job_api_v1.tcl",
+        "line": 835,
+        "end_line": 877,
+        "sha256": "68fb76317ec55758a907f5cdabad99b53f026971497b8104d76d8d5511473e2d",
+        "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+        "symbol": "::GX::_scriptJobSubmitCoreTracked",
+        "arguments": "service parameters options callback",
+        "body_sha256": "c4fb66edbe55c7f6d389c6f5dace0a59d43cc31bceedd85c8227e219d8774fd5",
+        "function_sha256": "319b478fdea3c100e9c681d85d479bcdb8eee3b7ef4cbb6bfcfe02dea66029cc"
+      },
+      "reason": "After original LOCAL scientific-provider, readiness, binding, Session and current destination checks, appends the existing fixed --workspace-read-only argument if absent at argv end, before ID/helper issuance. No request-selected mode, arbitrary argv, writer unlock, new worker ENV or new public signature/grant. Ordinary/default/untracked constructors remain unchanged."
+    },
+    "request_formatter": {
+      "source": {
+        "path": "core/tcl/script_job_request.tcl",
+        "line": 1,
+        "end_line": 249,
+        "sha256": "70a606497963f155165b10ad8f34fdb849974d04fa4c28e9c653a53808588566",
+        "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df"
+      },
+      "reason": "Only nonempty trackedAdmission plus actual private return option adds bounded TEXT diagnostic_tail to the existing failure reply. This request formatter keeps the original untracked three fields ok/error/error_code. Historical scriptJobReadable may independently append stderr/diagnostic_tail: no end-to-end no-untracked-tail claim. Actual public Bridge message-only contract is unchanged.",
+      "reader_bootstrap": "Existing argv validation and ENV bootstrap try/finally executable body unchanged; restores exact prior ENV presence/value before defaults/preparation/Supervisor/worker. This scoped reader does not unlock a writer."
+    },
+    "proof_qualification": "Fresh author controls/inert constructor leaves and original-source peer receipts remain historical qualified evidence. No reviewer runtime, real Job, GUI, Supervisor, worker, ABI, all-operation coverage or historical5ccc hidden-exception claim."
+  },
+  "registered_image_capture_reader_contract": {
+    "scope": "PRIVATE_EXISTING_LOCAL_REGISTERED_IMAGE_CAPTURE_READER_NOT_NEW_PUBLIC_API",
+    "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588",
+    "consumer_guard": "Retained current LOCAL native Canvas owner and explicit registered image_resource_files_v1/native_canvas_document_v1 contract. Provider eligibility derives from the actual module public-API activation capability and sealed module/API-entrypoint/worker/runtime identity, not an application provider name. Original leases, captured grants, edit, Session, Resource, Document/source checks remain mandatory.",
+    "registration": {
+      "path": "core/tcl/scientific_execution_api_v1.tcl",
+      "line": 117,
+      "end_line": 164,
+      "sha256": "c327b061d533c52f173641c646d805fed126ba578e12ca434565f609e0e17106",
+      "symbol": "::GX::_scientificExecutionImageRegistration",
+      "arguments": "id descriptor",
+      "body_sha256": "ac3e1755daaf9b39834edd292a7448ddce1472423f7b0d8c50f1aa9a72beaf2a",
+      "function_sha256": "7feba7f11048251f583bf8e592f3e562cf14240f268215cc65b346b00101f251",
+      "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+    },
+    "activation": {
+      "path": "core/tcl/scientific_execution_api_v1.tcl",
+      "line": 186,
+      "end_line": 223,
+      "sha256": "c327b061d533c52f173641c646d805fed126ba578e12ca434565f609e0e17106",
+      "symbol": "::GX::_scientificExecutionImageProviderActivate",
+      "arguments": "request",
+      "body_sha256": "444db5dfe1f6a45abb686ce91dd901a6b4612a58ddb14c4835c103a6a544d39f",
+      "function_sha256": "ee867e9e14cf9a1b6b00b3ae6bb2ec110e92418f0fafda42a4f9470633f8a191",
+      "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+    },
+    "original_submit": {
+      "path": "core/tcl/scientific_execution_api_v1.tcl",
+      "line": 618,
+      "end_line": 699,
+      "sha256": "c327b061d533c52f173641c646d805fed126ba578e12ca434565f609e0e17106",
+      "symbol": "::GX::_scientificExecutionSubmit",
+      "arguments": "token callback tracked",
+      "body_sha256": "743b52bfd468b0ff2a80c58325da8809a6ed943cacc6c78010f098c085a22433",
+      "function_sha256": "896df528283f7a68b042b9c60f6a917bc45a402cbbcdb5a61487e7fbaf786e5b",
+      "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+    },
+    "materialization": {
+      "path": "core/tcl/scientific_execution_api_v1.tcl",
+      "line": 1063,
+      "end_line": 1180,
+      "sha256": "c327b061d533c52f173641c646d805fed126ba578e12ca434565f609e0e17106",
+      "symbol": "::GX::_scientificExecutionImageMaterializePrepared",
+      "arguments": "prepared",
+      "body_sha256": "01cdc22f27638a220e8f6fe45811177f686af734f5ba7362bde2731cf44a1a66",
+      "function_sha256": "81fb52fe5f1f9e67898fbb1bbcd4ce43e49b18c2943f154017eaa9470b1e3d9a",
+      "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+    },
+    "submission_constructor": {
+      "path": "core/tcl/script_job_api_v1.tcl",
+      "line": 467,
+      "end_line": 503,
+      "sha256": "e3218dec594cbba65d3e260a8a51e3687668e29addbd1ec37bb6957231c9eba8",
+      "symbol": "::GX::_scriptJobSubmission",
+      "arguments": "reference parameters options",
+      "body_sha256": "f3b638fddcc1931df1554d2a6ec128638e9b814846c26930629e5acdefbe592a",
+      "function_sha256": "5acb0b58f57cc1914780f6f89c21efc742cf0cfcfb11c51aab722db45f168f85",
+      "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588"
+    },
+    "preparer": {
+      "path": "core/tcl/script_job_request.tcl",
+      "line": 1,
+      "end_line": 249,
+      "sha256": "8c68cc5a2b1a48e5f23d6573391849fffc69838f7e70ca1a9e0a552fc4fa72e9",
+      "source_commit": "2f7babaca5b3e6139f5bfc2a1265987d0596120a"
+    },
+    "qualification": "Current source bindings only; preserved previous contract/evidence is historical, not a fresh runtime qualification.",
+    "selector": "Existing interpreter-only _scriptJobAdmissionWorkspaceAccess selects read_only around the SAME immediate ordinary _scriptJobSubmitCore constructor; finally restores exact prior presence/value for success/throw. Remote and tracked return earlier; callback-empty and unrelated ordinary callers retain their original branch. No new request field, workerENV, tracked reroute, writer unlock or generic callback authority.",
+    "unchanged_bootstrap": "Existing fixed --workspace-read-only argv validation and pipeline reader initialization try/finally executable bytes unchanged. Exact caller ENV presence/value restored before defaults/preparation/Supervisor/worker; no scientific/Resource/CAS guard bypass."
+  },
+  "historical_application_named_reader_before_p006_extraction": {
+    "classification": "HISTORICAL_APPLICATION_NAMED_CONTRACT_NOT_CURRENT_AUTHORIZATION",
+    "direct_flatten_11ca_private_reader_contract": {
+      "scope": "PRIVATE_ORIGINAL_ORDINARY_CALLBACK_READER_CONSUMER_NOT_NEW_PUBLIC_API",
+      "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+      "original_submit": {
+        "path": "core/tcl/scientific_execution_api_v1.tcl",
+        "line": 328,
+        "end_line": 409,
+        "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+        "symbol": "::GX::_scientificExecutionSubmit",
+        "arguments": "token callback tracked",
+        "body_sha256": "9e017217dfb850f136296f5c4d3691cebde9ae138cdbbb45aa99fa2bbd9973b3",
+        "function_sha256": "f3b895abf35dda94a30fd6eaa037fe5011c0179bc85ed3b3ebb0063e9c5df2c5",
+        "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+      },
+      "consumer_guard": "Only retained real current LOCAL nativeCanvas owner purposeflatten, exact provider viewer.scientific_image_inspector.processing/image_resource_files_v1/native_canvas_document_v1 after original complete leases, grants, edit, Session, Resource, Document/source, worker/runtime checks.",
+      "selector": "Existing interpreter-only _scriptJobAdmissionWorkspaceAccess selects read_only around the SAME immediate ordinary _scriptJobSubmitCore constructor; finally restores exact prior presence/value for success/throw. Remote and tracked return earlier; callback-empty and unrelated ordinary callers retain their original branch. No new request field, workerENV, tracked reroute, writer unlock or generic callback authority.",
+      "submission_constructor": {
+        "path": "core/tcl/script_job_api_v1.tcl",
+        "line": 467,
+        "end_line": 503,
+        "sha256": "e3218dec594cbba65d3e260a8a51e3687668e29addbd1ec37bb6957231c9eba8",
+        "symbol": "::GX::_scriptJobSubmission",
+        "arguments": "reference parameters options",
+        "body_sha256": "f3b638fddcc1931df1554d2a6ec128638e9b814846c26930629e5acdefbe592a",
+        "function_sha256": "5acb0b58f57cc1914780f6f89c21efc742cf0cfcfb11c51aab722db45f168f85",
+        "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE"
+      },
+      "preparer": {
+        "path": "core/tcl/script_job_request.tcl",
+        "line": 1,
+        "end_line": 249,
+        "sha256": "713852f89515b77964728a510cf0784f9f35b233d4e0bfa41695d4ec9717c2a6",
+        "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE"
+      },
+      "comment_scope": "Only approved auxiliary/retained LOCAL Canvas flatten and auxiliary/private LOCAL tracked Scientific/retained LOCAL Canvas flatten consumer enumeration. Same line counts; inverse restores whole11ca original. Pure text comparison, no Tcl evaluation.",
+      "unchanged_bootstrap": "Existing fixed --workspace-read-only argv validation and pipeline reader initialization try/finally executable bytes unchanged. Exact caller ENV presence/value restored before defaults/preparation/Supervisor/worker; no scientific/Resource/CAS guard bypass.",
+      "execution_qualification": "Only original source peer926d/source-qualified author boundary controls, explicitly inert Canvas postguard/launch leaves. Actual Flatten/historical5ccc cause/strict120wall remain UNKNOWN; no product runtime/Job/GUI/ABI/Bridge/controller acceptance."
+    }
+  },
+  "historical_before_origin_metadata_fix": {
+    "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+    "policy_sha256": "f8e43b3a9c2989aeddb5fcecc125ba5a17e28f683ec86785c9e3b2e146607004",
+    "qualification": "Actual SCI fcb source is immutable11ca; JobAPI/Request e321/7138 hashes are explicit UNAPPLIED comment-only postimages relative to source_context11ca, not files committed at11ca. Same-line-count exact inverse and all executable lines retained. b348/docread keys preserve origin while their legitimate currentrefs identify this proposed cut; historical proofs remain separate.",
+    "top_level_source_facet": {
+      "owner_symbol": null,
+      "definition_kind": "TOP_LEVEL_ORIGINAL_PREPARER_SCRIPT",
+      "source": {
+        "path": "core/tcl/script_job_request.tcl",
+        "line": 1,
+        "end_line": 249,
+        "sha256": "713852f89515b77964728a510cf0784f9f35b233d4e0bfa41695d4ec9717c2a6",
+        "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+        "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE"
+      },
+      "decision": "HOST_ONLY",
+      "reason": "Original fixed preparer captures tracked intent BEFORE preparation, strips only validated CORE transferlease, latches only trusted fixed Workspace readerargv then restores callerENV, and submits the same original envelope through admission_submit when tracked. It retains actual accepted Job on later cleanupdiagnostic; no caller requestfield/ENV/EOF becomes authority or retryproof. No publicoperation is introduced. Current0baf forwards actual private Docread return-option text only for nonempty trackedAdmission; overflow is bounded prefix text, not necessarily structured options. The original request formatter untracked failure remains three fields; broader Readable stderr diagnostics remain separate. The same fixed preparer flag is also selected by the retained original LOCAL nativeCanvas flatten ordinary callback owner after its real guards; only consumer comments change here, exact bootstrap/ENV executable bytes unchanged."
+    },
+    "source_preimage_sha256": "713852f89515b77964728a510cf0784f9f35b233d4e0bfa41695d4ec9717c2a6"
+  }
+}

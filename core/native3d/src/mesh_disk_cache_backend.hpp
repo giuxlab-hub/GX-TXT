@@ -31,7 +31,7 @@ std::string mesh_disk_cache_filename(const MeshDiskCacheKey& key);
  * Invalid so the caller can rebuild it. Unsafe symlinks/non-directory path
  * components are never followed. Output changes only on Hit.
  *
- * `max_payload_bytes==0` selects 1 GiB. This limits cache payload, not VTK's
+ * `max_payload_bytes==0` leaves the payload unbounded. This limits cache payload, not VTK's
  * peak memory. A caller must validate source SHA independently before lookup.
  */
 MeshDiskCacheLoad mesh_disk_cache_load(const char* root_utf8,
@@ -45,7 +45,7 @@ MeshDiskCacheLoad mesh_disk_cache_load(const char* root_utf8,
  * No process-global mutable cache state is used. */
 bool mesh_disk_cache_store(const char* root_utf8,const MeshDiskCacheKey& key,
                            const MeshData& mesh,std::string& error,
-                           uint64_t max_payload_bytes=0);
+                           uint64_t max_payload_bytes=0,bool synchronize=true);
 
 /* Validated, transactional derived scientific payload cache. The caller's
  * operation SHA must include the exact source fingerprint and all derivation
@@ -56,9 +56,9 @@ struct ScientificDiskCacheKey {
 };
 std::string scientific_disk_cache_filename(const ScientificDiskCacheKey& key);
 MeshDiskCacheLoad scientific_disk_cache_load(const char* root_utf8,
-    const ScientificDiskCacheKey& key,std::string& payload,std::string& error);
+    const ScientificDiskCacheKey& key,std::string& payload,std::string& error,uint64_t max_payload_bytes=0);
 bool scientific_disk_cache_store(const char* root_utf8,
-    const ScientificDiskCacheKey& key,const std::string& payload,std::string& error);
+    const ScientificDiskCacheKey& key,const std::string& payload,std::string& error,uint64_t max_payload_bytes=0);
 
 } // namespace gx3de_backend
 #endif

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:finite-policy-associations:v1",
+  "title": "P012 keyed finite execution policies proposal",
+  "type": "array",
+  "minItems": 0,
+  "maxItems": 256,
+  "items": {
+    "$ref": "#/$defs/Entry"
+  },
+  "$defs": {
+    "Entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "binder_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "policy": {
+          "$ref": "urn:gxtxt:p012:finite-index:v1"
+        }
+      },
+      "required": [
+        "policy_id",
+        "binder_id",
+        "policy"
+      ]
+    }
+  },
+  "$comment": "Replace C02 evaluation_policy.finite_policy with finite_policies. IDs and exact binder/body/range/count/order/source/work links require imperative admission. No implicit IDs or new evaluator."
+}

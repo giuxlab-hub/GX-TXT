@@ -6,9 +6,23 @@ static Tcl_Obj *layer_style_obj(Tcl_Interp *ip,const gx2d_layer_style *style){Tc
     return result;
 }
 static int layer_command(gx2d_scene *scene,Tcl_Interp *ip,const char *op,int argc,Tcl_Obj *const argv[]){gx2d_layer_style style={1,1,0,0,1};gx2d_id id=0,*ids;size_t count;gx2d_status code;Tcl_Obj *result,*v;
-    if(strcmp(op,"layer_list")==0){if(argc!=3)return fail(ip,"Usage: core layer_list scene");if(status(ip,gx2d_layer_ids(scene,NULL,0,&count))!=TCL_OK)return TCL_ERROR;if(count>4096)return fail(ip,"Layer list exceeds 4096");ids=(gx2d_id *)malloc((count?count:1)*sizeof(*ids));if(!ids)return fail(ip,"Out of memory");code=gx2d_layer_ids(scene,ids,count,&count);result=id_list_obj(ip,ids,count);free(ids);if(status(ip,code)!=TCL_OK)return TCL_ERROR;Tcl_SetObjResult(ip,result);return TCL_OK;}
+    if(strcmp(op,"layer_list")==0){
+        if(argc!=3)return fail(ip,"Usage: core layer_list scene");
+        if(status(ip,gx2d_layer_ids(scene,NULL,0,&count))!=TCL_OK)return TCL_ERROR;
+        if(count>INT_MAX||count>PTRDIFF_MAX/sizeof(*ids))return fail(ip,"Layer list is too large to represent");
+        ids=(gx2d_id *)malloc((count?count:1)*sizeof(*ids));
+        if(!ids)return fail(ip,"Out of memory");
+        code=gx2d_layer_ids(scene,ids,count,&count);
+        if(code!=GX2D_OK){free(ids);return status(ip,code);}
+        result=id_list_obj(ip,ids,count);
+        free(ids);Tcl_SetObjResult(ip,result);return TCL_OK;
+    }
     if(strcmp(op,"layer_create")==0||strcmp(op,"layer_update")==0){int offset=strcmp(op,"layer_create")==0?3:4;if(argc!=offset+1||(offset==4&&object_id(ip,argv[3],&id)!=TCL_OK))return fail(ip,"Usage: core layer_create scene properties | layer_update scene layer properties");if(offset==4&&status(ip,gx2d_get_layer(scene,id,&style))!=TCL_OK)return TCL_ERROR;
-#define LGET(key,read,member) if(Tcl_DictObjGet(ip,argv[offset],Tcl_NewStringObj(key,-1),&v)!=TCL_OK)return TCL_ERROR;if(v&&read(ip,v,&style.member)!=TCL_OK)return TCL_ERROR
+#define LGET(key,read,member) do { \
+        Tcl_Obj *field=Tcl_NewStringObj(key,-1);Tcl_IncrRefCount(field); \
+        int parsed=Tcl_DictObjGet(ip,argv[offset],field,&v);Tcl_DecrRefCount(field); \
+        if(parsed!=TCL_OK||(v&&read(ip,v,&style.member)!=TCL_OK))return TCL_ERROR; \
+    } while(0)
         LGET("visible",Tcl_GetBooleanFromObj,visible);LGET("selectable",Tcl_GetBooleanFromObj,selectable);LGET("locked",Tcl_GetBooleanFromObj,locked);LGET("order",Tcl_GetIntFromObj,order);LGET("opacity",Tcl_GetDoubleFromObj,opacity);
 #undef LGET
         code=offset==3?gx2d_add_layer(scene,&style,&id):gx2d_set_layer(scene,id,&style);if(status(ip,code)!=TCL_OK)return TCL_ERROR;
@@ -18,12 +32,19 @@ static int layer_command(gx2d_scene *scene,Tcl_Interp *ip,const char *op,int arg
     result=layer_style_obj(ip,&style);Tcl_DictObjPut(ip,result,Tcl_NewStringObj("id",-1),Tcl_NewWideIntObj((Tcl_WideInt)id));Tcl_SetObjResult(ip,result);return TCL_OK;
 }
 static int selection_refs_read(Tcl_Interp *ip,Tcl_Obj *input,gx2d_selection_ref **out,size_t *count){Tcl_Obj **items,*v;int n,i;gx2d_selection_ref *refs;
-    if(Tcl_ListObjGetElements(ip,input,&n,&items)!=TCL_OK||n<0||n>65536)return fail(ip,"Selection set requires 1..65536 member references");refs=(gx2d_selection_ref *)calloc((size_t)(n?n:1),sizeof(*refs));if(!refs)return fail(ip,"Out of memory");
-    for(i=0;i<n;++i){const char *kind;if(Tcl_DictObjGet(ip,items[i],Tcl_NewStringObj("kind",-1),&v)!=TCL_OK||!v)goto invalid;kind=Tcl_GetString(v);refs[i].kind=!strcmp(kind,"object")?GX2D_SELECTION_OBJECT:!strcmp(kind,"point")?GX2D_SELECTION_POINT:!strcmp(kind,"fragment")?GX2D_SELECTION_FRAGMENT:!strcmp(kind,"control")?GX2D_SELECTION_CONTROL:!strcmp(kind,"segment")?GX2D_SELECTION_SEGMENT:0;if(!refs[i].kind)goto invalid;
-        if(Tcl_DictObjGet(ip,items[i],Tcl_NewStringObj("id",-1),&v)!=TCL_OK||!v||object_id(ip,v,&refs[i].id)!=TCL_OK)goto invalid;
-        if(Tcl_DictObjGet(ip,items[i],Tcl_NewStringObj("index",-1),&v)!=TCL_OK)goto invalid;if(v&&index_arg(ip,v,&refs[i].index)!=TCL_OK)goto invalid;
-    }*out=refs;*count=(size_t)n;return TCL_OK;
-invalid:free(refs);return fail(ip,"Selection members require kind object/point/fragment, id, optional index");
+    if(Tcl_ListObjGetElements(ip,input,&n,&items)!=TCL_OK||n<0||(size_t)n>PTRDIFF_MAX/sizeof(*refs))return fail(ip,"Selection set requires a representable list of member references");
+    refs=calloc((size_t)(n?n:1),sizeof(*refs));if(!refs)return fail(ip,"Out of memory");
+    Tcl_Obj *kindKey=Tcl_NewStringObj("kind",-1),*idKey=Tcl_NewStringObj("id",-1),*indexKey=Tcl_NewStringObj("index",-1);
+    Tcl_IncrRefCount(kindKey);Tcl_IncrRefCount(idKey);Tcl_IncrRefCount(indexKey);
+    for(i=0;i<n;++i){const char *kind;if(Tcl_DictObjGet(ip,items[i],kindKey,&v)!=TCL_OK||!v)goto invalid;kind=Tcl_GetString(v);refs[i].kind=!strcmp(kind,"object")?GX2D_SELECTION_OBJECT:!strcmp(kind,"point")?GX2D_SELECTION_POINT:!strcmp(kind,"fragment")?GX2D_SELECTION_FRAGMENT:!strcmp(kind,"control")?GX2D_SELECTION_CONTROL:!strcmp(kind,"segment")?GX2D_SELECTION_SEGMENT:0;if(!refs[i].kind)goto invalid;
+        if(Tcl_DictObjGet(ip,items[i],idKey,&v)!=TCL_OK||!v||object_id(ip,v,&refs[i].id)!=TCL_OK)goto invalid;
+        if(Tcl_DictObjGet(ip,items[i],indexKey,&v)!=TCL_OK)goto invalid;if(v&&index_arg(ip,v,&refs[i].index)!=TCL_OK)goto invalid;
+    }
+    Tcl_DecrRefCount(kindKey);Tcl_DecrRefCount(idKey);Tcl_DecrRefCount(indexKey);
+    *out=refs;*count=(size_t)n;return TCL_OK;
+invalid:
+    Tcl_DecrRefCount(kindKey);Tcl_DecrRefCount(idKey);Tcl_DecrRefCount(indexKey);
+    free(refs);return fail(ip,"Selection members require kind object/point/fragment, id, optional index");
 }
 static Tcl_Obj *selection_ref_obj(Tcl_Interp *ip,gx2d_selection_ref ref){
     const char *names[]={"invalid","object","point","fragment","control","segment"};Tcl_Obj *result=Tcl_NewDictObj();
@@ -57,7 +78,7 @@ static int semantic_selection_command(gx2d_scene *scene,Tcl_Interp *ip,const cha
         if(status(ip,code)!=TCL_OK)return TCL_ERROR;Tcl_SetObjResult(ip,selection_ref_obj(ip,ref));return TCL_OK;
     }
     size_t maximum;
-    if(index_arg(ip,argv[5],&maximum)!=TCL_OK||maximum>65536||point_list(ip,argv[4],&vertices,&count)!=TCL_OK){free(ids);return fail(ip,"Selection region maximum must be 0..65536");}
+    if(index_arg(ip,argv[5],&maximum)!=TCL_OK||maximum>INT_MAX||maximum>PTRDIFF_MAX/sizeof(*refs)||point_list(ip,argv[4],&vertices,&count)!=TCL_OK){free(ids);return fail(ip,"Selection region requires a representable maximum and a world polygon");}
     refs=malloc((maximum?maximum:1)*sizeof(*refs));if(!refs){free(ids);free(vertices);return fail(ip,"Out of memory");}
     code=gx2d_selection_polygon_target(scene,ids,n,vertices,count,target,refs,maximum,&count);free(ids);free(vertices);
     result=Tcl_NewListObj(0,NULL);if(code==GX2D_OK)for(i=0;i<count;++i)Tcl_ListObjAppendElement(ip,result,selection_ref_obj(ip,refs[i]));free(refs);

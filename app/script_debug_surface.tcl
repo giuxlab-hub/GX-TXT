@@ -11,9 +11,9 @@ proc ::GX::scriptDebugOpen {editor language} {
     set state($p,editor) $editor;set state($p,language) $language
     if {[catch {scriptJobDebugCapabilities $language} capabilities]} {set capabilities [dict create controls {} pause_supported 0 pause_reason $capabilities]}
     set state($p,capabilities) $capabilities
-    set state($p,job) {};set state($p,timer) {};set state($p,uiTimer) {}
+    set state($p,job) {};set state($p,timer) {};set state($p,uiTimer) {};set state($p,lockedSources) {}
     set state($p,contextChanged) 0
-    set state($p,token) [scriptWorkspaceSessionToken];set state($p,phase) IDLE
+    set state($p,token) [scriptWorkspaceSessionToken];set state($p,phase) IDLE;set state($p,jobState) {}
     set state($p,status) {IDLE — save a Session script to debug its immutable snapshot.}
     ttk::frame $p.controls
     foreach {name label operation glyph} {
@@ -154,14 +154,26 @@ proc ::GX::_scriptDebugCallback {p epoch operation response} {
         default {error {Unknown Debug client callback}}
     }
 }
+proc ::GX::_scriptDebugActive {p} {
+    variable ::GX::ScriptDebug::state
+    return [expr {$state($p,phase) in {STARTING RUNNING PAUSED CONTINUING EXCEPTION} ||
+        ([info exists state($p,jobState)] && $state($p,jobState) in {QUEUED PREPARING RUNNING FINALIZING})}]
+}
 proc ::GX::scriptDebugUiUpdate {p} {
     variable ::GX::ScriptDebug::state
     if {![winfo exists $p]} return
     set reason [scriptDebugReady $p];set phase $state($p,phase)
     if {[info exists state($p,source)] && [winfo exists $state($p,source)] && ![_scriptDebugSourceMatches $p]} {sourceSurfaceLocation $state($p,source) 0}
-    set active [expr {$phase in {STARTING RUNNING PAUSED CONTINUING EXCEPTION}}]
+    set active [_scriptDebugActive $p]
     set ns [scriptDebugEditor $p];upvar #0 ${ns}::ui ui
-    sourceSurfaceBreakpoints $ui(text) [expr {$active ? {lock} : {unlock}}]
+    if {$active} {
+        sourceSurfaceBreakpoints $ui(text) lock
+        dict set state($p,lockedSources) $ui(text) [winfo id $ui(text)]
+    } else {
+        _scriptDebugUnlockSources $state($p,lockedSources)
+        set state($p,lockedSources) {}
+        sourceSurfaceBreakpoints $ui(text) unlock
+    }
     foreach name {enable disable remove clear} {$p.book.breakpoints.actions.$name state [expr {$active ? {disabled} : {!disabled}}]}
     foreach name {start continue pause stop into over out breakpoint clear} {
         switch -- $name {
@@ -218,7 +230,7 @@ proc ::GX::scriptDebugAction {p operation} {
             set metadata [scriptRegistryDescribe $ui(currentId)]
             if {[dict get $metadata sha256] ne $ui(currentSha)} {error {Registered source changed; reload the editor}}
             incr state($p,submission)
-            set state($p,job) {}
+            set state($p,job) {};set state($p,jobState) {}
             set state($p,sha) $ui(currentSha);set state($p,source) $ui(text)
             set state($p,reference) $ui(currentId);set state($p,sourceWidget) [winfo id $ui(text)]
             unset -nocomplain state($p,observation) state($p,exceptionShown)
@@ -260,6 +272,7 @@ proc ::GX::scriptDebugPolled {p response} {
     if {![dict get $response ok]} {set state($p,status) [dict get $response error]
     } else {
         set debug [dict get $response result];set state($p,observation) $debug
+        set state($p,jobState) [datasetPublicationV2DictDefault $debug job_state {}]
         set status [dict get $debug state];set state($p,status) "$status — $state($p,job)"
         set hasException [expr {[dict exists $debug exception message] && $status in {PAUSED FAILED}}]
         if {$hasException} {
@@ -307,7 +320,7 @@ proc ::GX::scriptDebugPolled {p response} {
             }
         } else {sourceSurfaceLocation $state($p,source) 0;$stack delete [$stack children {}];$variables delete [$variables children {}]}
         scriptDebugUiUpdate $p
-        if {$status in {COMPLETED FAILED CANCELLED INTERRUPTED}} {return}
+        if {$status in {COMPLETED FAILED CANCELLED INTERRUPTED} && ![_scriptDebugActive $p]} {return}
     }
     set state($p,timer) [after 350 [list ::GX::scriptDebugPoll $p]]
 }
@@ -323,20 +336,67 @@ proc ::GX::scriptDebugFrame {p} {
     set ns [scriptDebugEditor $p]
     scriptJobAsync [scriptJobCommand debug_control $::GX::ScriptDebug::state($p,job) frame $::GX::ScriptDebug::state($p,sha) $index] {} [list ::GX::_scriptDebugCallback $p [_scriptDebugEpoch $p] controlled]
 }
+proc ::GX::_scriptDebugUnlockSources {sources {retiredOwner {}}} {
+    dict for {source identity} $sources {
+        if {[winfo exists $source] && [winfo id $source] eq $identity} {
+            # A late cancellation callback must not unlock a surface already
+            # adopted by a newer live Debug pane or submission.
+            set held 0
+            foreach key [array names ::GX::ScriptDebug::state *,lockedSources] {
+                set owner [string range $key 0 end-[string length ,lockedSources]]
+                if {[list $owner $::GX::ScriptDebug::state($owner,incarnation)] eq $retiredOwner} continue
+                if {[_scriptDebugActive $owner] && [dict exists $::GX::ScriptDebug::state($key) $source] &&
+                    [dict get $::GX::ScriptDebug::state($key) $source] eq $identity} {set held 1;break}
+            }
+            if {$held} continue
+            sourceSurfaceBreakpoints $source unlock
+            sourceSurfaceLocation $source 0
+        }
+    }
+}
+proc ::GX::_scriptDebugRetiredLocksPoll {job sources deadline} {
+    if {[clock milliseconds]>$deadline} {
+        puts stderr {Debugger cancellation could not be confirmed terminal; its Source breakpoint locks remain protected.}
+        return
+    }
+    scriptJobAsync [scriptJobCommand describe $job] {} [list ::GX::_scriptDebugRetiredLocksObserved $job $sources $deadline] \
+        {timeout_ms 5000 max_bytes 1048576 ui_lifetime 1 label {Retire closed debugger breakpoint locks}}
+}
+proc ::GX::_scriptDebugRetiredLocksObserved {job sources deadline response} {
+    if {[dict get $response ok] && [dict get $response result state] in {COMPLETED FAILED CANCELLED INTERRUPTED}} {
+        _scriptDebugUnlockSources $sources
+        return
+    }
+    after 350 [list ::GX::_scriptDebugRetiredLocksPoll $job $sources $deadline]
+}
 proc ::GX::scriptDebugDestroyed {p actual} {
     if {$actual ne $p} return
     variable ::GX::ScriptDebug::state
     if {[info exists state($p,uiTimer)] && $state($p,uiTimer) ne {}} {after cancel $state($p,uiTimer)}
     if {[info exists state($p,timer)] && $state($p,timer) ne {}} {after cancel $state($p,timer)}
-    if {[info exists state($p,job)] && $state($p,job) ne {}} {catch {set job [scriptJobDescribe $state($p,job)];if {[dict get $job state] in {QUEUED PREPARING RUNNING FINALIZING}} {scriptJobCancel $state($p,job)}}}
-    if {[info exists state($p,source)] && [winfo exists $state($p,source)]} {sourceSurfaceBreakpoints $state($p,source) unlock;sourceSurfaceLocation $state($p,source) 0}
+    set terminal 1
+    if {[info exists state($p,job)] && $state($p,job) ne {}} {
+        set terminal 0
+        if {![catch {set job [scriptJobDescribe $state($p,job)]}]} {
+            set terminal [expr {[dict get $job state] in {COMPLETED FAILED CANCELLED INTERRUPTED}}]
+            if {!$terminal} {catch {scriptJobCancel $state($p,job)}}
+        }
+    }
+    # Each visited Project file has its own Source Surface. Retire the exact
+    # widget generations locked by this pane, not just its last active file.
+    set sources $state($p,lockedSources)
+    if {$terminal} {_scriptDebugUnlockSources $sources [list $p $state($p,incarnation)]
+    } elseif {$sources ne {}} {
+        _scriptDebugRetiredLocksPoll $state($p,job) $sources [expr {[clock milliseconds]+30000}]
+    }
+    if {[info exists state($p,source)] && [winfo exists $state($p,source)]} {sourceSurfaceLocation $state($p,source) 0}
     array unset state $p,*
 }
 
 proc ::GX::scriptDebugPrepareEditorClose {editor} {
     set p $editor.p.debug
     if {![winfo exists $p]} {return 1}
-    if {$::GX::ScriptDebug::state($p,phase) in {STARTING RUNNING PAUSED CONTINUING EXCEPTION}} {
+    if {[_scriptDebugActive $p]} {
         set answer [tk_messageBox -parent $editor -type okcancel -default cancel -icon question -title {Stop the owned Debug Job?} -message {Closing cancels this editor's managed Debug Job. Choose OK to stop it and close, or Cancel to keep inspecting it. Hiding the debugger with View keeps the Job managed.}]
         if {$answer ne {ok}} {return 0}
     }

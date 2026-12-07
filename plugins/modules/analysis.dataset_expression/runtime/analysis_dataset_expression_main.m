@@ -1,7 +1,7 @@
 function analysis_dataset_expression_main(args,framework_root)
 % Controlled Dataset expression with stable bindings and public services.
 % SPDX-License-Identifier: GPL-3.0-or-later
-  module_id='analysis.dataset_expression';version='1.0.1';
+  module_id='analysis.dataset_expression';version='1.0.4';
   config_path=argument(args,'--config','');
   if(isempty(config_path)),error('%s: --config is required',module_id);endif
   cfg=gxtxt_ini_read(config_path);
@@ -14,6 +14,12 @@ function analysis_dataset_expression_main(args,framework_root)
   P=struct();opened=false;
   gxtxt_progress_start('prepare','Preparing Dataset expression','indeterminate');
   try
+    encoded_revision=gxtxt_ini_get(cfg,'analysis_source.primary.revision_base64','');
+    if(isempty(encoded_revision))
+      error('%s: source revision is missing. Prepare the analysis again in the current Session.',module_id);
+    endif
+    source_revision=gxtxt_table_stream_v3_decode(encoded_revision);
+    coordinate_id=strtrim(gxtxt_ini_get(cfg,'config.output_coordinate_variable',''));
     definition_file=strtrim(gxtxt_ini_get(cfg,'config.definition_file',''));
     if(!isempty(definition_file))
       if(!is_absolute(definition_file)),definition_file=fullfile(session,definition_file);endif
@@ -24,6 +30,7 @@ function analysis_dataset_expression_main(args,framework_root)
       endif
       expr=strtrim(gxtxt_ini_get(def,'definition.expression',''));
       bindings=read_bindings(def,'binding');
+      if(isempty(coordinate_id)),coordinate_id=strtrim(gxtxt_ini_get(def,'definition.output_coordinate_variable',''));endif
     else
       expr=strtrim(gxtxt_ini_get(cfg,'config.expression',''));
       bindings=read_bindings(cfg,'repeatable_config.bindings');
@@ -80,6 +87,7 @@ function analysis_dataset_expression_main(args,framework_root)
     else
       matrix=[];source_rows=[];
     endif
+    resolved_scalars={};
     for i=1:numel(bindings)
       b=bindings(i);if(!any(strcmp(symbols,b.symbol))),continue;endif
       switch(b.kind)
@@ -107,6 +115,16 @@ function analysis_dataset_expression_main(args,framework_root)
         otherwise
           error('%s: unsupported binding kind for %s',module_id,b.symbol);
       endswitch
+      if(!strcmp(b.kind,'series'))
+        entry=struct('symbol',b.symbol,'kind',b.kind,'value',sprintf('%.17g',value),'unit',b.unit);
+        if(strcmp(b.kind,'metadata'))
+          entry.metadata_key=b.metadata_key;
+          entry.source_text=raw;
+        elseif(strcmp(b.kind,'literal'))
+          entry.source_text=b.literal;
+        endif
+        resolved_scalars{end+1}=entry;
+      endif
       series.(b.symbol)=value;units.(b.symbol)=b.unit;
     endfor
     gxtxt_progress_stage('compute','Evaluating controlled numerical expression','indeterminate');
@@ -121,28 +139,50 @@ function analysis_dataset_expression_main(args,framework_root)
     else
       error('%s: expression result shape does not match selected Dataset rows',module_id);
     endif
+    coordinate=struct();
+    if(!isempty(coordinate_id))
+      if(!strcmp(result_kind,'series')),error('%s: retained coordinate requires a genuine multirow series result; scalar expansion is unavailable',module_id);endif
+      coordinate=gxtxt_expression_coordinate_v1(cfg,coordinate_id,source_rows,output_vid);
+      coordinate_id=coordinate.variable_id;
+      if(!any(strcmp(used_ids,coordinate_id))),used_ids{end+1}=coordinate_id;endif
+    endif
     gxtxt_progress_stage('publish','Publishing derived Dataset','indeterminate');
-    opts=struct('storage','auto','replace_owned',true,'producer_version',version, ...
+    opts=struct('storage','auto','replace_owned',false,'producer_version',version, ...
       'source','GX-TXT Dataset Expression', ...
       'provenance',sprintf('%s %s; source=%s; variables=%s; selection=%s; expression=%s',module_id,version,source_id,strjoin(used_ids,';'),selection_id(selection),expr), ...
       'notes','Controlled expression with stable source bindings and strict Unit Registry validation.');
     opts.source_dataset_ids={source_id};opts.source_variable_ids=used_ids;
+    opts.expected_source_revisions={source_id,source_revision};
+    if(!isempty(coordinate_id))
+      opts.provenance=[opts.provenance '; coordinate=' coordinate_id '; coordinate_source_revision_sha256=' hash('sha256',source_revision)];
+      opts.notes=[opts.notes ' Coordinate and values use the same prepared source revision at publication.'];
+    endif
+    definition_text=render_definition(source_id,expr,bindings,symbols,result_unit,coordinate_id);
+    summary_text=render_summary(source_id,output_id,output_vid,expr,result_unit,selection,result_kind,published_rows,used_ids,version);
+    report_text=render_report(source_id,output_id,output_vid,expr,result_unit,selection,result_kind,published_rows,bindings,symbols);
+    report_text=[report_text sprintf('\nresolved_scalar_bindings_json=%s\n',jsonencode(resolved_scalars))];
+    opts.notes=gxtxt_expression_provenance_v1(opts.notes,definition_text,report_text,summary_text,source_id,used_ids,selection,source_rows,output_id,output_vid,version,source_revision);
     P=gxtxt_publication_v2_open(session,module_id,output_id,'table.generic',opts);opened=true;
+    P=gxtxt_publication_v2_stage_reports(P,outdir);
+    write_staged(P.report_stage,'expression_definition.ini',definition_text);
+    write_staged(P.report_stage,'expression_summary.ini',summary_text);
+    write_staged(P.report_stage,'expression_report.txt',report_text);
+    write_staged(P.report_stage,'automatic_graphs.ini',sprintf('[automatic_graphs]\ncount=0\nprovider=plot.dataset\n'));
     P=gxtxt_publication_v2_declare_dimension(P,'row',0,true);
     if(strcmp(result_kind,'series'))
       P=gxtxt_publication_v2_declare_variable(P,'source_row',struct('dtype','int64','dimension_ids','row','name','Original one-based source row','unit','','semantic_role','index'));
     endif
-    P=gxtxt_publication_v2_declare_variable(P,output_vid,struct('dtype','float64','dimension_ids','row','name',output_vid,'unit',result_unit,'semantic_role','derived'));
+    result_schema=struct('dtype','float64','dimension_ids','row','name',output_vid,'unit',result_unit,'semantic_role','derived');
+    if(!isempty(coordinate_id))
+      P=gxtxt_publication_v2_declare_variable(P,coordinate_id,coordinate.schema);
+      result_schema.coordinate_variable_ids=coordinate_id;
+    endif
+    P=gxtxt_publication_v2_declare_variable(P,output_vid,result_schema);
     if(strcmp(result_kind,'series')),items={'source_row',int64(source_rows);output_vid,result};
     else items={output_vid,result};endif
+    if(!isempty(coordinate_id)),items(end+1,:)={coordinate_id,coordinate.values};endif
     P=gxtxt_publication_v2_append(P,'row',items);
     [P,published]=gxtxt_publication_v2_finalize(P);opened=false;
-    write_definition(fullfile(outdir,'expression_definition.ini'),source_id,expr,bindings,symbols,result_unit);
-    write_summary(fullfile(outdir,'expression_summary.ini'),source_id,output_id,output_vid,expr,result_unit,selection,result_kind,published_rows,used_ids);
-    write_report(fullfile(outdir,'expression_report.txt'),source_id,output_id,output_vid,expr,result_unit,selection,result_kind,published_rows,bindings,symbols);
-    fid=fopen(fullfile(outdir,'automatic_graphs.ini'),'w');
-    if(fid<0),error('%s: cannot write graph manifest',module_id);endif
-    fprintf(fid,'[automatic_graphs]\ncount=0\nprovider=plot.dataset\n');fclose(fid);
     gxtxt_progress_complete('done',sprintf('Published %s result with %d row(s)',result_kind,published_rows));
     fprintf('[%s] source=%s output=%s kind=%s rows=%d\n',module_id,source_id,output_id,result_kind,published_rows);
   catch err
@@ -219,43 +259,48 @@ endfunction
 function id=selection_id(selection)
   id='none';if(isfield(selection,'enabled')&&selection.enabled&&isfield(selection,'id')),id=selection.id;endif
 endfunction
-function write_definition(path,source_id,expr,bindings,symbols,result_unit)
-  fid=fopen(path,'w');if(fid<0),error('analysis.dataset_expression: cannot save definition');endif
-  unwind_protect
-    fprintf(fid,'[definition]\napi_version=1\nsource_dataset_id=%s\nexpression=%s\nresult_unit=%s\n',safe(source_id),safe(expr),safe(result_unit));
-    ids={};for i=1:numel(bindings),if(any(strcmp(symbols,bindings(i).symbol))),ids{end+1}=sprintf('b%03d',numel(ids)+1);endif,endfor
-    fprintf(fid,'\n[binding]\nrows=%s\n',strjoin(ids,';'));
-    n=0;
-    for i=1:numel(bindings)
-      b=bindings(i);if(!any(strcmp(symbols,b.symbol))),continue;endif;n+=1;
-      fprintf(fid,'\n[binding.%s]\n',ids{n});
-      for field={'symbol','kind','variable','variable_id','literal','metadata_key','source_row','aggregate','unit'}
-        key=field{1};fprintf(fid,'%s=%s\n',key,safe(b.(key)));
-      endfor
+function text=render_definition(source_id,expr,bindings,symbols,result_unit,coordinate_id)
+  text=sprintf('[definition]\napi_version=1\nsource_dataset_id=%s\nexpression=%s\nresult_unit=%s\n',safe(source_id),safe(expr),safe(result_unit));
+  if(!isempty(coordinate_id))
+    text=[text sprintf('output_coordinate_variable=%s\n',safe(coordinate_id))];
+  endif
+  used=bindings(ismember({bindings.symbol},symbols));
+  ids=arrayfun(@(i) sprintf('b%03d',i),1:numel(used),'UniformOutput',false);
+  text=[text sprintf('\n[binding]\nrows=%s\n',strjoin(ids,';'))];
+  for i=1:numel(used)
+    text=[text sprintf('\n[binding.%s]\n',ids{i})];
+    for field={'symbol','kind','variable','variable_id','literal','metadata_key','source_row','aggregate','unit'}
+      key=field{1};
+      text=[text sprintf('%s=%s\n',key,safe(used(i).(key)))];
     endfor
-  unwind_protect_cleanup
-    fclose(fid);
-  end_unwind_protect
+  endfor
 endfunction
-function write_summary(path,source_id,output_id,output_vid,expr,unit,selection,kind,n,used_ids)
-  fid=fopen(path,'w');if(fid<0),error('analysis.dataset_expression: cannot write summary');endif
-  unwind_protect
-    fprintf(fid,'[meta]\nmodule_id=analysis.dataset_expression\nmodule_version=1.0.1\napi=NUMERIC_API_v1\n');
-    fprintf(fid,'\n[source]\ndataset_id=%s\nvariable_ids=%s\nselection_id=%s\n',safe(source_id),safe(strjoin(used_ids,';')),safe(selection_id(selection)));
-    fprintf(fid,'\n[calculation]\nexpression=%s\nresult_kind=%s\nresult_unit=%s\n',safe(expr),kind,safe(unit));
-    fprintf(fid,'\n[output]\ndataset_id=%s\nvariable_id=%s\nrows=%d\n',safe(output_id),safe(output_vid),n);
-  unwind_protect_cleanup
-    fclose(fid);
-  end_unwind_protect
+function text=render_summary(source_id,output_id,output_vid,expr,unit,selection,kind,n,used_ids,version)
+  text=sprintf(['[meta]\nmodule_id=analysis.dataset_expression\nmodule_version=%s\napi=NUMERIC_API_v1\n' ...
+    '\n[source]\ndataset_id=%s\nvariable_ids=%s\nselection_id=%s\n' ...
+    '\n[calculation]\nexpression=%s\nresult_kind=%s\nresult_unit=%s\n' ...
+    '\n[output]\ndataset_id=%s\nvariable_id=%s\nrows=%d\n'], ...
+    version,safe(source_id),safe(strjoin(used_ids,';')),safe(selection_id(selection)),safe(expr),kind,safe(unit),safe(output_id),safe(output_vid),n);
 endfunction
-function write_report(path,source_id,output_id,output_vid,expr,unit,selection,kind,n,bindings,symbols)
-  fid=fopen(path,'w');if(fid<0),error('analysis.dataset_expression: cannot write report');endif
+function text=render_report(source_id,output_id,output_vid,expr,unit,selection,kind,n,bindings,symbols)
+  text=sprintf(['GX-TXT Dataset Expression\nSource Dataset: %s\nSelection: %s\nExpression: %s\nOutput: %s / %s (%s)\n' ...
+    'Result: %s, %d row(s)\n\nSymbol | Kind | Stable variable ID | Unit\n'], ...
+    safe(source_id),safe(selection_id(selection)),safe(expr),safe(output_id),safe(output_vid),safe(unit),kind,n);
+  for i=1:numel(bindings)
+    b=bindings(i);
+    if(any(strcmp(symbols,b.symbol)))
+      text=[text sprintf('%s | %s | %s | %s\n',b.symbol,b.kind,b.variable_id,b.unit)];
+    endif
+  endfor
+endfunction
+function write_staged(directory,name,text)
+  path=fullfile(directory,name);
+  fid=fopen(path,'wb');
+  if(fid<0),error('GXTXT:ExpressionReport','Cannot stage %s',name);endif
   unwind_protect
-    fprintf(fid,'GX-TXT Dataset Expression\nSource Dataset: %s\nSelection: %s\nExpression: %s\nOutput: %s / %s (%s)\nResult: %s, %d row(s)\n',safe(source_id),safe(selection_id(selection)),safe(expr),safe(output_id),safe(output_vid),safe(unit),kind,n);
-    fprintf(fid,'\nSymbol | Kind | Stable variable ID | Unit\n');
-    for i=1:numel(bindings),b=bindings(i);if(any(strcmp(symbols,b.symbol))),fprintf(fid,'%s | %s | %s | %s\n',b.symbol,b.kind,b.variable_id,b.unit);endif,endfor
+    if(fwrite(fid,uint8(text),'uint8')!=numel(text)),error('GXTXT:ExpressionReport','Incomplete write for %s',name);endif
   unwind_protect_cleanup
-    fclose(fid);
+    if(fclose(fid)!=0),error('GXTXT:ExpressionReport','Cannot close %s',name);endif
   end_unwind_protect
 endfunction
 function out=safe(value)

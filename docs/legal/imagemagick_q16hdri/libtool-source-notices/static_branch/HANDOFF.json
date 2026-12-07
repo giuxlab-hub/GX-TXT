@@ -1,0 +1,28 @@
+{
+  "scope": "BOUNDED_STATIC_SOURCE_ELF_REVIEW_NOT_RUNTIME_ADMISSION",
+  "conclusion": "EXACT_ELF_ARCHIVE_PATH_NOOP_DEPENDENCIES; equivalent to !defined LTDL_DLOPEN_DEPLIBS implementation",
+  "elf_sha256": "b1c24cddbf2709e4c9b83a74aba40635629805bfb452b7fe074860e0c7b3357d",
+  "report": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/ltdl_static_branch01/REPORT.md",
+    "sha256": "1183b5d3b1f5825d94f1b5a37e29d34165d62ffea0af5e41c1de83a87c1c83aa"
+  },
+  "receipt": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/ltdl_static_branch01/evidence02/RECEIPT.json",
+    "sha256": "74672667c86275a55f62fbfc1a79eed4f5bfb75a1b75639598e45410f18882c3"
+  },
+  "manifest": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/ltdl_static_branch01/EVIDENCE_MANIFEST.json",
+    "sha256": "375bdc9c8f73db6add17d8d2ea7a357a0d72f4d990e5387e1384f81667ae1fc9",
+    "files": 26
+  },
+  "no_library_engine_execution": true,
+  "no_product_candidate_source_mutation": true,
+  "generated_macro_value_itself": "NOT_OBSERVED; actual compiled behavior proven",
+  "capacity": {
+    "model": "gpt-6.1-sol",
+    "effort": "high",
+    "descendants": 0,
+    "backend_telemetry": "unavailable",
+    "stall": false
+  }
+}

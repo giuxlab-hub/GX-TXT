@@ -1,0 +1,133 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "cancel",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Calls moduleAnalysisCancel with the fixed Statistical Viewer caller. That owner must match the actual process-local targetedAnalysisActive run before stopAnalysis can cancel the live queue; a worker cannot own or stop another host process Standard Analysis invocation through a serialized run ID.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::cancel",
+      "owner_signature": "module run",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+        "line": 17,
+        "end_line": 17,
+        "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+        "body_sha256": "4e4b877e7020fd98927a982b22557d610937c3ec5af89ca4da7555a60647b05b"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/single_analysis_module_api_v1.tcl",
+          "line": 148,
+          "end_line": 154,
+          "sha256": "716275ede5835d1ee07b0b5587bd55ac23aa1612f196b04a25aedcf0a3d7e894",
+          "body_sha256": "6492992e46aa7973040a13226141a77f3d8e1c9c02b1d7e990cf07ecb129babe",
+          "symbol": "::GX::moduleAnalysisCancel"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "handlers",
+      "provider_version": "1.0.1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The zero-argument original ::GX::StatisticalAnalysisViewer::handlers constructs the fixed action IDs initialize, source_changed, method_changed, run, cancel, inspect, preview, plot, settings as a dictionary whose values contain the literal command STRING ::GX::StatisticalAnalysisViewer::action. The already registered STATISTICAL_ANALYSIS_VIEWER_API_v1@1/viewer.statistical_analysis/handlers calls this exact owner and returns its complete normalized metadata dictionary. This method does not invoke action, create or look up a widget/window, bind an event or require a live GUI receiver. Returning a command string grants no callback, Tcl dispatch or scientific execution authority.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::handlers",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+        "line": 19,
+        "end_line": 19,
+        "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+        "body_sha256": "11159fa7edc52867a6b00ef702d9c55ac3ee1d5e79ec62e6aced0862479ac88c"
+      },
+      "source_references": [],
+      "guarded_public_alternative": {
+        "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.statistical_analysis",
+        "operation": "handlers",
+        "arguments": [],
+        "result_contract": "Complete fixed action-ID dictionary with nested command string metadata; no callable/callback authority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.statistical_analysis/api/script_bridge_binding.py",
+          "line": 24,
+          "end_line": 65,
+          "sha256": "baeb98b9be55ee36d173a8051be3ca00dbca94a82468e60df6af085feabc1a64",
+          "symbol": "invoke"
+        }
+      },
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source_contract_qualification": "Source-proven existing zero-argument inert metadata route. Existing module activation, registration, arity checks, complete result conversion and all action/scientific dispatch bodies remain unchanged. This correction adds no endpoint, invocation authority, capability or runtime proof."
+    },
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "status",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Calls moduleAnalysisStatus with the fixed Statistical Viewer caller. That owner reads the native host receipt and treats a RUNNING invocation as INTERRUPTED when its targetedAnalysisActive record is absent in the current process. A separate worker therefore cannot faithfully query another admitting process through this exact interface.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::status",
+      "owner_signature": "module run",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+        "line": 15,
+        "end_line": 15,
+        "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+        "body_sha256": "609032df8c9695d9158774c04ad1cb9ed95056749b1577e9f31cfc64a97d2223"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/single_analysis_module_api_v1.tcl",
+          "line": 139,
+          "end_line": 147,
+          "sha256": "716275ede5835d1ee07b0b5587bd55ac23aa1612f196b04a25aedcf0a3d7e894",
+          "body_sha256": "c7aa5b8ae69ad6005ccc9bedce12fb525217d21db3e96ec98ab9ca748471f180",
+          "symbol": "::GX::moduleAnalysisStatus"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "submit",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Calls moduleAnalysisSubmit with the fixed Statistical Viewer caller. That owner admits into its process-local Standard Analysis queue (analysisPipe/targetedAnalysisActive), attaches after/fileevent/GUI progress and returns host receipt/output paths; an isolated worker process cannot acquire or drive the admitting queue lifetime.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::submit",
+      "owner_signature": "module request",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+        "line": 13,
+        "end_line": 13,
+        "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+        "body_sha256": "83b3b0f15db9eb1c3fe7124f824ddecd595ab041a1753eae8d40083a42ed1214"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/single_analysis_module_api_v1.tcl",
+          "line": 60,
+          "end_line": 138,
+          "sha256": "716275ede5835d1ee07b0b5587bd55ac23aa1612f196b04a25aedcf0a3d7e894",
+          "body_sha256": "83cadbd0e2d347a4c015753688758af3ba4e60f617bdd3897eef298d809efb7d",
+          "symbol": "::GX::moduleAnalysisSubmit"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

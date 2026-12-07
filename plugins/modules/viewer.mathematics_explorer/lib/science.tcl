@@ -1,4 +1,6 @@
 # GX-TXT Mathematics Explorer — validation, authorized service adapters and state
+# Script Bridge operation policy: science.script_bridge_policy.json
+# Exact operation policies below are source evidence; runtime admission remains with the shared registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::MathematicsExplorer {}
 
@@ -62,9 +64,16 @@ proc ::GX::MathematicsExplorer::validateState {state} {
         if {[dict get $fn preset] ni [dict keys [presets]]} {error "Invalid preset for function $index."}
         set label [dict get $fn label]
         if {[string length $label] > 72 || [regexp {[\r\n\t]} $label]} {error "Invalid function label."}
-        parseExpression [dict get $fn expression]
+        set expression [dict get $fn expression]
+        if {[::GX::MathematicsExplorer::ElementaryEditor::requested $expression]} {
+            set expression [::GX::MathematicsExplorer::ElementaryEditor::expand $expression [dict get $state symbol_units] {}]
+            dict set fn expression $expression
+            lset functions [expr {$index-1}] $fn
+        }
+        parseExpression $expression
         if {[dict get $fn enabled]} {incr active}
     }
+    dict set state functions $functions
     if {$active == 0} {error "Select at least one function."}
     if {[dict get $state derivative] && ![dict get [lindex $functions 0] enabled]} {
         error "Numerical differentiation requires Function 1 to be enabled."
@@ -90,6 +99,9 @@ proc ::GX::MathematicsExplorer::_numericValues {result} {
     return $values
 }
 proc ::GX::MathematicsExplorer::evaluateExpression {expression x parameters units outputUnit} {
+    if {[::GX::MathematicsExplorer::ElementaryEditor::requested $expression]} {
+        set expression [::GX::MathematicsExplorer::ElementaryEditor::expand $expression $units {}]
+    }
     set symbols [dict create x [::GX::ScientificTransportv1::array [list [llength $x] 1] $x]]
     dict for {id value} $parameters {dict set symbols $id [::GX::ScientificTransportv1::array {1 1} [list $value]]}
     set unitNodes {};dict for {id unit} $units {dict set unitNodes $id [::GX::ScientificTransportv1::text $unit]}
@@ -138,7 +150,14 @@ proc ::GX::MathematicsExplorer::nativeModel {state computed} {
         native_presentation [dict create schema GXTXT_NATIVE_GRAPH_PRESENTATION_v1 graphics {} layout {layout_auto 1} legend {placement inside}]]
 }
 proc ::GX::MathematicsExplorer::publishGraph {state computed documentId token datasetId} {
-    publishComputed $state $computed $documentId $token $datasetId
+    return [_publishGraphSchema1WithReceipt $state $computed $documentId $token $datasetId committed]
+}
+proc ::GX::MathematicsExplorer::_publishGraphSchema1WithReceipt {state computed documentId token datasetId receiptName} {
+    # Internal trusted-host output variable. Only the actual original writer's
+    # committed receipt survives a later Graph-phase failure.
+    upvar 1 $receiptName committed
+    set committed {}
+    set committed [publishComputed $state $computed $documentId $token $datasetId]
     set panels {};set ordinary {}
     foreach source [dict get $computed series] {
         set series [dict create id [dict get $source id] dataset_id $datasetId x_variable_id x \
@@ -215,12 +234,13 @@ proc ::GX::MathematicsExplorer::saveDocument {state currentId sessionToken {expe
     if {$currentId ne {} && ($expected eq {} || [dict get $expected id] ne $currentId)} {error {Save requires the receipt captured when this native Workspace was opened or last saved}}
     return [dict get [saveWorkspace $state $expected $sessionToken] id]
 }
-proc ::GX::MathematicsExplorer::saveWorkspace {state expected sessionToken {name {}}} {
+proc ::GX::MathematicsExplorer::saveWorkspace {state expected sessionToken {name {}} {properties {}}} {
     validateState $state
     if {$sessionToken ne [sessionToken]} {error "Session changed. Work was not saved in another Session."}
     if {$expected eq {}} {
         if {$name eq {}} {set name [::GX::sessionWorkspaceAvailableName [dict get $state title]]}
-        set record [::GX::sessionWorkspaceCreate mathematics_explorer $name $state]
+        if {$properties eq {}} {set properties {object {}}}
+        set record [::GX::sessionWorkspaceCreate mathematics_explorer $name $state 0 $properties]
     } else {
         set currentId [dict get $expected id]
         if {![::GX::_nativeWorkspaceExists $currentId]} {error {Obsolete Mathematics Workspace cannot be updated. Create a new native Workspace.}}
@@ -228,7 +248,7 @@ proc ::GX::MathematicsExplorer::saveWorkspace {state expected sessionToken {name
         if {[dict get $existing module_id] ne "viewer.mathematics_explorer" || [dict get $existing provider_id] ne "mathematics_explorer"} {
             error "Document belongs to another viewer."
         }
-        set record [::GX::sessionWorkspaceUpdate $currentId $state $expected]
+        set record [::GX::sessionWorkspaceUpdate $currentId $state $expected 0 $properties]
     }
     return $record
 }
@@ -244,7 +264,7 @@ proc ::GX::MathematicsExplorer::readDocument {id sessionToken {receiptName {}}} 
     return [validateState [dict remove [dict get $record payload] workspace_metadata]]
 }
 proc ::GX::MathematicsExplorer::listDocuments {} {
-    return [::GX::nativeWorkspaceQuery mathematics_explorer]
+    return [::GX::_nativeWorkspaceQueryIfPresent mathematics_explorer viewer.mathematics_explorer]
 }
 proc ::GX::MathematicsExplorer::publishComputed {state computed documentId sessionToken outputId} {
     if {$sessionToken ne [sessionToken]} {error "Session changed; publication refused."}
@@ -257,8 +277,12 @@ proc ::GX::MathematicsExplorer::publishComputed {state computed documentId sessi
         [dict get $doc format_version] ne "1"} {
         error "Unrelated or incompatible document cannot own this result."
     }
+    # Compare through the original closed Workspace codec, preserving typed
+    # model/view values while removing its known transport metadata.
     if {![dict exists $doc payload] ||
-        [validateState [dict get $doc payload]] ne $state} {
+        ![::GX::workspaceNative typed_equivalent \
+            [workspaceEncode [validateState [dict get $doc payload]]] \
+            [workspaceEncode [validateState $state]]]} {
         error "The current mathematical model differs from the saved document; save it before publication."
     }
     set outputId [::GX::datasetPublicationV2ValidateId dataset $outputId]
@@ -295,3 +319,5 @@ proc ::GX::MathematicsExplorer::publishComputed {state computed documentId sessi
         return -options $options $message
     }
 }
+
+source [file join [file dirname [info script]] model_v2.tcl]

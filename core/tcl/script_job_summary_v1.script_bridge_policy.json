@@ -1,0 +1,164 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_job_summary_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "summary",
+      "owner_symbol": "::GX::scriptJobSummary",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Counts cover other Sessions in the trusted configured UID journal, not only a module's admitted execution Session. The callback is an owning-interpreter host command. Module execution/result permission does not confer global operational observation. No untrusted Script Bridge alias is registered."
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "summary_subscribe",
+      "owner_symbol": "::GX::scriptJobSummarySubscribe",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "A real trusted GUI widget incarnation and fixed owning-interpreter Tcl callback own this operational monitor and its opaque subscription token. The current owner may pause its local and separately authorized remote observer transports during plugin transactions while retaining that same monitor; private transport generations reject obsolete local/remote callbacks. Cross-Session configured-UID counts and separately authorized Node metadata remain operational observer authority. Returning serializable counts does not admit a Script worker to this widget/callback/channel lifetime, and this subscription grants no Job detail, cancellation or output access.",
+      "source": {
+        "path": "core/tcl/script_job_summary_v1.tcl",
+        "line": 16,
+        "end_line": 35,
+        "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+        "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+      },
+      "body_sha256": "b7bd77cff72ded94d9c82f72ed744735191bd0b57657341f7d0ae33beba15d7b",
+      "owner_signature": "widget callback {afterSequence 0}",
+      "source_semantic_review": {
+        "reviewed_coherent_source_commit": "207933204fff7274911b222c89b8a98f572553ee",
+        "actual_GUI_owner_commit": "f34dbb376511d1a8b3f78b036a4dc5f747a45194",
+        "public_signature_and_authority": "Original widget,callback,optional nonnegative afterSequence signature unchanged. Still requires live winfo widget and nonempty trusted callback. New internal transport lifecycle is not a provider registration, Script grant or public transaction-control operation.",
+        "actual_body_change": "Subscribe now creates its opaque monitor/destroy-tag record with empty pipe, transport_generation0 and held after_sequence, then delegates to private _scriptJobSummaryStart. Startup failure invokes original Unsubscribe and preserves error options. During a private suspension a valid monitor can exist without an active pipe; do not claim an always-live channel or a new incremental cursor guarantee.",
+        "private_generation_contract": "_Start assigns a fresh generation and captures exact pipe+generation in local fileevent and generation in remote completion. _Stop clears pipe/remote token/buffer and advances generation before closing the original channels. _Readable validates token,pipe,generation both before read and after a callback; _RemoteReady refuses mismatched generation. Public callbacks retain original host interpreter authority.",
+        "nested_transaction_leases": "Private _Suspend creates a unique opaque lease in the original owner dictionary; nested calls retain separate leases, only the outer call stops existing observer channels. On Linux it records PIDs/start tokens from actual owned channels and bounds retirement waiting to2seconds. _Resume removes only its existing lease and restarts retained subscriptions only after the last lease is removed. No process exemption, arbitrary PID signal, durable Job mutation or caller-controlled process selection is introduced by these helpers.",
+        "plugin_integration": "Original package install, uninstall and bundle transaction owners call Suspend with try/finally Resume. Existing pluginRuntimeCheckQuiescent and statusbar constructors remain byte-identical in the coherent source view. Their source files have no existing companion sidecar or current source-specific policy references to refresh; no new policy/API/grant invented.",
+        "evidence_limit": "Author source-only review of exact current definitions. Existing GUI-owner actual witnesses are separate supplied evidence, not replayed or independently accepted here; no no-orphan/process-tree/globalAPI/C/W/119W PASS is asserted."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryStart",
+          "line": 40,
+          "end_line": 62,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "512daaacc187b287e336f72b84f5e00e2473e07ddd8a1d3ef5089776c1825910",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryStop",
+          "line": 74,
+          "end_line": 100,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "cee6cff5ca12ecb1161b071dab245410ecbb54cc8aad8006c1d9a85fcc9b3c09",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummarySuspend",
+          "line": 101,
+          "end_line": 130,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "5e04095dc8d47ba389f4d37647c1965b6f353c72d39b3869ce98ac9f18c578eb",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryResume",
+          "line": 131,
+          "end_line": 140,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "a160402cbfb8f728e52d998e6ac2c2a9892185972de3ed678ff54f8969205747",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryReadable",
+          "line": 223,
+          "end_line": 262,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "6d8b9ee6c9e95018930f31387e296561b411c901796c434f6ec6bd708f46bef4",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryRemoteReady",
+          "line": 190,
+          "end_line": 198,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "8a37783510d8ce5f86aa2409e681be7c0239f1b9bda2e87450203b2187d25b98",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        }
+      ]
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "summary_unsubscribe",
+      "owner_symbol": "::GX::scriptJobSummaryUnsubscribe",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The opaque token identifies this interpreter's exact operational monitor, owning widget destroy tag and local/remote observer listeners, including a monitor whose transport is temporarily paused by the original private plugin-transaction leases. Unsubscribe removes that subscription record and only its owned bindings/channels; unknown tokens return0 and removed tokens cannot be revived by stale callbacks. It neither cancels a durable Job nor releases another transaction's private suspension lease. A Script worker cannot own or dispose another GUI interpreter's callback resources through this raw host token.",
+      "source": {
+        "path": "core/tcl/script_job_summary_v1.tcl",
+        "line": 144,
+        "end_line": 161,
+        "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+        "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+      },
+      "body_sha256": "652af0ed19931ba00607f9af47fb3e6cd620881ed9b9f6c6541750b3090ca3a6",
+      "owner_signature": "token",
+      "source_semantic_review": {
+        "reviewed_coherent_source_commit": "207933204fff7274911b222c89b8a98f572553ee",
+        "actual_GUI_owner_commit": "f34dbb376511d1a8b3f78b036a4dc5f747a45194",
+        "unchanged_public_definition": "Complete Unsubscribe body and token signature are byte-identical to original646. Only its source line offset and whole owning-file SHA changed after insertion of private transport helpers. Prior policy had no source/body anchor fields; these current anchors are additive,not replacement of claimed historical fields.",
+        "actual_disposal_semantics": "The unchanged body returns0 for missing token, removes an existing record before cleanup, retires only its exact destroy bindtag/local pipe and existing remote listener,then returns1. Closing an empty paused pipe is caught by original cleanup. It does not call private _Stop or mutate the new suspension dictionary; generation protection belongs to the current private callback/start/stop chain and record existence checks.",
+        "lifetime_scope": "Monitor token is interpreter-local and borrowed widget/callback lifetime remains host-owned. Counts are serializable but raw unsubscribe authority is the exact monitor association,not a generic durableJob cancellation or Resource lease operation.",
+        "evidence_limit": "Source-only unchanged-body/application review. No runtime replay or new process/transport cleanup, GUI, grant, controller or final119W acceptance is inferred."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryDestroyed",
+          "line": 163,
+          "end_line": 165,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "a6c46ed42b56655f0e9aaf4235e443329e0c33f671118e427bc06d5ba40a1156",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryDeliver",
+          "line": 167,
+          "end_line": 172,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "caf298b4cca0bf9fea0fa1e58f5620e6020604318e4e9e299a4213824a562455",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryStop",
+          "line": 74,
+          "end_line": 100,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "cee6cff5ca12ecb1161b071dab245410ecbb54cc8aad8006c1d9a85fcc9b3c09",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        },
+        {
+          "path": "core/tcl/script_job_summary_v1.tcl",
+          "symbol": "::GX::_scriptJobSummaryResume",
+          "line": 131,
+          "end_line": 140,
+          "sha256": "f0bda6c0f8e951e8d44ffb52756ca37f6c3ef51bb498a8450cebca2f1a0aab2f",
+          "body_sha256": "a160402cbfb8f728e52d998e6ac2c2a9892185972de3ed678ff54f8969205747",
+          "source_context_commit": "207933204fff7274911b222c89b8a98f572553ee"
+        }
+      ]
+    }
+  ]
+}

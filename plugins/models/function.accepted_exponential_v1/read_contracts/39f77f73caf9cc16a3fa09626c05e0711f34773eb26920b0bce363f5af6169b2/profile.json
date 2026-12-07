@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.accepted-exponential-function.v1",
+  "version": "1.0.0",
+  "provider_id": "function.accepted_exponential_v1",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.accepted-exponential.v1",
+  "rule_source_sha256": "f86130648c7de85fc8ea5531a079263e51937213b7d62b3bea227687c9cba1c1",
+  "backend_manifest": {
+    "path": "plugins/models/function.accepted_exponential_v1/backend.json",
+    "sha256": "156931b130121535398e7f38507a634041fbb748c472396087567b27fe389a2d"
+  }
+}

@@ -1,6 +1,7 @@
 /* Native2D device presentation host. The grid and Plot projection consume one
  * clipped native painter and one Tk lifetime, never per-cell Tk resources. */
 #include "gx2d_surface.h"
+#include "gx2d_plot_axis_text.h"
 #include <tk.h>
 #include <cairo.h>
 #include <cairo-xlib.h>
@@ -19,12 +20,17 @@
 #include <cstddef>
 #include <dlfcn.h>
 #include <stdexcept>
+#include <memory>
+struct evp_md_st;
+struct engine_st;
 
 // Opaque standard C ABI types. No third-party implementation is copied and no
 // development package or renderer executable is required. See the public
 // NATIVE2D_TEXT_ENGINE_API_v1 manual for the verified primary declarations.
 typedef struct _PangoLayout PangoLayout;
 typedef struct _PangoFontDescription PangoFontDescription;
+// Public PangoRectangle C ABI, not an implementation structure.
+struct GxPangoRectangle {int x,y,width,height;};
 
 namespace {
 Tcl_Obj *str(const char *s) { return Tcl_NewStringObj(s,-1); }
@@ -74,16 +80,17 @@ struct PangoApi {
  }
 };
 PangoApi &pangoApi(){static PangoApi api;return api;}
+struct ShapedLayoutLimit : std::runtime_error { using std::runtime_error::runtime_error; };
 struct ShapedLayout {
  PangoApi &api;
  PangoLayout *layout=nullptr;
  int width=0,height=0;
- ShapedLayout(cairo_t *cr,const std::string &family,double size,const std::string &value):api(pangoApi()) {
+ ShapedLayout(cairo_t *cr,const std::string &family,double size,const std::string &value,bool requireCoverage=true):api(pangoApi()) {
   if(!api.available)throw std::runtime_error(api.problem);
   if(family.empty() || family.size()>128 || family.find_first_of("/\\\r\n")!=std::string::npos ||
      !api.utf8Valid(family.data(),family.size(),nullptr))throw std::runtime_error("Native shaped font family must be a bounded plain family name");
   if(!std::isfinite(size) || size<1 || size>256 || value.size()>65536 || value.find_first_of("\r\n")!=std::string::npos ||
-     !api.utf8Valid(value.data(),value.size(),nullptr))throw std::runtime_error("Native shaped text needs one valid UTF-8 line within 64 KiB and font size 1..256 pixels");
+     !api.utf8Valid(value.data(),value.size(),nullptr))throw ShapedLayoutLimit("Native shaped text needs one valid UTF-8 line within 64 KiB and font size 1..256 pixels");
   // Resolve the same explicit font options on image, live Xlib and vector
   // contexts. Metrics and painting must not inherit different target defaults.
   cairo_font_options_t *options=cairo_font_options_create();
@@ -96,15 +103,17 @@ struct ShapedLayout {
   PangoFontDescription *font=api.fontNew();
   if(!font){api.unref(layout);layout=nullptr;throw std::runtime_error("PangoCairo could not allocate a font description");}
   api.fontFamily(font,family.c_str());
-  api.fontSize(font,size*1024.0); // PANGO_SCALE, stable public ABI device units.
+  // The effective Pango font description stores whole Pango units. Choose the
+  // nearest unit once, so shaping and the HarfBuzz identity check agree.
+  api.fontSize(font,std::round(size*1024.0));
   api.setFont(layout,font);api.fontFree(font);
   api.setText(layout,value.data(),static_cast<int>(value.size())); // Plain text, never markup.
   api.pixelSize(layout,&width,&height);
   int missing=api.unknownGlyphs(layout);
-  if(missing || width<0 || height<0 || width>16384 || height>4096) {
+  if((requireCoverage && missing) || width<0 || height<0 || width>16384 || height>4096) {
    api.unref(layout);layout=nullptr;
-   if(missing)throw std::runtime_error("Native shaped text has unavailable glyphs; install/select a font with coverage; source remains intact");
-   throw std::runtime_error("Native shaped text metrics exceed bounded layout capacity");
+   if(requireCoverage && missing)throw std::runtime_error("Native shaped text has unavailable glyphs; install/select a font with coverage; source remains intact");
+   throw ShapedLayoutLimit("Native shaped text metrics exceed bounded layout capacity");
   }
  }
  ~ShapedLayout(){if(layout)api.unref(layout);}
@@ -137,8 +146,120 @@ int textMetrics(ClientData,Tcl_Interp *ip,int n,Tcl_Obj *const v[]) {
  } catch(const std::exception &problem){status=error(ip,problem.what());}
  cairo_destroy(cr);cairo_surface_destroy(surface);return status;
 }
+struct PangoRunMetricsApi {
+ bool available=false;
+ std::string problem;
+ int (*baseline)(PangoLayout*)=nullptr;
+ void (*extents)(PangoLayout*,GxPangoRectangle*,GxPangoRectangle*)=nullptr;
+ int (*lineCount)(PangoLayout*)=nullptr;
+ template<class Function> bool bind(Function &fn,const char *name) {
+  fn=reinterpret_cast<Function>(dlsym(pangoApi().library,name));
+  if(!fn){problem=std::string("Detailed text metrics require Pango symbol ")+name;return false;}
+  return true;
+ }
+ PangoRunMetricsApi() {
+  auto &api=pangoApi();
+  if(!api.available){problem=api.problem;return;}
+  if(api.versionCheck(1,22,0)){problem="Detailed text metrics require Pango 1.22 or later";return;}
+  if(!bind(baseline,"pango_layout_get_baseline") || !bind(extents,"pango_layout_get_extents") ||
+     !bind(lineCount,"pango_layout_get_line_count"))return;
+  available=true;
+ }
+};
+PangoRunMetricsApi &pangoRunMetricsApi(){static PangoRunMetricsApi api;return api;}
+// Express Pango ink in the same baseline coordinates as Cairo text extents.
+cairo_text_extents_t captionInk(const ShapedLayout &layout, double &baseline) {
+ auto &metrics=pangoRunMetricsApi();
+ if(!metrics.available)throw std::runtime_error(metrics.problem);
+ GxPangoRectangle ink{},logical{};
+ metrics.extents(layout.layout,&ink,&logical);
+ constexpr double scale=1024.;
+ baseline=metrics.baseline(layout.layout)/scale;
+ return {ink.x/scale,ink.y/scale-baseline,ink.width/scale,ink.height/scale,logical.width/scale,0.};
+}
+
+int textRunError(Tcl_Interp *ip,const char *kind,const char *message) {
+ Tcl_SetErrorCode(ip,"GXTXT","Native2D","TextRun",kind,nullptr);
+ return error(ip,message);
+}
+int textRunMetricsInfo(ClientData,Tcl_Interp *ip,int n,Tcl_Obj *const[]) {
+ if(n!=1)return textRunError(ip,"Arguments","Usage: native text_run_metrics_info_v1");
+ auto &api=pangoRunMetricsApi();Tcl_Obj *result=Tcl_NewDictObj();
+ put(result,"schema",str("gxtxt.native2d.text_run_metrics_capability.v1"));put(result,"api_version",Tcl_NewIntObj(1));
+ put(result,"available",Tcl_NewBooleanObj(api.available));put(result,"message",str(api.problem.c_str()));
+ put(result,"engine",str("PangoCairo"));put(result,"runtime_version",str(pangoApi().available?pangoApi().versionString():""));
+ put(result,"max_text_utf8_bytes",Tcl_NewIntObj(4096));put(result,"max_family_utf8_bytes",Tcl_NewIntObj(128));
+ put(result,"min_pixel_size",Tcl_NewIntObj(1));put(result,"max_pixel_size",Tcl_NewIntObj(256));
+ put(result,"pango_scale",Tcl_NewIntObj(1024));put(result,"coordinate_origin",str("layout_top_left"));
+ put(result,"axis_y",str("down"));put(result,"plain_single_line",Tcl_NewBooleanObj(1));
+ put(result,"font_identity_available",Tcl_NewBooleanObj(0));put(result,"math_constants_available",Tcl_NewBooleanObj(0));
+ Tcl_SetObjResult(ip,result);return TCL_OK;
+}
+Tcl_Obj *textRunRectangle(const GxPangoRectangle &rect) {
+ Tcl_Obj *result=Tcl_NewDictObj();
+ put(result,"x",Tcl_NewIntObj(rect.x));put(result,"y",Tcl_NewIntObj(rect.y));
+ put(result,"width",Tcl_NewIntObj(rect.width));put(result,"height",Tcl_NewIntObj(rect.height));
+ return result;
+}
+bool textRunRectangleBounded(const GxPangoRectangle &rect) {
+ constexpr int limit=16384*1024;
+ return rect.x>=-limit && rect.x<=limit && rect.y>=-limit && rect.y<=limit &&
+        rect.width>=0 && rect.width<=limit && rect.height>=0 && rect.height<=4096*1024;
+}
+int textRunMetrics(ClientData,Tcl_Interp *ip,int n,Tcl_Obj *const v[]) {
+ if(n!=4)return textRunError(ip,"Arguments","Usage: native text_run_metrics_v1 family pixelSize plainText");
+ // Reject oversized Tcl values before UTF-8 conversion or any font shaping.
+ if(Tcl_GetCharLength(v[1])>128 || Tcl_GetCharLength(v[3])>4096)
+  return textRunError(ip,"InputLimit","Detailed text metrics exceed the bounded family/text character limit");
+ double size;if(Tcl_GetDoubleFromObj(ip,v[2],&size)!=TCL_OK)return TCL_ERROR;
+ if(!std::isfinite(size) || size<1 || size>256)
+  return textRunError(ip,"Input","Detailed text font size must be finite and within 1..256 pixels");
+ Tcl_Obj *fields=Tcl_NewDictObj();Tcl_IncrRefCount(fields);
+ Tcl_DictObjPut(ip,fields,str("family"),v[1]);Tcl_DictObjPut(ip,fields,str("text"),v[3]);
+ auto family=text(ip,fields,"family"),value=text(ip,fields,"text");Tcl_DecrRefCount(fields);
+ if(value.size()>4096 || family.size()>128)
+  return textRunError(ip,"InputLimit","Detailed text metrics exceed the UTF-8 byte limit");
+ for(const std::string *input:{&family,&value}) {
+  for(unsigned char character:*input)if(character<32 || character==127)
+   return textRunError(ip,"Input","Detailed text metrics require plain family/text without control characters");
+  for(const char *separator:{"\xc2\x85","\xe2\x80\xa8","\xe2\x80\xa9"})if(input->find(separator)!=std::string::npos)
+   return textRunError(ip,"Input","Detailed text metrics refuse Unicode paragraph separators");
+ }
+ auto &api=pangoRunMetricsApi();if(!api.available)return textRunError(ip,"Unavailable",api.problem.c_str());
+ cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,1,1);cairo_t *cr=cairo_create(surface);
+ int status=TCL_OK;
+ try {
+  if(cairo_surface_status(surface)!=CAIRO_STATUS_SUCCESS || cairo_status(cr)!=CAIRO_STATUS_SUCCESS)
+   throw std::runtime_error("Detailed text metrics could not allocate a Cairo measurement context");
+  ShapedLayout layout(cr,family,size,value);
+  GxPangoRectangle ink{},logical{};api.extents(layout.layout,&ink,&logical);
+  int baseline=api.baseline(layout.layout),lines=api.lineCount(layout.layout);
+  if(lines!=1 || baseline<0 || baseline>16384*1024 || !textRunRectangleBounded(ink) || !textRunRectangleBounded(logical))
+   throw std::runtime_error("Detailed text metrics exceed the single-line geometry contract");
+  Tcl_Obj *result=Tcl_NewDictObj();
+  put(result,"schema",str("gxtxt.native2d.text_run_metrics.v1"));put(result,"api_version",Tcl_NewIntObj(1));
+  put(result,"engine",str("PangoCairo"));put(result,"runtime_version",str(pangoApi().versionString()));
+  put(result,"requested_family",v[1]);put(result,"pixel_size",Tcl_NewDoubleObj(size));
+  put(result,"text_utf8_bytes",Tcl_NewWideIntObj(value.size()));put(result,"pango_scale",Tcl_NewIntObj(1024));
+  put(result,"coordinate_origin",str("layout_top_left"));put(result,"axis_y",str("down"));
+  put(result,"baseline_pango",Tcl_NewIntObj(baseline));put(result,"ink_pango",textRunRectangle(ink));
+  put(result,"logical_pango",textRunRectangle(logical));put(result,"layout_width_pixels",Tcl_NewIntObj(layout.width));
+  put(result,"layout_height_pixels",Tcl_NewIntObj(layout.height));put(result,"line_count",Tcl_NewIntObj(lines));
+  put(result,"unknown_glyphs",Tcl_NewIntObj(0));put(result,"font_identity_available",Tcl_NewBooleanObj(0));
+  put(result,"math_constants_available",Tcl_NewBooleanObj(0));Tcl_SetObjResult(ip,result);
+ } catch(const std::exception &problem){status=textRunError(ip,"Shaping",problem.what());}
+ cairo_destroy(cr);cairo_surface_destroy(surface);return status;
+}
+#include "gx2d_math_font_v1.inc"
 struct Cell {std::string value,kind;std::map<std::string,std::string> style;int c1=0,r1=0,c2=0,r2=0;};
+enum class GridSelection { cells, rows, columns };
 struct Host {
+ GridSelection selection=GridSelection::cells;
+ const char *selectionAction() const {
+  if(selection==GridSelection::rows) return "row";
+  if(selection==GridSelection::columns) return "column";
+  return "select";
+ }
  Tcl_Interp *ip;Tk_Window win;Tcl_Command command=nullptr;bool grid=false,pending=false,drawing=false,dead=false,dirtyDuringDraw=false;
  uint64_t generation=1,revision=0,draws=0,fetches=0,coalesced=0;
  bool columnFilters=false;
@@ -186,7 +307,7 @@ void notify(Host *h,const char *action){Tcl_Obj *d=Tcl_NewDictObj();put(d,"actio
  if(h->resizingRow){put(d,"row",Tcl_NewIntObj(h->resizingRow));put(d,"height",Tcl_NewIntObj(h->rowHeight(h->resizingRow)));}
  if(h->resizing){put(d,"column",Tcl_NewIntObj(h->resizing));put(d,"width",Tcl_NewIntObj(h->columnWidth(h->resizing)));}call(h,h->notify,{str(Tk_PathName(h->win)),d});}
 void see(Host *h,int r,int c){int64_t x=h->columnLeft(c),y=h->rowTop(r);if(x<h->sx)h->sx=x;else if(x+h->columnWidth(c)>h->sx+h->bodyw())h->sx=x+h->columnWidth(c)-h->bodyw();if(y<h->sy)h->sy=y;else if(y+h->rowHeight(r)>h->sy+h->bodyh())h->sy=y+h->rowHeight(r)-h->bodyh();h->clamp();schedule(h);}
-bool color(Host *h,cairo_t *cr,const std::string &s,double alpha=1){if(s.empty()||s=="none")return false;if(s.size()==7&&s[0]=='#'){
+bool color(Host *h,cairo_t *cr,const std::string &s,double alpha=1){if(s.empty()||s=="none"||s=="transparent")return false;if(s.size()==7&&s[0]=='#'){
  char *end=nullptr;unsigned long rgb=strtoul(s.c_str()+1,&end,16);
  if(end&&*end=='\0'){cairo_set_source_rgba(cr,((rgb>>16)&255)/255.,((rgb>>8)&255)/255.,(rgb&255)/255.,alpha);return true;}
  }
@@ -225,6 +346,8 @@ void paintGrid(Host *h,cairo_t *cr){
  int c0=h->columnAt(h->sx),c1=std::min(h->columns,h->columnAt(h->sx+h->bodyw())+1);
  cairo_save(cr);cairo_rectangle(cr,h->gutter,h->head,h->bodyw(),h->bodyh());cairo_clip(cr);
  int loR=std::min(h->ar,h->br),hiR=std::max(h->ar,h->br),loC=std::min(h->ac,h->bc),hiC=std::max(h->ac,h->bc);
+ if(h->selection==GridSelection::rows){loC=1;hiC=h->columns;}
+ if(h->selection==GridSelection::columns){loR=1;hiR=h->rows;}
  color(h,cr,"#dbe3ea");cairo_set_line_width(cr,1);
  for(int o=o0;o<=o1+1;++o){double y=h->head+h->rowTop(h->rowAt(o))-h->sy+.5;cairo_move_to(cr,h->gutter,y);cairo_line_to(cr,h->width(),y);}
  for(int c=c0;c<=c1+1;++c){double x=h->gutter+h->columnLeft(c)-h->sx+.5;cairo_move_to(cr,x,h->head);cairo_line_to(cr,x,h->height());}cairo_stroke(cr);
@@ -237,7 +360,10 @@ void paintGrid(Host *h,cairo_t *cr){
  }}
  if(!std::binary_search(h->hiddenRows.begin(),h->hiddenRows.end(),h->ar)){
   color(h,cr,"#2175bd");cairo_set_line_width(cr,2);double ax=h->gutter+h->columnLeft(loC)-h->sx,ay=h->head+h->rowTop(loR)-h->sy;int width=h->columnLeft(hiC+1)-h->columnLeft(loC);int height=h->rowTop(hiR)+h->rowHeight(hiR)-h->rowTop(loR);
-  cairo_rectangle(cr,ax+1,ay+1,width-2,height-2);cairo_stroke(cr);cairo_rectangle(cr,ax+width-5,ay+height-5,5,5);cairo_fill(cr);
+  if(h->selection==GridSelection::rows){ax=std::max(ax,-2.0);width=h->width()-ax+2;}
+  if(h->selection==GridSelection::columns){ay=std::max(ay,-2.0);height=h->height()-ay+2;}
+  cairo_rectangle(cr,ax+1,ay+1,width-2,height-2);cairo_stroke(cr);
+  if(h->selection==GridSelection::cells){cairo_rectangle(cr,ax+width-5,ay+height-5,5,5);cairo_fill(cr);}
  }
  cairo_restore(cr);color(h,cr,"#f0f4f8");cairo_rectangle(cr,0,0,h->width(),h->head);cairo_rectangle(cr,0,0,h->gutter,h->height());cairo_fill(cr);
  cairo_save(cr);cairo_rectangle(cr,h->gutter,0,h->bodyw(),h->head);cairo_clip(cr);
@@ -248,14 +374,28 @@ void paintGrid(Host *h,cairo_t *cr){
 /* The same native device primitive contract is used by Plot v4 and the grid.
  * Surface primitives are presentation only; scientific point identities stay
  * in the producing Native2D model, never inferred from display reduction. */
-int paintPrimitives(Host *h,cairo_t *cr){if(!h->primitives)return TCL_OK;int n;Tcl_Obj **items;if(Tcl_ListObjGetElements(h->ip,h->primitives,&n,&items)!=TCL_OK)return TCL_ERROR;for(int i=0;i<n;++i){auto d=items[i];auto cv=get(h->ip,d,"coords");int m;Tcl_Obj **v;if(!cv||Tcl_ListObjGetElements(h->ip,cv,&m,&v)!=TCL_OK||m<2)continue;std::vector<double> xy;bool ok=true;for(int j=0;j<m;++j){double a;if(Tcl_GetDoubleFromObj(h->ip,v[j],&a)!=TCL_OK||!std::isfinite(a)){ok=false;break;}xy.push_back(a);}if(!ok)continue;cairo_save(cr);auto clip=get(h->ip,d,"clip");if(clip){int z;Tcl_Obj **p;if(Tcl_ListObjGetElements(h->ip,clip,&z,&p)==TCL_OK&&z==4){double q[4];bool good=true;for(int k=0;k<4;++k)good=good&&Tcl_GetDoubleFromObj(h->ip,p[k],q+k)==TCL_OK;if(good){cairo_rectangle(cr,q[0],q[1],q[2]-q[0],q[3]-q[1]);cairo_clip(cr);}}}
+int paintPrimitives(Host *h,cairo_t *cr){if(!h->primitives)return TCL_OK;int n;Tcl_Obj **items;if(Tcl_ListObjGetElements(h->ip,h->primitives,&n,&items)!=TCL_OK)return TCL_ERROR;MathGlyphFrame mathGlyphs;for(int i=0;i<n;++i){auto d=items[i];auto cv=get(h->ip,d,"coords");int m;Tcl_Obj **v;if(!cv||Tcl_ListObjGetElements(h->ip,cv,&m,&v)!=TCL_OK||m<2)continue;std::vector<double> xy;bool ok=true;for(int j=0;j<m;++j){double a;if(Tcl_GetDoubleFromObj(h->ip,v[j],&a)!=TCL_OK||!std::isfinite(a)){ok=false;break;}xy.push_back(a);}if(!ok)continue;cairo_save(cr);auto clip=get(h->ip,d,"clip");if(clip){int z;Tcl_Obj **p;if(Tcl_ListObjGetElements(h->ip,clip,&z,&p)==TCL_OK&&z==4){double q[4];bool good=true;for(int k=0;k<4;++k)good=good&&Tcl_GetDoubleFromObj(h->ip,p[k],q+k)==TCL_OK;if(good){cairo_rectangle(cr,q[0],q[1],q[2]-q[0],q[3]-q[1]);cairo_clip(cr);}}}
  auto type=text(h->ip,d,"type");double alpha=std::max(0.,std::min(1.,number(h->ip,d,"opacity",1)));auto fill=text(h->ip,d,"fill"),stroke=text(h->ip,d,"stroke","#233746");cairo_set_line_width(cr,std::max(.1,number(h->ip,d,"width",1)));auto dash=get(h->ip,d,"dash");if(dash){int z;Tcl_Obj **p;if(Tcl_ListObjGetElements(h->ip,dash,&z,&p)==TCL_OK&&z<=32){std::vector<double>a;for(int k=0;k<z;++k){double x;if(Tcl_GetDoubleFromObj(h->ip,p[k],&x)==TCL_OK&&x>0)a.push_back(x);}if(!a.empty())cairo_set_dash(cr,a.data(),a.size(),0);}}
- if(type=="text" && text(h->ip,d,"text_engine")=="PangoCairo") {
+ if(type=="math_glyph") {
+  color(h,cr,fill.empty()?stroke:fill,alpha);
+  if(mathGlyphPaint(h->ip,cr,d,xy[0],xy[1],mathGlyphs)!=TCL_OK){cairo_restore(cr);return TCL_ERROR;}
+ } else if(type=="text" && text(h->ip,d,"text_engine")=="PangoCairo") {
   try {
    ShapedLayout layout(cr,text(h->ip,d,"font_family","sans"),number(h->ip,d,"font_size",h->fontSize),text(h->ip,d,"text"));
    color(h,cr,fill.empty()?stroke:fill,alpha);
    const bool northwest=text(h->ip,d,"anchor","center")=="nw";
    cairo_move_to(cr,xy[0]-(northwest?0:layout.width/2.),xy[1]-(northwest?0:layout.height/2.));
+   layout.api.show(cr,layout.layout);
+  } catch(const std::exception &problem) {cairo_restore(cr);return error(h->ip,problem.what());}
+ } else if(type=="text" && get(h->ip,d,"plot_caption_fallback_ink")) {
+  try {
+   ShapedLayout layout(cr,"sans",number(h->ip,d,"font_size",12),text(h->ip,d,"text"),false);
+   double baseline;
+   auto ext=captionInk(layout,baseline);
+   color(h,cr,fill.empty()?stroke:fill,alpha);
+   cairo_translate(cr,xy[0],xy[1]);
+   cairo_rotate(cr,-number(h->ip,d,"angle",0)*acos(-1)/180.);
+   cairo_move_to(cr,-ext.x_advance/2.,-ext.y_bearing/2.-baseline);
    layout.api.show(cr,layout.layout);
   } catch(const std::exception &problem) {cairo_restore(cr);return error(h->ip,problem.what());}
  } else if(type=="text"){color(h,cr,fill.empty()?stroke:fill,alpha);cairo_select_font_face(cr,text(h->ip,d,"font_family","sans").c_str(),CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);cairo_set_font_size(cr,number(h->ip,d,"font_size",h->fontSize));std::string s=text(h->ip,d,"text");cairo_text_extents_t ex;cairo_text_extents(cr,s.c_str(),&ex);cairo_translate(cr,xy[0],xy[1]);cairo_rotate(cr,-number(h->ip,d,"angle",0)*acos(-1)/180);auto anchor=text(h->ip,d,"anchor","center");double tx=anchor=="nw"?0:-ex.x_advance/2,ty=anchor=="nw"?-ex.y_bearing:-ex.y_bearing/2;cairo_move_to(cr,tx,ty);cairo_show_text(cr,s.c_str());}
@@ -264,16 +404,24 @@ int paintPrimitives(Host *h,cairo_t *cr){if(!h->primitives)return TCL_OK;int n;T
 int validatePrimitives(Tcl_Interp *ip,Tcl_Obj *primitives){
  int count;Tcl_Obj **items;
  if(Tcl_ListObjGetElements(ip,primitives,&count,&items)!=TCL_OK||count>200000)return error(ip,"Native display list exceeds bounded presentation capacity");
- size_t coordinates=0;
+ size_t coordinates=0;MathGlyphFrame mathGlyphs;
  for(int i=0;i<count;++i){
   auto d=items[i];int fields;if(Tcl_DictObjSize(ip,d,&fields)!=TCL_OK)return TCL_ERROR;
-  auto type=text(ip,d,"type");if(type!="line"&&type!="polyline"&&type!="polygon"&&type!="rectangle"&&type!="oval"&&type!="text")return error(ip,"Unknown native device primitive type");
+  auto type=text(ip,d,"type");if(type!="line"&&type!="polyline"&&type!="polygon"&&type!="rectangle"&&type!="oval"&&type!="text"&&type!="math_glyph")return error(ip,"Unknown native device primitive type");
   auto points=get(ip,d,"coords");int n;Tcl_Obj **v;
   if(!points||Tcl_ListObjGetElements(ip,points,&n,&v)!=TCL_OK||n<2||n%2)return error(ip,"Native primitive requires finite XY coordinate pairs");
-  if(((type=="rectangle"||type=="oval")&&n!=4)||(type=="text"&&n!=2)||(type=="polygon"&&n<6))return error(ip,"Native primitive coordinate shape is invalid");
+  if(((type=="rectangle"||type=="oval")&&n!=4)||((type=="text"||type=="math_glyph")&&n!=2)||(type=="polygon"&&n<6))return error(ip,"Native primitive coordinate shape is invalid");
   coordinates+=n;if(coordinates>4000000)return error(ip,"Native display coordinates exceed bounded capacity");
   for(int k=0;k<n;++k){double value;if(Tcl_GetDoubleFromObj(ip,v[k],&value)!=TCL_OK||!std::isfinite(value))return error(ip,"Native primitive coordinates must be finite");}
   for(const char *key:{"width","opacity","angle","font_size"}){auto value=get(ip,d,key);double x;if(value&&(Tcl_GetDoubleFromObj(ip,value,&x)!=TCL_OK||!std::isfinite(x)))return error(ip,"Native primitive style requires finite numbers");if(value&&((std::string(key)=="opacity"&&(x<0||x>1))||(std::string(key)=="width"&&x<0)||(std::string(key)=="font_size"&&(x<1||x>256))))return error(ip,"Native primitive style is outside supported bounds");}
+  if(type=="math_glyph") {
+   for(int k=0;k<n;++k){double value=0;Tcl_GetDoubleFromObj(ip,v[k],&value);if(std::abs(value)>1000000)return mathFontError(ip,"Limit","MATH glyph baseline exceeds pixel-position bounds");}
+   cairo_surface_t *surface=cairo_image_surface_create(CAIRO_FORMAT_ARGB32,1,1);cairo_t *context=cairo_create(surface);int status=TCL_OK;
+   try{mathGlyphs.resolve(ip,context,d);}
+   catch(const MathFontFailure &failure){status=mathFontError(ip,failure.kind,failure.what());}
+   catch(const std::exception &failure){status=mathFontError(ip,"Shaping",failure.what());}
+   cairo_destroy(context);cairo_surface_destroy(surface);if(status!=TCL_OK)return status;
+  }
   if(type=="text") {
    auto engine=text(ip,d,"text_engine");
    if(!engine.empty() && engine!="cairo_toy" && engine!="PangoCairo")return error(ip,"Unknown native text engine; select cairo_toy or explicit PangoCairo v1");
@@ -291,6 +439,19 @@ int validatePrimitives(Tcl_Interp *ip,Tcl_Obj *primitives){
  }
  return TCL_OK;
 }
+// The existing Plot display list owns its full-canvas background. A declared
+// transparent chart leaves the original Cairo export surface unpainted; other
+// native consumers retain their existing opaque Host background default.
+bool transparentChartBackground(Host *h,int width,int height){
+ int count;Tcl_Obj **items;
+ if(!h->primitives||Tcl_ListObjGetElements(h->ip,h->primitives,&count,&items)!=TCL_OK||!count)return false;
+ auto root=items[0];auto fill=text(h->ip,root,"fill");
+ if(text(h->ip,root,"type")!="rectangle"||text(h->ip,root,"hit_kind")!="chart"||get(h->ip,root,"clip")||(fill!="transparent"&&fill!="none"))return false;
+ int n;Tcl_Obj **v;auto coords=get(h->ip,root,"coords");
+ if(!coords||Tcl_ListObjGetElements(h->ip,coords,&n,&v)!=TCL_OK||n!=4)return false;
+ double q[4];for(int i=0;i<4;++i)if(Tcl_GetDoubleFromObj(h->ip,v[i],q+i)!=TCL_OK)return false;
+ return q[0]<=0&&q[1]<=0&&q[2]>=width&&q[3]>=height;
+}
 int exportPrimitives(Host *h,const char *path,int width,int height){
  if(width<1||height<1||width>16384||height>16384||(int64_t)width*height>100000000)return error(h->ip,"Native export dimensions exceed supported bounds");
  std::string name=path;auto dot=name.find_last_of('.');std::string kind=dot==std::string::npos?"":name.substr(dot+1);
@@ -300,7 +461,7 @@ int exportPrimitives(Host *h,const char *path,int width,int height){
  else if(kind=="svg")surface=cairo_svg_surface_create(path,width,height);
  else return error(h->ip,"Native export supports PNG, PDF and SVG");
  if(cairo_surface_status(surface)!=CAIRO_STATUS_SUCCESS){auto status=cairo_surface_status(surface);cairo_surface_destroy(surface);return error(h->ip,cairo_status_to_string(status));}
- cairo_t *cr=cairo_create(surface);color(h,cr,h->background);cairo_paint(cr);int painted=paintPrimitives(h,cr);cairo_destroy(cr);
+ cairo_t *cr=cairo_create(surface);if(!transparentChartBackground(h,width,height)){color(h,cr,h->background);cairo_paint(cr);}int painted=paintPrimitives(h,cr);cairo_destroy(cr);
  if(painted!=TCL_OK){cairo_surface_destroy(surface);return painted;}
  cairo_status_t status=kind=="png"?cairo_surface_write_to_png(surface,path):CAIRO_STATUS_SUCCESS;
  cairo_surface_finish(surface);if(status==CAIRO_STATUS_SUCCESS)status=cairo_surface_status(surface);cairo_surface_destroy(surface);
@@ -419,8 +580,12 @@ void event(ClientData data,XEvent *e){auto h=(Host*)data;if(e->type==DestroyNoti
    if(r>1&&std::abs(e->xbutton.y-top)<=5){rr=h->rowAt(h->rowIndex(r)-1);bottom=top;}
    if(e->xbutton.x<h->gutter&&e->xbutton.y>=h->head&&std::abs(e->xbutton.y-bottom)<=5){h->resizingRow=rr;h->resizeStartY=e->xbutton.y;h->resizeStartHeight=h->rowHeight(rr);schedule(h);Tcl_Release(h);return;}
    int64_t ax=h->gutter+h->columnLeft(std::max(h->ac,h->bc)+1)-h->sx,ay=h->head+h->rowTop(std::max(h->ar,h->br))+h->rowHeight(std::max(h->ar,h->br))-h->sy;
-   h->filling=e->xbutton.x>=ax-6&&e->xbutton.x<=ax+2&&e->xbutton.y>=ay-6&&e->xbutton.y<=ay+2;
-   if(h->filling){h->seedR1=std::min(h->ar,h->br);h->seedR2=std::max(h->ar,h->br);h->seedC1=std::min(h->ac,h->bc);h->seedC2=std::max(h->ac,h->bc);}else{if(!(e->xbutton.state&ShiftMask)){h->br=r;h->bc=c;}h->ar=r;h->ac=c;notify(h,e->xbutton.y<h->head?"column":e->xbutton.x<h->gutter?"row":"select");}
+   bool inCells=e->xbutton.x>=h->gutter && e->xbutton.y>=h->head;
+   h->filling=inCells && h->selection==GridSelection::cells && e->xbutton.x>=ax-6&&e->xbutton.x<=ax+2&&e->xbutton.y>=ay-6&&e->xbutton.y<=ay+2;
+   if(h->filling){h->seedR1=std::min(h->ar,h->br);h->seedR2=std::max(h->ar,h->br);h->seedC1=std::min(h->ac,h->bc);h->seedC2=std::max(h->ac,h->bc);}else{if(!(e->xbutton.state&ShiftMask)){h->br=r;h->bc=c;}h->ar=r;h->ac=c;
+    h->selection=e->xbutton.y<h->head ? GridSelection::columns :
+                 e->xbutton.x<h->gutter ? GridSelection::rows : GridSelection::cells;
+    notify(h,h->selectionAction());}
    h->dragging=true;
   }
   schedule(h);
@@ -428,12 +593,20 @@ void event(ClientData data,XEvent *e){auto h=(Host*)data;if(e->type==DestroyNoti
  else if(e->type==MotionNotify&&h->resizingRow){h->rowMetricsDirty=true;h->rowHeights[h->resizingRow]=std::max(16,std::min(2000,h->resizeStartHeight+e->xmotion.y-h->resizeStartY));h->clamp();schedule(h);}
  else if(e->type==MotionNotify&&h->resizing){h->columnWidths[h->resizing]=std::max(35,std::min(2000,h->resizeStartWidth+e->xmotion.x-h->resizeStartX));h->clamp();schedule(h);}
  else if(e->type==MotionNotify&&h->dragging){h->phase="drag";
-  if(e->xmotion.x<h->gutter)h->sx-=h->cw;else if(e->xmotion.x>h->width())h->sx+=h->cw;if(e->xmotion.y<h->head)h->sy-=h->rh;else if(e->xmotion.y>h->height())h->sy+=h->rh;h->clamp();
-  h->ac=h->columnAt(e->xmotion.x-h->gutter+h->sx);h->ar=h->rowAt(h->ordinalAt(e->xmotion.y-h->head+h->sy));notify(h,"select");schedule(h);
+  if(h->selection!=GridSelection::rows){
+   if(e->xmotion.x<h->gutter)h->sx-=h->cw;else if(e->xmotion.x>h->width())h->sx+=h->cw;
+  }
+  if(h->selection!=GridSelection::columns){
+   if(e->xmotion.y<h->head)h->sy-=h->rh;else if(e->xmotion.y>h->height())h->sy+=h->rh;
+  }
+  h->clamp();
+  if(h->selection!=GridSelection::rows)h->ac=h->columnAt(e->xmotion.x-h->gutter+h->sx);
+  if(h->selection!=GridSelection::columns)h->ar=h->rowAt(h->ordinalAt(e->xmotion.y-h->head+h->sy));
+  notify(h,h->selectionAction());schedule(h);
  }
- else if(e->type==ButtonRelease&&e->xbutton.button==1){h->phase="release";bool selected=h->dragging&&!h->filling;h->dragging=false;if(h->resizingRow){notify(h,"resize_row");h->resizingRow=0;}if(h->resizing){notify(h,"resize");h->resizing=0;}if(h->filling){h->filling=false;notify(h,"fill");}else if(selected)notify(h,"select");}
+ else if(e->type==ButtonRelease&&e->xbutton.button==1){h->phase="release";bool selected=h->dragging&&!h->filling;h->dragging=false;if(h->resizingRow){notify(h,"resize_row");h->resizingRow=0;}if(h->resizing){notify(h,"resize");h->resizing=0;}if(h->filling){h->filling=false;notify(h,"fill");}else if(selected)notify(h,h->selectionAction());}
 
- else if(e->type==KeyPress){h->phase="key";KeySym key=XLookupKeysym(&e->xkey,0);bool shift=e->xkey.state&ShiftMask,ctrl=e->xkey.state&ControlMask;bool move=true;int r=h->ar,c=h->ac;switch(key){case XK_Left:c=ctrl?1:c-1;break;case XK_Right:c=ctrl?h->columns:c+1;break;case XK_Up:r=ctrl?h->rowAt(0):h->rowAt(h->rowIndex(r)-1);break;case XK_Down:r=ctrl?h->rowAt(h->visibleRows()-1):h->rowAt(h->rowIndex(r)+1);break;case XK_Tab:c+=shift?-1:1;break;case XK_Return:r=h->rowAt(h->rowIndex(r)+(shift?-1:1));break;case XK_Page_Up:r=h->rowAt(h->rowIndex(r)-std::max(1,h->bodyh()/h->rh));break;case XK_Page_Down:r=h->rowAt(h->rowIndex(r)+std::max(1,h->bodyh()/h->rh));break;case XK_Home:c=1;if(ctrl)r=1;break;case XK_End:c=h->columns;if(ctrl)r=h->rows;break;case XK_F2:notify(h,"edit");move=false;break;default:move=false;break;}if(move){h->ar=std::max(1,std::min(h->rows,r));h->ac=std::max(1,std::min(h->columns,c));if(!shift||key==XK_Tab){h->br=h->ar;h->bc=h->ac;}see(h,h->ar,h->ac);notify(h,"select");}}}
+ else if(e->type==KeyPress){h->phase="key";KeySym key=XLookupKeysym(&e->xkey,0);bool shift=e->xkey.state&ShiftMask,ctrl=e->xkey.state&ControlMask;bool move=true;int r=h->ar,c=h->ac;switch(key){case XK_Left:c=ctrl?1:c-1;break;case XK_Right:c=ctrl?h->columns:c+1;break;case XK_Up:r=ctrl?h->rowAt(0):h->rowAt(h->rowIndex(r)-1);break;case XK_Down:r=ctrl?h->rowAt(h->visibleRows()-1):h->rowAt(h->rowIndex(r)+1);break;case XK_Tab:c+=shift?-1:1;break;case XK_Return:r=h->rowAt(h->rowIndex(r)+(shift?-1:1));break;case XK_Page_Up:r=h->rowAt(h->rowIndex(r)-std::max(1,h->bodyh()/h->rh));break;case XK_Page_Down:r=h->rowAt(h->rowIndex(r)+std::max(1,h->bodyh()/h->rh));break;case XK_Home:c=1;if(ctrl)r=1;break;case XK_End:c=h->columns;if(ctrl)r=h->rows;break;case XK_F2:notify(h,"edit");move=false;break;default:move=false;break;}if(move){h->selection=GridSelection::cells;h->ar=std::max(1,std::min(h->rows,r));h->ac=std::max(1,std::min(h->columns,c));if(!shift||key==XK_Tab){h->br=h->ar;h->bc=h->ac;}see(h,h->ar,h->ac);notify(h,"select");}}}
  Tcl_Release(h);
 }
 int command(ClientData data,Tcl_Interp *ip,int n,Tcl_Obj *const v[]){auto h=(Host*)data;if(n<2)return error(ip,"Native2D widget requires an operation");std::string op=Tcl_GetString(v[1]);
@@ -461,9 +634,54 @@ int command(ClientData data,Tcl_Interp *ip,int n,Tcl_Obj *const v[]){auto h=(Hos
  if(op=="viewport"||op=="receipt"){auto d=range(h);put(d,"x",Tcl_NewWideIntObj(h->sx));put(d,"y",Tcl_NewWideIntObj(h->sy));put(d,"rows",Tcl_NewIntObj(h->rows));put(d,"columns",Tcl_NewIntObj(h->columns));put(d,"draws",Tcl_NewWideIntObj(h->draws));put(d,"fetches",Tcl_NewWideIntObj(h->fetches));put(d,"coalesced",Tcl_NewWideIntObj(h->coalesced));put(d,"retained_cells",Tcl_NewIntObj(h->cells.size()));put(d,"row_header_width",Tcl_NewIntObj(h->gutter));put(d,"header_height",Tcl_NewIntObj(h->head));put(d,"width",Tcl_NewIntObj(h->width()));put(d,"height",Tcl_NewIntObj(h->height()));put(d,"native",str("Native2D.C++.Cairo.Tk"));put(d,"error",str(h->lastError.c_str()));Tcl_SetObjResult(ip,d);return TCL_OK;}
  if(op=="xview"||op=="yview"){bool x=op=="xview";int64_t &pos=x?h->sx:h->sy;int64_t total=x?h->totalWidth():h->totalHeight();int visible=x?h->bodyw():h->bodyh();if(n==2){Tcl_Obj *a[2]={Tcl_NewDoubleObj(double(pos)/total),Tcl_NewDoubleObj(std::min(1.,double(pos+visible)/total))};Tcl_SetObjResult(ip,Tcl_NewListObj(2,a));return TCL_OK;}if(n==4&&std::string(Tcl_GetString(v[2]))=="moveto"){double f;if(Tcl_GetDoubleFromObj(ip,v[3],&f)!=TCL_OK||!std::isfinite(f))return error(ip,"Invalid scroll fraction");pos=(int64_t)(std::max(0.,std::min(1.,f))*total);}else if(n==5&&std::string(Tcl_GetString(v[2]))=="scroll"){Tcl_WideInt count;if(Tcl_GetWideIntFromObj(ip,v[3],&count)!=TCL_OK)return TCL_ERROR;int step=std::string(Tcl_GetString(v[4]))=="pages"?visible:(x?h->cw:h->rh);long double next=(long double)pos+(long double)count*step;pos=(int64_t)std::max<long double>(0,std::min<long double>(total,next));}else return error(ip,"Usage: widget xview|yview moveto fraction | scroll count units|pages");h->clamp();schedule(h);return TCL_OK;}
  if(op=="hit"){int x,y;if(n!=4||Tcl_GetIntFromObj(ip,v[2],&x)!=TCL_OK||Tcl_GetIntFromObj(ip,v[3],&y)!=TCL_OK)return TCL_ERROR;if(x<h->gutter||y<h->head||x>=h->width()||y>=h->height())return TCL_OK;Tcl_Obj *a[2]={Tcl_NewIntObj(h->rowAt(h->ordinalAt(y-h->head+h->sy))),Tcl_NewIntObj(h->columnAt(x-h->gutter+h->sx))};Tcl_SetObjResult(ip,Tcl_NewListObj(2,a));return TCL_OK;}
- if(op=="select"||op=="see"||op=="bbox"){int r,c;if(n<4||Tcl_GetIntFromObj(ip,v[2],&r)!=TCL_OK||Tcl_GetIntFromObj(ip,v[3],&c)!=TCL_OK||r<1||r>h->rows||c<1||c>h->columns)return error(ip,"Cell is outside native grid bounds");if(op=="see")see(h,r,c);else if(op=="bbox"){Tcl_Obj *a[4]={Tcl_NewWideIntObj(h->gutter+h->columnLeft(c)-h->sx),Tcl_NewWideIntObj(h->head+h->rowTop(r)-h->sy),Tcl_NewIntObj(h->columnWidth(c)),Tcl_NewIntObj(h->rowHeight(r))};Tcl_SetObjResult(ip,Tcl_NewListObj(4,a));}else{int br=r,bc=c;if(n!=4&&n!=6)return error(ip,"Usage: grid select row column ?anchorRow anchorColumn?");if(n==6&&(Tcl_GetIntFromObj(ip,v[4],&br)!=TCL_OK||Tcl_GetIntFromObj(ip,v[5],&bc)!=TCL_OK||br<1||br>h->rows||bc<1||bc>h->columns))return error(ip,"Selection is outside bounds");h->ar=r;h->ac=c;h->br=br;h->bc=bc;schedule(h);}return TCL_OK;}
+ if(op=="select"||op=="see"||op=="bbox"){int r,c;if(n<4||Tcl_GetIntFromObj(ip,v[2],&r)!=TCL_OK||Tcl_GetIntFromObj(ip,v[3],&c)!=TCL_OK||r<1||r>h->rows||c<1||c>h->columns)return error(ip,"Cell is outside native grid bounds");if(op=="see")see(h,r,c);else if(op=="bbox"){Tcl_Obj *a[4]={Tcl_NewWideIntObj(h->gutter+h->columnLeft(c)-h->sx),Tcl_NewWideIntObj(h->head+h->rowTop(r)-h->sy),Tcl_NewIntObj(h->columnWidth(c)),Tcl_NewIntObj(h->rowHeight(r))};Tcl_SetObjResult(ip,Tcl_NewListObj(4,a));}else{int br=r,bc=c;if(n!=4&&n!=6)return error(ip,"Usage: grid select row column ?anchorRow anchorColumn?");if(n==6&&(Tcl_GetIntFromObj(ip,v[4],&br)!=TCL_OK||Tcl_GetIntFromObj(ip,v[5],&bc)!=TCL_OK||br<1||br>h->rows||bc<1||bc>h->columns))return error(ip,"Selection is outside bounds");h->selection=GridSelection::cells;h->ar=r;h->ac=c;h->br=br;h->bc=bc;schedule(h);}return TCL_OK;}
  return error(ip,"Unknown Native2D widget operation");
 }
 int create(ClientData data,Tcl_Interp *ip,int n,Tcl_Obj *const v[]){if(n<2)return error(ip,"Usage: native surface|grid widgetPath ?options?");Tk_Window main=Tk_MainWindow(ip);if(!main)return error(ip,"Native2D presentation requires a live Tk interpreter");Tk_Window win=Tk_CreateWindowFromPath(ip,main,Tcl_GetString(v[1]),nullptr);if(!win)return TCL_ERROR;auto h=new Host;h->ip=ip;h->win=win;h->grid=data!=nullptr;Tk_SetClass(win,h->grid?"GXNativeGrid":"GXNativeSurface");Tk_GeometryRequest(win,600,350);Tk_CreateEventHandler(win,ExposureMask|StructureNotifyMask|ButtonPressMask|ButtonReleaseMask|PointerMotionMask|KeyPressMask,event,h);h->command=Tcl_CreateObjCommand(ip,Tk_PathName(win),command,h,deleted);if(n>2){std::vector<Tcl_Obj*> args={v[1],str("configure")};args.insert(args.end(),v+2,v+n);if(command(h,ip,args.size(),args.data())!=TCL_OK){Tk_DestroyWindow(win);return TCL_ERROR;}}Tcl_SetObjResult(ip,v[1]);return TCL_OK;}
 }
-extern "C" int gx2d_surface_init(Tcl_Interp *ip){Tcl_CreateNamespace(ip,"::gx::native2d",nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::surface",create,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::grid",create,(ClientData)1,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::render",render,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_photo",textPhoto,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_engine_info",textEngineInfo,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_metrics",textMetrics,nullptr,nullptr);return TCL_OK;}
+GxPlotCaptionMetrics gx2dPlotCaptionMetrics(const std::string &tclText,double pixels) {
+ GxPlotCaptionMetrics result;
+ if(tclText.empty())return result;
+ Tcl_DString bytes;
+ Tcl_DStringInit(&bytes);
+ Tcl_Encoding encoding=Tcl_GetEncoding(nullptr,"utf-8");
+ Tcl_UtfToExternalDString(encoding,tclText.data(),static_cast<int>(tclText.size()),&bytes);
+ std::string value(Tcl_DStringValue(&bytes),Tcl_DStringLength(&bytes));
+ Tcl_DStringFree(&bytes);
+ Tcl_FreeEncoding(encoding);
+
+ using Surface=std::unique_ptr<cairo_surface_t,decltype(&cairo_surface_destroy)>;
+ using Context=std::unique_ptr<cairo_t,decltype(&cairo_destroy)>;
+ Surface surface(cairo_image_surface_create(CAIRO_FORMAT_A8,1,1),cairo_surface_destroy);
+ Context context(cairo_create(surface.get()),cairo_destroy);
+ auto cr=context.get();
+ cairo_select_font_face(cr,"sans",CAIRO_FONT_SLANT_NORMAL,CAIRO_FONT_WEIGHT_NORMAL);
+ cairo_set_font_size(cr,pixels);
+ cairo_glyph_t *glyphs=nullptr;
+ int count=0;
+ auto status=cairo_scaled_font_text_to_glyphs(cairo_get_scaled_font(cr),0,0,value.data(),
+      static_cast<int>(value.size()),&glyphs,&count,nullptr,nullptr,nullptr);
+ std::unique_ptr<cairo_glyph_t,decltype(&cairo_glyph_free)> owned(glyphs,cairo_glyph_free);
+ if(status!=CAIRO_STATUS_SUCCESS)throw std::runtime_error(cairo_status_to_string(status));
+ for(int i=0;i<count;++i)if(glyphs[i].index==0){result.usesFallback=true;break;}
+ // Older installations can still draw their supported labels with Cairo alone.
+ result.usesFallback=result.usesFallback && pangoRunMetricsApi().available;
+ if(result.usesFallback) {
+  // Keep an unavailable character local to its glyph in an ordinary axis label.
+  // Explicit Pango text and scientific math retain their strict coverage checks.
+  try {
+   ShapedLayout layout(cr,"sans",pixels,value,false);
+   double baseline;
+   result.extents=captionInk(layout,baseline);
+  } catch(const ShapedLayoutLimit &) {
+   // Existing PlotSpecs may use captions outside the single-line shaping contract.
+   result.usesFallback=false;
+  }
+ }
+ if(!result.usesFallback){
+  cairo_text_extents(cr,value.c_str(),&result.extents);
+ }
+ return result;
+}
+
+extern "C" int gx2d_surface_init(Tcl_Interp *ip){Tcl_CreateNamespace(ip,"::gx::native2d",nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::surface",create,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::grid",create,(ClientData)1,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::render",render,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_photo",textPhoto,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_engine_info",textEngineInfo,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_metrics",textMetrics,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_run_metrics_info_v1",textRunMetricsInfo,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::text_run_metrics_v1",textRunMetrics,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::math_font_info_v1",mathFontInfo,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::math_font_inspect_v1",mathFontInspect,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::math_glyph_metrics_v1",mathGlyphMeasure,nullptr,nullptr);Tcl_CreateObjCommand(ip,"::gx::native2d::math_glyph_part_metrics_v1",mathGlyphMeasure,reinterpret_cast<ClientData>(1),nullptr);return TCL_OK;}

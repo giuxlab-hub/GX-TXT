@@ -40,8 +40,7 @@ proc ::GX::DatasetCurveFit::_profileSettings {w} {
     foreach {key label} {confidence {Marginal confidence level (asymptotic)} search_lower {Lower search limit in fitted parameter coordinates} search_upper {Upper search limit in fitted parameter coordinates} initial_step {Initial physical parameter step} parameter_tolerance {Absolute physical endpoint tolerance} max_refits {Maximum constrained refits (4–256)} max_seconds {Shared search time budget in seconds}} {dict set fields $key [dict create type number label $label required 1]}
     dict set settings enabled $enabled
     ::GX::uiFieldFormCreate $w.profileSettings {Profile likelihood settings} $fields $settings [list ::GX::DatasetCurveFit::_profileApply $w $state($w,activeSource) $state($w,model)] $w
-    ttk::label $w.profileSettings.note -text {Limits refer to the displayed fitted model's parameter coordinates, including any declared input translation. Review limits and units explicitly. Declare Gaussian noise in Statistical assumptions. Each trial fixes this parameter and reoptimizes the others under the existing bounds. Open searches do not prove global unboundedness; Wald intervals remain separate.} -wraplength 600
-    pack $w.profileSettings.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.profileSettings {Limits refer to the displayed fitted model's parameter coordinates, including any declared input translation. Review limits and units explicitly. Declare Gaussian noise in Statistical assumptions. Each trial fixes this parameter and reoptimizes the others under the existing bounds. Open searches do not prove global unboundedness; Wald intervals remain separate.}
 }
 proc ::GX::DatasetCurveFit::_profileApply {w owner model values} {
     variable state
@@ -104,8 +103,8 @@ proc ::GX::DatasetCurveFit::_profilePage {result start count} {
 }
 proc ::GX::DatasetCurveFit::resultProfilePage {reference start count} {return [_profilePage [dict get [_recipeResultRecord $reference] provenance] $start $count]}
 proc ::GX::DatasetCurveFit::_profileDetails {w} {
-    variable state;set chosen [$w.left.viewport.content.accepted.list curselection]
-    if {[llength $chosen]==1} {set result [dict get [lindex $state($w,records) [lindex $chosen 0]] provenance]} else {_assertLoaded $w;set result [dict merge [_sourceProvenance $w] $state($w,preview)]}
+    variable state
+    set result [_diagnosticReport $w]
     set page [_profilePage $result 0 256];set meaning [dict get $page meaning];set d $w.profileDetails
     if {[winfo exists $d]} {destroy $d};toplevel $d;wm title $d {Profile likelihood};wm transient $d $w
     text $d.report -height 17 -width 108 -wrap word -yscrollcommand [list $d.reportScroll set];ttk::scrollbar $d.reportScroll -command [list $d.report yview]

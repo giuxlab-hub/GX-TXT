@@ -1,0 +1,776 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/quantitative_raster_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterCancel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterCancel",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/cancel dispatches to ::GX::quantitativeRasterCancel through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 124,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "dd8d113ac4205798eb739abf228c93c0b7e6549257c694472123ece6d786f7cd",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "cancel",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 11,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "cancel",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 11,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterHistogramPage",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterHistogramPage",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/histogram_page dispatches to ::GX::quantitativeRasterHistogramPage through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 154,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "9c81e7820d67c93cbf24f80eb00fa50caa64b535ca1ec545b1544af4989907f7",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "histogram_page",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "output_token",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "generation",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "offset",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "count",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 13,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "histogram_page",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "output_token",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "generation",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "offset",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "count",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 13,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterResult",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterResult",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/result dispatches to ::GX::quantitativeRasterResult through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 134,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "6c890bc438d6d4ded78777f11d9878811ae492e33bf82fbe7f534ca9b4c7f76a",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "result",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 12,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "result",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 12,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterSourceInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterSourceInfo",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/source_info dispatches to ::GX::quantitativeRasterSourceInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 20,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "0b263c24fca00dfa821840bfec4dcde648da07657bf1783baa2783e71c99a495",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "source_info",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 7,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "source_info",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 7,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterStatus",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterStatus",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/status dispatches to ::GX::quantitativeRasterStatus through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 110,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "caade0fa5e2e107a8df44a4d5a729e5edffc14927a0a21b9b3942fb4b8d1658c",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "status",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 10,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "status",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 10,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterSubmit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::quantitativeRasterSubmit",
+      "reason": "The existing shared Script Bridge registration quantitative_raster/submit dispatches to ::GX::quantitativeRasterSubmit through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 71,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5"
+      },
+      "body_sha256": "8106501ad443f94751b0a56a009ece0ffd560eff35fad9c3bd500b4a75940d34",
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "submit",
+        "arguments": [
+          {
+            "name": "document_id",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "dataset_id",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "expected_sha256",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "expected_revision",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "source_resource",
+            "kind": "public value",
+            "required": true
+          },
+          {
+            "name": "parameters",
+            "kind": "public value",
+            "required": true
+          }
+        ],
+        "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+        "binding_source": {
+          "path": "core/script_bindings/quantitative_raster.py",
+          "line": 8,
+          "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "QUANTITATIVE_RASTER_API_v1",
+          "api_version": 1,
+          "provider_id": "quantitative_raster",
+          "operation": "submit",
+          "arguments": [
+            {
+              "name": "document_id",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "dataset_id",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "expected_sha256",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "expected_revision",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "source_resource",
+              "kind": "public value",
+              "required": true
+            },
+            {
+              "name": "parameters",
+              "kind": "public value",
+              "required": true
+            }
+          ],
+          "result_contract": "Canonical source identity, managed Job receipt or finite typed measurement",
+          "binding_source": {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 8,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "command",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This exact CORE census command row is the declared finite Canvas family advertised by quantitativeRasterApiInfo; it is not a fabricated separate Tcl procedure. The exact original Canvas dispatcher is not inherently Tk-only. Its new canvas_command projection accepts only an already registered same-execution Native29 Canvas token and rechecks actual Module/Document generation/native Canvas/geometry/Session lease around the original call. The existing closed validator owns all eight finite request schemas/bounds; caller path/callback/argv/worker/process/owner/Resource/context/private claim fields are refused. Original canonical Dataset/Resource/native source-pixel ROI guards, fixed managed auxiliary, Scientific Execution/Script Job guardian, real process incarnation/durable owner CAS and native decoder/public Numeric retain all authority/algorithms. Status/cancel preserve original guard=0 stale-source lifecycle consultation; result/page/submit/reconnect retain current scientific guards. Reconnect occurs only after actual previous process/exact Canvas closes and matching source/ROI/Document checks, with original CAS. No new executor/registry/lease issuer, forced cancellation/result or scientific publication is introduced.",
+      "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 268,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+        "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+        "signature": "handle operation request",
+        "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+        "function_sha256": "801807437e5aba4a39f8720f7d66bd8c0288db24715a4e08cf890ab73da2c45c"
+      },
+      "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+      "raw_contract_equivalence": false,
+      "independent_acceptance": false,
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "canvas_command",
+        "census_provider_alias": "CORE -> existing registered quantitative_raster",
+        "full_raw_GUI_equivalence": false,
+        "evidence": [
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 44,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_lease("
+          },
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 55,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_command("
+          },
+          {
+            "path": "core/python/viewer_quantitative_request_v1.py",
+            "line": 9,
+            "sha256": "ac3095448158f0f4d29e458274b2d5b6f4018fe3892f6837fe348d111c1ca5da",
+            "match": "def validate_quantitative_request("
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 25,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "owner_symbol": "::GX::_nativeCanvasRequire",
+            "signature": "handle {guard 1}",
+            "body_sha256": "14c5e06d9bc0b9c00acd551f5102de164cf23d1b9b3704c8a054433554a98891",
+            "function_sha256": "2732f9404989df08647ce7a3266ad37c7821316204fb76fa611619635c9673be"
+          },
+          {
+            "path": "core/tcl/quantitative_raster_api_v1.tcl",
+            "line": 227,
+            "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+            "owner_symbol": "::GX::_quantitativeManagedContext",
+            "signature": "handle row",
+            "body_sha256": "37240405f3afdbd10c7a6412df83e8394b9e854b47fd305ce70fadc2c80630a7",
+            "function_sha256": "0321714597145e2ea3eaf183ddd50fc0e41c6410ddfc4089eecf4979349e25cb"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_ORIGINAL_OWNER_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/quantitative_raster4/RUNTIME_JOIN.json"
+      },
+      "public_identity_evidence": [
+        {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 4,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::quantitativeRasterApiInfo",
+          "signature": "",
+          "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+          "function_sha256": "f591164201705ebd281757530d5efed0e51f1594414fad6e14c4093a8af81dee"
+        }
+      ],
+      "raw_GUI_facet": {
+        "source": {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 353,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::_viewerDevelopmentQuantitativeCommand",
+          "signature": "window component intent",
+          "body_sha256": "552d4d4d4536af59c5a2f3348120d8ff093ff46b8b6b305ef89b0c6f69d04831",
+          "function_sha256": "6393e4b8ff9c3008f0d755f806487b7bbf13e783daa538fe8c6ce2cf16817e99"
+        },
+        "reason": "The distinct Viewer Development wrapper requires an actual registered window/component, declared command capability, captured semantic menu context, winfo window incarnation/lifetime and deferred quantitative_result state. The owned headless Canvas projection does not grant or impersonate these raw GUI objects, capability flags or callbacks.",
+        "equivalence_to_scoped_script_projection": false
+      },
+      "eight_operation_contract_map": "api_policy/native/quantitative_raster4/EIGHT_OPERATION_CONTRACT_MAP.json"
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "command",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This exact core.quantitative.raster census command row is the declared finite Canvas family advertised by quantitativeRasterApiInfo; it is not a fabricated separate Tcl procedure. The exact original Canvas dispatcher is not inherently Tk-only. Its new canvas_command projection accepts only an already registered same-execution Native29 Canvas token and rechecks actual Module/Document generation/native Canvas/geometry/Session lease around the original call. The existing closed validator owns all eight finite request schemas/bounds; caller path/callback/argv/worker/process/owner/Resource/context/private claim fields are refused. Original canonical Dataset/Resource/native source-pixel ROI guards, fixed managed auxiliary, Scientific Execution/Script Job guardian, real process incarnation/durable owner CAS and native decoder/public Numeric retain all authority/algorithms. Status/cancel preserve original guard=0 stale-source lifecycle consultation; result/page/submit/reconnect retain current scientific guards. Reconnect occurs only after actual previous process/exact Canvas closes and matching source/ROI/Document checks, with original CAS. No new executor/registry/lease issuer, forced cancellation/result or scientific publication is introduced.",
+      "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 268,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+        "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+        "signature": "handle operation request",
+        "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+        "function_sha256": "801807437e5aba4a39f8720f7d66bd8c0288db24715a4e08cf890ab73da2c45c"
+      },
+      "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+      "raw_contract_equivalence": false,
+      "independent_acceptance": false,
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "canvas_command",
+        "census_provider_alias": "core.quantitative.raster -> existing registered quantitative_raster",
+        "full_raw_GUI_equivalence": false,
+        "evidence": [
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 44,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_lease("
+          },
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 55,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_command("
+          },
+          {
+            "path": "core/python/viewer_quantitative_request_v1.py",
+            "line": 9,
+            "sha256": "ac3095448158f0f4d29e458274b2d5b6f4018fe3892f6837fe348d111c1ca5da",
+            "match": "def validate_quantitative_request("
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 25,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "owner_symbol": "::GX::_nativeCanvasRequire",
+            "signature": "handle {guard 1}",
+            "body_sha256": "14c5e06d9bc0b9c00acd551f5102de164cf23d1b9b3704c8a054433554a98891",
+            "function_sha256": "2732f9404989df08647ce7a3266ad37c7821316204fb76fa611619635c9673be"
+          },
+          {
+            "path": "core/tcl/quantitative_raster_api_v1.tcl",
+            "line": 227,
+            "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+            "owner_symbol": "::GX::_quantitativeManagedContext",
+            "signature": "handle row",
+            "body_sha256": "37240405f3afdbd10c7a6412df83e8394b9e854b47fd305ce70fadc2c80630a7",
+            "function_sha256": "0321714597145e2ea3eaf183ddd50fc0e41c6410ddfc4089eecf4979349e25cb"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_ORIGINAL_OWNER_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/quantitative_raster4/RUNTIME_JOIN.json"
+      },
+      "public_identity_evidence": [
+        {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 4,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::quantitativeRasterApiInfo",
+          "signature": "",
+          "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+          "function_sha256": "f591164201705ebd281757530d5efed0e51f1594414fad6e14c4093a8af81dee"
+        }
+      ],
+      "raw_GUI_facet": {
+        "source": {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 353,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::_viewerDevelopmentQuantitativeCommand",
+          "signature": "window component intent",
+          "body_sha256": "552d4d4d4536af59c5a2f3348120d8ff093ff46b8b6b305ef89b0c6f69d04831",
+          "function_sha256": "6393e4b8ff9c3008f0d755f806487b7bbf13e783daa538fe8c6ce2cf16817e99"
+        },
+        "reason": "The distinct Viewer Development wrapper requires an actual registered window/component, declared command capability, captured semantic menu context, winfo window incarnation/lifetime and deferred quantitative_result state. The owned headless Canvas projection does not grant or impersonate these raw GUI objects, capability flags or callbacks.",
+        "equivalence_to_scoped_script_projection": false
+      },
+      "eight_operation_contract_map": "api_policy/native/quantitative_raster4/EIGHT_OPERATION_CONTRACT_MAP.json"
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterApiInfo",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This exact no-argument owner returns inert API/version/provider, declared operation lists, native sample/unit labels, finite resource/metadata/page limits and diagnostic policy text. New api_info under the same existing API/version copies the original dictionary with integer/list/text types. It invokes no Dataset/Canvas/worker/measurement and grants no declared GUI or scientific capability.",
+      "owner_symbol": "::GX::quantitativeRasterApiInfo",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 4,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+        "owner_symbol": "::GX::quantitativeRasterApiInfo",
+        "signature": "",
+        "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+        "function_sha256": "f591164201705ebd281757530d5efed0e51f1594414fad6e14c4093a8af81dee"
+      },
+      "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+      "raw_contract_equivalence": false,
+      "independent_acceptance": false,
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "api_info",
+        "census_provider_alias": "core.quantitative.raster -> existing registered quantitative_raster",
+        "full_raw_GUI_equivalence": false,
+        "evidence": [
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 28,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "REGISTRATION['operations']['api_info']"
+          },
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 78,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def invoke("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_ORIGINAL_OWNER_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/quantitative_raster4/RUNTIME_JOIN.json"
+      },
+      "public_identity_evidence": [
+        {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 4,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::quantitativeRasterApiInfo",
+          "signature": "",
+          "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+          "function_sha256": "f591164201705ebd281757530d5efed0e51f1594414fad6e14c4093a8af81dee"
+        }
+      ]
+    },
+    {
+      "api_id": "QUANTITATIVE_RASTER_API_v1",
+      "api_version": 1,
+      "provider_id": "core.quantitative.raster",
+      "operation": "quantitativeRasterCanvasCommand",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The exact original Canvas dispatcher is not inherently Tk-only. Its new canvas_command projection accepts only an already registered same-execution Native29 Canvas token and rechecks actual Module/Document generation/native Canvas/geometry/Session lease around the original call. The existing closed validator owns all eight finite request schemas/bounds; caller path/callback/argv/worker/process/owner/Resource/context/private claim fields are refused. Original canonical Dataset/Resource/native source-pixel ROI guards, fixed managed auxiliary, Scientific Execution/Script Job guardian, real process incarnation/durable owner CAS and native decoder/public Numeric retain all authority/algorithms. Status/cancel preserve original guard=0 stale-source lifecycle consultation; result/page/submit/reconnect retain current scientific guards. Reconnect occurs only after actual previous process/exact Canvas closes and matching source/ROI/Document checks, with original CAS. No new executor/registry/lease issuer, forced cancellation/result or scientific publication is introduced.",
+      "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+      "source": {
+        "path": "core/tcl/quantitative_raster_api_v1.tcl",
+        "line": 268,
+        "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+        "owner_symbol": "::GX::quantitativeRasterCanvasCommand",
+        "signature": "handle operation request",
+        "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+        "function_sha256": "801807437e5aba4a39f8720f7d66bd8c0288db24715a4e08cf890ab73da2c45c"
+      },
+      "body_sha256": "711ef276a64f27a03016ceefe79fd2b64aed0e2ecc146458943fb50d9de779f5",
+      "raw_contract_equivalence": false,
+      "independent_acceptance": false,
+      "guarded_public_alternative": {
+        "api_id": "QUANTITATIVE_RASTER_API_v1",
+        "api_version": 1,
+        "provider_id": "quantitative_raster",
+        "operation": "canvas_command",
+        "census_provider_alias": "core.quantitative.raster -> existing registered quantitative_raster",
+        "full_raw_GUI_equivalence": false,
+        "evidence": [
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 44,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_lease("
+          },
+          {
+            "path": "core/script_bindings/quantitative_raster.py",
+            "line": 55,
+            "sha256": "c4a23bce9d3a1e3184832898ee09c04a501e92ef468dff35840115a6633b08d1",
+            "match": "def _canvas_command("
+          },
+          {
+            "path": "core/python/viewer_quantitative_request_v1.py",
+            "line": 9,
+            "sha256": "ac3095448158f0f4d29e458274b2d5b6f4018fe3892f6837fe348d111c1ca5da",
+            "match": "def validate_quantitative_request("
+          },
+          {
+            "path": "core/tcl/native2d_canvas_api_v1.tcl",
+            "line": 25,
+            "sha256": "1f280bb0ef133ad4c387f3542f0a062eb4151b4597e544158f884f43ed2cee7f",
+            "owner_symbol": "::GX::_nativeCanvasRequire",
+            "signature": "handle {guard 1}",
+            "body_sha256": "14c5e06d9bc0b9c00acd551f5102de164cf23d1b9b3704c8a054433554a98891",
+            "function_sha256": "2732f9404989df08647ce7a3266ad37c7821316204fb76fa611619635c9673be"
+          },
+          {
+            "path": "core/tcl/quantitative_raster_api_v1.tcl",
+            "line": 227,
+            "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+            "owner_symbol": "::GX::_quantitativeManagedContext",
+            "signature": "handle row",
+            "body_sha256": "37240405f3afdbd10c7a6412df83e8394b9e854b47fd305ce70fadc2c80630a7",
+            "function_sha256": "0321714597145e2ea3eaf183ddd50fc0e41c6410ddfc4089eecf4979349e25cb"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_ORIGINAL_OWNER_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/quantitative_raster4/RUNTIME_JOIN.json"
+      },
+      "public_identity_evidence": [
+        {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 4,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::quantitativeRasterApiInfo",
+          "signature": "",
+          "body_sha256": "e07642f54e937cdfdde2c1fb49be63a487de085c9eace92b4968dab31d7de497",
+          "function_sha256": "f591164201705ebd281757530d5efed0e51f1594414fad6e14c4093a8af81dee"
+        }
+      ],
+      "raw_GUI_facet": {
+        "source": {
+          "path": "core/tcl/quantitative_raster_api_v1.tcl",
+          "line": 353,
+          "sha256": "be267716d874d88ff44a0ecf51425b1acb536749aaf99e3ecf6db2ea71fed1e5",
+          "owner_symbol": "::GX::_viewerDevelopmentQuantitativeCommand",
+          "signature": "window component intent",
+          "body_sha256": "552d4d4d4536af59c5a2f3348120d8ff093ff46b8b6b305ef89b0c6f69d04831",
+          "function_sha256": "6393e4b8ff9c3008f0d755f806487b7bbf13e783daa538fe8c6ce2cf16817e99"
+        },
+        "reason": "The distinct Viewer Development wrapper requires an actual registered window/component, declared command capability, captured semantic menu context, winfo window incarnation/lifetime and deferred quantitative_result state. The owned headless Canvas projection does not grant or impersonate these raw GUI objects, capability flags or callbacks.",
+        "equivalence_to_scoped_script_projection": false
+      },
+      "eight_operation_contract_map": "api_policy/native/quantitative_raster4/EIGHT_OPERATION_CONTRACT_MAP.json"
+    }
+  ]
+}

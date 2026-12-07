@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:variational-quadratic-request:v1",
+  "title": "Declared one-coordinate quadratic Lagrangian or Hamiltonian",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "coordinate_label", "mass_kg", "stiffness_n_per_m"],
+  "properties": {
+    "kind": {"enum": ["lagrangian", "hamiltonian"]},
+    "coordinate_label": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$", "maxLength": 32},
+    "mass_kg": {"$ref": "#/$defs/exact"},
+    "stiffness_n_per_m": {"$ref": "#/$defs/exact"}
+  },
+  "$defs": {
+    "exact": {
+      "allOf": [
+        {"$ref": "urn:gxtxt:p012:scalar-value:v1"},
+        {"properties": {
+          "kind": {"enum": ["integer", "rational"]},
+          "decimal": {"maxLength": 129},
+          "numerator": {"maxLength": 129},
+          "denominator": {"maxLength": 128}
+        }}
+      ]
+    }
+  }
+}

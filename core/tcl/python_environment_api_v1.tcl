@@ -1,3 +1,4 @@
+# Script Bridge exact scopes: python_environment_api_v1.script_bridge_policy.json; ../python/gxtxt_python_environment.script_bridge_policy.json; python_environment_audit_v1.script_bridge_policy.json (owner bodies unchanged).
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::PythonEnvironment {variable generation 0;variable inventory {};variable request {};variable status {Refresh to inspect the exact configured local Python environment.}}
 proc ::GX::pythonEnvironmentApiInfo {} {return [dict create api_id PYTHON_ENVIRONMENT_API_v1 api_version 1 local_only 1 operations {inventory preflight organize audit_imports audit_cancel} audit_scopes {script project framework} audit_source_admission Script_Registry_and_enabled_Module_Catalog discovery nonexecuting package_installation forbidden]}
@@ -19,12 +20,16 @@ proc ::GX::pythonEnvironmentPanelBuild {parent row} {
     ttk::button $p.refresh -text {Refresh Python environment} -command ::GX::pythonEnvironmentRefresh
     ttk::label $p.status -textvariable ::GX::PythonEnvironment::status -wraplength 900
     ttk::entry $p.search -textvariable ::GX::PythonEnvironment::search
-    ttk::treeview $p.modules -columns {classification distributions origin status} -show {tree headings} -height 12
+    ttk::treeview $p.modules -columns {classification distributions origin status reason} -show {tree headings} -height 12
     $p.modules heading #0 -text {Import module}
-    foreach {column label} {classification Kind distributions {Distribution / version} origin Origin status Availability} {$p.modules heading $column -text $label;$p.modules column $column -width 150 -stretch 1}
+    foreach {column label} {classification Kind distributions {Distribution / version} origin Origin status {Static availability} reason Explanation} {$p.modules heading $column -text $label;$p.modules column $column -width 150 -stretch 1}
     ttk::scrollbar $p.scroll -command [list $p.modules yview];$p.modules configure -yscrollcommand [list $p.scroll set]
+    ttk::scrollbar $p.horizontal -orient horizontal -command [list $p.modules xview];$p.modules configure -xscrollcommand [list $p.horizontal set]
+    $p.modules column status -width 230 -minwidth 210
+    $p.modules column reason -width 430 -minwidth 250
     grid $p.refresh -row 0 -column 0 -sticky w;grid $p.search -row 0 -column 1 -sticky ew
     grid $p.status -row 1 -column 0 -columnspan 3 -sticky ew;grid $p.modules -row 2 -column 0 -columnspan 2 -sticky nsew;grid $p.scroll -row 2 -column 2 -sticky ns
+    grid $p.horizontal -row 3 -column 0 -columnspan 2 -sticky ew
     grid columnconfigure $p 1 -weight 1;grid rowconfigure $p 2 -weight 1
     configurationSubscribe ::GX::pythonEnvironmentConfigurationChanged
     set ::GX::PythonEnvironment::search {};trace add variable ::GX::PythonEnvironment::search write ::GX::_pythonEnvironmentSearch
@@ -42,7 +47,7 @@ proc ::GX::_pythonEnvironmentRefreshed {generation executable response} {
     if {![dict get $response ok]} {set ::GX::PythonEnvironment::status [dict get $response error];return}
     set ::GX::PythonEnvironment::inventory [dict get $response result]
     set identity [dict get $::GX::PythonEnvironment::inventory identity]
-    set ::GX::PythonEnvironment::status "[dict get $identity executable] — Python [dict get $identity version]\nPrefix: [dict get $identity prefix]; base: [dict get $identity base_prefix]\n[dict get $::GX::PythonEnvironment::inventory total] module names; scanned [dict get $identity scanned_at]. Static availability does not guarantee successful module initialization."
+    set ::GX::PythonEnvironment::status "[dict get $identity executable] — Python [dict get $identity version]\nPrefix: [dict get $identity prefix]; base: [dict get $identity base_prefix]\n[dict get $::GX::PythonEnvironment::inventory total] module names; scanned [dict get $identity scanned_at]. Windows-only standard-library entries can be inapplicable here. UNKNOWN is static uncertainty, not an observed runtime failure. Static availability does not test module initialization."
     _pythonEnvironmentSearch
 }
 proc ::GX::_pythonEnvironmentSearch {args} {
@@ -52,7 +57,9 @@ proc ::GX::_pythonEnvironmentSearch {args} {
     set filter [string tolower $::GX::PythonEnvironment::search]
     foreach row [dict get $::GX::PythonEnvironment::inventory entries] {
         if {$filter ne {} && [string first $filter [string tolower $row]]<0} continue
-        $p insert {} end -text [dict get $row module] -values [list [dict get $row classification] [dict get $row distributions] [dict get $row origin] [dict get $row status]]
+        set availability [dict get $row status]
+        if {[dict exists $row platform_applicability] && [dict get $row platform_applicability] eq {windows_only}} {set availability {INAPPLICABLE (Windows only)}}
+        $p insert {} end -text [dict get $row module] -values [list [dict get $row classification] [dict get $row distributions] [dict get $row origin] $availability [dict get $row reason]]
     }
 }
 # Embedded editor assistance; source persistence remains with Script Registry.
@@ -137,7 +144,9 @@ proc ::GX::pythonImportsPreviewed {w response} {
     set state($w,result) [dict get $response result]
     sourceSurfaceSet $w.preview [dict get $state($w,result) source]
     $w.actions.apply state !disabled
-    set state($w,status) "Preview only. Duplicates: [dict get $state($w,result) duplicates]. Apply makes one undoable edit."
+    set duplicates [join [dict get $state($w,result) duplicates] {; }]
+    if {$duplicates eq {}} {set duplicates none}
+    set state($w,status) "Preview only. Duplicates: $duplicates. Apply makes one undoable edit."
 }
 proc ::GX::pythonImportsApply {w} {
     variable ::GX::PythonImports::state

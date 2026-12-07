@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:koren-static-6bx7-request:v1",
+  "title": "Fixed static Koren 6BX7-GT Function request",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "title": {"type": "string", "minLength": 1, "maxLength": 256},
+    "allow_sampling": {"type": "boolean"}
+  },
+  "required": ["title", "allow_sampling"]
+}

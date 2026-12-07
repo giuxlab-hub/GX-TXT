@@ -23,14 +23,17 @@ The module contains no renderer and no private legend/axis/panel persistence.
 
 `createPlot dataset_id`
 
-Creates a persistent Plot Dataset graph through `PLOT_DATASET_API_v3`. For a
-`spectrum.family` Dataset the series uses:
+Creates a persistent Plot Dataset graph through `PLOT_DATASET_API_v3` for an
+XAS spectrum or family in the current Session. Eligibility requires a numeric
+energy coordinate, its bound ordinate, and explicit XAS semantics or registered
+XAS acquisition or normalization provenance. New axes retain source units and
+quantity or representation. Stable source Variable IDs come from the verified
+schema, with `spectral_x` and `spectral_y` used by the original owners. A family
+uses the bound `parameter_value` for grouping.
 
-```text
-family_variable_id = parameter_value
-x_variable_id      = spectral_x
-y_variable_id      = spectral_y
-```
+Recognized ordinate quantities and representations must agree with one
+another and with the stored unit dimensions. The Unit owner checks
+compatibility, and the viewer retains the stored units and values.
 
 `openDataset dataset_id`
 
@@ -59,5 +62,7 @@ Delegates to `PLOT_DATASET_API_v3::renderSnapshot`, returning the
 These operations do not redefine live graph configuration. Current GX-TXT v3
 is explicitly additive to v2 and normal module publishing remains PlotSpec v2.
 
-Dataset discovery and contract checks use `SESSION_INSPECTION_API_v1`; only records whose explicit `id` matches are accepted.
-Session discovery is optional for the viewer shell. When no compatible Dataset is present, the source selector and graph action are disabled. A direct Viewer Provider request with a compatible `dataset_id` retains the existing immediate Plot Dataset editor path.
+Dataset discovery uses `SESSION_INSPECTION_API_v1`. The viewer shell can open
+without a Session or compatible Dataset and disables its graph action in that
+state. Direct requests for incompatible Datasets fail before creating a
+variant. Direct requests for compatible Datasets open the standard editor.

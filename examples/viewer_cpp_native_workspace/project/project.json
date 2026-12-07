@@ -1,0 +1,127 @@
+{
+  "capabilities": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "operations": [
+        "text_set",
+        "value_get",
+        "value_set"
+      ],
+      "version": 1
+    },
+    {
+      "api_id": "VIEWER_COMPONENT_DEMO_API_v1",
+      "operations": [
+        "open"
+      ],
+      "version": 1
+    },
+    {
+      "api_id": "NUMERIC_API_v1",
+      "operations": [
+        "array_binary.add",
+        "array_unary.sqrt",
+        "array_unary.exp"
+      ],
+      "version": 1
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "version": 1,
+      "operations": [
+        "get",
+        "save",
+        "status"
+      ]
+    }
+  ],
+  "design": "design.gxtxt-viewer",
+  "language": "cpp",
+  "module_id": "viewer.p006_oo_native_example",
+  "native_jobs": {
+    "long": {
+      "parameters": {
+        "fail": {
+          "default": false,
+          "type": "boolean"
+        },
+        "rounds": {
+          "default": 100,
+          "max": 100000,
+          "min": 1,
+          "type": "integer"
+        },
+        "seconds": {
+          "default": 1,
+          "max": 120,
+          "min": 0,
+          "type": "number"
+        },
+        "seed": {
+          "required": true,
+          "type": "integer"
+        }
+      },
+      "sources": [
+        "jobs/long.cpp"
+      ]
+    },
+    "typed": {
+      "parameters": {},
+      "sources": [
+        "jobs/typed.cpp"
+      ]
+    },
+    "analyze": {
+      "sources": [
+        "jobs/analyze.cpp",
+        "jobs/workload.cpp"
+      ],
+      "parameters": {
+        "count": {
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 64
+        },
+        "scale": {
+          "type": "integer",
+          "required": true,
+          "min": 1,
+          "max": 7
+        }
+      }
+    }
+  },
+  "profile": "numeric_view_v1",
+  "provenance": {
+    "scientific_source": null,
+    "template": "restricted_cpp_viewer_v1"
+  },
+  "schema": "gxtxt.viewer_development_project.v1",
+  "source": "handlers.cpp",
+  "source_files": [
+    "handlers.cpp",
+    "jobs/long.cpp",
+    "jobs/typed.cpp",
+    "include/controller.hpp",
+    "src/controller.cpp",
+    "jobs/analyze.cpp",
+    "jobs/workload.hpp",
+    "jobs/workload.cpp"
+  ],
+  "tests": {
+    "events": [
+      {
+        "component": 0,
+        "kind": 0,
+        "value": 0.0
+      }
+    ],
+    "expected_counter": 1,
+    "expected_values": {
+      "0": 0
+    }
+  },
+  "version": "1.0.1"
+}

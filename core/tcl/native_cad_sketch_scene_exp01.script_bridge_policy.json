@@ -1,0 +1,66 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native_cad_sketch_scene_exp01.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchSceneAttach",
+      "owner_symbol": "::GX::nativeCadSketchSceneAttach",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_scene_exp01.tcl",
+        "line": 25,
+        "end_line": 44,
+        "sha256": "f98939d07e763ecd65e4a0fbdd1e1892af686ef6249f01ec3067302eb02d2bea",
+        "body_sha256": "7f1c683d4edb5cf40bf584d18044b08d094058e344e5d415aa9af168f79e20d1",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "7f1c683d4edb5cf40bf584d18044b08d094058e344e5d415aa9af168f79e20d1",
+      "decision": "HOST_ONLY",
+      "reason": "Requires a genuine managed Native3D Surface, borrows its actual Canvas display lease and constructs/reuses the corresponding Binding with bindtags, lifecycle subscription, resource queue and renderer/source generation ownership. It can refuse reuse of a live editor after source changes. The complete resident GUI binding is not the pure saved-Sketch preparation route; QuickOpen List/Publish/Presentation now supply that data through the existing owner without a widget.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native_cad_sketch_scene_exp01.tcl",
+          "line": 74,
+          "sha256": "f98939d07e763ecd65e4a0fbdd1e1892af686ef6249f01ec3067302eb02d2bea",
+          "match": "bindtags $canvas [linsert [bindtags $canvas] 0 $tag]"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchSceneResolvePick",
+      "owner_symbol": "::GX::nativeCadSketchSceneResolvePick",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_scene_exp01.tcl",
+        "line": 45,
+        "end_line": 53,
+        "sha256": "f98939d07e763ecd65e4a0fbdd1e1892af686ef6249f01ec3067302eb02d2bea",
+        "body_sha256": "be5479192f10f8cb0c2675834e93b9d35d31e4e3d672570e81b7251ac1ad699c",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "be5479192f10f8cb0c2675834e93b9d35d31e4e3d672570e81b7251ac1ad699c",
+      "decision": "HOST_ONLY",
+      "reason": "The empty-hit branch returns an inert empty result. A meaningful hit resolves against the actual Surface Canvas and its current registered resident Bindings; each Binding guards its live Surface/Session/Document, verifies source generation/revision and source file boundary, then returns its process-local binding receiver as well as display-part metadata (not an exact subelement). A supplied hit dictionary or saved preview cannot substitute for the actual camera/pick/resident GUI identity. Numerical/native geometry and saved QuickOpen data remain separately callable.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native_cad_sketch_scene_exp01.tcl",
+          "line": 193,
+          "end_line": 203,
+          "sha256": "f98939d07e763ecd65e4a0fbdd1e1892af686ef6249f01ec3067302eb02d2bea",
+          "body_sha256": "8571fa5a2eede69404b0ab16a52bcc381cf4f42b1fb4927cd9f504987fe95ab3",
+          "definition_kind": "method"
+        }
+      ]
+    }
+  ]
+}

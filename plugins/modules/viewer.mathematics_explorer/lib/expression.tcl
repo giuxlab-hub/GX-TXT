@@ -52,12 +52,12 @@ proc ::GX::MathematicsExplorer::_primary {tokens indexVar depth nodesVar} {
             incr nodes
             return [list symbol $name]
         }
-        if {$name eq "pi"} {
+        if {$name in {pi e}} {
             incr nodes
-            return [list constant 3.141592653589793]
+            return [list constant [expr {$name eq {pi}?acos(-1.0):exp(1.0)}]]
         }
         if {$name ni {sin cos tan exp log log10 sqrt abs}} {
-            error "Unknown function or symbol '$value'. Allowed: x, a, b, c, pi, sin, cos, tan, exp, log, log10, sqrt, abs."
+            error "Unknown function or symbol '$value'. Allowed: x, a, b, c, pi, e, sin, cos, tan, exp, log, log10, sqrt, abs."
         }
         lassign [_peek $tokens $index] tokenType tokenValue
         if {$tokenType ne "symbol" || $tokenValue ne "("} {error "Expected '(' after $name."}

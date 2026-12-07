@@ -1,0 +1,184 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+  "source_sha256": "0d62a3cfc76f4a1f0a24b2b4bfb1f1e7f3dc7e45ae2b11de20cc7ff7f9ff0a13",
+  "operations": [
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "add",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::CurveViewer::add",
+      "owner_signature": "w record {token \"\"} {prepared {}}",
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/plot_viewer_structure_v2.tcl",
+        "line": 195,
+        "sha256": "be130e800adafdd7ece52b15231287d5ca549afad7a399542e3424a52d0ce422",
+        "owner_symbol": "::GX::CurveViewer::add",
+        "body_sha256": "8c057936fd64dffdd13a0b1a83aae6e078a1d91889fa73a204f65c2069bbc170"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "open",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::CurveViewer::open",
+      "owner_signature": "{context {}}",
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/plot_viewer_v2.tcl",
+        "line": 340,
+        "sha256": "449cb07317006a81af7562beafcc1755412038c3c57b218c28760c7c7ddf9cfb",
+        "owner_symbol": "::GX::CurveViewer::open",
+        "body_sha256": "2c1c204ec72c6c983c786f3c2abfb6534781069fd17dea7439c6537a2c06945d"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "snapshot",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::CurveViewer::snapshot",
+      "owner_signature": "w",
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 35,
+          "end_line": 40,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "body_sha256": "58cde287f245fc8b7b89ae61fa2f3a2152041eb4f4e4d692121614d46967971e",
+          "symbol": "::GX::CurveViewer::_axisText"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/plot_viewer_lifecycle_v2.tcl",
+        "line": 372,
+        "sha256": "be48392c560755ac3db72ac6ee39da3e99b33627f0e65af6ebf93e79d1aef8e5",
+        "owner_symbol": "::GX::CurveViewer::snapshot",
+        "body_sha256": "e30a4be2d1b2120927b002e5a9a71d8305fbb0c26a4207cdd12f44223e7d20b8"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "viewerDispatch",
+      "provider_version": "0.4.2",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::CurveViewer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.tcl",
+          "line": 602,
+          "end_line": 679,
+          "sha256": "934fe4b04c51618387cfe57e5ddbe2f5d1d92773ae1323c781f26580c62e6470",
+          "body_sha256": "df88f717729a56ce36816388ebcdf8de1ba9c071d03f3edc7f18819d91937f08",
+          "symbol": "::GX::CurveViewer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/plot_viewer_v2.tcl",
+        "line": 472,
+        "sha256": "449cb07317006a81af7562beafcc1755412038c3c57b218c28760c7c7ddf9cfb",
+        "owner_symbol": "::GX::CurveViewer::viewerDispatch",
+        "body_sha256": "9acaee88e04a2b776fe260e18b91d195aa23b9b0259375853b316760ae6a6a99"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "CURVE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_viewer",
+      "operation": "datasetIds",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::CurveViewer::datasetIds",
+      "owner_signature": "",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "CURVE_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.curve_viewer",
+        "operation": "datasetIds",
+        "arguments": [],
+        "result_contract": "Current canonical Dataset ID list selected by unchanged rank/dtype schema owner; no GUI instance or source mutation.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.curve_viewer/api/script_bridge_binding.py",
+          "line": 12,
+          "end_line": 16,
+          "symbol": "invoke",
+          "sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+          "body_sha256": "ebb371a746d1b4a0437bcbfd1073a89783ecd80b2a2a3b880146dc66c5a86f35"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CURVE_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.curve_viewer",
+          "operation": "datasetIds",
+          "arguments": [],
+          "result_contract": "Current canonical Dataset ID list selected by unchanged rank/dtype schema owner; no GUI instance or source mutation.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.curve_viewer/api/script_bridge_binding.py",
+            "line": 12,
+            "end_line": 16,
+            "symbol": "invoke",
+            "sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+            "body_sha256": "ebb371a746d1b4a0437bcbfd1073a89783ecd80b2a2a3b880146dc66c5a86f35"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "b4386260a40b1f5f2e073a85f15d0fb4c36817c1021f675986113be609c724a1",
+        "tested_owner_body_sha256": "3f6292ce497982ebf3b79d7d654d6c16b948fdfedf2e27f81521921b12854a76",
+        "tested_binding_sha256": "c4ab218874dfdf270617710a62987ace6c2c64d5f2152fab495524fd8ac168fb",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending.",
+      "source": {
+        "path": "plugins/modules/viewer.curve_viewer/api/plot_viewer_v2.tcl",
+        "line": 29,
+        "sha256": "449cb07317006a81af7562beafcc1755412038c3c57b218c28760c7c7ddf9cfb",
+        "owner_symbol": "::GX::CurveViewer::datasetIds",
+        "body_sha256": "12cb13af715fe4a52f18304be5c99dbbefe33d735c2ad2b40989baccedf825c4"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011 source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P010_PRE_P011_SOURCE_POLICIES/plugins/modules/viewer.curve_viewer/api/curve_viewer_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "d988eaa115f6afe1a2b3b9bba403384ea039812281028fc3de6714be6beb2410",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

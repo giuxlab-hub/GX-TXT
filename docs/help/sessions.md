@@ -4,7 +4,22 @@ A Session is the portable record of one experiment or analysis workflow. Its `me
 
 Create a standalone Session under the configured storage root, or create one inside a Project. Project membership uses stable IDs and does not move an existing Session. Click the Session path in the main bar to locate it.
 
+## Organizing an experiment
+
+Keep the Datasets together when a fit, comparison or publication needs their identities and revisions in the same Session. Use Namespaces to organize sources and derived products. Use Dataset Groups to retain related members and their scientific roles. A Project can hold separate Sessions for a calibration study and a measurement campaign. Repeated measurements that need a direct comparison belong together.
+
+GX-TXT imposes no fixed Dataset count per Session. Hundreds or thousands of Datasets can belong to one experiment. The number and size of Groups, available RAM, storage speed and the scientific work requested all affect how long opening or displaying a result takes. In one P012 development test on magnetic storage with 5,000 ungrouped Datasets, opening the Session through the first Browser selection took about 86 seconds, excluding application startup. Requesting the first CSV Preview value took about 255 seconds including its scientific Job. Revisiting its verified result in the same process took under 1.4 seconds in each of three observations.
+
+When making an independent copy, use the portable Session workflow. Check Dataset identities, revisions, units and Group memberships after import and retain the original Session. See [Projects](projects.md) and [portable Session export and import](../guides/PORTABLE_SESSION_EXPORT_IMPORT.md).
+
 Use the Sessions browser to inspect Session files and registered scripts. Session scripts are physical snapshots: editing a reusable user script later does not silently alter the Session copy.
+
+Experiment Date is descriptive metadata. Prefer `YYYY-MM-DD` for consistent records;
+existing free-text dates remain supported and are not calendar-validated.
+
+Configuration / Manifest is read-only. Structured view shows the parser's key/value
+projection: unrecognized lines are omitted and later duplicate keys replace earlier
+ones. Raw INI retains the saved text and supports horizontal scrolling.
 
 See [Datasets](datasets.md) and [Scripting](scripting.md) for the content stored in a Session.
 

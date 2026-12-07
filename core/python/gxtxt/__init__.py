@@ -17,6 +17,8 @@ import struct
 import subprocess
 import sys
 import tempfile
+from gxtxt_cell_v1 import CellArray, cell_shape as _cell_shape
+from gxtxt_string_wire_v1 import pack as _pack_string, unpack as _unpack_string
 
 try:
     import numpy as _np
@@ -62,12 +64,21 @@ def _pack(value, temporary, depth=0):
     if isinstance(value, float):
         return {"kind": "numeric_scalar", "value": format(value, ".17g")}
     if isinstance(value, str):
-        return {"kind": "string", "value": value}
+        try:
+            return _pack_string(value)
+        except ValueError as error:
+            raise GXTXTBridgeError('GXTXT:ScriptBridge:Transport', str(error)) from error
     if _np is not None and isinstance(value, complex):
         value = _np.asarray(value).reshape(1, 1)
     if _np is not None and isinstance(value, _np.ndarray):
         if value.dtype.kind not in "biufc":
             raise TypeError("GX-TXT numeric arrays need boolean, integer, floating or complex values")
+        if _np.ma.isMaskedArray(value) and _np.ma.is_masked(value):
+            raise GXTXTBridgeError(
+                "GXTXT:ScriptBridge:InvalidArguments",
+                "Numeric arrays with masked elements cannot be transported. "
+                "Use the operation's explicit missing-value arguments when supported.",
+            )
         array = _np.asarray(value)
         shape = list(array.shape)
         if array.ndim == 1:
@@ -93,7 +104,10 @@ def _pack(value, temporary, depth=0):
     if isinstance(value, dict):
         return {"kind": "struct", "fields": {str(k): _pack(v, temporary, depth + 1) for k, v in value.items()}}
     if isinstance(value, (list, tuple)):
-        return {"kind": "cell", "items": [_pack(v, temporary, depth + 1) for v in value]}
+        result = {"kind": "cell", "items": [_pack(v, temporary, depth + 1) for v in value]}
+        if isinstance(value, CellArray):
+            result['shape'] = list(value.validated_shape())
+        return result
     raise TypeError(f"GX-TXT cannot transport {type(value).__name__}")
 
 
@@ -111,7 +125,10 @@ def _unpack(wire, depth=0, arrays=None):
             raise GXTXTBridgeError('GXTXT:ScriptBridge:Transport', 'unknown response array reference')
         return arrays[wire['array_id']]
     if kind == "string":
-        return wire["value"]
+        try:
+            return _unpack_string(wire)
+        except ValueError as error:
+            raise GXTXTBridgeError('GXTXT:ScriptBridge:Transport', str(error)) from error
     if kind == "logical":
         return bool(wire["value"])
     if kind == "integer_scalar":
@@ -124,11 +141,11 @@ def _unpack(wire, depth=0, arrays=None):
         if "binary" in wire:
             if _buffer_root is None:
                 raise GXTXTBridgeError("GXTXT:ScriptBridge:Transport", "binary result has no owned workspace")
-            from gxtxt_scientific_binary_v1 import read_buffer
+            from gxtxt_scientific_binary_v1 import envelope_buffer_shape, read_buffer
             descriptor = wire["binary"]
-            if descriptor.get("shape") != list(shape):
+            if descriptor.get("shape") != envelope_buffer_shape(list(shape), descriptor.get("version")):
                 raise GXTXTBridgeError("GXTXT:ScriptBridge:Transport", "binary result shape mismatch")
-            array = read_buffer(_buffer_root, descriptor)
+            array = read_buffer(_buffer_root, descriptor).reshape(shape, order="F")
             (_buffer_root / descriptor["resource_id"]).unlink()
             return _remember_array(wire, array, arrays)
         if "binary_path" in wire:
@@ -148,6 +165,12 @@ def _unpack(wire, depth=0, arrays=None):
             return _remember_array(wire, [[values[row + shape[0] * col] for col in range(shape[1])] for row in range(shape[0])], arrays)
         return _remember_array(wire, list(values), arrays)
     if kind in ("cell", "struct_array"):
+        if kind == 'cell' and 'shape' in wire:
+            try:
+                shape = _cell_shape(wire['shape'], len(wire['items']))
+            except ValueError as error:
+                raise GXTXTBridgeError('GXTXT:ScriptBridge:Transport', str(error)) from error
+            return CellArray([_unpack(v, depth + 1, arrays) for v in wire['items']], shape)
         return [_unpack(v, depth + 1, arrays) for v in wire["items"]]
     if kind == "struct":
         return {k: _unpack(v, depth + 1, arrays) for k, v in wire["fields"].items()}
@@ -190,7 +213,13 @@ def _request(action, **fields):
         Path(path).unlink(missing_ok=True)
     _callback_temporary.clear()
     if not response.get("ok"):
-        raise GXTXTBridgeError(response.get("identifier", "GXTXT:ScriptBridge:RemoteError"), response.get("message", "Bridge call failed"))
+        error = GXTXTBridgeError(response.get("identifier", "GXTXT:ScriptBridge:RemoteError"),
+                                 response.get("message", "Bridge call failed"))
+        if 'plot_creation' in response:
+            creation = response['plot_creation']
+            error.created_plot = creation['ref']
+            error.plot_stage = creation['stage']
+        raise error
     return _unpack(response["value"])
 
 
@@ -242,9 +271,16 @@ def _serve_callback(event):
         payload = {"action": "callback_result", "id": identifier, "ok": False,
                    "identifier": exc.identifier if isinstance(exc, GXTXTBridgeError) else "GXTXT:ScriptCallback:Error",
                    "message": f"{type(exc).__name__}: {exc}"}
+        # A failed callback reply sends no descriptors for its already packed fields.
+        for path in temporary:
+            try:
+                Path(path).unlink(missing_ok=True)
+            except OSError:
+                _callback_temporary.append(path)
+    else:
+        _callback_temporary.extend(temporary)
     finally:
         _in_callback = False
-    _callback_temporary.extend(temporary)
     _process.stdin.write(json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n")
     _process.stdin.flush()
 
@@ -336,6 +372,11 @@ def gxtxt_api_has_operation(api_id, operation):
     return _request("has_operation", api_id=api_id, operation=operation)
 
 
+def gxtxt_api_registration(api_id, operation):
+    """Inspect one actually loaded operation entry; grant no invocation rights."""
+    return _request("registration", api_id=api_id, operation=operation)
+
+
 _REQUIREMENT = re.compile(r"^([A-Za-z0-9_]+)(?:@([0-9]+))?(?::([A-Za-z0-9._-]+))?(?:\+([A-Za-z0-9_|.-]+))?$")
 
 
@@ -353,7 +394,7 @@ def gxtxt_parameter_declare(name, type, *, required=False, default='', descripti
     return None
 
 
-def gxtxt_api_require(requirements):
+def _normalize_requirements(requirements):
     if isinstance(requirements, (str, dict)):
         requirements = [requirements]
     normalized = []
@@ -373,6 +414,11 @@ def gxtxt_api_require(requirements):
         if not isinstance(item, dict) or "api_id" not in item:
             raise GXTXTBridgeError("GXTXT:ScriptBridge:InvalidArguments", "API requirement needs api_id")
         normalized.append(item)
+    return normalized
+
+
+def gxtxt_api_require(requirements):
+    normalized = _normalize_requirements(requirements)
     temporary = []
     try:
         return _request("require", requirements=[_pack(item, temporary) for item in normalized])
@@ -414,6 +460,6 @@ def gxtxt_callback_release(handle):
 
 
 __all__ = ["GXTXTBridgeError", "gxtxt_bridge_info", "gxtxt_context", "gxtxt_api_list",
-           "gxtxt_api_has", "gxtxt_api_describe", "gxtxt_api_has_operation",
+           "gxtxt_api_has", "gxtxt_api_describe", "gxtxt_api_has_operation", "gxtxt_api_registration",
            "gxtxt_api_require", "gxtxt_parameter_declare", "gxtxt_api_call", "CallbackHandle",
            "gxtxt_callback_register", "gxtxt_callback_release"]

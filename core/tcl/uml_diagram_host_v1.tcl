@@ -1,3 +1,4 @@
+# Script Bridge operation policy: uml_diagram_host_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared source-bound UML presentation on the existing Native2D surface/chrome.
 # These records are disposable view lifetimes, not another document/model store.

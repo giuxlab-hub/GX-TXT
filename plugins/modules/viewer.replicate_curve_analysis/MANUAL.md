@@ -18,6 +18,11 @@ establish a common frame. Add sources using canonical Dataset and Variable IDs,
 observation/point-set/calibration/source-group identities and one physical feature.
 Different edges require different studies even when stored in one Dataset.
 
+Set **Consensus sample count** to an integer from 3 to 2048; a new study starts
+at 200. For **yx**, samples span the common physical X interval. For **xy_path**,
+they span the dimensionless normalized arc-length parameter from 0 to 1. Draft
+text is saved with the Workspace, but must be valid before Analyze can start.
+
 Use **yx** for strictly increasing X traces with a shared X domain. Use **xy_path**
 for ordered open/returning or closed paths. Declare the order Variable, topology,
 corresponding physical start landmark, traversal direction and closed-path phase
@@ -41,7 +46,14 @@ supervisor. Results are adopted only if Session/source/script identities remain
 valid. The canvas shows consensus and actual original observations. Wheel zooms,
 middle drag pans and Fit restores bounds. Curve checkboxes retain native buffers;
 they do not rerun science. Native picks report genuine source identities/rows.
-The inspector shows the qualifications alongside the result.
+The inspector shows the qualifications alongside the current result. When the
+result is removed by Undo or a source change, those qualifications are cleared.
+The separate **Graph display** section controls retained curve visibility; it
+does not change the scientific result. **Graph appearance…** configures X and Y
+grid modes independently, grid and background colors, axis directions, legend
+placement, and consensus line color, pattern and width. Colors use `#RRGGBB`.
+These Workspace display choices participate in History and Save/reopen; they do
+not alter the scientific sampling or the separately published Graph.
 
 **Publish results** creates three new canonical Datasets under
 `module/curve.replicate_analysis/studies/<study-id>`: profile, original/aligned
@@ -142,3 +154,7 @@ This maintenance candidate has lexical/package authoring evidence only. Actual
 original/candidate GUI workflows, keyboard/mouse parity, responsiveness, managed
 scientific results and installed behavior require MAIN's separate real validation.
 No migration, numerical or performance completion is claimed.
+
+## Supplied-value Script Bridge operations
+
+The existing provider now exposes its supplied-value model/predicate operations through normal Python/Octave admission. Complete representation, defaults, weak predicate semantics and resource limits: `docs/api/P006_SUPPLIED_VALUE_BINDINGS.md`. No GUI, renderer, scientific producer or publication authority is added.

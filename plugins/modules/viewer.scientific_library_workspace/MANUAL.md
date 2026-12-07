@@ -58,8 +58,19 @@ and relationship declarations; future compatible domains/connectors need no
 Viewer source edits. The Records page searches across installed typed Libraries
 with exact type filters and pages of100. Select a record for typed fields,
 provenance, actual images/documents and incoming/outgoing source assertions.
+Drag the dotted grip beneath a list in Records or Sources to resize that list.
+When the grip has keyboard focus, Up and Down also change its height.
+In **Images and documents**, use **Images** or **Documents** to filter the
+selected record's direct attachments and linked Library files.
 Follow a resolved exact Library link or use Back/Forward. Stale/missing/external targets
 retain source evidence and never silently retarget or import content.
+
+Right-click a single chemistry record or press Shift+F10. Choose **Open in
+Molecule Viewer** for a locally stored SDF or **Open in Crystal Chemistry
+Viewer** for a locally stored CIF. The menu also follows pinned structure links
+within the current Library scope. If several files are available for one viewer,
+choose the file from its submenu. Both viewers can inspect the structure
+read-only without an open Session. **Import to Session** remains a separate action.
 
 Sources lists normal registered source Libraries. Register an installed
 connector, enter a query and choose **Look up (read only)**. Resolve ambiguity by
@@ -79,9 +90,12 @@ draft. Cancel draft explicitly resets the unsaved form without changing Librarie
 Choose a declared record schema, enter its source identity and typed fields,
 paste source specifications as name TAB value or name: value when that schema
 supports it, and select already-downloaded PDF/photos/drawings with their roles.
-Domain-declared component templates provide identity fields and editable technical tables with Add/Edit/Remove, original values, numeric values/units and test conditions. No JSON is required for component fields. The entire manual form scrolls on small windows and larger fonts. Preview opens a structured review with Save/Cancel; Save preserves
-source text, original file bytes and SHA in the persistent Library. Edit selected
-record makes an immutable new revision with the previous content pin/history.
+For electronic components, **Add property…** accepts a custom name and category,
+typed values and units, conditions, and provenance. **Choose 3D package…**
+sets a nominal model from the package menu. **Automatic** uses the package
+designation where the catalog has an unambiguous match. The component form
+scrolls on small windows while **Save to Library** stays visible. Editing saves
+an immutable Library revision with its previous content pin and history.
 A footprint illustration remains an image; no native EDA footprint or SPICE
 model is inferred. Images open in the same Browser from exact stored bytes.
 PDF documents open inside the same Viewer page using the existing shared
@@ -101,8 +115,11 @@ Entry/revision/SHA. Cancel saves no records. Explicit Save creates independent
 entries and attributed directed suggestions; compatibility remains unverified.
 A suggestion kind must be declared by the installed domain provider.
 
-Later, independently, use **Import selected records…** for highlighted left-list
-rows, or **Import displayed record…** for the exact record currently shown after
+Right-click a Records row or press Shift+F10 to open **Import to Session…** or
+**Edit manual entry…**. Electronic component rows also offer
+**Open in Component Editor…** and **Preview component…**. Importing one component
+opens a review of the Dataset ID and current Session. Use
+**Import displayed record…** for the exact record currently shown after
 Follow/Back/Forward. The displayed Library/Entry/revision/SHA identity is visible
 above its details. On Related, **Import selected related entries…** reviews only
 your bounded checked/highlighted subset, resolving the other end of incoming or
@@ -113,6 +130,17 @@ Handler, proposed Dataset ID, target Session and Namespace. The existing
 Acquisition API owns RAW, SHA and canonical Dataset admission. Component and
 publication metadata have their own domain handlers; real PDF/image/SDF resources
 use existing handlers. No Dataset is created by lookup, preview or Library save.
+
+From the Dataset Browser, **Open active Dataset** opens the electronic component
+snapshot in the Component Editor. **Update Dataset** commits edits to that
+Session Dataset under the same ID and retains the original acquisition.
+**Add to Library…** creates a component in a chosen Electronic Components
+Library. Choose **Create a new library…** to create the destination during
+the save.
+
+Open a component from the Scientific Libraries context menu to edit a Library
+record. **Update Library Record** saves a revision of that entry. **Save as New
+Component…** creates a separate entry in the chosen Library.
 
 Credentials opens the existing protected Library credential profile UI. Keys
 never belong in Module Configuration. Source authorization errors affect that
@@ -210,3 +238,7 @@ the matching Session normally or explicitly repin an old ambiguous reference.
 Acquisition review shows full entry pins and selected representation SHA,
 contract and handler. Final Session/Namespace review retains every reviewed
 selection and its independent per-entry outcome semantics.
+
+## Browse a remote catalog
+
+Select **Catalog** and choose a registered source that supports catalog browsing. Use **Credentials** to unlock the source when it requires access, then choose **Load catalog**. The categories tree provides exact category selection. Choose a family or enter a search term to narrow the results. **Previous** and **Next** navigate the matching result pages. **Preview and import** opens the selected component directly in Sources for review and local import. The catalog retains its position when you return to the tab.

@@ -1,2 +1,3 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-if {![llength [info commands ::GX::SignalAnalysisViewer::apiInfo]]} {source [file join [file dirname [file dirname [info script]]] handlers.tcl]}
+# GUI backend loading is separate from public headless API activation.
+if {![llength [info commands ::GX::SignalAnalysisViewer::action]]} {source [file join [file dirname [file dirname [info script]]] handlers.tcl]}

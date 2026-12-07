@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:c03-notation:v1",
+  "title": "P012 mandatory source-grounded notation proposal",
+  "$comment": "DESIGN PROPOSAL, NOT INSTALLED. No raw Dataset TeX is execution authority. Recompute through a trusted hash-pinned serializer and compare exact definition/node/symbol mapping; structural validity is not faithful mathematical serialization.",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema", "source_definition_sha256", "serializer", "root_id", "nodes", "linear_text", "latex", "qualification"],
+  "properties": {
+    "schema": {"const": "gxtxt.mathematical.notation.v1"},
+    "source_definition_sha256": {"$ref": "#/$defs/Sha256"},
+    "serializer": {"type": "object", "additionalProperties": false, "required": ["id", "version", "implementation_sha256"], "properties": {"id": {"$ref": "#/$defs/Id"}, "version": {"type": "string", "minLength": 1, "maxLength": 64}, "implementation_sha256": {"$ref": "#/$defs/Sha256"}}},
+    "root_id": {"$ref": "#/$defs/Id"},
+    "nodes": {"type": "array", "minItems": 1, "maxItems": 8192, "items": {"$ref": "#/$defs/Node"}},
+    "linear_text": {"type": "string", "minLength": 1, "maxLength": 262144},
+    "latex": {
+      "type": "object", "additionalProperties": false, "required": ["inline", "display", "packages", "assumptions"],
+      "properties": {"inline": {"type": "string", "minLength": 1, "maxLength": 262144}, "display": {"type": "string", "minLength": 1, "maxLength": 262144}, "aligned": {"type": "string", "minLength": 1, "maxLength": 262144}, "packages": {"type": "array", "maxItems": 16, "uniqueItems": true, "items": {"type": "string", "maxLength": 64, "pattern": "^[A-Za-z][A-Za-z0-9_-]*$"}}, "assumptions": {"type": "array", "maxItems": 128, "items": {"type": "string", "maxLength": 2048}}}
+    },
+    "qualification": {"type": "string", "minLength": 1, "maxLength": 2048}
+  },
+  "$defs": {
+    "Id": {"type": "string", "maxLength": 128, "pattern": "^[A-Za-z][A-Za-z0-9_.:-]*$"},
+    "Sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "Node": {
+      "type": "object", "additionalProperties": false, "required": ["id", "kind", "source_node_ids", "children", "attributes"],
+      "properties": {
+        "id": {"$ref": "#/$defs/Id"}, "kind": {"enum": ["row", "symbol", "literal", "operator", "fraction", "scripts", "radical", "sum", "integral", "derivative", "matrix", "piecewise", "aligned", "text"]},
+        "source_node_ids": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"$ref": "#/$defs/Id"}},
+        "children": {"type": "array", "maxItems": 256, "items": {"$ref": "#/$defs/Id"}},
+        "attributes": {"type": "object", "additionalProperties": false, "properties": {"text": {"type": "string", "maxLength": 65536}, "symbol_id": {"$ref": "#/$defs/Id"}, "binder_id": {"$ref": "#/$defs/Id"}, "rows": {"type": "integer", "minimum": 1, "maximum": 128}, "columns": {"type": "integer", "minimum": 1, "maximum": 128}, "unit_id": {"type": "string", "minLength": 1, "maxLength": 128}, "role": {"enum": ["mathematical", "label", "unit", "condition", "formal_qualification"]}}}
+      },
+      "$comment": "Closed primitive envelope, but kind-specific child arity, script roles, fraction ordering, matrix dimensions and piecewise condition mapping still need closed per-kind constraints before freeze. No screen/device coordinates or rendering callback fields are admitted."
+    }
+  }
+}

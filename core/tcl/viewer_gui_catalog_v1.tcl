@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_catalog_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Declarative catalog presentation; the existing Library Manager owns registry,
 # integrity, providers and administration. No library data is persisted here.
 proc ::GX::_viewerGuiLibraryUnicodeLength {value} {
@@ -59,7 +61,7 @@ proc ::GX::viewerGuiComponentInitialProperties {type {design {}}} {
     if {$type ne {library_browser} || $design eq {}} {return $properties}
     set groups [_viewerGuiLibraryDefinitions $design]
     dict for {group pages} $groups {
-        foreach page {records sources manual} {
+        foreach page {records sources manual catalog} {
             if {[dict exists $pages $page]} continue
             set result [dict create group $group page $page]
             set scope [_viewerGuiLibraryScope $design $group]
@@ -72,14 +74,23 @@ proc ::GX::viewerGuiComponentInitialProperties {type {design {}}} {
     return [dict create group $group page records]
 }
 proc ::GX::_viewerGuiLibraryDefinitions {design {requireComplete 0}} {
-    set groups {};set scopes {}
+    set groups {};set scopes {};set targets {}
     foreach component [dict get $design components] {
         if {[dict get $component type] ne {library_browser}} continue
         if {[datasetPublicationV2DictDefault $design target viewer] ne {viewer}} {error {Library Browser pages require the existing Viewer target}}
         set properties [dict get $component properties]
         foreach key {page group} {if {![dict exists $properties $key]} {error "Library Browser component requires '$key'"}}
         set page [dict get $properties page];set group [dict get $properties group]
-        if {$page ni {records sources manual} || ![regexp {^[a-z][a-z0-9_]{0,63}$} $group]} {error {Library Browser requires a finite page and a stable group identifier}}
+        if {$page ni {records sources manual catalog} || ![regexp {^[a-z][a-z0-9_]{0,63}$} $group]} {error {Library Browser requires a finite page and a stable group identifier}}
+        set resizable [datasetPublicationV2DictDefault $properties resizable_lists {}]
+        if {$resizable ne {}} {
+            if {$targets eq {}} {set targets [dict get [viewerGuiComponentCapabilities] library_browser resizable_list_targets]}
+            set available [datasetPublicationV2DictDefault $targets $page {}]
+            if {[llength $resizable] != [llength [lsort -unique $resizable]]} {error {Library Browser resize targets must be distinct}}
+            foreach target $resizable {
+                if {$target ni $available} {error "Library Browser list '$target' cannot be resized on the '$page' page"}
+            }
+        }
         if {[dict exists $groups $group $page]} {error {Only one declared Library Browser component may own a group/page}}
         set scope [_viewerGuiLibraryScopeNormalize [datasetPublicationV2DictDefault $properties scope {}]]
         if {[dict exists $scopes $group] && [dict get $scopes $group] ne $scope} {error {All Library Browser pages in a group require the same declarative scope}}
@@ -88,7 +99,11 @@ proc ::GX::_viewerGuiLibraryDefinitions {design {requireComplete 0}} {
     }
     if {[dict size $groups]>4} {error {A Viewer supports at most four declared Library Browser groups}}
     dict for {group pages} $groups {
-        if {$requireComplete && [lsort [dict keys $pages]] ne {manual records sources}} {error {Declare all three Library Browser pages in the same group}}
+        if {$requireComplete} {
+            foreach required {manual records sources} {
+                if {![dict exists $pages $required]} {error {Declare Records, Sources and Manual entry in the same Library Browser group}}
+            }
+        }
     }
     return $groups
 }
@@ -96,8 +111,13 @@ proc ::GX::_viewerGuiLibraryMount {window} {
     set instance [dict get $::GX::ViewerGui::instances $window]
     set runtime [expr {[dict get $instance mode] eq {runtime}}]
     dict for {group components} [_viewerGuiLibraryDefinitions [dict get $instance design] $runtime] {
-        set pages {}
-        dict for {page component} $components {dict set pages $page [dict get $instance widgets $component]}
+        set pages {};set resizeLists {};set recordViewActions {}
+        dict for {page component} $components {
+            dict set pages $page [dict get $instance widgets $component]
+            set properties [dict get [viewerGuiDesignComponent $window $component] properties]
+            dict set resizeLists $page [datasetPublicationV2DictDefault $properties resizable_lists {}]
+            if {$page eq {records}} {set recordViewActions [datasetPublicationV2DictDefault $properties record_view_actions {}]}
+        }
         if {!$runtime} {
             dict for {page widget} $pages {
                 ttk::label $widget.empty -text "Scientific Library $page page — layout preview. Open the Viewer to use the existing Library services." -wraplength 420
@@ -121,16 +141,16 @@ proc ::GX::_viewerGuiLibraryMount {window} {
         # request that would consume the Viewer height at larger fonts.
         ::GX::LibraryBrowser::wrapLabel $statusWidget
         set scope [_viewerGuiLibraryScope [dict get $instance design] $group]
-        if {$scope eq {}} {set controller [::GX::LibraryBrowser::mountPages $window $group $pages $status]
-        } else {set controller [::GX::LibraryBrowser::mountPages $window $group $pages $status $scope]}
+        set controller [::GX::LibraryBrowser::mountPages $window $group $pages $status $scope $resizeLists $recordViewActions]
         dict set ::GX::ViewerGui::instances $window library_browsers $group [dict create controller $controller components $components]
     }
 }
 proc ::GX::viewerGuiDesignLibraryPage {window group page} {
     if {![viewerGuiDesignGuard $window]} {error {Library Viewer belongs to a previous Session; reopen it}}
-    if {$page ni {records sources manual}} {error {Select a declared records, sources or manual Library page}}
+    if {$page ni {records sources manual catalog}} {error {Select a declared Library Browser page}}
     if {![dict exists $::GX::ViewerGui::instances $window library_browsers $group]} {error {This Viewer has no embedded Library Browser group; update its compatible Scientific Libraries module}}
     set browser [dict get $::GX::ViewerGui::instances $window library_browsers $group]
+    if {![dict exists $browser components $page]} {error {This Library Browser group does not declare that page}}
     set component [dict get $browser components $page]
     set widget [dict get $::GX::ViewerGui::instances $window widgets $component]
     # Reveal each declarative ancestor tab without changing another window.
@@ -190,6 +210,12 @@ proc ::GX::_viewerGuiCatalogDesignValidate {design} {
     set definitions {};foreach c [dict get $design components] {dict set definitions [dict get $c id] $c}
     foreach c [dict get $design components] {
         set p [dict get $c properties]
+        if {[dict exists $p record_view_actions]} {
+            if {[dict get $c type] ne {library_browser} || [dict get $p page] ne {records}} {error {Structure actions belong to a Library Records page}}
+            dict for {kind command} [dict get $p record_view_actions] {
+                if {$kind ni {molecule crystal} || ![dict exists $design handlers $command]} {error {Declare a handler for each supported Library structure view}}
+            }
+        }
         if {[dict get $c type] eq {section} && [dict exists $p catalog_browser_group] && [datasetPublicationV2DictDefault $p catalog_owner {}] ne {scientific_libraries}} {error {catalog_browser_group requires the existing Scientific Libraries catalog owner}}
         if {[dict get $c type] ne {section} || ![dict exists $p catalog_owner]} continue
         if {[dict get $p catalog_owner] ne {scientific_libraries} || [datasetPublicationV2DictDefault [dict get $design requirements] SCIENTIFIC_LIBRARY_MANAGER_API_v1 0]!=1} {error {Catalog section requires Scientific Library Manager v1}}
@@ -203,8 +229,17 @@ proc ::GX::_viewerGuiCatalogDesignValidate {design} {
             if {[llength [dict get $definitions [dict get $p $key] properties columns]]!=$columns} {error "Catalog $key requires $columns columns"}
         }
         dict for {action command} [dict get $p catalog_actions] {
-            if {$action ni {refresh open entry_open entry_search entry_next entry_previous entry_info verify install update remove register_external register_remote unregister extra_action browse_records browse_sources browse_manual} || ![dict exists $design handlers $command]} {error {Catalog actions require finite manager actions and declared command handlers}}
-            if {[string match browse_* $action] && ![dict exists $p catalog_browser_group]} {error {Library page actions require a declared catalog_browser_group}}
+            if {$action ni {refresh open entry_open entry_search entry_next entry_previous entry_info verify install update remove register_external register_remote unregister extra_action browse_records browse_sources browse_manual open_molecule open_crystal} || ![dict exists $design handlers $command]} {error {Catalog actions require finite manager actions and declared command handlers}}
+            if {([string match browse_* $action] || $action in {open_molecule open_crystal}) && ![dict exists $p catalog_browser_group]} {error {Library page and structure actions require a declared catalog_browser_group}}
+            if {$action in {open_molecule open_crystal}} {
+                set group [dict get $p catalog_browser_group]
+                set kind [string range $action 5 end]
+                if {![dict exists $browserGroups $group records] ||
+                    ![dict exists $definitions [dict get $browserGroups $group records] properties record_view_actions $kind] ||
+                    [dict get $definitions [dict get $browserGroups $group records] properties record_view_actions $kind] ne $command} {
+                    error {Structure action must match its declared Records menu binding}
+                }
+            }
         }
         if {[dict exists $p catalog_browser_group] && ![dict exists $browserGroups [dict get $p catalog_browser_group]]} {error {Catalog Browser group must name the complete declared embedded pages}}
     }
@@ -294,6 +329,20 @@ proc ::GX::_viewerGuiCatalogReply {window form lifetime generation stage respons
         set result [dict get $response result];set p [_viewerGuiCatalogForm $window $form]
         switch $stage {
             page {
+                if {[dict exists $result provider_capabilities]} {
+                    # The manager enumerates and describes all providers in one
+                    # background request, including when opening without a Session.
+                    set providers [dict get $result provider_capabilities]
+                    viewerGuiDesignChoicesSet $window [dict get $p catalog_type] [linsert [dict keys $providers] 0 {All types}]
+                    if {[dict exists $p catalog_providers]} {
+                        set facts {}
+                        dict for {type capabilities} $providers {
+                            dict for {key value} $capabilities {lappend facts [list "$type · $key" $value]}
+                        }
+                        viewerGuiDesignTableSet $window [dict get $p catalog_providers] $facts
+                    }
+                    set result [::GX::ScientificLibraryManagerAPIv1::_catalogPageDecode [dict remove $result provider_capabilities result_json]]
+                }
                 set old [dict get $state selected];set selected -1;set labels {};set index 0
                 foreach row [dict get $result records] {
                     lappend labels "[dict get $row display_name] · [dict get $row mode] · [dict get $row library_id]"
@@ -387,13 +436,14 @@ proc ::GX::viewerGuiDesignCatalogRefresh {window form} {
     if {![string is integer -strict $page] || $page<1} {error {Library page must be a positive integer}}
     set type {}
     if {[dict exists $p catalog_type]} {
-        set types [::GX::ScientificLibraryManagerAPIv1::listLibraryTypes]
         set type [dict get $values [dict get $p catalog_type]]
-        viewerGuiDesignChoicesSet $window [dict get $p catalog_type] [linsert $types 0 {All types}]
         if {$type eq {All types}} {set type {}}
-        set facts {}
-        foreach item $types {dict for {key value} [::GX::ScientificLibraryManagerAPIv1::getProviderCapabilities $item] {lappend facts [list "$item · $key" $value]}}
-        if {[dict exists $p catalog_providers]} {viewerGuiDesignTableSet $window [dict get $p catalog_providers] $facts}
+        set parameters [format {{"mode":%s,"query":%s,"offset":%d,"limit":100,"library_type":%s}} \
+            [viewerDevelopmentJsonString [dict get $values [dict get $p catalog_mode]]] \
+            [viewerDevelopmentJsonString [dict get $values [dict get $p catalog_filter]]] \
+            [expr {($page-1)*100}] [viewerDevelopmentJsonString $type]]
+        _viewerGuiCatalogRequest $window $form domain [list catalog_browser_page $parameters] page
+        return
     }
     _viewerGuiCatalogRequest $window $form catalog_page [list [dict get $values [dict get $p catalog_mode]] [dict get $values [dict get $p catalog_filter]] [expr {($page-1)*100}] 100 $type] page
 }
@@ -416,6 +466,12 @@ proc ::GX::_viewerGuiCatalogActionEnabled {window command} {
         if {[dict get $c type] ne {section} || ![dict exists $p catalog_owner]} continue
         dict for {action id} [dict get $p catalog_actions] {
             if {$id ne $command} continue
+            if {$action in {open_molecule open_crystal}} {
+                set group [dict get $p catalog_browser_group]
+                if {![dict exists $::GX::ViewerGui::instances $window library_browsers $group]} {return 0}
+                set controller [dict get $::GX::ViewerGui::instances $window library_browsers $group controller]
+                return [::GX::LibraryBrowser::structurePending $controller [string range $action 5 end]]
+            }
             if {[string match browse_* $action]} {return [expr {[dict exists $p catalog_browser_group] && [dict exists $::GX::ViewerGui::instances $window library_browsers [dict get $p catalog_browser_group]]}]}
             set state [_viewerGuiCatalogState $window [dict get $c id]]
             if {[dict get $state request] ne {}} {return 0}
@@ -436,6 +492,10 @@ proc ::GX::viewerGuiDesignCatalogAction {window form action} {
     set p [_viewerGuiCatalogForm $window $form];set state [_viewerGuiCatalogState $window $form]
     if {![dict exists $p catalog_actions $action] || ![_viewerGuiCatalogActionEnabled $window [dict get $p catalog_actions $action]]} {error {This library action is currently unavailable; inspect its capability/status first}}
     if {[string match browse_* $action]} {return [viewerGuiDesignLibraryPage $window [dict get $p catalog_browser_group] [string range $action 7 end]]}
+    if {$action in {open_molecule open_crystal}} {
+        set controller [dict get $::GX::ViewerGui::instances $window library_browsers [dict get $p catalog_browser_group] controller]
+        return [::GX::LibraryBrowser::openRecordStructure $controller [string range $action 5 end]]
+    }
     set id [dict get $state selected]
     switch $action {
         refresh {viewerGuiDesignCatalogRefresh $window $form}

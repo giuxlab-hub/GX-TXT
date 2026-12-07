@@ -1,0 +1,143 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.accepted_polynomial_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.accepted-polynomial",
+  "implementation_sha256": "d217d92a7602c985123f9f7fef563ff82ac600dafb1ab373bd34228426e89cf9",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "curve_models"
+      ],
+      "required_for": [
+        "evaluate"
+      ]
+    },
+    {
+      "dependency_id": "dep.fitter",
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "durable_fit_results"
+      ],
+      "required_for": [
+        "validate"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "bb2bde6d5020f3fc29c0d8fa19d910b0dd8418eb25cf794895f14a9cc2a84be7"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "model-query.v1",
+        "content_sha256": "f9ef79c4eac5a0b91a29cbca147a3f5f350047d35de689b1fd3f85bbd5bfcdc7"
+      },
+      "provider_version": "1.67.0",
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:accepted-polynomial-request:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct an accepted polynomial Function",
+      "description": "Retain an original committed Curve Fitter polynomial with its verified fit provenance.",
+      "input_kinds": [
+        "retained_numeric_model"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:accepted-polynomial-request:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Original committed Curve Fitter result reference and title."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.accepted-polynomial-physical-support.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.accepted-polynomial.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "d217d92a7602c985123f9f7fef563ff82ac600dafb1ab373bd34228426e89cf9",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.fitter"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Construction grants no publication or numerical sampling.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 64,
+        "max_depth": 16,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.accepted-polynomial.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "d217d92a7602c985123f9f7fef563ff82ac600dafb1ab373bd34228426e89cf9",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.accepted-polynomial.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 64,
+    "max_depth": 16,
+    "cancellation": "original_job_cancellable"
+  }
+}

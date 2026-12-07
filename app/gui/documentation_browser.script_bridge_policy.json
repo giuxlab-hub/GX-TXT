@@ -1,0 +1,53 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "app/gui/documentation_browser.tcl",
+  "purpose": "Operation-scoped source evidence; does not define runtime admission. Pure data binding work is distinguished from actual host GUI ownership.",
+  "operations": [
+    {
+      "api_id": "DOCUMENTATION_BROWSER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "documentationBrowserOpenApi",
+      "decision": "HOST_ONLY",
+      "reason": "Populates and selects specifically MAIN .top.nb.help, invokes its renderer and raises actual root. Returned docID alone does not remove these GUI side effects. Existing generic Script Bridge executes in auxiliary Script host, which does not own MAIN notebook; no existing Documentation-specific remote GUI broker found in inspected shared Bridge files.",
+      "owner_symbol": "::GX::documentationBrowserOpenApi",
+      "source": {
+        "line": 123,
+        "end_line": 131,
+        "body_sha256": "fc3f165c29b4f1f8818243664fa1bbdfa008609ce060a7a898c148907030645a",
+        "path": "app/gui/documentation_browser.tcl",
+        "sha256": "38232b8ca549bd1a8745ca3803853df71601865ad542711e021daba339cf9d57"
+      },
+      "body_sha256": "fc3f165c29b4f1f8818243664fa1bbdfa008609ce060a7a898c148907030645a",
+      "source_references": [
+        {
+          "line": 123,
+          "end_line": 131,
+          "body_sha256": "fc3f165c29b4f1f8818243664fa1bbdfa008609ce060a7a898c148907030645a",
+          "path": "app/gui/documentation_browser.tcl",
+          "sha256": "38232b8ca549bd1a8745ca3803853df71601865ad542711e021daba339cf9d57",
+          "symbol": "::GX::documentationBrowserOpenApi"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENTATION_BROWSER_API_v1",
+        "api_version": 1,
+        "provider_id": "documentation_browser",
+        "operation": "read",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 135,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "full_raw_equivalence": false
+      },
+      "alternative_scope": "No equivalent GUI effect is asserted. Indexed read/resolve/tutorial discovery provides data only; it does not inspect/create/mutate host windows or callbacks.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_CONTEXT_ONLY_FOR_THIS_RAW_OPERATION"
+      },
+      "qualification": "Author operation-specific source rationale; no blanket GUI exemption, GUI runtime or independent acceptance claimed."
+    }
+  ]
+}

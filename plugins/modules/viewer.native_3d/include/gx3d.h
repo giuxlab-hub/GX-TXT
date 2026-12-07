@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: gx3d.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 /* SPDX-License-Identifier: GPL-3.0-or-later
  * Stable C ABI for the GX-TXT native 3D engine.
  */

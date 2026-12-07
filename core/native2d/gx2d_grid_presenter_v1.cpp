@@ -27,7 +27,7 @@ struct Obj {
 };
 Obj str(const char *s){return Obj(Tcl_NewStringObj(s,-1));}
 void fail(Tcl_Interp *ip,const char *s){Tcl_SetObjResult(ip,Tcl_NewStringObj(s,-1));throw Error{};}
-Tcl_Obj *get(Tcl_Interp *ip,Tcl_Obj *o,const char *key){auto k=str(key);Tcl_Obj *v=nullptr;if(Tcl_DictObjGet(ip,o,k.p,&v)!=TCL_OK)throw Error{};if(!v)fail(ip,"Native grid presentation field is missing");return v;}
+Tcl_Obj *get(Tcl_Interp *ip,Tcl_Obj *o,const char *key,bool required=true){auto k=str(key);Tcl_Obj *v=nullptr;if(Tcl_DictObjGet(ip,o,k.p,&v)!=TCL_OK)throw Error{};if(!v&&required)fail(ip,"Native grid presentation field is missing");return v;}
 void put(Tcl_Obj *o,const char *k,Tcl_Obj *v){auto key=str(k);Tcl_DictObjPut(nullptr,o,key.p,v);}
 std::vector<Tcl_Obj *> list(Tcl_Interp *ip,Tcl_Obj *o){int n;Tcl_Obj **v;if(Tcl_ListObjGetElements(ip,o,&n,&v)!=TCL_OK)throw Error{};return {v,v+n};}
 double number(Tcl_Interp *ip,Tcl_Obj *o){double n;if(Tcl_GetDoubleFromObj(ip,o,&n)!=TCL_OK||!std::isfinite(n))fail(ip,"Native grid requires finite presentation coordinates");return n;}
@@ -123,13 +123,29 @@ std::string nativeKey(const gx2d_scene *scene){
  for(auto c:{g.minor_color,g.major_color,g.axes_color})for(double n:{c.red,c.green,c.blue,c.alpha})add(n);
  o<<g.enabled<<g.visible<<g.snap_enabled<<g.major_visible<<g.minor_visible<<g.axes_visible<<'/'<<g.major_interval<<'/'<<g.minor_style<<'/'<<g.major_style<<'/'<<g.axes_style<<'/'<<s.coordinate_mode;
  auto &p=s.polar;for(double n:{p.origin.x,p.origin.y,p.theta_zero,p.radius_min,p.radius_max,p.angle_min,p.angle_span,p.radial_spacing,p.angular_spacing})add(n);o<<'/'<<p.clockwise<<p.degrees<<'/'<<p.radial_major_interval<<'/'<<p.angular_major_interval;
+ gx2d_grid_limits limits{};
+ gx2d_grid_limits_get(scene,&limits);
+ o<<'/'<<limits.cartesian_lines_per_axis<<'/'<<limits.polar_rings<<'/'<<limits.polar_radials<<'/'<<limits.polar_ring_segments;
  return o.str();
 }
 void update(Grid *g,const gx2d_scene *scene,Tcl_Obj *data){
  gx2d_view v{};gx2d_grid grid{};if(gx2d_view_get(scene,&v)!=GX2D_OK||gx2d_grid_get(scene,&grid)!=GX2D_OK)fail(g->ip,"Native grid scene is unavailable");
- int width=(int)v.width,height=(int)v.height;if(width<1||height<1||width>16384||height>16384||(int64_t)width*height>32000000)fail(g->ip,"Native grid dimensions exceed presentation capacity");
+ constexpr auto pixmap_side=std::numeric_limits<uint16_t>::max();
+ if(!(v.width>=1&&v.width<=pixmap_side&&v.height>=1&&v.height<=pixmap_side))
+     fail(g->ip,"Native grid dimensions cannot be represented by an X11 pixmap");
+ const int width=static_cast<int>(v.width),height=static_cast<int>(v.height);
  int density;if(Tcl_GetBooleanFromObj(g->ip,get(g->ip,data,"adaptive_density"),&density)!=TCL_OK)throw Error{};if(g->density>=0)density=g->density;
  std::string key=nativeKey(scene)+Tcl_GetString(data)+std::to_string(density);++g->updates;g->ensureItem();if(!g->dirty&&key==g->lastKey){++g->cacheHits;return;}
+ Tcl_WideInt frame_bytes=512ll*1048576;
+ if(auto* value=get(g->ip,data,"framebuffer_bytes",false)){
+     if(Tcl_GetWideIntFromObj(g->ip,value,&frame_bytes)!=TCL_OK||frame_bytes<0)
+         fail(g->ip,"Native grid framebuffer budget must be nonnegative");
+ }
+ // The previous image stays live until the new XRGB pixmap is complete.
+ const uint64_t staged_bytes=4ull*width*height;
+ const uint64_t retained_bytes=g->front!=None?4ull*g->width*g->height:0;
+ if(frame_bytes&&staged_bytes+retained_bytes>static_cast<uint64_t>(frame_bytes))
+     fail(g->ip,"Native grid framebuffer exceeds the configured RGBA frame budget");
  auto plans=get(g->ip,data,"plans");auto font=get(g->ip,data,"font");auto signature=get(g->ip,data,"font_signature");std::string fontKey=Tcl_GetString(signature);if(fontKey!=g->fontKey){g->glyphs.clear();g->fontKey=fontKey;}
  std::string bg=Tcl_GetString(get(g->ip,data,"background")),ink=Tcl_GetString(get(g->ip,data,"text_color"));auto rgba=get(g->ip,data,"text_rgba");
  std::vector<Label> labels;std::vector<Stroke> strokes;

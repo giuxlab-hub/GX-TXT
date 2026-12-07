@@ -1,0 +1,107 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "thyratron.ge_2d21_formal_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.thyratron-formal-chart",
+  "implementation_sha256": "4958a643f542c79114a0cbddacce594e37a1d08aca2c75ada95ffb2f468bb4d7",
+  "required_apis": [],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "a7b3a69adc2d28dafa1cdfee75f097a52d1e64279011d5ef272ffc9f06d06440"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar",
+    "finite_enum"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:formal-chart-recipe:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Declare a source chart relation",
+      "description": "Select a typed chart regime and exact labelled family to construct formal source and C03 notation.",
+      "input_kinds": [
+        "formal_relation"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:formal-chart-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Explicit enum regime member and matching labelled family quantity, Unit and value"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "formal"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.formal-chart.explicit-units.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.formal-chart-family.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "4958a643f542c79114a0cbddacce594e37a1d08aca2c75ada95ffb2f468bb4d7",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Original source labels and notation only. Numerical and transition laws are unavailable.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.formal-chart-family.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "4958a643f542c79114a0cbddacce594e37a1d08aca2c75ada95ffb2f468bb4d7",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.formal-chart.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

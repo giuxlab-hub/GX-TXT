@@ -1,0 +1,5 @@
+# Declared real AST function
+
+This provider declares complete scalar real expression sources and source-derived C03 notation. The fixed CORE semantic rule reuses original schema, Unit, lexical, finite-policy and Cartesian-domain owners. Finite sums, formal series with unknown convergence, explicit finite prefixes, piecewise expressions and multivariate fields retain distinct meanings.
+
+The isolated implementation is under validation. The existing public Mathematical Model Provider API supplies current inert construction declarations, managed declared-source construction and canonical Function publication/read through the original owners. A complete recipe is checked against the actual current Unit, installed source/runtime profile and typed C02/C03 correspondence. Numerical evaluation, convergence proofs and fitted inference are not granted by construction. Retained polynomial providers keep their existing Numeric owner and public signatures. This development source is not an installed or activated release.

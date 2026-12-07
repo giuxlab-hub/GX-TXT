@@ -1,0 +1,8 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_model_worker.tcl",
+  "source_sha256": "07547eced34de43049ea222a6e71aaf5f13dc83ad7b3e43ffe1bd77b08e1dc8c",
+  "operations": [],
+  "purpose": "Fixed trusted host worker under original ScriptJob/Resource descendant lease. No Script Bridge executable/path/callback surface.",
+  "runtime_qualification": "Source policy only; actual worker lifecycle/science evidence is separate."
+}

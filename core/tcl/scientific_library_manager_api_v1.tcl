@@ -1,3 +1,4 @@
+# Script Bridge operation policy: scientific_library_manager_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # GX-TXT Scientific Library Manager API v1.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::ScientificLibraryManagerAPIv1 {}
@@ -468,6 +469,12 @@ proc ::GX::ScientificLibraryManagerAPIv1::_credentialNew {role library} {
         if {[dict get $record role] eq $role && [dict get $record library] eq $library} {return {}}
     }
     set configuration [file normalize [::GX::configurationPath]]
+    set credentialHome {}
+    if {[info exists ::env(GXTXT_LIBRARY_CREDENTIAL_HOME)] && $::env(GXTXT_LIBRARY_CREDENTIAL_HOME) ne {}} {
+        set credentialHome $::env(GXTXT_LIBRARY_CREDENTIAL_HOME)
+        if {[file pathtype $credentialHome] ne {absolute} || ![file isdirectory $credentialHome]} {return {}}
+        set credentialHome [file normalize $credentialHome]
+    }
     set session {};set token {}
     if {$role eq {runtime}} {
         if {$::GX::currentSession ne {}} {set session [file normalize $::GX::currentSession];set token [::GX::interactiveDocumentSessionToken]}
@@ -480,6 +487,7 @@ proc ::GX::ScientificLibraryManagerAPIv1::_credentialNew {role library} {
     set owner [binary encode hex $bytes]
     set id credential-context-[incr credentialSerial]
     set init [dict create protocol_version 1 role $role owner_id $owner owner_pid [pid] session $session library_id $library configuration_file $configuration library_root [libraryRoot]]
+    if {$credentialHome ne {}} {dict set init credential_home $credentialHome}
     set record [dict create role $role library $library session $session session_token $token configuration $configuration descriptors [_credentialDescriptors] revoked 0 busy 0 generation $owner request {} callback {} poll {} mutation 0 dispatched 0]
     set request [::GX::scriptJobAsync [list [::GX::runtimeToolRequired python] -B [_helper] --runtime] {} [list ::GX::ScientificLibraryManagerAPIv1::_credentialEnded $id $owner] [dict create timeout_ms 0 max_bytes 33554432 process_group 1 ui_lifetime 1 duplex 1 label {Protected Library context}]]
     dict set record request $request
@@ -677,7 +685,7 @@ proc ::GX::ScientificLibraryManagerAPIv1::_credentialLoadNative {root} {
         [package vcompare [info tclversion] 8.6] != 0} {return 0}
     set artifacts {
         gxtxt_script_job_channel.so f1d8434edd6a7fe71001ef34f656ad7bdd55a1b45618b46186b77b6336924e14 Gxtxtscriptjobchannel
-        gxtxt_library_credentials_native.so 2ed0d9e746b232096274b3ba5784c7d27c40b7ec077bfd1626038c20cb0e9066 Gxtxtlibrarycredentialsnative
+        gxtxt_library_credentials_native.so 00740c2427a1ad1776dc2551e1930f422dfc2ac5b04454ef8c4bea54c81d444e Gxtxtlibrarycredentialsnative
     }
     if {[catch {
         set root [file normalize $root]
@@ -759,7 +767,7 @@ proc ::GX::ScientificLibraryManagerAPIv1::credentialPrepare {operation metadata}
             if {$keys ne {library_id lifetime_seconds}} {return [_credentialError invalid_request]}
             set library [dict get $metadata library_id];set ttl [dict get $metadata lifetime_seconds]
             if {![regexp {^[A-Za-z0-9][A-Za-z0-9_.-]*$} $library] || [string bytelength $library]>32768 ||
-                ![regexp {^[1-9][0-9]{0,2}$} $ttl] || $ttl>900} {return [_credentialError invalid_request]}
+                ![regexp {^(0|[1-9][0-9]{0,18})$} $ttl] || $ttl>9223372036854775807} {return [_credentialError invalid_request]}
             set role runtime;set budget 10000
         }
         profile_create - profile_replace {
@@ -809,8 +817,10 @@ proc ::GX::ScientificLibraryManagerAPIv1::_credentialProtectedFinal {ref record 
                 [dict get $value library_id] eq [dict get $record library] &&
                 [dict get $value authentication_status] eq {unlocked} &&
                 [dict get $value configured] in {1 true} && [dict get $value cleanup_pending] in {0 false} &&
-                [string is integer -strict [dict get $value expires_in_seconds]] &&
-                [dict get $value expires_in_seconds]>0 && [dict get $value expires_in_seconds]<=900 &&
+                [string is wideinteger -strict [dict get $value expires_in_seconds]] &&
+                [dict get $value expires_in_seconds]>=0 && [dict get $value expires_in_seconds]<=9223372036854775807 &&
+                ([dict get $record protected metadata lifetime_seconds]==0 ? [dict get $value expires_in_seconds]==0 :
+                    ([dict get $value expires_in_seconds]>0 && [dict get $value expires_in_seconds]<=[dict get $record protected metadata lifetime_seconds])) &&
                 [dict get $value authentication_required] in {1 true} &&
                 [string bytelength [dict get $value result_json]]>0 &&
                 [string bytelength [dict get $value result_json]]<=16384}]

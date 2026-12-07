@@ -5,6 +5,9 @@ namespace eval ::GX::ConfigurationModules {
     variable query ""
     variable records {}
     variable selected ""
+    variable modelQuery {}
+    variable modelRecords {}
+    variable modelSelected {}
     variable catalog {}
     variable exportQuery {}
     variable exportRecords {}
@@ -46,6 +49,8 @@ proc ::GX::configurationModulesBuild {parent row} {
     ttk::notebook $parent.kinds
     ttk::frame $parent.kinds.services;ttk::frame $parent.kinds.exports;ttk::frame $parent.kinds.viewers
     $parent.kinds add $parent.kinds.services -text {Analysis & Services}
+    ttk::frame $parent.kinds.models
+    $parent.kinds add $parent.kinds.models -text Models
     ttk::frame $parent.kinds.library_importers
     $parent.kinds add $parent.kinds.library_importers -text {Library Importers}
     $parent.kinds add $parent.kinds.exports -text Export
@@ -56,10 +61,14 @@ proc ::GX::configurationModulesBuild {parent row} {
     $parent.kinds add $parent.kinds.preview -text {Preview Components}
     ttk::frame $parent.kinds.contract_visualizers
     $parent.kinds add $parent.kinds.contract_visualizers -text {Contract Visualizers}
+    ttk::frame $parent.kinds.guides
+    $parent.kinds add $parent.kinds.guides -text Guides
+    configurationGuidesBuild $parent.kinds.guides
     grid $parent.kinds -row $row -column 0 -columnspan 4 -sticky nsew
     grid rowconfigure $parent $row -weight 1
     _uiFieldNotebookAttach $parent.kinds
     configurationModulesBrowserBuild $parent.kinds.services services
+    configurationModulesBrowserBuild $parent.kinds.models models
     configurationModulesBrowserBuild $parent.kinds.exports exports
     configurationModulesBrowserBuild $parent.kinds.library_importers library_importers
     configurationModulesBrowserBuild $parent.kinds.acquisition acquisition
@@ -69,7 +78,7 @@ proc ::GX::configurationModulesBuild {parent row} {
     viewerManagerBuild $parent.kinds.viewers
     configurationPreviewComponentsBuild $parent.kinds.preview
 }
-# Both category browsers consume the same installed registry and Configuration
+# The category browsers consume the same installed registry and Configuration
 # editor. Their query/selection variables are presentation drafts only.
 proc ::GX::configurationModulesBrowserBuild {parent category} {
     set w $parent.browser
@@ -79,6 +88,7 @@ proc ::GX::configurationModulesBrowserBuild {parent category} {
     ttk::frame $w.search
     ttk::label $w.search.label -text "Installed plugins"
     set queryVariable [expr {$category eq {exports} ? {::GX::ConfigurationModules::exportQuery} : {::GX::ConfigurationModules::query}}]
+    if {$category eq {models}} {set queryVariable ::GX::ConfigurationModules::modelQuery}
     if {$category eq {library_importers}} {set queryVariable ::GX::ConfigurationModules::libraryImporterQuery}
     if {$category eq {contract_visualizers}} {set queryVariable ::GX::ConfigurationModules::visualizerQuery}
     if {$category eq {acquisition}} {set queryVariable ::GX::ConfigurationModules::acquisitionQuery}
@@ -131,13 +141,18 @@ proc ::GX::configurationModulesReload {} {
     set ::GX::ConfigurationModules::catalog {}
     configurationModulesRefresh
     configurationPreviewComponentsRefresh
+    configurationGuidesRefresh
 }
 proc ::GX::configurationModulesCategoryMatches {record category} {
+    # Models retain their existing automatic registration and package lifecycle.
+    if {[dict get $record type] eq {model}} {return [expr {$category eq {models}}]}
     set kind {}
     if {[dict get $record type] eq {module}} {set kind [moduleField [dict get $record id] kind {}]}
     set fields [dict get $record fields]
+    if {[dict get $record type] eq {module} && [pluginBundledServiceDescriptor $fields]} {return 0}
     set libraryImporter [expr {[descriptorValue $fields library_source_connector api_version {}] eq {1}}]
     switch -- $category {
+        models {return 0}
         contract_visualizers {return [expr {[dict get $record type] eq {module} && [descriptorValue $fields contract_visualizers api_version {}] eq {1}}]}
         library_importers {return $libraryImporter}
         exports {return [expr {$kind eq {export}}]}
@@ -159,11 +174,13 @@ proc ::GX::configurationModulesTableLayout {tree} {
 }
 proc ::GX::configurationModulesRefresh {{category all}} {
     if {$category eq {all}} {
-        foreach kind {services library_importers exports acquisition contract_visualizers} {configurationModulesRefresh $kind}
+        foreach kind {services models library_importers exports acquisition contract_visualizers} {configurationModulesRefresh $kind}
         return
     }
     if {$category eq {services}} {
         upvar #0 ::GX::ConfigurationModules::records records ::GX::ConfigurationModules::query query ::GX::ConfigurationModules::selected selected
+    } elseif {$category eq {models}} {
+        upvar #0 ::GX::ConfigurationModules::modelRecords records ::GX::ConfigurationModules::modelQuery query ::GX::ConfigurationModules::modelSelected selected
     } elseif {$category eq {library_importers}} {
         upvar #0 ::GX::ConfigurationModules::libraryImporterRecords records ::GX::ConfigurationModules::libraryImporterQuery query ::GX::ConfigurationModules::libraryImporterSelected selected
     } elseif {$category eq {contract_visualizers}} {
@@ -184,7 +201,15 @@ proc ::GX::configurationModulesRefresh {{category all}} {
     if {$catalog eq {}} {set catalog [configurationInstalledPlugins]}
     foreach record $catalog {
         if {![configurationModulesCategoryMatches $record $category]} continue
-        if {$match ne "" && [string first $match [string tolower "[dict get $record id] [dict get $record name] [dict get $record type] [dict get $record state] [dict get $record health]"]]<0} continue
+        set searchable "[dict get $record id] [dict get $record name] [dict get $record type] [dict get $record state] [dict get $record health]"
+        # Search the declared metadata of this browser's installed providers.
+        set metadataField [dict get [dict create services {} models {} contract_visualizers {} library_importers library_types exports output_format acquisition file_patterns] $category]
+        if {$metadataField ne {}} {
+            dict for {key value} [dict get $record fields] {
+                if {[string match *.$metadataField $key]} {append searchable " $value"}
+            }
+        }
+        if {$match ne "" && [string first $match [string tolower $searchable]]<0} continue
         set iid plugin[incr ordinal]
         dict set records $iid $record
         $tree insert {} end -id $iid -text "[dict get $record name] ([dict get $record id])" -values [list [dict get $record type] [dict get $record version] [dict get $record state]]
@@ -198,6 +223,8 @@ proc ::GX::configurationModulesRefresh {{category all}} {
 proc ::GX::configurationModulesSelect {{category services}} {
     if {$category eq {exports}} {
         upvar #0 ::GX::ConfigurationModules::exportRecords records ::GX::ConfigurationModules::exportSelected selected
+    } elseif {$category eq {models}} {
+        upvar #0 ::GX::ConfigurationModules::modelRecords records ::GX::ConfigurationModules::modelSelected selected
     } elseif {$category eq {library_importers}} {
         upvar #0 ::GX::ConfigurationModules::libraryImporterRecords records ::GX::ConfigurationModules::libraryImporterSelected selected
     } elseif {$category eq {contract_visualizers}} {
@@ -215,6 +242,7 @@ proc ::GX::configurationModulesSelect {{category services}} {
     }
     set choice [$tree selection]
     if {[llength $choice]!=1 || ![dict exists $records [lindex $choice 0]]} {
+        if {$category eq {models}} {$base.actions.docs state disabled}
         ttk::label $parent.empty -text "No installed plugins match the search." -wraplength 240
         pack $parent.empty -fill x -anchor w
         bind $parent.empty <Configure> [list $parent.empty configure -wraplength %w]
@@ -226,9 +254,31 @@ proc ::GX::configurationModulesSelect {{category services}} {
     set selected "$type:$id"
     set fields [dict get $record fields]
     set text "[dict get $record name]\nID: $id\nType: $type    Version: [dict get $record version]\nState: [dict get $record state]\nHealth: [dict get $record health]\nOwnership: [expr {[dict get $record core] ? "CORE" : "Plugin"}] / [expr {[dict get $record managed] ? "managed package" : "bundled descriptor"}]\n"
-    append text [descriptorValue $fields meta description ""]
+    if {$category eq {library_importers} && [descriptorValue $fields library_source_connector persistence {}] eq {read_through}} {
+        append text {Read-through Library consultation; persistent import is not provided by this connector.}
+    } else {append text [descriptorValue $fields meta description ""]}
+    if {$type eq {module}} {
+        append text "\nHealth describes installed descriptors/dependencies, independently of Module ON/OFF. Analysis Run eligibility: [expr {[moduleAnalysisEligible $id] ? {eligible} : {not eligible}}]; Run selection and scientific input preflight remain separate."
+    }
+    if {$category eq {models}} {
+        append text "\nDescriptor: [dict get $record descriptor]\nModel kind: [descriptorValue $fields meta kind {}]"
+        documentationBrowserRefresh
+        set documents {}
+        foreach entry [documentationBrowserList] {
+            if {[string first "model:$id:" [dict get $entry id]]==0} {lappend documents [dict get $entry title]}
+        }
+        if {[llength $documents]} {
+            append text "\nDocumentation: [join $documents {; }]"
+            $base.actions.docs state !disabled
+        } else {
+            append text "\nDocumentation: none available."
+            $base.actions.docs state disabled
+        }
+    }
     if {$category eq {library_importers}} {
-        append text "\nRole: Persistent Library Source Connector\nDomains: [descriptorValue $fields library_source_connector library_types {}]\nAuthentication: [descriptorValue $fields library_source_connector authentication none]\nConnection: not probed (use the Library Browser)"
+        set persistence [descriptorValue $fields library_source_connector persistence persistent]
+        set role [expr {$persistence eq {read_through} ? {Read-through Library Source Connector (persistent import unavailable)} : {Persistent Library Source Connector}}]
+        append text "\nRole: $role\nDeclared persistence: $persistence\nDomains: [descriptorValue $fields library_source_connector library_types {}]\nAuthentication: [descriptorValue $fields library_source_connector authentication none]\nConnection: not probed (use the Library Browser)"
     }
     if {$category eq {contract_visualizers}} {
         foreach role [contractVisualizerProviders] {
@@ -260,6 +310,20 @@ proc ::GX::configurationModulesSelect {{category services}} {
     }
 }
 proc ::GX::configurationModulesDocumentation {{category services}} {
+    if {$category eq {models}} {
+        set selected $::GX::ConfigurationModules::modelSelected
+        if {![string match model:* $selected]} return
+        set id [string range $selected 6 end]
+        documentationBrowserPopulate
+        .top.nb select .top.nb.help
+        foreach entry [documentationBrowserList] {
+            if {[string first "model:$id:" [dict get $entry id]]==0} {
+                configurationModelDocumentationShow $id [dict get $entry id]
+                return
+            }
+        }
+        return
+    }
     if {$category eq {contract_visualizers}} {
         upvar #0 ::GX::ConfigurationModules::visualizerSelected selected
     } elseif {$category eq {library_importers}} {
@@ -270,6 +334,52 @@ proc ::GX::configurationModulesDocumentation {{category services}} {
     if {$category eq {exports}} {upvar #0 ::GX::ConfigurationModules::exportSelected selected} else {upvar #0 ::GX::ConfigurationModules::selected selected}
     }
     if {[string match module:* $selected]} {documentationBrowserOpenModule [string range $selected 7 end]} else {.top.nb select .top.nb.help;documentationBrowserPopulate}
+}
+proc ::GX::configurationModelDocumentationShow {id entryId} {
+    # Model manuals use the existing index and renderer. Module-only link
+    # navigation is not an authority for Model files.
+    set info [documentationDescriptorInfo model $id]
+    if {$info eq {} || [string first "model:$id:" $entryId]!=0} {error {The Model documentation owner is no longer installed.}}
+    lassign $info descriptor fields name
+    if {[descriptorValue $fields meta id {}] ne $id} {error {The Model descriptor identity changed.}}
+    set entry [documentationBrowserResolve $entryId]
+    if {[dict get $entry owner] ne $id} {error {The Model documentation owner changed.}}
+    set field [string range $entryId [string length "model:$id:"] end]
+    set relative {}
+    if {[string match {tutorial:*} $field]} {
+        foreach declared [splitList [descriptorValue $fields documentation tutorials {}]] {
+            if {$field ne "tutorial:[file tail $declared]"} continue
+            if {[documentationBrowserContainedFile [file dirname $descriptor] $declared] eq [dict get $entry path]} {
+                set relative $declared
+                break
+            }
+        }
+    } else {set relative [descriptorValue $fields documentation $field {}]}
+    if {$relative eq {}} {error {The Model no longer declares this documentation.}}
+    set path [documentationBrowserContainedFile [file dirname $descriptor] $relative]
+    if {$path ne [dict get $entry path]} {error {The Model documentation declaration changed.}}
+    set source [documentationBrowserRead $entryId]
+    if {[sha256File $path] ne [dict get $entry source_sha256]} {error {The Model documentation changed while reading.}}
+    set w .top.nb.help.right.text
+    documentationBrowserManualImagesClear $w
+    set ::GX::DocumentationManual::state($w,text) $w
+    set ::GX::DocumentationManual::state($w,path) $path
+    set ::GX::DocumentationManual::state($w,asset_root) {}
+    set ::GX::documentationBrowserUi(current) $entryId
+    set ::GX::documentationBrowserUi(status) "[dict get $entry title] | $id [dict get $entry version] | Document links and images are unavailable in this view."
+    .top.nb.help.right.tabs select .top.nb.help.right.tabs.reference
+    if {[dict get $entry format] eq {markdown}} {
+        $w configure -font TkDefaultFont
+        markupRenderStringToWidget $w $source
+    } else {
+        _markupNavigationRetire $w
+        $w configure -state normal -font TkFixedFont
+        $w delete 1.0 end;$w insert end $source;$w configure -state disabled
+    }
+    $w see 1.0
+    set tree .top.nb.help.left.tree
+    if {[$tree exists $entryId]} {$tree selection set $entryId;$tree see $entryId}
+    return $entryId
 }
 proc ::GX::configurationModuleProviderToggle {id} {
     if {[moduleIsAlwaysAvailable $id]} {error "Module '$id' is always available"}
@@ -310,3 +420,5 @@ proc ::GX::configurationModulesResize {parent width {height {}}} {
 
 source [file join [file dirname [info script]] configuration_preview_components.tcl]
 source [file join [file dirname [info script]] configuration_module_editor.tcl]
+
+source [file join [file dirname [info script]] configuration_guides.tcl]

@@ -1,0 +1,37 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.pdf_ocr/api/pdf_ocr_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PDF_OCR_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.pdf_ocr",
+      "operation": "viewerDispatch",
+      "provider_version": "1.0.5",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches host Viewer actions to the actual PDF OCR desktop owner. Its live Tk widgets and scan/extraction form callbacks require the GUI process; scientific OCR operations remain separately admitted typed services.",
+      "owner_symbol": "::GX::PdfOcrViewer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.pdf_ocr/api/pdf_ocr_viewer_api_v1.tcl",
+        "line": 279,
+        "end_line": 284,
+        "sha256": "6acd8c33d5aafed490c2a428c2ef803b98b7c6b319d47d84e1d714ac532f86d5",
+        "body_sha256": "6a9cd7fb1ce522314c5f0a775276f1205fc1f3c0dd5c141addf4dd188c4f1e07"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.pdf_ocr/api/pdf_ocr_viewer_api_v1.tcl",
+          "line": 253,
+          "end_line": 278,
+          "sha256": "6acd8c33d5aafed490c2a428c2ef803b98b7c6b319d47d84e1d714ac532f86d5",
+          "body_sha256": "79fca628b119e106916241a37f2c71ad91e4b8edca98bc78edb7cdfe31b84410",
+          "symbol": "::GX::PdfOcrViewer::_launch"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

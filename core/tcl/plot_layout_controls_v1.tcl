@@ -189,10 +189,19 @@ proc ::GX::layoutControlsLoad {} {
         ::GX::layoutControlsState 0
         return
     }
-    ::GX::layoutOverrideEnsure $gk
-    foreach field [::GX::layoutFieldNames] { set ui(layoutVal,$field) $axisOverride($gk,$field) }
-    set ui(layoutAuto) [expr {[string trim $axisOverride($gk,layout_auto)] eq "0" ? 0 : 1}]
-    set ui(layoutNegativeOffset) [expr {$axisOverride($gk,layout_ylabel_allow_negative) ? 1 : 0}]
+    # Loading an inspector must not change the scientific Graph specification.
+    # Resolve absent defaults into the controls only; explicit Apply/Reset retain
+    # their existing authority to change the per-Graph layout state.
+    set values [dict create {*}[::GX::layoutOverrideFieldDefaults]]
+    foreach {field default} $values {
+        if {[info exists axisOverride($gk,$field)] &&
+            ($field in {layout_auto layout_ylabel_allow_negative} || [string trim $axisOverride($gk,$field)] ne {})} {
+            dict set values $field $axisOverride($gk,$field)
+        }
+    }
+    foreach field [::GX::layoutFieldNames] { set ui(layoutVal,$field) [dict get $values $field] }
+    set ui(layoutAuto) [expr {[string trim [dict get $values layout_auto]] eq "0" ? 0 : 1}]
+    set ui(layoutNegativeOffset) [expr {[dict get $values layout_ylabel_allow_negative] ? 1 : 0}]
     ::GX::layoutNegativeOffsetToggle
     ::GX::layoutControlsToggle
 }
@@ -248,6 +257,13 @@ proc ::GX::layoutControlsReset {} {
     foreach field [::GX::layoutFieldNames] { catch {unset axisOverride($gk,$field)} }
     set axisOverride($gk,layout_auto) 1
     set axisOverride($gk,layout_ylabel_allow_negative) 0
+    # Reset deliberately captures the current defaults, as the former Load did.
+    # Retain that original mounted-panel and current-Graph lookup behavior.
+    if {[winfo exists [::GX::layoutControlsPath]]} {
+        set path {};catch {set path [::GX::currentGraphPath]}
+        set current {};if {$path ne {}} {catch {set current [::GX::graphKeyForPath $path]}}
+        ::GX::layoutOverrideEnsure $current
+    }
     ::GX::layoutControlsLoad
 }
 

@@ -4,13 +4,7 @@ proc ::GX::refreshGraphs_before_graph_workflow {} {
     variable currentSession
     variable graphUse
     if {![info exists ui(graphTree)] || ![winfo exists $ui(graphTree)]} return
-    if {$currentSession ne ""} {
-        set marker [file join $currentSession metadata .script_bridge_graph_update]
-        if {[file isfile $marker]} {
-            loadManifest [file join $currentSession metadata manifest.ini]
-            file delete -- $marker
-        }
-    }
+    _plotVariantSyncManifest
     set t $ui(graphTree)
 
     # Conserva ordine, spunte e grafico corrente durante un refresh/rerender.
@@ -117,6 +111,12 @@ proc ::GX::graphDisplayTitle {path} {
     return [moduleGraphField $moduleId $graphId name [file rootname [file tail $path]]]
 }
 
+proc ::GX::_graphPresentationPanelIds {reference} {
+    # A 3D artifact has no 2D panels to inspect.
+    if {[dict get $reference graph_id] eq {plot.dataset.xyz}} {return {}}
+    return [::GX::PlotDatasetAPIv2::panelIds $reference]
+}
+
 proc ::GX::graphPresentationDialog {} {
     variable ui
     set path [currentGraphPath]
@@ -153,7 +153,7 @@ proc ::GX::graphPresentationDialog {} {
         modulePublicApiActivate plot.dataset PLOT_DATASET_API_v3
         set ref [::GX::PlotDatasetAPIv2::plotRefForArtifact $path]
         if {$ref ne ""} {
-            set panelIds [::GX::PlotDatasetAPIv2::panelIds $ref]
+            set panelIds [_graphPresentationPanelIds $ref]
             if {[llength $panelIds] > 1} {
                 set ui(graphPresentationPanels) $panelIds
                 foreach panelId $panelIds {
@@ -232,13 +232,13 @@ proc ::GX::graphInfoDialog {} {
             modulePublicApiActivate plot.dataset PLOT_DATASET_API_v3
             set ref [::GX::PlotDatasetAPIv2::plotRefForArtifact $path]
             if {$ref ne ""} {
-                set panelIds [::GX::PlotDatasetAPIv2::panelIds $ref]
+                set panelIds [_graphPresentationPanelIds $ref]
                 if {[llength $panelIds] > 1} {set kind "multi-panel 2D"}
                 foreach series [::GX::graphSeriesList $moduleId $graphId $variantId 1] {
                     if {[dict exists $series axis] && [dict get $series axis] eq "right" && $kind eq "2D"} {set kind "dual-Y 2D"}
                     lappend lines "Series: [dict get $series series_id] — Dataset [dict get $series dataset_id]"
                 }
-                lappend lines "Panels: [llength $panelIds]"
+                if {[llength $panelIds]} {lappend lines "Panels: [llength $panelIds]"}
                 foreach panelId $panelIds {
                     set panel [::GX::PlotDatasetAPIv2::panelInfo $ref $panelId]
                     lappend lines "Panel $panelId: [expr {[dict exists $panel title] ? [dict get $panel title] : ""}]"
@@ -247,6 +247,14 @@ proc ::GX::graphInfoDialog {} {
             }
         }
         lappend lines "Dimensionality / plot kind: $kind"
+        if {$moduleId eq {plot.dataset} && $graphId eq {plot.dataset.xyz}} {
+            set pdfInfo {PDF export details unavailable}
+            if {![catch {modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4}]} {
+                set reference [dict create kind provider module_id $moduleId graph_id $graphId variant_id $variantId]
+                set pdfInfo [::GX::PlotDatasetAPIv4::_nativePdfExportInfo $reference]
+            }
+            set lines [linsert $lines 1 $pdfInfo]
+        }
     }
     set metadata [plotMetadataDictForPath $path]
     if {![catch {dict size $metadata}]} {dict for {field value} $metadata {lappend lines "$field: $value"}}
@@ -260,10 +268,16 @@ proc ::GX::graphInfoDialog {} {
     set document [annotationLoadDocument $path]
     if {[dict exists $document objects]} {lappend lines "Annotations: [llength [dict get $document objects]]"}
     set w .graphinfo;catch {destroy $w};toplevel $w;wm title $w "Graph info"
-    text $w.text -width 84 -height 28 -wrap word
+    text $w.text -width 84 -height 28 -wrap word -takefocus 1 -yscrollcommand [list $w.scroll set]
+    ttk::scrollbar $w.scroll -orient vertical -command [list $w.text yview]
     $w.text insert end [join $lines "\n"];$w.text configure -state disabled
     ttk::button $w.close -text Close -command [list destroy $w]
-    pack $w.text -fill both -expand 1 -padx 8 -pady 8;pack $w.close -anchor e -padx 8 -pady 8
+    grid $w.text -row 0 -column 0 -sticky nsew -padx {8 0} -pady 8
+    grid $w.scroll -row 0 -column 1 -sticky ns -padx {0 8} -pady 8
+    grid $w.close -row 1 -column 0 -columnspan 2 -sticky e -padx 8 -pady {0 8}
+    grid columnconfigure $w 0 -weight 1;grid rowconfigure $w 0 -weight 1
+    bind $w <Escape> [list destroy $w]
+    focus $w.text
 }
 
 proc ::GX::clearGraphPreview {} {
@@ -328,6 +342,9 @@ proc ::GX::previewGraph_annotation_base {} {
     loadGraphPreviewPhoto $src
     set mt [clock format [file mtime $src] -format "%Y-%m-%d %H:%M:%S"]
     set ui(graphInfo) "$src\n[file size $src] byte | session PNG modified: $mt\n[legendEffectiveDescription $src]"
+    if {[graphUseIdentityForPath $src] eq {} && [::GX::PlotClone::infoForPath $src] eq {}} {
+        append ui(graphInfo) "\nUse for this unmanaged PNG is temporary in the current browser. Clone it to retain a Session-owned Use setting."
+    }
 }
 
 proc ::GX::loadGraphPreviewPhoto {src} {

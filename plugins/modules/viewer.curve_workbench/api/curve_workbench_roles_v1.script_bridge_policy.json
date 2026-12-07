@@ -1,0 +1,45 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_roles_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "publish",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Selects actual curves from the live Workbench native scene and filters their geometry roles before invoking publication and updating host state. The st/window/native token ownership is not a portable Dataset publication selection.",
+      "owner_symbol": "::GX::CurveWorkbench::publish",
+      "owner_signature": "w requested {ids {}}",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_roles_v1.tcl",
+        "line": 24,
+        "end_line": 33,
+        "sha256": "53ab7f242ce28c88b268b732ec2f94e7ebc4d248875a98c08191930728c07448",
+        "body_sha256": "4c26c7eeb5136ed7f82a815aff192a2b940d4cea34a90b000c465bc8302fa1ae"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 71,
+          "end_line": 76,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "d52a7fcbbdcc82a3a29eb416659de818c4694382c14f6e772685fb171fcb134b",
+          "symbol": "::GX::CurveWorkbench::_active"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 70,
+          "end_line": 70,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "89878f5d8c06b047e3298d63f764f8362debed4869aabaf9b084c4d6aff0369a",
+          "symbol": "::GX::CurveWorkbench::_record"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

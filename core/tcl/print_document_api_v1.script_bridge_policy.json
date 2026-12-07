@@ -1,0 +1,834 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/print_document_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentApiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printDocumentApiInfo",
+      "reason": "The existing shared Script Bridge registration print_document/api_info dispatches to ::GX::printDocumentApiInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 255,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "17c76acfa08bfe2c26f71300176aa3113164dc82d1ee85dd6a0d20cd997e84e0",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "api_info",
+        "arguments": [],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "api_info",
+          "arguments": [],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeAssetIdentity",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeAssetIdentity",
+      "reason": "The existing shared Script Bridge registration print_document/asset_identity dispatches to ::GX::printRecipeAssetIdentity through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 84,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "e3e9d7dc3fc4db4dec1831cafff25d6f1f57ff4ffa57fcff2a3a8ab5b59f3fac",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "asset_identity",
+        "arguments": [
+          {
+            "name": "item",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "opaque ordered content-reuse tokens",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "asset_identity",
+          "arguments": [
+            {
+              "name": "item",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "opaque ordered content-reuse tokens",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeDocumentRead",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeDocumentRead",
+      "reason": "The existing shared Script Bridge registration print_document/document_read dispatches to ::GX::printRecipeDocumentRead through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 205,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "283a070e9fa338646bd4c820ac1c9a6373668ddffa805187d2cfa13b3e435fd0",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "document_read",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "document_read",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeDocumentSave",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeDocumentSave",
+      "reason": "The existing shared Script Bridge registration print_document/document_save dispatches to ::GX::printRecipeDocumentSave through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 192,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "b39f6f860506390918defcfad71392338e9182dfb5768de9038a9922d502f918",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "document_save",
+        "arguments": [
+          {
+            "name": "recipe",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "history",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "id",
+            "kind": "string",
+            "required": false
+          },
+          {
+            "name": "expected",
+            "kind": "cell",
+            "required": false
+          }
+        ],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "document_save",
+          "arguments": [
+            {
+              "name": "recipe",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "history",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "id",
+              "kind": "string",
+              "required": false
+            },
+            {
+              "name": "expected",
+              "kind": "cell",
+              "required": false
+            }
+          ],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeHistoryCreate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeHistoryCreate",
+      "reason": "The existing shared Script Bridge registration print_document/history_create dispatches to ::GX::printRecipeHistoryCreate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 182,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "9b05f9d9f748c6d8715aa56fb73c862398e44492ec8022a7278c44c36127229c",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "history_create",
+        "arguments": [
+          {
+            "name": "recipe",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "history_create",
+          "arguments": [
+            {
+              "name": "recipe",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeHistoryEdit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeHistoryEdit",
+      "reason": "The existing shared Script Bridge registration print_document/history_edit dispatches to ::GX::printRecipeHistoryEdit through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 186,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "9c8b9b6d99bd00d9d072bee8de5e5e41c46d3b87d7c078d6ccc797ce0ab2c484",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "history_edit",
+        "arguments": [
+          {
+            "name": "history",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "recipe",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "description",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "history_edit",
+          "arguments": [
+            {
+              "name": "history",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "recipe",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "description",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeItemLabel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeItemLabel",
+      "reason": "The existing shared Script Bridge registration print_document/item_label dispatches to ::GX::printRecipeItemLabel through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 90,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "4207f3301ec431dc37966ce8391091d60152cbd378d2c8cef6f7d400d07fd68c",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "item_label",
+        "arguments": [
+          {
+            "name": "item",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "inert public string",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "item_label",
+          "arguments": [
+            {
+              "name": "item",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "inert public string",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeNew",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeNew",
+      "reason": "The existing shared Script Bridge registration print_document/new dispatches to ::GX::printRecipeNew through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 6,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "d4eec51444be630a96b3ff7f882929600970e209b76797a3ad5dae8af74b6229",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "new",
+        "arguments": [],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "new",
+          "arguments": [],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipePageSize",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipePageSize",
+      "reason": "The existing shared Script Bridge registration print_document/page_size dispatches to ::GX::printRecipePageSize through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 79,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "9bfd34d30b4b27469eb1ba0d59e63c57bfa69221625ebb169f956fb1f771c725",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "page_size",
+        "arguments": [
+          {
+            "name": "page",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "physical width/height numeric row in millimetres",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "page_size",
+          "arguments": [
+            {
+              "name": "page",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "physical width/height numeric row in millimetres",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipePosterNew",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipePosterNew",
+      "reason": "The existing shared Script Bridge registration print_document/poster_new dispatches to ::GX::printRecipePosterNew through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 9,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "ae0c1e70c38365f38e348673b4b7dd87b81f0770147a1e91976b76d86473adb8",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "poster_new",
+        "arguments": [],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "poster_new",
+          "arguments": [],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::printRecipeValidate",
+      "reason": "The existing shared Script Bridge registration print_document/validate dispatches to ::GX::printRecipeValidate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 100,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "864a776d7540631bb6c48de5ab3a0f7baaa4449683e076a2cb3b5e88a8b0d104",
+      "guarded_public_alternative": {
+        "api_id": "PRINT_DOCUMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "print_document",
+        "operation": "validate",
+        "arguments": [
+          {
+            "name": "recipe",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "typed owner-declared inert model or metadata",
+        "binding_source": {
+          "path": "core/script_bindings/print_document.py",
+          "line": 1,
+          "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PRINT_DOCUMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "print_document",
+          "operation": "validate",
+          "arguments": [
+            {
+              "name": "recipe",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "typed owner-declared inert model or metadata",
+          "binding_source": {
+            "path": "core/script_bindings/print_document.py",
+            "line": 1,
+            "sha256": "519aa1aa493c6fcb8b4959e8c40df227bbd12a02068cc68ec73f3856f5eeccc2"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printRecipeSourceSignature",
+      "reason": "The graph variant accepts/returns original host artwork paths, file-stat identity and effective host rendering references. Ordinary scripts use admitted Dataset/Plot identities rather than receiving the host filesystem guard tuple.",
+      "owner_symbol": "::GX::printRecipeSourceSignature",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 212,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "8b8fb94a674611ee6c2ec6156d385230ac0531e2d8e0aaaeb49bb461e680574d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printContentDescribe",
+      "reason": "The graph variant accepts and echoes a host artwork pathname. A source-selection adapter must translate admitted Dataset/Graph identities before a path-free script descriptor can be exposed; raw paths are not Script Bridge grants.",
+      "owner_symbol": "::GX::printContentDescribe",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 239,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "8526c44693fd440e19969de120c7483959a682f76ebfd165cab6550d2d04bd4e",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentRequest",
+      "reason": "Requires an executable Tcl callback command prefix, host event-loop delivery and managed document resource leases. These process-owned callbacks/leases are not transferable script values.",
+      "owner_symbol": "::GX::printDocumentRequest",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 392,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "83f48f002abe407668834b94eb9bc30b474e8192f4cf7bb2fff165f642517c09",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentCancel",
+      "reason": "Acts on the host's live print-document request token, including allocation and callback draining. A string from a separate Bridge process is not an admitted host request handle.",
+      "owner_symbol": "::GX::printDocumentCancel",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 429,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "8c4cd25d1f5e1b9a63f4f61fbc66202e77827a115641991b04ce8e117b920362",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentRelease",
+      "reason": "Retires a host document allocation only after all host preview/export/CUPS leases drain. A detached script has no ownership of those process-local live leases.",
+      "owner_symbol": "::GX::printDocumentRelease",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 437,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "e09ea722bff5a02933e11b01cc11be3f3be0b1a16c1dfea000fc8cacdca0e131",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentSourcePreview",
+      "reason": "Accepts an original host artwork path and executable Tcl completion callback; neither is an admitted script resource/CallbackHandle.",
+      "owner_symbol": "::GX::printDocumentSourcePreview",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 453,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "32eecf32e09c3f376d80968b66548a2fb1eab133afd2f0d435fc7b471228ec0f",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printDocumentMediaInfo",
+      "reason": "Completion requires an executable Tcl callback prefix with owned asynchronous resource allocation. The signature does not accept a transferable shared Script CallbackHandle.",
+      "owner_symbol": "::GX::printDocumentMediaInfo",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 460,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "23a406b13b0be4aae0ab94f98eacd01d864601befaaedc8b86118e971cdef525",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printCupsRequest",
+      "reason": "May physically submit/cancel printing and requires a verified host PDF/capability snapshot plus executable Tcl completion callback. Ordinary Session execution grants neither printer submission nor a host callback lease.",
+      "owner_symbol": "::GX::printCupsRequest",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 324,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "8b57455b12d11416700743de7acc8268967f1a14a21cdb36c0594236d8ef0871",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printCupsQuery",
+      "reason": "Owns coalesced host CUPS channels, executable Tcl callbacks and request-generation cancellation. Those live host channel/callback identities cannot cross the Bridge as strings.",
+      "owner_symbol": "::GX::printCupsQuery",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 345,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "413fd79044c86bc6a569c751c53bd18c661229511ac7a9e9a77500203fe4a55b",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printCupsCancel",
+      "reason": "Cancels the host's active CUPS metadata channel and advances its callback generation. The caller must own that live host channel, not merely supply its public name.",
+      "owner_symbol": "::GX::printCupsCancel",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 376,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "64ed4de94939820403f4b38fd81da7876c38a85dad7514c0b5f3cc19be2a20e1",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "PRINT_DOCUMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "printCupsState",
+      "reason": "Returns transient host CUPS channel internals, including pending callback prefixes, request arguments and physical PDF/source paths. It is host diagnostics rather than a portable script receipt.",
+      "owner_symbol": "::GX::printCupsState",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/print_document_api_v1.tcl",
+        "line": 384,
+        "sha256": "3bad92c8e23dfa01a4249af1b2c1d9403db3c682fbb00df1e7a9e98a8dca54a4"
+      },
+      "body_sha256": "fd465cedab458a20044156c1631aae083c97f569b0a7d3acd4640a6aa23ba587",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    }
+  ]
+}

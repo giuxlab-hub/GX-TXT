@@ -1,0 +1,9 @@
+# P008 graphics author validation
+
+Command: `timeout 240s xvfb-run -a -s "-screen 0 1280x900x24" python3 -I -B validation/dev112_p008_graphics/check.py FRAMEWORK NEW_OUTPUT [--baseline]`.
+
+Scope: delivered P007 baseline and P008 candidate only, issues 030/034. Creates a Tk interpreter, sources the actual application, initializes private Configuration and a new synthetic Session. Operates actual graphics controls using native xdotool input; records state, screenshots, closure/reopen and candidate-only valid/invalid Apply/Save and conversion checks. Modal validation errors are captured without blocking the harness. Screenshot utility `import` reads only its private Xvfb display. It does not execute scientific jobs, modify HOME, original Sessions, installed files, release archives, frozen Viewers or requirements. All output/config/cache/Session/Job/resource writes remain below fresh NEW_OUTPUT. Framework is read-only during execution. Author evidence is separate from independent acceptance.
+
+Candidate coverage also includes compact 600×450 geometry, native Escape and explicit destruction/default WM-close cleanup, replacement/reopening, original public callback compatibility, ordered font conversion and independent per-plot legend edits. Controlled tk_chooseColor return verifies the real callback target; it is not evidence of native chooser interaction. No Apply+rerender scientific rendering is executed. Harness exits its own process after writing receipts so the application close-confirmation lifecycle cannot block cleanup.
+
+WM closure sends a genuine X11 WM_PROTOCOLS/WM_DELETE_WINDOW client message through libX11 to the private Tk dialog (same event as a window-manager Close button), then verifies destruction and unchanged committed state. No external display or process is touched.

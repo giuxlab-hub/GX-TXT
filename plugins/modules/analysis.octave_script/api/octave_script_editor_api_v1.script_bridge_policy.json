@@ -1,0 +1,70 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/analysis.octave_script/api/octave_script_editor_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "OCTAVE_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.octave_script",
+      "operation": "documentDelete",
+      "provider_version": "1.8.3",
+      "decision": "HOST_ONLY",
+      "reason": "Deletes an obsolete editor-owned executable-script Document only after explicit confirmation, owner/format and expected-SHA checks. Those checks preserve a trusted author deletion decision; a worker grant must not manufacture the host confirmation or author-lifecycle authority.",
+      "owner_symbol": "::GX::OctaveScriptEditor::documentDelete",
+      "owner_signature": "documentId expectedSha {confirmed 0}",
+      "source": {
+        "path": "plugins/modules/analysis.octave_script/api/octave_script_editor_api_v1.tcl",
+        "line": 92,
+        "end_line": 100,
+        "sha256": "66392de21e8a178c259ef2572041397f23d7269d1e65123e0f2850f6bf59cbd8",
+        "body_sha256": "671f1ffb94ea03ca5f80bfd994bb3269d849c817dc6a7d5940d0c2396798858c"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "OCTAVE_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.octave_script",
+      "operation": "workspaceDelete",
+      "provider_version": "1.8.3",
+      "decision": "HOST_ONLY",
+      "reason": "Deletes a host-managed executable Script Registry entry after its exact source SHA guard. The exact resource deletion is script-author/lifecycle authority across user or Session scopes, not an ordinary worker data-provider permission.",
+      "owner_symbol": "::GX::OctaveScriptEditor::workspaceDelete",
+      "owner_signature": "reference expectedSha",
+      "source": {
+        "path": "plugins/modules/analysis.octave_script/api/octave_script_editor_api_v1.tcl",
+        "line": 155,
+        "end_line": 160,
+        "sha256": "66392de21e8a178c259ef2572041397f23d7269d1e65123e0f2850f6bf59cbd8",
+        "body_sha256": "ce0c565f442ad316127e09b179f24ea7493238a404045e8d29609367e685fe63"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "OCTAVE_SCRIPT_EDITOR_API_v1",
+      "api_version": 1,
+      "provider_id": "analysis.octave_script",
+      "operation": "workspaceSave",
+      "provider_version": "1.8.3",
+      "decision": "HOST_ONLY",
+      "reason": "Writes or updates executable Octave Script Registry source and editable metadata in explicit user or Session scope after source-revision checks. This authoring interface changes host-managed script code; an ordinary worker scientific grant does not confer user-scoped script-author authority.",
+      "owner_symbol": "::GX::OctaveScriptEditor::workspaceSave",
+      "owner_signature": "reference expectedSha scope scriptId name description code {arguments {}} {properties {}}",
+      "source": {
+        "path": "plugins/modules/analysis.octave_script/api/octave_script_editor_api_v1.tcl",
+        "line": 132,
+        "end_line": 154,
+        "sha256": "66392de21e8a178c259ef2572041397f23d7269d1e65123e0f2850f6bf59cbd8",
+        "body_sha256": "e7211714ab42d0a9511508477505950ab2de705f63d4f7188f51ec2bfb21f56f"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

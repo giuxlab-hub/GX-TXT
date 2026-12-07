@@ -1,0 +1,25 @@
+{
+  "author_tcl": false,
+  "binary_sha256": "c04980ebcd7b708ab76c91ab94807af83a4fc5e6de5a61aedf04dc0c1ce401ca",
+  "design_sha256": "22fc48b78a9d5ec80380d6913de71aea3ac3ef99f1aa10e3dc21ebce23212891",
+  "manual_assets": {},
+  "manual_sha256": "a1b4350af59b85bf40e150a5b100734f60f798293e4fd98207f1f09b64d53557",
+  "module_id": "viewer.mechanical_component_editor",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "project_digest_sha256": "938c7ae880c5cd23daf4e8e15e3039b7cefc54bdee851aedf0f070d5fceafcd1",
+  "promotion": "official Plugin Manager only",
+  "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
+  "schema": "gxtxt.restricted_viewer_candidate.v1",
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+  "source_manifest": [
+    {
+      "bytes": 1037,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "0155a1a15a49613776f9a691809c34fecc661751b9627546ff09a53c018082b0"
+    }
+  ],
+  "source_sha256": "0155a1a15a49613776f9a691809c34fecc661751b9627546ff09a53c018082b0",
+  "source_tree_sha256": "9eed43b41f3ff23a34a5091336c34c94e7b3546c6af373f4964ad775fdc4a5e0",
+  "version": "1.0.0"
+}

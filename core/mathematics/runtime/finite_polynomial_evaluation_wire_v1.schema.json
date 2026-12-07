@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:finite-polynomial-evaluation-wire:v1",
+  "title": "Registered finite polynomial evaluation, ordered typed result and original runtime receipt",
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "true": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "logical"
+        },
+        "value": {
+          "const": true
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer_scalar"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_scalar"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+        }
+      }
+    },
+    "vector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "shape",
+        "array_id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_array"
+        },
+        "array_id": {
+          "type": "string"
+        },
+        "shape": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4096
+          }
+        },
+        "values": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 64,
+          "items": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "binary": {
+          "type": "object"
+        },
+        "binary_path": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "values"
+          ]
+        },
+        {
+          "required": [
+            "binary"
+          ]
+        },
+        {
+          "required": [
+            "binary_path"
+          ]
+        }
+      ]
+    },
+    "numeric": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/vector"
+        },
+        {
+          "$ref": "#/$defs/number"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "kind",
+    "fields"
+  ],
+  "properties": {
+    "kind": {
+      "const": "struct"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "receipt",
+        "result"
+      ],
+      "properties": {
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "provider_id",
+                "semantic_rule_id",
+                "profile_sha256",
+                "unit_context_sha256",
+                "backend_closure_sha256",
+                "child_runtime_before_sha256",
+                "child_runtime_after_sha256",
+                "query_values_sha256",
+                "argument_sha256",
+                "program_sha256",
+                "child_runtime_pid",
+                "query_count",
+                "registered_execution_performed",
+                "source_backend_and_unit_authority_checked"
+              ],
+              "properties": {
+                "schema": {
+                  "$ref": "#/$defs/text"
+                },
+                "provider_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "semantic_rule_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "profile_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "unit_context_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "backend_closure_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "child_runtime_before_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "child_runtime_after_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "query_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "argument_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "program_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "child_runtime_pid": {
+                  "$ref": "#/$defs/count"
+                },
+                "query_count": {
+                  "$ref": "#/$defs/count"
+                },
+                "registered_execution_performed": {
+                  "$ref": "#/$defs/true"
+                },
+                "source_backend_and_unit_authority_checked": {
+                  "$ref": "#/$defs/true"
+                }
+              }
+            }
+          }
+        },
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "fields"
+          ],
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schema",
+                "coordinate_unit",
+                "unit",
+                "term_unit",
+                "bound_unit",
+                "error_scope",
+                "term_count",
+                "coordinate_count",
+                "primitive_work",
+                "reserved_numeric_bytes",
+                "xq",
+                "values",
+                "summed_terms",
+                "absolute_addition_roundoff_bound",
+                "column_indices",
+                "visit_indices"
+              ],
+              "properties": {
+                "schema": {
+                  "$ref": "#/$defs/text"
+                },
+                "coordinate_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "term_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "bound_unit": {
+                  "$ref": "#/$defs/text"
+                },
+                "error_scope": {
+                  "$ref": "#/$defs/text"
+                },
+                "term_count": {
+                  "$ref": "#/$defs/number"
+                },
+                "coordinate_count": {
+                  "$ref": "#/$defs/number"
+                },
+                "primitive_work": {
+                  "$ref": "#/$defs/number"
+                },
+                "reserved_numeric_bytes": {
+                  "$ref": "#/$defs/number"
+                },
+                "xq": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "values": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "summed_terms": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "absolute_addition_roundoff_bound": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "column_indices": {
+                  "$ref": "#/$defs/numeric"
+                },
+                "visit_indices": {
+                  "$ref": "#/$defs/numeric"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

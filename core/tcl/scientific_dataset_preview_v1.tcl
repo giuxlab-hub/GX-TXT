@@ -1,11 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Display is a projection of the canonical schema. Stable IDs remain the
 # numerical selection authority; neither v000N nor raw ordinals are parsed.
-proc ::GX::scientificDatasetPreviewVariableLabel {id variableId} {
-    set variable [datasetVariableById $id $variableId]
+proc ::GX::_scientificDatasetPreviewVariableLabel {variable} {
     set label [dict get $variable canonical]
     if {[dict get $variable unit] ne {}} {append label " (source [dict get $variable unit])"}
-    append label " — $variableId"
+    append label " — [dict get $variable variable_id]"
     return $label
 }
 proc ::GX::scientificDatasetPreviewAxisSelected {axis} {
@@ -14,14 +13,16 @@ proc ::GX::scientificDatasetPreviewAxisSelected {axis} {
     if {$mode ne "imported" || $ui(previewMap,id) ne [list [dict get [datasetCatalogSnapshot] session_token] $id]} return
     set widget .top.nb.preview.mapping.axes.$axis
     # Resolve through the current public schema, not a persistent label/ID map.
-    foreach variableId [dict get [scientificDatasetAxes $id] numeric] {
-        if {[$widget get] eq [scientificDatasetPreviewVariableLabel $id $variableId]} {
+    set axes [scientificDatasetAxes $id]
+    set byId [_datasetSchemaV3VariableIndex [datasetVariableSchema $id]]
+    foreach variableId [dict get $axes numeric] {
+        if {[$widget get] eq [_scientificDatasetPreviewVariableLabel [dict get $byId $variableId]]} {
             set ui(previewMap,$axis) $variableId
             scientificDatasetFilterPersist ::GX::ui previewMap
             return
         }
     }
-    scientificDatasetPreviewControls $id [scientificDatasetAxes $id]
+    scientificDatasetPreviewControls $id $axes
 }
 proc ::GX::scientificDatasetPreviewControls {id axes {preparedDimensions @discover}} {
     variable ui
@@ -64,12 +65,24 @@ proc ::GX::scientificDatasetPreviewControls {id axes {preparedDimensions @discov
     set reset [expr {![info exists ui(previewMap,id)] || $ui(previewMap,id) ne $identity}]
     if {$reset} {set ui(previewMap,id) $identity}
     set saved [datasetPreviewConfigurationRead $id]
+    # Each selector presents the same list. Resolve all labels once from the
+    # canonical projection rather than re-reading it for each axis and ID.
+    set byId [_datasetSchemaV3VariableIndex [datasetVariableSchema $id]]
+    set numeric [dict get $axes numeric]
+    set labels {}
+    foreach vid $numeric {dict set labels $vid [_scientificDatasetPreviewVariableLabel [dict get $byId $vid]]}
     foreach key {x y z} {
-        if {$reset || ![info exists ui(previewMap,$key)] || $ui(previewMap,$key) ni [dict get $axes numeric]} {set ui(previewMap,$key) [datasetPublicationV2DictDefault $axes $key {}]}
-        if {$reset && [dict exists $saved $key] && [dict get $saved $key] in [dict get $axes numeric]} {set ui(previewMap,$key) [dict get $saved $key]}
-        set labels [lmap variableId [dict get $axes numeric] {scientificDatasetPreviewVariableLabel $id $variableId}]
-        $bar.axes.$key configure -values $labels
-        set ui(previewMap,label,$key) [expr {$ui(previewMap,$key) eq {} ? {} : [scientificDatasetPreviewVariableLabel $id $ui(previewMap,$key)]}]
+        if {$reset || ![info exists ui(previewMap,$key)] || $ui(previewMap,$key) ni $numeric} {set ui(previewMap,$key) [datasetPublicationV2DictDefault $axes $key {}]}
+        if {$reset && [dict exists $saved $key] && [dict get $saved $key] in $numeric} {set ui(previewMap,$key) [dict get $saved $key]}
+        $bar.axes.$key configure -values [dict values $labels]
+        set vid $ui(previewMap,$key)
+        if {$vid eq {}} {
+            set ui(previewMap,label,$key) {}
+        } elseif {[dict exists $labels $vid]} {
+            set ui(previewMap,label,$key) [dict get $labels $vid]
+        } else {
+            set ui(previewMap,label,$key) [_scientificDatasetPreviewVariableLabel [dict get $byId $vid]]
+        }
         dict set axes $key $ui(previewMap,$key)
     }
     scientificDatasetFilterControls $bar.filters $id ::GX::ui previewMap $reset {} 0 $preparedDimensions

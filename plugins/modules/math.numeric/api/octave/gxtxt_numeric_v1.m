@@ -15,10 +15,39 @@ function out = gxtxt_numeric_v1(operation, varargin)
     error('GXTXT:Numeric:Influence','Exact linear influence is supported only by least_squares, linear_regression and polynomial_fit');
   endif
   switch (op)
+    case {'statistics_summary','histogram_summary'}
+      require_nargs(op,varargin,1,2);out=gxtxt_numeric_summary_v1(op,varargin{1},arg_opts(varargin,2));
     case 'comparison_curves'
       require_nargs(op,varargin,5,6);out=gxtxt_numeric_comparison_curves_v1(varargin{1},varargin{2},varargin{3},varargin{4},varargin{5},arg_opts(varargin,6));
     case 'expression_evaluate'
       require_nargs(op,varargin,3,4);out=gxtxt_numeric_expression_v1('evaluate',varargin{:});
+    case 'bounded_indexed_sum'
+      require_nargs(op,varargin,4,4);
+      out = gxtxt_numeric_bounded_indexed_sum_v1(varargin{:});
+    case 'finite_polynomial_evaluate'
+      require_nargs(op,varargin,4,4);
+      plan = varargin{4};
+      if (isstruct(plan) && isscalar(plan) && isfield(plan,'schema') && ...
+          isequal(plan.schema,'gxtxt.finite-polynomial.binary64-program.v2'))
+        out = gxtxt_numeric_dense_polynomial_v1(varargin{:});
+      else
+        out = gxtxt_numeric_finite_polynomial_v1(varargin{:});
+      endif
+    case 'finite_polynomial_terms'
+      require_nargs(op,varargin,4,4);
+      plan = varargin{4};
+      if (isstruct(plan) && isscalar(plan) && isfield(plan,'schema') && ...
+          isequal(plan.schema,'gxtxt.finite-polynomial.binary64-program.v2'))
+        out = gxtxt_numeric_dense_polynomial_v1(varargin{:},true);
+      else
+        out = gxtxt_numeric_finite_polynomial_v1(varargin{:},true);
+      endif
+    case 'geometric_prefix_evaluate'
+      require_nargs(op,varargin,4,4);
+      out = gxtxt_numeric_geometric_prefix_v1(varargin{:});
+    case 'geometric_prefix_terms'
+      require_nargs(op,varargin,4,4);
+      out = gxtxt_numeric_geometric_prefix_v1(varargin{:},true);
     case 'expression_analyze'
       require_nargs(op,varargin,1,2);out=gxtxt_numeric_expression_v1('analyze',varargin{:});
     case 'dataset_expression'
@@ -47,9 +76,20 @@ function out = gxtxt_numeric_v1(operation, varargin)
       require_nargs(op,varargin,1,1);out=gxtxt_numeric_fit_information_criteria_v1(varargin{1});
     case 'fit_model_catalog'
       require_nargs(op,varargin,0,0);out=gxtxt_numeric_fit_composition_v1('catalog');
+    case 'expression_program'
+      require_nargs(op,varargin,3,3);
+      out=gxtxt_numeric_expression_v1('program',varargin{:});
     case 'expression_dimensions'
       require_nargs(op,varargin,2,4);
-      root=fullfile(fileparts(mfilename('fullpath')),'..','..','..','..','..');addpath(fullfile(root,'core/octave/units'));addpath(fullfile(root,'core/octave/io'));
+      root=fullfile(fileparts(mfilename('fullpath')),'..','..','..','..','..');
+      % A foreign prefix or removed provider directory requires the original prepend.
+      required_paths={fullfile(root,'core/octave/io'),fullfile(root,'core/octave/units')};
+      canonical=cellfun(@canonicalize_file_name,required_paths,'UniformOutput',false);
+      separator=pathsep();
+      prefix=['.' separator strjoin(canonical,separator) separator];
+      if(any(cellfun(@isempty,canonical))||!strncmp([path() separator],prefix,numel(prefix)))
+        addpath(required_paths{:});
+      endif
       output_unit='';unknown_ids={};if(numel(varargin)>2),output_unit=varargin{3};endif;if(numel(varargin)>3),unknown_ids=varargin{4};if(isempty(unknown_ids)),unknown_ids={};endif;endif
       out=gxtxt_unit_expression_dimensions_v1(varargin{1},varargin{2},output_unit,unknown_ids);
     case 'polynomial_gls'
@@ -228,6 +268,12 @@ function out = gxtxt_numeric_v1(operation, varargin)
       require_nargs(op,varargin,1,2); out=op_reduce_summary(varargin{1},arg_opts(varargin,2));
     case 'reduce_accumulate'
       require_nargs(op,varargin,2,2); out=op_reduce_accumulate(varargin{1},varargin{2});
+    case 'adaptive_window_accumulate'
+      require_nargs(op,varargin,5,5);
+      out=gxtxt_numeric_adaptive_windows_v1('accumulate',varargin{:});
+    case 'adaptive_window_finalize'
+      require_nargs(op,varargin,1,1);
+      out=gxtxt_numeric_adaptive_windows_v1('finalize',varargin{:});
     case 'quantiles'
       require_nargs(op,varargin,2,3); out=op_quantiles(varargin{1},varargin{2},arg_opts(varargin,3));
     case 'weighted_quantiles'
@@ -346,6 +392,8 @@ function out = gxtxt_numeric_v1(operation, varargin)
       require_nargs(op,varargin,2,2);out=gxtxt_numeric_digitization_uncertainty_v1('covariance',varargin{:});
     case 'propagate_uncertainty'
       require_nargs(op,varargin,2,3); out=op_propagate_uncertainty(varargin{1},varargin{2},arg_opts(varargin,3));
+    case 'laplace_causal_pair'
+      require_nargs(op,varargin,3,3); out=op_laplace_causal_pair(varargin{:});
     case 'fft'
       require_nargs(op,varargin,1,2); out=op_fft(varargin{1},arg_opts(varargin,2));
     case 'ifft'
@@ -402,6 +450,25 @@ function out = gxtxt_numeric_v1(operation, varargin)
     otherwise
       error('GXTXT:Numeric','unsupported NUMERIC_API_v1 operation: %s',op);
   endswitch
+  % Add method evidence at the public boundary, after the unchanged kernels.
+  % Convergence of an iterative optimizer is not a property of these solves.
+  if(any(strcmp(op,{'least_squares','linear_regression','polynomial_fit','dataset_polynomial_fit'})))
+    algorithm='column_scaled_backslash';
+    if(strcmp(out.status,'rank_deficient_minimum_norm')),algorithm='pseudoinverse_minimum_norm';endif
+    out.solver_receipt=struct('schema','gxtxt.numeric_direct_solver_receipt.v1',...
+      'method','rank_aware_linear_least_squares','operation',op,'algorithm',algorithm,...
+      'outcome',out.status,'rank',out.rank,'parameter_count',out.p,'dof',out.dof,...
+      'condition_number',out.condition_number,'scaled_condition_number',out.scaled_condition_number,...
+      'condition_convention','weighted_design_and_unit_norm_columns',...
+      'coefficient_coordinates','design_coordinates');
+    if(any(strcmp(op,{'polynomial_fit','dataset_polynomial_fit'})))
+      out.solver_receipt.coefficient_coordinates=out.scaling;
+    endif
+    % The solve design may be normalized; returned coefficients/covariance
+    % have already been transformed to the original Numeric input coordinates.
+    out.solver_receipt.design_coordinates=out.solver_receipt.coefficient_coordinates;
+    out.solver_receipt.returned_coefficient_coordinates='numeric_input';
+  endif
 endfunction
 
 % ---------- common validation/options ----------
@@ -524,6 +591,148 @@ function z=normalize_transform(z,n,mode,inverse)
     if(inverse),z=z*sqrt(n);else z=z/sqrt(n);endif
   endif
 endfunction
+% Unilateral transforms of selected, explicitly causal time-domain signals.
+function out=op_laplace_causal_pair(model,sigma,imaginary)
+  if (!isstruct(model) || !isscalar(model) || !isfield(model,'kind') || !ischar(model.kind) || rows(model.kind)!=1)
+    error('GXTXT:Numeric:Laplace','Choose a declared causal time-domain model.');
+  endif
+  fields={'kind','amplitude','signal_unit'};
+  damping=0; frequency=0;
+  switch (model.kind)
+    case 'step'
+      formula='A/s';
+    case 'exponential'
+      fields{end+1}='damping_per_s'; formula='A/(s+a)';
+    case {'sine','cosine'}
+      fields=[fields,{'damping_per_s','angular_frequency_rad_per_s'}];
+      if (strcmp(model.kind,'sine'))
+        formula='A*w/((s+a)^2+w^2)';
+      else
+        formula='A*(s+a)/((s+a)^2+w^2)';
+      endif
+    otherwise
+      error('GXTXT:Numeric:Laplace','Supported causal models are step, exponential, sine and cosine.');
+  endswitch
+  if (!isequal(sort(fieldnames(model)),sort(fields(:))))
+    error('GXTXT:Numeric:Laplace','The supplied fields must match the selected causal model.');
+  endif
+  amplitude=laplace_scalar(model.amplitude,'amplitude');
+  if (isfield(model,'damping_per_s'))
+    damping=laplace_scalar(model.damping_per_s,'damping_per_s');
+  endif
+  if (isfield(model,'angular_frequency_rad_per_s'))
+    frequency=laplace_scalar(model.angular_frequency_rad_per_s,'angular_frequency_rad_per_s');
+  endif
+  if (!ischar(model.signal_unit) || rows(model.signal_unit)!=1 || isempty(strtrim(model.signal_unit)))
+    error('GXTXT:Numeric:Laplace','Declare the linear signal unit, including 1 for dimensionless signals.');
+  endif
+  % The existing Numeric expression and Unit authorities supply the product
+  % scale and unit. The model amplitude stays in its original signal unit.
+  scale=gxtxt_numeric_expression_v1('evaluate','a*t',struct('a',1,'t',1),...
+                                    struct('a',model.signal_unit,'t','s'));
+  if (!isscalar(scale.values) || !isfinite(scale.values) || scale.values<=0)
+    error('GXTXT:Numeric:Laplace','The signal-time unit product requires a positive finite linear scale.');
+  endif
+  sigma=laplace_coordinates(sigma); imaginary=laplace_coordinates(imaginary);
+  if (numel(sigma)!=numel(imaginary))
+    error('GXTXT:Numeric:Laplace','Supply one real and one imaginary part per transform coordinate.');
+  endif
+  zero_signal=(amplitude==0 || (strcmp(model.kind,'sine') && frequency==0));
+  if (zero_signal)
+    roc='entire_plane'; real_value=zeros(size(sigma)); imag_value=real_value;
+    real_underflow=false(size(sigma)); imag_underflow=real_underflow;
+  else
+    roc='strict_right_half_plane';
+    outside=find(sigma<=-damping,1);
+    if (!isempty(outside))
+      error('GXTXT:Numeric:LaplaceROC','Point %d is outside the strict convergence domain Re(s) > %.17g per second.',outside,-damping);
+    endif
+    % Evaluate the rational pair in real factored form. Separating the binary
+    % exponent keeps intermediate squares and products in range even near poles.
+    x=laplace_add(laplace_scaled(sigma),laplace_scaled(damping));
+    y=laplace_scaled(imaginary);
+    x2=laplace_product(x,x); y2=laplace_product(y,y);
+    if (frequency==0)
+      denominator=laplace_add(x2,y2);
+      real_part=x; imag_part=laplace_negative(y);
+    else
+      w=laplace_scaled(frequency);
+      minus=laplace_add(y,laplace_negative(w)); plus=laplace_add(y,w);
+      denominator=laplace_product(laplace_add(x2,laplace_product(minus,minus)),...
+                                  laplace_add(x2,laplace_product(plus,plus)));
+      difference=laplace_product(minus,plus);
+      if (strcmp(model.kind,'sine'))
+        real_part=laplace_product(w,laplace_add(x2,laplace_negative(difference)));
+        imag_part=laplace_product(laplace_scaled(-2),laplace_product(w,laplace_product(x,y)));
+      else
+        real_part=laplace_product(x,laplace_add(laplace_add(x2,y2),laplace_product(w,w)));
+        imag_part=laplace_product(laplace_negative(y),laplace_add(difference,x2));
+      endif
+    endif
+    factor=laplace_product(laplace_scaled(amplitude),laplace_scaled(scale.values));
+    [real_value,real_underflow]=laplace_finish(real_part,factor,denominator);
+    [imag_value,imag_underflow]=laplace_finish(imag_part,factor,denominator);
+  endif
+  out=struct('schema','gxtxt.numeric.laplace_causal_pair.v1','model',model,...
+             'transform','unilateral','integration_domain','0 to positive infinity',...
+             'causal',true,'variable','s','time_unit','s','coordinate_unit','1/s',...
+             's_real',sigma,'s_imag',imaginary,'real',real_value,'imag',imag_value,...
+             'real_underflow',real_underflow,'imag_underflow',imag_underflow,...
+             'signal_unit',model.signal_unit,'result_unit',scale.unit,'region',roc,...
+             'method','analytic_pair_evaluated_binary64','formula',formula,...
+             'tolerance_policy','Analytic pair without quadrature. Binary64 evaluation can lose relative precision near component cancellation.');
+  if (!zero_signal)
+    out.roc_lower_real_per_s=-damping;
+  endif
+endfunction
+
+function value=laplace_scalar(value,name)
+  if (!isa(value,'double') || !isreal(value) || !isscalar(value) || !isfinite(value))
+    error('GXTXT:Numeric:Laplace','%s must be a finite real binary64 scalar.',name);
+  endif
+endfunction
+
+function values=laplace_coordinates(values)
+  if (!isa(values,'double') || !isreal(values) || isempty(values) || !isvector(values) || numel(values)>65536 || any(!isfinite(values(:))))
+    error('GXTXT:Numeric:Laplace','Transform coordinates require 1–65536 finite real binary64 values per component.');
+  endif
+  values=values(:);
+endfunction
+
+function scaled=laplace_scaled(values)
+  [mantissa,exponent]=log2(values);
+  scaled=[mantissa,exponent];
+endfunction
+
+function scaled=laplace_negative(scaled)
+  scaled(:,1)=-scaled(:,1);
+endfunction
+
+function scaled=laplace_product(a,b)
+  scaled=laplace_scaled(a(:,1).*b(:,1));
+  scaled(:,2)+=a(:,2)+b(:,2);
+endfunction
+
+function scaled=laplace_add(a,b)
+  % Zero has no meaningful exponent and must never suppress a subnormal addend.
+  ea=a(:,2); ea(a(:,1)==0)=-Inf;
+  eb=b(:,2); eb(b(:,1)==0)=-Inf;
+  exponent=max(ea,eb); exponent(!isfinite(exponent))=0;
+  da=min(a(:,2)-exponent,0);
+  db=min(b(:,2)-exponent,0);
+  scaled=laplace_scaled(pow2(a(:,1),da)+pow2(b(:,1),db));
+  scaled(:,2)+=exponent;
+endfunction
+
+function [values,underflow]=laplace_finish(numerator,factor,denominator)
+  numerator=laplace_product(numerator,factor);
+  values=pow2(numerator(:,1)./denominator(:,1),numerator(:,2)-denominator(:,2));
+  if (any(!isfinite(values)))
+    error('GXTXT:Numeric:LaplaceRange','A transform component exceeds the finite binary64 range.');
+  endif
+  underflow=(values==0 & numerator(:,1)!=0);
+endfunction
+
 function out=op_fft(values,opts)
   x=transform_vector(values,'FFT input',opts);n=transform_length(opts,numel(x));mode=transform_normalization(opts);
   z=fft(x,n);z=normalize_transform(z,n,mode,false);
@@ -2080,6 +2289,27 @@ function out=op_array_unary(name,a,opts)
     case 'reciprocal',v=1./a;
     case 'exp',v=exp(a);
     case 'expm1',v=expm1(a);
+    case 'exprel'
+      if(!strcmp(array_policy(opts),'error'))
+        error('GXTXT:Numeric','exprel supports only nonfinite=error');
+      endif
+      v=a;
+      if(!isempty(a))
+        if(exist('gxtxt_numeric_ceres_native','file')!=3)
+          error('GXTXT:Numeric:Dependency','Compiled Numeric expression backend is unavailable');
+        endif
+        % Compile the fixed expression once per worker. The existing native
+        % backend owns the stable value and the real-output range check.
+        persistent exprel_program;
+        if(isempty(exprel_program))
+          model=struct('kind','expression','expression',{{'exprel(x)'}}, ...
+            'predictor_ids',{{'x'}},'parameter_ids',{{'unused'}});
+          exprel_program=gxtxt_numeric_fit_program_v1(model,1,1);
+        endif
+        % The prediction ABI requires one parameter. It is unused by this program.
+        r=gxtxt_numeric_ceres_native('predict',exprel_program,full(a(:)),[],[],0,struct());
+        v=reshape(r.predicted,size(a));
+      endif
     case 'log',v=log(a);
     case 'log10',v=log10(a);
     case 'log1p',v=log1p(a);

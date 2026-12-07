@@ -28,6 +28,8 @@ proc ::GX::CurveWorkbench::_historyProject {w record} {
 # Explicit owner/interop barrier; this does not mark an unsaved draft Saved.
 proc ::GX::CurveWorkbench::_flushWorkspace {w} {
     variable st
+    if {[info exists st($w,restoreFailed)] && $st($w,restoreFailed)} {error {Saved workspace preserved after an incomplete restore. Restore its source and reopen.}}
+    if {![info exists st($w,historyReady)] || !$st($w,historyReady)} {error {Workspace History is unavailable. Reopen the Workspace or create a new one before saving.}}
     if {[_historyBrowsing $w]} {error {Return to Latest before saving or exporting the Workspace}}
     set receipt [_save $w]
     if {$receipt ne {} && [dict exists $receipt accepted] && ![dict get $receipt accepted]} {error "Presentation state was not accepted: [::GX::datasetPublicationV2DictDefault $receipt error {retry Save}]"}

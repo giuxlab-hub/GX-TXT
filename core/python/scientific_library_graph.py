@@ -274,6 +274,14 @@ def scope_describe(scope=None):
     selected_catalog=dict(catalog,record_types=selected_types,
         providers={key:row for key,row in catalog['providers'].items() if key in selected_providers},
         relations=selected_relations)
+    record_libraries = [
+        dict(library_id=key, label=record.get('display_name', key))
+        for key, record in sorted(registry.items())
+        if record.get('state') == 'installed' and record.get('mode', 'managed') == 'managed'
+        and (not scope.get('library_ids') or key in scope['library_ids'])
+        and (not scope.get('library_types') or record['library_type'] in scope['library_types'])
+        and any(record['library_type'] in _schema_types(row) for row in selected_types.values())
+    ]
     connectors=_scoped_connectors(scope,catalog)
     registrations=[]
     for key,record in sorted(registry.items()):
@@ -283,7 +291,8 @@ def scope_describe(scope=None):
         registrations.append(dict(library_id=key,display_name=record.get('display_name',key),library_type=record['library_type'],connector_id=identity))
     return dict(schema='gxtxt.library_scope.v1',scope=scope,restricted=bool(scope),
         eligible_record_types=sorted(eligible),catalog=selected_catalog,connectors=connectors,
-        sources=registrations[:100],source_total=len(registrations),source_limit=100,diagnostics=diagnostics)
+        sources=registrations[:100],source_total=len(registrations),source_limit=100,
+        record_libraries=record_libraries,diagnostics=diagnostics)
 
 def _typed(value, definition):
     kind = definition.get('type','string')
@@ -296,7 +305,8 @@ def _typed(value, definition):
     if 'enum' in definition and value not in definition['enum']:
         raise ValueError('Domain field is outside declared vocabulary')
     if kind=='array' and definition.get('editor')=='table':
-        if len(value)>100:raise ValueError('Structured property table exceeds 100 rows')
+        maximum=definition.get('max_rows',100)
+        if len(value)>maximum:raise ValueError(f'Structured property table exceeds {maximum} rows')
         for row in value:
             if not isinstance(row,dict):raise ValueError('Structured property row must be an object')
             for key,column in definition['columns'].items():
@@ -378,11 +388,53 @@ def validate_entry(entry, library_type, catalog=None):
     return declaration
 
 def local_resource(path, role, source):
+    return _local_resource(path, role, source, {})
+
+
+def _local_resource(path, role, source, declared_roles):
     path=Path(path).resolve()
     if not path.is_file() or path.stat().st_size>MAX_FILE:
         raise ValueError('Local Library resource is absent or exceeds 32 MiB')
-    raw=path.read_bytes()
-    if raw.startswith(b'%PDF-'):
+    with path.open('rb') as stream:
+        raw = stream.read(MAX_FILE + 1)
+    if len(raw) > MAX_FILE:
+        raise ValueError('Local Library resource exceeds 32 MiB')
+    declared = declared_roles.get(role)
+    if declared == 'chemical/x-mdl-sdfile':
+        # The chemistry validator parses these exact bytes before admission.
+        mime = declared
+    elif declared == 'model/step':
+        view = raw.strip()
+        if (not view.startswith(b'ISO-10303-21;') or not view.endswith(b'END-ISO-10303-21;')
+                or not re.search(rb'\bFILE_SCHEMA\s*\(',view) or b'DATA;' not in view):
+            raise ValueError('Choose an actual ISO 10303-21 STEP file')
+        mime = declared
+    elif declared == 'application/vnd.gxtxt.spice-model':
+        try:
+            content = raw.decode('utf-8-sig')
+        except UnicodeDecodeError:
+            # Some vendor decks contain Windows-1252 copyright comments.
+            # Decode only for inspection and preserve the original attachment.
+            try:
+                content = raw.decode('cp1252')
+            except UnicodeDecodeError as error:
+                raise ValueError('Choose a textual SPICE model document') from error
+        if re.search(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]', content):
+            raise ValueError('Choose a textual SPICE model document')
+        if not re.search(r'(?im)^\s*\.(?:model|subckt|include|lib)\b', content):
+            raise ValueError('SPICE document lacks a model, subcircuit or library declaration')
+        mime = declared
+    elif declared in {'text/plain','application/vnd.kicad.footprint'}:
+        try:
+            content=raw.decode('utf-8-sig')
+        except UnicodeDecodeError as error:
+            raise ValueError('Choose a UTF-8 technical document') from error
+        if not content.strip() or '\x00' in content:
+            raise ValueError('The technical document is empty or contains binary data')
+        if declared=='application/vnd.kicad.footprint' and not re.match(r'^\s*\((?:footprint|module)\s+',content):
+            raise ValueError('Choose a KiCad footprint definition')
+        mime=declared
+    elif raw.startswith(b'%PDF-') and b'%%EOF' in raw[-8192:]:
         mime='application/pdf'
     elif raw.startswith(b'\x89PNG\r\n\x1a\n'):
         mime='image/png'
@@ -390,8 +442,12 @@ def local_resource(path, role, source):
         mime='image/jpeg'
     elif raw.startswith((b'GIF87a',b'GIF89a')):
         mime='image/gif'
+    elif raw[0:4]==b'RIFF' and raw[8:12]==b'WEBP':
+        mime='image/webp'
     else:
-        raise ValueError('Local attachment must be a genuine PDF, PNG, JPEG or GIF')
+        raise ValueError('Choose a genuine PDF or image, or select the STEP or SPICE model attachment role')
+    if (declared == 'application/pdf' and mime != declared) or (declared == 'image' and not mime.startswith('image/')):
+        raise ValueError('Attachment content does not match the selected resource role')
     return dict(role=role,original_filename=path.name,media_type=mime,source_id=source,
         availability='local',sha256=hashlib.sha256(raw).hexdigest(),size_bytes=len(raw),
         data_base64=base64.b64encode(raw).decode('ascii'))
@@ -408,8 +464,10 @@ def import_entries(library_id, library_type, entries, display_name='', expected_
     if len({entry.get('entry_id') for entry in entries})!=len(entries):raise ValueError('Duplicate entry IDs in one Library selection')
     provider=manager.select_provider(library_type)
     catalog=schemas()
-    if any(catalog['record_types'].get(entry.get('record_type'),{}).get('normalized_projection') is not None for entry in entries):
-        raise ValueError('Projected managed metadata cannot be imported or rewritten as typed Library records')
+    for entry in entries:
+        definition = catalog['record_types'].get(entry.get('record_type'), {})
+        if definition.get('normalized_projection') is not None or not definition.get('manual_entry', True):
+            raise ValueError('Read-only Library records are managed through their provider packages')
     registry=manager.load_registry(manager.managed_root())
     old=registry['libraries'].get(library_id)
     if old and (old['state']!='installed' or old['library_type']!=library_type):
@@ -421,6 +479,8 @@ def import_entries(library_id, library_type, entries, display_name='', expected_
     receipt=[]
     for original in entries:
         entry=json.loads(canonical(original))
+        if old and entry['entry_id'] in old.get('entry_destinations', {}):
+            raise ValueError('This entry moved to another Library. Open the current record before editing.')
         entry.setdefault('revision','1')
         previous=payload['entries'].get(entry['entry_id'])
         # Same stable ID may only update after the caller pins old content hash.
@@ -441,9 +501,16 @@ def import_entries(library_id, library_type, entries, display_name='', expected_
     if old and all(row['status']=='unchanged' for row in receipt):
         return dict(schema='gxtxt.library_import_receipt.v1',library_id=library_id,version=old['version'],entries=receipt,
             transaction_id=uuid.uuid4().hex,session_datasets_created=0)
+    info = install_typed_payload(library_id, library_type, provider, payload, old, display_name)
+    return dict(schema='gxtxt.library_import_receipt.v1',library_id=library_id,version=info['version'],entries=receipt,
+        transaction_id=uuid.uuid4().hex,session_datasets_created=0)
+
+
+def install_typed_payload(library_id, library_type, provider, payload, old, display_name=''):
+    """Commit a complete typed package through the Scientific Library Manager."""
     version=str(int(old['version'].split('.')[0])+1)+'.0' if old else '1.0'
     manifest=dict(library_id=library_id,library_type=library_type,version=version,
-        provider_id=provider['provider_id'],format_version='1',display_name=display_name or library_id,
+        provider_id=provider['provider_id'],format_version='1',display_name=display_name or (old or {}).get('display_name') or library_id,
         description='Explicit persistent typed Library records; independent of Sessions',
         license='Source-specific attribution retained per entry',origin='user-selected Library import')
     parser=configparser.ConfigParser(interpolation=None);parser['library']=manifest
@@ -455,18 +522,27 @@ def import_entries(library_id, library_type, entries, display_name='', expected_
             archive.writestr('library.ini',text.getvalue())
             archive.writestr('payload/library.gxsrl',raw)
             archive.writestr('SHA256SUMS.txt',hashlib.sha256(raw).hexdigest()+'  payload/library.gxsrl\n')
-        info=manager.install_or_update('update' if old else 'install',path,library_id if old else None,
-            expected_version=old['version'] if old else '')
-    return dict(schema='gxtxt.library_import_receipt.v1',library_id=library_id,version=info['version'],entries=receipt,
-        transaction_id=uuid.uuid4().hex,session_datasets_created=0)
+        return manager.install_or_update('update' if old else 'install',path,library_id,
+            expected_version=old['version'] if old else '',expected_type=library_type)
 
-def read_pinned(reference, scope=None):
-    record=manager.require_installed(manager.load_registry(manager.managed_root()),reference['library_id'])
+def _typed_payload(provider, path, record):
+    load_records = getattr(provider['module'], 'load_typed_records', None)
+    return load_records(path, record) if load_records else load(path)
+
+
+def read_pinned(reference, scope=None, historical=False):
+    registry = manager.load_registry(manager.managed_root())
+    identity = manager.canonical_library_id(registry, reference['library_id'], reference['entry_id'])
+    record=manager.require_installed(registry,identity)
     provider=manager.select_provider(record['library_type'],record['provider_id'])
     catalog=schemas()
     if getattr(provider['module'],'TYPED_RECORDS',False):
         manager._verify_managed_record(manager.managed_root(),record,provider)
-        entry=load(manager.storage_path(manager.managed_root(),record))['entries'].get(reference['entry_id'])
+        payload=_typed_payload(provider,manager.storage_path(manager.managed_root(),record),record)
+        entry=payload['entries'].get(reference['entry_id'])
+        if historical and entry and not entry.get('tombstone') and reference.get('revision') != entry['revision']:
+            entry=next((prior for prior in payload.get('history', [])
+                if prior['entry_id']==reference['entry_id'] and prior['revision']==reference['revision']), None)
     else:
         if not _projection_definition(record,catalog):raise ValueError('Library has no declared metadata projection')
         row=manager._library_content(record['library_id'],'entry_info',dict(entry_id=reference['entry_id']))
@@ -482,6 +558,83 @@ def read_pinned(reference, scope=None):
     require_scope_entry(scope,record['library_id'],entry,record['library_type'])
     return entry
 
+def _matching_web_component(entry, entries):
+    incoming = entry['fields']
+    sku = incoming.get('lcsc_part_number')
+    def key(fields):
+        return tuple(str(fields.get(name,'')).strip().casefold() for name in ('manufacturer','mpn'))
+    match = key(incoming)
+    possible = []
+    for candidate in entries.values():
+        if candidate.get('record_type')!='electronics.component':
+            continue
+        fields=candidate['fields']
+        if sku and fields.get('lcsc_part_number') == sku and key(fields) != match:
+            raise ValueError('Existing LCSC part number has a different manufacturer or MPN')
+        if all(match) and key(fields)==match:
+            possible.append(candidate)
+    if len(possible)>1:
+        raise ValueError('Several entries share this manufacturer and MPN. Review the destination Library before importing.')
+    return possible[0] if possible else None
+
+
+def _merge_web_component(previous, incoming):
+    result=json.loads(canonical(previous))
+    fields=result['fields']
+    for name,value in incoming['fields'].items():
+        if name in {'properties','supplier_listings'}:
+            rows=fields.setdefault(name,[])
+            for row in value:
+                identity=row.get('property_id')
+                if identity and any(item.get('property_id')==identity for item in rows):
+                    continue
+                if row not in rows:
+                    rows.append(row)
+        elif name not in fields or fields[name] in ('',None):
+            fields[name]=value
+    provenance=dict(incoming['provenance'])
+    sources=result['provenance'].setdefault('enrichment_sources',[])
+    if not any(item.get('original_record_sha256')==provenance.get('original_record_sha256') for item in sources):
+        sources.append(provenance)
+    for relation in incoming['relations']:
+        target = relation['target']
+        for index, item in enumerate(result['relations']):
+            old = item['target']
+            if item['relation_type']!=relation['relation_type'] or old.get('kind')!=target.get('kind'):
+                continue
+            if old == target:
+                break
+            if target.get('kind')=='library_entry' and all(old.get(key)==target.get(key) for key in ('library_id','entry_id')):
+                result['relations'][index]=relation
+                break
+        else:
+            result['relations'].append(relation)
+    return result
+
+
+def _merge_source_component(previous, incoming):
+    """Keep edited fields and usable files when a connector refreshes an exact record."""
+    result = _merge_web_component(previous, incoming)
+    if incoming['provenance'].get('original_record_sha256') == previous['provenance'].get('original_record_sha256'):
+        result['provenance'] = previous['provenance']
+    models = result['fields'].setdefault('simulation_models', [])
+    for model in incoming['fields'].get('simulation_models', []):
+        if model not in models:
+            models.append(model)
+    resources = result.setdefault('resources', [])
+    for resource in incoming.get('resources', []):
+        identity = (resource['role'], resource.get('url'), resource.get('original_filename'))
+        for index, saved in enumerate(resources):
+            if identity != (saved['role'], saved.get('url'), saved.get('original_filename')):
+                continue
+            if resource.get('availability') == 'local' or saved.get('availability') != 'local':
+                resources[index] = resource
+            break
+        else:
+            resources.append(resource)
+    return result
+
+
 def import_bundle(bundle, selected_ids, destinations):
     """Reviewed, nonrecursive subset; cross-Library batches report each commit."""
     if bundle.get('schema')!='gxtxt.library_source_bundle.v1' or not isinstance(selected_ids,list) or not 1<=len(selected_ids)<=MAX_ENTRIES or len(set(selected_ids))!=len(selected_ids):
@@ -495,25 +648,67 @@ def import_bundle(bundle, selected_ids, destinations):
     selected.sort(key=lambda row:len(row['entry'].get('relations',[])))
     groups={};existing={}
     registry=manager.load_registry(manager.managed_root())
-    for destination in set(destinations.values()):
-        record=registry['libraries'].get(destination)
-        if record and record.get('state')=='installed':
-            existing[destination]=load(manager.storage_path(manager.managed_root(),record))['entries']
+    buckets = {}
+    for row in selected:
+        typ = row['library_type']
+        destination = destinations.get(typ)
+        if not destination:
+            raise ValueError('Choose a destination Library for '+typ)
+        manager.safe_id(destination)
+        buckets.setdefault(destination, []).append(row)
+    destination_types = {}
+    for destination, items in buckets.items():
+        record = registry['libraries'].get(destination)
+        if record and record.get('state') == 'installed':
+            existing[destination] = load(manager.storage_path(manager.managed_root(),record))['entries']
+            destination_types[destination] = record['library_type']
+            continue
+        # Choose the original type where possible. One shared destination
+        # must be able to store the component and the selected resources.
+        original_types = {item['library_type'] for item in items}
+        compatible = set.intersection(*(
+            set(_schema_types(catalog['record_types'][item['entry']['record_type']]))
+            for item in items
+        ))
+        preferred = compatible & original_types
+        if len(preferred) != 1:
+            raise ValueError('Choose an unambiguous Library type for '+destination)
+        destination_types[destination] = preferred.pop()
     def comparable(value):
         if isinstance(value,dict):return {k:comparable(v) for k,v in value.items() if k not in {'retrieved_at','revision','content_sha256','expected_content_sha256'}}
         if isinstance(value,list):return [comparable(v) for v in value]
         return value
     for row in selected:
-        typ=row['library_type'];destination=destinations.get(typ)
-        if not destination:raise ValueError('Choose a destination Library for '+typ)
-        manager.safe_id(destination)
+        destination=destinations[row['library_type']]
+        typ=destination_types[destination]
         entry=row['entry']
         for edge in entry.get('relations',[]):
             target=edge['target'];key=(target.get('source_id'),target.get('external_id'),target.get('record_type'))
             if key in resolved:edge['target']=resolved[key]
+        store=existing.get(destination,{})
+        previous=store.get(entry['entry_id'])
+        if bundle.get('source_id')=='source.lcsc_web' and entry['record_type']=='electronics.component':
+            previous=previous or _matching_web_component(entry,store)
+            if previous:
+                entry=_merge_web_component(previous,entry)
+            _electronics_packages().prepare(entry, (previous or {}).get('fields'))
+        elif bundle.get('source_id')=='source.lcsc_web' and previous:
+            # An unavailable retry must preserve previously downloaded originals.
+            for index,resource in enumerate(entry.get('resources',[])):
+                if resource.get('availability')=='local':
+                    continue
+                for cached in previous.get('resources',[]):
+                    if cached.get('url')==resource.get('url') and cached.get('availability')=='local':
+                        entry['resources'][index]=dict(cached)
+                        break
+        elif bundle.get('merge_component') is True and entry['record_type']=='electronics.component':
+            if previous:
+                if previous['provenance']['source_id'] != entry['provenance']['source_id']:
+                    raise ValueError('Existing component has different source provenance')
+                entry = _merge_source_component(previous, entry)
+            _electronics_packages().prepare(entry, (previous or {}).get('fields'))
         definition=validate_entry(entry,typ,catalog)
         entry['domain_schema']=dict(provider_id=definition['provider_id'],provider_version=definition['provider_version'],sha256=definition['schema_sha256'])
-        previous=existing.get(destination,{}).get(entry['entry_id'])
         if previous:
             if comparable(previous)==comparable(entry):entry=previous
             else:
@@ -538,9 +733,145 @@ def import_bundle(bundle, selected_ids, destinations):
     return dict(schema='gxtxt.library_source_import.v1',batches=receipts,
         status='completed' if all(row['status']=='completed' for row in receipts) else 'partial' if len(receipts)>1 else 'failed',session_datasets_created=0)
 
-def detail(reference, scope=None):
-    entry=json.loads(canonical(read_pinned(reference,scope)))
-    for resource in entry.get('resources',[]):resource.pop('data_base64',None)
+def _summarize_resources(entry):
+    """Project an admitted entry for display without its original attachment bytes."""
+    for resource in entry.get('resources', []):
+        if 'data_base64' in resource:
+            resource.setdefault('availability', 'local')
+            del resource['data_base64']
+
+
+def component_reference(reference, payload_sha256='', scope=None):
+    """Resolve the current library record only after verifying the imported revision."""
+    for key in ('library_id', 'entry_id', 'revision', 'content_sha256'):
+        if not reference.get(key):
+            raise ValueError('Component Dataset has no complete Library origin')
+    original=read_pinned(reference, scope, historical=True)
+    if original['record_type']!='electronics.component':
+        raise ValueError('Dataset origin is not an electronic component')
+    if payload_sha256 and hashlib.sha256(canonical(original)).hexdigest()!=payload_sha256:
+        raise ValueError('The linked Library revision differs from the Dataset bytes')
+    registry = manager.load_registry(manager.managed_root())
+    identity = manager.canonical_library_id(registry, reference['library_id'], original['entry_id'])
+    latest=dict(library_id=identity, entry_id=original['entry_id'])
+    entry=read_pinned(latest, scope)
+    return dict(latest, revision=entry['revision'], content_sha256=entry['content_sha256'])
+
+def _component_resource_key(resource):
+    digest=resource.get('sha256')
+    if digest:
+        return (resource['role'],'sha256',digest)
+    if resource.get('url'):
+        return (resource['role'],'url',resource['url'])
+    return None
+
+def _component_resources(entry, reference, scope, include_bytes=False, resolve=read_pinned):
+    # Keep one pinned owner and resource index per displayed file. Link metadata
+    # is projected separately so editing a component never copies attachment bytes.
+    rows=[dict(reference=reference, index=index, resource=resource)
+        for index,resource in enumerate(entry.get('resources',[]))]
+    seen={key for row in rows if (key:=_component_resource_key(row['resource']))}
+    for edge in entry.get('relations',[]):
+        if edge['relation_type'] not in {'electronics.has_document','electronics.has_media'}:
+            continue
+        target=edge['target']
+        if target['kind']=='library_entry':
+            try:
+                linked=resolve(target,scope)
+                if not include_bytes:
+                    _summarize_resources(linked)
+            except (ValueError, OSError):
+                role='document' if edge['relation_type']=='electronics.has_document' else 'linked_media'
+                rows.append(dict(resource=dict(role=role,title=target['entry_id'],availability='unavailable')))
+                continue
+            for index,resource in enumerate(linked.get('resources',[])):
+                key=_component_resource_key(resource)
+                if key:
+                    if key in seen:
+                        continue
+                    seen.add(key)
+                rows.append(dict(reference=target,index=index,resource=dict(resource,
+                    title=resource.get('title') or linked['label'])))
+        elif target['kind']=='external_source_entity':
+            url=target.get('external_id','')
+            if url.startswith('https://'):
+                role='document' if edge['relation_type']=='electronics.has_document' else 'linked_media'
+                resource=dict(role=role,url=url,availability='external')
+                key=_component_resource_key(resource)
+                if key not in seen:
+                    rows.append(dict(resource=resource))
+                    seen.add(key)
+    return rows
+
+def _component_snapshot(entry, reference, scope):
+    snapshot=json.loads(canonical(entry))
+    fields=snapshot['fields']
+    if not fields.get('package_model'):
+        try:
+            _electronics_packages().project_package(fields)
+        except ValueError as error:
+            snapshot['component_package_diagnostic']=str(error)
+    pin=dict(library_id=reference['library_id'], entry_id=entry['entry_id'],
+             revision=entry['revision'], content_sha256=entry['content_sha256'])
+    rows=_component_resources(snapshot,pin,scope,include_bytes=True)
+    # Keep one copy of each file in the record and preserve a pinned location
+    # for any linked original that would exceed the component payload budget.
+    inline_budget=12*1024*1024
+    for position,row in enumerate(rows):
+        resource=row['resource']
+        encoded=resource.get('data_base64','')
+        # Direct attachments stay in the original contract's resources array.
+        if position<len(snapshot.get('resources',[])):
+            row['resource']=dict(resource)
+            row['resource'].pop('data_base64',None)
+            row['inline_index']=position
+            if encoded and len(encoded)>inline_budget:
+                resource.pop('data_base64',None)
+                resource['snapshot_status']='Library original'
+            else:
+                inline_budget-=len(encoded)
+            continue
+        if encoded and len(encoded)>inline_budget:
+            del resource['data_base64']
+            resource['snapshot_status']='Library original'
+        elif encoded:
+            inline_budget-=len(encoded)
+    snapshot['component_resources']=rows
+    snapshot['component_snapshot_version']=1
+    return canonical(snapshot)
+
+def detail(reference, scope=None, component_recipe=False, linked_resources=False):
+    entry=read_pinned(reference,scope)
+    registry = manager.load_registry(manager.managed_root())
+    identity = manager.canonical_library_id(registry, reference['library_id'], entry['entry_id'])
+    return _detail(entry, reference, identity, scope, component_recipe, linked_resources, read_pinned)
+
+
+def _detail(entry, reference, identity, scope, component_recipe, linked_resources, resolve):
+    entry = dict(entry, resources=[dict(resource) for resource in entry.get('resources', [])])
+    if identity != reference['library_id']:
+        reference = dict(reference, library_id=identity)
+        entry['canonical_library_id'] = identity
+    _summarize_resources(entry)
+    if linked_resources and entry['record_type']=='electronics.component':
+        pin=dict(library_id=reference['library_id'],entry_id=entry['entry_id'],
+                 revision=entry['revision'],content_sha256=entry['content_sha256'])
+        entry['component_resources']=_component_resources(entry, pin, scope, resolve=resolve)
+    if component_recipe and entry['record_type']=='electronics.component':
+        recipe=entry['fields'].get('package_model')
+        if not recipe:
+            # Older records can use newly recognized nominal packages without
+            # creating a library revision merely by opening the preview.
+            try:
+                fields=json.loads(canonical(entry['fields']))
+                _electronics_packages().project_package(fields)
+                recipe=fields.get('package_model')
+                if recipe:
+                    entry['fields']=dict(entry['fields'], package_model=recipe)
+            except ValueError as error:
+                entry['component_package_diagnostic']=str(error)
+        if recipe:
+            entry['component_recipe_json']=canonical(recipe).decode('utf-8')
     return entry
 
 def stage(reference, resource_index, output_dir, scope=None):
@@ -551,12 +882,14 @@ def stage(reference, resource_index, output_dir, scope=None):
     contract=entry.get('content_contract','')
     if resource_index == -1:
         if not entry.get('content_contract'):raise ValueError('Entry has no declared acquisition representation')
-        raw=canonical(entry);name='record.json';mime='application/json'
+        original=canonical(entry)
+        raw=_component_snapshot(entry,reference,scope) if entry['record_type']=='electronics.component' else original
+        name='record.json';mime='application/json'
     else:
         if type(resource_index) is not int or resource_index<0 or resource_index>=len(entry.get('resources',[])):
             raise ValueError('Choose an actual local Library resource')
         resource=entry['resources'][resource_index]
-        if resource.get('availability')!='local' or 'data_base64' not in resource:
+        if 'data_base64' not in resource or resource.get('availability', 'local') != 'local':
             raise ValueError('External resource has no locally stored bytes')
         raw=base64.b64decode(resource['data_base64'],validate=True)
         name=Path(resource.get('original_filename','resource.bin')).name
@@ -570,6 +903,8 @@ def stage(reference, resource_index, output_dir, scope=None):
     result=dict(source_path=str(path),sha256=hashlib.sha256(raw).hexdigest(),media_type=mime,
         content_contract=contract,library_id=reference['library_id'],entry_id=entry['entry_id'],
         revision=entry['revision'],content_sha256=entry['content_sha256'],source_id=entry['provenance']['source_id'])
+    if resource_index==-1 and entry['record_type']=='electronics.component':
+        result['original_sha256']=hashlib.sha256(original).hexdigest()
     definition=schemas()['record_types'][entry['record_type']]
     selected_fields=definition.get('acquisition_context_fields',[])
     if selected_fields:
@@ -583,11 +918,23 @@ def stage(reference, resource_index, output_dir, scope=None):
         result.update(context_path=str(context_path),context_sha256=hashlib.sha256(context).hexdigest())
     return result
 
+def _electronics_packages():
+    import importlib.util
+    owner=declarations('library_domain_provider').get('domain.electronics')
+    if not owner:
+        raise ValueError('The electronics domain provider is unavailable')
+    path=owner['descriptor'].parent/'api'/'packages.py'
+    spec=importlib.util.spec_from_file_location('gxtxt_electronics_packages',path)
+    module=importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    return module
+
+
 def manual_prepare(record_type, fields, source_id, label='', entry_id='', pasted_text='', attachments=None, previous=None, raw_fields=False,
-        suggestions=None, library_id='', expected_version=None, scope=None):
+        suggestions=None, library_id='', expected_version=None, scope=None, remove_resource_indices=None, primary_resource_index=None, *, _snapshot=None):
     catalog=schemas();definition=catalog['record_types'].get(record_type)
     if not definition:raise ValueError('Choose an installed Library record schema')
-    if definition.get('normalized_projection') is not None:raise ValueError('This schema is a read-only view of managed provider metadata, not a manual record format')
+    if definition.get('normalized_projection') is not None or not definition.get('manual_entry', True):
+        raise ValueError('This Library type is managed through its provider packages')
     normalized_scope=normalize_scope(scope)
     if normalized_scope and record_type not in _scope_record_types(normalized_scope,catalog):raise ValueError('Manual record schema is outside this declared Browser scope')
     if not isinstance(source_id,str) or not source_id.strip() or len(source_id)>4096:raise ValueError('Enter source identity for the manual record')
@@ -600,7 +947,13 @@ def manual_prepare(record_type, fields, source_id, label='', entry_id='', pasted
             kind=definition.get('fields',{}).get(key,{}).get('type')
             converted[key]=value if kind=='string' else json.loads(value)
         fields=converted
-    prior_entry=read_pinned(previous,normalized_scope) if previous else None
+    if previous:
+        if not all(previous.get(key) for key in ('library_id','entry_id','revision','content_sha256')):
+            raise ValueError('Updating a Library record requires its exact source revision')
+        if (library_id and library_id!=previous['library_id']) or (entry_id and entry_id!=previous['entry_id']):
+            raise ValueError('Use Save as New Component to change the Library or entry ID')
+        entry_id=previous['entry_id']
+    prior_entry=read_pinned(previous,normalized_scope) if previous else _snapshot
     unchanged_paste=bool(prior_entry is not None and pasted_text==prior_entry['provenance'].get('original_text',''))
     paste=definition.get('paste')
     # An Edit form restores the original paste alongside already reviewed typed
@@ -614,7 +967,14 @@ def manual_prepare(record_type, fields, source_id, label='', entry_id='', pasted
             if not separator:name,separator,value=line.partition(':')
             if not separator:raise ValueError('Paste each specification as name TAB value or name: value')
             values.append({paste['name_key']:name.strip(),paste['value_key']:value.strip()})
-        fields[paste['target_field']]=values
+        target=paste['target_field']
+        if record_type=='electronics.component':
+            rows=fields.setdefault(target,[])
+            for value in values:
+                if not any(all(row.get(key)==item for key,item in value.items()) for row in rows):
+                    rows.append(value)
+        else:
+            fields[target]=values
         if paste.get('original_field'):fields[paste['original_field']]=pasted_text
     entry=dict(entry_id=entry_id or 'manual-'+uuid.uuid4().hex,revision='1',record_type=record_type,label=label,
         fields=fields,resources=[],relations=[],provenance=dict(source_id=source_id,retrieved_at=manager.now(),
@@ -622,28 +982,77 @@ def manual_prepare(record_type, fields, source_id, label='', entry_id='', pasted
         original_text_sha256=hashlib.sha256(pasted_text.encode()).hexdigest()))
     selected_contract=declared_content_contract(definition,fields)
     if selected_contract:entry['content_contract']=selected_contract
-    if previous:
-        entry['expected_content_sha256']=previous['content_sha256']
+    if prior_entry is not None:
         entry['resources']=prior_entry.get('resources',[])
         entry['relations']=prior_entry.get('relations',[])
-        if unchanged_paste and source_id==prior_entry['provenance']['source_id']:
+        if unchanged_paste and source_id==prior_entry['provenance']['source_id'] and prior_entry['provenance'].get('retrieved_at'):
             entry['provenance']=json.loads(canonical(prior_entry['provenance']))
+    if previous:
+        entry['expected_content_sha256']=previous['content_sha256']
         same_paste=not pasted_text or entry['provenance']['original_text_sha256']==prior_entry['provenance'].get('original_text_sha256')
         if not attachments and same_paste and fields==prior_entry['fields'] and label==prior_entry.get('label','') and source_id==prior_entry['provenance']['source_id']:
             entry=json.loads(canonical(prior_entry));entry['expected_content_sha256']=previous['content_sha256']
+    if remove_resource_indices:
+        indices=remove_resource_indices
+        if (not isinstance(indices,list) or any(type(i) is not int or i<0 or i>=len(entry['resources']) for i in indices)):
+            raise ValueError('Review one or more valid saved attachments for removal')
+        entry['resources']=[resource for i,resource in enumerate(entry['resources']) if i not in indices]
     for attachment in attachments or []:
-        resource=local_resource(attachment['path'],attachment['role'],source_id)
+        resource=_local_resource(attachment['path'], attachment['role'], source_id,
+                                 definition.get('manual_resource_roles', {}))
         if attachment.get('expected_sha256') and attachment['expected_sha256']!=resource['sha256']:
             raise ValueError('Local attachment changed after selection')
-        entry['resources'].append(resource)
+        if not any(resource['sha256']==old.get('sha256') and resource['role']==old.get('role') for old in entry['resources']):
+            entry['resources'].append(resource)
+    if primary_resource_index is not None:
+        if (type(primary_resource_index) is not int or primary_resource_index<0 or primary_resource_index>=len(entry['resources'])
+                or not entry['resources'][primary_resource_index].get('media_type','').startswith('image/')):
+            raise ValueError('Choose a locally available image as the primary photo')
+        entry['resources']=[dict(resource, primary=(index==primary_resource_index)) for index,resource in enumerate(entry['resources'])]
+    if record_type=='electronics.component':
+        prior_rows={row['property_id']:row for row in (prior_entry or {}).get('fields',{}).get('properties',[])
+            if row.get('property_id')}
+        columns=definition['fields']['properties']['columns']
+        for row in entry['fields'].get('properties',[]):
+            prior=prior_rows.get(row.get('property_id'))
+            if prior:
+                # The form edits declared columns. Keep evidence fields and
+                # restore the original scalar type when its text was untouched.
+                prior_value=prior.get('source_value')
+                prior_text=str(int(prior_value)) if isinstance(prior_value,bool) else str(prior_value)
+                if raw_fields and row.get('source_value')==prior_text:
+                    row['source_value']=prior_value
+                for key,value in prior.items():
+                    if key not in columns:
+                        row.setdefault(key,value)
+                if row==prior:
+                    continue
+            if not prior:
+                row.setdefault('property_id','property-'+uuid.uuid4().hex)
+                row.setdefault('origin','manual')
+                row.setdefault('source_id', source_id if prior_entry is None else 'manual')
+            if not row.get('data_type'):
+                row['data_type']='number' if 'value' in row else 'text'
+            if row['data_type']=='boolean' and isinstance(row.get('source_value'),str):
+                literal=row['source_value'].strip().casefold()
+                if literal in {'true','false','1','0','yes','no'}:
+                    row['source_value']=literal in {'true','1','yes'}
+        _electronics_packages().prepare(entry, (prior_entry or {}).get('fields'))
     if sum(resource.get('size_bytes',0) for resource in entry['resources'])>64*1024*1024:
         raise ValueError('Manual Library attachments exceed the 64 MiB entry budget')
-    validate_entry(entry,definition['library_type'],catalog)
-    result=dict(schema='gxtxt.library_manual_preview.v1',library_type=definition['library_type'],entry=entry)
+    library_type=definition['library_type']
+    existing = manager.load_registry(manager.managed_root())['libraries'].get(library_id) if library_id else None
+    if existing:
+        library_type=existing['library_type']
+        if library_type=='electronics.heatsinks':
+            provider = manager.select_provider(library_type, existing['provider_id'])
+            if not provider['module'].admits_heatsink(entry):
+                raise ValueError('Choose a Heatsink entry for this Library')
+    validate_entry(entry,library_type,catalog)
+    result=dict(schema='gxtxt.library_manual_preview.v1',library_type=library_type,entry=entry)
     if library_id:
         manager.safe_id(library_id)
-        old=manager.load_registry(manager.managed_root())['libraries'].get(library_id)
-        result['expected_version']=(old or {}).get('version','')
+        result['expected_version']=(existing or {}).get('version','')
         if expected_version is not None and expected_version!=result['expected_version']:
             raise ValueError('Destination Library version changed; review selection again')
     if suggestions is not None:
@@ -653,6 +1062,168 @@ def manual_prepare(record_type, fields, source_id, label='', entry_id='', pasted
     require_scope_entry(normalized_scope,library_id,entry,result['library_type'],catalog)
     for candidate in result.get('selected_suggestions',[]):require_scope_entry(normalized_scope,library_id,candidate['entry'],result['library_type'],catalog)
     return result
+
+def _read_component_dataset(path, sha256):
+    with Path(path).open('rb') as stream:
+        raw=stream.read(16*1024*1024+1)
+    if len(raw)>16*1024*1024 or hashlib.sha256(raw).hexdigest()!=sha256:
+        raise ValueError('The component Dataset changed or exceeds its byte limit')
+    entry=json.loads(raw)
+    if not isinstance(entry,dict) or entry.get('record_type')!='electronics.component':
+        raise ValueError('Choose an electronic component Dataset')
+    if not entry.get('label'):
+        fields=entry['fields']
+        entry['label']=fields.get('mpn') or fields.get('manufacturer') or 'Electronic component'
+    return entry
+
+def _component_dataset_resources(entry):
+    # Editable files come from the snapshot itself. References to external or
+    # library-only files keep their source and exact attachment coordinates.
+    direct=entry.get('resources',[])
+    editable=[r for r in direct if 'data_base64' in r or r.get('availability')=='external']
+    retained=[]
+    for row in entry.get('component_resources',[]):
+        if 'inline_index' in row:
+            resource=direct[row['inline_index']]
+            if 'data_base64' not in resource and resource.get('availability')!='external':
+                retained.append(dict({k:v for k,v in row.items() if k!='inline_index'},resource=resource))
+        elif 'data_base64' in row['resource']:
+            editable.append(row['resource'])
+        else:
+            retained.append(row)
+    return editable,retained
+
+def component_dataset_edit(path, sha256, form=None, output_dir=None):
+    original=_read_component_dataset(path,sha256)
+    editable,retained=_component_dataset_resources(original)
+    draft=dict(original,resources=editable)
+    if form is None:
+        draft=json.loads(canonical(draft))
+        draft.pop('component_resources',None)
+        _summarize_resources(draft)
+        return draft
+    output=Path(output_dir)
+    if not output.is_dir():
+        raise ValueError('The owned component staging directory is unavailable')
+    keys=('fields','label','pasted_text','attachments','raw_fields','remove_resource_indices','primary_resource_index')
+    values={key:form[key] for key in keys if key in form}
+    definitions=schemas()['record_types']['electronics.component']['fields']
+    unknown={key:value for key,value in original['fields'].items() if key not in definitions}
+    # Unknown fields from a newer record survive editing through an older form.
+    draft['fields']={key:value for key,value in original['fields'].items() if key in definitions}
+    draft['relations']=[]
+    prepared=manual_prepare('electronics.component',source_id=original['provenance']['source_id'],
+        entry_id=original.get('entry_id',''),_snapshot=draft,**values)['entry']
+    if prepared.get('content_contract')!=original.get('content_contract','electronics.component.record'):
+        raise ValueError('Save a new component to change the Dataset contract')
+    updated=dict(original)
+    for key in ('label','fields','provenance','resources'):
+        updated[key]=prepared[key]
+    updated['fields'].update(unknown)
+    updated.pop('component_package_diagnostic',None)
+    if retained or 'component_resources' in original:
+        updated['component_resources']=[dict(inline_index=index,resource={k:v for k,v in resource.items() if k!='data_base64'})
+            for index,resource in enumerate(updated['resources'])]+retained
+    updated['session_edit']=dict(parent_payload_sha256=sha256, edited_at=manager.now())
+    raw=canonical(updated)
+    if len(raw)>16*1024*1024:
+        raise ValueError('The updated component Dataset exceeds 16 MiB')
+    target=output/'component-update.json'
+    with target.open('xb') as stream:
+        stream.write(raw)
+    return dict(source_path=str(target),sha256=hashlib.sha256(raw).hexdigest())
+
+def _copy_dataset_resources(entry, retained, primary_selected):
+    unavailable=[]
+    resolved={}
+    size=sum(resource.get('size_bytes',0) for resource in entry['resources'] if 'data_base64' in resource)
+    links=[edge['target'] for edge in entry.get('relations',[])]
+    for row in retained:
+        asset=row['resource']
+        pin=row.get('reference')
+        original=None
+        if pin:
+            identity=tuple(pin.get(key) for key in ('library_id','entry_id','revision','content_sha256'))
+            if identity not in resolved:
+                try:
+                    resolved[identity]=read_pinned(pin)
+                except (ValueError,OSError):
+                    resolved[identity]=None
+            owner=resolved[identity]
+            if owner:
+                index=row['index']
+                if 0<=index<len(owner.get('resources',[])):
+                    original=owner['resources'][index]
+        # A verifiable existing relation already retains the file without
+        # copying its bytes into a second Library entry.
+        if original and any(all(link.get(k)==pin.get(k) for k in ('library_id','entry_id','revision','content_sha256')) for link in links):
+            continue
+        if (original and 'data_base64' in original and original.get('sha256')==asset.get('sha256')
+                and size+original['size_bytes']<=64*1024*1024):
+            if not any(r.get('sha256')==original['sha256'] and r['role']==original['role'] for r in entry['resources']):
+                entry['resources'].append(dict(original,primary=False) if primary_selected else original)
+                size+=original['size_bytes']
+            continue
+        if asset.get('url'):
+            if not any(r.get('url')==asset['url'] and r['role']==asset['role'] for r in entry['resources']):
+                entry['resources'].append(dict(asset,availability='external'))
+        else:
+            unavailable.append(asset.get('original_filename') or asset.get('title') or asset['role'])
+    return unavailable
+
+def component_library_copy(form, component_name, library_id='', display_name='', source_reference=None, dataset=None):
+    """Create one independent Library entry from the current component draft."""
+    library_type='electronics.components'
+    registry=manager.load_registry(manager.managed_root())['libraries']
+    if display_name:
+        if library_id or len(display_name.strip())>160 or not display_name.strip() or any(c in display_name for c in '\r\n\x00'):
+            raise ValueError('Enter a single-line name for the new Library')
+        display_name=display_name.strip()
+        library_id=re.sub(r'[^a-z0-9._-]+','-',display_name.casefold()).strip('._-')[:80]
+        library_id=library_id or 'electronics-'+uuid.uuid4().hex[:12]
+        if library_id in registry:
+            raise ValueError('That Library ID already exists. Select the existing Library or choose a different name.')
+        version=''
+    else:
+        selected=manager.require_installed(dict(libraries=registry),library_id)
+        if selected['mode']!='managed' or selected['library_type'] not in {library_type,'electronics.heatsinks'}:
+            raise ValueError('Select a writable component or heatsink Library')
+        library_type=selected['library_type']
+        version=selected['version']
+    if source_reference and dataset:
+        raise ValueError('Choose a single component source')
+    source=None
+    retained=[]
+    if source_reference:
+        if not all(source_reference.get(key) for key in ('library_id','entry_id','revision','content_sha256')):
+            raise ValueError('Copying an existing Library record requires its exact source revision')
+        source=read_pinned(source_reference,historical=True)
+    elif dataset:
+        entry=_read_component_dataset(dataset['path'],dataset['sha256'])
+        editable,retained=_component_dataset_resources(entry)
+        source=dict(entry,resources=editable)
+    if source and source['record_type']!='electronics.component':
+        raise ValueError('Choose an electronic component')
+    keys=('fields','label','source_id','pasted_text','attachments','raw_fields','remove_resource_indices','primary_resource_index')
+    values={key:form[key] for key in keys if key in form}
+    if not component_name.strip():
+        raise ValueError('Enter a component name')
+    values['label']=component_name.strip()
+    entry=manual_prepare('electronics.component',_snapshot=source,**values)['entry']
+    if entry.get('content_contract')=='electronics.heatsink' and display_name:
+        library_type='electronics.heatsinks'
+    if library_type=='electronics.heatsinks' and entry.get('content_contract')!='electronics.heatsink':
+        raise ValueError('Choose a Heatsink entry for this Library')
+    if dataset:
+        entry['provenance']['dataset_snapshot_sha256']=dataset['sha256']
+    if source_reference:
+        entry['provenance']['copied_library_reference']={key:source_reference[key] for key in
+            ('library_id','entry_id','revision','content_sha256')}
+    unavailable=_copy_dataset_resources(entry,retained,'primary_resource_index' in form)
+    receipt=import_entries(library_id,library_type,[entry],display_name=display_name,expected_version=version)
+    receipt['primary_entry_id']=entry['entry_id']
+    receipt['unavailable_resources']=unavailable
+    return receipt
 
 def manual_candidates(record_type, text, scope=None, library_id='', source_id=''):
     """Bounded, literal user TSV; schema fields remain the sole type authority."""
@@ -766,19 +1337,85 @@ def _manual_suggestions(preview, options, library_id, record_type):
 def operation(name, parameters):
     if 'scope' in parameters and parameters['scope'] is None:raise ValueError('Library scope must be a typed dictionary, not null')
     if name=='scope_describe':return scope_describe(**parameters)
+    if name=='install_included':
+        if parameters:
+            raise ValueError('Included Library installation takes no parameters')
+        return dict(warnings=manager.install_included_libraries())
+    if name=='browser_context':
+        warnings = []
+        if parameters.get('install_included'):
+            try:
+                warnings = manager.install_included_libraries()
+            except (ValueError, OSError) as error:
+                warnings.append(str(error))
+        context = scope_describe(parameters.get('scope'))
+        if not context['scope']:
+            registry = manager.load_registry(manager.managed_root())
+            context['registered_remote_ids'] = sorted(
+                identity for identity, record in registry['libraries'].items()
+                if record.get('state') == 'installed' and record.get('mode') == 'remote')
+        context['included_catalog_warnings'] = warnings
+        return context
     if name=='schemas':return scope_describe(**parameters)['catalog'] if parameters.get('scope') else schemas()
     if name=='connectors':
         import scientific_library_sources as sources
         return dict(schema='gxtxt.library_connectors.v1',connectors=_scoped_connectors(parameters.get('scope')))
     if name=='search':return search(**parameters)
+    if name=='catalog_browser_page':
+        page = manager.library_catalog_page(**parameters)
+        page['provider_capabilities'] = {identity: manager.provider_capabilities(provider)
+                                         for identity, provider in sorted(manager.providers().items())}
+        return page
     if name=='resolve_external_id':return resolve_external_id(**parameters)
+    if name=='component_reference':return component_reference(**parameters)
+    if name=='package_catalog':
+        return _electronics_packages().catalog_choices()
+    if name=='package_catalog_preview':
+        return _electronics_packages().catalog_preview(parameters['id'], parameters.get('include_terminals', False))
+    if name=='package_library':
+        return _electronics_packages().library_action(**parameters)
+    if name=='heatsink_library':
+        provider=manager.providers().get('electronics.heatsinks')
+        if provider is None:
+            if parameters.get('action')=='list':
+                return {'libraries':[], 'available':0}
+            raise ValueError('Enable the Heatsink Library Provider in Configuration → Modules')
+        return provider['module'].library_action(**parameters)
+    if name=='mechanical_library':
+        provider = manager.providers().get('mechanical.components')
+        if provider is None:
+            if parameters.get('action') == 'list':
+                return {'libraries': [], 'available': 0}
+            raise ValueError('Enable the Mechanical Component Library Provider in Configuration → Modules')
+        return provider['module'].library_action(**parameters)
+    if name=='perfboard_library':
+        provider = manager.providers().get('electronics.perfboards')
+        if provider is None:
+            if parameters.get('action') == 'list':
+                return {'libraries': [], 'available': 0}
+            raise ValueError('Enable the Perfboard Library Provider in Configuration → Modules')
+        return provider['module'].library_action(**parameters)
     if name=='related':return related(**parameters)
+    if name=='inspect_record':return inspect_record(**parameters)
     if name=='detail':return detail(**parameters)
     if name=='import':return import_entries(**parameters)
     if name=='import_bundle':return import_bundle(**parameters)
     if name=='local_resource':return local_resource(**parameters)
     if name=='stage':return stage(**parameters)
-    if name=='manual_prepare':return manual_prepare(**parameters)
+    if name=='component_dataset_edit':return component_dataset_edit(**parameters)
+    if name=='component_library_copy':return component_library_copy(**parameters)
+    if name in {'manual_prepare','manual_import'} and '_snapshot' in parameters:
+        raise ValueError('Library writes require a pinned Library record')
+    if name=='manual_prepare':
+        parameters = dict(parameters)
+        summary = parameters.pop('resource_summary', False)
+        if not isinstance(summary, bool):
+            raise ValueError('resource_summary must be a boolean')
+        result = manual_prepare(**parameters)
+        if summary:
+            for item in [result['entry'], *(row['entry'] for row in result.get('selected_suggestions', []))]:
+                _summarize_resources(item)
+        return result
     if name=='manual_candidates':return manual_candidates(**parameters)
     if name=='manual_import':
         parameters=dict(parameters)
@@ -791,17 +1428,55 @@ def operation(name, parameters):
         return receipt
     raise ValueError('Unknown Library domain operation')
 
-def _index():
+def _index_fingerprint(root, snapshot, catalog):
+    def file_identity(path):
+        stat = path.stat()
+        return (stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns)
+
+    registry, checksum = snapshot
+    installed = []
+    for identity, record in sorted(registry['libraries'].items()):
+        if record.get('state') != 'installed' or record.get('mode', 'managed') != 'managed':
+            continue
+        versions = []
+        for key in ('storage_ref', 'package_ref'):
+            try:
+                versions.append(file_identity(manager.storage_path(root, {'storage_ref': record[key]})))
+            except (OSError, ValueError, KeyError):
+                versions.append(None)
+        installed.append((identity, versions))
+    # Current metadata survives ordinary reads. A changed installation or file
+    # identity invalidates the index and goes through the original verification.
+    descriptors = []
+    for path in manager.provider_descriptors():
+        try:
+            descriptors.append((str(path), file_identity(path)))
+        except OSError:
+            descriptors.append((str(path), None))
+    return hashlib.sha256(canonical([checksum, catalog['providers'], descriptors, installed, 'record_inspection_v1'])).hexdigest()
+
+
+def _index(snapshot=None, catalog=None):
     root=manager.managed_root();root.mkdir(parents=True,exist_ok=True)
-    registry,fingerprint=manager.registry_snapshot(root)
-    catalog=schemas()
-    fingerprint=hashlib.sha256(canonical([fingerprint,catalog['providers']])).hexdigest()
+    snapshot = snapshot or manager.registry_snapshot(root)
+    registry = snapshot[0]
+    catalog = catalog or schemas()
+    fingerprint = _index_fingerprint(root, snapshot, catalog)
     connection=sqlite3.connect(root/'relations-index.sqlite',timeout=10)
     connection.row_factory=sqlite3.Row
     connection.executescript('CREATE TABLE IF NOT EXISTS state(fingerprint TEXT); CREATE TABLE IF NOT EXISTS diagnostics(library_id TEXT PRIMARY KEY,reason TEXT); CREATE TABLE IF NOT EXISTS entries(library_id TEXT,entry_id TEXT,revision TEXT,sha TEXT,record_type TEXT,label TEXT,body TEXT,PRIMARY KEY(library_id,entry_id)); CREATE TABLE IF NOT EXISTS edges(id TEXT PRIMARY KEY,from_library TEXT,from_entry TEXT,to_library TEXT,to_entry TEXT,relation_type TEXT,source_id TEXT,body TEXT); CREATE INDEX IF NOT EXISTS incoming ON edges(to_library,to_entry); CREATE INDEX IF NOT EXISTS outgoing ON edges(from_library,from_entry);')
     row=connection.execute('SELECT fingerprint FROM state').fetchone()
     if row and row[0]==fingerprint:return connection
     with connection:
+        # A concurrent browser may have finished the verified rebuild while
+        # this reader waited. Only one reader needs to decode the packages.
+        connection.execute('BEGIN IMMEDIATE')
+        current = manager.registry_snapshot(root)
+        if _index_fingerprint(root, current, catalog) != fingerprint:
+            raise ValueError('Library installation changed during inspection. Retry the request.')
+        row = connection.execute('SELECT fingerprint FROM state').fetchone()
+        if row and row[0] == fingerprint:
+            return connection
         connection.execute('DELETE FROM entries');connection.execute('DELETE FROM edges');connection.execute('DELETE FROM state');connection.execute('DELETE FROM diagnostics')
         for library_id,record in sorted(registry['libraries'].items()):
             if record.get('state')!='installed' or record.get('mode','managed')!='managed':continue
@@ -816,7 +1491,7 @@ def _index():
             try:
                 if typed:
                     manager._verify_managed_record(root,record,provider)
-                    entries=load(manager.storage_path(root,record))['entries'].items()
+                    entries=_typed_payload(provider,manager.storage_path(root,record),record)['entries'].items()
                 else:
                     entries=[(row['entry_id'],_project_metadata(record,row,catalog))
                         for row in manager._managed_metadata_snapshot(library_id,record)]
@@ -824,67 +1499,180 @@ def _index():
                 connection.execute('INSERT INTO diagnostics VALUES(?,?)',(library_id,str(error)))
                 continue
             for entry_id,entry in entries:
-                if entry.get('tombstone'):continue
-                indexed=json.loads(canonical(entry))
-                for resource in indexed.get('resources',[]):resource.pop('data_base64',None)
+                if entry.get('tombstone') or entry_id in record.get('entry_destinations', {}):continue
+                indexed=dict(entry, resources=[dict(resource) for resource in entry.get('resources', [])])
+                _summarize_resources(indexed)
                 connection.execute('INSERT INTO entries VALUES(?,?,?,?,?,?,?)',(library_id,entry_id,entry['revision'],entry['content_sha256'],entry['record_type'],entry.get('label',entry_id),canonical(indexed).decode()))
                 for ordinal,edge in enumerate(entry.get('relations',[])):
                     target=edge['target'];identity=hashlib.sha256(canonical([library_id,entry_id,entry['revision'],ordinal,edge])).hexdigest()
                     saved=dict(edge,relation_id=identity,from_reference=dict(kind='library_entry',library_id=library_id,entry_id=entry_id,record_type=entry['record_type'],revision=entry['revision'],content_sha256=entry['content_sha256']))
-                    connection.execute('INSERT INTO edges VALUES(?,?,?,?,?,?,?,?)',(identity,library_id,entry_id,target.get('library_id',''),target.get('entry_id',''),edge['relation_type'],edge['source_id'],canonical(saved).decode()))
-        current,_=manager.registry_snapshot(root)
-        if current!=registry or schemas()['providers']!=catalog['providers']:
+                    target_id=manager.canonical_library_id(registry,target.get('library_id',''),target.get('entry_id',''))
+                    connection.execute('INSERT INTO edges VALUES(?,?,?,?,?,?,?,?)',(identity,library_id,entry_id,target_id,target.get('entry_id',''),edge['relation_type'],edge['source_id'],canonical(saved).decode()))
+        if _index_fingerprint(root, manager.registry_snapshot(root), schemas()) != fingerprint:
             raise ValueError('Library registry/schema changed while the disposable graph index was built')
         connection.execute('INSERT INTO state VALUES(?)',(fingerprint,))
     return connection
+
+def _indexed_entry(connection, registry, catalog, reference, scope):
+    identity = manager.canonical_library_id(registry, reference['library_id'], reference['entry_id'])
+    record = manager.require_installed(registry, identity)
+    found = connection.execute('SELECT body FROM entries WHERE library_id=? AND entry_id=?',
+                               (identity, reference['entry_id'])).fetchone()
+    if not found:
+        diagnostic = connection.execute('SELECT reason FROM diagnostics WHERE library_id=?', (identity,)).fetchone()
+        raise ValueError(diagnostic['reason'] if diagnostic else 'Library entry is missing/tombstoned')
+    entry = json.loads(found['body'])
+    if any(reference.get(key, entry[key]) != entry[key] for key in ('revision', 'content_sha256')):
+        raise ValueError('Saved Library entry revision/hash is stale')
+    if not scope_allows_entry(scope, identity, entry, record['library_type'], catalog):
+        raise ValueError('Library entry is outside this declared Browser scope; its source assertion is retained without opening or importing unrelated content')
+    return identity, entry
+
+
+def _record_index(reference, scope):
+    root = manager.managed_root()
+    snapshot = manager.registry_snapshot(root)
+    registry = snapshot[0]
+    catalog = schemas()
+    connection = _index(snapshot, catalog)
+    try:
+        # Hold one SQLite snapshot for the selected record, attachments and
+        # relation page even if another browser starts an index refresh.
+        connection.execute('BEGIN')
+        version = connection.execute('SELECT fingerprint FROM state').fetchone()
+        current = manager.registry_snapshot(root)
+        if current[1] != snapshot[1] or not version or version[0] != _index_fingerprint(root, current, catalog):
+            raise ValueError('Library installation changed during inspection. Retry the request.')
+        identity, entry = _indexed_entry(connection, registry, catalog, reference, scope)
+    except BaseException:
+        connection.close()
+        raise
+    return connection, registry, catalog, identity, entry
+
+
+def inspect_record(reference, scope=None, component_recipe=False, include_relations=True):
+    """One read-only view over the verified metadata, attachments and relation index."""
+    scope = normalize_scope(scope)
+    connection, registry, catalog, identity, entry = _record_index(reference, scope)
+    try:
+        def resolve(target, linked_scope):
+            return _indexed_entry(connection, registry, catalog, target, linked_scope)[1]
+
+        result = {'entry': _detail(entry, reference, identity, scope, component_recipe, True, resolve)}
+        if include_relations:
+            result['related'] = _related_page(connection, registry, dict(reference, library_id=identity),
+                                              'both', '', '', 0, 100, scope, catalog)
+        return result
+    finally:
+        connection.close()
+
 
 def related(reference, direction='both', relation_type='', source_id='', offset=0, limit=100, scope=None):
     if direction not in {'incoming','outgoing','both'} or type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=100:
         raise ValueError('Invalid bounded relation query')
     scope=normalize_scope(scope)
-    read_pinned(reference,scope)
-    connection=_index()
+    connection, registry, catalog, identity, _ = _record_index(reference, scope)
     try:
-        clauses=[];args=[]
-        if direction in {'incoming','both'}:clauses.append('(to_library=? AND to_entry=?)');args.extend([reference['library_id'],reference['entry_id']])
-        if direction in {'outgoing','both'}:clauses.append('(from_library=? AND from_entry=?)');args.extend([reference['library_id'],reference['entry_id']])
-        where='('+' OR '.join(clauses)+')'
-        for key,value in (('relation_type',relation_type),('source_id',source_id)):
-            if value:where+=' AND '+key+'=?';args.append(value)
-        total=connection.execute('SELECT COUNT(*) FROM edges WHERE '+where,args).fetchone()[0]
-        rows=[]
-        for row in connection.execute('SELECT body FROM edges WHERE '+where+' ORDER BY id LIMIT ? OFFSET ?',args+[limit,offset]):
-            edge=json.loads(row[0]);target=edge['target'];edge['resolution_status']='unresolved'
-            if target['kind']=='library_entry':
-                found=connection.execute('SELECT revision,sha FROM entries WHERE library_id=? AND entry_id=?',(target['library_id'],target['entry_id'])).fetchone()
-                edge['resolution_status']='resolved' if found and found['revision']==target['revision'] and found['sha']==target['content_sha256'] else 'stale' if found else 'unresolved'
-            if scope:
-                other=target if edge['from_reference']['library_id']==reference['library_id'] and edge['from_reference']['entry_id']==reference['entry_id'] else edge['from_reference']
-                found=connection.execute('SELECT body FROM entries WHERE library_id=? AND entry_id=?',(other.get('library_id',''),other.get('entry_id',''))).fetchone() if other.get('kind')=='library_entry' else None
-                record=manager.load_registry(manager.managed_root())['libraries'].get(other.get('library_id',''),{})
-                allowed=bool(found) and scope_allows_entry(scope,other['library_id'],json.loads(found['body']),record.get('library_type'))
-                if other.get('kind')=='canonical_dataset' and not scope.get('library_ids') and not scope.get('source_ids'):
-                    # Domain-declared target type is presentation context only;
-                    # actual Session/revision/SHA admission stays DatasetViewer.
-                    allowed=other.get('record_type') in _scope_record_types(scope,schemas())
-                edge['scope_status']='inside_scope' if allowed else 'outside_scope'
-                if not allowed:edge['scope_reason']='Linked assertion is retained; its target is outside or cannot establish this Library scope'
-            edge['why_related']=edge['evidence'];rows.append(edge)
-        return dict(schema='gxtxt.library_relations_page.v1',records=rows,total=total,offset=offset,limit=limit,
-            unavailable_libraries=[dict(row) for row in connection.execute('SELECT * FROM diagnostics ORDER BY library_id')])
-    finally:connection.close()
+        return _related_page(connection, registry, dict(reference, library_id=identity),
+                             direction, relation_type, source_id, offset, limit, scope, catalog)
+    finally:
+        connection.close()
 
-def search(query='', record_type='', offset=0, limit=100, scope=None):
+
+def _related_page(connection, registry, reference, direction, relation_type, source_id, offset, limit, scope, catalog):
+    clauses=[];args=[]
+    if direction in {'incoming','both'}:clauses.append('(to_library=? AND to_entry=?)');args.extend([reference['library_id'],reference['entry_id']])
+    if direction in {'outgoing','both'}:clauses.append('(from_library=? AND from_entry=?)');args.extend([reference['library_id'],reference['entry_id']])
+    where='('+' OR '.join(clauses)+')'
+    for key,value in (('relation_type',relation_type),('source_id',source_id)):
+        if value:where+=' AND '+key+'=?';args.append(value)
+    total=connection.execute('SELECT COUNT(*) FROM edges WHERE '+where,args).fetchone()[0]
+    rows=[]
+    for row in connection.execute('SELECT body FROM edges WHERE '+where+' ORDER BY id LIMIT ? OFFSET ?',args+[limit,offset]):
+        edge=json.loads(row[0]);target=edge['target'];edge['resolution_status']='unresolved'
+        if target['kind']=='library_entry':
+            target_id=manager.canonical_library_id(registry,target['library_id'],target['entry_id'])
+            found=connection.execute('SELECT revision,sha FROM entries WHERE library_id=? AND entry_id=?',(target_id,target['entry_id'])).fetchone()
+            edge['resolution_status']='resolved' if found and found['revision']==target['revision'] and found['sha']==target['content_sha256'] else 'stale' if found else 'unresolved'
+        if scope:
+            other=target if edge['from_reference']['library_id']==reference['library_id'] and edge['from_reference']['entry_id']==reference['entry_id'] else edge['from_reference']
+            other_id=manager.canonical_library_id(registry,other.get('library_id',''),other.get('entry_id',''))
+            found=connection.execute('SELECT body FROM entries WHERE library_id=? AND entry_id=?',(other_id,other.get('entry_id',''))).fetchone() if other.get('kind')=='library_entry' else None
+            record=registry['libraries'].get(other_id,{})
+            allowed=bool(found) and scope_allows_entry(scope,other_id,json.loads(found['body']),record.get('library_type'),catalog)
+            if other.get('kind')=='canonical_dataset' and not scope.get('library_ids') and not scope.get('source_ids'):
+                # Domain-declared target type is presentation context only;
+                # actual Session/revision/SHA admission stays DatasetViewer.
+                allowed=other.get('record_type') in _scope_record_types(scope,catalog)
+            edge['scope_status']='inside_scope' if allowed else 'outside_scope'
+            if not allowed:edge['scope_reason']='Linked assertion is retained; its target is outside or cannot establish this Library scope'
+        edge['why_related']=edge['evidence'];rows.append(edge)
+    return dict(schema='gxtxt.library_relations_page.v1',records=rows,total=total,offset=offset,limit=limit,
+        unavailable_libraries=[dict(row) for row in connection.execute('SELECT * FROM diagnostics ORDER BY library_id')])
+
+
+def _structure_views(connection, registry, catalog, row, scope):
+    """Return exact resource selections from the record and admitted structure links."""
+    identity, entry = _indexed_entry(connection, registry, catalog, row, scope)
+    entries = [(identity, entry)]
+    for relation in entry.get('relations', []):
+        target = relation['target']
+        if relation['relation_type'] == 'chemistry.has_structure' and target['kind'] == 'library_entry':
+            try:
+                entries.append(_indexed_entry(connection, registry, catalog, target, scope))
+            except (ValueError, OSError):
+                # Preserve the relation in Inspection even when it cannot supply geometry.
+                continue
+    contracts = {
+        ('chemical/x-mdl-sdfile', 'molecular.structure'): 'molecule',
+        ('chemical/x-cif', 'structure.crystal'): 'crystal',
+    }
+    views = {}
+    seen = set()
+    for library_id, source in entries:
+        defaults = catalog['record_types'][source['record_type']].get('resource_contracts', {})
+        reference = dict(library_id=library_id, **{key: source[key] for key in
+                         ('entry_id', 'record_type', 'revision', 'content_sha256')})
+        for index, resource in enumerate(source.get('resources', [])):
+            mime = resource.get('media_type')
+            kind = contracts.get((mime, resource.get('content_contract', defaults.get(mime))))
+            digest = resource.get('sha256')
+            if not kind or resource.get('availability') != 'local' or not digest or (kind, digest) in seen:
+                continue
+            seen.add((kind, digest))
+            label = resource.get('original_filename') or resource.get('title') or source['label']
+            views.setdefault(kind, []).append(dict(reference=reference, resource_index=index, label=label))
+    return views
+
+
+def search(query='', record_type='', offset=0, limit=100, scope=None, library_id='', structure_views=False):
     if not isinstance(query,str) or len(query)>4096 or type(offset) is not int or offset<0 or type(limit) is not int or not 1<=limit<=100:
         raise ValueError('Invalid bounded cross-Library search')
-    connection=_index()
+    if structure_views:
+        snapshot = manager.registry_snapshot(manager.managed_root())
+        catalog = schemas()
+        connection = _index(snapshot, catalog)
+    else:
+        connection = _index()
     try:
+        connection.execute('BEGIN')
+        if structure_views:
+            fingerprint = connection.execute('SELECT fingerprint FROM state').fetchone()[0]
+            if fingerprint != _index_fingerprint(manager.managed_root(), snapshot, catalog):
+                raise ValueError('Library installation changed during search. Retry the request.')
         where="(?='' OR record_type=?) AND instr(lower(body),lower(?))>0"
         args=[record_type,record_type,query]
+        if library_id:
+            where += ' AND library_id=?'
+            args.append(manager.safe_id(library_id))
         clauses,extra=_scope_sql(scope)
         if clauses:where+=' AND '+' AND '.join(clauses);args.extend(extra)
         total=connection.execute('SELECT COUNT(*) FROM entries WHERE '+where,args).fetchone()[0]
-        rows=[dict(row) for row in connection.execute('SELECT library_id,entry_id,revision,sha AS content_sha256,record_type,label FROM entries WHERE '+where+' ORDER BY library_id,entry_id LIMIT ? OFFSET ?',args+[limit,offset])]
+        rows=[dict(row) for row in connection.execute("SELECT library_id,entry_id,revision,sha AS content_sha256,record_type,label,coalesce(json_extract(body,'$.content_contract'),'') AS content_contract FROM entries WHERE "+where+' ORDER BY library_id,entry_id LIMIT ? OFFSET ?',args+[limit,offset])]
+        if structure_views:
+            for row in rows:
+                if row['record_type'].startswith('chemistry.'):
+                    row['structure_views'] = _structure_views(connection, snapshot[0], catalog, row, scope)
         return dict(schema='gxtxt.library_search_page.v1',records=rows,total=total,offset=offset,limit=limit,
             unavailable_libraries=[dict(row) for row in connection.execute('SELECT * FROM diagnostics ORDER BY library_id')])
     finally:connection.close()

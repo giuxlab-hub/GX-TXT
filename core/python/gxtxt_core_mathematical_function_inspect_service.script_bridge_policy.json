@@ -1,0 +1,56 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_core_mathematical_function_inspect_service.py",
+  "source_sha256": "0e1502bc3340b90bcd53686842a0a82875bfc048e5e8485ea7edb66e446eb2e6",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_inspect_service_main",
+      "owner_symbol": "main",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private original Browser/read-only inspection owner. Selection, first revision, page path, Source/Unit/Session/window context, callbacks and Job/Resource custody are not transferable Script capabilities. The existing registered inspector is the only public logical-read route.",
+      "source": {
+        "path": "core/python/gxtxt_core_mathematical_function_inspect_service.py",
+        "sha256": "0e1502bc3340b90bcd53686842a0a82875bfc048e5e8485ea7edb66e446eb2e6",
+        "owner_symbol": "main",
+        "source_version": "CURRENT_SOURCE",
+        "line": 20,
+        "end_line": 82,
+        "body_sha256": "f049d6a643c56095a96a73fc81586b3bbf2127a0218387d93c2f2b11e4884943",
+        "definition_sha256": "c50a75ad90a3c33a0ff35dbf8d5787c56ab269de0d66ddcd8923a1a409b7373a",
+        "function_sha256": "c50a75ad90a3c33a0ff35dbf8d5787c56ab269de0d66ddcd8923a1a409b7373a",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private source classification only; current metadata and independent genuine GUI/Job/Resource/scientific acceptance remain required."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_inspect_service_unique",
+      "owner_symbol": "unique",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private original Browser/read-only inspection owner. Selection, first revision, page path, Source/Unit/Session/window context, callbacks and Job/Resource custody are not transferable Script capabilities. The existing registered inspector is the only public logical-read route.",
+      "source": {
+        "path": "core/python/gxtxt_core_mathematical_function_inspect_service.py",
+        "sha256": "0e1502bc3340b90bcd53686842a0a82875bfc048e5e8485ea7edb66e446eb2e6",
+        "owner_symbol": "unique",
+        "source_version": "CURRENT_SOURCE",
+        "line": 11,
+        "end_line": 17,
+        "body_sha256": "53ffbc0b02ca115b06e7a93fd6a7a08890031ba3083e72ef3cf8ff8d072b7db8",
+        "definition_sha256": "99c0b83475ac5e20568a885d4991710df1c0ff55a23483762485c7ee6ec8ce80",
+        "function_sha256": "99c0b83475ac5e20568a885d4991710df1c0ff55a23483762485c7ee6ec8ce80",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private source classification only; current metadata and independent genuine GUI/Job/Resource/scientific acceptance remain required."
+    }
+  ]
+}

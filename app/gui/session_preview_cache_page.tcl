@@ -18,7 +18,7 @@ proc ::GX::sessionPreviewCacheBuild {parent} {
     ttk::frame $f.policy;pack $f.policy -side bottom -fill x -pady 5
     set ::GX::ui(previewCacheEnabled) [configurationGet preview.cache_enabled];set ::GX::ui(previewCacheMiB) [configurationGet preview.cache_mib]
     ttk::checkbutton $f.policy.enabled -text {Prepare automatically after publication} -variable ::GX::ui(previewCacheEnabled)
-    ttk::label $f.policy.label -text {Session limit (MiB)};ttk::entry $f.policy.limit -textvariable ::GX::ui(previewCacheMiB) -width 6
+    ttk::label $f.policy.label -text {Session limit (MiB, 0 = unlimited)};ttk::entry $f.policy.limit -textvariable ::GX::ui(previewCacheMiB) -width 6
     ttk::button $f.policy.apply -text {Save policy} -command [list ::GX::sessionPreviewCacheAction policy]
     pack $f.policy.enabled $f.policy.label $f.policy.limit $f.policy.apply -side left -padx 6
     return $f
@@ -29,7 +29,11 @@ proc ::GX::sessionPreviewCacheAction {operation} {
     if {[catch {
         set keys [$f.tree selection]
         switch $operation {
-            policy {configurationSet preview.cache_enabled $::GX::ui(previewCacheEnabled);configurationSet preview.cache_mib $::GX::ui(previewCacheMiB);configurationSave}
+            policy {
+                configurationCommit [list \
+                    [dict create id preview.cache_enabled scope user value $::GX::ui(previewCacheEnabled)] \
+                    [dict create id preview.cache_mib scope user value $::GX::ui(previewCacheMiB)]]
+            }
             clear {if {$keys ne {}} {datasetPreviewCacheClear $::GX::currentSession $keys}}
             all {datasetPreviewCacheClear $::GX::currentSession}
             regenerate {

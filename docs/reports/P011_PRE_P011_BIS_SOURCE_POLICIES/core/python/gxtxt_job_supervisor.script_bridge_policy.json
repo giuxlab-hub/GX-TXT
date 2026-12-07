@@ -1,0 +1,2096 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_job_supervisor.py",
+  "source_context_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+  "documentation_only": true,
+  "source_preimage_sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+  "proposed_comment_source_sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf",
+  "operations": [
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "policy_read",
+      "owner_symbol": "read_policy_root",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing SCRIPT_JOB_API_v1/script_job policy_read is a fixed zero-argument projection through original ::GX::scriptJobPolicyRead in the same admitted LOCAL runtime root/context. It returns the complete original schema/configured/origin/seven positive integer policy fields/canonical policy_sha256, with original absent-default/no-initialization, malformed-journal refusal and root/database physical guards. No caller root, Job selector, policy writer, remote budget, admission CAS, reservation or lease is added. SQLite mode=ro may maintain WAL/SHM bookkeeping for existing WAL databases; policy bytes are unchanged, not filesystem-zero-write. The raw Python read_policy_root(root) remains a distinct arbitrary-path trusted host interface; this closed facade does not expose its root argument or claim full raw-contract equivalence.",
+      "registered_alternatives": [
+        {
+          "api_id": "SCRIPT_JOB_API_v1",
+          "api_version": 1,
+          "provider_kind": "core",
+          "provider_id": "script_job",
+          "operation": "policy_read",
+          "arguments": [],
+          "binding": {
+            "path": "core/script_bindings/script_job_metadata.py",
+            "line": 26,
+            "sha256": "d595fc9ea09d98bc1dd2254f0a87d031fe6515f7d845515ae5791a88e3941983",
+            "source_version": "AUTHOR_CANDIDATE_POSTIMAGE",
+            "base_commit": "41775bfd24a1b10c9a8bdd8f9c184bb16610d7dc",
+            "symbol": "_policy_read"
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_JOB_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "script_job",
+        "operation": "policy_read",
+        "arguments": [],
+        "binding": {
+          "path": "core/script_bindings/script_job_metadata.py",
+          "line": 26,
+          "sha256": "d595fc9ea09d98bc1dd2254f0a87d031fe6515f7d845515ae5791a88e3941983",
+          "source_version": "AUTHOR_CANDIDATE_POSTIMAGE",
+          "base_commit": "41775bfd24a1b10c9a8bdd8f9c184bb16610d7dc",
+          "symbol": "_policy_read"
+        }
+      },
+      "raw_contract_equivalence": false,
+      "scope_qualification": "Safe same-admitted LOCAL no-argument reader facet; not unrestricted raw Python(path) or remote admission authority.",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 62,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_version": "EXACT_COMMITTED_SOURCE",
+        "base_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "read_policy_root",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3"
+      },
+      "raw_interface_constraint": {
+        "signature": "read_policy_root(root)",
+        "decision": "HOST_ONLY_JUSTIFIED",
+        "reason": "The raw Python root argument can select arbitrary local filesystem context. The registered zeroarg Tcl facade supplies only its already admitted current local root; no caller path authority is granted."
+      },
+      "runtime_evidence": [
+        {
+          "path": "safe/policy_read_local01/baseline01/RESULT.json",
+          "sha256": "b5c7cd0980d063a236c8e49308c9d79fd574a4c16ef0a1142cf85d2edc9ac51b",
+          "purpose": "ACTUAL_BEFORE_ABSENCE_AUTHOR_ONLY",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "safe/policy_read_local01/repaired01/RESULT.json",
+          "sha256": "991a86f69cbfe6ff16b8f423928c2890f1405a41cd5cd20ffc732191e5e141f9",
+          "purpose": "ACTUAL_PYTHON_OCTAVE_ORIGINAL_OWNER_LOCAL_READER_AUTHOR_ONLY",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ]
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "run_log_read",
+      "owner_symbol": "main",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The supervisor run_log_read dispatch accepts explicit Session path/run ID and bounded log offsets, then reconstructs retained provenance and returns log content with local path/identity. No current-parent or caller-Session restriction is applied to this raw archival host interface.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1383,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479"
+      },
+      "body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "function_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "signature": "def main():",
+      "source_evidence": [
+        {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1510,
+          "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+          "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+          "source_context_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 871,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        },
+        {
+          "path": "core/python/gxtxt_script_inspection.py",
+          "line": 593,
+          "sha256": "3da8bb754e475a145ac8354b8fac64eca0c9e0a80e7bc1eb64619be25c0406c2",
+          "source_text": "                        receipt=f'{s.st_dev}:{s.st_ino}:{s.st_mtime_ns}:{size}', path=str(path / name))",
+          "previous_citation": {
+            "path": "core/python/gxtxt_script_inspection.py",
+            "line": 303,
+            "sha256": "9f31046a5cecb80876b08968a30fe31da2e90d5ef0e6b7e6b9d69974444ff7b1",
+            "source_text": "                        receipt=f'{s.st_dev}:{s.st_ino}:{s.st_mtime_ns}:{size}', path=str(path / name))",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_script_inspection.py",
+              "line": 303,
+              "sha256": "9f31046a5cecb80876b08968a30fe31da2e90d5ef0e6b7e6b9d69974444ff7b1",
+              "source_text": "                        receipt=f'{s.st_dev}:{s.st_ino}:{s.st_mtime_ns}:{size}', path=str(path / name))"
+            }
+          },
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0745",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 822,
+        "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "current_source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "current_primary_body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+        "same_primary_body_as_cfb1": false,
+        "runtime_requalification": false,
+        "scope": "Only exactsource/privatehelper review; no old wholebody/runtime equivalence or new public grant."
+      },
+      "source_preimage": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 822,
+        "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "body_hash_convention": "FULL_PYTHON_FUNCTION_PLUS_LF_LEGACY",
+      "historical_source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configure",
+      "owner_symbol": "main",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Changes settings in the configured global Job journal: per-job resources, concurrent Jobs/threads and queue policy, validated against host physical CPU/RAM. These persistent host-wide scheduling limits affect unrelated Jobs and are not scientific per-Workspace or per-worker options.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1383,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479"
+      },
+      "body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "function_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "signature": "def main():",
+      "source_evidence": [
+        {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1518,
+          "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+          "source_text": "    elif args.operation=='configure':",
+          "source_context_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 879,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "    elif args.operation=='configure':",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        },
+        {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1526,
+          "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+          "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+          "source_context_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 887,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0731",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 822,
+        "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "current_source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "current_primary_body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+        "same_primary_body_as_cfb1": false,
+        "runtime_requalification": false,
+        "scope": "Only exactsource/privatehelper review; no old wholebody/runtime equivalence or new public grant."
+      },
+      "source_preimage": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 822,
+        "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "body_hash_convention": "FULL_PYTHON_FUNCTION_PLUS_LF_LEGACY",
+      "historical_source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      }
+    }
+  ],
+  "qualification": "UNAPPLIED author proposal. Current preimage and proposed comment hashes distinct; primary bodies unchanged. Historical runtime qualifications explicit; independent review/final merged source freeze pending.",
+  "current_source_qualification": "Actual committedbf65 Supervisor8955 after exact current-function/literal review. Terminal recovery sixnew/fourchanged ownerfacets are separately source-qualified; all old b348/privateclassification/runtime epochs remain distinct. The originalbf65 Tcl493d/RMb9 source prerequisite is now CLOSED by accepted70 Tclfc8 literal; source-only compatibility, no integrated boundedimport/runtime/ABI acceptance. Existing unchanged Supervisor8955/RMb9 sourcecitations correctly retain actualbf65 origins.",
+  "historical_initial_source_context": {
+    "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+    "source_preimage_sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+    "proposed_comment_source_sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf",
+    "qualification": "UNAPPLIED author proposal. Current preimage and proposed comment hashes distinct; primary bodies unchanged. Historical runtime qualifications explicit; independent review/final merged source freeze pending."
+  },
+  "b348_private_source_facets": [
+    {
+      "owner_symbol": "_admission_accept",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Updates the original OPEN association to ACCEPTED with its actual Job ID in the existing transaction. It neither creates a second Job nor changes public registry/Session grants.",
+      "raw_signature": "c, row, job_id",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 551,
+        "end_line": 552,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_accept",
+        "arguments": "c, row, job_id",
+        "body_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754",
+        "function_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754"
+      },
+      "body_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754",
+      "function_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_authority",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Reads original same-journal owner/physical scope plus ACTIVE/CLOSED epoch consistency. A copied or unknown epoch cannot fence/open another generation.",
+      "raw_signature": "c, key, owner_text, scope, epoch",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 268,
+        "end_line": 274,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_authority",
+        "arguments": "c, key, owner_text, scope, epoch",
+        "body_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325",
+        "function_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325"
+      },
+      "body_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325",
+      "function_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_binding",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "LOCAL_PROCESS_CONTEXT_VALIDATION_NO_AUTHORITY_GRANT",
+      "reason": "Calls _admission_owner and Path(root).absolute(); UID/current working directory are process context, without a new grant. Original caller authority/currentness checks remain mandatory; this classification adds no publicoperation, HOSTomission or grant.",
+      "raw_signature": "raw, root",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 400,
+        "end_line": 416,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_binding",
+        "arguments": "raw, root",
+        "body_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc",
+        "function_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc"
+      },
+      "body_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc",
+      "function_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    },
+    {
+      "owner_symbol": "_admission_claim",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Inside original admission transaction requires reserved binding/scope/owner/epoch and exact prepared parameters or original verified seal transition. CLOSED/fenced reservations refuse; this is the same original accept transaction, not another scheduler.",
+      "raw_signature": "c, root, r, prepared_parameters=None",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 534,
+        "end_line": 549,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_claim",
+        "arguments": "c, root, r, prepared_parameters=None",
+        "body_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c",
+        "function_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c"
+      },
+      "body_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c",
+      "function_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_dict",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "reason": "Inertly parses a Tcl dictionary up to8MiB with duplicate-key rejection. It evaluates no Tcl/program and authenticates no owner; later original authority checks remain mandatory.",
+      "raw_signature": "raw",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 213,
+        "end_line": 218,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_dict",
+        "arguments": "raw",
+        "body_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea",
+        "function_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea"
+      },
+      "body_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea",
+      "function_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    },
+    {
+      "owner_symbol": "_admission_owner",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "LOCAL_PROCESS_CONTEXT_VALIDATION_NO_AUTHORITY_GRANT",
+      "reason": "Checks live os.getuid(); validation is process-dependent. It does not authenticate a copied scope or issue authority. Original caller authority/currentness checks remain mandatory; this classification adds no publicoperation, HOSTomission or grant.",
+      "raw_signature": "raw",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 239,
+        "end_line": 249,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_owner",
+        "arguments": "raw",
+        "body_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4",
+        "function_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4"
+      },
+      "body_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4",
+      "function_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    },
+    {
+      "owner_symbol": "_admission_owner_payload",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Requires exact owner/scope/Supervisor-source fields and optional epoch/submission ID shapes, then verifies current source bytes/root association. It does not accept a caller source hash as authority by itself.",
+      "raw_signature": "request, root, *, epoch=False, lookup=False",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 258,
+        "end_line": 266,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_owner_payload",
+        "arguments": "request, root, *, epoch=False, lookup=False",
+        "body_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4",
+        "function_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4"
+      },
+      "body_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4",
+      "function_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_owner_session",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Rechecks actual Session directory ancestors and exact dev/inode/UID. A retained owner dictionary cannot authorize a replacement Session generation.",
+      "raw_signature": "owner",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 251,
+        "end_line": 256,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_owner_session",
+        "arguments": "owner",
+        "body_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603",
+        "function_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603"
+      },
+      "body_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603",
+      "function_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_parameters_digest",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "reason": "Hashes canonical parameter DATA only; matching digests confer no source, Session, provider, file or admission authority.",
+      "raw_signature": "parameters",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 497,
+        "end_line": 498,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_parameters_digest",
+        "arguments": "parameters",
+        "body_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7",
+        "function_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7"
+      },
+      "body_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7",
+      "function_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    },
+    {
+      "owner_symbol": "_admission_payload",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Checks the exact five-field original payload, bounded ID/epoch, current Supervisor SHA and binding/scope decoder. Its returned data still requires original journal authority and transaction checks.",
+      "raw_signature": "request, root",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 427,
+        "end_line": 433,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_payload",
+        "arguments": "request, root",
+        "body_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90",
+        "function_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90"
+      },
+      "body_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90",
+      "function_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_prepared_parameters",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Uses the existing materializer verifier for the closed registered-provider image source-files to sealed-snapshot transition before the write lock. Registered provider/module/API-entrypoint/worker binding, exact aliases/bytes/SHA/guard and fresh run directory must match. No application identity, decoder, provider algorithm or substitute capture authorizes this transition.",
+      "raw_signature": "root, r",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 500,
+        "end_line": 534,
+        "sha256": "29cef34f4bbc229de38ba9ec67c151239c38c31e78aa1767ce35f23db2dd2b10",
+        "source_commit": "dca4e59478ff521cc9f6f5d5147f483da5148588",
+        "symbol": "_admission_prepared_parameters",
+        "arguments": "root, r",
+        "body_sha256": "f981fff3cecfeb049b8777b190a423f8ee33e9ed7b836d03146a51b5a8ca2491",
+        "function_sha256": "f981fff3cecfeb049b8777b190a423f8ee33e9ed7b836d03146a51b5a8ca2491"
+      },
+      "body_sha256": "f981fff3cecfeb049b8777b190a423f8ee33e9ed7b836d03146a51b5a8ca2491",
+      "function_sha256": "f981fff3cecfeb049b8777b190a423f8ee33e9ed7b836d03146a51b5a8ca2491",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Current source-only binding; original private classification/decision preserved, not a new public omission or runtime/ABI qualification.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_receipt",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Projects an original journal row and actual associated Job state; only the journal CLOSED state sets retry/closed-before-admission. It cannot infer closure from missing event/process/history data.",
+      "raw_signature": "c, row",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 435,
+        "end_line": 441,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_receipt",
+        "arguments": "c, row",
+        "body_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b",
+        "function_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b"
+      },
+      "body_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b",
+      "function_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_schema",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Creates only optional admission/scope/epoch metadata tables in the SAME original Supervisor connection. These rows fence admission and record association; they neither schedule work nor grant a Script/Session/SDK capability.",
+      "raw_signature": "c",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 204,
+        "end_line": 211,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_schema",
+        "arguments": "c",
+        "body_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225",
+        "function_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225"
+      },
+      "body_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225",
+      "function_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_scope",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Reads original private root/database physical identity, UID, ordinary types and no-alias/mode conditions. It does not initialize a missing journal or infer closure from its absence.",
+      "raw_signature": "root",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 220,
+        "end_line": 227,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_scope",
+        "arguments": "root",
+        "body_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406",
+        "function_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406"
+      },
+      "body_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406",
+      "function_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "_admission_scope_input",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "reason": "Decodes exactly six physical scope fields and non-Boolean integer spellings as DATA. Parsed fields alone are not an original database or execution authority.",
+      "raw_signature": "raw",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 229,
+        "end_line": 237,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_scope_input",
+        "arguments": "raw",
+        "body_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd",
+        "function_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd"
+      },
+      "body_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd",
+      "function_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    },
+    {
+      "owner_symbol": "_admission_session_current",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Rechecks original Session ancestors/dev/inode/UID before admission. The stored binding cannot silently attach to another Session generation.",
+      "raw_signature": "binding",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 418,
+        "end_line": 425,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_session_current",
+        "arguments": "binding",
+        "body_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453",
+        "function_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453"
+      },
+      "body_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453",
+      "function_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_begin",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Uses BEGIN IMMEDIATE on the original physical journal and current owner epoch to reserve OPEN with immutable binding. Fenced epochs and mismatched/reused IDs refuse; no worker is launched by reservation.",
+      "raw_signature": "c, root, request",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 443,
+        "end_line": 464,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_begin",
+        "arguments": "c, root, request",
+        "body_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1",
+        "function_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1"
+      },
+      "body_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1",
+      "function_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_lookup",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Reads exact owner/scoped submission under original physical database proof and transaction. Missing association raises uncertainty, never CLOSED/no-admission or permission to change roots.",
+      "raw_signature": "c, root, request",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 330,
+        "end_line": 343,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_lookup",
+        "arguments": "c, root, request",
+        "body_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa",
+        "function_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa"
+      },
+      "body_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa",
+      "function_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_owner_open",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Uses the original journal transaction to open/reuse an exact current owner epoch and returns can_admit false. It is metadata readiness only; no science action is replayed or authorized by absence.",
+      "raw_signature": "c, root, request",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 276,
+        "end_line": 293,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_owner_open",
+        "arguments": "c, root, request",
+        "body_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51",
+        "function_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51"
+      },
+      "body_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51",
+      "function_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_recover",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Atomically fences the original active epoch, closes only original OPEN records and optionally requests cancellation of accepted work. Readiness uses uncapped blocking/unscoped counts; the128-row projection is not a nonadmission certificate.",
+      "raw_signature": "c, root, request, *, cancel=False",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 295,
+        "end_line": 328,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_recover",
+        "arguments": "c, root, request, *, cancel=False",
+        "body_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313",
+        "function_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313"
+      },
+      "body_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313",
+      "function_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_resolve",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Atomically closes only original preacceptance OPEN or reads ACCEPTED without rewriting its Job identity. Cancellation/handled acknowledgment require actual accepted/terminal Job checks; unresolved absent rows remain UNKNOWN unless same-DB explicit close certifies CLOSED.",
+      "raw_signature": "c, root, request, *, close=False, cancel=False, handled_job_id=None",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 466,
+        "end_line": 495,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_resolve",
+        "arguments": "c, root, request, *, close=False, cancel=False, handled_job_id=None",
+        "body_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda",
+        "function_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda"
+      },
+      "body_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda",
+      "function_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_wait",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Observes only an original ACCEPTED binding/epoch/actual Job, with1..180s bound and same-UID original event socket. Event bytes are wakeups only; every authoritative result rechecks original SQL association and physical/source identity. No scheduler/worker/replacement journal is started.",
+      "raw_signature": "c, root, request, job_id, seconds",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 345,
+        "end_line": 398,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_wait",
+        "arguments": "c, root, request, job_id, seconds",
+        "body_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193",
+        "function_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193"
+      },
+      "body_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193",
+      "function_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_wait.observe",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Reads exact ACCEPTED owner/binding/epoch/Job in one transaction, returns only terminal id/state, and rechecks physical scope before commit. It does not promote event payloads or missing rows into authority.",
+      "raw_signature": "",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 358,
+        "end_line": 371,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_wait.observe",
+        "arguments": "",
+        "body_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8",
+        "function_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8"
+      },
+      "body_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8",
+      "function_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admission_wait.scope_current",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Rechecks captured physical journal and Supervisor source SHA before each observation. It cannot treat a replacement database or changed source as the original owner.",
+      "raw_signature": "",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 355,
+        "end_line": 357,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admission_wait.scope_current",
+        "arguments": "",
+        "body_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a",
+        "function_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a"
+      },
+      "body_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a",
+      "function_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "admit",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Original admission now verifies optional tracked claim/sealed-parameter identity and accepts the association in its SAME transaction. Ordinary requests have no tracked marker and retain original guards; no caller parent/Session authority is manufactured. Currentbf65 additionally strips four private temporary cleanup provenance fields before admission; only actual Supervisor allocation may issue birth.",
+      "raw_signature": "c, root, r",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 554,
+        "end_line": 601,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admit",
+        "arguments": "c, root, r",
+        "body_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+        "function_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e"
+      },
+      "body_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+      "function_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "connect",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Adds existing-only/expected-physical-scope and no-initialize choices for original tracked resolution. It cannot recreate a missing replacement journal on those paths; default original connection behavior remains separate.",
+      "raw_signature": "root, *, existing_only=False, expected_scope=None, initialize=True",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 41,
+        "end_line": 60,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "connect",
+        "arguments": "root, *, existing_only=False, expected_scope=None, initialize=True",
+        "body_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f",
+        "function_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f"
+      },
+      "body_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f",
+      "function_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "main",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Dispatches only original trusted CLI selectors and closed tracked metadata actions against captured physical scope/source. Legacy policy/log/configure contracts remain separate; exact current dispatch-body change is source-qualified, not old whole-body/runtime equality.",
+      "raw_signature": "",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1383,
+        "end_line": 1528,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "main",
+        "arguments": "",
+        "body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+        "function_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d"
+      },
+      "body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "function_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "read_request",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Parses the private tracked marker as data in the original Tcl stdin envelope. Parsing is not acceptance and cannot bypass the later original same-journal source/owner/epoch claim.",
+      "raw_signature": "",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1289,
+        "end_line": 1299,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "read_request",
+        "arguments": "",
+        "body_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511",
+        "function_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511"
+      },
+      "body_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511",
+      "function_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "status",
+      "change_kind": "CHANGED_EXISTING_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Retains the original Job status projection while removing the private tracked capsule from outward data. Public status does not expose command/root/epoch capabilities or manufacture admission certainty.",
+      "raw_signature": "row",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 193,
+        "end_line": 200,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "status",
+        "arguments": "row",
+        "body_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5",
+        "function_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5"
+      },
+      "body_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5",
+      "function_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    }
+  ],
+  "b348_changed_public_wrapper_evidence": [],
+  "private_facet_classification_note": "Private DATA encoders/comparators/shape validators carry no HOST_ONLY publicomission decision. Host-context facets describe exact original Store/journal/pipe/Viewer lifetimes; no family GUI exclusion or new value/API hiding.",
+  "historical_current_references_before_b348": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "9b73e764eccad37d1c99a62808f9342c867413e6a18b4ab9f63def0d6c13bbc4",
+    "references": [
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/0/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 53,
+          "sha256": "c145380d2f5842f156d19b30f6e9d92f2a65d16cce104a85d93a2e62307c8afb",
+          "source_version": "EXACT_COMMITTED_SOURCE",
+          "base_commit": "41775bfd24a1b10c9a8bdd8f9c184bb16610d7dc",
+          "symbol": "read_policy_root",
+          "source_commit": "41775bfd24a1b10c9a8bdd8f9c184bb16610d7dc"
+        }
+      },
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/1/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 823,
+          "sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf"
+        }
+      },
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/1/source_evidence/0",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 872,
+          "sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf",
+          "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 871,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      },
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/2/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 823,
+          "sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf"
+        }
+      },
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/2/source_evidence/0",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 880,
+          "sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf",
+          "source_text": "    elif args.operation=='configure':",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 879,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "    elif args.operation=='configure':",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      },
+      {
+        "policy": "core/python/gxtxt_job_supervisor.script_bridge_policy.json",
+        "pointer": "/operations/2/source_evidence/1",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 888,
+          "sha256": "249e19102b9efa2b029b0e5f332cbb9f2a73fa82e84c94813f2977df70923ddf",
+          "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 887,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      }
+    ],
+    "old_private_diagnostic_and_consumer_contracts": {}
+  },
+  "terminal_bf65_private_source_facets": [
+    {
+      "owner_symbol": "_temporary_cleanup_indexes",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Creates only two partial due/root indices in the same existing Job journal, called by original serve rather than status/policy. This DB mutation requires the actual Supervisor connection; index work is not bounded by the later LIMIT1 or a new public query grant.",
+      "raw_signature": "c",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 865,
+        "end_line": 869,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_temporary_cleanup_indexes",
+        "arguments": "c",
+        "body_sha256": "7a0afe7c0ddb06e36f65c2747def7abd13b32e20c89e46bdf40f415d28724a56",
+        "function_sha256": "7a0afe7c0ddb06e36f65c2747def7abd13b32e20c89e46bdf40f415d28724a56"
+      },
+      "body_sha256": "7a0afe7c0ddb06e36f65c2747def7abd13b32e20c89e46bdf40f415d28724a56",
+      "function_sha256": "7a0afe7c0ddb06e36f65c2747def7abd13b32e20c89e46bdf40f415d28724a56",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "_temporary_database",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Uses the original private parent-directory check and lstat to require a regular single-link same-UID non-writable-by-others database, returning physical identity. It cannot initialize/reconstruct a missing authority or certify a copied descriptor.",
+      "raw_signature": "path",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 827,
+        "end_line": 832,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_temporary_database",
+        "arguments": "path",
+        "body_sha256": "e2b64007a9e497de066ac0bc97b26f95b7e52d7ea2b4b2bbaf11b4fb52fc0761",
+        "function_sha256": "e2b64007a9e497de066ac0bc97b26f95b7e52d7ea2b4b2bbaf11b4fb52fc0761"
+      },
+      "body_sha256": "e2b64007a9e497de066ac0bc97b26f95b7e52d7ea2b4b2bbaf11b4fb52fc0761",
+      "function_sha256": "e2b64007a9e497de066ac0bc97b26f95b7e52d7ea2b4b2bbaf11b4fb52fc0761",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "_temporary_directory",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Reads canonical absolute original directory ancestors and lstat/UID/dev/inode; private directories additionally reject group/world writable modes. These are current local physical owner observations, not a pure path decoder or permission minted from a supplied string.",
+      "raw_signature": "path, private=False",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 816,
+        "end_line": 825,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_temporary_directory",
+        "arguments": "path, private=False",
+        "body_sha256": "c8111a44fbf51d7d07f5bac7ae2cd37b42f6d11fe41290c38e4e3db7edc5aa33",
+        "function_sha256": "c8111a44fbf51d7d07f5bac7ae2cd37b42f6d11fe41290c38e4e3db7edc5aa33"
+      },
+      "body_sha256": "c8111a44fbf51d7d07f5bac7ae2cd37b42f6d11fe41290c38e4e3db7edc5aa33",
+      "function_sha256": "c8111a44fbf51d7d07f5bac7ae2cd37b42f6d11fe41290c38e4e3db7edc5aa33",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "_temporary_resource_scope",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Captures birth only after the original actual allocation: exact15typed Job/worker boot-start/Session/path/allocation-created/job-lifetime binding plus original JobDB, Resource root/registry/storage/allocation physical scopes and request scientific-source SHA. Missing proof remains unavailable; no caller field can issue this record.",
+      "raw_signature": "root, r, manager, resource",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 834,
+        "end_line": 845,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_temporary_resource_scope",
+        "arguments": "root, r, manager, resource",
+        "body_sha256": "b4a6e58ef5993336c5302eafaa8e892dd18d1ff975ee8953c8ef4eec63d99908",
+        "function_sha256": "b4a6e58ef5993336c5302eafaa8e892dd18d1ff975ee8953c8ef4eec63d99908"
+      },
+      "body_sha256": "b4a6e58ef5993336c5302eafaa8e892dd18d1ff975ee8953c8ef4eec63d99908",
+      "function_sha256": "b4a6e58ef5993336c5302eafaa8e892dd18d1ff975ee8953c8ef4eec63d99908",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "_temporary_scope_current",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Rechecks actual original JobDB and Session/source, Resource root/storage/registry generations and exact retained Job/worker/path/allocation association. Optional allocation=True additionally checks the physical allocation before effects; no backfill of legacy rows or substitution of a changed scope.",
+      "raw_signature": "root, r, allocation=False",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 847,
+        "end_line": 863,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_temporary_scope_current",
+        "arguments": "root, r, allocation=False",
+        "body_sha256": "f52324f4850d88836e88a99730a6a6d1f50455bf58c07064a79063a9d893b4b3",
+        "function_sha256": "f52324f4850d88836e88a99730a6a6d1f50455bf58c07064a79063a9d893b4b3"
+      },
+      "body_sha256": "f52324f4850d88836e88a99730a6a6d1f50455bf58c07064a79063a9d893b4b3",
+      "function_sha256": "f52324f4850d88836e88a99730a6a6d1f50455bf58c07064a79063a9d893b4b3",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "terminal_temporary_maintenance",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Selects at mostONE original terminal pending allocation per call. Uses explicit relevant Resource root or original due time, actual publication-recovery/source/Session/physical scopes and original worker/descendant guards, existing-only Resource owner, same-transaction exact unreleased15field predicate and original release/cleanup. Retained/released/removed outcomes are no-action; release_confirmed differs from cleanup removal/unknown. Cleanup metadata CAS preserves scientific state/reason/finished/source/output; a failed CAS does not roll back Resource effects. No science/publication/report/projection replay, root initialization or author-supplied ID/path/process authority.",
+      "raw_signature": "c, root, admission=None",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 871,
+        "end_line": 922,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "terminal_temporary_maintenance",
+        "arguments": "c, root, admission=None",
+        "body_sha256": "55d1700be54f1148505a3f8eacc932f2e54cc75fb3d623d1999b766713cf98d5",
+        "function_sha256": "55d1700be54f1148505a3f8eacc932f2e54cc75fb3d623d1999b766713cf98d5"
+      },
+      "body_sha256": "55d1700be54f1148505a3f8eacc932f2e54cc75fb3d623d1999b766713cf98d5",
+      "function_sha256": "55d1700be54f1148505a3f8eacc932f2e54cc75fb3d623d1999b766713cf98d5",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "admit",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "MODIFIED_EXISTING_PRIVATE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Strips four new private temporary birth/pending/retry/recovery fields before admission, so authored records cannot supply recovery provenance. Existing admission/claim/scheduler checks remain; actual birth is issued only after original allocation.",
+      "raw_signature": "c, root, r",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 554,
+        "end_line": 601,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "admit",
+        "arguments": "c, root, r",
+        "body_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+        "function_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e"
+      },
+      "body_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+      "function_sha256": "6aeeaa7fd5d11b2b5dde0b161de76e2013d1010296f488e9fdd8150a0e8c885e",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "finish_job",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "MODIFIED_EXISTING_PRIVATE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "After original publication/terminal outcome, only records pending temporary cleanup if original release fails and trusted original birth exists. It preserves scientific terminal outcome/reason/finished and does not backfill old rows or retag retained/released resources.",
+      "raw_signature": "c, jid, r, state, reason, pid",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 990,
+        "end_line": 1012,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "finish_job",
+        "arguments": "c, jid, r, state, reason, pid",
+        "body_sha256": "e745a72fef195d2d6ae2f29bd140ec4da99328a72b04272f8e615fc4221669fd",
+        "function_sha256": "e745a72fef195d2d6ae2f29bd140ec4da99328a72b04272f8e615fc4221669fd"
+      },
+      "body_sha256": "e745a72fef195d2d6ae2f29bd140ec4da99328a72b04272f8e615fc4221669fd",
+      "function_sha256": "e745a72fef195d2d6ae2f29bd140ec4da99328a72b04272f8e615fc4221669fd",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "launch_job",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "MODIFIED_EXISTING_PRIVATE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Also strips the four private cleanup fields from retained queued input. Captures original allocation birth after actual Resource.allocate and before durable RUNNING/permit; proof failure records birth_scope_unavailable without adding a scientific launch failure or enabling automatic recovery of unproved rows.",
+      "raw_signature": "c, root, row",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1068,
+        "end_line": 1135,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "launch_job",
+        "arguments": "c, root, row",
+        "body_sha256": "3ed8b7b438dcba9ce73ffcc913a53622750f6fabe97ee004ab7ad79415fe754d",
+        "function_sha256": "3ed8b7b438dcba9ce73ffcc913a53622750f6fabe97ee004ab7ad79415fe754d"
+      },
+      "body_sha256": "3ed8b7b438dcba9ce73ffcc913a53622750f6fabe97ee004ab7ad79415fe754d",
+      "function_sha256": "3ed8b7b438dcba9ce73ffcc913a53622750f6fabe97ee004ab7ad79415fe754d",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    },
+    {
+      "owner_symbol": "serve",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "change_kind": "MODIFIED_EXISTING_PRIVATE_FUNCTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "decision": "HOST_ONLY",
+      "reason": "Uses original serve metadata indices and terminal maintenance before the first feasible relevant queued launch with explicit ResourceROOT; no-root and candidate-empty roots do not consume the slot. At mostONE SELECTED candidate consumes the loop budget, including protected results, while multiple empty indexed root lookups are possible. Periodic fallback follows feasible admission opportunities. Completion wallclock+30 controls background retry; original monotonic active opportunity and idle wait remain separate. No one-query, fixed-walltime, autonomous-idle30s or new scheduler guarantee.",
+      "raw_signature": "root",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 1137,
+        "end_line": 1218,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "serve",
+        "arguments": "root",
+        "body_sha256": "a3c7f4bdd4630510a06c108d3d418c033540155aea1ae85aacd8703e648f85fa",
+        "function_sha256": "a3c7f4bdd4630510a06c108d3d418c033540155aea1ae85aacd8703e648f85fa"
+      },
+      "body_sha256": "a3c7f4bdd4630510a06c108d3d418c033540155aea1ae85aacd8703e648f85fa",
+      "function_sha256": "a3c7f4bdd4630510a06c108d3d418c033540155aea1ae85aacd8703e648f85fa",
+      "hash_convention": "Exact full Python function source plus one LF; AST separately retained, not naked suite hash.",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "No new frontend/API ID/registry/service/SDK grant or whole-family ScriptSafe/HostOnly decision. Source-only exact owner lifetime; earlier controls remain per-epoch."
+    }
+  ],
+  "terminal_bf65_recovery_limits": {
+    "max_selected_candidates_per_loop": 1,
+    "empty_root_lookups": "May be multiple; old controls05 did not prove this case. de0 successor inert countercontrol closes D01 sourcecountercase.",
+    "authority": "Original cooperative protected same-owner namespace; existing-only mode=rw holds root/storage/registry identities, may cause normal SQLite WAL/SHM bookkeeping. Not universal hostileABA/mount/SQLiteinternalFD proof.",
+    "timing": "Original SQLite10s waits, filesystem100000scan bound/process lease scans and index construction are separate; process scan has no new fixed PID/wall cap. Completion time.time()+30 background cooldown can be delayed by backward wallclock; relevant feasible prelaunch bypasses cooldown. Original idle wait/60sexit unchanged, no autonomous30s timer.",
+    "result": "Release success is not removal/quota recovery; protected/unknown and original owner retention preserved. Metadata_updated=false CAS does not reverse physical Resource effects.",
+    "evidence": "22+10+3+1+1 old controls retain actual source epochs; de0onecase sourcecountercontrol inert maintenance/science leaves, not final-source runtime suite or quota rescue. Historical0f73 cause and whole workflow/119W remain OPEN."
+  },
+  "terminal_bf65_ResourceManager_dependency": {
+    "path": "core/python/gxtxt_resource_manager.py",
+    "sha256": "b9c27b108142d5bb6a53e128bd1a14edc439be101c40bb77a75e30dd02e0d1f5",
+    "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+    "literal_private_release_signature": "self, resource_id, state='verified_orphan', retention_seconds=None, *, _expected_job=None",
+    "original_default_release": "Default _expected_job=None preserves original release guards and mutation suffix; Safe source-only proof owns precise AST/CLI/facet review.",
+    "CLI_boundary": "Existing8operation IDs unchanged; generic private underscore kwargs refused before ResourceManager constructor, cleanup takes IDs. No newfrontendprivatekeyword grant/RMsidecar.",
+    "unresolved_original_Tcl_guard": {
+      "status": "SOURCE_PREREQUISITE_CLOSED_AT_ACCEPTED70_NO_RUNTIME_ACCEPTANCE",
+      "historical_field_name": "unresolved_original_Tcl_guard retained as metadata field name; current status explicitly CLOSED at source level.",
+      "accepted_original_owner_source": {
+        "path": "core/tcl/resource_management_api_v1.tcl",
+        "sha256": "fc8f764aa022a334e3acf73c12766e92e13e90942c599ed8f4cbde618d474f67",
+        "source_commit": "70b467bfc426d938c5f8578feea0d92fbb020663"
+      },
+      "accepted_required_helper": {
+        "path": "core/python/gxtxt_resource_manager.py",
+        "sha256": "b9c27b108142d5bb6a53e128bd1a14edc439be101c40bb77a75e30dd02e0d1f5",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3"
+      },
+      "historical_open_request": {
+        "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/terminal_bf65_metadata01/SOURCE_MERGE_REFRESH_REQUEST.json",
+        "sha256": "517fa63ad0462c54bb488b4c4f9e21460dbed762db5a6e91887a0b7b40cee445"
+      },
+      "source_qualification": "Only accepted owner fixed expected-helper literal plus SQLite-attribution comment; exact inverse tofe5, original guards/algorithms/signatures retained. Static defaultRelease/CLI compatibility proof, no current boundedimport/runtime success or old493d evidence promotion."
+    }
+  },
+  "historical_current_references_before_terminal_bf65": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "b49af7f17df1698b2aceb6471669bad61b9a501e9a757b386bd90a2b6cc3d65e",
+    "references": [
+      {
+        "pointer": "/operations/0/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 62,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_version": "EXACT_COMMITTED_SOURCE",
+          "base_commit": "41775bfd24a1b10c9a8bdd8f9c184bb16610d7dc",
+          "symbol": "read_policy_root",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca"
+        }
+      },
+      {
+        "pointer": "/operations/1/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1250,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab"
+        }
+      },
+      {
+        "pointer": "/operations/1/source_evidence/0",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1377,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+          "source_context_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 871,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 871,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        if args.operation=='run_log_read':result=log_read(session,run_id,result,*args.args[2:])",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      },
+      {
+        "pointer": "/operations/2/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1250,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab"
+        }
+      },
+      {
+        "pointer": "/operations/2/source_evidence/0",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1385,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_text": "    elif args.operation=='configure':",
+          "source_context_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 879,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "    elif args.operation=='configure':",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 879,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "    elif args.operation=='configure':",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      },
+      {
+        "pointer": "/operations/2/source_evidence/1",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1393,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+          "source_context_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "previous_citation": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/python/gxtxt_job_supervisor.py",
+            "line": 887,
+            "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+            "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/python/gxtxt_job_supervisor.py",
+              "line": 887,
+              "sha256": "c04b20d9f4dc71214fd95369c7d4dcf9cb65648b3b62337505596911181e851f",
+              "source_text": "        c.execute('UPDATE settings SET value=? WHERE id=1',(json.dumps(p),));result=p",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/0/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 551,
+          "end_line": 552,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_accept",
+          "arguments": "c, row, job_id",
+          "body_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754",
+          "function_sha256": "208f87c051ea82b62777825e0db59e0fdaa635fe214a3f093f66c8ed195f3754"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/1/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 268,
+          "end_line": 274,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_authority",
+          "arguments": "c, key, owner_text, scope, epoch",
+          "body_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325",
+          "function_sha256": "0af7e1c524881fb7fead182a87b2067c76544fa9ed79c51ae697131ad5dea325"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/2/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 400,
+          "end_line": 416,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_binding",
+          "arguments": "raw, root",
+          "body_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc",
+          "function_sha256": "48893683e31a7180198601cbbe1e8a6383911542e71fd87d1407993f39fd40dc"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/3/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 534,
+          "end_line": 549,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_claim",
+          "arguments": "c, root, r, prepared_parameters=None",
+          "body_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c",
+          "function_sha256": "253dbba7911857d919feb0cee0ccf5e387efcb2bc220b6e094401a1d55f39c7c"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/4/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 213,
+          "end_line": 218,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_dict",
+          "arguments": "raw",
+          "body_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea",
+          "function_sha256": "7b660905a1833a9518c45f47deb5cae4037741c746e810fea1b0e4f5653f28ea"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/5/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 239,
+          "end_line": 249,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_owner",
+          "arguments": "raw",
+          "body_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4",
+          "function_sha256": "693558950bd21c99057f8804e04ce7469d56fd1df656d5b12a91fe713e4872e4"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/6/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 258,
+          "end_line": 266,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_owner_payload",
+          "arguments": "request, root, *, epoch=False, lookup=False",
+          "body_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4",
+          "function_sha256": "4f178be6cd4894332afc5e2dfa899c6c118bf743fc730be9c340ee80812c39c4"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/7/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 251,
+          "end_line": 256,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_owner_session",
+          "arguments": "owner",
+          "body_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603",
+          "function_sha256": "2fcb32454f34bc1081d18868d66b6958be6877062a2972a2af22bdaea06a4603"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/8/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 497,
+          "end_line": 498,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_parameters_digest",
+          "arguments": "parameters",
+          "body_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7",
+          "function_sha256": "040e77f8d2d3074d402df18e43f1e1e2110210fcca823b7f077b48310a2beee7"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/9/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 427,
+          "end_line": 433,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_payload",
+          "arguments": "request, root",
+          "body_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90",
+          "function_sha256": "29fe78b53d2b363dcef754cc3aebc631b840b0f392da9e0f06a270ace3fe5f90"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/10/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 500,
+          "end_line": 532,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_prepared_parameters",
+          "arguments": "root, r",
+          "body_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e",
+          "function_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/11/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 435,
+          "end_line": 441,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_receipt",
+          "arguments": "c, row",
+          "body_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b",
+          "function_sha256": "c99ec847447039326cd4ff1a08c71f32d1504fddb9937b622a249187663d580b"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/12/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 204,
+          "end_line": 211,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_schema",
+          "arguments": "c",
+          "body_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225",
+          "function_sha256": "a8c09c5526837890e21d5f22c5a01769d2e9dbe4e77aa633a93598fcfa176225"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/13/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 220,
+          "end_line": 227,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_scope",
+          "arguments": "root",
+          "body_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406",
+          "function_sha256": "8c82b0488e7b23ec5f2b50514c556100d220ff5b4384344596631cf64d536406"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/14/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 229,
+          "end_line": 237,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_scope_input",
+          "arguments": "raw",
+          "body_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd",
+          "function_sha256": "7e226f9a588b22b100defbc2ca2670f4e7cd376ba38be423fa5ec8c115c114dd"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/15/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 418,
+          "end_line": 425,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "_admission_session_current",
+          "arguments": "binding",
+          "body_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453",
+          "function_sha256": "b6cae34c5292297e44129bb299e83c094d7c4e7fae67360efd76f98532bdc453"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/16/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 443,
+          "end_line": 464,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_begin",
+          "arguments": "c, root, request",
+          "body_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1",
+          "function_sha256": "1741bb0a188e749fefd7431168ba01380ce24e63fcfd1418751b6159d91a1cb1"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/17/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 330,
+          "end_line": 343,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_lookup",
+          "arguments": "c, root, request",
+          "body_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa",
+          "function_sha256": "92347cd364171d869e0e16aa80ebd6ecc079c88bfc7f0bfb566daf2af4fd32aa"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/18/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 276,
+          "end_line": 293,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_owner_open",
+          "arguments": "c, root, request",
+          "body_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51",
+          "function_sha256": "e330e82fa0bb089ee0c261f9dbab8ffe1715bb6406b1f329d83b21fe30b6ed51"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/19/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 295,
+          "end_line": 328,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_recover",
+          "arguments": "c, root, request, *, cancel=False",
+          "body_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313",
+          "function_sha256": "d3282262802cc396dc8c45589d32e4f012503247734f087cdd6aadfd1bb29313"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/20/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 466,
+          "end_line": 495,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_resolve",
+          "arguments": "c, root, request, *, close=False, cancel=False, handled_job_id=None",
+          "body_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda",
+          "function_sha256": "fe5b711341aa5840cd9664264d68c71973a5caa9b5498ee839556572531e1dda"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/21/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 345,
+          "end_line": 398,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_wait",
+          "arguments": "c, root, request, job_id, seconds",
+          "body_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193",
+          "function_sha256": "9c240b82189186539f7151d40a6ac55a794db18888a83669f1eb656b6f4a2193"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/22/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 358,
+          "end_line": 371,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_wait.observe",
+          "arguments": "",
+          "body_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8",
+          "function_sha256": "1ed1e3de59d3e3018654a1f1d4891a1e6f97970886e836f1c7a7bbf511b997a8"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/23/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 355,
+          "end_line": 357,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admission_wait.scope_current",
+          "arguments": "",
+          "body_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a",
+          "function_sha256": "5f4f1ee4995e20daf8662ccaf995310fe0271a9acb13b1564446245f31015b7a"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/24/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 554,
+          "end_line": 598,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "admit",
+          "arguments": "c, root, r",
+          "body_sha256": "77c9a6944deaa542d036b16c8bf664054c2e31a303211a32769315804af8eaa1",
+          "function_sha256": "77c9a6944deaa542d036b16c8bf664054c2e31a303211a32769315804af8eaa1"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/25/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 41,
+          "end_line": 60,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "connect",
+          "arguments": "root, *, existing_only=False, expected_scope=None, initialize=True",
+          "body_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f",
+          "function_sha256": "c47ea2865af28e5131cae4285b21d62ae9e34b6709f5acd8f728ae41708b866f"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/26/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1250,
+          "end_line": 1395,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "main",
+          "arguments": "",
+          "body_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d",
+          "function_sha256": "1d7a70b2d1a35c5c0eb333f7bafcdb47f6b5cfb1cddaaa0485d53eced338655d"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/27/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 1156,
+          "end_line": 1166,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "read_request",
+          "arguments": "",
+          "body_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511",
+          "function_sha256": "6d77dc556679601a958f34ef0745831f8daca4d366fde21fe7479ae77adeb511"
+        }
+      },
+      {
+        "pointer": "/b348_private_source_facets/28/source",
+        "historical_object": {
+          "path": "core/python/gxtxt_job_supervisor.py",
+          "line": 193,
+          "end_line": 200,
+          "sha256": "5781cfaafe3bc4fd5ad638022e98ff7543972e368db06f0fcada9c46cfc4ffab",
+          "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+          "symbol": "status",
+          "arguments": "row",
+          "body_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5",
+          "function_sha256": "81fc77f3aad984a82752c7233fca1b13fb1170e80a84a69621d8532e7efd4ec5"
+        }
+      }
+    ]
+  },
+  "historical_source_guard_prerequisite_before_accepted70": {
+    "classification": "ARCHIVED_BF65_SOURCE_DIAGNOSIS_NOT_CURRENT_COMPATIBILITY",
+    "guard_object": {
+      "status": "SOURCE_MERGE_DEPENDENCY_OPEN_NOT_COMPATIBLE",
+      "request": {
+        "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/terminal_bf65_metadata01/SOURCE_MERGE_REFRESH_REQUEST.json",
+        "sha256": "517fa63ad0462c54bb488b4c4f9e21460dbed762db5a6e91887a0b7b40cee445"
+      },
+      "reason": "Actualbf65 ResourceManager b9c2 differs from unchangedfe5 bootstrap required493d; sourceidentity check refuses before compile/markers/CLI. No bypass/blindguardrehash by metadata author."
+    },
+    "current_source_qualification": "Actual committedbf65 Supervisor8955 after exact current-function/literal review. Terminal recovery sixnew/fourchanged ownerfacets are separately source-qualified; all old b348/privateclassification/runtime epochs remain distinct. No current boundedResource compatibility while Tcl493d pin differs from actualRMb9c2."
+  },
+  "historical_application_named_seal_facet_before_p006_extraction": {
+    "classification": "HISTORICAL_SOURCE_EVIDENCE_NOT_CURRENT_IDENTITY_RULE",
+    "facet": {
+      "owner_symbol": "_admission_prepared_parameters",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Uses the ORIGINAL image materializer verifier for only the closed SII source-files to sealed-snapshot transition before the write lock. Original aliases/bytes/SHA/guard and fresh run directory must match; no decoder, provider algorithm or replacement capture is run by this check.",
+      "raw_signature": "root, r",
+      "source": {
+        "path": "core/python/gxtxt_job_supervisor.py",
+        "line": 500,
+        "end_line": 532,
+        "sha256": "8955e9acfccef0c6f70fbdd25e3d683a7338c130deb6a7f9d093e07ad2a8c479",
+        "source_commit": "bf65c37b79b2251532a6a787e0a996487181f6b3",
+        "symbol": "_admission_prepared_parameters",
+        "arguments": "root, r",
+        "body_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e",
+        "function_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e"
+      },
+      "body_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e",
+      "function_sha256": "b7d3e5c3a99397e923a19967d8633d587b5de2f39bbe436408f521bfbd5cb91e",
+      "hash_convention": "Exact full Python source function+LF; AST separately retained",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    }
+  }
+}

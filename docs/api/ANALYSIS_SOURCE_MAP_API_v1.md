@@ -48,6 +48,16 @@ dynamic=1
 
 `dynamic=1` allows the user to add/remove additional source rows from the framework-owned Analysis GUI.
 
+For fixed maps (`dynamic=0`), restoring an existing Session or refreshing a module
+after an update preserves every saved source row and appends any declared source
+ID that is missing. New rows have an empty Dataset selection, even if the updated
+descriptor supplies a `dataset_id` default. The user must bind them explicitly;
+no Dataset identity or prepared source revision is inferred. Existing bindings,
+extra saved aliases, row order and configuration remain unchanged. A renamed
+source ID is treated as a new empty row; the old saved row is retained for review.
+This reconciliation does not restore intentionally removed rows in dynamic maps.
+Fresh maps retain their ordinary descriptor defaults and legacy primary fallback.
+
 If `[analysis_sources]` is absent, the module remains a historical single-dataset module and the existing `dataset_id` path is unchanged.
 
 ---
@@ -89,10 +99,14 @@ A dynamically added source with no matching `[analysis_source.<id>]` section acc
 For an opted-in analysis module the Analysis panel contains a framework-generated table:
 
 ```text
-Source ID       Dataset ID
-primary         2d21-consensus
-uncertainty     2d21-uncertainty
-stats           2d21-stats
+Source ID: primary       Namespace: module/curve.replicate_analysis
+Dataset ID: 2d21-consensus
+
+Source ID: uncertainty   Namespace: base
+Dataset ID: 2d21-uncertainty
+
+Source ID: stats         Namespace: module/analysis.statistics.grouped
+Dataset ID: 2d21-stats
 ```
 
 When `dynamic=1`, the table exposes `+ Add source` and `Remove` controls.
@@ -100,6 +114,23 @@ When `dynamic=1`, the table exposes `+ Add source` and `Remove` controls.
 The module must not implement its own source-selection GUI.
 
 Dataset selectors show only canonical Dataset API entries from the current session. A dataset configured in the acquisition/import page becomes selectable only after it has actually been imported and registered.
+
+Each source row has an independent Namespace selector. Its Dataset list is the
+exact selected namespace (not its descendants) intersected with that source's
+accepted contracts, using the existing read-only Catalog projection. Pending
+acquisition entries are excluded. Changing a namespace clears only that row's
+incompatible selected Dataset; it does not select a replacement or change the
+Session Current namespace. Saved source maps still persist only canonical
+Dataset IDs. When reopened, the selected Dataset's actual namespace is resolved
+from the Catalog; a missing or incompatible saved ID is preserved for review,
+never silently retargeted. A namespace filter without a selected Dataset is
+transient UI state. Catalog changes refresh the choices. Read access across
+namespaces does not grant publication or mutation rights.
+
+The shared UI uses a compact Source ID / Namespace row and a full-width Dataset
+ID row. At narrower widths the Namespace selector also occupies its own
+full-width row. Help and optional script declarations wrap independently of
+the selectors. No change to Manifest or runtime source-map contracts.
 
 ---
 
@@ -441,6 +472,8 @@ See `ANALYSIS_SOURCE_METADATA_RUNTIME_v1.md`.
 
 ## Source reassignment and stable input bindings (0.9.7.12)
 
+A module with an Analysis Source Map may set `runtime_identity=variable_id` in a `[binding.<role>]` declaration. The runtime then receives `source_id.variable_id`. The GUI continues to display canonical names. An explicit selection keeps its saved Dataset-scoped identity. Auto uses the sole enabled Variable with the declared `semantic_role` on the binding's `source` (default `primary`). Ambiguous roles require an explicit selection. A targeted Analysis caller supplies the qualified stable ID for these roles. Existing bindings default to the canonical-name runtime format.
+
 Changing a logical source such as `primary` to another Dataset does not
 carry its old dataset-scoped `variable_id` into the replacement Dataset.
 Base Standard Module bindings persist `source_id|dataset_id|variable_id`
@@ -466,3 +499,17 @@ meta = gxtxt_analysis_source_dataset_metadata(runtime_cfg, source_id);
 ```
 
 Dataset Metadata keys remain exact strings rather than Octave field names.
+
+ 
+### Guarding dynamically selected source revisions (P012 local extension)
+
+A Standard Analysis module may opt in with `require_source_revision=1` in
+its `[analysis_sources]` descriptor section. The existing per-role flag
+remains supported. The map-wide flag captures revision tokens for every
+nonempty selected source, including dynamically added roles, under the same
+Dataset Authority lease used for the metadata projection. Runtime fields
+`analysis_source.<role>.revision_base64` contain opaque tokens. This is a
+read-side preparation feature; consumers must pass all relevant decoded
+tokens to guarded Publication API v2. It grants no mutation authority and
+does not persist any revision token in the Manifest. Modules without the
+opt-in retain their previous behavior.

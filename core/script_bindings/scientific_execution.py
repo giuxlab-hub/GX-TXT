@@ -5,6 +5,8 @@ COMMANDS={
  'core_capabilities':('::GX::scientificExecutionCoreCapabilities',[]),
  'node_list':('::GX::scientificExecutionNodeList',[]),
  'node_inspect':('::GX::scientificExecutionNodeInspect',['node_id']),
+ 'profiles':('::GX::scientificExecutionProfiles',['node_id']),
+ 'resolve_profile':('::GX::scientificExecutionResolveProfile',['node_id','name_or_id']),
  'destination':('::GX::scientificExecutionDestination',['destination']),
  'discover':('::GX::scientificExecutionDiscover',[]),
  'describe':('::GX::scientificExecutionDescribe',['provider_id']),
@@ -82,10 +84,31 @@ def invoke(host,operation,args):
  if operation not in COMMANDS or (len(args)!=len(COMMANDS[operation][1]) and not (operation=='log' and len(args)==3)):
   raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','Invalid scientific execution operation arguments')
  host.call('::GX::scientificExecutionRegisterBuiltins')
+ # Native task source/Module authority is shared by all Script Bridge languages
+ # and the generic C++ frontend. Generic Scientific operations cannot bypass the
+ # native owner simply by spelling a lower-level provider/Job operation.
+ if operation=='prepare' and str(args[0]).startswith('native.'):
+  provider=str(args[0]);parts=provider[len('native.'):].rsplit('.',1)
+  if len(parts)!=2 or not host.module_id or parts[0]!=host.module_id:
+   raise BridgeError('GXTXT:ScriptBridge:Ownership','Native provider belongs to another Viewer module')
+  return str(host.call('::GX::nativeJobPrepare',host.module_id,parts[1],args[1],args[3],args[2]))
+ if operation=='submit':
+  token=str(args[0]);tcl=host.tcl
+  if token.startswith('scientific-prepare#'):
+   native=bool(int(tcl.call('dict','exists',tcl.call('set','::GX::ScientificExecution::prepared'),token,'request','native_owner')))
+  elif token.startswith('remote-prepare#'):
+   native=bool(int(tcl.call('dict','exists',tcl.call('set','::GX::ScientificExecution::remotePrepared'),token,'native_identity','module_id')))
+  else:native=False
+  if native:return host.normalize(receipt(host,host.call('::GX::nativeJobSubmitOwned',host.module_id,token)))
+ if operation in {'status','reconnect','cancel','log','outputs','read_output','read_records','freeze_resource','import_results'}:
+  status=host.as_dict(host.call('::GX::scientificExecutionStatus',args[0]))
+  if str(status.get('provider_id','')).startswith('native.'):
+   if not host.module_id:raise BridgeError('GXTXT:ScriptBridge:Ownership','Native Job requires its installed Viewer module context')
+   host.call('::GX::_nativeJobOwned',args[0],host.module_id)
  if operation=='circuit_sweep_submit' and (not isinstance(args[-1],dict) or set(args[-1])-{'workers','fail_fast','run_id'}):
   raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','Script sweep options require a data dictionary; Tcl progress callbacks are not admitted')
  raw=host.call(COMMANDS[operation][0],*args)
- if operation=='node_list':return [host.normalize(host.as_dict(v)) for v in host.as_list(raw)]
+ if operation in ('node_list','profiles'):return [host.normalize(host.as_dict(v)) for v in host.as_list(raw)]
  if operation=='node_inspect':
   result=host.as_dict(raw)
   providers=[]

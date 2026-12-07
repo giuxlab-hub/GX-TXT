@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Non-destructive raster compositor for Plot Annotation API v1."""
 from __future__ import annotations
-import argparse, json, math, os, subprocess
+import argparse, base64, io, json, math, os, subprocess
 from PIL import Image, ImageColor, ImageDraw, ImageFont
 
 
@@ -126,6 +126,85 @@ def text_origin(draw, pos, text, font, halign, valign, stroke_width=0):
     return x,y,tw,th
 
 
+def clipped_ellipse(draw, box, fill, stroke, width, viewport):
+    """Clip extreme finite ellipses before raster work, not just allocation.
+
+    Pillow's ordinary ellipse path walks the complete bounding-box height.
+    A small visible viewport must not traverse millions of off-canvas rows.
+    The same original painter computes only intersecting ellipse scanlines.
+    """
+    x1, y1, x2, y2 = box
+    cx, cy = x1 / 2 + x2 / 2, y1 / 2 + y2 / 2
+    rx, ry = x2 / 2 - x1 / 2, y2 / 2 - y1 / 2
+    vw, vh = viewport
+
+    def span(y, radius_x, radius_y):
+        if radius_x < 0 or radius_y < 0:
+            return None
+        if radius_y == 0:
+            if y != cy:
+                return None
+            extent = radius_x
+        else:
+            ny = (y - cy) / radius_y
+            if abs(ny) > 1:
+                return None
+            extent = radius_x * math.sqrt(max(0, (1 - ny) * (1 + ny)))
+        left, right = cx - extent, cx + extent
+        if left > vw - 1 or right < 0:
+            return None
+        return max(0, math.ceil(left)), min(vw - 1, math.floor(right))
+
+    def line(y, left, right, ink):
+        if ink is not None and left <= right:
+            draw.line([(left, y), (right, y)], fill=ink, width=1)
+
+    top, bottom = max(0, math.ceil(y1)), min(vh - 1, math.floor(y2))
+    for y in range(top, bottom + 1):
+        outer = span(y, rx, ry)
+        if outer is None:
+            continue
+        left, right = outer
+        line(y, left, right, fill)
+        if stroke is not None:
+            inner = span(y, rx - width, ry - width)
+            if inner is None:
+                line(y, left, right, stroke)
+            else:
+                line(y, left, min(right, inner[0] - 1), stroke)
+                line(y, max(left, inner[1] + 1), right, stroke)
+
+
+def shape_paint(draw, typ, box, fill, stroke=None, width=1, viewport=None):
+    """Shared original shape painter for export and the Tk alpha fill photo."""
+    if typ == "rectangle":
+        draw.rectangle(box, fill=fill, outline=stroke, width=width)
+    elif typ == "ellipse":
+        if viewport is not None and max(abs(v) for v in box) > max(4096, 8 * max(viewport)):
+            clipped_ellipse(draw, box, fill, stroke, width, viewport)
+        else:
+            draw.ellipse(box, fill=fill, outline=stroke, width=width)
+    else:
+        raise ValueError("Expected rectangle or ellipse")
+
+
+def fill_preview(arguments):
+    typ, width, height, x1, y1, x2, y2, fill, opacity = arguments
+    width, height = int(width), int(height)
+    coordinates = [float(v) for v in (x1, y1, x2, y2)]
+    opacity = float(opacity)
+    if width < 1 or height < 1 or not all(math.isfinite(v) for v in coordinates + [opacity]):
+        raise ValueError("Invalid annotation fill raster geometry")
+    # The original canvas owner clips this disposable raster to its visible
+    # image/viewport. Original normalized coordinates stay in the model/JSON.
+    image = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    alpha = int(max(0, min(255, round(opacity * 255))))
+    shape_paint(ImageDraw.Draw(image, "RGBA"), typ, coordinates, color(fill, "#FFFFFF", alpha), viewport=(width, height))
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return base64.b64encode(buffer.getvalue()).decode("ascii")
+
+
 def render(base_path, json_path, out_path, dpi_override=None):
     original = Image.open(base_path)
     preserve_alpha = "A" in original.getbands() or "transparency" in original.info
@@ -139,12 +218,13 @@ def render(base_path, json_path, out_path, dpi_override=None):
     dpi = int(dpi_override or (doc.get("canvas") or {}).get("dpi") or 200)
     objects = sorted((o for o in doc.get("objects", []) if isinstance(o,dict)), key=lambda o: float(o.get("z_index",0) or 0))
     layer = Image.new("RGBA", base.size, (0,0,0,0))
-    draw = ImageDraw.Draw(layer, "RGBA")
     for obj in objects:
         if not truth(obj.get("visible"), True):
             continue
         if obj.get("space", "figure_norm") != "figure_norm":
             continue
+        object_layer = Image.new("RGBA", base.size, (0,0,0,0))
+        draw = ImageDraw.Draw(object_layer, "RGBA")
         typ = obj.get("type")
         stroke = color(obj.get("stroke") or obj.get("color") or "#000000")
         sw = width_px(obj, dpi)
@@ -158,8 +238,7 @@ def render(base_path, json_path, out_path, dpi_override=None):
             box=[min(p1[0],p2[0]),min(p1[1],p2[1]),max(p1[0],p2[0]),max(p1[1],p2[1])]
             op = int(max(0,min(255,round(float(obj.get("fill_opacity",0) or 0)*255))))
             fill = color(obj.get("fill"), "#FFFFFF", op) if op else None
-            if typ == "rectangle": draw.rectangle(box, fill=fill, outline=stroke, width=sw)
-            else: draw.ellipse(box, fill=fill, outline=stroke, width=sw)
+            shape_paint(draw, typ, box, fill, stroke, sw, (w, h))
         elif typ == "text":
             pos=xy(obj,"x","y",w,h)
             txt=str(obj.get("text", ""))
@@ -182,7 +261,10 @@ def render(base_path, json_path, out_path, dpi_override=None):
                 txtim=Image.new("RGBA",(twi,thi),(0,0,0,0)); td=ImageDraw.Draw(txtim,"RGBA")
                 td.multiline_text((pad,pad),txt,font=font,fill=fg,spacing=2)
                 rot=txtim.rotate(-rotation,expand=True,resample=Image.Resampling.BICUBIC)
-                layer.alpha_composite(rot,(int(round(pos[0]-rot.width/2)),int(round(pos[1]-rot.height/2))))
+                object_layer.alpha_composite(rot,(int(round(pos[0]-rot.width/2)),int(round(pos[1]-rot.height/2))))
+        # Source-over each object in its declared z order. A translucent fill
+        # must reveal earlier annotations as well as the original base image.
+        layer.alpha_composite(object_layer)
     out=Image.alpha_composite(base,layer)
     if not preserve_alpha:
         out=out.convert("RGB")
@@ -192,6 +274,16 @@ def render(base_path, json_path, out_path, dpi_override=None):
 
 def main():
     ap=argparse.ArgumentParser()
-    ap.add_argument("--base",required=True); ap.add_argument("--annotations",required=True); ap.add_argument("--output",required=True); ap.add_argument("--dpi",type=int)
-    a=ap.parse_args(); render(a.base,a.annotations,a.output,a.dpi); print(a.output)
+    ap.add_argument("--base"); ap.add_argument("--annotations"); ap.add_argument("--output"); ap.add_argument("--dpi",type=int)
+    ap.add_argument("--fill-preview", nargs=9, metavar="VALUE")
+    a=ap.parse_args()
+    if a.fill_preview is not None:
+        if a.base or a.annotations or a.output or a.dpi is not None:
+            ap.error("Fill preview and full export arguments are separate")
+        print(fill_preview(a.fill_preview))
+    else:
+        if not (a.base and a.annotations and a.output):
+            ap.error("Export requires --base, --annotations and --output")
+        render(a.base,a.annotations,a.output,a.dpi)
+        print(a.output)
 if __name__ == "__main__": main()

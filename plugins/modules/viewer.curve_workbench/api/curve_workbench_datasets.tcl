@@ -61,7 +61,8 @@ proc ::GX::CurveWorkbench::_sketchContent {w {all 0}} {
         foreach definition $defs {
             set key [expr {$kind eq "object"&&[llength $defs]==1?$id:"${id}_${kind}_${index}_[incr part]"}]
             dict set objects $key [dict create name [dict get $record name] definition $definition units [_coordinateUnits $record] provenance [dict create source_dataset [dict get $record source] source_object $id selection $member operations [dict get $record operations]]]
-            dict set objects $key metadata [dict merge [::GX::datasetPublicationV2DictDefault $record sketch_metadata {}] [::GX::datasetPublicationV2DictDefault $record sketch_attributes {}]]
+            set imported [::GX::datasetPublicationV2DictDefault $record sketch_import {}]
+            dict set objects $key metadata [dict merge [::GX::datasetPublicationV2DictDefault $imported metadata {}] [::GX::datasetPublicationV2DictDefault $record sketch_attributes {}]]
             # These fields project the current record, never inherited import
             # metadata. A later declaration may have retired the old snapshot.
             foreach field {gx.coordinate_relations gx.coordinate_conversions gx.coordinate_assumptions gx.coordinate_snapshot gx.coordinate_variables} {dict unset objects $key metadata $field}
@@ -69,7 +70,11 @@ proc ::GX::CurveWorkbench::_sketchContent {w {all 0}} {
             foreach {field stored} {coordinate_conversions gx.coordinate_conversions source_assumed_units gx.coordinate_assumptions} {if {[dict exists $record $field]} {dict set objects $key metadata $stored [dict get $record $field]}}
             set snapshot [dict get [_coordinateContext $w $id] context]
             if {$snapshot ne {}} {dict set objects $key metadata gx.coordinate_snapshot $snapshot;dict set objects $key metadata gx.coordinate_variables [list [_coordinateSnapshotVariable $record x] [_coordinateSnapshotVariable $record y]]}
-            if {[dict exists $record sketch_provenance]} {dict set objects $key provenance origin [dict get $record sketch_provenance]}
+            if {[dict exists $imported provenance]} {
+                dict set objects $key provenance origin [dict get $imported provenance]
+            } elseif {[dict exists $record sketch_provenance]} {
+                dict set objects $key provenance origin [dict get $record sketch_provenance]
+            }
             if {[dict exists $record coordinate_frame_origins]} {dict set objects $key provenance coordinate_frame_origins [dict get $record coordinate_frame_origins]}
             lappend included $key
             if {[dict exists $record sketch_definition]} {lappend extracted [dict create source $id native $native kind $kind index $index key $key]}
@@ -131,6 +136,25 @@ proc ::GX::CurveWorkbench::_datasetCommit {w} {
     set st($w,status) "Committed Sketch Dataset $id."
     return $receipt
 }
+proc ::GX::CurveWorkbench::_datasetImportAttributes {scene native metadata} {
+    # Coordinate packets belong to the typed coordinate frame, not to Native2D
+    # identity. Keep other legal Sketch metadata even when it is not a native
+    # namespaced attribute. Only Native2D decides what it can project.
+    set attributes {};set retained {}
+    dict for {key value} [dict remove $metadata gx.coordinate_relations gx.coordinate_conversions gx.coordinate_assumptions gx.coordinate_snapshot gx.coordinate_variables] {
+        if {$key eq {gx.name}} {
+            # The Sketch object's name field owns the visible Native2D name.
+            dict set retained $key $value
+        } elseif {[catch {::GX::Native2D::core identity_attribute $scene $native $key $value} reason options]} {
+            if {$reason ne {invalid input}} {return -options $options $reason}
+            dict set retained $key $value
+        } else {
+            dict set attributes $key $value
+        }
+    }
+    return [list $attributes $retained]
+}
+
 proc ::GX::CurveWorkbench::_datasetImportApply {w id} {
     variable st
     set sketch [::GX::sketchDatasetRead [_session] $id]
@@ -179,19 +203,26 @@ proc ::GX::CurveWorkbench::_datasetImportApply {w id} {
     foreach key [dict keys [dict get $sketch objects]] {
         if {[regexp {^curve([0-9]+)$} $key -> ordinal] && $ordinal>$st($w,next)} {set st($w,next) $ordinal}
     }
+    set sourceIds [::GX::datasetFilePublicationSourceIds [::GX::datasetField $id source_dataset_ids {}]]
     dict for {key object} [dict get $sketch objects] {
         set native [::GX::Native2D::core sketch_create $st($w,scene) [dict get $object definition] 257]
         set record [_newRecord $w [dict get $object name] [_sketchSamples $w $native] {} x y {} {} {} {} {} [list [dict create operation import_sketch dataset $id object $key]]]
         dict set record id $key
-        dict set record sketch_metadata [::GX::datasetPublicationV2DictDefault $object metadata {}]
-        dict set record sketch_provenance [::GX::datasetPublicationV2DictDefault $object provenance {}]
-        dict set record sketch_provenance source_dataset_ids [::GX::datasetFilePublicationSourceIds [::GX::datasetField $id source_dataset_ids {}]]
         dict set record sketch_units [dict get $object units]
         set record [dict merge $record [dict get $frames $key]]
         if {[llength [lsort -unique [dict get $object units]]]==1&&[lindex [dict get $object units] 0] ne {}} {dict set record working_unit [lindex [dict get $object units] 0]}
         set logical [dict get $record id];dict set mapping $key $logical
         _addRecord $w $record $native
+        set metadata [::GX::datasetPublicationV2DictDefault $object metadata {}]
+        lassign [_datasetImportAttributes $st($w,scene) $native $metadata] attributes retained
+        if {$attributes ne {}} {dict set st($w,curves) $logical sketch_attributes $attributes}
+        set imported {}
+        if {$retained ne {}} {dict set imported metadata $retained}
+        if {[dict exists $object provenance]} {dict set imported provenance [dict get $object provenance]}
+        if {$sourceIds ne {}} {dict set imported source_dataset_ids $sourceIds}
+        if {$imported ne {}} {dict set st($w,curves) $logical sketch_import $imported}
     }
+    _identitySync $w
     set st($w,active) [lindex [dict values $mapping] 0]
     dict for {key record} [dict get $sketch constraints] {
         set spec [dict get $record definition]
@@ -274,7 +305,7 @@ proc ::GX::CurveWorkbench::_sketchSourceLineage {record {depth 0}} {
     dict for {key value} $record {
         if {$key in {source source_dataset source_dataset_id source_dataset_ids}&&$value ne {}} {
             foreach id [::GX::datasetFilePublicationSourceIds $value] {if {![catch {::GX::datasetPublicationV2ValidateId dataset $id}]&&$id ni $result} {lappend result $id}}
-        } elseif {$key in {provenance sketch_provenance origin source_descriptor}} {
+        } elseif {$key in {provenance sketch_provenance sketch_import origin source_descriptor}} {
             foreach id [_sketchSourceLineage $value [expr {$depth+1}]] {if {$id ni $result} {lappend result $id}}
         } elseif {$key eq "source_identities"} {
             foreach identity $value {if {[dict exists $identity dataset_id]} {set id [dict get $identity dataset_id];if {$id ni $result} {lappend result $id}}}

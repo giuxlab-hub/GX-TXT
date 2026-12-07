@@ -1,5 +1,5 @@
 static int interaction_ids(Tcl_Interp *ip,Tcl_Obj *v,gx2d_id **out,size_t *count){
-    Tcl_Obj **items;int n,i;if(Tcl_ListObjGetElements(ip,v,&n,&items)!=TCL_OK||n>65536)return fail(ip,"Too many exclusions");
+    Tcl_Obj **items;int n,i;if(Tcl_ListObjGetElements(ip,v,&n,&items)!=TCL_OK||n<0||(size_t)n>PTRDIFF_MAX/sizeof(gx2d_id))return fail(ip,"Object ID list exceeds representable capacity");
     gx2d_id *ids=(gx2d_id *)malloc((n?n:1)*sizeof(*ids));if(!ids)return fail(ip,"Out of memory");
     for(i=0;i<n;++i)if(object_id(ip,items[i],&ids[i])!=TCL_OK){free(ids);return TCL_ERROR;}*out=ids;*count=n;return TCL_OK;
 }

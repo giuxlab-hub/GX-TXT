@@ -1,6 +1,17 @@
 """Octave Script Bridge registration owned by plot.dataset / PLOT_DATASET_API_v2."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 from gxtxt_script_bridge_server import BridgeError
+import json
+
+
+class CreatedPlotError(BridgeError):
+    """Report the original creation reference when a later Plot operation fails."""
+
+    def __init__(self, ref, stage, reason):
+        super().__init__("GXTXT:ScriptBridge:RemoteError",
+                         f"Plot {ref['plot_id']} failed during {stage}: {reason}")
+        self.created_plot = ref
+        self.plot_stage = stage
 
 
 def _mapping(host, value):
@@ -18,6 +29,16 @@ def _plot_spec(host, value):
     for key in ("defaults", "output", "config"):
         if key in spec:
             spec[key] = _mapping(host, spec[key])
+    if "axes" in spec:
+        spec["axes"] = {key: _mapping(host, axis)
+                        for key, axis in _mapping(host, spec["axes"]).items()}
+    if "native_presentation" in spec:
+        # The original Workspace codec declares nested level scales, panel
+        # projections and literal source settings. Reuse that value owner;
+        # never guess whether arbitrary source text is another Tcl dict.
+        typed = host.call("::GX::nativeWorkspaceEncode", ["named", "plot_native_presentation"],
+                          spec["native_presentation"])
+        spec["native_presentation"] = json.loads(str(host.call("::GX::nativeWorkspaceJsonEncode", typed)))
     if "style" in spec.get("defaults", {}):
         spec["defaults"]["style"] = _mapping(host, spec["defaults"]["style"])
     if "panels" in spec:
@@ -137,12 +158,26 @@ for _operation in V3_REGISTRATION["operations"].values():
     _operation["result_convention"] = _operation["result_contract"]
 REGISTRATIONS = [REGISTRATION, V3_REGISTRATION]
 
+# Exact original option/default value facade; existing new_spec stays unchanged.
+for _new_spec_registration in (REGISTRATION, V3_REGISTRATION):
+    _new_spec_registration['operations']['newSpec'] = {
+        'name': 'newSpec', 'summary': 'Construct the complete original PlotSpec option/default value',
+        'arguments': [{'name': 'option_value_pairs', 'kind': 'zero or more original flat text option/value arguments', 'required': False}],
+        'argument_convention': 'Original flat option/value text arguments; no arguments uses all original defaults',
+        'result_contract': 'Original newSpec fields through existing _plot_spec and unchanged owner defaults/options/errors; native Octave NUL requires the shared String codec at both endpoints',
+        'transport_profile': 'Original uncapped text remains eligible. Native Octave NUL requires matched shared String codec; targeted codec witness is separate from the older bounded fixture receipts and final coherent composition. Generic C++48KiB/noNUL/node/depth/1MiB limits remain. Original version preflights; no renderer/window/publication.',
+    }
+
 
 def invoke_api(host, api_id, operation, args):
     if api_id == "PLOT_DATASET_API_v2":
         return invoke(host, operation, args)
     host.call("::GX::modulePublicApiActivate", "plot.dataset", "PLOT_DATASET_API_v3")
     prefix = "::GX::PlotDatasetAPIv3::"
+    if operation == "newSpec":
+        if any(not isinstance(value, str) for value in args):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "newSpec option/value arguments must be text")
+        return _plot_spec(host, host.call(prefix + "newSpec", *args))
     if operation == "api_info" and not args:
         return host.as_dict(host.call(prefix + "apiInfo"))
     if operation == "new_spec" and len(args) == 2 and all(isinstance(x, str) for x in args):
@@ -150,9 +185,16 @@ def invoke_api(host, api_id, operation, args):
     if operation == "validate_spec" and len(args) == 1 and isinstance(args[0], dict):
         result = host.call(prefix + "validateSpec", args[0])
         return bool(host.tcl.getboolean(result))
-    if operation == "create_plot" and len(args) in (2, 3) and isinstance(args[0], dict) and args[1] in ("base", "variant") and (len(args) == 2 or isinstance(args[2], str)):
+    if operation == "create_plot":
+        if (len(args) not in (2, 3) or not isinstance(args[0], dict)
+                or args[1] not in ("base", "variant")
+                or (len(args) == 3 and not isinstance(args[2], str))):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"invalid create_plot arguments for {api_id}")
         ref = host.as_dict(host.call(prefix + "createPlotFromSpec", *args))
-        host.persist_manifest("create_plot")
+        try:
+            host.persist_manifest("create_plot")
+        except Exception as error:
+            raise CreatedPlotError(ref, "persist", str(error)) from error
         return ref
     if operation == "upsert_plot" and len(args) == 2 and isinstance(args[0], str) and isinstance(args[1], dict):
         key = f"{host.module_id}:{args[0]}"
@@ -166,7 +208,11 @@ def invoke_api(host, api_id, operation, args):
         return host.normalize(host.call(prefix + command, args[0]))
     if operation in ("interactive_status", "sync_interactive") and len(args) == 1 and isinstance(args[0], str):
         command = {"interactive_status": "interactiveStatus", "sync_interactive": "syncInteractive"}[operation]
-        return host.normalize(host.call(prefix + command, args[0]))
+        result = host.call(prefix + command, args[0])
+        normalized = host.normalize(result)
+        if operation == "sync_interactive" and isinstance(normalized, dict) and "window" in normalized:
+            normalized["window"] = str(host.as_dict(result)["window"])
+        return normalized
     if operation in _V3_PUBLIC:
         command, fields, _result = _V3_PUBLIC[operation]
         required = sum(f[2] if len(f) > 2 else True for f in fields)
@@ -186,7 +232,9 @@ def invoke_api(host, api_id, operation, args):
                 normalized = [host.normalize(item) for item in host.as_list(result)]
             else:
                 normalized = host.normalize(result)
-            if operation in {"apply_spec", "delete_plot", "set_plot_enabled", "set_series_presentation"}:
+            if operation in {"apply_spec", "delete_plot", "set_plot_enabled", "set_series_presentation"} or (
+                operation == "save_spec" and args[1].get("graph_type") == "cartesian_3d"
+            ):
                 host.persist_manifest(operation)
             return normalized
     raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", f"invalid {operation} arguments for PLOT_DATASET_API_v3")
@@ -195,6 +243,10 @@ def invoke_api(host, api_id, operation, args):
 def invoke(host, operation, args):
     host.call("::GX::modulePublicApiActivate", "plot.dataset", "PLOT_DATASET_API_v2")
     prefix = "::GX::PlotDatasetAPIv2::"
+    if operation == "newSpec":
+        if any(not isinstance(value, str) for value in args):
+            raise BridgeError("GXTXT:ScriptBridge:InvalidArguments", "newSpec option/value arguments must be text")
+        return _plot_spec(host, host.call(prefix + "newSpec", *args))
     if operation in _V2_AXIS_PUBLIC:
         command, fields = _V2_AXIS_PUBLIC[operation]
         if len(args) == len(fields) and all(isinstance(value, dict) if field[1] == "struct" else isinstance(value, str) for value, field in zip(args, fields)):

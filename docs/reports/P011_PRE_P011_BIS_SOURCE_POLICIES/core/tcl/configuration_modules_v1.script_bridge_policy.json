@@ -1,0 +1,234 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/configuration_modules_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "commit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation commits host user defaults or current Session overrides, writes configuration/Session manifest state and invokes registered validation/binding owners. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationCommit",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 153,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "6f4360532bb8abbe1e8911048ce554968370cede2b7d6c7833a7d332b88f8784",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "module_discover",
+      "decision": "HOST_ONLY",
+      "reason": "This operation sources the installed Module configuration contribution, registers schemas/validators and attaches global Module-variable traces. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationModuleDiscover",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 14,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "faae77f76ffbbccba7c17687ca054fa354f3e3805a524271da737cafcf1eadfc",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "subscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stores a trusted Tcl callback prefix in the host configuration listener registry. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationSubscribe",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 67,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "1a469a1aa1378552157db60fcde5117147a3772a551d50ebeb815a8aaf0271b8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes a token from the process-local host configuration callback registry. The present API addresses authoritative desktop configuration, trusted callback registration or actual host GUI lifetime rather than immutable worker invocation settings; an ordinary scientific worker grant cannot be treated as unfiltered host administration/callback authority. MAIN must document this exact source-level boundary, preserving shared provider policy for every frontend.",
+      "owner_symbol": "::GX::configurationUnsubscribe",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 72,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "b8715ff6ed8357479a3efd3b0036637acdd55d46614fe0dcc362ec19e9a39daa",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "module_fields",
+      "owner_symbol": "::GX::configurationModuleFields",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing owner purely filters already registered descriptors by exact module_id. The typed adapter accepts a stable logical Module identity and applies the same closed schema-property projection as fields. It does not discover/source new Modules, read current Module values, run validators or invoke structured metadata callbacks; no caller-specific values or Module grant is fabricated.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 7,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "22116d8cd4ebdbefef9659dacf1943e40822fdbbd493e8f5f65e83efe058664a",
+      "owner_script_body_sha256": "37242e611cd8ba03638e9f1eb02674de5201c1a055159e599edcb744d2ea55bc",
+      "guarded_public_alternative": {
+        "api_id": "CONFIGURATION_API_v1",
+        "api_version": 1,
+        "provider_id": "configuration",
+        "operation": "module_fields",
+        "arguments": [
+          {
+            "name": "module_id",
+            "kind": "stable declared identity",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+        "binding_source": {
+          "path": "core/script_bindings/configuration_metadata.py",
+          "line": 21,
+          "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+          "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONFIGURATION_API_v1",
+          "api_version": 1,
+          "provider_id": "configuration",
+          "operation": "module_fields",
+          "arguments": [
+            {
+              "name": "module_id",
+              "kind": "stable declared identity",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed schema IDs/labels/types/scopes/module keys and exact lexical bounds; no configured values/field defaults, callbacks, paths or tokens.",
+          "binding_source": {
+            "path": "core/script_bindings/configuration_metadata.py",
+            "line": 21,
+            "sha256": "7d29de792b6494e65891ba71287b6f5e76d464949c8610daaeabd8424e0a1210",
+            "invoke_body_sha256": "27263d6da352bcfe6abec2aa9b067bf9e822c937f02269412c727e1ca1813601"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "source_evidence": [],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline18/RESULT.json",
+          "sha256": "eb0590b3f75389abc7140258980ecd1c6fb99e2537b8d7c296085609d7b780cd",
+          "qualification": "Actual before absence of three operations in Python and Octave",
+          "retained_client_checks_sha256": {}
+        },
+        {
+          "path": "safe/repaired29/RESULT.json",
+          "sha256": "b8275343e7bd6bbb5713ddab1a950d5a484f6c08248e94a48d3327bcf99964d3",
+          "qualification": "Actual Python/Octave real installed schemas/catalog; private current/default/path/callback omission, exact lexical bounds, persisted shortcut override distinct from declared F5, malformed/raw getter/invoke negatives and unchanged private Configuration file",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "1602041ed6442dbf86c2fd9e07a0cf92bdb140e8afbbf5b43ad060289090d2a2",
+            "octave_checks.m": "c3fe4331d196776b13977c62a789a885696d0339aa05fdcc43570b00f6ee8473"
+          }
+        }
+      ],
+      "task_id": "MAIN-EXPOSURE-0098"
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "resolve",
+      "owner_symbol": "::GX::configurationResolve",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The full raw resolver returns factory default, saved/current user value, current Session Module override and effective value for any registered field, including repeatable-table owner snapshots. It additionally exposes the private interpreter Document Session token and layer-origin state. A current Session alone does not authorize reading unrelated user/private path/node settings or turning this live host/editor layering contract into a frozen worker snapshot. Only schema metadata is exposed here, with no invented value allowlist or equivalence claim.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 80,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "86407c44ceac0ad3c0de0e1851ca7739cbd5b0529e8fd5595ddabd30213b9af3",
+      "owner_script_body_sha256": "21f453f037732b3aeb7230fbc8de6cd0f41c9277a44aa163ed8fbfa39cc1b846",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "line": 109,
+          "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3",
+          "source_text": "        effective $effective origin $origin user_origin $userOrigin effective_origin $effectiveOrigin scopes $scopes session_token [_configurationSessionToken]]"
+        },
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "line": 252,
+          "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3",
+          "source_text": "    return [interactiveDocumentSessionToken]"
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0101"
+    },
+    {
+      "api_id": "CONFIGURATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scoped_value",
+      "owner_symbol": "::GX::configurationScopedValue",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This raw operation first executes the full unfiltered Configuration resolver, then selects the user value or the effective Session value of the supplied field ID. Its Session condition requires only an open Session and does not bind the selected field to a held runtime Module/invocation schema; arbitrary user defaults, private paths/node descriptors and other Module overrides remain selectable. The source scope boundary concerns this entire live value interface, not all Configuration reads or synchronous calls. No broad value getter or fabricated safe field list is registered.",
+      "source": {
+        "path": "core/tcl/configuration_modules_v1.tcl",
+        "line": 111,
+        "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3"
+      },
+      "body_sha256": "e5f99d3bcb7150152531f64c100f7e61f09bfde94d1c48884b245844b1fb01d5",
+      "owner_script_body_sha256": "b8decad347f3b056b9d6edede952f92fad9b23a135235c376d7cf1d6172cc1d5",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "line": 112,
+          "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3",
+          "source_text": "    set value [configurationResolve $id]"
+        },
+        {
+          "path": "core/tcl/configuration_modules_v1.tcl",
+          "line": 113,
+          "sha256": "dbe2f0e2126bd3f1b5fce1f537a9190084f5976a9065cda2cfa99f3107c50fe3",
+          "source_text": "    if {$scope eq \"user\"} {return [dict get $value user]}"
+        }
+      ],
+      "qualification": "Author source review and exact typed projection only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0103"
+    }
+  ]
+}

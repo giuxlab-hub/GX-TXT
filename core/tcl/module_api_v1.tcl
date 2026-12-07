@@ -1,3 +1,4 @@
+# Script Bridge operation policy: module_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # GX-TXT Standard Module API v1
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Giuseppe Lanzani / giux-lab.it
@@ -13,6 +14,8 @@ namespace eval ::GX {
     variable moduleRun
     variable modelCatalog
     variable modelOrder {}
+    variable modelProviderCatalog
+    variable modelProviderOrder {}
     variable datasetRegistry
 }
 
@@ -39,17 +42,95 @@ proc ::GX::descriptorValue {d section key {default ""}} {
     return $default
 }
 
+# Discover inert declarations through the original installed model owner. This
+# projection grants neither manifest/schema admission nor executable authority.
+# In particular, never synthesize a legacy function for a general provider.
+proc ::GX::_modelProviderDeclaration {id path d} {
+    variable scriptDir
+    set record [dict create provider_id $id \
+        provider_version [descriptorValue $d meta version ""] \
+        name [descriptorValue $d meta name $id] descriptor $path \
+        declaration_state unavailable error_code "" mathematical_admission 0]
+    if {[descriptorValue $d mathematical_provider api_version ""] ne "1"} {
+        dict set record error_code ProviderDeclarationVersion
+        return $record
+    }
+    if {[dict get $record provider_version] eq ""} {
+        dict set record error_code ProviderIdentity
+        return $record
+    }
+    set basename [descriptorValue $d mathematical_provider manifest ""]
+    # A companion is a plain file beside model.ini, never an absolute/relative
+    # path, link, callback or Dataset-selected location. Do not read it here:
+    # the bounded admission worker must hold and validate its exact bytes.
+    if {[string length $basename] > 128 ||
+        ![regexp {^[A-Za-z0-9][A-Za-z0-9_.-]*\.json$} $basename]} {
+        dict set record error_code ProviderManifestName
+        return $record
+    }
+    set directory [file dirname $path]
+    set manifest [file join $directory $basename]
+    if {[catch {
+        set installedRoot [file normalize $scriptDir]
+        set modelRoot [file join $installedRoot plugins models]
+        foreach parent [list $installedRoot [file join $installedRoot plugins] $modelRoot $directory] {
+            if {[file type $parent] ne "directory"} { error "Linked or non-directory provider ancestor" }
+        }
+        if {[file dirname [file normalize $directory]] ne $modelRoot} {
+            error "Provider is outside the installed model root"
+        }
+        set plain [expr {[file type $directory] eq "directory" &&
+            [file type $path] eq "file" && [file type $manifest] eq "file"}]
+    }] || !$plain} {
+        dict set record error_code ProviderManifestFile
+        return $record
+    }
+    set operations [descriptorValue $d mathematical_algebra operations {}]
+    if {$operations ne {}} {
+        set ids [split $operations ,]
+        if {[descriptorValue $d mathematical_algebra api_version {}] ne {1} ||
+            [llength $ids]>64 || [llength [lsort -unique $ids]] != [llength $ids]} {
+            dict set record error_code AlgebraDeclaration
+            return $record
+        }
+        foreach name $ids {
+            if {![regexp {^[A-Za-z][A-Za-z0-9_.-]{0,127}$} $name]} {
+                dict set record error_code AlgebraDeclaration
+                return $record
+            }
+        }
+        dict set record algebra_operations $ids
+    }
+    dict set record manifest $manifest
+    dict set record declaration_state discovered
+    return $record
+}
+
+# Trusted-host discovery metadata only; deliberately absent from Script Bridge.
+# Public provider APIs must use a separately admitted immutable manifest snapshot.
+proc ::GX::_modelProviderDescriptor {id} {
+    variable modelProviderCatalog
+    if {![info exists modelProviderCatalog($id)]} {
+        return -code error -errorcode {GX ModelProvider Unknown} "Unknown installed model provider"
+    }
+    return $modelProviderCatalog($id)
+}
+
 # Replace the old monolithic catalog loader with discovery of independent module.ini files.
 proc ::GX::loadModuleCatalog_v052_api {} {
     variable moduleCatalog
     variable moduleOrder
     variable modelCatalog
     variable modelOrder
+    variable modelProviderCatalog
+    variable modelProviderOrder
     variable scriptDir
     array unset moduleCatalog *
     array unset modelCatalog *
+    array unset modelProviderCatalog *
     set moduleOrder {}
     set modelOrder {}
+    set modelProviderOrder {}
 
     set root [file join $scriptDir plugins modules]
     set paths [lsort [glob -nocomplain -types f [file join $root * module.ini]]]
@@ -92,12 +173,23 @@ proc ::GX::loadModuleCatalog_v052_api {} {
 
     set mroot [file join $scriptDir plugins models]
     set mpaths [lsort [glob -nocomplain -types f [file join $mroot * model.ini]]]
+    set modelIds [dict create]
     foreach path $mpaths {
         set d [parseIni $path]
         if {[descriptorValue $d meta api_version ""] ne "1"} { error "Unsupported model API version in $path" }
         set id [string trim [descriptorValue $d meta id ""]]
         if {$id eq ""} { error "Missing model meta.id in $path" }
-        if {[info exists modelCatalog($id,descriptor)]} {error "Duplicate mathematical model id: $id"}
+        if {[dict exists $modelIds $id]} {error "Duplicate mathematical model id: $id"}
+        dict set modelIds $id 1
+        set providerOnly [expr {[descriptorValue $d meta kind ""] eq "mathematical_provider"}]
+        if {$providerOnly || [llength [dict keys $d mathematical_provider.*]]} {
+            set modelProviderCatalog($id) [_modelProviderDeclaration $id $path $d]
+            lappend modelProviderOrder $id
+        }
+        # Existing model records, order, defaults and consumers are unchanged.
+        # A provider-only descriptor must never enter legacy fitting discovery,
+        # even if it contains a nonempty (unsupported) legacy function field.
+        if {$providerOnly} { continue }
         foreach {field def} {
             kind "" name "" version "" function "" script "" x_column "" family_column "" y_column "" y_unit "" description ""
         } {
@@ -176,6 +268,30 @@ proc ::GX::_moduleDefaultEnabled {id} {
     if {[moduleField $id kind {}] eq {preview}} {return 0}
     return [expr {[moduleField $id default_enabled 0] ? 1 : 0}]
 }
+proc ::GX::_moduleManifestDefaultIds {} {
+    set result {}
+    foreach id $::GX::moduleOrder {
+        if {[moduleField $id kind {}] ni {service viewer} || [moduleIsAlwaysAvailable $id] || ![_moduleDefaultEnabled $id]} continue
+        if {[descriptorValue [moduleField $id dict {}] meta session_default_enabled 0] eq {1}} {lappend result $id}
+    }
+    return $result
+}
+proc ::GX::_moduleManifestSelection {enabled {disabled {}}} {
+    # Older enabled-only Manifests could not list a service or Viewer installed later.
+    set selected [splitList $enabled]
+    set disabled [splitList $disabled]
+    foreach id [_moduleManifestDefaultIds] {
+        if {$id ni $selected && $id ni $disabled} {lappend selected $id}
+    }
+    return [join $selected ,]
+}
+proc ::GX::_moduleManifestDisabled {} {
+    set disabled {}
+    foreach id [_moduleManifestDefaultIds] {
+        if {![moduleIsEnabled $id]} {lappend disabled $id}
+    }
+    return [join $disabled ,]
+}
 proc ::GX::_modulePreviewChoicesValidate {value} {
     if {[string bytelength $value]>65536 || [catch {llength $value} n] || $n%2 || $n>1024} {error {Preview framework choices must be a bounded ID/boolean dictionary}}
     set choices {}
@@ -193,7 +309,10 @@ proc ::GX::_modulePreviewChoices {} {
 }
 proc ::GX::_modulePreviewEnabled {id} {
     set choices [_modulePreviewChoices]
-    return [expr {[dict exists $choices $id] && [dict get $choices $id]}]
+    if {[dict exists $choices $id]} {return [dict get $choices $id]}
+    # Only a provider which opts in can be active without an explicit user
+    # choice. Existing configurations retain priority, including explicit OFF.
+    return [string is true -strict [descriptorValue [moduleField $id dict {}] meta default_framework_enabled 0]]
 }
 proc ::GX::_modulePreviewRequireHost {} {
     if {[info exists ::GX::DatasetPrivate::activeContext] && $::GX::DatasetPrivate::activeContext ne {}} {error {Framework Preview activation requires user/host authority}}
@@ -283,8 +402,9 @@ proc ::GX::_modulePreviewLoadProjection {purpose data} {
     if {$purpose ni {session configuration}} {error {Invalid private Module load purpose}}
     # Legacy Manifest selections retain their non-Preview meaning only. Neither
     # a Session nor an experiment-configuration import owns global Preview ON/OFF.
-    if {[dict exists $data module_state.enabled]} {_modulePreviewValidateSelection [dict get $data module_state.enabled]}
-    if {(![dict exists $data pipeline.format] || [dict get $data pipeline.format] ne {2}) && [dict exists $data modules.selected]} {_modulePreviewValidateSelection [dict get $data modules.selected]}
+    set disabled [datasetPublicationV2DictDefault $data module_state.disabled {}]
+    if {[dict exists $data module_state.enabled]} {_modulePreviewValidateSelection [_moduleManifestSelection [dict get $data module_state.enabled] $disabled]}
+    if {(![dict exists $data pipeline.format] || [dict get $data pipeline.format] ne {2}) && [dict exists $data modules.selected]} {_modulePreviewValidateSelection [_moduleManifestSelection [dict get $data modules.selected] $disabled]}
     set expected {}
     foreach id [_modulePreviewSelectionIds] {dict set expected $id [_modulePreviewEnabled $id]}
     return [dict create mode preserve expected $expected]
@@ -549,6 +669,7 @@ proc ::GX::manifestString_v052_native {} {
     append out "\n\[module_state\]\n"
     appendKV out enabled [join [selectedModuleIds] ","]
     appendKV out run [join [selectedRunModuleIds] ","]
+    appendKV out disabled [_moduleManifestDisabled]
     foreach id $moduleOrder {
         set keys [moduleConfigKeys $id]
         if {[llength $keys] == 0} continue
@@ -570,7 +691,9 @@ proc ::GX::loadManifest_v052_native {path} {
     set d [parseIni $path]
     if {[dict exists $d "session.mode"]} { set cfg(session_mode) [dict get $d "session.mode"] }
     if {[dict exists $d "acquisition_api.module_id"]} { set cfg(acquisition_module) [dict get $d "acquisition_api.module_id"] }
-    if {[dict exists $d "module_state.enabled"]} { applyModuleSelection [dict get $d "module_state.enabled"] }
+    if {[dict exists $d "module_state.enabled"]} {
+        applyModuleSelection [_moduleManifestSelection [dict get $d "module_state.enabled"] [datasetPublicationV2DictDefault $d module_state.disabled {}]]
+    }
     if {[dict exists $d "module_state.run"]} {
         foreach id $moduleOrder { if {[moduleField $id kind ""] eq "analysis"} { moduleSetRunSelected $id 0 } }
         foreach id [splitList [dict get $d "module_state.run"]] {
@@ -583,6 +706,52 @@ proc ::GX::loadManifest_v052_native {path} {
             if {[dict exists $d $dk]} { set moduleCfg($id,$key) [dict get $d $dk] }
         }
     }
+}
+
+# Shared exact file hashing; the original Viewer snapshot implementation is
+# retained here so generic module callbacks do not depend on Viewer development.
+proc ::GX::sha256FilesExact {paths {workers 1}} {
+    set unique {};set before {};set bytes 0
+    foreach path $paths {
+        if {[dict exists $before $path]} continue
+        file stat $path stat
+        set identity {};foreach key {dev ino mode nlink uid gid size mtime ctime type} {lappend identity $stat($key)}
+        dict set before $path $identity;lappend unique $path
+        incr bytes $stat(size)
+    }
+    if {![llength $unique]} {return {}}
+    set command [auto_execok sha256sum];set result {}
+    if {$workers>1 && [llength $unique]>1 && $bytes>=67108864 && [runtimeToolResolve python] ne {}} {
+        # Small batches use one native digest process. Large independent files
+        # can use the configured workers with one MiB of data per thread.
+        set helper [file join $::GX::scriptDir core python acquisition_worker_envelope.py]
+        set digestCommand [list [runtimeToolRequired python] -B $helper digest-many --workers $workers --]
+    } elseif {$command ne {}} {
+        set digestCommand [list {*}$command --zero --]
+    } else {
+        set digestCommand {}
+    }
+    if {$digestCommand eq {}} {
+        foreach path $unique {dict set result $path [sha256File $path]}
+    } else {
+        # Each path is one inert argv item. Both implementations emit ordered
+        # NUL-delimited SHA and path frames checked by the same admission.
+        set output [exec -keepnewline -- {*}$digestCommand {*}$unique]
+        set frames [split $output \0]
+        if {[lindex $frames end] ne {} || [llength $frames]!=[llength $unique]+1} {error {Invalid exact snapshot hash frame count}}
+        foreach path $unique frame [lrange $frames 0 end-1] {
+            set hash [string range $frame 0 63]
+            if {![regexp {^[0-9a-f]{64}$} $hash] || [string range $frame 64 65] ne {  } || [string range $frame 66 end] ne $path} {error {Invalid exact snapshot hash frame identity}}
+            dict set result $path $hash
+        }
+    }
+    foreach path $unique {
+        if {![regexp {^[0-9a-f]{64}$} [dict get $result $path]]} {error {Invalid exact snapshot SHA256}}
+        file stat $path stat
+        set identity {};foreach key {dev ino mode nlink uid gid size mtime ctime type} {lappend identity $stat($key)}
+        if {$identity ne [dict get $before $path]} {error {Snapshot file changed while hashing}}
+    }
+    return $result
 }
 
 proc ::GX::sha256File {path} {
@@ -604,16 +773,15 @@ proc ::GX::datasetRegistryClear {} {
 
 proc ::GX::datasetRegistryIds {} {
     variable datasetRegistry
-    set ids {}
-    foreach k [array names datasetRegistry "*,id"] {
-        set id [string range $k 0 end-3]
-        if {[lsearch -exact $ids $id] < 0} { lappend ids $id }
-    }
-    return [lsort $ids]
+    # Array keys are unique and stripping the same suffix preserves that.
+    return [lsort [lmap key [array names datasetRegistry "*,id"] {
+        string range $key 0 end-3
+    }]]
 }
 
 proc ::GX::datasetRegister {id fields} {
     variable datasetRegistry
+    _datasetLockAssertWritable $id
     foreach {k v} $fields { set datasetRegistry($id,$k) $v }
     set datasetRegistry($id,id) $id
 }
@@ -648,10 +816,25 @@ proc ::GX::saveDatasetRegistry_v085_before_dataset_inspection {session} {
     return $path
 }
 
-proc ::GX::loadDatasetRegistry_v1_before_schema {session} {
+proc ::GX::loadDatasetRegistry_v1_before_schema {session {witnessVariable {}} {projectionVariable {}}} {
+    set rawWitness {}
+    if {$projectionVariable ne {}} {
+        upvar 1 $projectionVariable reusable
+        set reusable {}
+    }
+    if {$witnessVariable ne {}} {
+        upvar 1 $witnessVariable registryWitness
+        set registryWitness {}
+    }
     variable datasetRegistry
     datasetRegistryClear
     set path [datasetRegistryPath $session]
+    if {[llength [info commands ::GX::_sessionInspectionRegistryRawRecords]]} {
+        # Reuse captured CURRENT bytes and the original section parser. The
+        # sequential validation/import below remains the raw loader's owner,
+        # including its valid-prefix array state on a later invalid record.
+        set records [_sessionInspectionRegistryRawRecords $session rawWitness]
+    } else {
     if {![file isfile $path]} { return {} }
     # A flattened INI key cannot distinguish a dotted Dataset ID from a
     # dotted metadata field. Keep the section boundary while loading records.
@@ -661,6 +844,7 @@ proc ::GX::loadDatasetRegistry_v1_before_schema {session} {
     set records [dict create]
     try {
         while {[gets $fd line] >= 0} {
+            set originalLine $line
             set line [string trim $line]
             if {$line eq "" || [string match ";*" $line] || [string match "#*" $line]} continue
             if {[regexp {^\[(.+)\]$} $line -> section]} {
@@ -671,21 +855,42 @@ proc ::GX::loadDatasetRegistry_v1_before_schema {session} {
                 continue
             }
             if {$sectionId ne "" && [regexp {^([^=]+)=(.*)$} $line -> field value]} {
-                dict set records $sectionId [string trim $field] [iniUnescape $value]
+                dict set records $sectionId [string trim $field] [iniUnescape $value [string trim $field] $originalLine]
             }
         }
     } finally {
         close $fd
     }
+    }
     set ids {}
+    if {$projectionVariable ne {} && $rawWitness ne {} &&
+        [info commands ::GX::_datasetAuthorityReusableAcquisitionRows] ne {}} {
+        set reusable [_datasetAuthorityReusableAcquisitionRows $session $records]
+    }
+    set ::GX::DatasetLock::protected {}
     dict for {id fields} $records {
         if {![dict exists $fields id]} continue
         if {[dict get $fields id] ne $id} {
             error "Dataset registry section 'dataset.$id' has mismatched ID '[dict get $fields id]'."
         }
+        if {$projectionVariable ne {} && [dict exists $reusable $id]} {
+            array set datasetRegistry [dict get $reusable $id]
+            # The sealed projection is already applied in the saved row. The
+            # loader still has to restore the write guard for its local paths.
+            if {[set lock [_datasetLockHeader $fields]] ne {}} {
+                _datasetLockRegisterProtection $session $id $lock
+            }
+            lappend ids $id
+            continue
+        }
         dict for {field value} $fields { set datasetRegistry($id,$field) $value }
+        if {[set lock [_datasetLockHeader $fields]] ne {}} {
+            _datasetLockRegisterProtection $session $id $lock
+            dict for {field value} [dict get [_datasetLockUnpack $lock] projection] {set datasetRegistry($id,$field) $value}
+        }
         lappend ids $id
     }
+    if {$witnessVariable ne {}} {set registryWitness $rawWitness}
     return [lsort $ids]
 }
 
@@ -694,6 +899,7 @@ proc ::GX::loadDatasetRegistry {session} {
 }
 
 proc ::GX::datasetResolvePath {session id} {
+    if {[set lock [_datasetLockRead $session $id]] ne {}} {return [dict get [_datasetLockPayload $session $lock] path]}
     set p [datasetField $id path ""]
     if {$p eq ""} { return "" }
     if {[file pathtype $p] eq "absolute"} { return $p }
@@ -763,6 +969,7 @@ proc ::GX::datasetDelete_before_temporal_set_v1 {session datasetId} {
     if {$datasetId eq ""} { error "Dataset deletion requires a Dataset ID." }
     loadDatasetRegistry $session
     if {[datasetField $datasetId id ""] eq ""} { error "Dataset '$datasetId' is not registered in this session." }
+    _datasetLockAssertWritable $datasetId
 
     set owned {}
     set canonical [datasetResolvePath $session $datasetId]
@@ -826,13 +1033,13 @@ proc ::GX::datasetDelete_before_temporal_set_v1 {session datasetId} {
     foreach name [array names datasetRegistry] {
         if {[string first "$datasetId," $name] == 0} { unset datasetRegistry($name) }
     }
-    if {[catch {saveDatasetRegistry $session} err options]} {
+    if {[catch {_datasetRegistrySaveOne $session $datasetId} err options]} {
         foreach {name value} $record { set datasetRegistry($name) $value }
         foreach item [lreverse $staged] {
             lassign $item kind path temporary
             catch {file rename -- $temporary $path}
         }
-        catch {saveDatasetRegistry $session}
+        catch {_datasetRegistrySaveOne $session $datasetId}
         return -options $options $err
     }
 
@@ -887,17 +1094,36 @@ proc ::GX::datasetDelete_before_temporal_set_v1 {session datasetId} {
     return [dict create dataset_id $datasetId registry_removed 1 canonical_storage_deleted [expr {[lsearch -exact $deleted canonical] >= 0}] note_deleted [expr {[lsearch -exact $deleted note] >= 0}] metadata_deleted [expr {[lsearch -exact $deleted metadata] >= 0}] cleanup_errors $cleanupErrors]
 }
 
-proc ::GX::csvDelimiter {path setting} {
+proc ::GX::csvDelimiter {path setting {headerRows 1}} {
+    if {$setting eq {auto} && [string is integer -strict $headerRows] && $headerRows == 0} {
+        set parser [file join $::GX::scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
+        set setting [exec [runtimeToolRequired python] $parser --input $path --delimiter auto --header-rows 0 --probe-headerless-delimiter]
+    }
     if {$setting eq "," || $setting eq "comma"} { return "," }
     if {$setting eq "semicolon" || $setting eq ";"} { return ";" }
-    if {$setting eq "tab"} { return "\t" }
-    set fd [open $path r]; fconfigure $fd -encoding utf-8; gets $fd line; close $fd
-    set best ","; set nbest -1
-    foreach c [list "," ";" "\t"] {
-        set n [llength [split $line $c]]
-        if {$n > $nbest} { set best $c; set nbest $n }
+    if {$setting in [list tab "\t"]} { return "\t" }
+    set candidates {}
+    set single {}
+    set parsed 0
+    foreach separator [list "," ";" "\t"] {
+        if {[catch {lassign [genericCsvHeadedSample $path $separator $headerRows 4] header sample} reason]} continue
+        incr parsed
+        set width [llength $header]
+        set consistent 1
+        foreach record $sample {
+            if {[llength $record] != $width} {set consistent 0; break}
+        }
+        if {!$consistent || !$width} continue
+        if {$width > 1} {lappend candidates $separator} else {lappend single $separator}
     }
-    return $best
+    if {[llength $candidates] == 1} {return [lindex $candidates 0]}
+    if {![llength $candidates] && [llength $single]} {
+        # Only admit a one-column interpretation if it leaves the selected
+        # header and every sampled record intact under all viable choices.
+        if {[llength $single] == 3} {return ","}
+    }
+    if {!$parsed} {error $reason}
+    error {Cannot determine a consistent CSV delimiter from the selected header and data. Choose an explicit delimiter.}
 }
 
 proc ::GX::genericCsvValidate_v081_single {} {
@@ -909,7 +1135,7 @@ proc ::GX::genericCsvValidate_v081_single {} {
     if {$id eq ""} { error "Generic CSV import requires a canonical dataset ID." }
     if {![regexp {^[A-Za-z0-9_.-]+$} $id]} { error "Dataset ID may contain only letters, digits, '.', '_' and '-'." }
     set hr $moduleCfg(acq.generic_csv,header_rows)
-    if {![string is integer -strict $hr] || $hr < 1} { error "Generic CSV header_rows must be an integer >= 1." }
+    if {![string is integer -strict $hr] || $hr < 0} { error "Generic CSV header_rows must be an integer >= 0." }
 }
 
 proc ::GX::validate_v052_native {} {
@@ -996,6 +1222,49 @@ proc ::GX::genericCsvImportSync_v052_native {} {
 }
 
 proc ::GX::runSync {manifestPath} {
+    # A host can already own a Session or an unsaved acquisition configuration.
+    # Load the request in a different interpreter and switch only on success.
+    variable scriptDir
+    set worker [interp create]
+    try {
+        interp eval $worker {set argv0 gxtxt_acquisition; set argv {}}
+        interp eval $worker [list source [file join $scriptDir gxtxt_pipeline.tcl]]
+        interp eval $worker {::GX::defaults; ::GX::loadModuleCatalog}
+        set session [interp eval $worker [list ::GX::_runStandaloneAcquisition [file normalize $manifestPath]]]
+    } finally {
+        interp delete $worker
+    }
+    if {[catch {_sessionCreationSavedState} saved options]} {
+        return -options $options "Acquisition was saved in $session. The current configuration could not be saved for a switch: $saved"
+    }
+    set originalVariables [array get ::GX::sourceVar]
+    set originalCount $::GX::sourceVarCount
+    if {[catch {_openCreatedSessionTarget $session} message options]} {
+        if {$::GX::currentSession ne [dict get $saved session]} {
+            if {[catch {_sessionCreationRestore $saved [file dirname $session]} issue]} {
+                append message "\nPrevious Session restoration failed: $issue"
+            }
+            array unset ::GX::sourceVar *
+            array set ::GX::sourceVar $originalVariables
+            set ::GX::sourceVarCount $originalCount
+        }
+        return -options $options "Acquisition was saved in $session. Opening it failed: $message"
+    }
+    return $session
+}
+
+proc ::GX::_runStandaloneAcquisition {manifestPath} {
+    if {[info exists ::GX::Parameters::acquisitionManifest]} {error {A command-line acquisition is already loading}}
+    # Keep incoming parameters local to this standalone acquisition until the
+    # Session owner creates a destination for them.
+    set ::GX::Parameters::acquisitionManifest {}
+    try {
+        return [_runConfiguredAcquisition $manifestPath]
+    } finally {
+        unset -nocomplain ::GX::Parameters::acquisitionManifest
+    }
+}
+proc ::GX::_runConfiguredAcquisition {manifestPath} {
     variable cfg
     variable cliMode
     set cliMode 1
@@ -1186,7 +1455,746 @@ proc ::GX::standardConfigWidget {parent id key row} {
     return [$handler $parent $id $key $row]
 }
 
+
+# Contextual standard configuration v1: optional declarative presentation.
+# Stable configuration keys and the original runtime adapter remain owners.
+namespace eval ::GX {
+    variable contextualForms {}
+    variable contextualPickerState {}
+}
+proc ::GX::moduleConfigPresentation {id} {
+    variable moduleCatalog
+    if {![info exists moduleCatalog($id,dict)]} {return {}}
+    return [descriptorValue $moduleCatalog($id,dict) config presentation {}]
+}
+proc ::GX::moduleConfigRuleMatches {id rule} {
+    variable moduleCfg
+    if {$rule eq {}} {return 1}
+    set matched 0
+    foreach alternative [split $rule |] {
+        set ok 1
+        foreach term [split $alternative {;}] {
+            set pair [split $term :]
+            if {[llength $pair]!=2} {error "$id: invalid contextual field condition '$term'"}
+            lassign $pair controller raw
+            set values [splitList $raw]
+            set allowed [splitList [moduleConfigField $id $controller values {}]]
+            if {[moduleConfigField $id $controller type {}] ne {choice} || ![llength $values]} {error "$id: contextual condition requires a choice field"}
+            foreach value $values {if {$value ni $allowed} {error "$id: invalid contextual choice '$controller:$value'"}}
+            set current [moduleConfigField $id $controller default {}]
+            if {[info exists moduleCfg($id,$controller)]} {set current $moduleCfg($id,$controller)}
+            if {$current ni $values} {set ok 0}
+        }
+        if {$ok} {set matched 1}
+    }
+    return $matched
+}
+proc ::GX::moduleConfigFieldActive {id key} {
+    if {[moduleConfigPresentation $id] ne {contextual_v1}} {return 1}
+    return [moduleConfigRuleMatches $id [moduleConfigField $id $key active_when {}]]
+}
+proc ::GX::moduleConfigSourceRoles {id} {
+    set roles {}
+    foreach r [analysisSourceRows $id] {
+        set role [analysisSourceRowId $id $r]
+        if {$role ne {} && $role ni $roles} {lappend roles $role}
+    }
+    return $roles
+}
+proc ::GX::moduleConfigSourceSchema {id role} {
+    set ds [analysisSourceDatasetFor $id $role]
+    if {$ds eq {}} {error "Choose a Dataset for source '$role' first."}
+    set variables {}
+    foreach v [datasetVariableSchemaV3 $ds] {
+        if {[dict get $v enabled] && [dict get $v rank]==1} {lappend variables $v}
+    }
+    if {![llength $variables]} {error "No enabled rank-one Variables in '$ds'."}
+    return [dict create session $::GX::currentSession dataset_id $ds role $role variables $variables]
+}
+proc ::GX::contextualPickerSourceRole {id key} {
+    set field [moduleConfigField $id $key ui_source_role_field {}]
+    if {$field ne {}} {
+        if {[info exists ::GX::moduleCfg($id,$field)]} {return $::GX::moduleCfg($id,$field)}
+        return [moduleConfigField $id $field default {}]
+    }
+    return [moduleConfigField $id $key ui_source_role primary]
+}
+proc ::GX::contextualPickerValues {widget id key} {
+    if {![winfo exists $widget]} return
+    set choices {}
+    if {[moduleConfigField $id $key ui_picker {}] eq {source}} {
+        set choices [moduleConfigSourceRoles $id]
+    } elseif {![catch {moduleConfigSourceSchema $id [contextualPickerSourceRole $id $key]} snapshot]} {
+        set choices [lmap v [dict get $snapshot variables] {dict get $v variable_id}]
+        if {![moduleConfigField $id $key required 0]} {set choices [linsert $choices 0 {}]}
+    }
+    $widget configure -values $choices
+}
+proc ::GX::contextualPickerAdd {w} {
+    variable contextualPickerState
+    if {![dict exists $contextualPickerState $w]} return
+    set selected [$w.available selection]
+    if {![llength $selected]} return
+    if {[dict get $contextualPickerState $w mode] eq {single}} {$w.chosen delete 0 end}
+    # Tree order, never widget selection event order. Add one by one to
+    # construct a different explicit order; Up/Down preserve that order.
+    foreach item [$w.available children {}] {
+        if {$item ni $selected} continue
+        set value [lindex [$w.available item $item -values] 0]
+        if {$value ni [$w.chosen get 0 end]} {$w.chosen insert end $value}
+        if {[dict get $contextualPickerState $w mode] eq {single}} break
+    }
+    $w.status configure -text {}
+}
+proc ::GX::contextualPickerRemove {w} {
+    foreach i [lreverse [$w.chosen curselection]] {$w.chosen delete $i}
+}
+proc ::GX::contextualPickerMove {w delta} {
+    set sel [$w.chosen curselection]
+    if {[llength $sel]!=1} return
+    set i [lindex $sel 0];set next [expr {$i+$delta}]
+    if {$next<0 || $next>=[$w.chosen size]} return
+    set value [$w.chosen get $i]
+    $w.chosen delete $i;$w.chosen insert $next $value
+    $w.chosen selection set $next;$w.chosen see $next
+}
+proc ::GX::contextualPickerDispose {w destroyed} {
+    variable contextualPickerState
+    if {$destroyed eq $w} {dict unset contextualPickerState $w}
+}
+proc ::GX::contextualPickerApply {w} {
+    variable contextualPickerState
+    if {![dict exists $contextualPickerState $w]} return
+    set st [dict get $contextualPickerState $w]
+    set id [dict get $st module];set key [dict get $st key]
+    if {[catch {
+        if {![moduleConfigFieldActive $id $key]} {error {Operation changed. Reopen this selector.}}
+        set old [dict get $st snapshot]
+        set now [moduleConfigSourceSchema $id [contextualPickerSourceRole $id $key]]
+        foreach field {session dataset_id role variables} {
+            if {[dict get $old $field] ne [dict get $now $field]} {error {Source or schema changed. Reopen this selector.}}
+        }
+        set selected [$w.chosen get 0 end]
+        set ids [lmap v [dict get $now variables] {dict get $v variable_id}]
+        foreach value $selected {if {$value ni $ids} {error "Variable '$value' is unavailable. Remove it or choose a current Variable."}}
+        if {[dict get $st mode] eq {single} && [llength $selected]>1} {error {Choose at most one Variable.}}
+        if {![llength $selected] && [moduleConfigField $id $key required 0]} {error {Choose a Variable.}}
+        set ::GX::moduleCfg($id,$key) [join $selected {;}]
+    } reason]} {
+        $w.status configure -text $reason
+        return
+    }
+    destroy $w
+    refreshManifestPreview
+}
+proc ::GX::contextualPickerFilter {w} {
+    variable contextualPickerState
+    if {![dict exists $contextualPickerState $w]} return
+    set query [string tolower [string trim [$w.search.entry get]]]
+    set old [$w.available children {}]
+    if {[llength $old]} {$w.available delete $old}
+    set i 0;set shown 0
+    set all [dict get $contextualPickerState $w snapshot variables]
+    foreach v $all {
+        incr i
+        set values [list [dict get $v variable_id] [dict get $v display_label] [dict get $v dtype] [dict get $v unit]]
+        if {$query ne {} && [string first $query [string tolower [join $values { }]]]<0} continue
+        $w.available insert {} end -id v$i -values $values
+        incr shown
+    }
+    $w.search.count configure -text "$shown / [llength $all]"
+}
+proc ::GX::contextualPickerClearFilter {w} {
+    $w.search.entry delete 0 end
+    contextualPickerFilter $w
+    focus $w.search.entry
+}
+proc ::GX::contextualWrapLabel {widget width} {
+    if {[winfo exists $widget]} {
+        set width [expr {max(80,$width-6)}]
+        if {[$widget cget -wraplength]!=$width} {$widget configure -wraplength $width}
+    }
+}
+proc ::GX::contextualPickerOpen {parent id key row} {
+    variable contextualPickerState
+    set mode [moduleConfigField $id $key ui_picker {}]
+    if {$mode ni {single ordered}} return
+    if {[catch {moduleConfigSourceSchema $id [contextualPickerSourceRole $id $key]} snapshot]} {
+        tk_messageBox -parent [winfo toplevel $parent] -icon warning -title {Select Variables} -message $snapshot
+        return
+    }
+    set w $parent.picker$row
+    if {[winfo exists $w]} {raise $w;return}
+    toplevel $w
+    wm title $w {Select Variables}
+    wm transient $w [winfo toplevel $parent]
+    wm geometry $w 900x475
+    wm minsize $w 640 360
+    set ds [dict get $snapshot dataset_id]
+    ttk::label $w.title -text [moduleConfigField $id $key label $key] -font TkHeadingFont
+    ttk::label $w.source -text "Source: [dict get $snapshot role] / $ds" -wraplength 850 -justify left
+    ttk::frame $w.search
+    ttk::label $w.search.label -text Filter
+    ttk::entry $w.search.entry -width 18
+    ttk::button $w.search.clear -text Clear -command [list ::GX::contextualPickerClearFilter $w]
+    ttk::label $w.search.count -text {}
+    pack $w.search.label -side left -padx {0 6}
+    pack $w.search.entry -side left -fill x -expand 1
+    pack $w.search.clear $w.search.count -side left -padx 6
+    bind $w.search.entry <KeyRelease> [list ::GX::contextualPickerFilter $w]
+    bind $w.search.entry <Return> [list ::GX::contextualPickerFilter $w]
+    ttk::label $w.a -text {Available Variables}
+    ttk::label $w.b -text [expr {$mode eq {ordered}?{Selected (in order)}:{Selected Variable}}]
+    ttk::treeview $w.available -columns {id label dtype unit} -show headings -selectmode [expr {$mode eq {ordered}?{extended}:{browse}}] -height 12
+    foreach {column caption width} {id {Variable ID} 145 label {Display label} 210 dtype Type 80 unit Unit 65} {
+        $w.available heading $column -text $caption
+        $w.available column $column -width $width -minwidth 45 -stretch [expr {$column in {id label}}]
+    }
+    ttk::scrollbar $w.ay -orient vertical -command [list $w.available yview]
+    ttk::scrollbar $w.ax -orient horizontal -command [list $w.available xview]
+    $w.available configure -yscrollcommand [list $w.ay set] -xscrollcommand [list $w.ax set]
+    listbox $w.chosen -selectmode extended -exportselection 0 -width 18 -height 10
+    ttk::scrollbar $w.by -orient vertical -command [list $w.chosen yview]
+    ttk::scrollbar $w.bx -orient horizontal -command [list $w.chosen xview]
+    $w.chosen configure -yscrollcommand [list $w.by set] -xscrollcommand [list $w.bx set]
+    ttk::frame $w.actions
+    foreach {name text command} {add {Add >} contextualPickerAdd remove {Remove} contextualPickerRemove} {
+        ttk::button $w.actions.$name -text $text -command [list ::GX::$command $w]
+        pack $w.actions.$name -fill x -pady 3
+    }
+    if {$mode eq {ordered}} {
+        ttk::button $w.actions.up -text {Move up} -command [list ::GX::contextualPickerMove $w -1]
+        ttk::button $w.actions.down -text {Move down} -command [list ::GX::contextualPickerMove $w 1]
+        pack $w.actions.up $w.actions.down -fill x -pady 3
+    }
+    set i 0
+    foreach v [dict get $snapshot variables] {
+        $w.available insert {} end -id v[incr i] -values [list [dict get $v variable_id] [dict get $v display_label] [dict get $v dtype] [dict get $v unit]]
+    }
+    if {[info exists ::GX::moduleCfg($id,$key)]} {
+        foreach value [splitList $::GX::moduleCfg($id,$key)] {$w.chosen insert end $value}
+    }
+    ttk::label $w.status -text {} -wraplength 850 -justify left
+    ttk::frame $w.footer
+    ttk::button $w.footer.cancel -text Cancel -command [list destroy $w]
+    ttk::button $w.footer.apply -text {Use selection} -command [list ::GX::contextualPickerApply $w]
+    pack $w.footer.apply $w.footer.cancel -side right -padx 4
+    grid $w.title -row 0 -column 0 -columnspan 5 -sticky w -padx 12 -pady {12 2}
+    grid $w.source -row 1 -column 0 -columnspan 5 -sticky ew -padx 12 -pady {0 12}
+    grid $w.search -row 2 -column 0 -columnspan 5 -sticky ew -padx 12 -pady {0 8}
+    grid $w.a -row 3 -column 0 -columnspan 2 -sticky w -padx {12 0} -pady {0 4}
+    grid $w.b -row 3 -column 3 -columnspan 2 -sticky w -pady {0 4}
+    grid $w.available -row 4 -column 0 -sticky nsew -padx {12 0}
+    grid $w.ay -row 4 -column 1 -sticky ns
+    grid $w.actions -row 4 -column 2 -sticky n -padx 8
+    grid $w.chosen -row 4 -column 3 -sticky nsew
+    grid $w.by -row 4 -column 4 -sticky ns -padx {0 12}
+    grid $w.ax -row 5 -column 0 -sticky ew -padx {12 0}
+    grid $w.bx -row 5 -column 3 -sticky ew
+    grid $w.status -row 6 -column 0 -columnspan 5 -sticky ew -padx 12 -pady 6
+    grid $w.footer -row 7 -column 0 -columnspan 5 -sticky ew -padx 8 -pady {0 10}
+    grid rowconfigure $w 4 -weight 1
+    grid columnconfigure $w 0 -weight 3
+    grid columnconfigure $w 3 -weight 1
+    dict set contextualPickerState $w [dict create module $id key $key mode $mode snapshot $snapshot]
+    contextualPickerFilter $w
+    bind $w.source <Configure> [list ::GX::contextualWrapLabel $w.source %w]
+    bind $w.status <Configure> [list ::GX::contextualWrapLabel $w.status %w]
+    bind $w.available <Double-1> [list ::GX::contextualPickerAdd $w]
+    bind $w.available <Return> [list ::GX::contextualPickerAdd $w]
+    bind $w.chosen <Delete> [list ::GX::contextualPickerRemove $w]
+    bind $w <Escape> [list destroy $w]
+    bind $w <Destroy> [list ::GX::contextualPickerDispose $w %W]
+    if {[llength [info commands ::GX::uiFieldWindowFit]]} {uiFieldWindowFit $w 900 475}
+    focus $w.search.entry
+}
+proc ::GX::contextualChoiceGroups {id key} {
+    set groups {}
+    set declared [splitList [moduleConfigField $id $key values {}]]
+    set seen {};set captions {};set groupLabels {}
+    foreach gid [splitList [moduleConfigField $id $key ui_groups {}]] {
+        set label [moduleConfigField $id "$key.group.$gid" label $gid]
+        set values [splitList [moduleConfigField $id "$key.group.$gid" values {}]]
+        if {$label in $groupLabels || ![llength $values]} {error "$id: invalid contextual choice group '$gid'"}
+        lappend groupLabels $label
+        foreach value $values {
+            if {$value ni $declared || $value in $seen} {error "$id: invalid or repeated grouped choice '$value'"}
+            set caption [moduleConfigField $id "$key.value.$value" label $value]
+            if {$caption in $captions} {error "$id: repeated grouped choice label '$caption'"}
+            lappend seen $value;lappend captions $caption
+        }
+        dict set groups $gid [dict create label $label values $values]
+    }
+    if {[lsort $seen] ne [lsort $declared]} {error "$id: contextual groups must cover every declared choice exactly once"}
+    return $groups
+}
+proc ::GX::contextualChoiceRefresh {w id key} {
+    set groups [contextualChoiceGroups $id $key]
+    set value $::GX::moduleCfg($id,$key)
+    set found 0
+    dict for {gid group} $groups {
+        set choices [dict get $group values]
+        if {$value ni $choices} continue
+        set found 1
+        $w.group set [dict get $group label]
+        $w.choice configure -values [lmap v $choices {moduleConfigField $id "$key.value.$v" label $v}]
+        $w.choice set [moduleConfigField $id "$key.value.$value" label $value]
+        $w.help configure -text [moduleConfigField $id "$key.value.$value" help {}]
+        break
+    }
+    if {!$found} {
+        $w.group set {}
+        $w.choice configure -values {}
+        $w.choice set "Unavailable: $value"
+        $w.help configure -text {Choose a category and operation. The saved ID has not been silently replaced.}
+    }
+}
+proc ::GX::contextualChoiceChanged {w id key which} {
+    set groups [contextualChoiceGroups $id $key]
+    dict for {gid group} $groups {
+        if {[dict get $group label] ne [$w.group get]} continue
+        set choices [dict get $group values]
+        if {$which eq {group}} {
+            set current $::GX::moduleCfg($id,$key)
+            if {$current ni $choices} {set current [lindex $choices 0]}
+            set ::GX::moduleCfg($id,$key) $current
+        } else {
+            set caption [$w.choice get]
+            foreach v $choices {
+                if {[moduleConfigField $id "$key.value.$v" label $v] eq $caption} {
+                    set ::GX::moduleCfg($id,$key) $v
+                    break
+                }
+            }
+        }
+        break
+    }
+    contextualChoiceRefresh $w $id $key
+    refreshManifestPreview
+}
+proc ::GX::contextualChoiceBuild {parent id key row} {
+    set groups [contextualChoiceGroups $id $key]
+    set w $parent.w$row
+    ttk::label $parent.l$row -text {Choose an operation} -font TkHeadingFont
+    ttk::frame $w
+    ttk::label $w.gc -text Category
+    ttk::label $w.oc -text Operation
+    ttk::combobox $w.group -state readonly -width 24 -values [lmap gid [dict keys $groups] {dict get $groups $gid label}]
+    ttk::combobox $w.choice -state readonly -width 30
+    ttk::label $w.help -text {} -justify left -wraplength 700 -width 1
+    grid $w.gc -row 0 -column 0 -sticky w -padx {0 6}
+    grid $w.oc -row 0 -column 1 -sticky w -padx {6 0}
+    grid $w.group -row 1 -column 0 -sticky ew -padx {0 6} -pady {2 5}
+    grid $w.choice -row 1 -column 1 -sticky ew -padx {6 0} -pady {2 5}
+    grid $w.help -row 2 -column 0 -columnspan 2 -sticky ew -pady {3 7}
+    grid columnconfigure $w 0 -weight 1;grid columnconfigure $w 1 -weight 2
+    bind $w.help <Configure> [list $w.help configure -wraplength %w]
+    bind $w.group <<ComboboxSelected>> [list ::GX::contextualChoiceChanged $w $id $key group]
+    bind $w.choice <<ComboboxSelected>> [list ::GX::contextualChoiceChanged $w $id $key choice]
+    contextualChoiceRefresh $w $id $key
+}
+proc ::GX::contextualFormBuildField {parent id key row} {
+    set groups [moduleConfigField $id $key ui_groups {}]
+    set picker [moduleConfigField $id $key ui_picker {}]
+    if {$groups ne {}} {
+        contextualChoiceBuild $parent $id $key $row
+    } elseif {$picker in {single source}} {
+        ttk::label $parent.l$row -text [moduleConfigField $id $key label $key]
+        ttk::combobox $parent.w$row -textvariable ::GX::moduleCfg($id,$key) -state normal -width 24 -postcommand [list ::GX::contextualPickerValues $parent.w$row $id $key]
+        bind $parent.w$row <<ComboboxSelected>> ::GX::refreshManifestPreview
+    } else {
+        standardConfigWidget $parent $id $key $row
+    }
+    if {$picker in {single ordered}} {
+        ttk::button $parent.choose$row -text {Choose...} -command [list ::GX::contextualPickerOpen $parent $id $key $row]
+    }
+    set tip [moduleConfigField $id $key ui_help {}]
+    if {$tip ne {} && [llength [info commands ::GX::native2DViewportTooltip]]} {
+        foreach widget [list $parent.l$row $parent.w$row $parent.choose$row] {
+            if {[winfo exists $widget]} {native2DViewportTooltip $widget $tip}
+        }
+    }
+    set heading [moduleConfigField $id $key ui_heading {}]
+    if {$heading ne {}} {ttk::label $parent.h$row -text $heading -font TkHeadingFont}
+}
+proc ::GX::contextualChoiceLayout {w width} {
+    if {![winfo exists $w.group]} return
+    set narrow [expr {$width>1 && $width<560}]
+    if {$narrow} {
+        grid $w.gc -row 0 -column 0 -columnspan 2 -sticky w
+        grid $w.group -row 1 -column 0 -columnspan 2 -sticky ew -padx 0
+        grid $w.oc -row 2 -column 0 -columnspan 2 -sticky w -padx 0
+        grid $w.choice -row 3 -column 0 -columnspan 2 -sticky ew -padx 0
+        grid $w.help -row 4 -column 0 -columnspan 2 -sticky ew
+    } else {
+        grid $w.gc -row 0 -column 0 -columnspan 1 -sticky w -padx {0 6}
+        grid $w.oc -row 0 -column 1 -columnspan 1 -sticky w -padx {6 0}
+        grid $w.group -row 1 -column 0 -columnspan 1 -sticky ew -padx {0 6}
+        grid $w.choice -row 1 -column 1 -columnspan 1 -sticky ew -padx {6 0}
+        grid $w.help -row 2 -column 0 -columnspan 2 -sticky ew
+    }
+}
+proc ::GX::contextualFormLayout {parent width} {
+    variable contextualForms
+    if {![winfo exists $parent] || ![dict exists $contextualForms $parent]} return
+    if {$width<2} {set width [winfo reqwidth $parent]}
+    set labelWidth [expr {min(250,max(125,int($width*0.29)))}]
+    grid columnconfigure $parent 0 -minsize $labelWidth
+    set id [dict get $contextualForms $parent module]
+    set row 0
+    foreach key [dict get $contextualForms $parent keys] {
+        set w $parent.w$row
+        if {[winfo exists $w] && [llength [grid info $w]]} {
+            if {[moduleConfigField $id $key ui_groups {}] ne {}} {
+                contextualChoiceLayout $w $width
+            } elseif {[moduleConfigField $id $key type string] ne {table}} {
+                catch {$parent.l$row configure -wraplength [expr {$labelWidth-12}] -justify left}
+                if {[winfo class $w] in {TEntry TCombobox}} {
+                    set chars [expr {max(12,min(32,int(($width-$labelWidth-128)/max(5,[font measure TkDefaultFont 0]))))}]
+                    $w configure -width $chars
+                }
+            }
+        }
+        incr row
+    }
+    if {[winfo exists $parent.previewActions.help]} {
+        $parent.previewActions.help configure -width 1 -wraplength [expr {max(100,$width-185)}]
+    }
+}
+proc ::GX::contextualFormRefresh {parent} {
+    variable contextualForms
+    if {![winfo exists $parent] || ![dict exists $contextualForms $parent]} return
+    dict set contextualForms $parent pending {}
+    set id [dict get $contextualForms $parent module]
+    set row 0
+    foreach key [dict get $contextualForms $parent keys] {
+        if {![moduleConfigFieldActive $id $key]} {
+            foreach suffix [list l$row w$row choose$row h$row] {
+                if {[winfo exists $parent.$suffix]} {grid remove $parent.$suffix}
+            }
+            incr row;continue
+        }
+        set created [winfo exists $parent.w$row]
+        if {!$created} {contextualFormBuildField $parent $id $key $row}
+        set rr [expr {3*$row}]
+        if {[winfo exists $parent.h$row]} {
+            grid $parent.h$row -row $rr -column 0 -columnspan 3 -sticky w -padx 8 -pady {12 4}
+            incr rr
+        }
+        set grouped [expr {[moduleConfigField $id $key ui_groups {}] ne {}}]
+        set type [moduleConfigField $id $key type string]
+        if {$grouped || $type eq {table}} {
+            grid $parent.l$row -row $rr -column 0 -columnspan 3 -sticky ew -padx 8 -pady {8 3}
+            grid $parent.w$row -row [expr {$rr+1}] -column 0 -columnspan 3 -sticky ew -padx 8 -pady {0 6}
+            if {$grouped} {contextualChoiceRefresh $parent.w$row $id $key}
+            if {$type eq {table} && $created && [moduleConfigField $id $key ui_dynamic_columns 0]} {
+                repeatableConfigRefreshWidget $id $key
+            }
+        } else {
+            catch {$parent.l$row configure -wraplength 250 -justify left}
+            grid $parent.l$row -row $rr -column 0 -columnspan 1 -sticky w -padx 8 -pady 4
+            set span [expr {[winfo exists $parent.choose$row]?1:2}]
+            grid $parent.w$row -row $rr -column 1 -columnspan $span -sticky ew -padx 6 -pady 4
+            if {$span==1} {grid $parent.choose$row -row $rr -column 2 -sticky ew -padx {0 8} -pady 4}
+        }
+        incr row
+    }
+    contextualFormLayout $parent [winfo width $parent]
+    analysisScrollRefresh
+}
+proc ::GX::contextualFormTrace {parent args} {
+    variable contextualForms
+    if {![dict exists $contextualForms $parent] || ![winfo exists $parent]} return
+    if {[dict get $contextualForms $parent pending] eq {}} {
+        dict set contextualForms $parent pending [after idle [list ::GX::contextualFormRefresh $parent]]
+    }
+}
+proc ::GX::contextualFormDispose {parent destroyed} {
+    variable contextualForms
+    if {$destroyed ne $parent || ![dict exists $contextualForms $parent]} return
+    set state [dict get $contextualForms $parent]
+    set pending [dict get $state pending]
+    if {$pending ne {}} {after cancel $pending}
+    foreach var [dict get $state traces] {
+        trace remove variable $var write [list ::GX::contextualFormTrace $parent]
+    }
+    dict unset contextualForms $parent
+}
+
+proc ::GX::moduleConfigPreviewMode {id} {
+    variable moduleCatalog
+    if {![info exists moduleCatalog($id,dict)]} {return {}}
+    return [descriptorValue $moduleCatalog($id,dict) runner preview_mode {}]
+}
+proc ::GX::contextualPreviewArgv {command item context} {return $command}
+proc ::GX::contextualPreviewClose {w} {if {[winfo exists $w]} {destroy $w}}
+proc ::GX::contextualPreviewTable {w packet partIndex} {
+    set part [lindex [dict get $packet parts] $partIndex]
+    set ids [dict get $packet sample_ids]
+    set n [dict get $part sample_count]
+    set cols [dict get $part sample_columns]
+    set t $w.tabs.data.table
+    set existing [$t children {}]
+    if {[llength $existing]} {$t delete $existing}
+    set cids {};set j 0
+    foreach id $ids {lappend cids c[incr j]}
+    $t configure -columns $cids
+    set j 0;set schema {}
+    foreach spec [dict get $packet schema] {dict set schema [dict get $spec id] $spec}
+    foreach cid $cids id $ids {
+        set spec [dict get $schema $id]
+        set unit [dict get $spec unit]
+        set caption [expr {$unit eq {}?$id:"$id ($unit)"}]
+        set numeric [expr {[dict get $spec dtype] ni {string bool}}]
+        set width [expr {max(135,[font measure TkDefaultFont $caption]+28)}]
+        foreach value [lindex $cols $j] {
+            set width [expr {max($width,[font measure TkDefaultFont $value]+24)}]
+        }
+        set width [expr {min(420,$width)}]
+        $t heading $cid -text $caption -anchor center
+        $t column $cid -width $width -minwidth 80 -stretch [expr {[llength $ids]<=4}] -anchor [expr {$numeric?{e}:{w}}]
+        incr j
+    }
+    for {set i 0} {$i<$n} {incr i} {
+        set row {}
+        foreach col $cols {lappend row [string map [list "\n" "\\n" "\r" "\\r" "\t" "\\t"] [lindex $col $i]]}
+        $t insert {} end -text [expr {$i+1}] -values $row
+    }
+    set shown [llength $ids];set total [dict get $packet column_count]
+    $w.summary configure -text "[dict get $part dataset_id]   |   [dict get $part row_count] rows × $total Variables   |   [dict get $packet contract]"
+    $w.tabs.data.hint configure -text "Showing first $n rows and $shown of $total Variables. Long text may be shortened. No Dataset has been published."
+}
+proc ::GX::contextualPreviewPopulate {w packet} {
+    if {[dict get $packet format] ne {gxtxt.analysis.preview.v1}} {error {Unknown preview result format}}
+    set parts [dict get $packet parts]
+    if {![llength $parts] || [llength $parts]>128 || [llength [dict get $packet schema]]>512 || [llength [dict get $packet sample_ids]]>24} {error {Preview result exceeds the display contract}}
+    set labels {}
+    foreach part $parts {
+        set target [datasetPublicationV2ValidateId dataset [dict get $part dataset_id]]
+        if {[datasetField $target id {}] ne {}} {error "Dataset ID '$target' already exists. Choose a new output ID."}
+        if {[dict get $part sample_count]<0 || [dict get $part sample_count]>20 || [llength [dict get $part sample_columns]]!=[llength [dict get $packet sample_ids]]} {error {Invalid preview sample shape}}
+        foreach column [dict get $part sample_columns] {
+            if {[llength $column]!=[dict get $part sample_count]} {error {Invalid preview column length}}
+        }
+        lappend labels "$target ([dict get $part row_count] rows)"
+    }
+    $w.status configure -text "Ready — [dict get $packet part_count] output Dataset(s), [dict get $packet total_rows] total rows. [dict get $packet authority]."
+    ttk::frame $w.select
+    ttk::label $w.select.label -text {Output Dataset}
+    ttk::combobox $w.select.part -state readonly -values $labels
+    $w.select.part current 0
+    pack $w.select.label -side left -padx {0 8}
+    pack $w.select.part -side left -expand 1 -fill x
+    pack $w.select -side top -fill x -padx 14 -pady 5 -before $w.footer
+    ttk::label $w.summary -text {} -font TkHeadingFont -anchor w -width 1 -wraplength 900
+    bind $w.summary <Configure> [list ::GX::contextualWrapLabel $w.summary %w]
+    pack $w.summary -side top -fill x -padx 14 -pady 5 -before $w.footer
+    ttk::notebook $w.tabs
+    foreach {tab caption} {data {Data sample} schema {Variable schema} recipe {Recipe}} {
+        ttk::frame $w.tabs.$tab
+        $w.tabs add $w.tabs.$tab -text $caption
+    }
+    set d $w.tabs.data
+    ttk::label $d.hint -text {} -width 1 -wraplength 880 -justify left
+    bind $d.hint <Configure> [list ::GX::contextualWrapLabel $d.hint %w]
+    ttk::treeview $d.table -show {tree headings} -selectmode browse
+    $d.table heading #0 -text Row
+    $d.table column #0 -width 55 -minwidth 50 -stretch 0
+    ttk::scrollbar $d.y -orient vertical -command [list $d.table yview]
+    ttk::scrollbar $d.x -orient horizontal -command [list $d.table xview]
+    $d.table configure -yscrollcommand [list $d.y set] -xscrollcommand [list $d.x set]
+    grid $d.hint -row 0 -column 0 -columnspan 2 -sticky ew -padx 8 -pady 8
+    grid $d.table -row 1 -column 0 -sticky nsew
+    grid $d.y -row 1 -column 1 -sticky ns
+    grid $d.x -row 2 -column 0 -sticky ew
+    grid rowconfigure $d 1 -weight 1;grid columnconfigure $d 0 -weight 1
+    set d $w.tabs.schema
+    ttk::label $d.hint -text "Showing [llength [dict get $packet schema]] of [dict get $packet column_count] Variables." -anchor w
+    ttk::treeview $d.table -columns {id label dtype unit} -show headings -selectmode browse
+    foreach {c label width} {id {Variable ID} 215 label {Display label} 280 dtype Type 95 unit Unit 130} {
+        $d.table heading $c -text $label
+        $d.table column $c -width $width -minwidth 55 -stretch [expr {$c in {id label}}]
+    }
+    foreach spec [dict get $packet schema] {
+        $d.table insert {} end -values [list [dict get $spec id] [dict get $spec label] [dict get $spec dtype] [dict get $spec unit]]
+    }
+    ttk::scrollbar $d.y -orient vertical -command [list $d.table yview]
+    ttk::scrollbar $d.x -orient horizontal -command [list $d.table xview]
+    $d.table configure -yscrollcommand [list $d.y set] -xscrollcommand [list $d.x set]
+    grid $d.hint -row 0 -column 0 -columnspan 2 -sticky ew -padx 8 -pady 8
+    grid $d.table -row 1 -column 0 -sticky nsew
+    grid $d.y -row 1 -column 1 -sticky ns
+    grid $d.x -row 2 -column 0 -sticky ew
+    grid rowconfigure $d 1 -weight 1;grid columnconfigure $d 0 -weight 1
+    set d $w.tabs.recipe
+    text $d.text -wrap word -font TkFixedFont -width 60 -height 12
+    ttk::scrollbar $d.y -orient vertical -command [list $d.text yview]
+    $d.text configure -yscrollcommand [list $d.y set]
+    $d.text insert end [dict get $packet recipe]
+    $d.text configure -state disabled
+    pack $d.y -side right -fill y
+    pack $d.text -side left -fill both -expand 1
+    pack $w.tabs -side top -fill both -expand 1 -padx 14 -pady 5 -before $w.footer
+    bind $w.select.part <<ComboboxSelected>> [list ::GX::contextualPreviewSelected $w $packet]
+    contextualPreviewTable $w $packet 0
+    if {[llength $parts]<[dict get $packet part_count]} {
+        $w.status configure -text "Ready — showing first [llength $parts] of [dict get $packet part_count] output Datasets."
+    }
+}
+proc ::GX::contextualPreviewSelected {w packet} {
+    contextualPreviewTable $w $packet [$w.select.part current]
+}
+namespace eval ::GX {variable contextualPreviewActive 0}
+proc ::GX::contextualPreviewErrorDetails {w} {
+    if {![winfo exists $w.error]} return
+    if {[winfo manager $w.error] eq {}} {
+        pack $w.error -side top -fill both -expand 1 -padx 14 -pady 8 -before $w.footer
+        $w.footer.details configure -text {Hide details}
+    } else {
+        pack forget $w.error
+        $w.footer.details configure -text {Show details}
+    }
+}
+proc ::GX::contextualPreviewOpen {parent id} {
+    variable contextualPreviewActive
+    variable scriptDir
+    variable cfg
+    variable currentSession
+    if {$contextualPreviewActive || $::GX::analysisPipe ne {} || [llength $::GX::analysisQueue]} {
+        tk_messageBox -parent [winfo toplevel $parent] -icon warning -title {Result preview} -message {Finish the active Analysis or preview first.}
+        return
+    }
+    if {[moduleConfigPreviewMode $id] ne {read_only_table_v1} || [moduleField $id runner {}] ne {standard_octave}} {return}
+    set w $parent.previewDialog
+    if {[winfo exists $w]} {raise $w;return}
+    set contextualPreviewActive 1
+    set directory {};set run {};set result {}
+    toplevel $w
+    wm title $w {Result preview}
+    wm transient $w [winfo toplevel $parent]
+    wm geometry $w 1000x640
+    wm minsize $w 540 330
+    ttk::label $w.title -text {Result preview} -font TkHeadingFont
+    ttk::label $w.subtitle -text {Read-only snapshot. Close this window and use Run to publish with the current configuration.} -width 1 -wraplength 920 -justify left
+    ttk::label $w.status -text {Preparing the current configuration…} -width 1 -wraplength 920 -justify left
+    ttk::frame $w.footer
+    ttk::button $w.footer.close -text Close -state disabled -command [list ::GX::contextualPreviewClose $w]
+    pack $w.footer.close -side right -padx 4
+    pack $w.title -side top -anchor w -padx 14 -pady {12 3}
+    pack $w.subtitle $w.status -side top -fill x -padx 14 -pady {3 5}
+    pack $w.footer -side bottom -fill x -padx 14 -pady 12
+    wm protocol $w WM_DELETE_WINDOW { }
+    bind $w.subtitle <Configure> [list ::GX::contextualWrapLabel $w.subtitle %w]
+    bind $w.status <Configure> [list ::GX::contextualWrapLabel $w.status %w]
+    try {
+        uiFieldWindowFit $w 1000 640
+        update idletasks
+        grab set $w
+        set lifetime [interactiveDocumentSessionToken]
+        set session $currentSession
+        set sourceIds {}
+        foreach row [analysisSourceRows $id] {
+            set ds [analysisSourceRowDataset $id $row]
+            if {$ds ne {}} {lappend sourceIds $ds}
+        }
+        set sources [datasetRevisionTokens $sourceIds $session]
+        set fd [file tempfile directory];close $fd;file delete -- $directory;file mkdir $directory
+        if {$::tcl_platform(platform) eq {unix}} {file attributes $directory -permissions 0700}
+        set temp [file join $directory tmp];file mkdir $temp
+        if {[info exists ::GX::scriptRuntimeOutputOverride]} {error {Another runtime configuration is being prepared.}}
+        set ::GX::scriptRuntimeOutputOverride [dict create module $id path $directory registry_read_only 1]
+        try {set runtime [writeStandardRuntimeConfig $id]} finally {unset ::GX::scriptRuntimeOutputOverride}
+        set packetPath [file join $directory preview.json]
+        set script [file join $scriptDir [moduleField $id runner_script {}]]
+        if {![file isfile $script]} {error {Registered module runner is missing.}}
+        set command [list $cfg(octave_cmd) --quiet --no-gui $script --config $runtime --preview-result $packetPath]
+        $w.status configure -text {Computing the complete result through the existing CORE APIs. The display will show a bounded sample.}
+        update idletasks
+        set run [parallelExecutionNewRunId module_preview]
+        # One foreground worker. No timer, recurring job or retained plan.
+        # All scratch children use the same private directory.
+        set env [dict create TMPDIR $temp GXTXT_NATIVE_WORKSPACE_ACCESS read_only GXTXT_PROGRESS_ENABLED 0 OMP_NUM_THREADS 1 OPENBLAS_NUM_THREADS 1 MKL_NUM_THREADS 1 NUMEXPR_NUM_THREADS 1]
+        set result [parallelExecutionExecute [list [dict create id preview]] [dict create kind process command_builder [list ::GX::contextualPreviewArgv $command] environment $env] [dict create workers 1 run_id $run fail_fast 1]]
+        set item [lindex [dict get $result results] 0]
+        if {[dict get $item state] ne {success}} {
+            set reason [datasetPublicationV2DictDefault $item stderr {}]
+            if {$reason eq {}} {set reason [datasetPublicationV2DictDefault $item error {Preview calculation failed.}]}
+            error $reason
+        }
+        if {![winfo exists $w]} {return}
+        if {$currentSession ne $session || [interactiveDocumentSessionToken] ne $lifetime} {error {Session changed during preview. Reopen the preview.}}
+        set currentRevisions [datasetRevisionTokens $sourceIds $session]
+        dict for {ds revision} $sources {
+            if {[dict get $currentRevisions $ds] ne $revision} {error "Source Dataset '$ds' changed during preview. Reopen the preview."}
+        }
+        if {![file isfile $packetPath] || [file size $packetPath]>4194304} {error {Missing or oversized preview result.}}
+        set fd [open $packetPath r];fconfigure $fd -encoding utf-8
+        try {set packet [nativeWorkspaceDecode [nativeWorkspaceJsonDecode [read $fd]]]} finally {close $fd}
+        contextualPreviewPopulate $w $packet
+    } on error {reason options} {
+        if {[winfo exists $w]} {
+            set first [string trim [lindex [split [string trim $reason] "\n"] 0]]
+            $w.status configure -text "Preview not completed. No Dataset published.\n[string range $first 0 600]"
+            ttk::label $w.repair -text {Close this window, review the source, selected Variables, parameters or destination ID, then retry.} -width 1 -wraplength 900 -justify left
+            bind $w.repair <Configure> [list ::GX::contextualWrapLabel $w.repair %w]
+            pack $w.repair -side top -fill x -padx 14 -pady 8 -before $w.footer
+            ttk::button $w.footer.details -text {Show details} -command [list ::GX::contextualPreviewErrorDetails $w]
+            pack $w.footer.details -side left -padx 4
+            text $w.error -wrap word -font TkDefaultFont -width 60 -height 8
+            $w.error insert end [string range $reason 0 12000]
+            $w.error configure -state disabled
+        }
+    } finally {
+        if {$run ne {} && [parallelExecutionRunExists $run]} {parallelExecutionRelease $run}
+        if {$directory ne {} && [file isdirectory $directory]} {file delete -force -- $directory}
+        set contextualPreviewActive 0
+        if {[winfo exists $w]} {
+            $w.footer.close configure -state normal
+            wm protocol $w WM_DELETE_WINDOW [list ::GX::contextualPreviewClose $w]
+            bind $w <Escape> [list ::GX::contextualPreviewClose $w]
+            focus $w.footer.close
+        }
+    }
+}
+
+proc ::GX::buildContextualConfigFrame {parent id} {
+    variable contextualForms
+    set keys [moduleConfigKeys $id]
+    set controllers {}
+    foreach key $keys {
+        if {[moduleConfigField $id $key ui_groups {}] ne {}} {lappend controllers $key}
+        foreach alternative [split [moduleConfigField $id $key active_when {}] |] {
+            foreach term [split $alternative {;}] {
+                if {$term ne {}} {lappend controllers [lindex [split $term :] 0]}
+            }
+        }
+    }
+    set traces {}
+    foreach controller [lsort -unique $controllers] {
+        set var ::GX::moduleCfg($id,$controller)
+        trace add variable $var write [list ::GX::contextualFormTrace $parent]
+        lappend traces $var
+    }
+    dict set contextualForms $parent [dict create module $id keys $keys pending {} traces $traces]
+    bind $parent <Destroy> +[list ::GX::contextualFormDispose $parent %W]
+    bind $parent <Configure> [list ::GX::contextualFormLayout $parent %w]
+    grid columnconfigure $parent 0 -weight 0 -minsize 230
+    grid columnconfigure $parent 1 -weight 1
+    grid columnconfigure $parent 2 -weight 0
+    contextualFormRefresh $parent
+    if {[moduleConfigPreviewMode $id] eq {read_only_table_v1}} {
+        ttk::frame $parent.previewActions
+        ttk::label $parent.previewActions.help -text {Review the result before publishing.} -anchor w
+        ttk::button $parent.previewActions.preview -text {Preview result...} -command [list ::GX::contextualPreviewOpen $parent $id]
+        pack $parent.previewActions.help -side left -fill x -expand 1 -padx 4
+        pack $parent.previewActions.preview -side right -padx 4
+        grid $parent.previewActions -row [expr {3*[llength $keys]+2}] -column 0 -columnspan 3 -sticky ew -padx 8 -pady {12 10}
+    }
+    return [llength $keys]
+}
+
 proc ::GX::buildStandardConfigFrame {parent id} {
+    if {[moduleConfigPresentation $id] eq {contextual_v1}} {return [buildContextualConfigFrame $parent $id]}
     grid columnconfigure $parent 1 -weight 1
     set row 0
     foreach key [moduleConfigKeys $id] {
@@ -1305,7 +2313,8 @@ proc ::GX::refreshGenericCsvPreview_v085_before_dataset_inspection {} {
     }
     set dlabel [expr {$delim eq "\t" ? "TAB" : $delim}]
     set nhead [expr {[info exists moduleCfg(acq.generic_csv,header_rows)] ? $moduleCfg(acq.generic_csv,header_rows) : 1}]
-    if {![string is integer -strict $nhead] || $nhead < 1} { set nhead 1 }
+    if {[string is integer -strict $nhead] && $nhead == 0} {return [datasetInspectionRenderPreview $w [datasetInspectionSingleChoice]]}
+    if {![string is integer -strict $nhead] || $nhead < 0} {set nhead 1}
     set nsamp $cfg(preview_lines)
     if {![string is integer -strict $nsamp] || $nsamp < 1} { set nsamp 8 }
 
@@ -1707,17 +2716,93 @@ proc ::GX::clearSourceVariables {} {
     set sourceVarCount 0
 }
 
-proc ::GX::setSourceVariablesFromHeaders {headers} {
+# Keep already usable column names, including when a generated alias would
+# otherwise take the name of a later column. Original headers remain provenance.
+# Canonical CSV column names are data. Comma and semicolon are reserved in
+# legacy Registry column summaries. Stable Variable IDs have a separate grammar.
+proc ::GX::datasetCanonicalNameAllowed {name} {
+    return [expr {$name ne {} && $name eq [string trim $name] && ![regexp {[,;[:cntrl:]]} $name]}]
+}
+
+proc ::GX::genericCsvDisplayLabel {header} {
+    # A CSV header may span physical lines. Captions are single-line fields.
+    return [string map [list "\r\n" " " "\r" " " "\n" " "] $header]
+}
+
+proc ::GX::genericCsvProposedColumns {headers} {
+    set reserved {}
+    foreach header $headers {
+        set name [string trim $header]
+        if {[datasetCanonicalNameAllowed $name]} {dict set reserved $name 1}
+    }
+    set used {}
+    set columns {}
+    foreach header $headers {
+        set index [expr {[llength $columns] + 1}]
+        set name [string trim $header]
+        set alias $name
+        if {![dict exists $reserved $name] || [dict exists $used $name]} {
+            set stem [string trim [regsub -all {[,;[:cntrl:]]+} $name _]]
+            if {$stem eq {}} {set stem C$index}
+            set alias $stem
+            set suffix 1
+            while {[dict exists $used $alias] || [dict exists $reserved $alias]} {
+                set alias ${stem}_[incr suffix]
+            }
+        }
+        dict set used $alias 1
+        set unit {}
+        # Recognize explicitly labelled quantities. A slash alone may denote
+        # a compound unit (m/s), and a clock reading alone has no time origin.
+        if {[regexp {^([^/]+)/([^/]+)$} $name -> quantity symbol]} {
+            set quantity [string trim $quantity]
+            set symbol [string trim $symbol]
+            if {([regexp -nocase {^(t|time|elapsed time|tempo)$} $quantity] && $symbol in {h min s}) ||
+                ([regexp -nocase {^(conc\.?|concentration)(\s|$)} $quantity] && $symbol eq {ppm})} {
+                set unit $symbol
+            }
+        } elseif {[regexp {\s%$} $name]} {
+            set unit %
+        }
+        lappend columns [list $alias $unit]
+    }
+    return $columns
+}
+
+# The parser has inspected every retained row. A clock-form column needs a
+# declared time unit before it can be interpreted as an elapsed coordinate.
+proc ::GX::genericCsvColumnFields {kind unit} {
+    switch -- $kind {
+        decimalcomma {return {value_kind number dtype float64 decimal_separator , value_inferred 1}}
+        text {return {value_kind text dtype string value_inferred 1}}
+        hms {
+            if {$unit in {s min h}} {
+                return {value_kind elapsed_time value_format hms dtype float64 time_reference elapsed value_inferred 1}
+            }
+            return {value_kind text dtype string value_inferred 1}
+        }
+        number {return {value_kind number dtype float64 value_inferred 1}}
+        default {error "Unsupported inferred CSV column kind '$kind'"}
+    }
+}
+
+proc ::GX::setSourceVariablesFromHeaders {headers {hasHeader 1}} {
     variable sourceVar
     variable sourceVarCount
+    variable cfg
     clearSourceVariables
+    set proposed {}
+    if {$cfg(acquisition_module) eq {acq.generic_csv}} {set proposed [genericCsvProposedColumns $headers]}
     set idx 0
     foreach h $headers {
         incr idx
         set sourceVarCount $idx
         set name [string trim $h]
         if {$name eq ""} { set name "C$idx" }
-        foreach {k v} [list enabled 1 source_column $idx source_channel "" original_header $name canonical $name unit "" semantic_role "" instrument_id "" instrument_channel ""] {
+        set alias $name
+        set unit {}
+        if {[llength $proposed]} {lassign [lindex $proposed [expr {$idx-1}]] alias unit}
+        foreach {k v} [list enabled 1 source_column $idx source_channel "" original_header [expr {$hasHeader ? [string trim $h] : {}}] canonical $alias unit $unit semantic_role "" instrument_id "" instrument_channel ""] {
             set sourceVar($idx,$k) $v
         }
     }
@@ -1735,18 +2820,113 @@ proc ::GX::sourceVariableNames {} {
     return $out
 }
 
+# Headerless sampling uses logical CSV records, including quoted multiline fields.
+proc ::GX::genericCsvHeaderlessSample {path delimiter limit} {
+    set channel [open $path r]
+    try {
+        fconfigure $channel -encoding utf-8 -translation auto
+        set rows {}
+        set first 1
+        while {[llength $rows] < $limit && [gets $channel line] >= 0} {
+            if {$first} {set line [string trimleft $line "\ufeff"]; set first 0}
+            if {$line eq {}} continue
+            lappend rows [datasetSchemaCsvSplit $line $delimiter $channel]
+        }
+        if {![llength $rows]} {error {Headerless input contains no data records}}
+        return $rows
+    } finally {close $channel}
+}
+
+# Match the canonical parser: header_rows counts logical CSV records.
+proc ::GX::genericCsvHeadedSample {path separator headerRows sampleCount} {
+    set channel [open $path r]
+    try {
+        fconfigure $channel -encoding utf-8 -translation auto
+        for {set i 1} {$i <= $headerRows} {incr i} {
+            if {[gets $channel line] < 0} {error {CSV ends inside configured header rows.}}
+            if {$i == 1} {set line [string trimleft $line "\ufeff"]}
+            set header [datasetSchemaCsvSplit $line $separator $channel]
+        }
+        set samples {}
+        while {[llength $samples] < $sampleCount && [gets $channel line] >= 0} {
+            if {$line eq {}} continue
+            lappend samples [datasetSchemaCsvSplit $line $separator $channel]
+        }
+        return [list $header $samples]
+    } finally {close $channel}
+}
+
 proc ::GX::headersFromCsv {path delimiter headerRows} {
-    set d [csvDelimiter $path $delimiter]
-    set f [open $path r]
-    fconfigure $f -encoding utf-8 -translation auto
-    set header ""
-    for {set i 0} {$i < $headerRows} {incr i} {
-        if {[gets $f header] < 0} { close $f; error "CSV ends inside configured header rows." }
+    if {![string is integer -strict $headerRows] || $headerRows < 0} {error {Header rows must be a nonnegative integer}}
+    if {$headerRows == 0} {
+        set record [lindex [genericCsvHeaderlessSample $path [csvDelimiter $path $delimiter 0] 1] 0]
+        return [lrepeat [llength $record] {}]
     }
-    close $f
-    set cols {}
-    foreach c [split $header $d] { lappend cols [string trim $c " \t\r\n\""] }
-    return $cols
+    set separator [csvDelimiter $path $delimiter $headerRows]
+    return [lindex [genericCsvHeadedSample $path $separator $headerRows 0] 0]
+}
+
+# Preserve edits only where the source column still has the same identity.
+# The array is shared with the existing Variables editor and manifest owners.
+proc ::GX::genericCsvSyncMapping {arrayName prefix oldCount headers path headerRows separator force} {
+    upvar 1 $arrayName mapping
+    file stat $path stat
+    set source [list [file normalize $path] $stat(dev) $stat(ino) $separator]
+    set count [llength $headers]
+    set retainEdits 0
+    if {[info exists mapping(${prefix}identity)]} {
+        lassign $mapping(${prefix}identity) previousSource previousRows
+        if {$source ne $previousSource} {
+            set force 1
+        } elseif {$headerRows != $previousRows && $count == $oldCount} {
+            set retainEdits 1
+        }
+    }
+    set mapping(${prefix}identity) [list $source $headerRows]
+    # Keep physical header order separate from the user's editable source map.
+    set oldHeaders [expr {[info exists mapping(${prefix}headers)] ? $mapping(${prefix}headers) : $headers}]
+    set mapping(${prefix}headers) $headers
+    set previous [genericCsvProposedColumns $oldHeaders]
+    set proposed [genericCsvProposedColumns $headers]
+    for {set j 1} {$j <= $count} {incr j} {
+        set key ${prefix}$j
+        set existing [expr {!$force && $j <= $oldCount && [info exists mapping($key,original_header)]}]
+        set col [expr {$existing ? $mapping($key,source_column) : $j}]
+        # Leave an incomplete edit visible. Admission checks the bounds before publication.
+        if {![string is integer -strict $col] || $col < 1 || $col > $count} continue
+        set raw [lindex $headers $col-1]
+        lassign [lindex $proposed $col-1] name unit
+        if {$existing} {
+            set oldRaw $mapping($key,original_header)
+            set oldCol $j
+            if {[info exists mapping($key,bound_column)]} {
+                set oldCol $mapping($key,bound_column)
+            } elseif {$raw eq $oldRaw} {
+                set oldCol $col
+            }
+            if {$oldCol == $col && $oldHeaders eq $headers && $oldRaw eq $raw} {
+                set mapping($key,bound_column) $col
+                continue
+            }
+            if {$oldCol != $col || $oldRaw eq $raw || $retainEdits} {
+                lassign [lindex $previous $oldCol-1] oldName oldUnit
+                if {$mapping($key,canonical) eq $oldName} {set mapping($key,canonical) $name}
+                if {$mapping($key,unit) eq $oldUnit} {set mapping($key,unit) $unit}
+                if {[info exists mapping($key,display_label)] && $mapping($key,display_label) eq [genericCsvDisplayLabel $oldRaw]} {
+                    set mapping($key,display_label) [genericCsvDisplayLabel $raw]
+                }
+                set mapping($key,original_header) $raw
+                set mapping($key,bound_column) $col
+                continue
+            }
+        }
+        array unset mapping "$key,*"
+        foreach {field value} [list enabled 1 source_column $col bound_column $col source_channel {} original_header $raw canonical $name unit $unit semantic_role {} instrument_id {} instrument_channel {}] {
+            set mapping($key,$field) $value
+        }
+    }
+    for {set j [expr {$count + 1}]} {$j <= $oldCount} {incr j} {array unset mapping "${prefix}$j,*"}
+    return $count
 }
 
 proc ::GX::ensureVariablesForCurrentInput_v088_before_acquisition_handler_api {} {
@@ -1755,7 +2935,12 @@ proc ::GX::ensureVariablesForCurrentInput_v088_before_acquisition_handler_api {}
     variable sourceVarCount
     if {$cfg(input_csv) eq "" || ![file isfile $cfg(input_csv)]} return
     if {$cfg(acquisition_module) eq "acq.generic_csv"} {
-        set headers [headersFromCsv $cfg(input_csv) $moduleCfg(acq.generic_csv,delimiter) $moduleCfg(acq.generic_csv,header_rows)]
+        variable sourceVar
+        set hr $moduleCfg(acq.generic_csv,header_rows)
+        set separator [csvDelimiter $cfg(input_csv) $moduleCfg(acq.generic_csv,delimiter) $hr]
+        set headers [headersFromCsv $cfg(input_csv) $separator $hr]
+        set sourceVarCount [genericCsvSyncMapping sourceVar {} $sourceVarCount $headers $cfg(input_csv) $hr $separator 0]
+        return
     } else {
         # Rigol files may not expose semantic headers. Initialize from the final
         # configured header when useful; otherwise preserve an existing map.
@@ -1763,7 +2948,7 @@ proc ::GX::ensureVariablesForCurrentInput_v088_before_acquisition_handler_api {}
         if {$hr < 1} { set hr 1 }
         set headers [headersFromCsv $cfg(input_csv) $moduleCfg(acq.rigol_csv,delimiter) $hr]
     }
-    if {$sourceVarCount == 0} { setSourceVariablesFromHeaders $headers }
+    if {$sourceVarCount == 0} {setSourceVariablesFromHeaders $headers [expr {$cfg(acquisition_module) ne "acq.generic_csv" || $moduleCfg(acq.generic_csv,header_rows) != 0}]}
 }
 
 proc ::GX::ensureVariablesForCurrentInput {} {
@@ -1804,7 +2989,7 @@ proc ::GX::validateNativeVariables {} {
         set n [string trim $sourceVar($i,canonical)]
         if {![string is integer -strict $c] || $c < 1} { error "Variable row $i: source column must be an integer >= 1." }
         if {$n eq ""} { error "Variable row $i: canonical variable name is required." }
-        if {![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} $n]} { error "Variable '$n': use letters/digits/underscore/dot/hyphen and start with a letter or underscore." }
+        if {![datasetCanonicalNameAllowed $n]} {error "Variable row $i: use a nonempty canonical name without commas, semicolons or control characters. Use Display label for the full caption."}
         if {[lsearch -exact $seen $n] >= 0} { error "Duplicate canonical variable name '$n'." }
         lappend seen $n
     }
@@ -1929,9 +3114,15 @@ proc ::GX::writeStandardRuntimeConfig_v061_base {id} {
     variable moduleCfg
     variable scriptDir
     if {$currentSession eq "" || ![file isdirectory $currentSession]} { error "$id: open a valid session first." }
+    set runtimePaths [validateModulePathFields $id]
+    validateModuleGraphPathFields $id
     loadDatasetRegistry $currentSession
     set datasetId $moduleCfg($id,dataset_id)
-    set optionalEmpty [expr {$datasetId eq "" && [moduleSupportsAnalysisSources $id] && ![analysisSourceIsRequired $id primary]}]
+    set sourceMap [moduleSupportsAnalysisSources $id]
+    set emptySingleSource [expr {$datasetId eq "" && !$sourceMap &&
+        [string equal -nocase [moduleConfigField $id dataset_id type] dataset] &&
+        [string is false -strict [moduleConfigField $id dataset_id required 1]]}]
+    set optionalEmpty [expr {$emptySingleSource || ($datasetId eq "" && $sourceMap && ![analysisSourceIsRequired $id primary])}]
     if {!$optionalEmpty && [datasetField $datasetId id ""] eq ""} { error "$id: dataset '$datasetId' is not registered." }
     set expected [moduleField $id inputs ""]
     set actual [datasetField $datasetId kind ""]
@@ -1942,7 +3133,12 @@ proc ::GX::writeStandardRuntimeConfig_v061_base {id} {
     # identity must fail without leaving a partially rewritten runtime file.
     set resolvedBindings [dict create]
     foreach role [moduleBindingRoles $id] {
-        dict set resolvedBindings $role [resolveModuleBinding $id $role $modelId]
+        if {$emptySingleSource} {
+            if {[moduleBindingField $id $role required 0]} { error "$id: input binding '$role' requires a Dataset." }
+            dict set resolvedBindings $role ""
+        } else {
+            dict set resolvedBindings $role [moduleRuntimeBinding $id $role $modelId]
+        }
     }
     set dataPath ""
     if {!$optionalEmpty} {
@@ -1974,6 +3170,11 @@ proc ::GX::writeStandardRuntimeConfig_v061_base {id} {
         puts $fd "\n\[model\]"; putKV $fd id $modelId; putKV $fd function [modelField $modelId function]; putKV $fd script [file join $scriptDir [modelField $modelId script]]
         foreach f {y_unit param_names param_initial param_lower param_upper param_units} { putKV $fd $f [modelField $modelId $f ""] }
         foreach {role mf} {x x_column family family_column y y_column} {
+            if {$emptySingleSource} {
+                # Without observations, model axis names come from the model descriptor.
+                putKV $fd $mf [modelField $modelId $mf ""]
+                continue
+            }
             set resolved [expr {[dict exists $resolvedBindings $role] ? [dict get $resolvedBindings $role] : [resolveModuleBinding $id $role $modelId]}]
             if {$resolved eq "" && [moduleBindingField $id $role required 0]} { close $fd; error "$id: input binding '$role' cannot be resolved." }
             putKV $fd $mf $resolved
@@ -1982,7 +3183,15 @@ proc ::GX::writeStandardRuntimeConfig_v061_base {id} {
     puts $fd "\n\[bindings\]"
     foreach role [moduleBindingRoles $id] { putKV $fd $role [dict get $resolvedBindings $role] }
     puts $fd "\n\[config\]"
-    foreach key [moduleConfigKeys $id] { putKV $fd $key $moduleCfg($id,$key) }
+    foreach key [moduleConfigKeys $id] {
+        if {[dict exists $runtimePaths $key]} {
+            putKV $fd $key [dict get $runtimePaths $key]
+        } elseif {[string equal -nocase [moduleConfigField $id $key type string] temporal_set] && [_temporalSetRequirement $id $key] eq "inactive"} {
+            putKV $fd $key {}
+        } else {
+            putKV $fd $key $moduleCfg($id,$key)
+        }
+    }
     close $fd
     return $path
 }
@@ -2024,8 +3233,10 @@ proc ::GX::manifestStringV2_v061_base {} {
     for {set i 1} {$i <= $sourceVarCount} {incr i} {
         append out "\n\[source_variable.$i\]\n"
         foreach k {enabled source_column source_channel original_header canonical unit semantic_role instrument_id instrument_channel} { appendKV out $k $sourceVar($i,$k) }
+        if {[info exists sourceVar($i,display_label)]} {appendKV out display_label $sourceVar($i,display_label)}
     }
     append out "\n\[module_state\]\n"; appendKV out enabled [join [selectedModuleIds] ,]; appendKV out run [join [selectedRunModuleIds] ,]
+    appendKV out disabled [_moduleManifestDisabled]
     foreach id $moduleOrder {
         set keys [moduleConfigKeys $id]
         if {[llength $keys]} {
@@ -2081,8 +3292,11 @@ proc ::GX::loadManifestV2_v061_base {path} {
         foreach {k def} {enabled 1 source_column "" source_channel "" original_header "" canonical "" unit "" semantic_role "" instrument_id "" instrument_channel ""} {
             set key "source_variable.$i.$k"; set sourceVar($i,$k) [expr {[dict exists $d $key] ? [dict get $d $key] : $def}]
         }
+        if {[dict exists $d source_variable.$i.display_label]} {set sourceVar($i,display_label) [dict get $d source_variable.$i.display_label]}
     }
-    if {[dict exists $d module_state.enabled]} { applyModuleSelection [dict get $d module_state.enabled] }
+    if {[dict exists $d module_state.enabled]} {
+        applyModuleSelection [_moduleManifestSelection [dict get $d module_state.enabled] [datasetPublicationV2DictDefault $d module_state.disabled {}]]
+    }
     foreach id $moduleOrder {
         if {[moduleField $id kind ""] eq "analysis"} { moduleSetRunSelected $id 0 }
         foreach key [moduleConfigKeys $id] { set dk "module_config.$id.$key"; if {[dict exists $d $dk]} { set moduleCfg($id,$key) [dict get $d $dk] } }
@@ -2428,30 +3642,79 @@ proc ::GX::refreshAnalysisStatus {} {
 }
 
 # v0.6.1 native CSV canonicalization and widget refinements.
+proc ::GX::_genericCsvRegisterSingle {session id fields} {
+    if {[datasetField $id id {}] ne {}} {error "Dataset '$id' already exists"}
+    datasetRegister $id $fields
+    writeManifest [file join $session metadata manifest.ini]
+    saveDatasetRegistry $session
+}
+
 proc ::GX::genericCsvImportSync_v081_single {} {
+    variable cfg
+    variable currentSession
+    set saved [_sessionCreationSavedState]
+    set sourceMap [array get ::GX::sourceVar]
+    set sourceCount $::GX::sourceVarCount
+    set root [file normalize $cfg(output_root)]
+    set record {}
+    try {
+        genericCsvValidate
+        ensureVariablesForCurrentInput
+        validateNativeVariables
+        if {$currentSession ne {} && ![sessionWorkspaceSessionLeave {importing a new Session}]} {
+            throw {GXTXT SESSION CANCELLED} {Import cancelled}
+        }
+        file mkdir $root
+        set name [file tail [_acquisitionSessionDestination]]
+        set record [_sessionCreationReserve $root $name]
+        set cfg(session_mode) analysis_only
+        set cfg(session_name) $name
+        set cfg(output_root) [dict get $record stage_parent]
+        set session [makeSession]
+        set record [_sessionCreationClaim $record $session]
+        array set prior [dict get $saved cfg]
+        set cfg(session_name) $prior(session_name)
+        set cfg(output_root) $prior(output_root)
+        if {$cfg(session_name) eq {} && $prior(experiment_name) ne {}} {
+            set cfg(experiment_name) $prior(experiment_name)
+        }
+        _genericCsvConvertSingle $session
+        set record [_sessionCreationPromote $record]
+        set currentSession [dict get $record target]
+        writeManifest [file join $currentSession metadata manifest.ini]
+        loadDatasetRegistry $currentSession
+        return $currentSession
+    } on error {message options} {
+        try {
+            if {$record eq {}} {return -options $options $message}
+            _sessionCreationFailure $message $options $record $saved $root
+        } finally {
+            array unset ::GX::sourceVar *
+            array set ::GX::sourceVar $sourceMap
+            set ::GX::sourceVarCount $sourceCount
+        }
+    }
+}
+
+proc ::GX::_genericCsvConvertSingle {session} {
     variable cfg
     variable moduleCfg
     variable sourceVar
     variable sourceVarCount
-    variable currentSession
     variable scriptDir
-    genericCsvValidate
-    ensureVariablesForCurrentInput
-    validateNativeVariables
-    set cfg(session_mode) "analysis_only"
-    set session [makeSession]
     file mkdir [file join $session datasets]
     set src [file normalize $cfg(input_csv)]
     set rawRel [file join raw [file tail $src]]
     set rawDst [file join $session $rawRel]
     file copy -force -- $src $rawDst
     set srcHash [sha256File $rawDst]
+    if {[sha256File $src] ne $srcHash} {error {CSV source changed while its RAW snapshot was copied}}
 
     set id [string trim $moduleCfg(acq.generic_csv,dataset_id)]
     set dataRel [file join datasets "${id}.csv"]
     set dataDst [file join $session $dataRel]
     set setting $moduleCfg(acq.generic_csv,delimiter)
-    set delim [csvDelimiter $rawDst $setting]
+    set delim [csvDelimiter $rawDst $setting $moduleCfg(acq.generic_csv,header_rows)]
     set token [expr {$delim eq "," ? "comma" : ($delim eq ";" ? "semicolon" : "tab")}]
     set helper [file join $scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
     set cmd [list [runtimeToolRequired python] $helper --input $rawDst --output $dataDst --delimiter $token --header-rows $moduleCfg(acq.generic_csv,header_rows)]
@@ -2463,15 +3726,31 @@ proc ::GX::genericCsvImportSync_v081_single {} {
         lappend cmd --map "$sourceVar($i,source_column)=$name"
     }
     if {[catch {exec {*}$cmd 2>@1} out opts]} { error "Canonical CSV conversion failed: $out" }
+    if {![regexp {(?m)^kinds=([a-z;]+)$} [string trim $out] -> kinds] ||
+        [llength [split $kinds {;}]] != [llength $vars]} {error "Canonical CSV conversion reported inconsistent column types"}
+    if {![regexp {(?m)^rows=([0-9]+)$} $out -> rowCount]} {
+        error "Canonical CSV conversion did not report a row count"
+    }
+    set inferred [split $kinds {;}]
+    set activeColumn 0
     set canonHash [sha256File $dataDst]
 
-    datasetRegistryClear
-    datasetRegister $id [list kind $moduleCfg(acq.generic_csv,dataset_kind) format csv path $dataRel columns [join $vars ,] variables [join $vars ,] var_count $sourceVarCount source_header_rows $moduleCfg(acq.generic_csv,header_rows) source_delimiter $token canonical_delimiter $token source_module acq.generic_csv source_raw $rawRel source_sha256 $srcHash canonical_sha256 $canonHash created_at [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"] immutable 0 notes "Canonical CSV generated from RAW using the source-variable map"]
+    set fields [list kind $moduleCfg(acq.generic_csv,dataset_kind) format csv storage_provider csv row_count $rowCount sample_count $rowCount path $dataRel columns [join $vars ,] variables [join $vars ,] var_count $sourceVarCount source_header_rows $moduleCfg(acq.generic_csv,header_rows) source_delimiter $token canonical_delimiter $token source_module acq.generic_csv source_raw $rawRel source_sha256 $srcHash canonical_sha256 $canonHash created_at [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"] immutable 0 notes "Canonical CSV generated from RAW using the source-variable map"]
     for {set i 1} {$i <= $sourceVarCount} {incr i} {
-        foreach f {enabled source_column source_channel original_header canonical unit semantic_role instrument_id instrument_channel} { set datasetRegistry($id,var${i}_$f) $sourceVar($i,$f) }
+        foreach f {enabled source_column source_channel original_header canonical unit semantic_role instrument_id instrument_channel} { lappend fields var${i}_$f $sourceVar($i,$f) }
+        if {$sourceVar($i,enabled)} {
+            foreach {f value} [genericCsvColumnFields [lindex $inferred $activeColumn] $sourceVar($i,unit)] {
+                lappend fields var${i}_$f $value
+            }
+            incr activeColumn
+            if {[info exists sourceVar($i,display_label)]} {
+                lappend fields var${i}_display_label $sourceVar($i,display_label)
+            } elseif {$sourceVar($i,original_header) ne $sourceVar($i,canonical)} {
+                lappend fields var${i}_display_label [genericCsvDisplayLabel $sourceVar($i,original_header)]
+            }
+        }
     }
-    saveDatasetRegistry $session
-    writeManifest [file join $session metadata manifest.ini]
+    datasetAuthorityTransaction $session ::GX::_genericCsvRegisterSingle $session $id $fields
     set log [open [file join $session logs pipeline.log] w]; fconfigure $log -encoding utf-8 -translation lf
     puts $log "Standard Module API v1 / Manifest format 2"
     puts $log "Acquisition module: acq.generic_csv"
@@ -2480,8 +3759,6 @@ proc ::GX::genericCsvImportSync_v081_single {} {
     puts $log "RAW SHA-256: $srcHash"
     puts $log "Canonical SHA-256: $canonHash"
     close $log
-    set currentSession $session
-    return $session
 }
 
 proc ::GX::standardConfigWidget_v077 {parent id key row} {
@@ -3131,8 +4408,10 @@ proc ::GX::manifestStringV2_v062_legend_base {} {
     for {set i 1} {$i <= $sourceVarCount} {incr i} {
         append out "\n\[source_variable.$i\]\n"
         foreach k {enabled source_column source_channel original_header canonical unit semantic_role instrument_id instrument_channel} { appendKV out $k $sourceVar($i,$k) }
+        if {[info exists sourceVar($i,display_label)]} {appendKV out display_label $sourceVar($i,display_label)}
     }
     append out "\n\[module_state\]\n"; appendKV out enabled [join [selectedModuleIds] ,]; appendKV out run [join [selectedRunModuleIds] ,]
+    appendKV out disabled [_moduleManifestDisabled]
     appendKV out analysis_hidden [join $cfg(analysis_hidden_modules) ,]
     foreach id $moduleOrder {
         set keys [moduleConfigKeys $id]
@@ -3330,13 +4609,19 @@ proc ::GX::loadManifestV2_annotation_base {path} {
         foreach gk [split [dict get $d "plot.legend.overrides.keys"] ","] {
             set gk [string trim $gk]
             if {$gk eq ""} continue
-            foreach {field def} {enabled 1 mode "" placement "" location "" alignment "" orientation "" layout "" columns "" background "" border "" border_color "" font_unit "" font_size "" external_margin_px "" manual_x "" manual_y ""} {
-                set dk "plot.legend.$gk.$field"
-                set legendOverride($gk,$field) [expr {[dict exists $d $dk] ? [dict get $d $dk] : $def}]
-            }
+            array set legendOverride [_plotLegendManifestFields $d $gk]
         }
     }
     catch {writeLegendOverrideFile}
+}
+
+proc ::GX::_plotLegendManifestFields {d gk} {
+    set fields {}
+    foreach {field def} {enabled 1 mode "" placement "" location "" alignment "" orientation "" layout "" columns "" background "" border "" border_color "" font_unit "" font_size "" external_margin_px "" manual_x "" manual_y ""} {
+        set dk "plot.legend.$gk.$field"
+        dict set fields $gk,$field [expr {[dict exists $d $dk] ? [dict get $d $dk] : $def}]
+    }
+    return $fields
 }
 
 # -----------------------------------------------------------------------------
@@ -3734,19 +5019,46 @@ proc ::GX::plotEnv_v079_before_axis_override_fix {{moduleId ""}} {
     return $out
 }
 
-proc ::GX::moduleGraphicsDialog_v0933_before_3d {id} {
+# Module settings remain authoritative until the existing Save validation passes.
+# The one open editor owns these temporary values, including every close path.
+proc ::GX::moduleGraphicsDraftClear {widget} {
+    if {$widget ne ".modulegfx"} return
+    variable moduleGraphicsDraft
+    array unset moduleGraphicsDraft
+}
+proc ::GX::moduleGraphicsDraftBegin {window id} {
     variable moduleGraphicsOverride
+    variable moduleGraphicsDraft
+    array unset moduleGraphicsDraft
+    foreach field [concat enabled [moduleGraphicsFields]] {
+        set moduleGraphicsDraft($id,$field) $moduleGraphicsOverride($id,$field)
+    }
+    bind $window <Destroy> [list ::GX::moduleGraphicsDraftClear %W]
+    bind $window <Escape> [list destroy $window]
+}
+proc ::GX::moduleGraphicsEditArray {id localName} {
+    variable moduleGraphicsDraft
+    if {[info exists moduleGraphicsDraft($id,enabled)]} {
+        uplevel 1 [list upvar #0 ::GX::moduleGraphicsDraft $localName]
+    } else {
+        uplevel 1 [list upvar #0 ::GX::moduleGraphicsOverride $localName]
+    }
+}
+
+proc ::GX::moduleGraphicsDialog_v0933_before_3d {id} {
     moduleGraphicsEnsure $id
     set w .modulegfx
     catch {destroy $w}
     toplevel $w
     wm title $w "Module graphics override - [moduleField $id name $id]"
     wm transient $w .
-    grid columnconfigure $w 1 -weight 1
-    ttk::checkbutton $w.en -text "Override global graphics for this module" -variable ::GX::moduleGraphicsOverride($id,enabled)
-    grid $w.en -row 0 -column 0 -columnspan 3 -sticky w -padx 8 -pady {8 5}
-    ttk::label $w.note -text "Blank or inherit = use Global graphics. These values affect every graph generated by this module. Plot-specific legend settings remain the final override." -wraplength 720 -justify left
-    grid $w.note -row 1 -column 0 -columnspan 3 -sticky ew -padx 8 -pady {0 6}
+    moduleGraphicsDraftBegin $w $id
+    set body [scrollableDialogBody $w]
+    grid columnconfigure $body 1 -weight 1
+    ttk::checkbutton $body.en -text "Override global graphics for this module" -variable ::GX::moduleGraphicsDraft($id,enabled)
+    grid $body.en -row 0 -column 0 -columnspan 3 -sticky w -padx 8 -pady {8 5}
+    ttk::label $body.note -text "Blank or inherit = use Global graphics. These values affect every graph generated by this module. Plot-specific legend settings remain the final override." -wraplength 720 -justify left
+    grid $body.note -row 1 -column 0 -columnspan 3 -sticky ew -padx 8 -pady {0 6}
     set r 2
     foreach spec {
         {"Output width [px]" width_px entry}
@@ -3773,33 +5085,38 @@ proc ::GX::moduleGraphicsDialog_v0933_before_3d {id} {
         {"Legend/plot distance [px]" legend_margin_px entry}
     } {
         lassign $spec label field kind
-        ttk::label $w.l$r -text $label
+        ttk::label $body.l$r -text $label
         if {$kind eq "entry"} {
-            ttk::entry $w.e$r -textvariable ::GX::moduleGraphicsOverride($id,$field) -width 18
+            ttk::entry $body.e$r -textvariable ::GX::moduleGraphicsDraft($id,$field) -width 18
         } else {
-            ttk::combobox $w.e$r -textvariable ::GX::moduleGraphicsOverride($id,$field) -values $kind -state readonly -width 18
+            ttk::combobox $body.e$r -textvariable ::GX::moduleGraphicsDraft($id,$field) -values $kind -state readonly -width 18
         }
-        ttk::label $w.h$r -text "inherit global" -foreground #666666
-        grid $w.l$r -row $r -column 0 -sticky e -padx 5 -pady 2
-        grid $w.e$r -row $r -column 1 -sticky w -padx 5 -pady 2
-        grid $w.h$r -row $r -column 2 -sticky w -padx 5 -pady 2
+        ttk::label $body.h$r -text "inherit global" -foreground #666666
+        grid $body.l$r -row $r -column 0 -sticky e -padx 5 -pady 2
+        grid $body.e$r -row $r -column 1 -sticky w -padx 5 -pady 2
+        grid $body.h$r -row $r -column 2 -sticky w -padx 5 -pady 2
         incr r
     }
     ttk::frame $w.b
     ttk::button $w.b.save -text "Save" -command [list ::GX::moduleGraphicsSave $w $id]
     ttk::button $w.b.cancel -text "Cancel" -command [list destroy $w]
     pack $w.b.save $w.b.cancel -side left -padx 4
-    grid $w.b -row $r -column 0 -columnspan 3 -pady 8
-    bind $w <Escape> [list destroy $w]
-    catch {wm minsize $w 640 620}
+    plotDialogFormPresent $w $w.b
 }
 proc ::GX::moduleGraphicsDialog {id} { ::GX::moduleGraphicsDialog_v0933_before_3d $id }
 proc ::GX::moduleGraphicsSave_v0933_before_3d {w id} {
-    variable moduleGraphicsOverride
+    moduleGraphicsEditArray $id settings
     foreach f {width_px height_px dpi font_size axis_label_font_size title_font_size line_width legend_columns legend_font_size legend_margin_px} {
-        set v [string trim $moduleGraphicsOverride($id,$f)]
+        set v [string trim $settings($id,$f)]
         if {$v eq "" || $v eq "inherit"} continue
-        if {![string is double -strict $v] || $v <= 0} { tk_messageBox -parent $w -icon error -message "$f must be a positive number or inherit/blank."; return }
+        if {[catch {plotVariantGraphicsValidateValue $f $v} err]} {tk_messageBox -parent $w -icon error -message $err; return}
+    }
+    variable moduleGraphicsDraft
+    variable moduleGraphicsOverride
+    if {[info exists moduleGraphicsDraft($id,enabled)]} {
+        foreach field [concat enabled [moduleGraphicsFields]] {
+            set moduleGraphicsOverride($id,$field) $moduleGraphicsDraft($id,$field)
+        }
     }
     destroy $w
     refreshManifestPreview
@@ -4008,8 +5325,43 @@ proc ::GX::modulePlotConfigWidget {parent id graph key row} {
     grid $parent.w$row -row $row -column 1 -sticky ew -padx 4 -pady 2
 }
 
+proc ::GX::moduleResolveSessionInputPath {id key value} {
+    variable currentSession
+    if {[regexp {[\x00\r\n]} $value]} {
+        error "$id: invalid path for '$key': $value"
+    }
+    set type [file pathtype $value]
+    if {$type eq {absolute}} { return $value }
+    if {$type ne {relative} || [regexp {^[A-Za-z]:} $value] ||
+        ($::tcl_platform(platform) ne {windows} && [regexp {\\} $value])} {
+        error "$id: use an absolute path or a portable Session-relative path for '$key'."
+    }
+    set components [file split $value]
+    if {[lindex $components 0] eq {..} &&
+        [moduleConfigField $id $key legacy_relative_input {}] eq {analysis_sibling}} {
+        # The legacy spelling was relative to analysis/<module>. Resolve its
+        # one parent lexically and use the Session's own analysis directory.
+        set components [linsert [lrange $components 1 end] 0 analysis]
+    }
+    if {{..} in $components} { error "$id: relative path for '$key' escapes its declared base: $value" }
+    set session [file normalize $currentSession]
+    set path $session
+    foreach component $components {
+        set path [file join $path $component]
+        if {![catch {file lstat $path info}] && $info(type) eq {link}} {
+            error "$id: relative path for '$key' cannot use a symbolic link: $value"
+        }
+    }
+    set path [file normalize $path]
+    if {![_datasetDeletePathWithin $path $session]} {
+        error "$id: relative path for '$key' must remain inside the selected Session: $value"
+    }
+    return $path
+}
+
 proc ::GX::validateModulePathFields {id} {
     variable moduleCfg
+    set runtimePaths {}
     foreach key [moduleConfigKeys $id] {
         set type [string tolower [moduleConfigField $id $key type string]]
         if {$type ni {file path}} continue
@@ -4021,13 +5373,21 @@ proc ::GX::validateModulePathFields {id} {
             if {$required} { error "$id: configuration '$key' requires a path." }
             continue
         }
+        if {[moduleConfigField $id $key relative_input_base {}] eq {session}} {
+            set value [moduleResolveSessionInputPath $id $key $value]
+            dict set runtimePaths $key $value
+        }
         if {!$must} continue
         if {$kind in {directory dir folder}} {
             if {![file isdirectory $value]} { error "$id: directory does not exist for '$key': $value" }
         } else {
             if {![file isfile $value]} { error "$id: file does not exist for '$key': $value" }
+            if {[dict exists $runtimePaths $key] && ![file readable $value]} {
+                error "$id: file is not readable for '$key': $value"
+            }
         }
     }
+    return $runtimePaths
 }
 
 proc ::GX::validateModuleGraphPathFields {id} {
@@ -4058,8 +5418,6 @@ proc ::GX::validateModuleGraphPathFields {id} {
 # final runtime.ini without changing Module API v1 or existing keys.
 proc ::GX::writeStandardRuntimeConfig_v079_before_scientific_analysis {id} {
     variable moduleCfg
-    validateModulePathFields $id
-    validateModuleGraphPathFields $id
     set path [::GX::writeStandardRuntimeConfig_v077 $id]
     set modelId [expr {[info exists moduleCfg($id,model_id)] ? $moduleCfg($id,model_id) : ""}]
     set fd [open $path a]; fconfigure $fd -encoding utf-8 -translation lf
@@ -4110,19 +5468,34 @@ proc ::GX::buildStandardAnalysisQueue_before_plot_variant {{target ""}} {
         }
         if {[moduleField $id runner ""] ne "standard_octave"} continue
         if {$target eq "" && ![moduleRunIsAdmitted $id]} continue
-        if {[moduleField $id ui_replaced_by_core 0] && (![info exists ::GX::cliMode] || !$::GX::cliMode)} continue
         if {$id eq "analysis.octave_script" && $::GX::moduleCfg($id,source_mode) eq "registered_script"} {
             lappend q [scriptAnalysisBuildQueueItem $id]
             continue
         }
         if {$id eq "analysis.octave_script" && $::GX::moduleCfg($id,source_mode) eq "external_file"} {
+            scriptAnalysisPreflight $id
             set outDir [file join $::GX::currentSession analysis analysis.octave_script]
             foreach stale {execution.ini octave.log .registered_queue_status} {
                 if {[file exists [file join $outDir $stale]]} { file delete -- [file join $outDir $stale] }
             }
         }
-        set runtime [writeStandardRuntimeConfig $id]
         set runId [progressNewRunId $id analysis]
+        set sessionToken {}
+        if {[datasetPublicationUsesRunDirectory $id]} {
+            set sessionToken [interactiveDocumentSessionToken]
+            set runDir [datasetPublicationRunDirectory $id $runId .pending]
+            if {[file exists $runDir]} {error "Dataset publication run directory already exists."}
+            file mkdir $runDir
+            close [open [file join $runDir .owner] {WRONLY CREAT EXCL}]
+            set ::GX::scriptRuntimeOutputOverride [dict create module $id path $runDir registry_read_only 1]
+            try {
+                set runtime [writeStandardRuntimeConfig $id]
+            } finally {
+                unset ::GX::scriptRuntimeOutputOverride
+            }
+        } else {
+            set runtime [writeStandardRuntimeConfig $id]
+        }
         appendProgressRuntimeJob $runtime $id $runId analysis
         set rel [moduleField $id runner_script ""]
         set script [file join $scriptDir $rel]
@@ -4139,7 +5512,9 @@ proc ::GX::buildStandardAnalysisQueue_before_plot_variant {{target ""}} {
             [graphicsEnv] [plotEnv $id] \
             [list tclsh $wrapper --output-dir $outDir --expected $expected --] \
             $child]
-        lappend q [list "Analysis - [moduleField $id name $id]" $cmd $id $runId]
+        set item [list "Analysis - [moduleField $id name $id]" $cmd $id $runId]
+        if {$sessionToken ne {}} {lappend item $sessionToken}
+        lappend q $item
     }
     return $q
 }
@@ -4201,6 +5576,21 @@ proc ::GX::buildStandardRerenderQueue_before_plot_variant {paths} {
     return $q
 }
 
+# Record the failed Graph before advancing to the other independent render stages.
+proc ::GX::plotRerenderBatchStageFailed {message} {
+    variable ui
+    variable analysisDone
+    set target [dict get $ui(plotRerenderBatch) targets $ui(analysisCurrentRunId)]
+    dict lappend ui(plotRerenderBatch) failures "$target — $message"
+    analysisLog "$target — $message"
+    if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} {
+        puts $ui(analysisLogFile) "$target — $message"
+    }
+    incr analysisDone
+    progressUiStopAnimation
+    runNextAnalysis
+}
+
 # Progress-aware analysis lifecycle.  The subprocess remains non-blocking and
 # fileevent-driven; progress records are consumed separately from normal logs.
 proc ::GX::runNextAnalysis_before_parallel_octave_binding_v1 {} {
@@ -4210,24 +5600,42 @@ proc ::GX::runNextAnalysis_before_parallel_octave_binding_v1 {} {
     variable analysisTotal
     variable analysisPids
     variable ui
+    variable analysisOperation
+    set renderBatch [expr {$analysisOperation eq "Plot rerendering" && [info exists ui(plotRerenderBatch)]}]
     if {[llength $analysisQueue] == 0} {
         set analysisPipe ""
-        if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { catch {close $ui(analysisLogFile)}; set ui(analysisLogFile) "" }
         if {[info exists ui(startButton)]} {$ui(startButton) configure -state normal}
         if {[info exists ui(analysisStart)]} {$ui(analysisStart) configure -state normal}
         if {[info exists ui(runAllButton)]} {$ui(runAllButton) configure -state normal}
         if {[info exists ui(stopButton)]} {$ui(stopButton) configure -state disabled}
-        variable analysisOperation
-        analysisLog "$analysisOperation completed."
+        set summary "$analysisOperation completed."
+        set icon info
+        set detail ""
+        if {$renderBatch} {
+            set failures [dict get $ui(plotRerenderBatch) failures]
+            unset ui(plotRerenderBatch)
+            if {[llength $failures]} {
+                set count [llength $failures]
+                set summary "Plot rerendering finished with errors."
+                set detail "\n\n[join [lrange $failures 0 4] \n]"
+                if {$count > 5} {append detail "\nSee logs/analysis.log for all $count failures."}
+                if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} {
+                    puts $ui(analysisLogFile) "$summary\n[join $failures \n]"
+                }
+                set icon error
+            }
+        }
+        analysisLog "$summary$detail"
+        if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { catch {close $ui(analysisLogFile)}; set ui(analysisLogFile) "" }
         progressUiStopAnimation
-        setStatus "$analysisOperation completed" 100
+        setStatus [string trimright $summary .] 100
         if {$analysisOperation eq "Plot rerendering"} {
             catch {unset ui(graphPreviewLoadSig)}; catch {unset ui(graphPreviewFitW)}; catch {unset ui(graphPreviewFitH)}
         }
         catch {refreshResults}; catch {refreshGraphs}; catch {refreshOpenGraphWindow}; catch {refreshAnalysisStatus}
         if {$analysisOperation eq "Targeted analysis"} {
             moduleAnalysisFinish COMPLETED {}
-        } elseif {[llength [info commands tk_messageBox]]} { tk_messageBox -icon info -title "GX-TXT" -message "$analysisOperation completed." }
+        } elseif {[llength [info commands tk_messageBox]]} { tk_messageBox -icon $icon -title "GX-TXT" -message "$summary$detail" }
         return
     }
     set item [lindex $analysisQueue 0]; set analysisQueue [lrange $analysisQueue 1 end]
@@ -4235,26 +5643,43 @@ proc ::GX::runNextAnalysis_before_parallel_octave_binding_v1 {} {
     set moduleId [expr {[llength $item] >= 3 ? [lindex $item 2] : ""}]
     set runId [expr {[llength $item] >= 4 ? [lindex $item 3] : ""}]
     set ui(analysisCurrentLabel) $label; set ui(analysisCurrentModuleId) $moduleId; set ui(analysisCurrentRunId) $runId
+    set ui(analysisCurrentPublicationSession) [lindex $item 4]
     set ui(analysisRecentOutput) ""
     analysisLog "=== $label ==="; analysisLog "Server command: $cmd"
     if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { puts $ui(analysisLogFile) "=== $label ===\n$cmd" }
     set pipeline [concat | $cmd [list 2>@1]]
     set ::GX::analysisOwnedGroup 0
-    if {[info exists ::GX::targetedAnalysisActive] && $::GX::targetedAnalysisActive ne {} && $::tcl_platform(platform) eq "unix"} {
-        # One owned process group lets the existing Cancel terminate the runner
-        # and its Octave descendants together, including computation without IO.
-        set setsid [auto_execok setsid]
-        if {$setsid eq {}} {moduleAnalysisFinish FAILED {Owned process-group cancellation is unavailable};error {setsid is required for targeted Analysis cancellation}}
-        set pipeline [concat | [list {*}$setsid --wait] $cmd [list 2>@1]]
-        set ::GX::analysisOwnedGroup 1
-    }
     if {[catch {
+        if {$::tcl_platform(platform) eq "unix" &&
+            ($renderBatch || $ui(analysisCurrentPublicationSession) ne {} ||
+             ([info exists ::GX::targetedAnalysisActive] && $::GX::targetedAnalysisActive ne {}))} {
+            # Cancel owns the runner and its descendants, including a renderer
+            # that is still computing without producing output.
+            set setsid [auto_execok setsid]
+            if {$setsid eq {}} {error {Owned process-group cancellation requires setsid}}
+            set pipeline [concat | [list {*}$setsid --wait] $cmd [list 2>@1]]
+            set ::GX::analysisOwnedGroup 1
+        }
+        if {$ui(analysisCurrentPublicationSession) ne {} &&
+            $ui(analysisCurrentPublicationSession) ne [interactiveDocumentSessionToken]} {
+            error {Session changed before Dataset publication run started.}
+        }
+        if {$moduleId in {analysis.python_script analysis.octave_script} && [lindex $item 5] ne {}} {
+            _scriptYieldWorkspaceWriter [lindex $item 5]
+        }
         set analysisPipe [open $pipeline r]; set analysisPids [pid $analysisPipe]
         fconfigure $analysisPipe -blocking 0 -buffering line -encoding utf-8
         fileevent $analysisPipe readable [list ::GX::onAnalysisReadable $analysisPipe]
         progressUiFallbackStart $label $moduleId
+        if {[llength [info commands ::GX::runPlanQueueStatus]]} {runPlanQueueStatus $moduleId $runId RUNNING}
     } err]} {
         analysisLog "START ERROR: $err"
+        if {[llength [info commands ::GX::runPlanQueueStatus]]} {runPlanQueueStatus $moduleId $runId FAILED "Cannot start: $err"}
+        if {$renderBatch && $analysisPipe eq ""} {
+            parallelOctaveServiceStop $runId
+            plotRerenderBatchStageFailed $err
+            return
+        }
         if {[info exists ::GX::targetedAnalysisActive] && $::GX::targetedAnalysisActive ne {}} {moduleAnalysisFinish FAILED $err}
         stopAnalysis 0
     }
@@ -4281,7 +5706,7 @@ proc ::GX::onAnalysisReadable_before_parallel_octave_binding_v1 {p} {
         }
         analysisLog $line
         if {[info exists ui(analysisCurrentModuleId)] &&
-            ($ui(analysisCurrentModuleId) in {analysis.octave_script analysis.python_script} ||
+            ($ui(analysisCurrentModuleId) in {analysis.octave_script analysis.python_script plot.dataset} ||
              [moduleField $ui(analysisCurrentModuleId) runner ""] eq "script_module")} {
             append ui(analysisRecentOutput) "$line\n"
             if {[string length $ui(analysisRecentOutput)] > 4000} {
@@ -4302,6 +5727,12 @@ proc ::GX::onAnalysisReadable_before_parallel_octave_binding_v1 {p} {
         # otherwise discards CHILDSTATUS when closing a nonblocking pipeline.
         fconfigure $p -blocking 1
         if {[catch {close $p} err]} { set ok 0; set errtxt $err }
+        set publicationSession $ui(analysisCurrentPublicationSession)
+        if {$publicationSession ne {} &&
+            ([catch {interactiveDocumentSessionToken} currentToken] || $publicationSession ne $currentToken)} {
+            set ok 0
+            set errtxt {Session changed during Dataset publication run.}
+        }
         if {[info exists ui(analysisCurrentModuleId)] &&
             ([moduleField $ui(analysisCurrentModuleId) runner ""] eq "script_module" ||
              ($ui(analysisCurrentModuleId) in {analysis.octave_script analysis.python_script} &&
@@ -4320,30 +5751,56 @@ proc ::GX::onAnalysisReadable_before_parallel_octave_binding_v1 {p} {
         }
         set analysisPipe ""
         if {!$ok} {
+            if {[llength [info commands ::GX::runPlanQueueStatus]]} {runPlanQueueStatus $ui(analysisCurrentModuleId) $ui(analysisCurrentRunId) FAILED $errtxt}
             if {[info exists ::GX::targetedAnalysisActive] && $::GX::targetedAnalysisActive ne {}} {moduleAnalysisFinish FAILED $errtxt}
             set ev [dict create state failed mode indeterminate stage process message "Module process failed" \
                 module_id [expr {[info exists ui(analysisCurrentModuleId)] ? $ui(analysisCurrentModuleId) : ""}] \
                 run_id [expr {[info exists ui(analysisCurrentRunId)] ? $ui(analysisCurrentRunId) : ""}]]
             progressPublish $ev
             analysisLog "ERROR: $errtxt"
-            if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { catch {close $ui(analysisLogFile)}; set ui(analysisLogFile) "" }
-            if {[info exists ui(startButton)]} {$ui(startButton) configure -state normal}
-            if {[info exists ui(analysisStart)]} {$ui(analysisStart) configure -state normal}
-            if {[info exists ui(runAllButton)]} {$ui(runAllButton) configure -state normal}
-            if {[info exists ui(stopButton)]} {$ui(stopButton) configure -state disabled}
             variable analysisOperation
             if {[info exists ui(analysisCurrentModuleId)] &&
                 ($ui(analysisCurrentModuleId) in {analysis.octave_script analysis.python_script} ||
                  [moduleField $ui(analysisCurrentModuleId) runner ""] eq "script_module") &&
                 [info exists ui(analysisRecentOutput)] && $ui(analysisRecentOutput) ne ""} {
                 append errtxt "\n\n" $ui(analysisRecentOutput)
+            } elseif {[info exists ui(analysisCurrentModuleId)] &&
+                      $ui(analysisCurrentModuleId) eq {plot.dataset} &&
+                      $analysisOperation eq {Plot rerendering} &&
+                      [info exists ui(analysisRecentOutput)]} {
+                set diagnostic ""
+                foreach line [split $ui(analysisRecentOutput) "\n"] {
+                    if {[regexp {^Native Plot error: (.+)$} $line -> detail]} {set diagnostic $detail;continue}
+                    if {$diagnostic eq "" && [regexp {^error: (.+)$} $line -> detail] &&
+                        ![string match {called from*} $detail]} {set diagnostic $detail}
+                }
+                if {$diagnostic ne ""} {append errtxt "\n\n" [string range $diagnostic 0 799]}
             }
+            if {$analysisOperation eq "Plot rerendering" && [info exists ui(plotRerenderBatch)]} {
+                plotRerenderBatchStageFailed $errtxt
+                return
+            }
+            if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { catch {close $ui(analysisLogFile)}; set ui(analysisLogFile) "" }
+            if {[info exists ui(startButton)]} {$ui(startButton) configure -state normal}
+            if {[info exists ui(analysisStart)]} {$ui(analysisStart) configure -state normal}
+            if {[info exists ui(runAllButton)]} {$ui(runAllButton) configure -state normal}
+            if {[info exists ui(stopButton)]} {$ui(stopButton) configure -state disabled}
             if {[llength [info commands ::tk_messageBox]]} { tk_messageBox -icon error -title "GX-TXT" -message "$analysisOperation: module finished with an error.\n\n$errtxt" }
             return
         }
         variable analysisOperation
         if {$analysisOperation in {"Selective analysis" "Targeted analysis"} && [info exists ui(analysisCurrentModuleId)] && $ui(analysisCurrentModuleId) ne ""} {
-            if {[catch {set pubs [datasetPublicationProcessModule $ui(analysisCurrentModuleId)]} perr]} {
+            if {[catch {
+                if {$publicationSession ne {}} {
+                    set runId $ui(analysisCurrentRunId)
+                    set runDir [datasetPublicationRunDirectory $ui(analysisCurrentModuleId) $runId .pending]
+                    set pubs [datasetPublicationProcessModule $ui(analysisCurrentModuleId) $runId]
+                    catch {file delete -force -- $runDir}
+                } else {
+                    set pubs [datasetPublicationProcessModule $ui(analysisCurrentModuleId)]
+                }
+            } perr]} {
+                if {[llength [info commands ::GX::runPlanQueueStatus]]} {runPlanQueueStatus $ui(analysisCurrentModuleId) $ui(analysisCurrentRunId) FAILED "Dataset publication: $perr"}
                 if {$analysisOperation eq "Targeted analysis"} {moduleAnalysisFinish FAILED $perr}
                 analysisLog "DATASET PUBLICATION ERROR: $perr"
                 if {[info exists ui(analysisLogFile)] && $ui(analysisLogFile) ne ""} { catch {puts $ui(analysisLogFile) "DATASET PUBLICATION ERROR: $perr"} }
@@ -4357,6 +5814,7 @@ proc ::GX::onAnalysisReadable_before_parallel_octave_binding_v1 {p} {
                 analysisLog "Published dataset(s): [join $pubs {, }]"
             }
         }
+        if {[llength [info commands ::GX::runPlanQueueStatus]]} {runPlanQueueStatus $ui(analysisCurrentModuleId) $ui(analysisCurrentRunId) PASS}
         incr analysisDone
         progressUiStopAnimation
         setStatus "$analysisOperation: $analysisDone / $analysisTotal" [expr {100.0*$analysisDone/max(1,$analysisTotal)}]
@@ -4365,6 +5823,7 @@ proc ::GX::onAnalysisReadable_before_parallel_octave_binding_v1 {p} {
 }
 
 proc ::GX::stopAnalysis_before_parallel_octave_binding_v1 {{message 1}} {
+    unset -nocomplain ::GX::ui(plotRerenderBatch)
     if {[info exists ::GX::targetedAnalysisActive] && $::GX::targetedAnalysisActive ne {}} {moduleAnalysisFinish CANCELLED {Invocation cancelled}}
     set r [::GX::stopAnalysis_v077 $message]
     progressUiStopAnimation
@@ -4541,7 +6000,11 @@ proc ::GX::refreshNativeAnalysisState_v084_sources_base {} {
         set base $ui(analysisModuleFrame,$id)
         if {![winfo exists $base]} continue
         if {[winfo exists $base.run]} { catch {$base.run state !disabled} }
-        if {[winfo exists $base.cfg]} { setWidgetTreeState $base.cfg 1 }
+        if {[winfo exists $base.cfg]} {
+            setWidgetTreeState $base.cfg 1
+            foreach key [repeatableConfigTableKeys $id] { repeatableConfigLimitAddButton $id $key }
+            _temporalSetRestoreSelectorState $id
+        }
         if {[winfo exists $base.bind]} { setWidgetTreeState $base.bind 1 }
         if {[winfo exists $base.plots]} { setWidgetTreeState $base.plots 1 }
     }
@@ -4564,7 +6027,10 @@ proc ::GX::toggleSelectedModule {} {
 # is harmless in headless mode because the GUI rebuild is guarded by catch.
 proc ::GX::applyModuleSelection {raw} {
     ::GX::applyModuleSelection_v078_workspace $raw
-    catch {rebuildNativeAnalysisGui}
+    if {[info commands winfo] ne {}} {
+        catch {refreshGenericCsvContractWidgets}
+        catch {rebuildNativeAnalysisGui}
+    }
 }
 
 # -----------------------------------------------------------------------------
@@ -5070,11 +6536,13 @@ proc ::GX::loadModuleCatalog_v083_before_documentation_api {} {
     refreshContractRegistry
 }
 
-# Keep contract status/details synchronized with module activation while never
-# deleting unknown values already stored in a session.
+# The installed descriptors own the contract registry. Activation changes
+# only the selected module state and its presentation.
 proc ::GX::moduleSetEnabled {id state {cascade 1}} {
     set r [::GX::moduleSetEnabled_v081_before_contract_registry $id $state $cascade]
-    catch {refreshContractRegistry}
+    if {![info exists ::GX::modulePreviewSelectionApplying] && [info commands winfo] ne {}} {
+        catch {refreshGenericCsvContractWidgets}
+    }
     return $r
 }
 
@@ -5293,7 +6761,7 @@ proc ::GX::genericCsvBatchRender_v085_before_dataset_inspection {} {
         ttk::combobox $p.kind$i -textvariable ::GX::genericCsvBatch($i,contract_choice) -values [contractRegistryChoices] -state readonly -width 22
         ttk::entry $p.other$i -textvariable ::GX::genericCsvBatch($i,custom_contract) -width 24
         ttk::combobox $p.delim$i -textvariable ::GX::genericCsvBatch($i,delimiter) -values {auto comma semicolon tab} -state readonly -width 10
-        ttk::spinbox $p.head$i -from 1 -to 999 -textvariable ::GX::genericCsvBatch($i,header_rows) -width 6
+        ttk::spinbox $p.head$i -from 0 -to 999 -textvariable ::GX::genericCsvBatch($i,header_rows) -width 6
         ttk::button $p.rm$i -text "Remove" -command [list ::GX::genericCsvBatchRemove $i]
         set ui(genericContractCombo,$i) $p.kind$i
         bind $p.kind$i <<ComboboxSelected>> [list ::GX::genericCsvBatchContractChanged $i]
@@ -5391,7 +6859,7 @@ proc ::GX::genericCsvBatchValidate_v085_before_dataset_inspection {} {
         if {$kind eq ""} { error "Batch row $i: choose a dataset contract or enter Other/custom contract." }
         if {[regexp {[\r\n]} $kind]} { error "Batch row $i: dataset contract must be a single line." }
         set hr $genericCsvBatch($i,header_rows)
-        if {![string is integer -strict $hr] || $hr < 1} { error "Batch row $i: Header rows must be an integer >= 1." }
+        if {![string is integer -strict $hr] || $hr < 0} { error "Batch row $i: Header rows must be an integer >= 0." }
         if {$genericCsvBatch($i,delimiter) ni {auto comma semicolon tab , ;}} { error "Batch row $i: unsupported delimiter '$genericCsvBatch($i,delimiter)'." }
     }
 }
@@ -5444,7 +6912,7 @@ proc ::GX::genericCsvBatchImportSync_v085_before_dataset_inspection {} {
         set dataRel [file join datasets "${id}.csv"]
         set dataDst [file join $session $dataRel]
         set setting $genericCsvBatch($i,delimiter)
-        set delim [csvDelimiter $rawDst $setting]
+        set delim [csvDelimiter $rawDst $setting $genericCsvBatch($i,header_rows)]
         set token [expr {$delim eq "," ? "comma" : ($delim eq ";" ? "semicolon" : "tab")}]
         set helper [file join $scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
         set cmd [list [runtimeToolRequired python] $helper --input $rawDst --output $dataDst --delimiter $token --header-rows $genericCsvBatch($i,header_rows)]
@@ -5755,7 +7223,7 @@ proc ::GX::documentationRegistryDialog {} {
     wm geometry $w 980x650
     grid columnconfigure $w 0 -weight 1
     grid rowconfigure $w 1 -weight 1
-    ttk::label $w.note -text "Documentation API v1 is mandatory for plugin authors. v0.8.5 keeps undocumented legacy plugins loadable for compatibility; future releases may silently enforce the requirement." -wraplength 940 -justify left
+    ttk::label $w.note -text "GX-TXT [frameworkDisplayVersion]. Documentation API v1 describes plugin guides and references. Legacy plugins remain loadable for compatibility; the registry reports missing, invalid or valid documentation separately." -wraplength 940 -justify left
     grid $w.note -row 0 -column 0 -sticky ew -padx 8 -pady 8
     text $w.txt -wrap word -font TkFixedFont
     ttk::scrollbar $w.sy -orient vertical -command [list $w.txt yview]
@@ -6332,7 +7800,25 @@ proc ::GX::ensureModuleAnalysisSourceDefaults {{onlyId ""}} {
     foreach id $moduleOrder {
         if {$onlyId ne "" && $id ne $onlyId} continue
         if {![moduleSupportsAnalysisSources $id]} continue
-        if {[info exists moduleAnalysisSourceCount($id)] && $moduleAnalysisSourceCount($id) > 0} continue
+        if {[info exists moduleAnalysisSourceCount($id)] && $moduleAnalysisSourceCount($id) > 0} {
+            # Fixed declarations can gain source aliases after a module update.
+            # Preserve the saved rows and bindings; newly declared aliases need
+            # an explicit Dataset selection, not a descriptor default binding.
+            # Dynamic maps retain intentional removals and their ad hoc rows.
+            if {![moduleAnalysisSourcesDynamic $id]} {
+                set known {}
+                for {set r 1} {$r <= $moduleAnalysisSourceCount($id)} {incr r} {
+                    lappend known [analysisSourceRowId $id $r]
+                }
+                foreach source [moduleAnalysisSourceDeclaredIds $id] {
+                    if {$source ni $known} {
+                        analysisSourceAppendRow $id $source ""
+                        lappend known $source
+                    }
+                }
+            }
+            continue
+        }
         analysisSourcesResetModule $id
         foreach source [moduleAnalysisSourceDeclaredIds $id] {
             set ds [string trim [moduleAnalysisSourceField $id $source dataset_id ""]]
@@ -6439,12 +7925,16 @@ proc ::GX::analysisSourceValidateModule {id} {
 proc ::GX::analysisSourceQualifiedBindingChoices {id} {
     variable currentSession
     if {![moduleSupportsAnalysisSources $id]} { return [linsert [sourceVariableNames] 0 auto] }
-    if {$currentSession ne "" && [file isdirectory $currentSession]} { catch {loadDatasetRegistry $currentSession} }
+    set inspected 0
     set vals {auto}
     foreach r [analysisSourceRows $id] {
         set source [analysisSourceRowId $id $r]
         set ds [analysisSourceRowDataset $id $r]
         if {$source eq "" || $ds eq "" || ![analysisSourceValidId $source]} continue
+        if {!$inspected && $currentSession ne "" && [file isdirectory $currentSession]} {
+            catch {loadDatasetRegistry $currentSession}
+            set inspected 1
+        }
         foreach col [datasetVariableNamesById $ds] { lappend vals "$source.$col" }
     }
     return $vals
@@ -6507,9 +7997,13 @@ proc ::GX::analysisSourceRemoveGuiRow {id row} {
         (![moduleAnalysisSourcesDynamic $id] && [analysisSourceIsDeclared $id $source])} { return }
     set n $moduleAnalysisSourceCount($id)
     for {set r $row} {$r < $n} {incr r} {
-        foreach f {id dataset_id} { set moduleAnalysisSource($id,$r,$f) $moduleAnalysisSource($id,[expr {$r+1}],$f) }
+        foreach f {id dataset_id namespace_filter} {
+            if {[info exists moduleAnalysisSource($id,[expr {$r+1}],$f)]} {
+                set moduleAnalysisSource($id,$r,$f) $moduleAnalysisSource($id,[expr {$r+1}],$f)
+            } else { unset -nocomplain moduleAnalysisSource($id,$r,$f) }
+        }
     }
-    foreach f {id dataset_id} { catch {unset moduleAnalysisSource($id,$n,$f)} }
+    foreach f {id dataset_id namespace_filter} { unset -nocomplain moduleAnalysisSource($id,$n,$f) }
     incr moduleAnalysisSourceCount($id) -1
     analysisSourcesRenderForModule $id
     refreshModuleBindingChoices $id
@@ -6518,38 +8012,211 @@ proc ::GX::analysisSourceRemoveGuiRow {id row} {
 
 proc ::GX::analysisSourceGuiChanged {id} {
     after idle [list ::GX::refreshModuleBindingChoices $id]
+    after idle [list ::GX::temporalSetWidgetRefreshAll $id]
     after idle ::GX::refreshManifestPreview
+}
+
+# Namespace filters are presentation state only. The canonical Dataset ID remains
+# the single persisted source identity (including in legacy Manifests).
+namespace eval ::GX { variable analysisSourcePickerSubscriptions {} }
+
+proc ::GX::analysisSourcePickerRowGrid {row} {
+    expr {3 + 5*($row-1)}
+}
+
+proc ::GX::analysisSourcePickerDetach {parent destroyed} {
+    if {$parent ne $destroyed} return
+    variable analysisSourcePickerSubscriptions
+    if {[dict exists $analysisSourcePickerSubscriptions $parent]} {
+        datasetCatalogUnsubscribe [dict get $analysisSourcePickerSubscriptions $parent token]
+        dict unset analysisSourcePickerSubscriptions $parent
+    }
+}
+
+proc ::GX::analysisSourcePickerSubscribe {parent id snapshot} {
+    variable analysisSourcePickerSubscriptions
+    set sessionToken [dict get $snapshot session_token]
+    if {[dict exists $analysisSourcePickerSubscriptions $parent] &&
+        [dict get $analysisSourcePickerSubscriptions $parent session_token] eq $sessionToken} return
+    analysisSourcePickerDetach $parent $parent
+    set token [datasetCatalogSubscribe [list ::GX::analysisSourcePickerCatalogChanged $parent $id]]
+    dict set analysisSourcePickerSubscriptions $parent [dict create token $token session_token $sessionToken]
+}
+
+proc ::GX::analysisSourcePickerCatalogChanged {parent id receipt} {
+    if {![winfo exists $parent]} return
+    analysisSourcePickerRefresh $parent $id
+}
+
+proc ::GX::analysisSourcePickerRefresh {parent id} {
+    if {![winfo exists $parent]} return
+    variable moduleAnalysisSource
+    set snapshot [datasetCatalogSnapshot]
+    analysisSourcePickerSubscribe $parent $id $snapshot
+    set ready [dict get $snapshot projection_ready]
+    set namespaces {};set items {};set byId {}
+    if {$ready} {
+        foreach ns [datasetCatalogPresentationNamespaces $snapshot] {
+            if {[lindex [split $ns /] 0] ne {pending}} {lappend namespaces $ns}
+        }
+        foreach item [dict get $snapshot datasets] {
+            dict set byId [dict get $item dataset_id] $item
+            dict lappend items [dict get $item namespace] $item
+        }
+    }
+    set unavailable 0
+    foreach r [analysisSourceRows $id] {
+        if {![winfo exists $parent.n$r]} continue
+        set ds [analysisSourceRowDataset $id $r]
+        set key $id,$r,namespace_filter
+        if {![info exists moduleAnalysisSource($key)]} {set moduleAnalysisSource($key) {}}
+        set ns $moduleAnalysisSource($key)
+        if {$ready} {
+            if {$ds ne {} && [dict exists $byId $ds]} {
+                # Restored or moved Dataset: follow its actual placement, not
+                # a different Dataset. Never substitute a Dataset ID.
+                set ns [dict get $byId $ds namespace]
+            } elseif {$ns eq {}} {
+                set ns [dict get $snapshot current_namespace]
+                if {$ns ni $namespaces} {set ns base}
+            }
+        }
+        if {$moduleAnalysisSource($key) ne $ns} {set moduleAnalysisSource($key) $ns}
+        set choices {}
+        set expected [analysisSourceExpectedContracts $id [analysisSourceRowId $id $r]]
+        if {[dict exists $items $ns]} {
+            foreach item [dict get $items $ns] {
+                if {[llength $expected] && ![contractSatisfiesAny [dict get $item kind] $expected]} continue
+                lappend choices [dict get $item dataset_id]
+            }
+        }
+        $parent.n$r configure -values $namespaces
+        $parent.d$r configure -values [lsort -dictionary $choices]
+        if {$ready && $ds ne {} && $ds ni $choices} {incr unavailable}
+        if {[llength [info commands ::GX::native2DViewportTooltip]]} {
+            native2DViewportTooltip $parent.n$r "Namespace: $ns
+Filters this source only. Changing it clears this row's Dataset selection."
+            native2DViewportTooltip $parent.d$r "Dataset: $ds
+Only canonical Datasets with an accepted contract in this exact namespace are listed."
+        }
+    }
+    if {!$ready} {
+        set status "Catalog: [dict get $snapshot projection_status]. Saved Dataset IDs are preserved."
+    } elseif {$unavailable} {
+        set status "$unavailable saved source(s) unavailable or incompatible. Review their Dataset IDs."
+    } else {
+        set status {Each source has its own namespace. Only compatible Datasets in that namespace are listed.}
+    }
+    if {[winfo exists $parent.note]} {$parent.note configure -text $status}
+}
+
+proc ::GX::analysisSourcePickerNamespaceChanged {parent id row} {
+    variable moduleAnalysisSource
+    set ns $moduleAnalysisSource($id,$row,namespace_filter)
+    set ds [analysisSourceRowDataset $id $row]
+    if {$ds ne {}} {
+        set snapshot [datasetCatalogSnapshot]
+        set same 0
+        if {[dict get $snapshot projection_ready]} {
+            foreach item [dict get $snapshot datasets] {
+                if {[dict get $item dataset_id] eq $ds && [dict get $item namespace] eq $ns} {set same 1;break}
+            }
+        }
+        if {!$same} {set moduleAnalysisSource($id,$row,dataset_id) {}}
+    }
+    analysisSourcePickerRefresh $parent $id
+    analysisSourceGuiChanged $id
+}
+
+proc ::GX::analysisSourcePickerDatasetChanged {parent id} {
+    analysisSourcePickerRefresh $parent $id
+    analysisSourceGuiChanged $id
+}
+
+proc ::GX::analysisSourcePickerLayout {parent id width} {
+    if {![winfo exists $parent]} return
+    set compact [expr {$width < 1000}]
+    set span [expr {$compact ? 4 : 1}]
+    if {[winfo exists $parent.n1] && [dict exists [grid info $parent.n1] -columnspan] &&
+        [dict get [grid info $parent.n1] -columnspan] == $span} return
+    foreach r [analysisSourceRows $id] {
+        if {![winfo exists $parent.n$r]} continue
+        set rr [analysisSourcePickerRowGrid $r]
+        if {$compact} {
+            set nr [expr {$rr+1}]
+            grid $parent.nl$r -row $nr -column 0 -columnspan 1 -sticky w -padx 6 -pady 2
+            grid $parent.n$r -row $nr -column 1 -columnspan 4 -sticky ew -padx 6 -pady 2
+            set dr [expr {$rr+2}]
+        } else {
+            grid $parent.nl$r -row $rr -column 2 -columnspan 1 -sticky w -padx 6 -pady {4 2}
+            grid $parent.n$r -row $rr -column 3 -columnspan 1 -sticky ew -padx 6 -pady {4 2}
+            set dr [expr {$rr+1}]
+        }
+        grid $parent.dl$r -row $dr -column 0 -sticky w -padx 6 -pady {2 4}
+        grid $parent.d$r -row $dr -column 1 -columnspan 4 -sticky ew -padx 6 -pady {2 4}
+    }
+    after idle ::GX::analysisScrollRefresh
 }
 
 proc ::GX::renderModuleAnalysisSources {parent id} {
     variable moduleAnalysisSource
+    analysisSourcePickerDetach $parent $parent
     destroyChildren $parent
-    grid columnconfigure $parent 1 -weight 1
+    # Compact paired rows, no long help label competing for column widths.
+    # Dataset IDs get a full-width second row. Script declarations get their
+    # own wrapping third row, so they cannot squeeze the selectors.
+    foreach {c weight} {0 0 1 0 2 0 3 1 4 0} {
+        grid columnconfigure $parent $c -weight $weight -minsize 0
+    }
     ttk::frame $parent.bar
-    if {[moduleAnalysisSourcesDynamic $id]} { ttk::button $parent.bar.add -text "+ Add source" -command [list ::GX::analysisSourceAddGuiRow $id]; pack $parent.bar.add -side left -padx {0 6} }
-    ttk::label $parent.bar.note -text "Bindings use source.variable. Legacy unqualified bindings mean primary.variable. Dataset alignment remains an explicit Scientific Analysis operation." -wraplength 900 -justify left
-    pack $parent.bar.note -side left
-    grid $parent.bar -row 0 -column 0 -columnspan 3 -sticky ew -padx 4 -pady {2 5}
-    foreach {c text} {0 {Source ID} 1 {Dataset ID} 2 {}} { ttk::label $parent.h$c -text $text; grid $parent.h$c -row 1 -column $c -sticky w -padx 4 }
-    set rr 2
+    if {[moduleAnalysisSourcesDynamic $id]} {
+        ttk::button $parent.bar.add -text "+ Add source" -command [list ::GX::analysisSourceAddGuiRow $id]
+        pack $parent.bar.add -side left
+    }
+    grid $parent.bar -row 0 -column 0 -columnspan 5 -sticky ew -padx 6 -pady {4 2}
+    ttk::label $parent.note -text {} -width 1 -justify left -wraplength 600
+    grid $parent.note -row 1 -column 0 -columnspan 5 -sticky ew -padx 6 -pady {2 5}
+    bind $parent.note <Configure> [list $parent.note configure -wraplength %w]
+    set help {Bindings: source.variable. Alignment is always an explicit operation.}
+    if {[moduleConfigPresentation $id] eq {contextual_v1}} {set help {Choose the source Dataset(s), then select the operation below.}}
+    ttk::label $parent.help -text $help -width 1 -justify left -wraplength 600
+    grid $parent.help -row 2 -column 0 -columnspan 5 -sticky ew -padx 6 -pady {0 5}
+    bind $parent.help <Configure> [list $parent.help configure -wraplength %w]
     foreach r [analysisSourceRows $id] {
         set source [analysisSourceRowId $id $r]
-        ttk::entry $parent.s$r -textvariable ::GX::moduleAnalysisSource($id,$r,id) -width 22
-        if {[analysisSourceIsDeclared $id $source]} { $parent.s$r state readonly } else { bind $parent.s$r <FocusOut> [list ::GX::analysisSourceGuiChanged $id] }
-        set vals [analysisSourceDatasetChoices $id $source]
-        ttk::combobox $parent.d$r -textvariable ::GX::moduleAnalysisSource($id,$r,dataset_id) -values $vals -state readonly -width 44
-        datasetSelectorAttach $parent.d$r [list ::GX::analysisSourceDatasetChoices $id $source]
-        bind $parent.d$r <<ComboboxSelected>> [list ::GX::analysisSourceGuiChanged $id]
-        ttk::button $parent.rm$r -text "Remove" -command [list ::GX::analysisSourceRemoveGuiRow $id $r]
+        set rr [analysisSourcePickerRowGrid $r]
+        if {![info exists moduleAnalysisSource($id,$r,namespace_filter)]} {set moduleAnalysisSource($id,$r,namespace_filter) {}}
+        ttk::label $parent.sl$r -text {Source ID}
+        ttk::entry $parent.s$r -textvariable ::GX::moduleAnalysisSource($id,$r,id) -width 12
+        if {[analysisSourceIsDeclared $id $source]} {
+            $parent.s$r state readonly
+        } else {
+            bind $parent.s$r <FocusOut> [list ::GX::analysisSourcePickerDatasetChanged $parent $id]
+        }
+        ttk::label $parent.nl$r -text Namespace
+        ttk::combobox $parent.n$r -textvariable ::GX::moduleAnalysisSource($id,$r,namespace_filter) -state readonly -width 22
+        $parent.n$r configure -postcommand [list ::GX::analysisSourcePickerRefresh $parent $id]
+        bind $parent.n$r <<ComboboxSelected>> [list ::GX::analysisSourcePickerNamespaceChanged $parent $id $r]
+        ttk::button $parent.rm$r -text Remove -command [list ::GX::analysisSourceRemoveGuiRow $id $r]
         if {[analysisSourceIsRequired $id $source] ||
             (![moduleAnalysisSourcesDynamic $id] && [analysisSourceIsDeclared $id $source])} {
             $parent.rm$r state disabled
         }
-        grid $parent.s$r -row $rr -column 0 -sticky ew -padx 4 -pady 2
-        grid $parent.d$r -row $rr -column 1 -sticky ew -padx 4 -pady 2
-        grid $parent.rm$r -row $rr -column 2 -sticky w -padx 4 -pady 2
-        incr rr
+        ttk::label $parent.dl$r -text {Dataset ID}
+        ttk::combobox $parent.d$r -textvariable ::GX::moduleAnalysisSource($id,$r,dataset_id) -state readonly -width 26
+        $parent.d$r configure -postcommand [list ::GX::analysisSourcePickerRefresh $parent $id]
+        bind $parent.d$r <<ComboboxSelected>> [list ::GX::analysisSourcePickerDatasetChanged $parent $id]
+        foreach {widget col sticky} [list $parent.sl$r 0 w $parent.s$r 1 ew $parent.rm$r 4 e] {
+            grid $widget -row $rr -column $col -sticky $sticky -padx 6 -pady {4 2}
+        }
+        ttk::separator $parent.sep$r -orient horizontal
+        grid $parent.sep$r -row [expr {$rr+4}] -column 0 -columnspan 5 -sticky ew -padx 6 -pady 3
     }
+    set cleanup [list ::GX::analysisSourcePickerDetach $parent %W]
+    if {$cleanup ni [split [bind $parent <Destroy>] \n]} {bind $parent <Destroy> +$cleanup}
+    bind $parent <Configure> [list ::GX::analysisSourcePickerLayout $parent $id %w]
+    analysisSourcePickerLayout $parent $id [winfo width $parent]
+    analysisSourcePickerRefresh $parent $id
 }
 
 proc ::GX::analysisSourcesRenderForModule {id} {
@@ -6620,6 +8287,16 @@ proc ::GX::rebuildNativeAnalysisGui_before_core_script_surface {} {
             grid $base.sources -row $br -column 0 -columnspan 2 -sticky ew -padx 4 -pady 4
             grid columnconfigure $base.sources 1 -weight 1
             renderModuleAnalysisSources $base.sources $id
+            if {[moduleConfigPresentation $id] eq {contextual_v1}} {
+                set configRow [dict get [grid info $base.cfg] -row]
+                grid configure $base.sources -row $configRow
+                grid configure $base.cfg -row $br
+                $base.sources configure -text {1. Source datasets}
+                $base.cfg configure -text {2. Operation and parameters}
+                if {[winfo exists $base.sources.help]} {
+                    $base.sources.help configure -text {Choose the source Dataset(s), then select the operation below.}
+                }
+            }
             incr br
         }
 

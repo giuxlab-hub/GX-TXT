@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_icons_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Additive resource operations of VIEWER_GUI_HOST_API_v1 / UI_FIELD_API_v1.
 namespace eval ::GX::ViewerGui {variable iconValidation {};variable iconPhotos {};variable iconBindings {}}
 proc ::GX::viewerGuiIconCatalog {} {
@@ -68,13 +70,26 @@ proc ::GX::viewerGuiIconPhoto {asset size} {
     dict set ::GX::ViewerGui::iconPhotos $key $image
     return $image
 }
+proc ::GX::_viewerGuiCatalogPhotos {pngBytes size} {
+    set input {}
+    foreach pixels $pngBytes {lappend input [binary encode base64 -maxlen 0 $pixels]}
+    set helper [file join $::GX::scriptDir core python gxtxt_viewer_icons.py]
+    set response [exec [runtimeToolRequired python] -I -B $helper photo_png_batch $size [runtimeToolRequired magick] << [join $input \n]]
+    if {![dict get $response ok]} {error [dict get $response error]}
+    return [dict get $response result]
+}
 proc ::GX::_viewerGuiIconPathPhoto {path size} {
     # Catalog-owned distributed PNG, not a new project resource/import.
     set f [open $path rb];try {set pixels [read $f 262145]} finally {close $f}
     if {[string length $pixels]>262144} {error {Catalog icon exceeds the shared icon resource bound}}
     set helper [file join $::GX::scriptDir core python gxtxt_viewer_icons.py]
     set response [exec [runtimeToolRequired python] -I -B $helper photo_png $size [runtimeToolRequired magick] << [binary encode base64 -maxlen 0 $pixels]]
-    if {![dict get $response ok]} {error [dict get $response error]}
+    if {![dict get $response ok]} {
+        if {[dict exists $response code] && [dict get $response code] eq {catalog_icon_resize_timeout}} {
+            return -code error -errorcode {GX VIEWER CATALOG_ICON_RESIZE_TIMEOUT} [dict get $response error]
+        }
+        error [dict get $response error]
+    }
     return [image create photo -data [dict get $response result png] -format png]
 }
 proc ::GX::uiFieldIconApply {widget properties asset {catalog {}}} {
@@ -182,7 +197,14 @@ proc ::GX::_viewerGuiCommandIconsValidate {type properties icons} {
     if {$type ni {command_toolbar menu context_menu}} {error {Command icons belong to native command containers}}
     dict for {command p} [dict get $properties command_icons] {
         if {$command ni [dict get $properties actions]} {error {Icon target must be an existing command in this container}}
-        dict for {key value} $p {if {$key ni {icon icon_disabled icon_hover icon_selected presentation icon_position icon_size icon_spacing}} {error {Unknown command icon presentation property}}}
+        dict for {key value} $p {if {$key ni {icon icon_disabled icon_hover icon_selected presentation icon_position icon_size icon_spacing tooltip tooltip_selected}} {error {Unknown command icon presentation property}}}
+        foreach key {tooltip tooltip_selected} {
+            if {![dict exists $p $key]} continue
+            set tip [dict get $p $key]
+            if {$type ne {command_toolbar} || [string length $tip]>200 || [regexp {[\x00\r\n]} $tip]} {
+                error {Command tooltips require concise single-line toolbar text.}
+            }
+        }
         set id [datasetPublicationV2DictDefault $p icon {}]
         if {$id eq {} || ![dict exists $icons $id]} {error {Command icon requires an existing normal project resource}}
         foreach key {icon_disabled icon_hover icon_selected} {set id [datasetPublicationV2DictDefault $p $key {}];if {$id ne {} && ![dict exists $icons $id]} {error {Missing command state icon resource}}}
@@ -213,6 +235,9 @@ proc ::GX::_viewerGuiCommandIconsMount {window} {
             if {$type eq {command_toolbar}} {
                 set button [dict get $::GX::ViewerCommands::windows $window toolbar buttons $command]
                 uiFieldIconApply $button $presentation [dict get $catalog [dict get $presentation icon]] $catalog
+                if {[dict exists $presentation tooltip] || [dict exists $presentation tooltip_selected]} {
+                    bind $button <Enter> [list ::GX::_viewerGuiCommandIconTooltip $button $presentation]
+                }
             } else {
                 dict for {tracked action} [datasetPublicationV2DictDefault [dict get $::GX::ViewerCommands::windows $window] menus {}] {
                     lassign $tracked menu index
@@ -224,4 +249,35 @@ proc ::GX::_viewerGuiCommandIconsMount {window} {
         }
     }
     viewerCommandToolbarRefresh $window
+}
+# The toolbar and its alternative surfaces share a declared parent. Resolve
+# the actual Native3D Canvas so chrome and geometry stay outside the overlay.
+proc ::GX::_viewerGuiCommandOverlayMount {window} {
+    set instance [dict get $::GX::ViewerGui::instances $window]
+    foreach component [dict get $instance design components] {
+        set properties [dict get $component properties]
+        if {![dict exists $properties overlay_targets]} continue
+        set surfaces {}
+        foreach target [dict get $properties overlay_targets] {
+            set surface [dict get $instance widgets $target]
+            if {[dict exists $instance native3d $target]} {
+                set surface [dict get [_native3DViewportRecord [dict get $instance native3d $target]] widget].canvas
+            }
+            lappend surfaces $surface
+        }
+        dict set ::GX::ViewerCommands::windows $window toolbar overlay_surfaces $surfaces
+        foreach surface $surfaces {
+            foreach event {Map Unmap Configure} {
+                bind $surface <$event> +[list ::GX::viewerCommandToolbarRefresh $window]
+            }
+        }
+        viewerCommandToolbarRefresh $window
+    }
+}
+proc ::GX::_viewerGuiCommandIconTooltip {button presentation} {
+    set text [datasetPublicationV2DictDefault $presentation tooltip [$button cget -text]]
+    if {[$button instate selected]} {
+        set text [datasetPublicationV2DictDefault $presentation tooltip_selected $text]
+    }
+    if {$text ne {}} {native2DViewportTooltipShow $button $text}
 }

@@ -67,3 +67,26 @@ column names. Use `unitRegistryDefinition`,
 `datasetVariableUnitDefinition`, and Octave
 `gxtxt_unit_convert` for units. See
 `SEMANTIC_REGISTRY_API_v1.md`, `UNIT_REGISTRY_API_v1.md`, and `ELAPSED_TIME_REQUESTED_UNIT_API_v1.md`.
+
+## Spatial variables
+
+In Dataset → Variables, select **length**, **distance**, **width**, **height**,
+**depth**, **thickness**, **radius**, **diameter**, **position_x**, **position_y**
+or **position_z** for a linear measurement. Use **area** for a surface and
+**volume** for a three-dimensional capacity or extent. A metre alone cannot
+distinguish width from height. Choose the physical role when the name and
+provenance do not identify it. An ordinary X or Y plot axis need not be spatial.
+
+The coherent SI units are the metre, square metre and cubic metre. All 24 SI
+prefixes are supported, from quecto to quetta, with case-sensitive symbols.
+For area and volume, apply the power to the whole prefixed metre. For example,
+1 cm² = 0.0001 m² and 1 cm³ = 0.000001 m³. The symbols cm², cm^2 and cm2
+denote the same area. The corresponding cube spellings work for volume.
+
+The litre (L or l) is accepted for use with the SI. It is exactly 1 dm³.
+Thus 1 mL = 1 cm³. Standalone litre units describe volume. Compound
+concentration units continue to use their declared Registry conversions.
+Select or enter the unit attached to the measurements.
+Changing a display unit converts the presentation through the Unit Registry.
+Area, length and volume have different dimensions.
+[BIPM SI Brochure](https://www.bipm.org/en/publications/si-brochure/)

@@ -14,11 +14,23 @@ function [M,changed]=pd_coordinate_capture(M,cfg,enabled)
     if(!isfield(M,field)),continue;endif
     P=M.(field);
     if(strcmp(field,'plot3d'))
-      id=M.info.dataset_id;c=read_context(contexts,id);
-      for role={'x','y','z','color','family'}
-        key=[role{1} '_meta'];previous=P.(key);P.(key)=attach(previous,c);
-        changed=changed||!isequaln(previous,P.(key));
-      endfor
+      if(isfield(P,'series_axes'))
+        for k=1:numel(P.series_axes)
+          c=read_context(contexts,P.series_axes(k).dataset_id);
+          for key={'x_meta','y_meta','z_meta'}
+            previous=P.series_axes(k).(key{1});
+            P.series_axes(k).(key{1})=attach(previous,c);
+            changed=changed||!isequaln(previous,P.series_axes(k).(key{1}));
+          endfor
+        endfor
+        for key={'x_meta','y_meta','z_meta'},P.(key{1})=P.series_axes(1).(key{1});endfor
+      else
+        id=M.info.dataset_id;c=read_context(contexts,id);
+        for role={'x','y','z','color','family'}
+          key=[role{1} '_meta'];previous=P.(key);P.(key)=attach(previous,c);
+          changed=changed||!isequaln(previous,P.(key));
+        endfor
+      endif
     else
       for k=1:numel(P.series)
         c=read_context(contexts,P.series(k).dataset_id);

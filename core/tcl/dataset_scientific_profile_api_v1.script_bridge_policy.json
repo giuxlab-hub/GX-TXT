@@ -1,0 +1,588 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "build",
+      "reason": "The exact build body rejects active DatasetPrivate Module context, then persists derived profile data into the reserved framework Dataset Metadata field through _datasetScientificProfileRefresh/_datasetFrameworkMetadataUpdate. Only CORE publication or an explicit host user operation may mutate that reserved metadata. Script profile read/discover and existing describe/variable/distinct remain bounded canonical read adapters; no raw persistence grant follows from their availability.",
+      "owner_symbol": "::GX::datasetScientificProfileBuild",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 73,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 73,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d627cabea989872d53e8d9a6658b54889ab536535a744db3abb04ca750f3868c",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read",
+      "owner_symbol": "::GX::datasetScientificProfileRead",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Existing canonical read uses _datasetMetadataRequireDataset with the execution Session, validates retained profile API/revision/CRC/bounds against current content and scientific-schema identities, and honestly reports absent/stale/current stored status. The typed adapter preserves lexical category values, count/flag types and opaque source stamp; explicit owner text fields are now formatted as text instead of Tcl cached list representations. Caller raw Session/path/options are excluded; no profile build/persistence authority is transferred.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 40,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 40,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "0d8011c6065162afaf0400e2c7d7e9a97d8d8c633327845c47d4265bce57d1aa",
+      "function_sha256": "35b3e825b2a4686c794818baff09f90fc699af40bb6e99a986bf159727ce385a",
+      "signature": "proc ::GX::datasetScientificProfileRead {session id} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "read",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 40,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::datasetScientificProfileRead {session id} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 40,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::datasetScientificProfileRead {session id} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 13,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::_datasetScientificProfileReadRegistered {session id} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 13,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::_datasetScientificProfileReadRegistered {session id} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 46,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "        allowed = {'dataset_id'} | ({'row_budget','value_budget'} if operation=='discover' else set())"
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        },
+        "original_before": {
+          "path": "safe/baseline03/RESULT.json",
+          "sha256": "a7c969b53b0a49c2c436166774f2e9c5984505b36252a040d365f0102f681682"
+        },
+        "original_after": {
+          "path": "safe/repaired05/RESULT.json",
+          "sha256": "cf92c1e2d015bf3b5de00787ccf855a60849a8505eee0ded7886343ca0a4aaa6"
+        },
+        "transport_before": {
+          "path": "safe/profile_diagnostics7/counterexample01/RESULT.json",
+          "sha256": "7798112c8944a54d4155bd23ece7ddc8fa945efc1f167c98dc04840092158ee5"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0170"
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "discover",
+      "owner_symbol": "::GX::datasetScientificProfileDiscover",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Existing source-owned discovery validates canonical execution-Session Dataset and open Session, enforces 1..100000 rows/1..1024 values, scans through the existing categorical/stream owner, checks source identity after scanning and retains only bounded same-Session cache entries. It returns persistent=false lexical inventories with completeness/count/source metadata. The adapter admits only dataset_id and finite integer budgets; no reserved metadata write, explicit Session, arbitrary path or host profiling token is exposed.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 44,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 44,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "2c9a43d1f655c0c7cff3c2dc27febf9bad74659e3877ffa1cdf5ed223c9a4e94",
+      "function_sha256": "635282dbbadd4e71c140b443c988aedf4053acfd39889eeef2d53b1544c0144f",
+      "signature": "proc ::GX::datasetScientificProfileDiscover {session id {rowBudget 100000} {valueBudget 1024}} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "discover",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 44,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::datasetScientificProfileDiscover {session id {rowBudget 100000} {valueBudget 1024}} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 44,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::datasetScientificProfileDiscover {session id {rowBudget 100000} {valueBudget 1024}} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 57,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    if {[_datasetScientificProfileIdentity $id] ne $identity} {error {Dataset changed while discovering its profile.}}",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 57,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    if {[_datasetScientificProfileIdentity $id] ne $identity} {error {Dataset changed while discovering its profile.}}"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 50,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "        if operation=='discover':"
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        },
+        "original_before": {
+          "path": "safe/baseline03/RESULT.json",
+          "sha256": "a7c969b53b0a49c2c436166774f2e9c5984505b36252a040d365f0102f681682"
+        },
+        "original_after": {
+          "path": "safe/repaired05/RESULT.json",
+          "sha256": "cf92c1e2d015bf3b5de00787ccf855a60849a8505eee0ded7886343ca0a4aaa6"
+        },
+        "transport_before": {
+          "path": "safe/profile_diagnostics7/counterexample01/RESULT.json",
+          "sha256": "7798112c8944a54d4155bd23ece7ddc8fa945efc1f167c98dc04840092158ee5"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0168"
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "request",
+      "owner_symbol": "::GX::datasetProfileRequest",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This exact request explicitly refuses active DatasetPrivate Module context and requires the currently open host Session. It allocates an interpreter-local profiling job (PID/counter token, Session/path/token, source identity, access handle, queue and after timer), bounded to 1..32 variables, row/value budgets and four concurrent builds. _profileStep reads canonical variable chunks, checks source/Session lifetime and persists summaries into reserved framework scientific_profile metadata through _datasetFrameworkMetadataUpdate. That user/CORE persistence authority is not granted by a worker read capability. Existing read/discover/variable/distinct consult bounded canonical data; they do not create this descriptive asynchronous persistence job or reproduce its token contract.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 224,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 223,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "cd78bb5ff0baa3d6c9cad8368aaf5deff2359e5370660835a8d53b611faa6714",
+      "function_sha256": "8585ee96a3aca383294d35d97720b4fc55e3d8f04ed1cb21eb9f6addd9a5d618",
+      "signature": "proc ::GX::datasetProfileRequest {session id {options {}}} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "discover",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 226,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {error {Explicit profile persistence requires a user/CORE operation}}",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 225,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {error {Explicit profile persistence requires a user/CORE operation}}"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 246,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    dict set jobs $token [dict create status building session $session dataset_id $id identity [_datasetScientificProfileIdentity $id] session_token [interactiveDocumentSessionToken] queue $queue summaries $summaries row_budget $rows remaining $rows value_budget $values observed 0 access {} started_ms [clock milliseconds]]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 245,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    dict set jobs $token [dict create status building session $session dataset_id $id identity [_datasetScientificProfileIdentity $id] session_token [interactiveDocumentSessionToken] queue $queue summaries $summaries row_budget $rows remaining $rows value_budget $values observed 0 access {} started_ms [clock milliseconds]]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 299,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "            _datasetFrameworkMetadataUpdate [dict get $j session] [dict get $j dataset_id] [dict create scientific_profile [binary encode base64 -maxlen 0 [encoding convertto utf-8 [dict remove $p status persistent structure measured_status]]]]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 298,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "            _datasetFrameworkMetadataUpdate [dict get $j session] [dict get $j dataset_id] [dict create scientific_profile [binary encode base64 -maxlen 0 [encoding convertto utf-8 [dict remove $p status persistent structure measured_status]]]]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0172"
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "progress",
+      "owner_symbol": "::GX::datasetProfileProgress",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This raw lookup accepts only a token into the host interpreter ScientificProfile::jobs map and removes access/queue/timer/identity but returns the remaining job record, including actual host Session pathname, session_token, timing/budgets and partial summaries. It has no calling Module, Script Job, current-Session predicate or held request receipt check. A serializable result is not a safe full projection when it reveals another host request lifetime. Existing canonical profile read/discover/variable/distinct are data-consultation alternatives, not asynchronous request progress or an equivalent token capability.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 310,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 309,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "47e131cfcc12d555da3efd07f61274f23c200095c571a7c2eb7e546176e0f3ef",
+      "function_sha256": "13b8466808b8f092d16194c449c065bc8debad1280cb999f2b6f3ed3b79cc086",
+      "signature": "proc ::GX::datasetProfileProgress {token} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "read",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 310,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::datasetProfileProgress {token} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 309,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::datasetProfileProgress {token} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 312,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    return [dict remove [dict get $::GX::ScientificProfile::jobs $token] access queue timer identity]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 311,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    return [dict remove [dict get $::GX::ScientificProfile::jobs $token] access queue timer identity]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 246,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    dict set jobs $token [dict create status building session $session dataset_id $id identity [_datasetScientificProfileIdentity $id] session_token [interactiveDocumentSessionToken] queue $queue summaries $summaries row_budget $rows remaining $rows value_budget $values observed 0 access {} started_ms [clock milliseconds]]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 245,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    dict set jobs $token [dict create status building session $session dataset_id $id identity [_datasetScientificProfileIdentity $id] session_token [interactiveDocumentSessionToken] queue $queue summaries $summaries row_budget $rows remaining $rows value_budget $values observed 0 access {} started_ms [clock milliseconds]]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0169"
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cancel",
+      "owner_symbol": "::GX::datasetProfileCancel",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "The token selects a job in this host interpreter map without Module/Job/Session ownership admission. For a building request it cancels that exact after timer, closes its live DatasetAccess handle, discards its queue and changes status, then returns raw progress including Session/token metadata. A worker string cannot transfer this timer/reader/resource lifetime or authorize cancelling an unrelated user profiling request. Canonical profile read/discover exposes available data without taking that control authority; no full raw cancel equivalent is claimed.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 314,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 313,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "719cd1b9c1736cfd42c2b8540f70644ccaf6bac520ac17724ed238a38742847b",
+      "function_sha256": "9e30e0c9a086d325eedb51f2c0a7a10b7d5d0990681f9230f7749d36a1fe41af",
+      "signature": "proc ::GX::datasetProfileCancel {token} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "read",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 314,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::datasetProfileCancel {token} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 313,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::datasetProfileCancel {token} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 319,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "        after cancel [dict get $j timer]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 318,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "        after cancel [dict get $j timer]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 324,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    return [datasetProfileProgress $token]",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 323,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    return [datasetProfileProgress $token]"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0167"
+    },
+    {
+      "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "release",
+      "owner_symbol": "::GX::datasetProfileRelease",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Release consumes a token in the same interpreter-local host profiling map, invokes its cancellation/reader-close lifecycle if present, then removes the job entry. It accepts no caller Module/Job/Session/held request ownership receipt and silently does nothing for an unknown token. This is disposal of the actual host after-timer/access state, not freeing a worker-owned scientific Resource or closing an admitted Script Job. Existing canonical read/discover does not require a profiling job token or grant this release authority.",
+      "source": {
+        "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+        "line": 326,
+        "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 325,
+          "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d6c058e12eecf56b39aa644d89bab55ad6c8fc39863097a54b83006c277c3110",
+      "function_sha256": "904a0c0441450a6d20c7e12e130befa4a07fb9588c1fcc2a50d2b27e8c53f852",
+      "signature": "proc ::GX::datasetProfileRelease {token} {",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_SCIENTIFIC_PROFILE_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_scientific_profile",
+        "operation": "read",
+        "arguments": [
+          "request struct; dataset_id; discover optional finite integer row_budget/value_budget"
+        ],
+        "scope": "Execution Session only, canonical Dataset owner validation; read stored profile or bounded nonpersistent discovery. Does not create/control a host profiling request or grant reserved metadata persistence.",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_scientific_profile.py",
+          "line": 41,
+          "sha256": "74cf7fb5e9dae6305a2614cb0a3e08412475eb509328eeb991433401673ed4a4",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_contract_equivalence": false,
+      "source_evidence": [
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 326,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "proc ::GX::datasetProfileRelease {token} {",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 325,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "proc ::GX::datasetProfileRelease {token} {"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+          "line": 328,
+          "sha256": "688bf0c6b0806d02f9b3f53f185bc1476595bf09ce1ff930b190e69893f06365",
+          "source_text": "    if {[dict exists $jobs $token]} {datasetProfileCancel $token;dict unset jobs $token}",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/dataset_scientific_profile_api_v1.tcl",
+            "line": 327,
+            "sha256": "5d9b70964a468eee3345b3c7179cdca446afddc9085ce163516145a31acedd71",
+            "source_text": "    if {[dict exists $jobs $token]} {datasetProfileCancel $token;dict unset jobs $token}"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "qualification": "Author source/runtime evidence only; existing typed route is not a new omission repair. Full raw contracts/projections remain distinct; independent approval pending.",
+      "runtime_evidence": {
+        "current": {
+          "path": "safe/profile_diagnostics7/repaired03/RESULT.json",
+          "sha256": "a0bc7d1821f581c9bef7713b097f76caf25e96b7b140a0b620b6ca826ff1aabc"
+        }
+      },
+      "task_id": "MAIN-EXPOSURE-0171"
+    }
+  ]
+}

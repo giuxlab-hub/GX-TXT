@@ -1,8 +1,10 @@
+// Script Bridge source contract scope: workspace_v1.script_bridge_policy.json (exact C++ signatures; documentation only, no added authority).
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <optional>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -10,6 +12,7 @@
 
 namespace gx::workspace::v1 {
 inline constexpr unsigned contract_version = 1;
+enum class OpenMode { read_write, read_only };
 enum class Kind { null, text, boolean, integer, real, object, array, resource };
 
 // The native domain has no dependency on Tcl, a GUI, SQL or IPC. Text is never
@@ -35,6 +38,12 @@ struct Value {
     bool operator==(const Value&) const;
     bool operator!=(const Value& other) const {return !(*this == other);}
 };
+
+// Pure typed interchange over the original native capsule Value codec. This
+// preserves Resource kinds and binary64 values; it grants no Resource/Store
+// authority and performs no filesystem, Session or scientific operation.
+std::string typed_value_encode(const Value&);
+Value typed_value_decode(const std::string&);
 
 struct Error : std::runtime_error {
     std::string code;
@@ -73,24 +82,36 @@ struct Summary {
     bool has_notes = false, has_preview = false;
 };
 
-// A Store exclusively owns one Session database. Its worker owns the SQLite
-// connection. Readers see accepted immutable RAM snapshots; status never reads
-// state or hashes scientific data. Closing drains accepted work or throws.
+// A writable Store exclusively owns one Session database. A read-only Store
+// uses the same worker and typed readers over one committed SQLite snapshot,
+// without taking the writer lock or repairing/migrating/checkpointing storage.
+// Writer readers see accepted RAM snapshots; status never hashes scientific data.
 class Store {
 public:
     explicit Store(const std::string& database_path);
+    Store(const std::string& database_path, OpenMode mode);
     ~Store();
     Store(const Store&) = delete;
     Store& operator=(const Store&) = delete;
+    // Private trusted Session owner metadata; not a public Script Bridge route.
+    Value admission_owners_get(const Value& owner_scope) const;
+    Value admission_owners_cas(const Value& owner_scope, std::uint64_t expected_revision, Value record);
     void register_schema(Schema);
     Receipt create(std::string provider, std::string name, Value state,
                    Value properties = Value::object(), Value provenance = Value::object());
+    // Trusted owner-only first creation. The identity is reserved until the
+    // synchronized managed resource closure and the Workspace commit together.
+    Identity resource_create_prepare(std::string provider, std::string name);
+    void resource_create_check(const Identity&) const;
+    Receipt resource_create_commit(const Identity&, Value state, Value properties, Value provenance);
+    void resource_create_abort(const Identity&);
     Workspace get(const std::string& id) const;
     Value properties(const std::string& id) const;
     Summary metadata(const std::string& id) const;
     std::string note_text(const std::string& id) const;
     std::string resource_owner_generation(const std::string& id) const;
     std::string retired_owner_generation(const std::string& id) const;
+    std::optional<Summary> retired_history_owner(const std::string& id) const;
     Value retained_references(const std::string& exclude_workspace = {}, const std::string& only_workspace = {});
     // Trusted scientific-owner admission, scoped to this open Store lifetime.
     // This registers identity only; it neither creates nor converts a Workspace.
@@ -118,6 +139,10 @@ public:
     Receipt history_rename(const Identity&, const std::string& archive, std::string name);
     Receipt history_delete(const Identity&, const std::string& archive, bool confirmed);
     Receipt status(const std::string& id) const;
+    // Additive trusted-host observation; the original Receipt ABI is unchanged.
+    std::pair<Receipt,bool> status_with_retry(const std::string& id) const;
+    // Only an immutable write refused before BEGIN can be retried explicitly.
+    Receipt retry(const Identity& expected);
     Receipt flush(const std::string& id, unsigned timeout_ms = 30000);
     void flush_all(unsigned timeout_ms = 30000);
     void close();

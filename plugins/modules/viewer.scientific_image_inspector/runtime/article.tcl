@@ -150,9 +150,60 @@ proc ::GX::SII::figureVerifyPanels {panels} {
         set id [get $p source_id ""]
         set source [sourceInfo $id]
         if {[get $p source_sha ""] ne [dict get $source sha256]} {error "Source image $id has changed since it was added"}
-        lappend checked [dict create source_id $id source_sha [dict get $source sha256] steps [validateSteps [get $p steps {}]]]
+        dict set p steps [validateSteps [get $p steps {}]]
+        lappend checked $p
     }
     return $checked
+}
+# Paint on the accepted raster before panel placement, or on the final figure
+# for figure-wide overlays. Both use the original pixel coordinate convention.
+proc ::GX::SII::figureDrawAnnotations {base annotations width height temporaryFiles} {
+    upvar 1 $temporaryFiles tmpfiles
+    # Build one controlled draw command per shape; never accept arbitrary MVG strings.
+    foreach original $annotations {
+        set a [validateAnnotation $original $width $height]
+        set kind [dict get $a kind];set color [dict get $a color];set stroke [dict get $a stroke]
+        set x [dict get $a x1];set y [dict get $a y1]
+        set merged [tempFile .miff];lappend tmpfiles $merged
+        if {$kind eq "text"} {
+            lassign [annotationTransformPoint $a $x $y] tx ty
+            set angle [get $a rotation 0]
+            # ImageMagick -annotate rotates glyphs about their placement;
+            # rotating the anchor first implements a user-defined pivot.
+            set argv [list [magickPath] {*}[limits] MIFF:$base -fill $color -stroke none -font [get $a font_family {DejaVu-Sans}] -pointsize [dict get $a size] -gravity northwest -annotate "${angle}x${angle}+[expr {round($tx)}]+[expr {round($ty)}]" [dict get $a text] MIFF:$merged]
+        } else {
+            set x2 [dict get $a x2];set y2 [dict get $a y2]
+            set command ""
+            switch -- $kind {
+                line - arrow {
+                    set command "line $x,$y $x2,$y2"
+                    if {$kind eq "arrow"} {
+                        set angle [expr {atan2($y2-$y,$x2-$x)}];set wing [expr {max(9,4*$stroke)}]
+                        set a1 [expr {$angle+2.65}];set a2 [expr {$angle-2.65}]
+                        append command " line $x2,$y2 [expr {round($x2+$wing*cos($a1))}],[expr {round($y2+$wing*sin($a1))}]"
+                        append command " line $x2,$y2 [expr {round($x2+$wing*cos($a2))}],[expr {round($y2+$wing*sin($a2))}]"
+                    }
+                }
+                rectangle {set command "rectangle $x,$y $x2,$y2"}
+                ellipse {
+                    set cx [expr {($x+$x2)/2.0}];set cy [expr {($y+$y2)/2.0}]
+                    set rx [expr {max(1,abs($x2-$x)/2.0)}];set ry [expr {max(1,abs($y2-$y)/2.0)}]
+                    set command "ellipse $cx,$cy $rx,$ry 0,360"
+                }
+            }
+            set angle [get $a rotation 0]
+            if {$angle!=0} {
+                lassign [annotationPivot $a] px py
+                # Trusted geometry operands; command never contains user text.
+                set command "push graphic-context translate $px,$py rotate $angle translate -$px,-$py $command pop graphic-context"
+            }
+            set argv [list [magickPath] {*}[limits] MIFF:$base -fill none -stroke $color -strokewidth $stroke -draw $command MIFF:$merged]
+        }
+        run $argv 35000
+        catch {file delete -- $base}
+        set base $merged
+    }
+    return $base
 }
 proc ::GX::SII::figureCreate {panels settings annotations output {format png16}} {
     set panels [figureVerifyPanels $panels]
@@ -165,75 +216,36 @@ proc ::GX::SII::figureCreate {panels settings annotations output {format png16}}
     set background [figureColor [get $settings background #FFFFFF]]
     if {$format ni {png16 tiff16 tiff32f png8 jpeg webp}} {error {Unsupported figure export format}}
     set plan [figurePlan $panels $w $h $margin $gutter $layout]
-    set overlay {}
-    foreach a $annotations {lappend overlay [validateAnnotation $a $w $h]}
     set tmpfiles {}
     try {
         set base [tempFile .miff];lappend tmpfiles $base
-        run [list [magickPath] {*}[limits] -size ${w}x${h} xc:$background -depth 16 MIFF:$base] 35000
+        run [list [magickPath] {*}[limits] -size ${w}x${h} xc:$background -define quantum:format=floating-point -depth 32 MIFF:$base] 35000
         foreach slot $plan {
             set p [dict get $slot panel]
             set source [sourceInfo [dict get $p source_id]]
+            if {[dict get $source sha256] ne [dict get $p source_sha]} {error "Panel source changed before rendering: [dict get $p source_id]"}
             set processed [tempFile .miff];lappend tmpfiles $processed
             processFile [dict get $source path] [dict get $p steps] $processed miff
+            if {[llength [get $p annotations {}]]} {
+                set dimensions [inspectFile $processed]
+                set processed [figureDrawAnnotations $processed [dict get $p annotations] [dict get $dimensions width] [dict get $dimensions height] tmpfiles]
+            }
             set placed [tempFile .miff];lappend tmpfiles $placed
             set cw [dict get $slot width];set ch [dict get $slot height]
             # Resize inside panel box; dimensions/offsets use actual bounded ImageMagick output.
-            run [list [magickPath] {*}[limits] MIFF:$processed -resize ${cw}x${ch} -depth 16 MIFF:$placed] 35000
+            run [list [magickPath] {*}[limits] MIFF:$processed -resize ${cw}x${ch} -define quantum:format=floating-point -depth 32 MIFF:$placed] 35000
             set dims [inspectFile $placed]
             set px [expr {[dict get $slot x]+int(($cw-[dict get $dims width])/2)}]
             set py [expr {[dict get $slot y]+int(($ch-[dict get $dims height])/2)}]
             set merged [tempFile .miff];lappend tmpfiles $merged
-            run [list [magickPath] {*}[limits] MIFF:$base MIFF:$placed -gravity northwest -geometry +${px}+${py} -compose Over -composite MIFF:$merged] 35000
+            run [list [magickPath] {*}[limits] MIFF:$base MIFF:$placed -gravity northwest -geometry +${px}+${py} -define compose:clamp=false -compose Over -composite MIFF:$merged] 35000
             foreach previous [list $base $processed $placed] {catch {file delete -- $previous}}
             set base $merged
         }
-        # Build one controlled draw command per shape; never accept arbitrary MVG strings.
-        foreach a $overlay {
-            set kind [dict get $a kind];set color [dict get $a color];set stroke [dict get $a stroke]
-            set x [dict get $a x1];set y [dict get $a y1]
-            set merged [tempFile .miff];lappend tmpfiles $merged
-            if {$kind eq "text"} {
-                lassign [annotationTransformPoint $a $x $y] tx ty
-                set angle [get $a rotation 0]
-                # ImageMagick -annotate rotates glyphs about their placement;
-                # rotating the anchor first implements a user-defined pivot.
-                set argv [list [magickPath] {*}[limits] MIFF:$base -fill $color -stroke none -font [get $a font_family {DejaVu-Sans}] -pointsize [dict get $a size] -gravity northwest -annotate "${angle}x${angle}+[expr {round($tx)}]+[expr {round($ty)}]" [dict get $a text] MIFF:$merged]
-            } else {
-                set x2 [dict get $a x2];set y2 [dict get $a y2]
-                set command ""
-                switch -- $kind {
-                    line - arrow {
-                        set command "line $x,$y $x2,$y2"
-                        if {$kind eq "arrow"} {
-                            set angle [expr {atan2($y2-$y,$x2-$x)}];set wing [expr {max(9,4*$stroke)}]
-                            set a1 [expr {$angle+2.65}];set a2 [expr {$angle-2.65}]
-                            append command " line $x2,$y2 [expr {round($x2+$wing*cos($a1))}],[expr {round($y2+$wing*sin($a1))}]"
-                            append command " line $x2,$y2 [expr {round($x2+$wing*cos($a2))}],[expr {round($y2+$wing*sin($a2))}]"
-                        }
-                    }
-                    rectangle {set command "rectangle $x,$y $x2,$y2"}
-                    ellipse {
-                        set cx [expr {($x+$x2)/2.0}];set cy [expr {($y+$y2)/2.0}]
-                        set rx [expr {max(1,abs($x2-$x)/2.0)}];set ry [expr {max(1,abs($y2-$y)/2.0)}]
-                        set command "ellipse $cx,$cy $rx,$ry 0,360"
-                    }
-                }
-                set angle [get $a rotation 0]
-                if {$angle!=0} {
-                    lassign [annotationPivot $a] px py
-                    # Trusted geometry operands; command never contains user text.
-                    set command "push graphic-context translate $px,$py rotate $angle translate -$px,-$py $command pop graphic-context"
-                }
-                set argv [list [magickPath] {*}[limits] MIFF:$base -fill none -stroke $color -strokewidth $stroke -draw $command MIFF:$merged]
-            }
-            run $argv 35000
-            catch {file delete -- $base}
-            set base $merged
-        }
+        set base [figureDrawAnnotations $base $annotations $w $h tmpfiles]
         set args {}
         switch -- $format {
-            png16 {set args [list -depth 16 PNG:$output]}
+            png16 {set args [list -depth 16 -define png:bit-depth=16 PNG:$output]}
             tiff16 {set args [list -depth 16 -compress Zip TIFF:$output]}
             tiff32f {set args [list -define quantum:format=floating-point -depth 32 -compress Zip TIFF:$output]}
             png8 {set args [list -depth 8 PNG:$output]}

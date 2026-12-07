@@ -152,24 +152,44 @@ proc ::GX::documentUtf8Prefix {bytes limit} {
     return [string range $bytes 0 [expr {$accepted-1}]]
 }
 proc ::GX::datasetDocumentRead {id {limit 262144}} {
+    return [_datasetDocumentDecode $id $limit utf-8]
+}
+proc ::GX::datasetCodeConsultationRead {id {limit 262144}} {
+    set metadata [datasetMetadataRead $::GX::currentSession $id]
+    set decoder [datasetPublicationV2DictDefault $metadata text.decoder utf-8]
+    return [_datasetDocumentDecode $id $limit $decoder]
+}
+proc ::GX::_datasetDocumentDecode {id limit decoder} {
     if {![string is integer -strict $limit] || $limit<1 || $limit>4194304} {error {Document read limit must be1..4194304 UTF-8 bytes}}
     set payload [sessionInspectionDatasetPayload $id]
     set file [dict get $payload path]
     if {[sha256File $file] ne [dict get $payload sha256]} {error {Canonical document integrity changed}}
     set ch [open $file rb]
     try {set bytes [read $ch [expr {$limit+4}]];set complete [expr {[string length $bytes]<=$limit && [eof $ch]}]} finally {close $ch}
-    set bytes [documentUtf8Prefix $bytes $limit]
-    set text [encoding convertfrom utf-8 $bytes]
+    if {$decoder eq {utf-8}} {
+        set bytes [documentUtf8Prefix $bytes $limit]
+        set consumed [string length $bytes]
+        set text [encoding convertfrom utf-8 $bytes]
+    } else {
+        # Keep the authenticated bytes and the human-readable projection distinct.
+        set helper [file join $::GX::scriptDir core python document_consultation_decode.py]
+        lassign [exec /usr/bin/python3 -I -B $helper $decoder $limit $complete << [binary encode base64 $bytes]] consumed encoded
+        set text [encoding convertfrom utf-8 [binary decode base64 $encoded]]
+    }
     if {[sha256File $file] ne [dict get $payload sha256]} {error {Canonical document changed during read}}
-    return [dict create source $text complete $complete bytes [string length $bytes] sha256 [dict get $payload sha256]]
+    return [dict create source $text complete $complete bytes $consumed sha256 [dict get $payload sha256]]
 }
 proc ::GX::datasetDocumentRender {widget id} {
     set kind [datasetDocumentKind $id]
-    set read [datasetDocumentRead $id]
+    if {$kind eq {code}} {
+        set read [datasetCodeConsultationRead $id]
+    } else {
+        set read [datasetDocumentRead $id]
+    }
     set source [dict get $read source]
     if {[winfo exists $widget.source_surface]} {destroy $widget.source_surface}
     if {$kind eq {code}} {
-        set notice [expr {[dict get $read complete] ? {Read-only canonical source consultation} : {Bounded source Preview: first 256 Ki characters. Open for a larger consultation.}}]
+        set notice [expr {[dict get $read complete] ? {Read-only canonical source consultation} : {Bounded source Preview: first 256 KiB. Open for a larger consultation.}}]
         set text [sourceSurfaceCreate $widget.source_surface [dict create mode read_only language [sourceSurfaceDatasetLanguage $id] notice $notice]]
         place $widget.source_surface -relx 0 -rely 0 -relwidth 1 -relheight 1
         sourceSurfaceSet $text $source
@@ -196,8 +216,8 @@ proc ::GX::datasetDocumentOpen {id {obeyAssociation 1}} {
     if {$kind eq {html}} {return [viewerOpen viewer.html html [dict create dataset_id $id]]}
     set w [datasetViewerWindow $id {CORE document consultation}]
     if {$kind eq {code}} {
-        set read [datasetDocumentRead $id 4194304]
-        set notice [expr {[dict get $read complete]?{Read-only canonical source consultation}:{Bounded Open: first 4 Mi characters; original source is preserved.}}]
+        set read [datasetCodeConsultationRead $id 4194304]
+        set notice [expr {[dict get $read complete]?{Read-only canonical source consultation}:{Bounded Open: first 4 MiB, original source is preserved.}}]
         set surface [sourceSurfaceCreate $w.source [dict create mode read_only language [sourceSurfaceDatasetLanguage $id] notice $notice]]
         pack $w.source -fill both -expand 1
         sourceSurfaceSet $surface [dict get $read source]

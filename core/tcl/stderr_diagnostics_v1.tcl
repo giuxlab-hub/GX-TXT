@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: stderr_diagnostics_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Trusted CORE host dispatcher. Sourcing this file does not start/load capture.
 namespace eval ::GX::StderrDiagnostics {

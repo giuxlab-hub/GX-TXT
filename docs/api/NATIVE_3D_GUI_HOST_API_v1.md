@@ -72,6 +72,12 @@ CORE graphics export-supersampling policy; intermediate pixel/GPU/worker budgets
 The PNG includes the current geometry, calibrated axes/grid when enabled, original
 scalar-bar palette/limits/label when present, compatible title/legend and opaque
 background. No Tk screenshot enlargement. Existing IDs are rejected; no replacement.
+
+Captured provenance values containing line breaks, such as multi-entry scientific
+legends, retain their exact UTF-8 text using the existing portable metadata
+convention: the value is Base64 and `<key>.encoding` is `base64-utf8`. Single-line
+values retain their existing representation; the metadata line-format guard
+remains unchanged.
 CORE `DATASET_FILE_PUBLICATION_API_v1` publishes `image.raster`, binary PNG/image/png
 transactionally and verifies SHA-256. Structured metadata retains graph/Variant identity,
 source IDs/digests/bindings, exact camera/projection, dimensions, figure calibration,

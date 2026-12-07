@@ -1,7 +1,11 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Native C++ owns Workspaces. The existing Document facade exposes native
 # identity metadata to scientific owners; it has no alternative Workspace writer.
-namespace eval ::GX::SessionWorkspace {variable providers {};variable views {};variable refreshTimer {}}
+namespace eval ::GX::SessionWorkspace {
+    variable providers {};variable views {};variable refreshTimer {}
+    variable resourceStages {}
+    variable resourceStageSerial 0
+}
 proc ::GX::sessionWorkspaceApiInfo {} {
     return [dict create api_id SESSION_WORKSPACE_API_v1 api_version 1 operations {list get available_name create update rename delete validate note_read note_write preview_set export import} managed_destinations 1]
 }
@@ -42,7 +46,10 @@ proc ::GX::sessionWorkspaceProviderDiscover {module} {
         foreach field {type schema version validate open} {dict set descriptor $field [descriptorValue $data $section $field {}]}
         foreach field {native_contract encode decode native_required_fields validate_deep} {set value [descriptorValue $data $section $field {}];if {$value ne {} || $field eq {native_required_fields}} {dict set descriptor $field $value}}
         if {$viewer ne {}} {dict set descriptor viewer_provider $viewer}
-        if {$lazy} {dict set descriptor open [list ::GX::_workspaceGeneratedViewerOpen $module $viewer]}
+        if {$lazy} {
+            dict set descriptor open [list ::GX::_workspaceGeneratedViewerOpen $module $viewer]
+            dict set descriptor prepare_decode [list ::GX::_workspaceGeneratedViewerPrepareDecode $module $viewer]
+        }
         set versions [descriptorValue $data $section accepted_versions {}]
         if {$versions ne {}} {dict set descriptor accepted_versions [splitList $versions]}
         sessionWorkspaceProviderRegister $provider $descriptor
@@ -51,6 +58,22 @@ proc ::GX::sessionWorkspaceProviderDiscover {module} {
 proc ::GX::_workspaceGeneratedViewerOpen {module viewer context} {
     if {$context ne {} && ![catch {sessionWorkspaceGet $context} item]} {set context [dict create workspace_id [dict get $item workspace_id]]}
     return [viewerOpen $module $viewer $context]
+}
+proc ::GX::_workspaceGeneratedViewerPrepareDecode {module viewer} {
+    # Resolve codecs from the CURRENT installed Viewer contract, never API or
+    # callback names supplied by saved Workspace data. Metadata listing stays
+    # lazy; this runs only when the registered provider actually decodes state.
+    set report [viewerGuiDesignImport $module $viewer 0]
+    if {![dict exists $report design]} {error {Registered Viewer has no current declarative Workspace contract}}
+}
+proc ::GX::_workspaceDecodeDescriptor {provider} {
+    set descriptor [_workspaceProvider $provider]
+    if {[dict exists $descriptor prepare_decode]} {
+        set token [interactiveDocumentSessionToken]
+        _datasetPrivateWithModule [dict get $descriptor module_id] [list uplevel #0 [dict get $descriptor prepare_decode]]
+        if {$token ne [interactiveDocumentSessionToken] || [_workspaceProvider $provider] ne $descriptor} {error {Workspace decoder owner or Session changed during preparation}}
+    }
+    return $descriptor
 }
 proc ::GX::_workspaceProvider {provider} {
     variable ::GX::SessionWorkspace::providers
@@ -152,6 +175,87 @@ proc ::GX::sessionWorkspaceCreate {provider name payload {asynchronous 0} {typed
     sessionWorkspaceViewsChanged
     return [dict merge [sessionWorkspaceGet [dict get $receipt id]] $receipt]
 }
+# Trusted host-only first Save. Build the final typed properties with the
+# opaque callback token and sessionWorkspaceStagedResourceWrite. The callback
+# may retain true Resource nodes and receives no filesystem path or writer.
+proc ::GX::sessionWorkspaceCreateWithResources {provider name payload buildProperties} {
+    _nativeWorkspaceWriteAllowed
+    set session [interactiveDocumentSessionToken]
+    set descriptor [_workspaceProvider $provider]
+    set name [_workspaceName $name]
+    _workspaceValidatePayload $provider $payload [dict get $descriptor version] 1
+    set state [uplevel #0 [list {*}[dict get $descriptor encode] $payload]]
+    if {$session ne [interactiveDocumentSessionToken] || $descriptor ne [_workspaceProvider $provider]} {
+        error {Workspace provider or Session changed while preparing first Save}
+    }
+    set origin [_originCreate native_workspace [dict create session_origin [sessionOriginRead [_interactiveDocumentRequireSession]]]]
+    set provenance [nativeWorkspaceEncode {named origin} $origin]
+    set handle [_nativeWorkspaceRequire]
+    set identity [workspaceNative resource_create_prepare $handle $provider $name]
+    set id [dict get $identity id]
+    set generation [dict get $identity generation]
+    variable ::GX::SessionWorkspace::resourceStages
+    variable ::GX::SessionWorkspace::resourceStageSerial
+    set stage "workspace-resource-stage#[pid]-[incr resourceStageSerial]"
+    dict set resourceStages $stage [dict create handle $handle session $session identity $identity origin $origin receipts {}]
+    set committed 0
+    try {
+        set properties [uplevel #0 [list {*}$buildProperties $stage]]
+        set creation [_sessionWorkspaceResourceStage $stage]
+        if {$descriptor ne [_workspaceProvider $provider] || [interactiveDocumentExists $id]} {
+            error {Workspace provider or owner changed during first Save}
+        }
+        foreach typed [list $state $properties $provenance] {
+            _nativeWorkspaceScientificOwnersAdmit $handle $typed $creation
+        }
+        set receipt [workspaceNative resource_create_commit $handle $id $generation $state $properties $provenance]
+        set committed 1
+    } finally {
+        dict unset resourceStages $stage
+        if {!$committed} {
+            # Abort targets the original Store and verifies its database/root
+            # identity. A subsequent writer open replays an interrupted abort.
+            catch {workspaceNative resource_create_abort $handle $id $generation}
+        }
+    }
+    sessionWorkspaceViewsChanged
+    return [dict merge [sessionWorkspaceGet $id] $receipt]
+}
+proc ::GX::_sessionWorkspaceResourceStage {stage} {
+    variable ::GX::SessionWorkspace::resourceStages
+    if {![dict exists $resourceStages $stage]} {error {Unknown or closed Workspace resource stage}}
+    set creation [dict get $resourceStages $stage]
+    if {[dict get $creation session] ne [interactiveDocumentSessionToken]
+        || [dict get $creation handle] ne $::GX::NativeWorkspace::handle} {
+        error {Workspace resource stage belongs to another Session lifetime}
+    }
+    _nativeWorkspaceWriteAllowed
+    set identity [dict get $creation identity]
+    workspaceNative resource_create_check [dict get $creation handle] [dict get $identity id] [dict get $identity generation]
+    return $creation
+}
+proc ::GX::_sessionWorkspaceStagedResourceRoot {creation} {
+    set identity [dict get $creation identity]
+    set folder ".gx-workspace-create-[dict get $identity id]-[dict get $identity generation]"
+    return [file join [_interactiveDocumentRequireSession] metadata interactive_document_resources $folder]
+}
+proc ::GX::sessionWorkspaceStagedResourceWrite {stage metadata bytes} {
+    variable ::GX::SessionWorkspace::resourceStages
+    set creation [_sessionWorkspaceResourceStage $stage]
+    if {[catch {dict size $metadata}] || ![dict exists $metadata format]} {error {Document resource metadata needs a format}}
+    set identity [dict get $creation identity]
+    set id [dict get $identity id]
+    if {![dict exists $metadata origin]} {
+        dict set metadata origin [_originCreate managed_resource [dict create document_id $id \
+            revision [dict get $identity revision] origin_snapshot [dict get $creation origin]]]
+    }
+    set writer [_documentResourceOpenWriterAt $id [dict get $identity generation] $metadata \
+        [_sessionWorkspaceStagedResourceRoot $creation] $stage]
+    set reference [_managedResourceWriteBytes $writer $bytes]
+    set typed [nativeWorkspaceEncode {resource {named resource_metadata}} $reference]
+    dict set resourceStages $stage receipts [dict get $reference sha256] $typed 1
+    return $reference
+}
 proc ::GX::sessionWorkspaceUpdate {id payload {expected {}} {asynchronous 0} {typedProperties {}}} {
     if {![_nativeWorkspaceExists $id]} {error {Obsolete Workspace updates and conversion are unsupported}}
     if {$expected eq {} || [dict get $expected id] ne $id} {error {Native Workspace Save requires this object's held generation/revision receipt}}
@@ -212,17 +316,33 @@ proc ::GX::sessionWorkspaceValidate {id} {
     return [dict create valid 1 resource_count [dict size $references] workspace_id $id]
 }
 proc ::GX::managedResourceWrite {document metadata bytes} {
-    set writer [interactiveDocumentResourceOpenWriter $document $metadata]
+    return [_managedResourceWriteBytes [interactiveDocumentResourceOpenWriter $document $metadata] $bytes]
+}
+proc ::GX::_managedResourceWriteWithDisposition {document metadata bytes} {
+    return [_managedResourceWriteBytes [interactiveDocumentResourceOpenWriter $document $metadata] $bytes 1]
+}
+proc ::GX::_managedResourceWriteBytes {writer bytes {withDisposition 0}} {
     try {
         for {set i 0} {$i<[string length $bytes]} {incr i 1048576} {interactiveDocumentResourceAppend $writer [string range $bytes $i [expr {$i+1048575}]]}
-        set resource [interactiveDocumentResourceFinalize $writer];set writer {}
+        if {$withDisposition} {
+            set resource [_documentResourceFinalizeWithDisposition $writer]
+        } else {
+            set resource [interactiveDocumentResourceFinalize $writer]
+        }
+        set writer {}
         return $resource
     } finally {if {$writer ne {}} {interactiveDocumentResourceAbort $writer}}
 }
 # Explicit new typed graph adoption. Plain scientific strings are never parsed.
 proc ::GX::managedResourceCopyTree {document typed} {
-    sessionWorkspaceMetadata $document
-    if {![_nativeWorkspaceExists $document]} {error {Typed resource adoption requires a native Workspace}}
+    if {[_nativeWorkspaceExists $document]} {
+        sessionWorkspaceMetadata $document
+    } else {
+        # A source-free native Canvas is an existing Interactive Document,
+        # not a fabricated Workspace. The same typed resource copier and
+        # generation-checked writer own both targets; no legacy Tcl conversion.
+        interactiveDocumentMetadata $document
+    }
     if {[string bytelength $typed]>67108864} {error {Typed resource tree transport exceeds its bound}}
     _nativeWorkspaceLibraryRequire
     workspaceNative typed_equivalent $typed $typed
@@ -254,10 +374,127 @@ proc ::GX::_nativeWorkspaceResourceCopyNode {document typed mappingName depth} {
     return $typed
 }
 proc ::GX::sessionWorkspaceResourceCopyTreeUtf8 {document value} {error {Serialized Tcl resource-tree transport is retired; use NATIVE_WORKSPACE_API_v1 resource_copy_tree with explicit native nodes}}
+namespace eval ::GX::ManagedResourceCopy {variable session {};variable proofs {};variable serial 0;variable bytes 0}
+proc ::GX::_managedResourceCopyProofSession {} {
+    set token [interactiveDocumentSessionToken]
+    if {$::GX::ManagedResourceCopy::session ne $token} {
+        set ::GX::ManagedResourceCopy::session $token
+        set ::GX::ManagedResourceCopy::proofs {}
+        set ::GX::ManagedResourceCopy::bytes 0
+    }
+    return $token
+}
+proc ::GX::_managedResourceCopyProofKey {reference} {
+    set typed [nativeWorkspaceEncode {resource {named resource_metadata}} $reference]
+    _nativeWorkspaceLibraryRequire
+    workspaceNative typed_equivalent $typed $typed
+    set identity {}
+    foreach field {api_id document_id owner_generation sha256 size_bytes} {lappend identity [dict get $reference $field]}
+    return [nativeWorkspaceMetadataDigest $identity]
+}
+proc ::GX::_managedResourceCopyReferenceSame {left right} {
+    return [workspaceNative typed_equivalent [nativeWorkspaceEncode {resource {named resource_metadata}} $left] [nativeWorkspaceEncode {resource {named resource_metadata}} $right]]
+}
+proc ::GX::_managedResourceCopyProofForget {key {serial {}}} {
+    if {![dict exists $::GX::ManagedResourceCopy::proofs $key]} return
+    set keep {}
+    foreach proof [dict get $::GX::ManagedResourceCopy::proofs $key] {
+        if {$serial eq {} || [dict get $proof serial] eq $serial} {
+            incr ::GX::ManagedResourceCopy::bytes -[string bytelength $proof]
+        } else {lappend keep $proof}
+    }
+    if {$keep eq {}} {dict unset ::GX::ManagedResourceCopy::proofs $key} else {dict set ::GX::ManagedResourceCopy::proofs $key $keep}
+}
+proc ::GX::_managedResourceCopyProofRetireDocument {document} {
+    dict for {key proofs} $::GX::ManagedResourceCopy::proofs {
+        foreach proof $proofs {
+            if {[dict get $proof source_owner id] eq $document || [dict get $proof destination_owner id] eq $document} {_managedResourceCopyProofForget $key [dict get $proof serial]}
+        }
+    }
+}
+proc ::GX::_managedResourceCopyPersisted {reference owner} {
+    if {[dict get $owner id] ne [dict get $reference document_id] || [dict get $owner generation] ne [dict get $reference owner_generation]} {return 0}
+    set key [_managedResourceCopyProofKey $reference]
+    foreach stored [interactiveDocumentResourceReferences [dict get $owner payload] [dict get $owner id]] {
+        if {![catch {_managedResourceCopyProofKey $stored} actual] && $actual eq $key && [_managedResourceCopyReferenceSame $stored $reference]} {return 1}
+    }
+    return 0
+}
+proc ::GX::_managedResourceCopyProofCurrent {reference {depth 0}} {
+    set session [_managedResourceCopyProofSession]
+    if {$depth>64 || [catch {_managedResourceCopyProofKey $reference} key] || ![dict exists $::GX::ManagedResourceCopy::proofs $key]} {return {}}
+    set proof {}
+    foreach candidate [dict get $::GX::ManagedResourceCopy::proofs $key] {
+        if {[_managedResourceCopyReferenceSame [dict get $candidate destination_reference] $reference]} {set proof $candidate;break}
+    }
+    if {$proof eq {}} {return {}}
+    if {[catch {
+        if {[dict get $proof session] ne $session} {error {Managed copy Session ended}}
+        set source [dict get $proof source_reference]
+        set sourceOwner [interactiveDocumentMetadata [dict get $source document_id]]
+        set destinationOwner [interactiveDocumentMetadata [dict get $reference document_id]]
+        if {$sourceOwner ne [dict get $proof source_owner] || $destinationOwner ne [dict get $proof destination_owner]} {error {Managed copy Document lifetime changed}}
+        if {[dict get $proof source_proof] ne {}} {
+            set prior [_managedResourceCopyProofCurrent $source [expr {$depth+1}]]
+            if {$prior eq {} || [dict get $prior serial] ne [dict get $proof source_proof]} {error {Managed copy source proof ended}}
+        }
+        interactiveDocumentResourceInfo $source
+        interactiveDocumentResourceInfo $reference
+        if {[interactiveDocumentSessionToken] ne $session ||
+            [interactiveDocumentMetadata [dict get $source document_id]] ne $sourceOwner ||
+            [interactiveDocumentMetadata [dict get $reference document_id]] ne $destinationOwner} {error {Managed copy changed during Resource verification}}
+    }]} {_managedResourceCopyProofForget $key [dict get $proof serial];return {}}
+    return $proof
+}
+proc ::GX::_managedResourceCopyProofBegin {document reference} {
+    set session [_managedResourceCopyProofSession]
+    # Ordinary copies of staged/untyped resources keep their prior semantics;
+    # only an already-authoritative immediate source can issue this proof.
+    if {[catch {
+        set owner [interactiveDocumentRead [dict get $reference document_id]]
+        set prior {}
+        if {![_managedResourceCopyPersisted $reference $owner]} {
+            set prior [_managedResourceCopyProofCurrent $reference]
+            if {$prior eq {}} {error {Managed source is not retained}}
+        }
+        set destination [interactiveDocumentMetadata $document]
+        set source [interactiveDocumentMetadata [dict get $owner id]]
+        foreach field {id generation revision sha256 module_id provider_id format format_version} {
+            if {[dict get $owner $field] ne [dict get $source $field]} {error {Managed source changed during admission}}
+        }
+        if {[interactiveDocumentMetadata [dict get $owner id]] ne $source || [interactiveDocumentSessionToken] ne $session} {error {Managed source changed during admission}}
+        set result [dict create session $session source_reference $reference source_owner $source destination_owner $destination source_proof [expr {$prior eq {} ? {} : [dict get $prior serial]}]]
+    }]} {return {}}
+    return $result
+}
+proc ::GX::_managedResourceCopyProofRemember {admission reference} {
+    if {$admission eq {}} {return}
+    if {[interactiveDocumentSessionToken] ne [dict get $admission session] ||
+        [interactiveDocumentMetadata [dict get $admission source_owner id]] ne [dict get $admission source_owner] ||
+        [interactiveDocumentMetadata [dict get $reference document_id]] ne [dict get $admission destination_owner]} {error {Managed copy owner changed during transfer}}
+    set original [dict get $admission source_reference]
+    foreach field {sha256 size_bytes} {if {[dict get $original $field] ne [dict get $reference $field]} {error {Managed copy immutable identity changed}}}
+    interactiveDocumentResourceInfo $original
+    interactiveDocumentResourceInfo $reference
+    set key [_managedResourceCopyProofKey $reference]
+    # An identical still-live receipt remains the same authority; renewing
+    # a duplicate copy must not revoke a staged copy's source-proof serial.
+    if {[_managedResourceCopyProofCurrent $reference] ne {}} {return}
+    dict set admission destination_reference $reference
+    dict set admission serial [incr ::GX::ManagedResourceCopy::serial]
+    set size [string bytelength $admission]
+    # Bound transient proof memory by the same 64 MiB typed-tree ceiling.
+    # Exhaustion is an explicit failed transfer, never weaker admission.
+    if {$::GX::ManagedResourceCopy::bytes+$size>67108864} {error {Managed copy proof transport exceeds its 64 MiB bound}}
+    dict lappend ::GX::ManagedResourceCopy::proofs $key $admission
+    incr ::GX::ManagedResourceCopy::bytes $size
+    if {[_managedResourceCopyProofCurrent $reference] eq {}} {error {Managed copy lifetime changed before proof issuance}}
+}
 proc ::GX::managedResourceCopy {document reference} {
     # A retained Job result can be adopted by another real Workspace without
     # borrowing the producing Document's generation or deriving private paths.
     set info [interactiveDocumentResourceInfo $reference]
+    set admission [_managedResourceCopyProofBegin $document $reference]
     set reader [interactiveDocumentResourceOpenReader $reference]
     set writer {}
     try {
@@ -269,11 +506,13 @@ proc ::GX::managedResourceCopy {document reference} {
         }
         set result [interactiveDocumentResourceFinalize $writer];set writer {}
         if {[dict get $result sha256] ne [dict get $info sha256]||[dict get $result size_bytes]!=[dict get $info size_bytes]} {error {Resource content changed during ownership transfer}}
-        return $result
     } finally {
         interactiveDocumentResourceCloseReader $reader
         if {$writer ne {}} {interactiveDocumentResourceAbort $writer}
     }
+    # A failed writer/reader cleanup never issues transfer authority.
+    _managedResourceCopyProofRemember $admission $result
+    return $result
 }
 proc ::GX::sessionWorkspacePreviewSet {id reference} {
     if {[_nativeWorkspaceExists $id]} {
@@ -330,9 +569,12 @@ proc ::GX::sessionWorkspaceOpen {id} {
     set module [dict get $descriptor module_id]
     if {$module eq {framework.printing} && [dict get $workspace provider_id] eq {print_composition}} {return [printStudioOpenWorkspace $id]}
     foreach api [modulePublicApiIds $module] {modulePublicApiActivate $module $api}
-    set context [parameterContext [dict get [_datasetPrivateModuleContext $module] capability] $id]
+    return [_datasetPrivateWithModule $module ::GX::_workspaceOpenRegistered $id [dict get $descriptor open]]
+}
+proc ::GX::_workspaceOpenRegistered {id openCommand} {
+    set context [parameterContext [dict get [datasetPrivateMetadataContext] capability] $id]
     parameterList $context
-    return [_datasetPrivateWithModule $module [list {*}[dict get $descriptor open] $id]]
+    return [{*}$openCommand $id]
 }
 proc ::GX::_workspaceCurveValidate {payload} {
     foreach key {version curves next active view reference target external_feedback} {if {![dict exists $payload $key]} {error "Curve workspace is missing $key"}}
@@ -601,13 +843,20 @@ proc ::GX::sessionWorkspaceViewsChanged {} {
 proc ::GX::sessionWorkspaceViewsRefresh {} {
     set ::GX::SessionWorkspace::refreshTimer {}
     sessionWorkspaceViewerTitlesRefresh
+    if {$::GX::SessionWorkspace::views eq {}} return
     # An empty Session page is a valid UI state. A Document token is meaningful
     # only while a Session is open; asking for one here used to raise at idle.
     if {$::GX::currentSession eq {}||![file isdirectory $::GX::currentSession]} {
         set signature [list no-session]
     } else {
         set signature [list [interactiveDocumentSessionToken]]
-        foreach workspace [sessionWorkspaceList] {lappend signature [list [dict get $workspace workspace_id] [dict get $workspace name] [dict get $workspace type] [dict get $workspace provider_id] [dict get $workspace preview] [dict get $workspace generation] [dict get $workspace revision]]}
+        if {[catch {sessionWorkspaceList} workspaces]} {
+            dict for {frame prior} $::GX::SessionWorkspace::views {
+                if {[winfo exists $frame]} {_workspaceHostUnavailable $frame $workspaces}
+            }
+            return
+        }
+        foreach workspace $workspaces {lappend signature [list [dict get $workspace workspace_id] [dict get $workspace name] [dict get $workspace type] [dict get $workspace provider_id] [dict get $workspace preview] [dict get $workspace generation] [dict get $workspace revision]]}
     }
     dict for {frame prior} $::GX::SessionWorkspace::views {
         if {![winfo exists $frame]} {dict unset ::GX::SessionWorkspace::views $frame;continue}
@@ -615,7 +864,9 @@ proc ::GX::sessionWorkspaceViewsRefresh {} {
         set selected [$frame.tree selection]
         sessionWorkspaceGuiAction $frame refresh
         if {[llength $selected]==1&&[$frame.tree exists $selected]} {$frame.tree selection set $selected}
-        dict set ::GX::SessionWorkspace::views $frame $signature
+        if {![dict exists $::GX::SessionWorkspace::hosts $frame listError]} {
+            dict set ::GX::SessionWorkspace::views $frame $signature
+        }
     }
 }
 foreach command {sessionWorkspaceCreate sessionWorkspaceUpdate sessionWorkspaceRename sessionWorkspaceDelete sessionWorkspacePreviewSet _sessionWorkspaceImportPath} {

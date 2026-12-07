@@ -1,0 +1,88 @@
+{
+  "schema": "gxtxt.viewer_development_project.v1",
+  "module_id": "viewer.perfboard_workbench",
+  "version": "1.0.29",
+  "profile": "document_view_v1",
+  "language": "cpp",
+  "source": "handlers.cpp",
+  "design": "design.gxtxt-viewer",
+  "capabilities": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "version": 1,
+      "operations": [
+        "workbench_command"
+      ]
+    },
+    {
+      "api_id": "SESSION_WORKSPACE_API_v1",
+      "version": 1,
+      "operations": [
+        "create",
+        "get",
+        "update",
+        "list"
+      ]
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "version": 1,
+      "operations": [
+        "scientificHistoryViewerRecord",
+        "scientificHistoryViewerNavigate"
+      ]
+    }
+  ],
+  "provenance": {
+    "scientific_source": null,
+    "template": "restricted_cpp_viewer_v1"
+  },
+  "tests": {
+    "events": [
+      {
+        "component": 0,
+        "kind": 0,
+        "value": 0
+      },
+      {
+        "component": 125,
+        "kind": 1,
+        "value": 0
+      },
+      {
+        "component": 61,
+        "kind": 1,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 109,
+        "value": 0
+      },
+      {
+        "kind": 1,
+        "component": 135,
+        "value": 0
+      },
+      {
+        "kind": 2,
+        "component": 134,
+        "value": 0
+      },
+      {
+        "kind": 2,
+        "component": 131,
+        "value": 0
+      },
+      {
+        "component": 142,
+        "kind": 1,
+        "value": 0
+      }
+    ],
+    "expected_counter": 0,
+    "expected_values": {
+      "0": 0
+    }
+  }
+}

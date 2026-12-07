@@ -1,0 +1,272 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "classification": {
+      "enum": [
+        "proven",
+        "estimated",
+        "unknown",
+        "divergent",
+        "not_applicable"
+      ]
+    },
+    "spatial_mode": {
+      "enum": [
+        "pointwise",
+        "uniform",
+        "not_assessed",
+        "not_applicable"
+      ]
+    },
+    "term_mode": {
+      "enum": [
+        "absolute",
+        "conditional",
+        "not_assessed",
+        "not_applicable"
+      ]
+    },
+    "domain": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/domain"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "proof",
+              "independent_reference",
+              "numeric_diagnostic"
+            ]
+          },
+          "method_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "minItems": 0,
+            "maxItems": 128
+          }
+        },
+        "required": [
+          "kind",
+          "method_id",
+          "statement",
+          "sources"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "error_assessment": {
+      "$ref": "#/$defs/error_assessment"
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    }
+  },
+  "required": [
+    "classification",
+    "spatial_mode",
+    "term_mode",
+    "domain",
+    "assumptions",
+    "evidence",
+    "error_assessment",
+    "origin"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "proven"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "minItems": 1
+          },
+          "domain": {
+            "properties": {
+              "status": {
+                "const": "available"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "not_applicable"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "spatial_mode": {
+            "const": "not_applicable"
+          },
+          "term_mode": {
+            "const": "not_applicable"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "classification": {
+            "const": "divergent"
+          }
+        },
+        "required": [
+          "classification"
+        ]
+      },
+      "then": {
+        "properties": {
+          "term_mode": {
+            "enum": [
+              "not_assessed",
+              "not_applicable"
+            ]
+          },
+          "error_assessment": {
+            "properties": {
+              "kind": {
+                "const": "unavailable"
+              }
+            },
+            "required": [
+              "kind"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "error_assessment": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "unavailable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "certified_upper_bound",
+                "estimated_error"
+              ]
+            },
+            "expression_node_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "norm": {
+              "enum": [
+                "pointwise_absolute",
+                "uniform_supremum",
+                "l1",
+                "l2",
+                "provider_declared"
+              ]
+            },
+            "unit": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+            },
+            "domain": {
+              "$ref": "urn:gxtxt:p012:domains:v1#/$defs/domain"
+            },
+            "assumptions": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "minItems": 0,
+              "maxItems": 64
+            },
+            "evidence_sources": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:gxtxt:p012:source-reference:v1"
+              },
+              "minItems": 0,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "kind",
+            "expression_node_id",
+            "norm",
+            "unit",
+            "domain",
+            "assumptions",
+            "evidence_sources"
+          ]
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:convergence:v1",
+  "title": "SCI P012 convergence design proposal",
+  "$comment": "Design data only. Structural validity is not mathematical truth, canonical source admission, provider availability or runtime acceptance."
+}

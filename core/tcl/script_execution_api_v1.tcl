@@ -1,3 +1,4 @@
+# Script Bridge source contract scope: script_execution_api_v1.script_bridge_policy.json (exact operations; no added runtime authority).
 # GX-TXT CORE Script Registry and Execution API v1.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # User and Session scripts share one format. A Session copy is a physical
@@ -93,10 +94,23 @@ proc ::GX::scriptRegistryValidate {metadata} {
 }
 
 proc ::GX::scriptRegistryHash {path} {
+    # Reuse CORE's existing SHA-256 engines instead of starting Python for each
+    # Registry integrity check. Keep the original binary-safe Python fallback.
+    if {[llength [info commands ::GX::apiCatalogNative]] && [file size $path]<=67108864 &&
+        ![catch {apiCatalogNative file_digest $path} digest]} {
+        return $digest
+    }
     set code {import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],'rb').read()).hexdigest())}
     return [string trim [exec [runtimeToolResolve python] -c $code $path]]
 }
 proc ::GX::scriptRegistryHashBytes {bytes} {
+    # The native text digest equals raw bytes only for NUL-free ASCII. Other
+    # byte sequences retain the original binary-safe Python representation.
+    if {[llength [info commands ::GX::apiCatalogNative]] && [string length $bytes]<=67108864 &&
+        [string is ascii $bytes] && [string first \x00 $bytes]<0 &&
+        ![catch {apiCatalogNative digest $bytes} digest]} {
+        return $digest
+    }
     return [string trim [exec [runtimeToolResolve python] -c {import hashlib,sys;print(hashlib.sha256(bytes.fromhex(sys.stdin.read())).hexdigest())} << [binary encode hex $bytes]]]
 }
 
@@ -115,6 +129,16 @@ proc ::GX::scriptParameterDefinitionsFormat {parameters} {
         lappend lines [join $escaped { | }]
     }
     return [join $lines \n]
+}
+
+# Keep legacy Registry records readable so they can be repaired in the editor.
+# Each submitted choice still needs an existing, explicit set of alternatives.
+proc ::GX::_scriptParameterChoiceRequireAlternatives {name descriptor} {
+    set values [datasetPublicationV2DictDefault $descriptor values {}]
+    if {[catch {llength $values} count] || !$count || [llength [lsort -unique $values]] != $count} {
+        error "Choice parameter '$name' requires distinct alternatives. Remove its manual row and declare it in the source with gxtxt_parameter_declare and explicit values."
+    }
+    return $values
 }
 
 proc ::GX::scriptParameterDefinitionsParse {text {baseParameters {}}} {
@@ -141,7 +165,16 @@ proc ::GX::scriptParameterDefinitionsParse {text {baseParameters {}}} {
         set descriptor [expr {[dict exists $baseParameters $name] ? [dict get $baseParameters $name] : {}}]
         dict set parameters $name [dict merge $descriptor [dict create type $type required $required default $default description $description]]
     }
-    return [dict get [scriptRegistryValidate [dict create id parameter_editor name {Parameter editor} scope user parameters $parameters]] parameters]
+    set parameters [dict get [scriptRegistryValidate [dict create id parameter_editor name {Parameter editor} scope user parameters $parameters]] parameters]
+    dict for {name descriptor} $parameters {
+        if {[dict get $descriptor type] ne {choice}} continue
+        set values [_scriptParameterChoiceRequireAlternatives $name $descriptor]
+        set default [dict get $descriptor default]
+        if {$default ne {} && $default ni $values} {
+            error "Default for choice parameter '$name' must be one of: [join $values {, }]."
+        }
+    }
+    return $parameters
 }
 
 proc ::GX::scriptRegistryDeclaredApis {language source} {
@@ -353,18 +386,66 @@ proc ::GX::scriptRegistryUpdate {scope id expectedSha metadata code {session ""}
     } finally {close $handle;file delete -- $lock}
 }
 
-proc ::GX::scriptRegistryList {{scope all} {session ""}} {
+# Private inert continuation of the SAME canonical reader. Guarded cursors
+# are only for yielding GUI projections; public synchronous semantics stay lazy.
+proc ::GX::_scriptRegistryListBegin {scope session {guarded 0}} {
     set scopes [expr {$scope eq "all" ? {user session} : [list $scope]}]
-    set out {}
-    foreach one $scopes {
+    set cursor [dict create scopes $scopes session $session directories {} index 0 current_scope {} guarded $guarded]
+    if {$guarded} {
+        set current [expr {[info exists ::GX::currentSession] ? $::GX::currentSession : {}}]
+        set frozen [expr {$session eq {} ? $current : $session}]
+        set roots {};set active {}
+        foreach one $scopes {
+            if {$one eq {session} && $frozen eq {}} continue
+            set root [scriptRegistryRoot $one $frozen]
+            dict set roots $one [dict create path $root owner_context [_scriptRegistryOwnerContextAtRoot $one $root]]
+            lappend active $one
+        }
+        dict set cursor scopes $active;dict set cursor session $frozen
+        dict set cursor captured_current_session $current;dict set cursor roots $roots
+    }
+    return $cursor
+}
+proc ::GX::_scriptRegistryListCurrent {cursor} {
+    if {![dict get $cursor guarded]} return
+    set current [expr {[info exists ::GX::currentSession] ? $::GX::currentSession : {}}]
+    if {$current ne [dict get $cursor captured_current_session]} {error {Session changed during Script inventory refresh}}
+    dict for {one captured} [dict get $cursor roots] {
+        set root [scriptRegistryRoot $one [dict get $cursor session]]
+        if {$root ne [dict get $captured path] || [_scriptRegistryOwnerContextAtRoot $one $root] ne [dict get $captured owner_context]} {error {Script Registry namespace changed during inventory refresh}}
+    }
+}
+proc ::GX::_scriptRegistryListNext {cursor} {
+    _scriptRegistryListCurrent $cursor
+    while {[dict get $cursor index]>=[llength [dict get $cursor directories]]} {
+        if {![llength [dict get $cursor scopes]]} {return [dict create cursor $cursor done 1 has_metadata 0 metadata {}]}
+        set one [lindex [dict get $cursor scopes] 0]
+        dict set cursor scopes [lrange [dict get $cursor scopes] 1 end]
+        set session [dict get $cursor session]
+        # Keep original public scope/Session skip and lazy root/error behavior.
         if {$one eq "session" && $session eq "" && (![info exists ::GX::currentSession] || $::GX::currentSession eq "")} continue
         set root [scriptRegistryRoot $one $session]
-        foreach dir [glob -nocomplain -directory $root *] {
-            if {![file isdirectory $dir]} continue
-            set id [file tail $dir]
-            if {[catch {set m [scriptRegistryRead $one $id $session]}]} continue
-            lappend out $m
-        }
+        dict set cursor current_scope $one;dict set cursor index 0
+        dict set cursor directories [glob -nocomplain -directory $root *]
+    }
+    set dir [lindex [dict get $cursor directories] [dict get $cursor index]]
+    dict incr cursor index
+    set metadata {};set hasMetadata 0
+    if {[file isdirectory $dir]} {
+        set id [file tail $dir]
+        # Exactly the original read/validation/hash/skip-invalid owner.
+        if {![catch {set metadata [scriptRegistryRead [dict get $cursor current_scope] $id [dict get $cursor session]]}]} {set hasMetadata 1} else {set metadata {}}
+    }
+    _scriptRegistryListCurrent $cursor
+    return [dict create cursor $cursor done 0 has_metadata $hasMetadata metadata $metadata]
+}
+proc ::GX::scriptRegistryList {{scope all} {session ""}} {
+    set cursor [_scriptRegistryListBegin $scope $session]
+    set out {}
+    while {1} {
+        set step [_scriptRegistryListNext $cursor];set cursor [dict get $step cursor]
+        if {[dict get $step done]} break
+        if {[dict get $step has_metadata]} {lappend out [dict get $step metadata]}
     }
     return [lsort -command ::GX::scriptRegistryCompare $out]
 }
@@ -394,6 +475,7 @@ proc ::GX::scriptExecutionParameters {metadata supplied {invocationSchema {}}} {
     foreach key [dict keys $supplied] { if {![dict exists $schema $key]} { error "Unknown script parameter '$key'." } }
     set out [dict create]
     dict for {key descriptor} $schema {
+        if {[dict get $descriptor type] eq {choice}} {_scriptParameterChoiceRequireAlternatives $key $descriptor}
         if {[dict exists $supplied $key]} {
             set value [dict get $supplied $key]
         } elseif {[dict get $descriptor default] ne ""} {
@@ -417,10 +499,16 @@ proc ::GX::scriptExecutionPrepare {reference parameters {session ""} {runtimeTem
     if {$packageInvocation ne {}} {
         if {$coreService ne {} || $invocation ne {} || ![string match package:* $reference] || [dict get $packageInvocation module_id] ne [string range $reference 8 end]} {error {Provided package invocation identity differs}}
         set id [dict get $packageInvocation module_id]
-        set packaged [_scriptModuleProvidedAdmission $id [dict get $packageInvocation api_id] [dict get $packageInvocation operation] [dict get $packageInvocation arguments_json]]
+        if {[datasetPublicationV2DictDefault $packageInvocation kind {}] eq {viewer_project}} {
+            set packaged [viewerScriptBridgeProjectAdmission $packageInvocation]
+        } else {
+            set packaged [_scriptModuleProvidedAdmission $id [dict get $packageInvocation api_id] [dict get $packageInvocation operation] [dict get $packageInvocation arguments_json]]
+        }
         if {[dict get $packaged pins] ne [dict get $packageInvocation expected]} {error {Provided package changed before Job snapshot}}
         set info [dict get $packaged module_info]
         set m [dict merge [scriptRegistryDefaults] [dict create id $id scope package name [moduleField $id name $id] language [dict get $packaged language] version [dict get $info version] revision 1 sha256 [dict get $packaged project_sha256] kind project required_apis [dict get $packaged required_apis] entrypoint [dict get $packaged entrypoint]]]
+        if {[dict exists $packaged parameters]} {dict set m parameters [dict get $packaged parameters]}
+        if {[dict exists $packaged entrypoint_sha256]} {dict set m entrypoint_sha256 [dict get $packaged entrypoint_sha256]}
     } elseif {$coreService ne {}} {
         if {$reference ne "core-service:$coreService"} {error {CORE service identity mismatch}}
         set m [_scriptCoreServiceMetadata $coreService]
@@ -429,15 +517,44 @@ proc ::GX::scriptExecutionPrepare {reference parameters {session ""} {runtimeTem
     set language [dict get $m language]
     set moduleId [expr {$packaged ne {}?$id:[scriptAnalysisModule $language]}]
     set extension [expr {$language eq "Python" ? ".py" : ".m"}]
+    if {$packageInvocation ne {} && [dict exists $packageInvocation request_control]} {
+        set controlHelper [file join $::GX::scriptDir core python viewer_bridge_control_v1.py]
+        if {[dict get $packageInvocation action] eq {run}} {
+            set controlRequest [nativeWorkspaceDecode [nativeWorkspaceJsonDecode [exec [runtimeToolRequired python] -B $controlHelper packet << [dict get $packageInvocation request_control]]]]
+            set parameters [datasetPublicationV2DictDefault $controlRequest parameters {}]
+        } else {set parameters [dict create request_json __GXTXT_FROZEN_CONTROL__]}
+    }
     set values [scriptExecutionParameters $m $parameters $invocationSchema]
     set effectiveSchema [scriptInvocationSchema $m $invocationSchema]
     set runId "script-[clock format [clock seconds] -gmt 1 -format %Y%m%dT%H%M%SZ]-[pid]-[clock clicks]"
     set outDir [file join $session analysis scripts $runId]
     if {[file exists $outDir]} { error "Script execution path already exists: $outDir" }
-    file mkdir $outDir
+    if {$packageInvocation ne {} && [datasetPublicationV2DictDefault $packageInvocation kind {}] eq {viewer_project}} {
+        # Atomic exclusive mkdir through the owning helper refuses existing
+        # directories/links and creates only this new authority leaf as 0700.
+        file mkdir [file dirname $outDir]
+        exec [runtimeToolRequired python] -B [file join $::GX::scriptDir core python viewer_bridge_control_v1.py] create_output $session $outDir
+    } elseif {$::tcl_platform(platform) eq {unix}} {
+        file mkdir [file dirname $outDir]
+        exec [runtimeToolRequired python] -B [file join $::GX::scriptDir core python viewer_bridge_control_v1.py] create_execution_output $session $outDir
+    } else {file mkdir $outDir}
+    set viewerControlSnapshot {}
+    if {$packageInvocation ne {} && [dict exists $packageInvocation request_control]} {
+        set payload [nativeWorkspaceJsonDecode [dict get $packageInvocation request_control]]
+        set fields [lindex $payload 1];dict set fields output [list text $outDir]
+        set viewerControlSnapshot [exec [runtimeToolRequired python] -B $controlHelper snapshot << [nativeWorkspaceJsonEncode [list object $fields]]]
+        dict set viewerControlSnapshot manifest_sha256 [sha256File [file join $outDir viewer_bridge_request_manifest.json]]
+        if {[dict get $packageInvocation action] ne {run}} {dict set values request_json "__GXTXT_FROZEN_CONTROL__:[dict get $viewerControlSnapshot manifest_sha256]"}
+    }
+    set viewerInputSnapshot {}
+    if {$packageInvocation ne {} && [datasetPublicationV2DictDefault $packageInvocation kind {}] eq {viewer_project} && [dict exists $packageInvocation input_references] && [llength [dict get $packageInvocation input_references]]>0} {
+        set viewerInputSnapshot [viewerScriptBridgeFreezeInputs $packageInvocation $outDir]
+    }
     if {$runtimeTemplate eq "" && [llength [info commands ::GX::writeStandardRuntimeConfig]] &&
         [moduleField $moduleId descriptor ""] ne ""} {
-        set ::GX::scriptRuntimeOutputOverride [dict create module $moduleId path [file join $outDir template]]
+        # Preparing a run-local template reads the current Variable projection.
+        # Explicit Dataset writes belong to the operations executed by the Job.
+        set ::GX::scriptRuntimeOutputOverride [dict create module $moduleId path [file join $outDir template] registry_read_only 1]
         try {
             if {![catch {writeStandardRuntimeConfig $moduleId} candidate]} {set runtimeTemplate $candidate}
         } finally {unset ::GX::scriptRuntimeOutputOverride}
@@ -471,6 +588,11 @@ proc ::GX::scriptExecutionPrepare {reference parameters {session ""} {runtimeTem
     } else {
     file copy -- [dict get $m source_path] $snapshot
     if {[scriptRegistryHash $snapshot] ne [dict get $m sha256]} { error "Script snapshot changed during execution preparation." }
+    # The reproducible P012 source archive gives templates mtime=0.
+    # A new CORE-service execution snapshot is not a historical source file.
+    if {$coreService ne {} && [file mtime $snapshot] < 315532800} {
+        file mtime $snapshot [clock seconds]
+    }
     }
     set runtime [file join $outDir runtime.ini]
     if {$runtimeTemplate ne ""} { file copy -- $runtimeTemplate $runtime }
@@ -502,7 +624,15 @@ proc ::GX::scriptExecutionPrepare {reference parameters {session ""} {runtimeTem
             puts $ch "\n\[script_project\]"
             foreach key {project_manifest project_root project_sha256 entrypoint entrypoint_sha256 admitted_sources} {putKV $ch $key [dict get $projectSnapshot $key]}
         }
-        if {$packaged ne {}} {
+        if {$viewerControlSnapshot ne {}} {
+            puts $ch "\n\[viewer_bridge_control\]"
+            putKV $ch manifest_sha256 [sha256File [file join $outDir viewer_bridge_request_manifest.json]]
+        }
+        if {$viewerInputSnapshot ne {}} {
+            puts $ch "\n\[viewer_bridge_inputs\]"
+            putKV $ch manifest_sha256 [dict get $viewerInputSnapshot manifest_sha256]
+        }
+        if {$packaged ne {} && [datasetPublicationV2DictDefault $packageInvocation kind {}] ne {viewer_project}} {
             puts $ch "\n\[provided_api\]"
             putKV $ch request_json [dict get $packaged request_json]
             putKV $ch manifest_json [dict get $packaged manifest_json]
@@ -524,7 +654,30 @@ proc ::GX::scriptExecutionPrepare {reference parameters {session ""} {runtimeTem
         set runner [file join $::GX::scriptDir core octave gxtxt_script_execution.m]
         set command [list $executable --quiet --no-gui $runner --config $runtime]
     }
-    return [dict create session $session m $m values $values effectiveSchema $effectiveSchema language $language moduleId $moduleId requiredApis $requiredApis runId $runId outDir $outDir snapshot $snapshot runtime $runtime command $command moduleOutputDir $moduleOutputDir projectSnapshot $projectSnapshot]
+    return [dict create session $session m $m values $values effectiveSchema $effectiveSchema language $language moduleId $moduleId requiredApis $requiredApis runId $runId outDir $outDir snapshot $snapshot runtime $runtime command $command moduleOutputDir $moduleOutputDir projectSnapshot $projectSnapshot viewer_input_snapshot $viewerInputSnapshot viewer_control_snapshot $viewerControlSnapshot]
+}
+
+# A registered script can run the retained Fitter in a separate process. Its
+# Workspace mutations still acquire the native exclusive writer normally.
+proc ::GX::_scriptUsesFitWorkspace {requirements} {
+    foreach requirement [splitList $requirements] {
+        if {[lindex [split $requirement {@:+}] 0] eq {DATASET_CURVE_FIT_API_v1}} {return 1}
+    }
+    return 0
+}
+proc ::GX::_scriptYieldWorkspaceWriter {token} {
+    if {[interactiveDocumentSessionToken] ne $token} {error {Session changed before the registered script could start}}
+    if {$::GX::NativeWorkspace::handle eq {} || $::GX::NativeWorkspace::readOnly} return
+    if {$::GX::NativeWorkspace::sessionToken ne $token} {error {Workspace writer belongs to another Session}}
+    if {[info exists ::GX::Parameters::publicationPhase] && $::GX::Parameters::publicationPhase ne {}} {
+        error {Finish Parameter publication before starting a Workspace-writing script}
+    }
+    if {[llength [lindex [workspaceNative transition_list $::GX::NativeWorkspace::handle] 1]]} {
+        error {Finish or recover the pending Workspace History transition before starting the script}
+    }
+    # Native Close waits for accepted writes to become durable. On failure
+    # it leaves this process's handle intact. Editor/History handles stay live.
+    nativeWorkspaceCloseSession
 }
 
 proc ::GX::scriptExecutionRun {reference parameters {session ""} {runtimeTemplate ""} {moduleOutputDir ""}} {
@@ -535,6 +688,10 @@ proc ::GX::scriptExecutionRun {reference parameters {session ""} {runtimeTemplat
         if {[catch {exec [runtimeToolResolve python] -B $preflight $runtime 2>@1} reason]} {
             error "$moduleId: $reason"
         }
+    }
+    if {[_scriptUsesFitWorkspace $requiredApis] && $::GX::currentSession ne {} &&
+        [file normalize $::GX::currentSession] eq [file normalize $session]} {
+        _scriptYieldWorkspaceWriter [interactiveDocumentSessionToken]
     }
     set started [clock seconds]
     set rc [catch {exec {*}$command 2>@1} output options]
@@ -585,35 +742,92 @@ proc ::GX::scriptExecutionRun {reference parameters {session ""} {runtimeTemplat
     return [dict create status PASS run_id $runId output_dir $outDir script $m parameters $values]
 }
 
+# Inspect a module's selected source through the same Registry, parameter and
+# dependency owners used by execution. This creates no runtime, snapshot or Job.
+proc ::GX::scriptAnalysisPreflight {id} {
+    variable moduleCfg
+    variable currentSession
+    if {$currentSession eq {} || ![file isdirectory $currentSession]} {
+        error {Open a Session before running an Analysis script.}
+    }
+    set mode [string trim $moduleCfg($id,source_mode)]
+    if {$mode eq {registered_script}} {
+        set reference [string trim $moduleCfg($id,registered_script)]
+        if {![regexp {^session:[A-Za-z][A-Za-z0-9_.-]*$} $reference]} {
+            error "$id: select a registered Session script."
+        }
+        set script [scriptRegistryDescribe $reference $currentSession]
+        if {[scriptAnalysisModule [dict get $script language]] ne $id} {
+            error "$id: selected Session script is [dict get $script language], not the module language."
+        }
+        scriptExecutionParameters $script {}
+        set required [dict get $script required_apis]
+        runtimeToolRequired [string tolower [dict get $script language]]
+    } elseif {$mode eq {external_file} &&
+              $mode in [splitList [moduleConfigField $id source_mode values {}]]} {
+        set path [string trim $moduleCfg($id,script_file)]
+        if {$path eq {} || ![file isfile $path] || ![file readable $path]} {
+            error "$id: select a readable external script file."
+        }
+        runtimeToolRequired octave
+        set required {}
+    } else {
+        error "$id: unsupported Analysis source mode '$mode'."
+    }
+    validateModulePathFields $id
+    if {[moduleSupportsAnalysisSources $id]} {analysisSourceValidateModule $id}
+    set required [join [lsort -unique [concat [splitList $required] [splitList $moduleCfg($id,required_apis)]]] {;}]
+    if {$required ne {}} {
+        exec [runtimeToolRequired python] -B [file join $::GX::scriptDir core python script_api_preflight.py] --requirements $required 2>@1
+    }
+    return [dict create source_mode $mode required_apis $required]
+}
+
 proc ::GX::scriptAnalysisBuildQueueItem {id} {
     variable moduleCfg
     variable currentSession
-    set mode [string trim $moduleCfg($id,source_mode)]
-    if {$mode ne "registered_script"} { error "$id: unsupported registered source mode '$mode'." }
+    set review [scriptAnalysisPreflight $id]
     set reference [string trim $moduleCfg($id,registered_script)]
-    if {![regexp {^session:[A-Za-z][A-Za-z0-9_.-]*$} $reference]} {
-        error "$id: select a registered Session script."
-    }
-    set script [scriptRegistryDescribe $reference $currentSession]
-    if {[scriptAnalysisModule [dict get $script language]] ne $id} {
-        error "$id: selected Session script is [dict get $script language], not the module language."
-    }
     set requestId [progressNewRunId $id analysis]
     set output [file join $currentSession analysis [sanitize $id]]
     file mkdir $output
-    set ::GX::scriptRuntimeOutputOverride [dict create module $id path [file join $currentSession analysis scripts request-$requestId]]
+    set ::GX::scriptRuntimeOutputOverride [dict create module $id path [file join $currentSession analysis scripts request-$requestId] registry_read_only 1]
     try {set runtime [writeStandardRuntimeConfig $id]} finally {unset ::GX::scriptRuntimeOutputOverride}
     set statusPath [file join $output .registered_queue_status]
     set statusFile [open $statusPath w]
-    try { puts $statusFile RUNNING } finally { close $statusFile }
+    try { puts $statusFile PENDING } finally { close $statusFile }
+    # A queued invocation must never inherit a previous Job's identity.
+    file delete -force -- [file join $output .registered_job_id]
     set runId [progressNewRunId $id analysis]
     set command [list tclsh [file join $::GX::scriptDir core tcl script_execution_cli.tcl] \
         $::GX::scriptDir $currentSession $reference $runtime $output $statusPath]
-    return [list "Analysis - [moduleField $id name $id]" $command $id $runId]
+    set stage [list "Analysis - [moduleField $id name $id]" $command $id $runId]
+    if {[_scriptUsesFitWorkspace [dict get $review required_apis]]} {
+        # Field five is reserved for Dataset publication. Capture this Session
+        # independently so that queue construction does not release its writer.
+        lappend stage {} [interactiveDocumentSessionToken]
+    }
+    return $stage
 }
 
 # Installed immutable CORE service source is never a Session Script Registry item.
 proc ::GX::_scriptCoreServiceMetadata {service} {
+    if {$service eq {mathematical-function-read}} {
+        set source [file join $::GX::scriptDir core python gxtxt_core_mathematical_function_read_service.py]
+        return [dict merge [scriptRegistryDefaults] [dict create id mathematical-function-read name {CORE mathematical function read} language Python scope core version 1.0.0 revision 1 source_path $source sha256 [sha256File $source] required_apis {MATHEMATICAL_MODEL_PROVIDER_API_v1@1;NUMERIC_API_v1@1} parameters [dict create request {type string required 1}]]]
+    }
+    if {$service eq {mathematical-function-inspect}} {
+        set source [file join $::GX::scriptDir core python gxtxt_core_mathematical_function_inspect_service.py]
+        return [dict merge [scriptRegistryDefaults] [dict create id mathematical-function-inspect name {CORE mathematical function inspection} language Python scope core version 1.0.0 revision 1 source_path $source sha256 [sha256File $source] required_apis {MATHEMATICAL_MODEL_PROVIDER_API_v1@1;NUMERIC_API_v1@1} parameters [dict create request {type string required 1}]]]
+    }
+    if {$service eq {mathematical-algebra}} {
+        set source [file join $::GX::scriptDir core python gxtxt_core_mathematical_algebra_service.py]
+        return [dict merge [scriptRegistryDefaults] [dict create id $service name {Mathematics Explorer Algebra} language Python scope core version 1.0.0 revision 1 source_path $source sha256 [sha256File $source] required_apis {MATHEMATICAL_MODEL_PROVIDER_API_v1@1;NUMERIC_API_v1@1} parameters [dict create request {type string required 1}]]]
+    }
+    if {$service eq {algebra-publication}} {
+        set source [file join $::GX::scriptDir core python gxtxt_core_algebra_publication_service.py]
+        return [dict merge [scriptRegistryDefaults] [dict create id $service name {Publish Algebra result} language Python scope core version 1.0.0 revision 1 source_path $source sha256 [sha256File $source] required_apis {MATHEMATICAL_MODEL_PROVIDER_API_v1@1;NUMERIC_API_v1@1} parameters [dict create request {type string required 1}]]]
+    }
     if {$service eq {scientific-provider}} {
         set source [file join $::GX::scriptDir core python gxtxt_core_scientific_service.py]
         return [dict merge [scriptRegistryDefaults] [dict create id scientific-provider name {Scientific provider execution} language Python scope core version 1.0.0 revision 1 source_path $source sha256 [sha256File $source] parameters [dict create request {type string required 1}]]]

@@ -1,6 +1,13 @@
 """Public Worksheet value facades; opaque Book values never expose storage paths."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 from gxtxt_script_bridge_server import BridgeError
+import importlib.util
+from pathlib import Path
+
+_scientific_spec = importlib.util.spec_from_file_location(
+ 'gxtxt_worksheet_scientific43', Path(__file__).with_name('scientific43_bridge.py'))
+_scientific = importlib.util.module_from_spec(_scientific_spec)
+_scientific_spec.loader.exec_module(_scientific)
 _METHODS = {
  'new':('new',0,1), 'load':('load',1,1), 'save':('save',1,1),
  'set_cell':('setCell',3,3), 'set_typed_cell':('setTypedCell',3,3),
@@ -48,14 +55,47 @@ REGISTRATION = {
   for name in _METHODS}}
 def _text(host,value):
  return value.decode('utf-8') if isinstance(value,bytes) else str(host.tcl.call('format','%s%s',value,''))
+
+for _name in ('tsvEncode', 'tsvDecode'):
+ REGISTRATION['operations'][_name] = {
+  'name':_name,'summary':'Exact original pure Worksheet '+_name,
+  'arguments':[{'name':'rows' if _name=='tsvEncode' else 'text','kind':'exact text rows/Tcl list' if _name=='tsvEncode' else 'exact text','required':True}],
+  'argument_convention':'one original rows value' if _name=='tsvEncode' else 'one original text value',
+  'result_contract':'Exact original TSV text' if _name=='tsvEncode' else 'Original ordered ragged rows of exact text cells',
+  'transport_profile':'Python/Octave owner text profiles; newly built/admitted generic C++ uses managed complete control/result resources and context-v2; legacy finite caps remain scoped, original depth/type/resource/native budgets apply; direct full8MiB TSV C++ and final C/W06 qualification are not asserted',
+ }
+
+def _tsv(host, operation, args):
+ if len(args)!=1:
+  raise BridgeError('GXTXT:ScriptBridge:InvalidArguments',operation+' takes exactly one value')
+ value=args[0]
+ if operation=='tsvDecode':
+  if not isinstance(value,str):
+   raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','tsvDecode requires exact text; no authority/numeric coercion')
+ elif not isinstance(value,str):
+  if not isinstance(value,(list,tuple)) or any(not isinstance(row,(list,tuple)) or any(not isinstance(cell,str) for cell in row) for row in value):
+   raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','tsvEncode requires an exact Tcl rows-list string or ordered rows of text cells')
+ host.call('::GX::modulePublicApiActivate','viewer.scientific_worksheet','SCIENTIFIC_WORKSHEET_API_v1')
+ raw=host.call('::GX::ScientificWorksheet::'+operation,value)
+ if operation=='tsvEncode':return _text(host,raw)
+ return [[_text(host,cell) for cell in host.as_list(row)] for row in host.as_list(raw)]
+
 def invoke(host,operation,args):
+ if operation in ('tsvEncode','tsvDecode'):return _tsv(host,operation,args)
+ if operation in _scientific.PROFILES:return _scientific.invoke(host,operation,args)
  if operation not in _METHODS:
   raise BridgeError('GXTXT:ScriptBridge:UnknownOperation','Unknown public Worksheet operation')
  method,minimum,maximum=_METHODS[operation]
  if not minimum<=len(args)<=maximum:
   raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','Invalid public Worksheet arguments for '+operation)
  host.call('::GX::modulePublicApiActivate','viewer.scientific_worksheet','SCIENTIFIC_WORKSHEET_API_v1')
- raw=host.call('::GX::ScientificWorksheet::'+method,*args)
+ if operation=='capture_operation':
+  # Fixed original capture only. CORE owns the temporary committed reader,
+  # its nested provider environment and restoration of the outer writer.
+  raw=host.call('::GX::_nativeWorkspaceWithCommittedRead',
+   '::GX::ScientificWorksheet::captureOperationEncoded',*args)
+ else:
+  raw=host.call('::GX::ScientificWorksheet::'+method,*args)
  if operation=='bind_dataset':
   values=host.as_list(raw)
   return {'workbook_utf8':_text(host,values[0]),'row_count':int(values[1])}
@@ -71,3 +111,5 @@ def invoke(host,operation,args):
   value=host.as_dict(raw)
   return {str(key):(int(item) if str(key) in ('revision','document_revision','row_count','sample_count') else _text(host,item)) for key,item in value.items()}
  return _text(host,raw)
+
+REGISTRATION['operations'].update(_scientific.registration())

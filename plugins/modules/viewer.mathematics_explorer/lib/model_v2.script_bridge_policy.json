@@ -1,0 +1,1609 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+  "purpose": "Current P010 operation-specific source documentation; original runtime admission remains authoritative.",
+  "source_sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+  "operations": [
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "initialState2",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::initialState2",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [],
+      "result_contract": "Typed inert public owner metadata; no GUI/scientific operation",
+      "reason": "The exact original registration adapter delegates this named owner. Typed inert public owner metadata; no GUI/scientific operation",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "validateState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::validateState",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "analyzeFirst",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::analyzeFirst",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "calculate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::calculate",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "integralOfFirst",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::integralOfFirst",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "computed_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "integralOfSelected",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::integralOfSelected",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "computed_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "analyzeSelected",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::analyzeSelected",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "mode",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "otherFunction",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": false
+        },
+        {
+          "name": "minimum",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": false
+        },
+        {
+          "name": "maximum",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": false
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "readDocument",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::readDocument",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "sessionToken",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "listDocuments",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::listDocuments",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "saveWorkspace",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::saveWorkspace",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "expected_receipt_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "sessionToken",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "name",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": false
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "publishComputed",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::publishComputed",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "computed_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "document_receipt_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "sessionToken",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "outputId",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "publishGraph",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::publishGraph",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "computed_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "document_receipt_id",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "sessionToken",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        },
+        {
+          "name": "datasetId",
+          "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+          "required": true
+        }
+      ],
+      "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "reason": "The exact original registration adapter delegates this named owner. Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "provider_version": "0.2.0",
+      "operation": "nativeModel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::nativeModel",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "binding_source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "sha256": "110afb77961c86528093e94dc9953718dbf3f681b5dbf799dd832d46b6c7839f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "4cbcbd8d5c8bbc3ad72169c9d8125476da32858caeebfe2dcabd6f0078d58e11",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "sha256": "148d2f2f094105660548bd873353f87284ccf2030efa1639a3e995083376f03f",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+              "sha256": "467da9d0cc9151b523e7a1a254fda86a5f1a89a4d4a5590993e206c0163a52ea",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                "sha256": "683985342a58f3c1c8928e06cd8a79e448a15eee311cc9998ee2f0cf3cdc8068",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                  "sha256": "38d4547f6ea3921e2a04921b02320937785cacb5dedbfcf3f7be0bd9bc5ee3eb",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                    "sha256": "12755d8ad635468cf9240f8a69bb1b6a229b66dfcd97c229fb91ecdc938a4f60",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                      "sha256": "7b99d9a4e3de4824c9b74edd5ab6799383f152e4f4fed5d431aec88dbcae0742",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                        "sha256": "9089e2475f7e93856eeef647e9436eeacc18030959309249415f0aacef358ddf",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                          "sha256": "2ab74b7b618a11f56bf370ce50e3fd23051ccc980db9a3e32a56ef710a77b4f9",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                            "sha256": "5e3d941db834e371462d78c88949e368ef00971b4b118fbe74a4edc1914c7aae",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                              "sha256": "a9b6f709d11a7e9f99f06b620270f95c7a5711f869f125e64716b3bb4c60ea4c",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+                                "sha256": "a1857b877b3684c404e39f2b3c92e1abcfe6a084ba58f21084b684ebb630a83f"
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "arguments": [
+        {
+          "name": "state",
+          "kind": "public value or whole TclValue",
+          "required": true
+        },
+        {
+          "name": "computed",
+          "kind": "public value or whole TclValue",
+          "required": true
+        }
+      ],
+      "result_contract": "Complete original model as opaque whole TclValue, including nonfinite sentinels; no rendering/publication; complete original errors; ordinary shared transport limits; no scientific algorithm or authority added",
+      "reason": "The exact original registration adapter delegates this named owner. Complete original model as opaque whole TclValue, including nonfinite sentinels; no rendering/publication; complete original errors; ordinary shared transport limits; no scientific algorithm or authority added",
+      "raw_contract_equivalence": "Only the registered typed/opaque or execution-held projection; no arbitrary Tcl variable/callback/path or caller-computed publication authority.",
+      "runtime_qualification": "Source documentation only. Independent exact-candidate execution and retained limitations are in the P010 delivery matrix; no runtime PASS asserted here."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "renderPreview",
+      "decision": "HOST_ONLY",
+      "owner_symbol": "::GX::MathematicsExplorer::renderPreview",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+            "sha256": "f90a4b912ad46b9332023f4c2df5ebe1c459612ecd7679d4651352b5baf2b810"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "reason": "Raw host output directory and actual plot materialization; no Script Bridge directory/renderer capability registered."
+    },
+    {
+      "api_id": "SESSION_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_notebook__saveWorkspaceWithProperties",
+      "owner_symbol": "::GX::MathematicsExplorer::_saveWorkspaceWithProperties",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+        "sha256": "ee49955a1b33c24a8bb31209a2d725afa36fac3aa59e325d14f027c8adb119bb",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "::GX::MathematicsExplorer::_saveWorkspaceWithProperties",
+        "line": 579,
+        "end_line": 598,
+        "body_sha256": "541fd853907491016f74d0b40ddbe9af272f8e64dce4c25cda96cfcff5ddf44c",
+        "definition_sha256": "2c230b4129e7db46615b44109a7aedbb83b65798e78df75c2557ac09b0b6c23b",
+        "function_sha256": "2c230b4129e7db46615b44109a7aedbb83b65798e78df75c2557ac09b0b6c23b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "definition_sha256_convention": "tcl_proc_full_command_bytes",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.mathematics_explorer/lib/model_v2.tcl",
+          "sha256": "8a3473a214fc99b4061c7cb239d0e3fe5ff22391bae66b76d27fd9ab76ae696c",
+          "source_version": "CURRENT_SOURCE",
+          "owner_symbol": "::GX::MathematicsExplorer::_saveWorkspaceWithProperties",
+          "line": 571,
+          "end_line": 590,
+          "body_sha256": "541fd853907491016f74d0b40ddbe9af272f8e64dce4c25cda96cfcff5ddf44c",
+          "definition_sha256": "2c230b4129e7db46615b44109a7aedbb83b65798e78df75c2557ac09b0b6c23b",
+          "function_sha256": "2c230b4129e7db46615b44109a7aedbb83b65798e78df75c2557ac09b0b6c23b",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "definition_sha256_convention": "tcl_proc_full_command_bytes"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "reason": "Retain scientific notebook data in the original native Workspace and reacquire current GUI authority.",
+      "functional_qualification": "Private implementation with separate Workspace acceptance."
+    }
+  ],
+  "private_helpers": "Undeclared _m2* implementation helpers are not generic public invocation surfaces.",
+  "retained_baseline": "docs/reports/P009_MATHEMATICS_SOURCE_POLICIES",
+  "temporal_note": "Retrospective source integrity only; the owner withdrew pre-implementation API inventory."
+}

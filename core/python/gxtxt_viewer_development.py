@@ -26,6 +26,11 @@ from gxtxt_project_grant import check_project_root, enforce_project_write
 from gxtxt_job_supervisor import request_process_group, tcl_result
 import viewer_source_authoring_v1 as source_authoring
 import gxtxt_acquisition_project_v1 as acquisition_project
+import viewer_project_entries_v1 as project_entries
+import viewer_native_build_v1 as native_build
+from viewer_canvas_request_v1 import decode_client_request, validate_canvas_request
+from viewer_quantitative_request_v1 import validate_quantitative_request
+from viewer_bridge_request_v1 import validate_request as validate_bridge_request
 
 MANUAL_LIMIT_BYTES = POLICY.get('manual_limit_bytes', 65536)
 SCALAR_BROKER_CONTEXT=None
@@ -241,13 +246,15 @@ def read_project(project, *, installed=False, _authoring_payload=None):
         if not path.is_file() or path.is_symlink() or path.stat().st_nlink!=1 or path.stat().st_size>4194304:
             raise DevelopmentError('Project requires ordinary bounded '+name,'PROJECT_INVALID')
     meta=json.loads((project/'project.json').read_text())
-    if set(meta)-{'source_files'}!=expected or meta['schema']!='gxtxt.viewer_development_project.v1' or meta['language']!='cpp' or meta['source']!='handlers.cpp' or meta['design']!='design.gxtxt-viewer':
+    if set(meta)-{'source_files','script_entries','native_jobs'}!=expected or meta['schema']!='gxtxt.viewer_development_project.v1' or meta['language']!='cpp' or meta['source']!='handlers.cpp' or meta['design']!='design.gxtxt-viewer':
         raise DevelopmentError('Unknown/forged project metadata, compiler, source, policy or adapter override','PROJECT_POLICY')
     if meta['profile'] not in POLICY['profiles']: raise DevelopmentError('Unknown trusted author profile','PROJECT_POLICY')
     if len(meta['capabilities'])>16: raise DevelopmentError('Capability request exceeds bound')
     if not isinstance(meta['provenance'],dict) or len(json.dumps(meta['provenance']))>8192:
         raise DevelopmentError('Provenance must be a bounded inert object')
     files=project_sources(project,meta)
+    try:project_entries.validate(meta,files)
+    except (ValueError,TypeError) as error:raise DevelopmentError(str(error),'PROJECT_ENTRIES') from error
     try:source_authoring.validate(project,meta,files,installed,_authoring_payload)
     except source_authoring.authoring.AuthoringError as error:raise DevelopmentError(str(error),'SOURCE_NOTES') from error
     return meta
@@ -276,7 +283,7 @@ def project_sources(project,meta=None):
     return files
 
 def source_identity(files):
-    manifest=[dict(path=name,role='entrypoint' if name=='handlers.cpp' else 'header' if name.endswith('.hpp') else 'translation_unit',bytes=len(content),sha256=digest(content)) for name,content in files.items()]
+    manifest=[dict(path=name,role='entrypoint' if name=='handlers.cpp' else 'script' if name.endswith(('.py','.m')) else 'header' if name.endswith('.hpp') else 'native_task' if name.startswith('jobs/') else 'translation_unit',bytes=len(content),sha256=digest(content)) for name,content in files.items()]
     tree=digest(json.dumps(manifest,sort_keys=True,separators=(',',':')).encode())
     return dict(source_manifest=manifest,source_tree_sha256=tree)
 
@@ -360,6 +367,8 @@ def _describe_api_catalog(raw):
         'readLibraryEntry':{'request':{'scope':'finite comparison add_library/prepare only, with current source identity and 2..65536 samples in exact pages'},'result':'CORE-owned transient scientific consultation; C++ receives no payload, files or implicit Dataset publication'},
         'comparison_curves':{'request':{'scope':'CORE Comparison controller only; bounded source curves and explicit normalization/offset/denominator policy'},'result':'Numeric-owned raw or display-derived curve; exact finite knots and gaps preserved; C++ receives no arrays'},
         'analysis_command':{'request':{'form':'complete declared generic targeted Analysis section','operation':'discover/submit/status/cancel/candidates/add_candidate','samples':'none; host owns canonical result and source reads'},'result':'next-event bounded typed invocation/result identity and candidate records; existing Standard Analysis queue owns execution; separate current event/module capability required'},
+        'canvas_command':{'request':{'component':'exact declared native2d source_kind canvas','operation':'finite typed operation/request; stable logical IDs only; no paths, pixels or Resource values'},'result':'existing CORE Canvas/Native2D/Document/History owner; bounded next-event receipt'},
+        'documents_command':{'request':{'form':'complete declared extraction section','operation':'finite PDF/image/OCR/table/review/publication action; no paths or executables'},'result':'asynchronous source-bound managed operation, editable review and existing canonical publication/Workspace owners'},
         'comparison_command':{'request':{'form':'declared reciprocal Comparison Plot section','operation':'finite source/method presentation action','samples':'none; CORE reads pinned bounded canonical or read-only managed Library sources'},'result':'next-event immutable status/error/sequence; Numeric owns calculations, Plot v4 the sole renderer; capabilities and current event/package/source admission remain required'},
         'script_library_command':{'request':{'form':'declared Viewer section with exact script_library_components roles','operation':'finite Script Library action','request':'strict typed object, at most 48 KiB; no source bodies, paths or authority'},'result':'next-event immutable result/view receipt; actual native_client_operations, source/record/namespace and event lifetime admission remain required'},
         'scientific_preview_command':{'request':{'form':'declared managed Preview section with scientific_preview_components roles','operation':'discover/page/metadata/source','request':'strict typed object, at most 48 KiB; exact rank-shaped page at most 512 cells'},'result':'next-event immutable source-bound result/view receipt; canonical Dataset and actual native operation admission remain CORE-owned; numeric values preserve exact text'},
@@ -367,7 +376,7 @@ def _describe_api_catalog(raw):
         'datasetGroupProducerReviewV1':{'request':{'scope':'registered producer current Session; 0..64 owned Dataset IDs; typed 48 KiB request'},'result':'next-event transient producer receipt; exact opaque full revision strings'},
         'datasetGroupProducerCreateV1':{'request':{'scope':'typed definition plus exact prior producer review; actual owner/namespace/revision/SHA checks'},'result':'explicit owned-existing Group; no Dataset rewriting'},
         'datasetProducerPublishBatchV1':{'request':{'scope':'current reviewed Session token and1..64 ordinary series outputs; optional exact Group requires GroupCreate grant too'},'result':'existing Publicationv2+Group transaction, full rollback, grouping opt-in'},
-        'value_set':{'request':{'component':'declared component index','value':'finite number or boolean'},'result':'display applied; no scientific effect'},
+        'value_set':{'request':{'component':'declared component index','value':'finite number/boolean; input_text uses declared string/choice UIField normalization and current choices'},'result':'display applied; no scientific authority from inert values'},
         'text_set':{'request':{'component':'declared status/label index','text':'literal UTF-8 <=256 bytes'},'result':'display applied'},
         'document_bind':{'request':{'document':'declared document component index, kind html/pdf/code/table/markdown/uml','dataset_selector':'declared compatible Dataset selector with matching content_kind'},'result':'existing CORE document/PDF/source/paged-table consultation; original Session/source revision, no author filesystem/renderer'},
         'document_command':{'request':{'document':'declared Markdown/UML document component index','operation':'finite kind-specific command; mutation requires editable mode and UML operations require explicit UML_DOCUMENT_API_v1 grants'},'result':'existing DOCUMENT_SOURCE_API_v1 editor operation; producer authority and Session revision checked by its public owner'},
@@ -392,7 +401,7 @@ def _describe_api_catalog(raw):
         'export':{'request':{'scope':'complete declared EM form; finite duplicate/Workspace manager action; current original em_models Document only'},'result':'existing Workspace export retains original nested managed resources; no C++ path or package bytes'},
         'import':{'request':{'scope':'complete declared EM form; finite duplicate/Workspace manager action only'},'result':'existing Workspace import with normal names/dialogs and resource ownership; no C++ path or arbitrary payload'},
         'em_command':{'request':{'scope':'complete declared EM model section index plus finite operation; exact EM service grants required'},'result':'deferred original native EM/Workspace/Job/Plot service action; no model arrays or execution paths returned to C++'},
-        'workbench_command':{'request':{'scope':'complete declared canonical geometry section index; finite lifecycle and public Workbench3D purpose-form commands'},'result':'original Workbench3D Document, editable Native3D v1 host and semantic History; no author geometry/model/renderer or Tcl dispatcher'},
+        'workbench_command':{'request':{'scope':'declared Workbench3D form or Native3D model viewport; finite configured action and provider admission'},'result':'existing Workbench3D owner or trusted model service registered for this Viewer and viewport; no authored files or commands'},
         'transform_form':{'request':{'scope':'scientific_view_v1 declared baseline_correct form; explicit create_corrected/cancel/inspect/discover actions, even without SDK calls'},'result':'deferred existing responsive Transform and canonical publication; no authored manifest, callback, arrays or SDK method'},
         'pcb_source_form':{'request':{'scope':'document_view_v1 declared eagle_pair_fixed_v1 import-only form; explicit import_pair/refresh/inspect/cancel through existing reserved GUI actions, including empty SDK callers'},'result':'existing CORE canonical Document/Resource immutable source snapshot; normal chooser only, no SDK method, authored paths, new renderer or Script grant'},
         'execute_responsive':{'request':{'scope':'declared baseline_correct form and explicit Create corrected Dataset only'},'result':'existing single-output responsive Transform with precommit cancellation; no implicit preview or private Job'},
@@ -432,6 +441,8 @@ def _describe_api_catalog(raw):
         shapes[op]={'request':{'scope':'declared cad_sketch component through its finite CAD GUI Host adapter'},'result':'managed native scene, exact geometry and public P017 History owners'}
     for op in ('info','status','meta','read','request','cancel','subscribe','unsubscribe','export'):
         shapes.setdefault(op,{'request':{'scope':'bounded typed diagnostic consultation, cursor or stable record identities'},'result':'optional global archive/status; origin fields retained, capture is Configuration-owned'})
+    for operation in ('languages','pdfInfo','renderPdfPage','extractImage','extractPdfPage','extractPdfDocument','toText','extractDataset','inferSchema','recognizeImageText','recognizePdfText','createSearchablePdf','datasetFilePublicationPublish'):
+        shapes[operation]={'request':{'scope':'complete declared document extraction form through Host::documents_command; canonical source identity and finite controls only'},'result':'existing CORE OCR/Table/File Publication owner; asynchronous processing and editable source-bound review; no author files, processes or arbitrary service invocation'}
     for key,row in catalog.items():
         row['providers']=[dictionary(value) for value in tkinter.Tcl().splitlist(row.get('providers',''))]
         row['version_conflict']=len({str(p.get('version','')) for p in row['providers']})>1
@@ -448,6 +459,8 @@ def _describe_api_catalog(raw):
         if key=='NATIVE_WORKSPACE_API_v1':
             row['operation_shapes']={op:{'request':{'scope':'declared Viewer Workspace only; typed values and exact native generation/revision; no paths, SQL or arbitrary providers'},'result':'immutable event snapshot for reads; owning-thread guarded native lifecycle command after the C++ event; save acceptance and durability remain distinct'} for op in row['allowed_operations']}
         elif key=='UML_DOCUMENT_API_v1':row['operation_shapes']={op:{'request':{'scope':'explicit source-bound UML Document operation through Host.document_bind/command'},'result':'existing shared parser/editor/layout/Document authority; no worker source body, paths or Tcl'} for op in row['allowed_operations']}
+        elif key=='QUANTITATIVE_RASTER_API_v1':
+            row['operation_shapes']={'command':{'request':{'scope':'exact declared native2d Canvas; finite discover/submit/status/cancel/result/histogram_page/map_roi; canonical SHA and revision, source-pixel rectangle or existing ROI'},'result':'existing original-source quantitative CORE/Scientific Execution owner; bounded typed next-event measurement, native-depth paged counts, no paths or implicit publication'}}
         else:row['operation_shapes']={op:shapes[op] for op in row['allowed_operations']}
         if key=='ELECTROMAGNETIC_SIMULATION_API_v1':
             row['operation_shapes']={op:{'request':{'scope':'complete declared EM model form; Host::em_command(form, finite_action), explicit native service grants'},'result':'original EM model/managed FEM Job/retained log/canonical publication/exact node-cell field service; no source payload, process or file path returned to C++'} for op in row['allowed_operations']}
@@ -467,6 +480,7 @@ def _sdk_required():
               'diagram_open':('NATIVE2D_VIEWPORT_HOST_v1','diagram_create'),
               'diagram_tool':('NATIVE2D_VIEWPORT_HOST_v1','diagram_command'),
               'diagram_command':('NATIVE2D_VIEWPORT_HOST_v1','diagram_command')}
+    required['input_text']=('VIEWER_GUI_HOST_API_v1','value_set')
     required['document_bind']=('VIEWER_GUI_HOST_API_v1','document_bind')
     required['document_command']=('VIEWER_GUI_HOST_API_v1','document_command')
     for method,operation in {'workspace':'get','property':'get','state':'get','status':'status','query':'query','set_property':'set_property','set_state':'set_state','save':'save','save_as':'save_as','rename':'rename','open':'open','close':'close'}.items():
@@ -478,6 +492,11 @@ def _sdk_required():
     required['workbench_command']=('VIEWER_GUI_HOST_API_v1','workbench_command')
     for method,operation in [('input','value_get'),('data','value_get'),('cad_command','cad_command'),('diagnostics_command','diagnostics_command'),('text_runs','text_runs'),('table','table_set')]:
         required[method]=('VIEWER_GUI_HOST_API_v1',operation)
+    required['documents_command']=('VIEWER_GUI_HOST_API_v1','documents_command')
+    for method in ('canvas_command','canvas_result'):
+        required[method]=('VIEWER_GUI_HOST_API_v1','canvas_command')
+    for method in ('quantitative_raster_command','quantitative_raster_result'):
+        required[method]=('QUANTITATIVE_RASTER_API_v1','command')
     required['catalog_refresh']=('SCIENTIFIC_LIBRARY_MANAGER_API_v1','libraryCatalogPage')
     required['catalog_inspect']=('SCIENTIFIC_LIBRARY_MANAGER_API_v1','getLibraryCapabilities')
     # The actual finite catalog_action is checked against its exact operation
@@ -571,9 +590,19 @@ def _browser_cpp_catalog(catalog, project=None):
         row['cpp_project_status']=request['status'] if request else ('NOT_REQUESTED' if meta else context['status'])
         row['cpp_project_request']=request['request'] if request else {}
         row['cpp_methods']={}
+        if 'script_descriptor' in row:
+            # Exactly the authoritative discovered Script Bridge entry. Adding
+            # a registered provider never needs another C++ method or table.
+            row['cpp_generic_frontend']={
+                'method':'Host::script_bridge', 'result':'Host::script_bridge_result',
+                'admission_owner':'SCRIPT_BRIDGE_PROVIDER',
+                'operations':row['script_descriptor'].get('operations',{}),
+                'requires_extra_sdk_operation':False,
+                'context':'same module, Session, provider and capability admission as Python/Octave',
+            }
     required=_sdk_required()
-    prototypes=re.findall(r'^\s*(void|double|const\s+char\s*\*|WorkspaceValue|WorkspaceStatus|Workspace|std::vector<WorkspaceEntry>)\s+(\w+)\(([^;]*)\) const;',SDK.read_text(),re.M)
-    for result,method,arguments in prototypes:
+    prototypes=re.findall(r'^\s*(void|double|const\s+(?:char|WorkspaceValue)\s*\*|WorkspaceValue|WorkspaceStatus|Workspace|std::vector<WorkspaceEntry>)\s+(\w+)\(([^;]*)\) const( noexcept)?;',SDK.read_text(),re.M)
+    for result,method,arguments,qualifier in prototypes:
         if method not in required:continue
         api,operation=required[method]
         if api not in catalog:continue
@@ -588,7 +617,7 @@ def _browser_cpp_catalog(catalog, project=None):
         call=('host.workspace().' if scope=='Workspace' else 'host.')+method+'('+', '.join(names)+');'
         if result!='void':call='auto result = '+call
         catalog[api]['cpp_methods'][method]={
-            'signature':result+' gx::'+scope+'::'+method+'('+arguments+') const;',
+            'signature':result+' gx::'+scope+'::'+method+'('+arguments+') const'+qualifier+';',
             'example':call,'operation':operation,'result_type':result,
             'required_capabilities':[family+'/'+op for family,op in grants],
             'project_status':('ADMITTED_REQUEST' if not missing else 'NOT_ADMITTED') if context['status']=='SAVED_PROJECT_METADATA' else context['status'],
@@ -685,6 +714,8 @@ def capability_check(project,meta,catalog,validation,design=None):
     # catalog admission. Saved build/import reports are not grant authority.
     validation.pop('native_client_module',None)
     validation.pop('native_client_grants',None)
+    validation.pop('canvas_grants',None)
+    validation.pop('quantitative_grants',None)
     requested={}
     for request in meta['capabilities']:
         admission=_capability_admission(meta,request,catalog)
@@ -709,6 +740,9 @@ def capability_check(project,meta,catalog,validation,design=None):
     if validation.get('workspace_hooks') and not {'get','save'}.issubset(requested.get('NATIVE_WORKSPACE_API_v1',set())):
         raise DevelopmentError('Typed Workspace hooks require the explicit native get/save lifecycle grant','CAPABILITY_DENIED')
     for method in validation['sdk_calls']:
+        # Generic frontend admission uses the existing shared Bridge/provider
+        # context. There is deliberately no C++ API-operation capability table.
+        if method in {'script_bridge','script_bridge_result','native_job','native_job_result'}:continue
         api,operation=required[method]
         if operation not in requested.get(api,set()): raise DevelopmentError('SDK call lacks requested authorized capability: '+method,'CAPABILITY_DENIED')
         extra=_sdk_extra(method)
@@ -739,13 +773,19 @@ def capability_check(project,meta,catalog,validation,design=None):
     if native_clients['COMPARISON_PLOT_API_v1'] or native_clients['MODULE_TARGETED_ANALYSIS_API_v1']:
         for api in ('SCIENTIFIC_LIBRARY_MANAGER_API_v1','NUMERIC_API_v1','PLOT_DATASET_API_v4'):
             native_clients[api]=sorted(requested.get(api,set()))
-    if design is not None and any(native_clients.values()):
+    if 'input_text' in validation['sdk_calls']:native_clients['VIEWER_GUI_HOST_API_v1']=sorted(requested.get('VIEWER_GUI_HOST_API_v1',set()))
+    generic_frontend=bool(set(validation['sdk_calls']) & {'script_bridge','script_bridge_result','native_job','native_job_result'})
+    if design is not None and (any(native_clients.values()) or generic_frontend):
         target=design.get('target','viewer')
         if native_clients['MODULE_TARGETED_ANALYSIS_API_v1'] and target!='viewer':raise DevelopmentError('Targeted Analysis admission requires an actual Viewer design','CAPABILITY_DENIED')
         if native_clients['SCRIPT_LIBRARY_API_v1'] and target!='viewer':raise DevelopmentError('Script Library native admission requires an actual Viewer design','CAPABILITY_DENIED')
         if native_clients['PREVIEW_COMPONENT_GUI_API_v1'] and target!='preview':raise DevelopmentError('Scientific native admission requires an actual Preview design','CAPABILITY_DENIED')
         validation['native_client_module']=meta['module_id']
         validation['native_client_grants']=native_clients
+    if 'canvas_command' in requested.get('VIEWER_GUI_HOST_API_v1',set()):
+        validation['canvas_grants']={api:sorted(operations) for api,operations in requested.items()}
+    if 'command' in requested.get('QUANTITATIVE_RASTER_API_v1',set()):
+        validation['quantitative_grants']={api:sorted(operations) for api,operations in requested.items()}
     return requested
 
 def acquisition_initialize(project,payload):
@@ -1003,14 +1043,21 @@ def workspace_callback_semantics(design):
     """Canonical existing callback semantics; unknown fields stay significant."""
     presentation = {'icon', 'icon_disabled', 'icon_hover', 'icon_selected',
                     'presentation', 'icon_position', 'icon_size', 'icon_spacing',
-                    'command_icons'}
+                    'command_icons', 'overlay_targets'}
     semantic = {key: value for key, value in design.items()
                 if key not in {'icons', 'title', 'version', 'geometry', 'origin', 'components', 'catalog'}}
+    if 'shell' in semantic and 'inspector_side' in dictionary(semantic['shell']):
+        # The sidebar side, like a component's layout, does not change callbacks.
+        semantic['shell'] = str(tkinter.Tcl().call('dict', 'remove', semantic['shell'], 'inspector_side'))
+        if not semantic['shell']:
+            del semantic['shell']
     semantic['components'] = []
     for value in tkinter.Tcl().splitlist(design['components']):
         component = dictionary(value)
         component.pop('layout', None)
-        component['properties'] = {key: item for key, item in dictionary(component['properties']).items() if key not in presentation}
+        local_style = {'panel': {'padding'}, 'status': {'wraplength'}}.get(component['type'], set())
+        component['properties'] = {key: item for key, item in dictionary(component['properties']).items()
+                                   if key not in presentation and key not in local_style}
         semantic['components'].append(component)
     return semantic
 
@@ -1065,7 +1112,7 @@ def _library_browser_groups(components):
             continue
         properties = dictionary(component['properties'])
         page, group = properties.get('page'), properties.get('group')
-        if page not in {'records', 'sources', 'manual'} or not group or not re.fullmatch(r'[a-z][a-z0-9_]{0,63}', group):
+        if page not in {'records', 'sources', 'manual', 'catalog'} or not group or not re.fullmatch(r'[a-z][a-z0-9_]{0,63}', group):
             raise DevelopmentError('Library pages require a finite page and stable group', 'RUNTIME_COMPONENT')
         pages = groups.setdefault(group, set())
         if page in pages:
@@ -1075,8 +1122,8 @@ def _library_browser_groups(components):
         if group in scopes and scopes[group] != scope:
             raise DevelopmentError('Library Browser pages require the same group scope', 'RUNTIME_COMPONENT')
         scopes[group] = scope
-    if len(groups) > 4 or any(pages != {'records', 'sources', 'manual'} for pages in groups.values()):
-        raise DevelopmentError('Declare all three Library Browser pages in each bounded group', 'RUNTIME_COMPONENT')
+    if len(groups) > 4 or any(not {'records', 'sources', 'manual'} <= pages for pages in groups.values()):
+        raise DevelopmentError('Declare Records, Sources and Manual entry in each bounded Library Browser group', 'RUNTIME_COMPONENT')
     return groups
 
 
@@ -1106,16 +1153,23 @@ def validate(project):
     _library_browser_groups(components)
     diagrams=[component for component in components if component['type']=='native2d' and dictionary(component['properties']).get('diagram_catalog')]
     rasters=[component for component in components if component['type']=='native2d' and dictionary(component['properties']).get('source_kind')=='raster']
+    canvases=[component for component in components if component['type']=='native2d' and dictionary(component['properties']).get('source_kind')=='canvas']
     numeric_forms=[component for component in components if component['type']=='section' and (dictionary(component['properties']).get('numeric_expression') or dictionary(component['properties']).get('numeric_kind'))]
     tex_forms=[component for component in components if component['type']=='section' and dictionary(component['properties']).get('tex_source')]
     em_forms=[component for component in components if component['type']=='section' and dictionary(component['properties']).get('em_parameters')]
     geometry_forms=[component for component in components if component['type']=='section' and dictionary(component['properties']).get('workbench_parameters')]
     sketch_forms=[component for component in components if component['type']=='cad_sketch']
+    retained_models = ('workbench_command' in requested.get('VIEWER_GUI_HOST_API_v1', set())
+                       and any(component['type'] == 'native3d'
+                               and dictionary(component['properties']).get('model_provider')
+                               for component in components))
     native_lifecycle={'get','save'}.issubset(requested.get('NATIVE_WORKSPACE_API_v1',set())) and any(c['type']=='workspace' for c in components)
     if report.get('workspace_hooks') and not native_lifecycle:
         raise DevelopmentError('Workspace hooks require a declared native Workspace lifecycle','CAPABILITY_DENIED')
     for component in components:
         catalog_properties=dictionary(component['properties'])
+        if component['type']=='native2d' and catalog_properties.get('source_kind')=='canvas' and 'canvas_command' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
+            raise DevelopmentError('Canvas requires its explicit GUI Host command grant','CAPABILITY_DENIED')
         if component['type']=='cad_sketch' and not {'cad_sketch_create','cad_sketch_command','cad_sketch_state'}.issubset(requested.get('NATIVE2D_API_v1',set())):
             raise DevelopmentError('Editable Sketch requires explicit public create/command/state lifecycle grants','CAPABILITY_DENIED')
         if component['type']=='section' and catalog_properties.get('workbench_parameters'):
@@ -1142,8 +1196,8 @@ def validate(project):
         if component['type']=='section' and dictionary(component['properties']).get('scientific_sweep_axes'):
             _sweep_grants(requested)
         if component['type'] in {'workspace','history'}:
-            if not native_lifecycle and (meta['profile'] not in {'document_view_v1','scientific_view_v1'} or not (diagrams or geometry_forms or sketch_forms or (rasters and 'raster_bind' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (numeric_forms and 'dataset_expression' in requested.get('NUMERIC_API_v1',set())) or (tex_forms and 'tex_command' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (em_forms and {'validate','loadModel','saveModel','listModels'}.issubset(requested.get('ELECTROMAGNETIC_SIMULATION_API_v1',set()))))):
-                raise DevelopmentError('Canonical lifecycle requires a declared canonical diagram/geometry form or an explicitly granted raster, Numeric, TeX or electromagnetic model form; legacy profiles remain read-only','CAPABILITY_DENIED')
+            if not native_lifecycle and (meta['profile'] not in {'document_view_v1','scientific_view_v1'} or not (diagrams or geometry_forms or sketch_forms or retained_models or (canvases and 'canvas_command' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (any(c['type']=='section' and dictionary(c['properties']).get('documents_owner')=='extraction' for c in components) and 'documents_command' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (rasters and 'raster_bind' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (numeric_forms and 'dataset_expression' in requested.get('NUMERIC_API_v1',set())) or (tex_forms and 'tex_command' in requested.get('VIEWER_GUI_HOST_API_v1',set())) or (em_forms and {'validate','loadModel','saveModel','listModels'}.issubset(requested.get('ELECTROMAGNETIC_SIMULATION_API_v1',set()))))):
+                raise DevelopmentError('Canonical lifecycle requires a declared canonical geometry, retained model, or explicitly granted scientific form; legacy profiles remain read-only','CAPABILITY_DENIED')
             api,required=(('NATIVE_WORKSPACE_API_v1',{'get','save'}) if native_lifecycle else ('SESSION_WORKSPACE_API_v1',{'create','get','update','list'})) if component['type']=='workspace' else ('SCIENTIFIC_RECIPE_API_v1',{'scientificHistoryViewerRecord','scientificHistoryViewerNavigate'})
             if not required.issubset(requested.get(api,set())):
                 raise DevelopmentError('Declared lifecycle component requires explicit scoped capability: '+api,'CAPABILITY_DENIED')
@@ -1153,7 +1207,8 @@ def validate(project):
     return meta,report,design,requested
 
 def _artifact_dependency_paths():
-    paths = [SDK, SDK.parent/'trusted_adapter_v1.cpp', DEVELOPMENT/'policy_v1.json',
+    paths = [SDK, SDK.parent/'trusted_adapter_v1.cpp', SDK.parent/'gxtxt_native_job_v1.hpp', DEVELOPMENT/'policy_v1.json',
+             FRAMEWORK/'core/python/viewer_native_build_v1.py', FRAMEWORK/'core/python/viewer_project_entries_v1.py',
              COMPILER, DEVELOPMENT/'toolchain/manifest.json']
     return {path.relative_to(FRAMEWORK).as_posix(): path for path in paths}
 
@@ -1225,6 +1280,7 @@ def _built_artifact(project, *, debug=False):
             return None
     if library.is_symlink() or digest(library.read_bytes()) != result['binary_sha256']:
         return None
+    if not native_build.unchanged(project,result):return None
     return dict(result, code_generation_invoked=False, artifact_reused=True)
 
 def build(project, debug=False):
@@ -1257,7 +1313,7 @@ def _compile_admitted(project, meta, report, design, requested, debug=False):
             # Clang otherwise omits unused SDK aggregate definitions. GDB can
             # name a const Event reference but cannot inspect its real members.
             fixed.append('-fstandalone-debug')
-        units=[name for name in files if name.endswith('.cpp')]
+        units=[name for name in files if name.endswith('.cpp') and not name.startswith('jobs/')]
         objects=[stage/('author'+str(index)+'.o') for index in range(len(units))]
         dependency_files=[stage/('author'+str(index)+'.d') for index in range(len(units))]
         commands=[[str(COMPILER),*fixed,'-I'+str(stage),'-I'+str(stage/'include'),'-MD','-MF',str(dep),'-include',str(SDK),'-c',str(stage/name),'-o',str(obj)] for name,obj,dep in zip(units,objects,dependency_files)]
@@ -1275,6 +1331,12 @@ def _compile_admitted(project, meta, report, design, requested, debug=False):
         if not sources_match(project,report) or any(digest((project/name).read_bytes())!=report[key] for name,key in [('design.gxtxt-viewer','design_sha256'),('project.json','project_sha256')]):
             raise DevelopmentError('Project source/design/facilities changed during controlled build; rebuild explicitly','SOURCE_CHANGED')
         binary=(stage/'viewer.so').read_bytes()
+        try:native_jobs=native_build.build(project,stage,meta,files)
+        except ValueError as error:
+            result={'status':'BUILD_FAILED','code_generation_invoked':True,'validation':report,'log':str(error)}
+            write_json(project/'derived/build.json',result);return result
+        if not sources_match(project,report) or digest((project/'project.json').read_bytes())!=report['project_sha256']:
+            raise DevelopmentError('Project changed during native task compilation','SOURCE_CHANGED')
         target=project/('derived/debug-viewer.so' if debug else 'derived/viewer.so')
         # A live Preview may still map the preceding inode. Publish a new inode
         # atomically instead of truncating the binary underneath that worker.
@@ -1287,6 +1349,7 @@ def _compile_admitted(project, meta, report, design, requested, debug=False):
                 'compiler_version':'19.1.7','link_policy':'fixed SDK adapter; reviewed system C/C++ runtime, math and pthread; no undefined symbols; extra libraries/options require review',
                 'log':'\n'.join(logs),'capabilities':meta['capabilities']}
         result['debug_symbols']=debug
+        result['native_jobs']=native_jobs
         if debug:result['debug_source_root']=str(project)
         result['build_dependencies'] = _artifact_dependencies()
         headers = {}
@@ -1326,7 +1389,20 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
     if operation not in {4,6,7} and component is not None and component['id'] in pcb_owned:
         raise DevelopmentError('PCB source controls belong to the admitted CORE form, not authored SDK operations','CAPABILITY_DENIED')
     response={'request':message['request'],'ok':True,'value':0.0}
-    if operation in {4,6,7}:
+    if operation in {53,54}:
+        if message['component']!=0 or left!=0 or right!=0:
+            raise DevelopmentError('Generic service envelope fields must be zero','RUNTIME_VALUE')
+        packet=decode_client_request(message.get('text',''),DevelopmentError,maximum_bytes=None if operation==53 else 49152,maximum_nodes=None if operation==53 else 8192)
+        # This validates only the transport verb. Shared Script Bridge and Job
+        # owners admit API/provider/source/capability and lifecycle semantics.
+        verbs={'list','describe','require','call','run','status','cancel','result','read_resource','reconnect','subscribe','unsubscribe'} if operation==53 else {'prepare','submit','status','cancel','result','reconnect','subscribe','unsubscribe'}
+        if packet['operation'] not in verbs:raise DevelopmentError('Unknown generic service lifecycle action','RUNTIME_VALUE')
+        if operation==53:validate_bridge_request(packet['operation'],packet['request'],DevelopmentError)
+        # Keep the already validated exact type tags when crossing Tcl. A plain
+        # Tcl dictionary cannot distinguish an empty array from text or bool.
+        request_json=json.dumps(packet['request'],ensure_ascii=False,allow_nan=False,separators=(',',':'))
+        operations.append({'operation':'script_bridge_command' if operation==53 else 'native_job_command','component':'','value':{'operation':packet['operation'],'request_json':request_json}})
+    elif operation in {4,6,7}:
         numeric_operation={4:'array_binary.add',6:'array_unary.sqrt',7:'array_unary.exp'}[operation]
         if operation==6 and left<0: raise DevelopmentError('Scalar SDK square root requires a nonnegative real operand','RUNTIME_DOMAIN')
         if numeric_operation not in requested.get('NUMERIC_API_v1',set()): raise DevelopmentError('Numeric facility is not authorized','CAPABILITY_DENIED')
@@ -1335,6 +1411,48 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
         values=tkinter.Tcl().splitlist(result['values'])
         if len(values)!=1: raise DevelopmentError('Numeric scalar result shape differs','CORE_RESULT')
         response['value']=finite(float(values[0]));numeric.append({'api_id':'NUMERIC_API_v1','operation':numeric_operation,'left':left,'right':right,'result':response['value']})
+    elif operation==52:
+        if 'command' not in requested.get('QUANTITATIVE_RASTER_API_v1',set()):
+            raise DevelopmentError('Quantitative Raster lacks its explicit capability','CAPABILITY_DENIED')
+        props=dictionary(component['properties']) if component is not None else {}
+        if component is None or component['type']!='native2d' or props.get('source_kind')!='canvas':
+            raise DevelopmentError('Quantitative command requires its declared Canvas component','RUNTIME_COMPONENT')
+        if left!=0 or right!=0:raise DevelopmentError('Quantitative envelope fields must be zero','RUNTIME_VALUE')
+        packet=decode_client_request(message.get('text',''),DevelopmentError)
+        action=packet['operation'];request=validate_quantitative_request(action,packet['request'],DevelopmentError)
+        if action=='submit' and 'submit' not in requested.get('SCIENTIFIC_EXECUTION_API_v1',set()):
+            raise DevelopmentError('Measurement requires the Scientific Execution submit capability','CAPABILITY_DENIED')
+        operations.append({'operation':'quantitative_raster_command','component':component['id'],'value':{'operation':action,'request':request}})
+    elif operation==51:
+        if 'canvas_command' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
+            raise DevelopmentError('Canvas lacks its explicit GUI Host command grant','CAPABILITY_DENIED')
+        props=dictionary(component['properties']) if component is not None else {}
+        if component is None or component['type']!='native2d' or props.get('source_kind')!='canvas':
+            raise DevelopmentError('Canvas command requires its exact declared native2d source_kind canvas component','RUNTIME_COMPONENT')
+        if left!=0 or right!=0:raise DevelopmentError('Canvas numeric envelope fields must be zero','RUNTIME_VALUE')
+        packet=decode_client_request(message.get('text',''),DevelopmentError)
+        action=packet['operation'];request=validate_canvas_request(action,packet['request'],DevelopmentError)
+        if action in {'filter','flatten'} and 'submit' not in requested.get('SCIENTIFIC_EXECUTION_API_v1',set()):
+            raise DevelopmentError('Canvas managed raster operation requires its existing Scientific Execution submit grant','CAPABILITY_DENIED')
+        if action=='publish' and 'datasetFilePublicationPublish' not in requested.get('DATASET_FILE_PUBLICATION_API_v1',set()):
+            raise DevelopmentError('Canvas publication requires its explicit existing Dataset File Publication grant','CAPABILITY_DENIED')
+        if action in {'undo','redo'} and 'scientificHistoryViewerNavigate' not in requested.get('SCIENTIFIC_RECIPE_API_v1',set()):
+            raise DevelopmentError('Canvas History requires its explicit existing navigation grant','CAPABILITY_DENIED')
+        if action=='bind_source':
+            if 'raster_bind' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
+                raise DevelopmentError('Canvas source binding requires its explicit existing raster binding grant','CAPABILITY_DENIED')
+            if 'source_selector' in request:
+                other=by_index.get(request['source_selector'])
+                if other is None or other['type']!='dataset_selector' or dictionary(other['properties']).get('content_kind')!='raster':
+                    raise DevelopmentError('Canvas source selector must be its declared canonical raster Dataset selector','RUNTIME_COMPONENT')
+                request=dict(request,source_selector=other['id'])
+        if action=='extension':
+            # Preserve the admitted original WorkspaceValue kinds, including
+            # integral-valued real nodes/empty objects/bools. No value inference
+            # or provider-specific codec belongs in this shared dispatcher.
+            request=dict(request)
+            request['arguments']=json.loads(message['text'])['value']['request']['value']['arguments']
+        operations.append({'operation':'canvas_command','component':component['id'],'value':{'operation':action,'request':request}})
     elif operation==49:
         if 'analysis_command' not in requested.get('MODULE_TARGETED_ANALYSIS_API_v1',set()):
             raise DevelopmentError('Targeted Analysis lacks its separate capability','CAPABILITY_DENIED')
@@ -1398,37 +1516,7 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
             operations.append({'operation':method,'component':component['id'],'value':other['id']})
         else:
             if left!=0 or right!=0:raise DevelopmentError('Typed client numeric envelope fields must be zero','RUNTIME_VALUE')
-            raw=message.get('text','')
-            if not isinstance(raw,str) or len(raw.encode('utf-8'))>49152:raise DevelopmentError('Typed client request exceeds 48 KiB','RUNTIME_VALUE')
-            def unique_object(pairs):
-                result={}
-                for key,value in pairs:
-                    if key in result:raise ValueError('Duplicate typed client field')
-                    result[key]=value
-                return result
-            try:envelope=json.loads(raw,object_pairs_hook=unique_object)
-            except (ValueError,TypeError):raise DevelopmentError('Typed client request must be strict JSON','RUNTIME_VALUE')
-            nodes=[0]
-            def decode_client(item,depth=0):
-                nodes[0]+=1
-                if depth>64 or nodes[0]>8192 or not isinstance(item,dict) or set(item)!={'kind','value'}:raise DevelopmentError('Invalid bounded typed client value','RUNTIME_VALUE')
-                kind,value=item['kind'],item['value']
-                if kind=='null':valid=value is None
-                elif kind=='text':valid=isinstance(value,str) and '\0' not in value
-                elif kind=='bool':valid=type(value) is bool
-                elif kind=='int':valid=type(value) is int and -(2**63)<=value<2**63
-                elif kind=='real':valid=type(value) in (int,float) and math.isfinite(value)
-                elif kind=='array':
-                    if not isinstance(value,list):raise DevelopmentError('Typed client array mismatch','RUNTIME_VALUE')
-                    return [decode_client(child,depth+1) for child in value]
-                elif kind=='object':
-                    if not isinstance(value,dict) or any(not isinstance(key,str) or '\0' in key for key in value):raise DevelopmentError('Typed client object mismatch','RUNTIME_VALUE')
-                    return {key:decode_client(child,depth+1) for key,child in value.items()}
-                else:valid=False
-                if not valid:raise DevelopmentError('Typed client value does not match its kind','RUNTIME_VALUE')
-                return value
-            decoded=decode_client(envelope)
-            if not isinstance(decoded,dict) or set(decoded)!={'operation','request'} or not isinstance(decoded['operation'],str) or not isinstance(decoded['request'],dict):raise DevelopmentError('Typed client requires operation/request object','RUNTIME_VALUE')
+            decoded=decode_client_request(message.get('text',''),DevelopmentError)
             action=decoded['operation'];request=decoded['request']
             def exact_fields(required,optional=()):
                 if set(request)-set(required)-set(optional) or not set(required).issubset(request):raise DevelopmentError('Unknown/missing finite client request fields','RUNTIME_VALUE')
@@ -1453,8 +1541,9 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
                 registry=set(POLICY['restricted_native_clients']['script_library_command']['finite_operations'])
                 if action not in registry:raise DevelopmentError('Unknown finite Script Library operation','RUNTIME_VALUE')
                 if action=='list':
-                    exact_fields(('scope','language','query','offset','limit'));integer_field('offset');integer_field('limit',1,100);text_field('query',1024,True)
+                    exact_fields(('scope','language','query','offset','limit'),('sort',));integer_field('offset');integer_field('limit',1,100);text_field('query',1024,True)
                     if request['scope'] not in ('all','user','session') or request['language'] not in ('all','python','octave') or len(request['query'])>256:raise DevelopmentError('Invalid Script Library filter','RUNTIME_VALUE')
+                    if 'sort' in request and request['sort'] not in ('name_asc','name_desc','reference_asc','reference_desc'):raise DevelopmentError('Invalid finite Script Library sort order','RUNTIME_VALUE')
                 elif action in {'new_script','new_project'}:
                     exact_fields(('scope','language'))
                     if request['scope'] not in ('user','session') or request['language'] not in ('python','octave'):raise DevelopmentError('Invalid Script scope/language','RUNTIME_VALUE')
@@ -1490,7 +1579,11 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
                         if cells>512:raise DevelopmentError('Scientific page exceeds 512 cells','RUNTIME_VALUE')
             # Deferred owning-thread intent only. Live Session/source/window,
             # actual rank, variable identity and all Registry authority stay CORE.
-            operations.append({'operation':method,'component':component['id'],'value':{'command':action,'request':envelope['value']['request']}})
+            # The common strict decoder and finite checks above admitted this
+            # exact immutable JSON. Keep its original WorkspaceValue type tags
+            # for the existing Tcl owner (including empty objects and bools).
+            typed_request=json.loads(message['text'])['value']['request']
+            operations.append({'operation':method,'component':component['id'],'value':{'command':action,'request':typed_request}})
     elif operation in {42,43,44}:
         method,api,grant={42:('review','DATASET_GROUP_API_v1','datasetGroupProducerReviewV1'),
                           43:('create','DATASET_GROUP_API_v1','datasetGroupProducerCreateV1'),
@@ -1559,6 +1652,28 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
             if not valid:raise DevelopmentError('Workspace value does not match its declared kind','RUNTIME_VALUE')
         validate(value)
         operations.append({'operation':'workspace_command','component':'','value':{'command':command,'value':value}})
+    elif operation==50:
+        if 'documents_command' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
+            raise DevelopmentError('Document command lacks its GUI Host capability','CAPABILITY_DENIED')
+        props=dictionary(component['properties']) if component is not None else {}
+        if component is None or component['type']!='section' or props.get('documents_owner')!='extraction' or 'documents_components' not in props:
+            raise DevelopmentError('Declare the complete Interface Builder document extraction form','RUNTIME_COMPONENT')
+        action=message.get('text','')
+        document_actions={'refresh_sources','open_source','render','previous','next','zoom_in','zoom_out','fit','fit_width','apply_zoom','roi','pan','clear_roi','select_page','ocr','table','publish_text','publish_image','publish_page','publish_table','searchable_pdf','copy_text','cancel'}
+        if action not in document_actions:raise DevelopmentError('Unsupported document extraction action','RUNTIME_VALUE')
+        if action=='searchable_pdf' and 'createSearchablePdf' not in requested.get('OCR_LAYOUT_API_v1',set()):
+            raise DevelopmentError('Searchable PDF requires its explicit OCR service grant','CAPABILITY_DENIED')
+        if action in {'open_source','render','previous','next'} and 'renderPdfPage' not in requested.get('OCR_LAYOUT_API_v1',set()):
+            raise DevelopmentError('PDF rendering requires its explicit OCR service grant','CAPABILITY_DENIED')
+        if action in {'ocr','table'}:
+            api='OCR_LAYOUT_API_v1' if action=='ocr' else 'TABLE_EXTRACTOR_API_v1'
+            needed='extractPdfPage' if action=='ocr' else 'extractDataset'
+            if needed not in requested.get(api,set()):raise DevelopmentError('Extraction action requires its explicit public service grant','CAPABILITY_DENIED')
+        if action in {'publish_text','publish_image','publish_page','searchable_pdf'} and 'datasetFilePublicationPublish' not in requested.get('DATASET_FILE_PUBLICATION_API_v1',set()):
+            raise DevelopmentError('Document publication requires its explicit File Publication grant','CAPABILITY_DENIED')
+        if action=='publish_table' and 'datasetPublicationV2Finalize' not in requested.get('DATASET_PUBLICATION_API_v2',set()):
+            raise DevelopmentError('Table publication requires its explicit Dataset Publication grant','CAPABILITY_DENIED')
+        operations.append({'operation':'documents_command','component':component['id'],'value':action})
     elif operation in {36,37,38,39}:
         method={36:'cad_command',37:'diagnostics_command',38:'text_runs',39:'table_set'}[operation]
         if method not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
@@ -1618,31 +1733,38 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
         if 'workbench_command' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
             raise DevelopmentError('Geometry form commands are not requested','CAPABILITY_DENIED')
         properties=dictionary(component['properties']) if component is not None else {}
-        fields={'workbench_parameters','workbench_viewport','workbench_documents','workbench_objects','workbench_unit','workbench_status'}
-        if component is None or component['type']!='section' or not fields.issubset(properties):
-            raise DevelopmentError('Geometry commands require a complete declared canonical geometry form','RUNTIME_COMPONENT')
         action=message.get('text','')
-        grants={'refresh':{'guiInspect'},'inspect':{'guiInspect'},'new':{'activateDocument','guiMount','guiInspect'},'open':{'activateDocument','guiMount','guiInspect'},
-                'primitive':{'guiCommand','guiInspect'},'select':{'selectionSet','guiInspect'},'save':{'guiCommand','guiInspect'},'undo':{'guiCommand','guiInspect'},'redo':{'guiCommand','guiInspect'},'close':{'guiCommand','guiInspect'}}
-        for form_action in (
-                'import_dataset_form','combine_form','extrusion_targets_form','mesh_pair_form',
-                'details_form','measurement_form','constraint_form','measurements_manager',
-                'constraints_manager','organization_manager','comparison_manager','texture_form',
-                'texture_clear','export_form','recipe_manager','extensions_manager','documents_manager',
-                'translate_form','rotate_form','scale_form','reset_transform_form','tessellate_form',
-                'mesh_clean_form','mesh_weld_form','mesh_orient_form','brep_heal_form',
-                'mesh_seam_form','mesh_lod_form','mesh_boundaries_form','mesh_intersections_form',
-                'align_three_points_form','clip_form','clip_cap_form','section_profile_form',
-                'duplicate_object','group_create','group_duplicate','group_ungroup','group_translate_form',
-                'group_rotate_form','group_scale_form','planar_section','planar_projection',
-                'preview_accept','preview_cancel','profile_source_form','extrusion_form',
-                'working_unit_form','working_plane_form','publish_dataset_form','sketch_create','sketch_open','sketch_close'):
-            grants[form_action]={'guiCommand','guiInspect'}
-        if action not in grants:
-            raise DevelopmentError('Unsupported finite canonical geometry command','RUNTIME_VALUE')
-        if not grants[action].issubset(requested.get('WORKBENCH_3D_API_v1',set())):
-            raise DevelopmentError('Geometry action lacks its exact public Workbench3D grants','CAPABILITY_DENIED')
-        operations.append({'operation':'workbench_command','component':component['id'],'value':action})
+        if component is not None and component['type']=='native3d' and 'model_provider' in properties:
+            if not re.fullmatch(r'[a-z][a-z0-9_]{0,47}',action) or action not in tkinter.Tcl().splitlist(properties.get('model_actions','')):
+                raise DevelopmentError('Unknown declared scientific model action','RUNTIME_VALUE')
+            if left!=0 or right!=0:
+                raise DevelopmentError('Scientific model actions carry no extra arguments','RUNTIME_VALUE')
+            operations.append({'operation':'retained_model_command','component':component['id'],'value':action})
+        else:
+            fields={'workbench_parameters','workbench_viewport','workbench_documents','workbench_objects','workbench_unit','workbench_status'}
+            if component is None or component['type']!='section' or not fields.issubset(properties):
+                raise DevelopmentError('Geometry commands require a complete declared canonical geometry form','RUNTIME_COMPONENT')
+            grants={'refresh':{'guiInspect'},'inspect':{'guiInspect'},'new':{'activateDocument','guiMount','guiInspect'},'open':{'activateDocument','guiMount','guiInspect'},
+                    'primitive':{'guiCommand','guiInspect'},'select':{'selectionSet','guiInspect'},'save':{'guiCommand','guiInspect'},'undo':{'guiCommand','guiInspect'},'redo':{'guiCommand','guiInspect'},'close':{'guiCommand','guiInspect'}}
+            for form_action in (
+                    'import_dataset_form','combine_form','extrusion_targets_form','mesh_pair_form',
+                    'details_form','measurement_form','constraint_form','measurements_manager',
+                    'constraints_manager','organization_manager','comparison_manager','texture_form',
+                    'texture_clear','export_form','recipe_manager','extensions_manager','documents_manager',
+                    'translate_form','rotate_form','scale_form','reset_transform_form','tessellate_form',
+                    'mesh_clean_form','mesh_weld_form','mesh_orient_form','brep_heal_form',
+                    'mesh_seam_form','mesh_lod_form','mesh_boundaries_form','mesh_intersections_form',
+                    'align_three_points_form','clip_form','clip_cap_form','section_profile_form',
+                    'duplicate_object','group_create','group_duplicate','group_ungroup','group_translate_form',
+                    'group_rotate_form','group_scale_form','planar_section','planar_projection',
+                    'preview_accept','preview_cancel','profile_source_form','extrusion_form',
+                    'working_unit_form','working_plane_form','publish_dataset_form','sketch_create','sketch_open','sketch_close'):
+                grants[form_action]={'guiCommand','guiInspect'}
+            if action not in grants:
+                raise DevelopmentError('Unsupported finite canonical geometry command','RUNTIME_VALUE')
+            if not grants[action].issubset(requested.get('WORKBENCH_3D_API_v1',set())):
+                raise DevelopmentError('Geometry action lacks its exact public Workbench3D grants','CAPABILITY_DENIED')
+            operations.append({'operation':'workbench_command','component':component['id'],'value':action})
     elif operation==31:
         if 'em_command' not in requested.get('VIEWER_GUI_HOST_API_v1',set()):
             raise DevelopmentError('EM form commands are not requested','CAPABILITY_DENIED')
@@ -1702,9 +1824,10 @@ def broker_message(project,message,by_index,requested,deadline,tool_catalog=None
         if operation==29:
             action=message.get('text','')
             action_grants={'open':'openLibraryViewer','entry_open':'openLibraryViewer','entry_search':'searchLibraryEntries','entry_next':'libraryEntriesPage','entry_previous':'libraryEntriesPage','entry_info':'getLibraryEntryInfo','verify':'verifyLibrary','install':'installLibrary','update':'updateLibrary','remove':'removeLibrary','register_external':'registerLibrary','register_remote':'registerLibrary','unregister':'unregisterLibrary','extra_action':'invokeLibraryAction','browse_records':'getLibraryCapabilities','browse_sources':'getLibraryCapabilities','browse_manual':'getLibraryCapabilities'}
+            action_grants.update(open_molecule='openLibraryViewer', open_crystal='openLibraryViewer')
             if action not in action_grants or action_grants[action] not in grants:
                 raise DevelopmentError('Catalog action lacks its exact public manager grant','CAPABILITY_DENIED')
-            if action.startswith('browse_'):
+            if action.startswith('browse_') or action in {'open_molecule', 'open_crystal'}:
                 group=properties.get('catalog_browser_group')
                 groups=_library_browser_groups(by_index.values())
                 if not group or group not in groups:
@@ -1886,7 +2009,7 @@ def run(project,event=None,state=None, *, admission=None, work=None):
                 if not line.endswith('\n') or frame_bytes>197633:raise DevelopmentError('Native output frame exceeds its bounded envelope','RUNTIME_OUTPUT')
                 message=json.loads(line)
                 if not isinstance(message,dict):raise DevelopmentError('Native output frame requires an object','RUNTIME_OUTPUT')
-                if message.get('operation') in {42,43,44,45,46,48,49}:
+                if message.get('operation') in {42,43,44,45,46,48,49,51,52,53,54}:
                     typed_output_bytes+=frame_bytes
                     if typed_output_bytes>64*197633:raise DevelopmentError('Typed native output exceeds its 64-frame budget','RUNTIME_OUTPUT')
                 else:
@@ -1979,7 +2102,8 @@ def _admit_compiled(project, built, work, *, installed=False):
     # the inert design. Leave room for that work within the existing 30-second
     # outer admission and its separate 5-second native probe. Scalar requests
     # retain their shorter deadline; timeout still kills/reaps the owned group.
-    admitted=dictionary(core(work,'runtime_design',project/'design.gxtxt-viewer',timeout=20))
+    requested_apis = sorted({item['api_id'] for item in meta['capabilities']} | {'VIEWER_GUI_HOST_API_v1'})
+    admitted=dictionary(core(work,'runtime_design',project/'design.gxtxt-viewer',' '.join(requested_apis),timeout=20))
     design=dictionary(admitted['design'])
     design['_runtime_diagram_tools']={key:list(tkinter.Tcl().splitlist(value)) for key,value in dictionary(admitted['diagram_tools']).items()}
     if design['module_id']!=meta['module_id'] or design['version']!=meta['version']:
@@ -2114,7 +2238,7 @@ def compiled_serve(root, work):
     from contextlib import nullcontext
     from gxtxt_viewer_scalar_broker import ScalarBroker
     scalar_grants=requested.get('NUMERIC_API_v1',set()) & {'array_binary.add','array_unary.sqrt','array_unary.exp'}
-    try:scalar_context=ScalarBroker(work,source_directory,report,scalar_grants,project_environment(work),ACTIVE_PROCESSES) if scalar_grants else nullcontext(None)
+    try:scalar_context=ScalarBroker(work,source_directory,report,scalar_grants,project_environment(work),ACTIVE_PROCESSES,generic_scope=json.loads(os.environ['GXTXT_VIEWER_CONTROL_SCOPE']) if os.environ.get('GXTXT_VIEWER_CONTROL_SCOPE') else None) if scalar_grants or {'script_bridge','script_bridge_result','input_text'} & set(report.get('sdk_calls',[])) else nullcontext(None)
     except BaseException:
         if capture_producer is not None:capture_producer.close()
         raise
@@ -2125,7 +2249,7 @@ def compiled_serve(root, work):
         unchanged()
         apply_runtime_limits()
         loaded=ctypes.CDLL(str(library))
-        send(dict(ok=True,result=dict(status='READY',library=str(library),binary_sha256=built['binary_sha256'],pid=os.getpid(),scalar_broker_pid=(scalar_broker.child.pid if scalar_broker is not None else 0),stderr_diagnostics_active=native_stderr_capture_active())))
+        send(dict(ok=True,result=dict(status='READY',library=str(library),binary_sha256=built['binary_sha256'],pid=os.getpid(),scalar_broker_pid=(scalar_broker.child.pid if scalar_broker is not None else 0),script_bridge_context_abi=(2 if getattr(loaded,'gxtxt_viewer_script_bridge_context_v2',None) is not None else 1),stderr_diagnostics_active=native_stderr_capture_active())))
         while True:
             line=sys.stdin.readline(2097153)
             if not line:break
@@ -2144,7 +2268,23 @@ def compiled_serve(root, work):
                     raise DevelopmentError('Invalid compiled state','RUNTIME_STATE')
                 for value in state['values']:finite(value)
                 unchanged();operations=[];numeric=[];deadline=time.monotonic()+POLICY['process_timeout_seconds']
+                if scalar_broker is not None and 'input_text' in report.get('sdk_calls',[]):scalar_broker.control('discard_inputs')
                 def broker(message):
+                    if message['operation']==55:
+                        if 'input_text' not in report.get('sdk_calls',[]) or 'value_set' not in requested.get('VIEWER_GUI_HOST_API_v1',set()) or 'control' not in message or message['left']!=0 or message['right']!=0:raise DevelopmentError('Typed input requires its admitted captured transport/grant','CAPABILITY_DENIED')
+                        value=message['control'];index=value.get('component')
+                        if type(index)is not int or index!=message['component'] or index not in components:raise DevelopmentError('Input component differs from declared source','RUNTIME_VALUE')
+                        operations.append(dict(operation='input_text_control',component=components[index]['id'],value=value))
+                        return dict(request=message['request'],ok=True,value=0.0)
+                    if message['operation']==53 and 'control' in message:
+                        if message['component']!=0 or message['left']!=0 or message['right']!=0:raise DevelopmentError('Generic service envelope fields must be zero','RUNTIME_VALUE')
+                        operations.append(dict(operation='script_bridge_control',component='',value=message['control']))
+                        return dict(request=message['request'],ok=True,value=0.0)
+                    if message['operation']==53 and len(message.get('text','').encode('utf-8'))>49152:
+                        if scalar_broker is None:raise DevelopmentError('Generic control has no captured transport owner','RUNTIME_LIFETIME')
+                        value=scalar_broker.spool_generic(message)
+                        operations.append(dict(operation='script_bridge_control',component='',value=value))
+                        return dict(request=message['request'],ok=True,value=0.0)
                     response,ui,math_receipts=(scalar_broker.call(message,deadline) if scalar_broker is not None and message['operation'] in {4,6,7} else broker_message(work,message,components,requested,deadline,design.get('_runtime_diagram_tools')))
                     operations.extend(ui);numeric.extend(math_receipts)
                     return response
@@ -2156,13 +2296,18 @@ def compiled_serve(root, work):
                     raise DevelopmentError('Workspace snapshot context is not requested','CAPABILITY_DENIED')
                 if 'producer' in context and 'datasetGroupProducerReviewV1' not in requested.get('DATASET_GROUP_API_v1',set()):
                     raise DevelopmentError('Producer receipt context lacks its explicit review grant','CAPABILITY_DENIED')
-                for key,api,grant in (('script_library_result','SCRIPT_LIBRARY_API_v1','script_library_command'),('scientific_preview_result','PREVIEW_COMPONENT_GUI_API_v1','scientific_preview_command'),('comparison_result','COMPARISON_PLOT_API_v1','comparison_command'),('analysis_result','MODULE_TARGETED_ANALYSIS_API_v1','analysis_command')):
+                for key,api,grant in (('script_library_result','SCRIPT_LIBRARY_API_v1','script_library_command'),('scientific_preview_result','PREVIEW_COMPONENT_GUI_API_v1','scientific_preview_command'),('comparison_result','COMPARISON_PLOT_API_v1','comparison_command'),('analysis_result','MODULE_TARGETED_ANALYSIS_API_v1','analysis_command'),('canvas_result','VIEWER_GUI_HOST_API_v1','canvas_command'),('quantitative_raster_result','QUANTITATIVE_RASTER_API_v1','command')):
                     if key not in context:continue
                     if grant not in requested.get(api,set()):raise DevelopmentError('Typed client receipt lacks its explicit public capability','CAPABILITY_DENIED')
                     if key=='scientific_preview_result' and design.get('target','viewer')!='preview':raise DevelopmentError('Scientific receipt requires an actual Preview design','CAPABILITY_DENIED')
                     value=context[key]
                     if not isinstance(value,dict) or len(json.dumps(value,ensure_ascii=False,allow_nan=False,separators=(',',':')).encode('utf-8'))>49152:raise DevelopmentError('Typed client receipt exceeds its separate 48 KiB bound','RUNTIME_VALUE')
-                outcome=native_event(dict(library=str(library),binary_sha256=built['binary_sha256'],event=event,state=state,context=context,workspace_hook=payload.get('workspace_hook')),broker,loaded)
+                for key,methods in (('script_bridge_result',{'script_bridge','script_bridge_result'}),('native_job_result',{'native_job','native_job_result'})):
+                    if key not in context:continue
+                    if not methods.intersection(report['sdk_calls']):raise DevelopmentError('Generic receipt was not requested by this compiled source','RUNTIME_VALUE')
+                    if not isinstance(context[key],dict) or len(json.dumps(context[key],ensure_ascii=False,allow_nan=False,separators=(',',':')).encode('utf-8'))>1048576:raise DevelopmentError('Generic receipt exceeds the existing 1 MiB event budget; use managed resources','RUNTIME_VALUE')
+                outcome=native_event(dict(library=str(library),binary_sha256=built['binary_sha256'],event=event,state=state,context=context,workspace_hook=payload.get('workspace_hook')),broker,loaded,scalar_broker)
+                if not outcome['ok'] and scalar_broker is not None and 'input_text' in report.get('sdk_calls',[]):scalar_broker.control('discard_inputs')
                 # A ctypes callback records cancellation as failure instead of
                 # unwinding through C++; the managed lifetime must still exit.
                 if _cancelling_children:raise SystemExit(_cancel_exit_code or 143)
@@ -2291,9 +2436,12 @@ proc {namespace}::guiDispose {{host context reason}} {{::GX::viewerDevelopmentPr
                              'documentation':'MANUAL.md'})
         html_compatibility=False
     else:
-        descriptor+=section('meta',{'api_version':1,'id':module,'kind':'viewer','group':'Viewers','name':design['title'],
+        fields={'api_version':1,'id':module,'kind':'viewer','group':'Viewers','name':design['title'],
                            'version':version,'license':'GPL-3.0-or-later','selectable':1,'default_enabled':1,'core':0,'runner':'service','order':900,
-                           'depends':'math.numeric' if 'NUMERIC_API_v1' in requested else '','description':'Restricted C++ Viewer using approved public CORE facilities.'})
+                           'depends':'math.numeric' if 'NUMERIC_API_v1' in requested else '','description':'Restricted C++ Viewer using approved public CORE facilities.'}
+        if design.get('session_default_enabled')=='1':
+            fields['session_default_enabled']=1
+        descriptor+=section('meta',fields)
         descriptor+=section('viewers',{'api_version':1,'ids':provider})
         catalog=dictionary(design.get('catalog',''))
         descriptor+=section('viewer.'+provider,{'name':design['title'],'backend':backend,'activation_api':'RESTRICTED_VIEWER_CLIENT_API_v1',
@@ -2344,6 +2492,10 @@ proc {namespace}::guiDispose {{host context reason}} {{::GX::viewerDevelopmentPr
         for key,contribution in workspace_contributions:descriptor+=section('workspace.'+key,contribution)
     descriptor+=section('documentation',{'api_version':1,'guide':'MANUAL.md',
                          'api_refs':';'.join(sorted({'VIEWER_DEVELOPMENT_API_v1'}|set(requested)|set(dictionary(design['requirements']))))})
+    if meta.get('script_entries'):
+        descriptor+=section('viewer_script_entries',{'schema':'gxtxt.viewer_script_entries.v1','metadata':'source/project.json','source_manifest':'source/SOURCE_MANIFEST.json'})
+    if meta.get('native_jobs'):
+        descriptor+=section('viewer_native_jobs',{'schema':'gxtxt.native_job_artifact.v1','ids':';'.join(sorted(meta['native_jobs']))})
     dev108_properties={'component_visibility','visibility_commands','scientific_provider','numeric_dataset','plot_dataset'}
     declared_dev108=any(dev108_properties.intersection(dictionary(dictionary(c)['properties'])) for c in tkinter.Tcl().splitlist(design['components']))
     package_meta=section('package',{'api_version':1,'id':module,'name':design['title'],'version':version,
@@ -2396,6 +2548,16 @@ absolute hostile-native-code or account-wide confinement promise.
     files=project_sources(project,meta)
     if not sources_match(project,validation):raise DevelopmentError('Project changed during export','SOURCE_CHANGED')
     payload.update({'source/'+name:content for name,content in files.items()})
+    file_modes={}
+    if built.get('native_jobs'):
+        payload['native/gxtxt_native_job_v1.hpp']=(SDK.parent/'gxtxt_native_job_v1.hpp').read_bytes()
+        for entry,receipt in built['native_jobs'].items():
+            artifact='native/jobs/'+entry
+            raw=(project/'derived/native-jobs'/entry).read_bytes()
+            if digest(raw)!=receipt['descriptor']['artifact_sha256']:raise DevelopmentError('Native task changed during export','SOURCE_CHANGED')
+            payload[artifact]=raw
+            payload[artifact+'.json']=(json.dumps(receipt['descriptor'],indent=2,sort_keys=True)+'\n').encode()
+            file_modes[artifact]=0o755
     payload['source/SOURCE_MANIFEST.json']=(json.dumps(source_identity(files),indent=2,sort_keys=True)+'\n').encode()
     payload.update({'source/authoring/'+name:raw for name,raw in source_authoring.export(project,meta).items()})
     if manual_source.exists(): payload['source/MANUAL.md']=manual_bytes
@@ -2434,7 +2596,7 @@ absolute hostile-native-code or account-wide confinement promise.
     with tempfile.TemporaryDirectory(prefix='candidate-',dir=project/'derived/tmp') as temporary:
         if not sources_match(project,validation) or any(digest((project/name).read_bytes())!=validation[key] for name,key in [('project.json','project_sha256'),('design.gxtxt-viewer','design_sha256')]):
             raise DevelopmentError('Project changed while preparing export; no candidate published','SOURCE_CHANGED')
-        package,sha=builder.write_module_zip(payload,module,version,Path(temporary))
+        package,sha=builder.write_module_zip(payload,module,version,Path(temporary),file_modes=file_modes)
         output=project/'candidates'/sha[:16];output.mkdir(parents=True,exist_ok=True)
         destination=output/package.name
         if destination.exists():
@@ -2648,6 +2810,8 @@ def project_files(project,payload):
                 raise DevelopmentError('Use source-tree actions to change source_files','PROJECT_SOURCES')
         candidate=json.loads(encoded['project.json']) if 'project.json' in encoded else meta
         next_files={name:encoded.get(name,files.get(name,b'')) for name in names}
+        try:project_entries.validate(candidate,next_files)
+        except (ValueError,TypeError) as error:raise DevelopmentError(str(error),'PROJECT_ENTRIES') from error
         renames={payload['name']:payload['target']} if operation=='rename' else {}
         try:with_notes=source_authoring.source_change(project,meta,files,candidate,next_files,renames)
         except source_authoring.authoring.AuthoringError as error:raise DevelopmentError(str(error),'SOURCE_NOTES') from error

@@ -1,0 +1,510 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/portable_resource_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "PORTABLE_RESOURCE_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "portableResourceExportGroup",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The projection resolves an actual current COMPLETE canonical Group under the actual runtime Module read context, holding Session, complete Group definition/history/member/source identity, member revision and public/private metadata before/after. Only the existing exporter and Document-asset owner build the original Group package in a ResourceManager private fixed filename. The script receives uint8 archive bytes, original verified inspection metadata, SHA and held source receipt; no caller destination path/program/cache token creates authority. The outer64MiB compressed output check occurs after the original exporter has created its archive, not before its allocations; original parser expansion limits remain4GiB total/2GiB member/10kentries/2MiBmanifest/ratio200. Original source lexemes/int64 extrema/units/membership/history/source fingerprints/managed asset bytes are preserved. The private allocation is released/removed by its original owner on every completion/refusal; changed member fingerprints are refused.",
+      "owner_symbol": "::GX::portableResourceExportGroup",
+      "source": {
+        "path": "core/tcl/portable_resource_api_v1.tcl",
+        "line": 116,
+        "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+        "owner_symbol": "::GX::portableResourceExportGroup",
+        "body_sha256": "f21d89759293417e72b690aab6915b7b0710c526e5b732e175c19558f3b75387",
+        "previous_citation": {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 82,
+          "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+          "owner_symbol": "::GX::portableResourceExportGroup",
+          "body_sha256": "f1f508afd0e3d7a4e68d5965258590d5cb8e6593aa8be5cb1ccfdfc2142a3771"
+        }
+      },
+      "body_sha256": "049bef63bba38136102601713fb8c7e53a1cda495490be6a65e5f841652ecf6d",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 42,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::_portableResourceExportWithAssets",
+          "body_sha256": "6410692b10807c3bb5707712c0443bede15322f4f2a3e6ed06a9439b57f22107",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 40,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::_portableResourceExportWithAssets",
+            "body_sha256": "f04624110699d71ba8ff0b146d96cb469a266e2e8adca48dac72cf39203e25a9"
+          }
+        },
+        {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 112,
+          "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+          "owner_symbol": "::GX::datasetGroupGet",
+          "body_sha256": "ed9f7bf670cae33e0e073501bbf8f707ff65e1c1d31601e02145a22f34620b38",
+          "previous_citation": {
+            "path": "core/tcl/dataset_group_api_v1.tcl",
+            "line": 87,
+            "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a",
+            "owner_symbol": "::GX::datasetGroupGet",
+            "body_sha256": "2ae208f1488c2b7b2a399df15fb8a0222f269205986c79fc9d2b1f0772f6b442"
+          }
+        },
+        {
+          "path": "core/python/portable_resource_v1.py",
+          "line": 138,
+          "sha256": "e5103d9265e2f348cd858529aed4093f67bee18ef83bd2a0be756559cb63fb46",
+          "match": "class Builder:",
+          "previous_citation": {
+            "path": "core/python/portable_resource_v1.py",
+            "line": 101,
+            "sha256": "18db4976c872413aab50bbaf5d6d3eeac91b6558b17d61a82004f08ab73e0ff6",
+            "match": "class Builder:"
+          }
+        },
+        {
+          "path": "core/python/portable_resource_v1.py",
+          "line": 305,
+          "sha256": "e5103d9265e2f348cd858529aed4093f67bee18ef83bd2a0be756559cb63fb46",
+          "match": "    def finish(self, archive: Path)",
+          "previous_citation": {
+            "path": "core/python/portable_resource_v1.py",
+            "line": 218,
+            "sha256": "18db4976c872413aab50bbaf5d6d3eeac91b6558b17d61a82004f08ab73e0ff6",
+            "match": "    def finish(self, archive: Path)"
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PORTABLE_RESOURCE_API_v2",
+        "api_version": 2,
+        "provider_id": "portable_resource",
+        "operation": "export_group",
+        "evidence": [
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 10,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 85,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 30,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def _module_call("
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 35,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def _group("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native_export_resource6/RUNTIME_JOIN.json",
+        "census_provider_alias": "CORE -> registered core provider portable_resource"
+      },
+      "independent_acceptance": false,
+      "raw_contract_boundary": [
+        "current canonical COMPLETE groupId",
+        "archive: raw host destination filename"
+      ]
+    },
+    {
+      "api_id": "PORTABLE_RESOURCE_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "portableResourceImport",
+      "decision": "HOST_ONLY",
+      "reason": "The original first-line guard explicitly rejects nonempty DatasetPrivate activeContext because importing arbitrary canonical Dataset/Graph/Group packages is a user/admin Session consumer operation. The body validates/extracts with the original parser and dispatches adoption/remapping/namespace/Group history/registry/notes/manifests/schema and temporary Document asset carrier lifecycle/rollback; it does not import Workspace packages even though read-only inspect supports them. The current Script Bridge Host.call does not globally install Module context, so empty Tcl context is not evidence of user/admin delegation. No script import operation is registered, no context is cleared and no private importer is invoked. Scoped Publication and Group Producer are not exact package-import aliases. Replacing a raw input path with bounded Resource bytes alone cannot supply this explicit user/admin consumer/remap authority.",
+      "owner_symbol": "::GX::portableResourceImport",
+      "source": {
+        "path": "core/tcl/portable_resource_api_v1.tcl",
+        "line": 850,
+        "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+        "owner_symbol": "::GX::portableResourceImport",
+        "body_sha256": "04b4c3d90ac5e6404f65628691ef142d995518885bf9e9c8a78c57a97193ec1b",
+        "previous_citation": {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 603,
+          "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+          "owner_symbol": "::GX::portableResourceImport",
+          "body_sha256": "9c6f9a4411eb493b8d4f5ca957054af9375bb9233e2c1937b6b50f1280314913"
+        }
+      },
+      "body_sha256": "2fb581316e85afb8688047fc1a352843477def97e6967e3f508a3f5fe3af7cd5",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 850,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "match": "    if {$::GX::DatasetPrivate::activeContext ne {}} {error {Portable Resource import is a user/admin Session operation.",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 604,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "match": "    if {$::GX::DatasetPrivate::activeContext ne {}} {error {Portable Resource import is a user/admin Session operation."
+          }
+        },
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 132,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::_portableResourceImportGroup",
+          "body_sha256": "8af008858c38374d16825cb7b1ab34107628cd330fb93b289a6030b4ded23c67",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 118,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::_portableResourceImportGroup",
+            "body_sha256": "5f63a0d1f743ceec4f3f8d2d830dcb46ee61134296009af61d9ce52e1d41fc80"
+          }
+        },
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 425,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::_portableResourceImportDataset",
+          "body_sha256": "2b5c85d90a43606402e5a1e3692a83c77b4cb1e1d95679fc7c6094232b1e89d8",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 323,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::_portableResourceImportDataset",
+            "body_sha256": "87735809a7d52d7ab7744ebe6c1319cbb42ae918e7a8add0930226f2d1c75534"
+          }
+        },
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 709,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::_portableResourceImportGraph",
+          "body_sha256": "68cc33abe644a5d0fab284b3e0659e7b0fe5016dc0ef879ad9c67ade85234d40",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 462,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::_portableResourceImportGraph",
+            "body_sha256": "cb5797f76096d1f576cc0b5b8090de3618419621d9ea804506c6474af043b998"
+          }
+        },
+        {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 214,
+          "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+          "match": "        authority CORE_issued_producer_capability",
+          "previous_citation": {
+            "path": "core/tcl/dataset_group_api_v1.tcl",
+            "line": 184,
+            "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a",
+            "match": "        authority CORE_issued_producer_capability"
+          }
+        },
+        {
+          "path": "core/python/gxtxt_script_bridge_server.py",
+          "line": 857,
+          "sha256": "bf1c95fdfbb7718a936f3b136ac612efb6888e89a1a04158885a527b1263fd69",
+          "match": "    def call(self, command, *args):",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/python/gxtxt_script_bridge_server.py",
+            "line": 856,
+            "sha256": "e84834527a222c8c02784d3914eeed2b5e4d7befefc6670badbba500a5534814",
+            "match": "    def call(self, command, *args):",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/python/gxtxt_script_bridge_server.py",
+              "line": 855,
+              "sha256": "42f7673e7f0b5d21f0d204b70d96388a4e5ec93f96cb8bc40138b392d2cfb48a",
+              "match": "    def call(self, command, *args):",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/python/gxtxt_script_bridge_server.py",
+                "line": 840,
+                "sha256": "d93ddfef4264143622eb3696171670cae76252aa447076ed55a5d7cef66a5cea",
+                "match": "    def call(self, command, *args):",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "core/python/gxtxt_script_bridge_server.py",
+                  "line": 809,
+                  "sha256": "9385f56f62867ad45c71c7e5b93a3fdd2c89ca4567ddb86ebb9dcb7ab9fdb8ff",
+                  "match": "    def call(self, command, *args):",
+                  "source_version": "CURRENT_SOURCE",
+                  "previous_citation": {
+                    "path": "core/python/gxtxt_script_bridge_server.py",
+                    "line": 805,
+                    "sha256": "2c9d29021a02e6a8a7402143f857b6b493b54612057e996f275227b1057094c8",
+                    "match": "    def call(self, command, *args):",
+                    "source_version": "CURRENT_SOURCE",
+                    "previous_citation": {
+                      "path": "core/python/gxtxt_script_bridge_server.py",
+                      "line": 801,
+                      "sha256": "68d3ab07db223113192f027b4a14a7f52b24be06b0db4e08859a19fdc1f6ceb1",
+                      "match": "    def call(self, command, *args):",
+                      "source_version": "CURRENT_SOURCE",
+                      "previous_citation": {
+                        "path": "core/python/gxtxt_script_bridge_server.py",
+                        "line": 740,
+                        "sha256": "5471e57a7add27fe73a20661050b2461dcdefb4fe6fe95ba0a7a12289f9d38cc",
+                        "match": "    def call(self, command, *args):",
+                        "source_version": "CURRENT_SOURCE",
+                        "previous_citation": {
+                          "path": "core/python/gxtxt_script_bridge_server.py",
+                          "line": 730,
+                          "sha256": "adfd7053f57f746b9179abef3154a9986875a47c05bacfaf228e615a89851e60",
+                          "match": "    def call(self, command, *args):",
+                          "source_version": "CURRENT_SOURCE",
+                          "previous_citation": {
+                            "path": "core/python/gxtxt_script_bridge_server.py",
+                            "line": 727,
+                            "sha256": "b036b0e06ece06fb7b8d806536c2192230a89d8955131f965244cd255f3b96b1",
+                            "match": "    def call(self, command, *args):",
+                            "source_version": "CURRENT_SOURCE",
+                            "previous_citation": {
+                              "path": "core/python/gxtxt_script_bridge_server.py",
+                              "line": 724,
+                              "sha256": "2e2bcffd37cae563f7a4241ac297600cc529d84dd742020c18cb62935d4ee538",
+                              "match": "    def call(self, command, *args):",
+                              "source_version": "CURRENT_SOURCE",
+                              "previous_citation": {
+                                "path": "core/python/gxtxt_script_bridge_server.py",
+                                "line": 722,
+                                "sha256": "c684cdb608517afb82ddd2850e17ece1d1fca547a90ddf1acf2407989540c464",
+                                "match": "    def call(self, command, *args):",
+                                "source_version": "CURRENT_SOURCE",
+                                "previous_citation": {
+                                  "path": "core/python/gxtxt_script_bridge_server.py",
+                                  "line": 722,
+                                  "sha256": "776f388b24bf8d401cdd6987479c5bb41f80a84fdb9e47fe731fe117f59e483a",
+                                  "match": "    def call(self, command, *args):",
+                                  "source_version": "CURRENT_SOURCE",
+                                  "previous_citation": {
+                                    "path": "core/python/gxtxt_script_bridge_server.py",
+                                    "line": 721,
+                                    "sha256": "ea1f39e01f969a55a49dfe1e84f8de3dda2de414949d23bcc873d17d939069a9",
+                                    "match": "    def call(self, command, *args):",
+                                    "source_version": "CURRENT_SOURCE",
+                                    "previous_citation": {
+                                      "path": "core/python/gxtxt_script_bridge_server.py",
+                                      "line": 714,
+                                      "sha256": "bf2c6a375d44a04e4a94ed27648c94b471950afd7137fc611e0301cfc5633e93",
+                                      "match": "    def call(self, command, *args):",
+                                      "source_version": "CURRENT_SOURCE",
+                                      "previous_citation": {
+                                        "path": "core/python/gxtxt_script_bridge_server.py",
+                                        "line": 712,
+                                        "sha256": "230846071293df09f35b5cf8d20fafad91a0fc5863b99e94eabad4320a8740f8",
+                                        "match": "    def call(self, command, *args):",
+                                        "source_version": "CURRENT_SOURCE",
+                                        "previous_citation": {
+                                          "path": "core/python/gxtxt_script_bridge_server.py",
+                                          "line": 705,
+                                          "sha256": "65da521e46cabf13eb67958c5206fdf60ddbfbfe6690e38296a78caf2a32aee0",
+                                          "match": "    def call(self, command, *args):",
+                                          "source_version": "CURRENT_SOURCE",
+                                          "previous_citation": {
+                                            "path": "core/python/gxtxt_script_bridge_server.py",
+                                            "line": 705,
+                                            "sha256": "fdffcfc2591973d6cbc79bc51e5cead48d1824ce49d8f68254fba9bf5f311cc2",
+                                            "match": "    def call(self, command, *args):",
+                                            "source_version": "CURRENT_SOURCE",
+                                            "previous_citation": {
+                                              "path": "core/python/gxtxt_script_bridge_server.py",
+                                              "line": 689,
+                                              "sha256": "8ba7a7a478bb4f759cff0d3c0deee09cfb6276a5fcc2b4b8453812afce370499",
+                                              "match": "    def call(self, command, *args):",
+                                              "source_version": "CURRENT_SOURCE"
+                                            },
+                                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                          },
+                                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                        },
+                                        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                      },
+                                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                    },
+                                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                  },
+                                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                                },
+                                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                              },
+                              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                            },
+                            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                          },
+                          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                        },
+                        "coverage_qualification": "Exact current source attribution. Prior runtime evidence retains its original scope."
+                      },
+                      "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                    },
+                    "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                  },
+                  "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/dataset_private_metadata_api_v1.tcl",
+          "line": 60,
+          "sha256": "51a8bdbc23c9a053de3bdefe335a6d97a100a6b73df6ce51326e9ed96b248210",
+          "match": "proc ::GX::_datasetPrivateWithModule"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "raw_contract_boundary": [
+        "archive: raw host source filename",
+        "type-specific options: dataset_id/rendered_only/group_id/dataset_id_map/destination_namespace"
+      ]
+    },
+    {
+      "api_id": "PORTABLE_RESOURCE_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "portableResourceInspect",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The projection accepts only an exact current managed Resource identity whose actual Document Module equals the runtime Module and whose generation/SHA/size/metadata are verified by the existing Resource owner. A1..64MiB compressed archive is copied in original <=1MiB chunks into a managed private fixed filename and rehashed; original portableResourceInspect/Validate and the fixed original parser perform all package/path/symlink/duplicate/schema/contract/size/CRC/SHA/ratio checks. The pathless typed summary is bounded to1MiB and rechecks Document revision/generation/SHA and Session afterward; its private allocation is always released/removed. The original inspect accepts Dataset/Graph/Workspace v1 and Group v2; this read-only route grants no extraction/registry/import/namespace/Group-adoption authority. The tested real Group Resource, damaged archive, foreign Module/Session/generation, forged SHA/count and raw path controls retain the original owners.",
+      "owner_symbol": "::GX::portableResourceInspect",
+      "source": {
+        "path": "core/tcl/portable_resource_api_v1.tcl",
+        "line": 41,
+        "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+        "owner_symbol": "::GX::portableResourceInspect",
+        "body_sha256": "e30b8f563fc641a4b776ba4e9b476fd6b0ff3fa11d711394194e1e09641461e3",
+        "previous_citation": {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 39,
+          "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+          "owner_symbol": "::GX::portableResourceInspect",
+          "body_sha256": "112c840297fb002ee66073bf7560f7e3cd8bcb812a7862ac0a43096b6446cb12"
+        }
+      },
+      "body_sha256": "112c840297fb002ee66073bf7560f7e3cd8bcb812a7862ac0a43096b6446cb12",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 36,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::portableResourceValidate",
+          "body_sha256": "17f846708cd5a486c504b56b313c79502b3d03b836bc77234432914abcc6e28b",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 34,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::portableResourceValidate",
+            "body_sha256": "226519b581e10e18f419844189e93fdf363e1dbf199362313ecacf3bd6b94168"
+          }
+        },
+        {
+          "path": "core/tcl/portable_resource_api_v1.tcl",
+          "line": 14,
+          "sha256": "d2dd78e23017c91c14e07d01be17085220f4955e43dcf03da3695e8620d75641",
+          "owner_symbol": "::GX::_portableResourceRun",
+          "body_sha256": "5ae6b433fe41f7188d16a1701f1f78cbdb039458ccd56bff4ecbb63c55b15c8b",
+          "previous_citation": {
+            "path": "core/tcl/portable_resource_api_v1.tcl",
+            "line": 14,
+            "sha256": "cf60470af3a9746a0dd4d1b4734d57670de1a2bfb18960d3e9a99d2b268737de",
+            "owner_symbol": "::GX::_portableResourceRun",
+            "body_sha256": "cd014db65dce163f7466339d2c9ce73d21895f865a4c060a917f60fdfccb0995"
+          }
+        },
+        {
+          "path": "core/python/portable_resource_v1.py",
+          "line": 840,
+          "sha256": "e5103d9265e2f348cd858529aed4093f67bee18ef83bd2a0be756559cb63fb46",
+          "match": "def inspect(archive: Path)",
+          "previous_citation": {
+            "path": "core/python/portable_resource_v1.py",
+            "line": 449,
+            "sha256": "18db4976c872413aab50bbaf5d6d3eeac91b6558b17d61a82004f08ab73e0ff6",
+            "match": "def inspect(archive: Path)"
+          }
+        },
+        {
+          "path": "core/python/portable_resource_v1.py",
+          "line": 40,
+          "sha256": "e5103d9265e2f348cd858529aed4093f67bee18ef83bd2a0be756559cb63fb46",
+          "match": "MAX_UNCOMPRESSED = 4 * 1024**3",
+          "previous_citation": {
+            "path": "core/python/portable_resource_v1.py",
+            "line": 31,
+            "sha256": "18db4976c872413aab50bbaf5d6d3eeac91b6558b17d61a82004f08ab73e0ff6",
+            "match": "MAX_UNCOMPRESSED = 4 * 1024**3"
+          }
+        },
+        {
+          "path": "core/python/portable_resource_v1.py",
+          "line": 1504,
+          "sha256": "e5103d9265e2f348cd858529aed4093f67bee18ef83bd2a0be756559cb63fb46",
+          "match": "    elif args.op == \"inspect\":",
+          "previous_citation": {
+            "path": "core/python/portable_resource_v1.py",
+            "line": 1021,
+            "sha256": "18db4976c872413aab50bbaf5d6d3eeac91b6558b17d61a82004f08ab73e0ff6",
+            "match": "    elif args.op == \"inspect\":"
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PORTABLE_RESOURCE_API_v2",
+        "api_version": 2,
+        "provider_id": "portable_resource",
+        "operation": "inspect",
+        "evidence": [
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 10,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 85,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 30,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def _module_call("
+          },
+          {
+            "path": "core/script_bindings/portable_resource.py",
+            "line": 70,
+            "sha256": "22eb43a46ab3c88ee21c0c407fae840dc1f0b668992560c97fcacb8b6f9370bf",
+            "match": "def _resource("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/native_export_resource6/RUNTIME_JOIN.json",
+        "census_provider_alias": "CORE -> registered core provider portable_resource"
+      },
+      "independent_acceptance": false,
+      "raw_contract_boundary": [
+        "archive: raw host source filename"
+      ]
+    }
+  ]
+}

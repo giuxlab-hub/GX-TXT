@@ -352,7 +352,17 @@ proc ::TektronixCurrentLog::import {request} {
 
     set provenance "Tektronix current log; one RAW file -> one canonical timeseries.table; inclusive start/end timestamp reconstruction; $notes"
 
+    # Declare the actual canonical CSV dimensions through the existing
+    # acquisition schema owner instead of relying on the legacy projection.
+    set schema {};set position 0
+    foreach name $names unit $units role $roles {
+        incr position
+        lappend schema [dict create variable_id [format v%04d $position] canonical $name \
+            source_column $position unit $unit semantic_role $role value_kind number \
+            dtype float64 rank 1 shape $n dimension_ids row]
+    }
     set dataset [dict create \
+        variable_schema $schema row_count $n \
         dataset_id $datasetId \
         contract timeseries.table \
         format csv \

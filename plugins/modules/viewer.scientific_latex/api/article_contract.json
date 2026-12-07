@@ -1,0 +1,33 @@
+{
+  "schema": "gxtxt.public_api_association.v1",
+  "provider_id": "viewer.scientific_latex",
+  "api_id": "INTERACTIVE_DOCUMENT_API_v1",
+  "api_version": 1,
+  "contract_version": 1,
+  "workspace_provider": "viewer_scientific_latex_scientific_latex_project_section_tex_article",
+  "headless": true,
+  "languages": [
+    "Python",
+    "Octave"
+  ],
+  "operations": [
+    "tex_info",
+    "list",
+    "tex_create",
+    "tex_read",
+    "tex_read_source",
+    "tex_save",
+    "tex_build",
+    "tex_status",
+    "tex_cancel",
+    "tex_export"
+  ],
+  "asset_owners": [
+    "MANAGED_RESOURCE_API_v1.write",
+    "MANAGED_RESOURCE_API_v1.copy",
+    "INTERACTIVE_DOCUMENT_RESOURCE_API_v1"
+  ],
+  "availability": "The installed enabled original Workspace provider is required for article operations. Generic CORE operations retain their independent availability.",
+  "lifecycle": "Build uses original managed TeX request; poll tex_status until terminal before closing the calling execution. GUI closure does not cancel an independently initiated headless build.",
+  "exports": "Source/current PDF and optional linked assets via original File Publication; bounded typed bytes, no arbitrary external path."
+}

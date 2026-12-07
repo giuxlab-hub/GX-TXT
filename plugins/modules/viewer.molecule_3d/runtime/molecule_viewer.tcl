@@ -16,6 +16,11 @@ namespace eval ::GX::MoleculeViewer {
     variable frames {}
     variable source [dict create]
     variable report "Select two, three or four atoms to measure molecular geometry."
+    variable projectionAngles {0.0 0.0}
+    variable projectionGesture {}
+    variable projectionUpdate {}
+    variable projectionAtoms {}
+    variable projectionRadius 0.5
 }
 
 proc ::GX::MoleculeViewer::root {} {
@@ -371,8 +376,10 @@ proc ::GX::MoleculeViewer::showAtom {} {
     if {[llength $indices] == 1} {
         set a [lindex $atoms [expr {[lindex $indices 0]-1}]]
         set report "Atom [dict get $a index]: [dict get $a element], charge [dict get $a charge]; Cartesian ([dict get $a x], [dict get $a y], [dict get $a z]) Å"
-    } else {
+    } elseif {[llength $indices]} {
         set report "Selected atoms: [join $indices {, }]. Choose Distance, Angle or Dihedral."
+    } else {
+        set report "Select two, three or four atoms to measure molecular geometry."
     }
     drawProjection
 }
@@ -383,60 +390,144 @@ proc ::GX::MoleculeViewer::measureSelection {kind} {
     set unit [expr {$kind eq "distance" ? "Å" : "°"}]
     set report "[string totitle $kind] [join $indices {–}]: [format %.4f $value] $unit"
 }
-proc ::GX::MoleculeViewer::projectionClick {x y} {
-    variable atoms; variable window
-    if {![winfo exists $window.structure.projbox.projection]} return
-    set best -1; set dmin 144
-    foreach atom $atoms {
-        set id [dict get $atom index]
-        set tag "atom_$id"
-        set box [$window.structure.projbox.projection bbox $tag]
-        if {[llength $box] != 4} continue
-        set dx [expr {($x-([lindex $box 0]+[lindex $box 2])/2.0)}]
-        set dy [expr {($y-([lindex $box 1]+[lindex $box 3])/2.0)}]
-        set dist [expr {$dx*$dx+$dy*$dy}]
-        if {$dist < $dmin} {set dmin $dist; set best $id}
-    }
-    if {$best > 0} {$window.structure.data.atoms selection set $best; $window.structure.data.atoms see $best; showAtom}
+proc ::GX::MoleculeViewer::projectionPress {x y modifiers} {
+    variable window
+    variable projectionGesture [list $x $y [expr {($modifiers & 0x4) != 0}] 0]
+    focus $window.structure.projbox.projection
 }
-proc ::GX::MoleculeViewer::drawProjection {} {
-    variable window; variable atoms; variable bonds; variable labels
-    if {![winfo exists $window.structure.projbox.projection] || ![llength $atoms]} return
+proc ::GX::MoleculeViewer::projectionDrag {x y} {
+    variable projectionGesture
+    if {$projectionGesture eq {}} return
+    lassign $projectionGesture previousX previousY control dragging
+    set dx [expr {$x-$previousX}]
+    set dy [expr {$y-$previousY}]
+    # A click can move a few pixels. Cross the threshold before orbiting.
+    if {!$dragging && $dx*$dx+$dy*$dy<16} return
+    set projectionGesture [list $x $y $control 1]
+    rotateProjection $dx $dy
+}
+proc ::GX::MoleculeViewer::projectionRelease {x y} {
+    variable projectionGesture
+    if {$projectionGesture eq {}} return
+    projectionDrag $x $y
+    lassign $projectionGesture previousX previousY control dragging
+    set projectionGesture {}
+    if {!$dragging} {projectionClick $x $y $control}
+}
+proc ::GX::MoleculeViewer::projectionClick {x y control} {
+    variable window
+    set c $window.structure.projbox.projection
+    set tree $window.structure.data.atoms
+    # Pick visible atom bodies in depth order. Labels remain a fallback so
+    # a label's bounding box cannot hide a nearby atom from the pointer.
+    set hits [lreverse [$c find overlapping $x $y [expr {$x+1}] [expr {$y+1}]]]
+    foreach role {dot label} {
+        foreach item $hits {
+            lassign [$c gettags $item] atom shape
+            if {![string match "${role}_*" $shape]} continue
+            set id [string range $atom 5 end]
+            if {$control} {
+                $tree selection toggle $id
+            } else {
+                $tree selection set $id
+            }
+            if {$id in [$tree selection]} {$tree see $id}
+            return
+        }
+    }
+}
+proc ::GX::MoleculeViewer::rotateProjection {dx dy} {
+    variable projectionAtoms
+    variable projectionAngles
+    if {![llength $projectionAtoms] || (!$dx && !$dy)} return
+    lassign $projectionAngles yaw pitch
+    set projectionAngles [list [expr {fmod($yaw+0.012*$dx,2*acos(-1))}] \
+        [expr {fmod($pitch+0.012*$dy,2*acos(-1))}]]
+    scheduleProjection
+}
+proc ::GX::MoleculeViewer::resetProjection {} {
+    variable projectionAngles {0.0 0.0}
+    scheduleProjection
+}
+proc ::GX::MoleculeViewer::scheduleProjection {} {
+    variable projectionUpdate
+    # Combine motion/resize events without rebuilding the scene for each event.
+    if {$projectionUpdate eq {}} {set projectionUpdate [after 16 ::GX::MoleculeViewer::drawProjection]}
+}
+proc ::GX::MoleculeViewer::closeProjection {} {
+    variable projectionGesture {}
+    variable projectionUpdate
+    if {$projectionUpdate ne {}} {after cancel $projectionUpdate;set projectionUpdate {}}
+}
+proc ::GX::MoleculeViewer::buildProjection {} {
+    variable window; variable atoms; variable bonds
+    variable projectionAtoms {}; variable projectionRadius 0.5
     set c $window.structure.projbox.projection
     $c delete all
-    set width [winfo width $c]; if {$width < 100} {set width 540}
-    set height [winfo height $c]; if {$height < 100} {set height 310}
-    set xs [lmap a $atoms {dict get $a x}]
-    set ys [lmap a $atoms {dict get $a y}]
-    set x0 [::tcl::mathfunc::min {*}$xs]; set x1 [::tcl::mathfunc::max {*}$xs]
-    set y0 [::tcl::mathfunc::min {*}$ys]; set y1 [::tcl::mathfunc::max {*}$ys]
-    set span [expr {max($x1-$x0,$y1-$y0,1.0)}]
-    set scale [expr {min(($width-50.0)/$span,($height-50.0)/$span)}]
-    set cx [expr {($x0+$x1)/2.0}]; set cy [expr {($y0+$y1)/2.0}]
-    set coords [dict create]
-    foreach a $atoms {
-        dict set coords [dict get $a index] [list \
-            [expr {$width/2.0+([dict get $a x]-$cx)*$scale}] \
-            [expr {$height/2.0-([dict get $a y]-$cy)*$scale}]]
+    if {![llength $atoms]} return
+    # Fit the 3D bounding sphere so orientation never changes the scale.
+    set center {}
+    foreach axis {x y z} {
+        set values [lmap atom $atoms {dict get $atom $axis}]
+        lappend center [expr {0.5*([::tcl::mathfunc::min {*}$values]+[::tcl::mathfunc::max {*}$values])}]
     }
+    set number 0
     foreach bond $bonds {
-        lassign $bond i j order
-        lassign [dict get $coords $i] ax ay; lassign [dict get $coords $j] bx by
-        $c create line $ax $ay $bx $by -fill #6b7280 -width [expr {$order > 1 ? 3 : 2}]
+        $c create line 0 0 0 0 -fill #6b7280 -width [expr {[lindex $bond 2]>1 ? 3 : 2}] -tags bond_[incr number]
     }
     set colors [dict create H #dbe3ed C #424b5a N #3b75cf O #d94e55 S #dab638 P #d48232 \
         Cl #41a75b F #61ba65 Fe #c6843e]
+    foreach atom $atoms {
+        set id [dict get $atom index]; set sym [dict get $atom element]
+        set p [sub [list [dict get $atom x] [dict get $atom y] [dict get $atom z]] $center]
+        lappend projectionAtoms [list $id {*}$p]
+        set projectionRadius [expr {max($projectionRadius,[norm $p])}]
+        set fill [::GX::datasetPublicationV2DictDefault $colors $sym #9d7cc6]
+        $c create oval 0 0 0 0 -fill $fill -tags [list atom_$id dot_$id]
+        $c create text 0 0 -anchor w -text "$sym$id" -fill #253042 -font {TkDefaultFont 9 bold} -tags [list atom_$id label_$id]
+    }
+    drawProjection
+}
+proc ::GX::MoleculeViewer::drawProjection {} {
+    variable window; variable bonds; variable labels
+    variable projectionAngles; variable projectionAtoms; variable projectionRadius
+    variable projectionUpdate
+    if {$projectionUpdate ne {}} {after cancel $projectionUpdate;set projectionUpdate {}}
+    if {![winfo exists $window.structure.projbox.projection] || ![llength $projectionAtoms]} return
+    set c $window.structure.projbox.projection
+    set cx [expr {[winfo width $c]/2.0}]
+    set cy [expr {[winfo height $c]/2.0}]
+    set scale [expr {max(1.0,min($cx,$cy)-30.0)/$projectionRadius}]
+    lassign $projectionAngles yaw pitch
+    set cyaw [expr {cos($yaw)}]; set syaw [expr {sin($yaw)}]
+    set cpitch [expr {cos($pitch)}]; set spitch [expr {sin($pitch)}]
+    set coords {}
+    set depth {}
+    # Rotate about Y and X in 3D, then project orthographically onto the canvas.
+    foreach atom $projectionAtoms {
+        lassign $atom id x y z
+        set across [expr {$cyaw*$x+$syaw*$z}]
+        set inward [expr {$cyaw*$z-$syaw*$x}]
+        set up [expr {$cpitch*$y-$spitch*$inward}]
+        dict set coords $id [list [expr {$cx+$across*$scale}] [expr {$cy-$up*$scale}]]
+        lappend depth [list [expr {$spitch*$y+$cpitch*$inward}] $id]
+    }
+    set number 0
+    foreach bond $bonds {
+        lassign $bond i j
+        $c coords bond_[incr number] {*}[dict get $coords $i] {*}[dict get $coords $j]
+    }
     set chosen [selectedIndices]
-    foreach a $atoms {
-        set id [dict get $a index]; set sym [dict get $a element]
+    foreach layer [lsort -real -index 0 $depth] {
+        set id [lindex $layer 1]
         lassign [dict get $coords $id] x y
-        set r [expr {$id in $chosen ? 11 : 8}]
-        set fill [expr {[dict exists $colors $sym] ? [dict get $colors $sym] : "#9d7cc6"}]
-        $c create oval [expr {$x-$r}] [expr {$y-$r}] [expr {$x+$r}] [expr {$y+$r}] \
-            -fill $fill -outline [expr {$id in $chosen ? "#121826" : "#f8fafc"}] \
-            -width [expr {$id in $chosen ? 3 : 1}] -tags "atom_$id"
-        if {$labels} {$c create text [expr {$x+14}] [expr {$y-11}] -anchor w \
-            -text "$sym$id" -fill #253042 -font {TkDefaultFont 9 bold} -tags "atom_$id"}
+        set active [expr {$id in $chosen}]
+        set r [expr {$active ? 11 : 8}]
+        $c coords dot_$id [expr {$x-$r}] [expr {$y-$r}] [expr {$x+$r}] [expr {$y+$r}]
+        $c itemconfigure dot_$id -outline [expr {$active ? "#1755ab" : "#f8fafc"}] -width [expr {$active ? 3 : 1}]
+        $c coords label_$id [expr {$x+14}] [expr {$y-11}]
+        $c itemconfigure label_$id -state [expr {$labels ? "normal" : "hidden"}]
+        $c raise atom_$id
     }
 }
 proc ::GX::MoleculeViewer::refreshWidgets {} {
@@ -481,7 +572,7 @@ proc ::GX::MoleculeViewer::refreshWidgets {} {
     $window.source.text delete 1.0 end
     $window.source.text insert end $info
     $window.source.text configure -state disabled
-    drawProjection
+    buildProjection
 }
 proc ::GX::MoleculeViewer::refreshDatasets {} {
     variable window; variable selected;variable librarySource
@@ -527,6 +618,8 @@ proc ::GX::MoleculeViewer::open {context} {
     variable window; variable selected; variable frame; variable style; variable labels; variable libraryId;variable librarySource;variable source;variable libraryViewport
     package require Tk
     catch {destroy $window}
+    variable projectionAngles {0.0 0.0}
+    variable projectionAtoms {}
     set librarySource {};set libraryViewport {};set selected {};set state {}
     set requested {}
     if {[dict exists $context library_source]} {set requested [dict get $context library_source]}
@@ -599,9 +692,15 @@ proc ::GX::MoleculeViewer::open {context} {
     ttk::label $window.structure.summary -anchor w -wraplength 1000
     ttk::panedwindow $window.structure.panes -orient horizontal
     ttk::frame $window.structure.projbox
-    ttk::label $window.structure.projbox.title -text {Coordinate projection (select atoms here or in table)}
-    canvas $window.structure.projbox.projection -background #f8fafc -height 310 -width 540 -highlightthickness 1 -highlightbackground #c6cfda
-    pack $window.structure.projbox.title -anchor w -pady 3
+    set pane $window.structure.projbox
+    ttk::frame $pane.header
+    ttk::label $pane.header.title -text {Coordinate projection}
+    ttk::button $pane.header.reset -text {Reset orientation} -command ::GX::MoleculeViewer::resetProjection
+    pack $pane.header.title -side left
+    pack $pane.header.reset -side right
+    ttk::label $pane.hint -text {Click to select. Ctrl-click to add or remove. Drag or use arrows to rotate.} -wraplength 415
+    canvas $pane.projection -background #f8fafc -height 310 -width 540 -highlightthickness 1 -highlightbackground #c6cfda -takefocus 1
+    pack $pane.header $pane.hint -fill x -pady {0 3}
     pack $window.structure.projbox.projection -fill both -expand 1
     ttk::frame $window.structure.data
     ttk::label $window.structure.data.atomtitle -text {Atoms — select 2, 3 or 4 for geometry}
@@ -676,8 +775,16 @@ proc ::GX::MoleculeViewer::open {context} {
     bind $window.structure.top.conformer <<ComboboxSelected>> {::GX::MoleculeViewer::showFrame}
     bind $window.structure.top.style <<ComboboxSelected>> {if {$::GX::MoleculeViewer::librarySource ne {} && $::GX::MoleculeViewer::libraryViewport ne {}} {::GX::MoleculeViewer::guiRender}}
     bind $window.structure.data.atoms <<TreeviewSelect>> {::GX::MoleculeViewer::showAtom}
-    bind $window.structure.projbox.projection <Button-1> {::GX::MoleculeViewer::projectionClick %x %y}
-    bind $window.structure.projbox.projection <Configure> {::GX::MoleculeViewer::drawProjection}
+    set canvas $window.structure.projbox.projection
+    bind $canvas <ButtonPress-1> {::GX::MoleculeViewer::projectionPress %x %y %s}
+    bind $canvas <B1-Motion> {::GX::MoleculeViewer::projectionDrag %x %y}
+    bind $canvas <ButtonRelease-1> {::GX::MoleculeViewer::projectionRelease %x %y}
+    foreach {key delta} {Left {-18 0} Right {18 0} Up {0 -18} Down {0 18}} {
+        bind $canvas <$key> [list ::GX::MoleculeViewer::rotateProjection {*}$delta]
+    }
+    bind $canvas <Home> {::GX::MoleculeViewer::resetProjection}
+    bind $canvas <Configure> {::GX::MoleculeViewer::scheduleProjection}
+    bind $canvas <Destroy> {::GX::MoleculeViewer::closeProjection}
     ::GX::modulePublicApiActivate viewer.native_3d NATIVE_3D_VIEWER_API_v1
     ::GX::Native3D::subscribeInteraction ::GX::MoleculeViewer::pick
     if {$librarySource ne {}} {

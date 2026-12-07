@@ -1,0 +1,15 @@
+schema gxtxt.viewer_design.v1
+title {Electronic Component Preview}
+module_id preview.electronics_component
+provider_id component
+version 1.0.0
+geometry 1100x720
+target preview
+preview {dataset_contracts electronics.component.record view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {}
+components {
+    {id component_header type label parent toolbar properties {wraplength 880} layout {row 0 column 0 weight 1 sticky ew padding 8}}
+    {id component_content type panel parent canvas properties {} layout {row 0 column 0 weight 1 sticky nsew}}
+}

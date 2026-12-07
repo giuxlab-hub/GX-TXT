@@ -23,7 +23,7 @@ proc ::GX::configurationRuntimeBuild {tab} {
     grid $content.audit.open -row 0 -column 1 -sticky e -padx 4
     grid columnconfigure $content.audit 0 -weight 1
     grid $content.audit -row 0 -column 0 -sticky ew
-    foreach {name title row} {science {Scientific interpreters and solvers} 1 documents {Documents, images and media} 2 settings {Diagnostics and runtime settings} 3} {
+    foreach {name title row} {acquisition {Dataset Acquisition} 1 registry {Dataset Registry} 2 science {Scientific interpreters and solvers} 3 documents {Documents, images and media} 4 settings {Diagnostics and runtime settings} 5 resources {Computation resources} 6} {
         ttk::labelframe $content.$name -text $title -padding 8
         grid $content.$name -row $row -column 0 -sticky ew -padx 4 -pady 5
         grid columnconfigure $content.$name 0 -weight 1
@@ -38,7 +38,10 @@ proc ::GX::configurationRuntimeBuild {tab} {
 }
 proc ::GX::configurationRuntimeFieldCreate {content id field} {
     variable configurationRuntimeRows;variable configurationGuiEditors
-    if {$id in {runtime.python runtime.octave runtime.spice runtime.gmsh runtime.getdp runtime.mpi}} {set category science
+    if {[string match acquisition.* $id]} {set category acquisition
+    } elseif {$id eq {dataset.registry_cache_mib}} {set category registry
+    } elseif {[string match computation.* $id]} {set category resources
+    } elseif {$id in {runtime.python runtime.octave runtime.spice runtime.gmsh runtime.getdp runtime.mpi}} {set category science
     } elseif {[string match runtime.* $id]} {set category documents} else {set category settings}
     set parent $content.$category
     set widgetId [string map {. _ - _} $id]
@@ -58,6 +61,9 @@ proc ::GX::configurationRuntimeFieldCreate {content id field} {
         ttk::button $row.actions.detect -text Detect -command [list ::GX::configurationGuiDetect $tool]
         ttk::button $row.actions.test -text Test -command [list ::GX::configurationGuiTestTool $tool]
         pack $row.actions.detect $row.actions.test -side left -padx 2
+    } elseif {$id eq {dataset.registry_cache_mib}} {
+        ttk::label $row.actions.hint -text {0 disables cache}
+        pack $row.actions.hint -side left -padx 2
     } elseif {$id eq {diagnostics.stderr_log_directory}} {
         ttk::button $row.actions.browse -text Browse… -command [list ::GX::configurationGuiDiagnosticDirectory $id]
         pack $row.actions.browse -side left -padx 2

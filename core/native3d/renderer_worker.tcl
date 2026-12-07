@@ -10,17 +10,22 @@ while {[gets stdin line] >= 0} {
     if {[catch {
         set command [lindex $line 0]
         set args [lrange $line 1 end]
-        if {$readonly&&$command ni {capabilities frame_transport sketch_resources render graphics_probe focus_logical pick preset navcube_pick navcube_click navigate navigate_batch camera viewport scientific_axes projection export_png export_vector close}} {error {Read-only consultation worker rejects this operation}}
+        if {$readonly&&$command ni {capabilities frame_transport sketch_resources render graphics_probe focus_logical pick display_objects preset navcube_pick navcube_click navigate navigate_batch camera viewport scientific_axes projection export_png export_vector export_receipt close}} {error {Read-only consultation worker rejects this operation}}
         switch -- $command {
             capabilities {if {[llength $args]} {error "capabilities takes no arguments"};set result [::GX3DEViewer::capabilities]}
-            frame_transport {if {[llength $args] ni {1 2}} {error {frame_transport expects png|fast_png and optional current-frame destination}};set result [::GX3DEViewer::frame_transport {*}$args]}
+            frame_transport {if {[llength $args] ni {1 2}} {error {frame_transport expects png|fast_png with optional destination, or native_x11 with window ID}};set result [::GX3DEViewer::frame_transport {*}$args]}
             sketch_resources {if {[llength $args]!=3} {error {sketch_resources expects operation, changes and PNG}};set result [::GX3DEViewer::sketch_resources {*}$args]}
             projection {if {[llength $args] ni {1 2 4}} {error "projection expects operation, optional query argument or finite plane-fit request"};set result [::GX3DEViewer::projection {*}$args]}
             cad {if {[llength $args]!=3} {error "cad expects owner scope, action and request"};set result [::GX3DEViewer::cad {*}$args]}
             render {if {[llength $args] != 5} {error "render expects scene, PNG, width, height, stage"};set result [::GX3DEViewer::render {*}$args]}
+            validate_dataset_layer {
+                if {[llength $args] != 1} {error "validate_dataset_layer expects a prepared Dataset layer"}
+                set result [::GX3DEViewer::validate_dataset_layer [lindex $args 0]]
+            }
             graphics_probe {if {[llength $args] != 1} {error "graphics_probe expects policy"};set result [::GX3DEViewer::graphics_probe {*}$args]}
             focus_logical {if {[llength $args]!=2} {error "focus_logical expects reference PNG"};set result [::GX3DEViewer::focus_logical {*}$args]}
-            pick {if {[llength $args] ni {2 3}} {error "pick expects x,y and optional PNG"};set result [::GX3DEViewer::pick {*}$args]}
+            pick {set result [::GX3DEViewer::pick {*}$args]}
+            display_objects {set result [::GX3DEViewer::display_objects {*}$args]}
             texture_anchor {if {[llength $args]!=5} {error "texture_anchor expects x,y,verified PNG,width,height"};set result [::GX3DEViewer::texture_anchor {*}$args]}
             preset {if {[llength $args] != 5} {error "preset expects preset, layer, PNG, width, height"};set result [::GX3DEViewer::preset {*}$args]}
             presentation {if {[llength $args]!=3} {error "presentation expects layer fields PNG"};set result [::GX3DEViewer::presentation {*}$args]}
@@ -43,10 +48,20 @@ while {[gets stdin line] >= 0} {
             plane_update {if {[llength $args] != 3} {error "plane_update expects x, y, PNG"};set result [::GX3DEViewer::plane_update {*}$args]}
             plane_end {if {[llength $args] != 1} {error "plane_end expects accept"};set result [::GX3DEViewer::plane_end {*}$args]}
             export_vector {if {[llength $args]!=2} {error "export_vector expects path format"};set result [::GX3DEViewer::export_vector {*}$args]}
+            export_receipt {if {[llength $args]!=0} {error {export_receipt expects no arguments}};set result [::GX3DEViewer::export_receipt]}
             close {::GX3DEViewer::close;set result closed}
             default {error "Unknown renderer worker command"}
         }
-    } error]} {puts [list error $error]} else {puts [list ok $result]}
+    } error]} {set response [list error $error]} else {set response [list ok $result]}
+    # Keep nested values and multiline diagnostics exact in the existing
+    # one-physical-line Tcl-list reply, without evaluating their contents.
+    set wireWords {}
+    foreach word $response {
+        if {[regexp {[\r\n]} $word]} {
+            lappend wireWords [format {"%s"} [string map [list \\ \\\\ \" \\\" \n \\n \r \\r] $word]]
+        } else {lappend wireWords [list $word]}
+    }
+    puts [join $wireWords { }]
     flush stdout
     if {$command eq "close"} break
 }

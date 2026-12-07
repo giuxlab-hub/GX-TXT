@@ -41,8 +41,10 @@ namespace eval ::GX::ReplicateWorkspace {}
 }}
 ::GX::nativeWorkspaceShapeRegister replicate_workspace {record {
     format text request {named replicate_request} hidden {map bool} result {named replicate_result} result_resource {resource {named resource_metadata}}
-    published_dataset text plot_ref {record {graph_id text variant_id text}} visibility_initialized bool
-    view_axes {array {record {panel_id text axis text limits {array real} plot_rect {array real} scale text direction text aspect text
+    appearance {record {x_grid text y_grid text grid_color text background text x_direction text y_direction text legend_placement text consensus_color text consensus_style text consensus_width real}}
+    draft_inputs {record {analysis_id text method text design text grid_points text frame text x_unit text y_unit text verified bool}}
+    published_dataset text plot_ref {record {module_id text graph_id text variant_id text plot_id text}} visibility_initialized bool
+    view_axes {array {record {panel_id text axis text limits {array real} requested_limits {array real} plot_rect {array real} scale text direction text aspect text
         ticks {array {record {value real display_value real label text device real}}}}}}
 }}
 proc ::GX::ReplicateWorkspace::encode {payload} {tailcall ::GX::nativeWorkspaceShapePayloadEncode [dict get $::GX::WorkspaceScientificCodec::shapes replicate_workspace] $payload}

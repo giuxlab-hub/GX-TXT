@@ -50,7 +50,11 @@ proc ::GX::datasetDigitizerPreviewProcessedSelect {token widget} {
         if {$image ni [dict get $record processed_candidates]} {error {Image is not a verified geometry-preserving derivative}}
         dict set configuration processed_image [dict create dataset_id $image identity [curveSourceDatasetIdentity $::GX::currentSession $image]]
     }
-    _datasetFrameworkMetadataUpdate $::GX::currentSession $id [dict create dataset_preview $configuration]
+    if {[_datasetLockRead $::GX::currentSession $id] ne {}} {
+        _datasetLockPreviewPreference $id $configuration
+    } else {
+        _datasetFrameworkMetadataUpdate $::GX::currentSession $id [dict create dataset_preview $configuration]
+    }
     datasetPreviewRender
 }
 proc ::GX::datasetDigitizerPreviewAlignedLineage {candidate source} {
@@ -192,8 +196,11 @@ proc ::GX::_datasetDigitizerPreviewVisibilityMerge {hidden curveVariable represe
 }
 proc ::GX::_datasetDigitizerPreviewVisibilityStore {id source curveVariable represented visible} {
     if {$source eq {} || $source ne [datasetPreviewCacheSource $id]} {error {Preview source changed; saved visibility was not updated.}}
-    set metadata [datasetPrivateMetadataRead $::GX::currentSession $id]
-    set saved [datasetPublicationV2DictDefault $metadata _gxtxt.framework.dataset_preview {}]
+    set saved [_datasetLockPreviewPreference $id]
+    if {$saved eq {}} {
+        set metadata [datasetPrivateMetadataRead $::GX::currentSession $id]
+        set saved [datasetPublicationV2DictDefault $metadata _gxtxt.framework.dataset_preview {}]
+    }
     if {$saved ne {} && (![dict exists $saved version] || [dict get $saved version]!=1)} {error {Saved Preview configuration is unsupported; visibility was not updated.}}
     set hidden [_datasetDigitizerPreviewVisibilityRead $saved $curveVariable]
     set hidden [_datasetDigitizerPreviewVisibilityMerge $hidden $curveVariable $represented $visible]
@@ -201,7 +208,11 @@ proc ::GX::_datasetDigitizerPreviewVisibilityStore {id source curveVariable repr
     if {[string bytelength $preference]>1048576} {error {Saved curve visibility exceeds its supported limits.}}
     dict set saved version 1
     dict set saved retained_visibility $preference
-    _datasetFrameworkMetadataUpdate $::GX::currentSession $id [dict create dataset_preview $saved]
+    if {[_datasetLockRead $::GX::currentSession $id] ne {}} {
+        _datasetLockPreviewPreference $id $saved
+    } else {
+        _datasetFrameworkMetadataUpdate $::GX::currentSession $id [dict create dataset_preview $saved]
+    }
     return $hidden
 }
 proc ::GX::_datasetDigitizerPreviewVisibilityCurrent {record} {

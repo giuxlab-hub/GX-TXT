@@ -109,3 +109,5 @@ Managed Python Project strict preflight now checks every admitted manifest sourc
 before executing the frozen entrypoint. The explicit `import_policy=continue`
 override retains its previous meaning and records the full audit report. Single
 Script preflight remains compatible.
+
+Duplicate-import Preview status joins the original parser statements as human-readable text. It does not render Tcl list escapes or modify the parser, no-op detection, preview source identity guard or Apply/Undo semantics.

@@ -1,0 +1,1303 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "renderPreview",
+      "provider_version": "0.1.3",
+      "decision": "HOST_ONLY",
+      "reason": "Takes a raw caller directory and asks Plot Dataset v4 to materialize transient 2D artifacts there. The exact host filesystem destination is not a managed worker output resource; its inert mathematical state/computed arrays remain separate data interfaces.",
+      "owner_symbol": "::GX::MathematicsExplorer::renderPreview",
+      "owner_signature": "state computed directory",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 205,
+        "end_line": 211,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+        "body_sha256": "8034c92832333a27ce0cfb20cc915580a1048ae76e77490500dc7262161afe96"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "initialState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::initialState",
+      "owner_signature": "",
+      "reason": "Preserved existing metadata adapter body; original owner returns bounded state defaults without evaluation.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 17,
+        "end_line": 24,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "9162c7ae1d55bd003199beec8125261c9b203bbe1fa6842d538d12d0f0502e78",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "initialState",
+        "arguments": [],
+        "result_contract": "Typed inert public owner metadata; no GUI/scientific operation",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 20,
+          "end_line": 41,
+          "symbol": "_metadata",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "9d427ce64d7c7a589a91f31aec7f429ac0cdf08a26cc762febea8a35fd56ecd6"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "initialState",
+          "arguments": [],
+          "result_contract": "Typed inert public owner metadata; no GUI/scientific operation",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 20,
+            "end_line": 41,
+            "symbol": "_metadata",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "9d427ce64d7c7a589a91f31aec7f429ac0cdf08a26cc762febea8a35fd56ecd6"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "9162c7ae1d55bd003199beec8125261c9b203bbe1fa6842d538d12d0f0502e78",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "presets",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::presets",
+      "owner_signature": "",
+      "reason": "Preserved existing metadata adapter body; original owner returns inert named formula strings.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 25,
+        "end_line": 29,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "f8857575c1cd35d68ce412eb41b0a3b07957c360917c30fcf434013c58ee8140",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "presets",
+        "arguments": [],
+        "result_contract": "Typed inert public owner metadata; no GUI/scientific operation",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 20,
+          "end_line": 41,
+          "symbol": "_metadata",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "9d427ce64d7c7a589a91f31aec7f429ac0cdf08a26cc762febea8a35fd56ecd6"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "presets",
+          "arguments": [],
+          "result_contract": "Typed inert public owner metadata; no GUI/scientific operation",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 20,
+            "end_line": 41,
+            "symbol": "_metadata",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "9d427ce64d7c7a589a91f31aec7f429ac0cdf08a26cc762febea8a35fd56ecd6"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "f8857575c1cd35d68ce412eb41b0a3b07957c360917c30fcf434013c58ee8140",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "validateState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::validateState",
+      "owner_signature": "state",
+      "reason": "Existing source validates finite domain, sample/slot/grammar/unit declarations; existing registered provider codec owns nested state kinds.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 30,
+        "end_line": 75,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "c5dd8b9f1d36c0a26f495cb5441fc83328f17ea2a9e149ddb308d9f657857d14",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "validateState",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "validateState",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "c5dd8b9f1d36c0a26f495cb5441fc83328f17ea2a9e149ddb308d9f657857d14",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "evaluateExpression",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::evaluateExpression",
+      "owner_signature": "expression x parameters units outputUnit",
+      "reason": "Explicit finite x vector, parameter/unit maps and formula delegate unchanged Numeric owner after existing activateNumerics capability/runtime checks. Existing Numeric typed result adapter owns values and dimensional response.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 94,
+        "end_line": 102,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "dea36918a08208a326b54996e55a943bc227b1239c95c67d68a4a2d312460636",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "evaluateExpression",
+        "arguments": [
+          {
+            "name": "expression",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "x",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "parameters",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "units",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "outputUnit",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "evaluateExpression",
+          "arguments": [
+            {
+              "name": "expression",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "x",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "parameters",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "units",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "outputUnit",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "dea36918a08208a326b54996e55a943bc227b1239c95c67d68a4a2d312460636",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "analyzeFirst",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::analyzeFirst",
+      "owner_signature": "state mode",
+      "reason": "Original state/mode guards and Numeric roots/intersection/extrema analysis remain authoritative; exact resultTypes feed existing Numeric transport.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 103,
+        "end_line": 121,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "b0a1cb22a7025975c537c3f3d8413063f1c832184f3a5459aeeeb601269db0c5",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "analyzeFirst",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "mode",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "analyzeFirst",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "mode",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "b0a1cb22a7025975c537c3f3d8413063f1c832184f3a5459aeeeb601269db0c5",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "calculate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::calculate",
+      "owner_signature": "state",
+      "reason": "Original Numeric grid/evaluation/differentiation and Unit Registry conversions produce all values. Adapter retains raw immutable owner result plus existing typed source graph and execution/Session token; visible values are typed transport copies.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 163,
+        "end_line": 197,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "5261581b17ea20be65bd50810324f52adc6714d3ade23145e4046c8706c5e9d0",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "calculate",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "calculate",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "5261581b17ea20be65bd50810324f52adc6714d3ade23145e4046c8706c5e9d0",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "integralOfFirst",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::integralOfFirst",
+      "owner_signature": "result",
+      "reason": "Takes only retained calculate token; delegates original Numeric integrate call over those immutable owner outputs, preserving scalar contract and caller-held axis/function units.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 198,
+        "end_line": 204,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "f03d9f1527139dc08fd752ea9b92322a1b23c5c4fcb12b2bce717c55d6dce0d4",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "integralOfFirst",
+        "arguments": [
+          {
+            "name": "computed_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "integralOfFirst",
+          "arguments": [
+            {
+              "name": "computed_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "f03d9f1527139dc08fd752ea9b92322a1b23c5c4fcb12b2bce717c55d6dce0d4",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "sessionToken",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::sessionToken",
+      "owner_signature": "",
+      "reason": "Returns original canonical Session lifetime token without accepting caller context.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 212,
+        "end_line": 215,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "cf9877c9d4adaef66e28f6ed924d1aaedf042a17aa41aee9e088c48b920b80cf",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "sessionToken",
+        "arguments": [],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "sessionToken",
+          "arguments": [],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "cf9877c9d4adaef66e28f6ed924d1aaedf042a17aa41aee9e088c48b920b80cf",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "readDocument",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::readDocument",
+      "owner_signature": "id sessionToken {receiptName {}}",
+      "reason": "Uses original source owner and fixed generated internal receipt variable, never caller Tcl variable names. Returns provider-coded state and execution-owned full source revision receipt; original owner/format/Session checks apply.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 237,
+        "end_line": 247,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "d388ef5added8fa344b377f9839507d577c1e97dbf085368694a40d2c15256a6",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "readDocument",
+        "arguments": [
+          {
+            "name": "id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "sessionToken",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "readDocument",
+          "arguments": [
+            {
+              "name": "id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "sessionToken",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "d388ef5added8fa344b377f9839507d577c1e97dbf085368694a40d2c15256a6",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "listDocuments",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::listDocuments",
+      "owner_signature": "",
+      "reason": "Existing provider query returns bounded canonical summaries projected to inert identities/revisions without source bodies or filesystem paths.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 248,
+        "end_line": 250,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "7b110719d95e09e84578c831e3f89cdd1cc18e2bed8f08c5261b2f31410ba48e",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "listDocuments",
+        "arguments": [],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "listDocuments",
+          "arguments": [],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "7b110719d95e09e84578c831e3f89cdd1cc18e2bed8f08c5261b2f31410ba48e",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "saveWorkspace",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::saveWorkspace",
+      "owner_signature": "state expected sessionToken {name {}}",
+      "reason": "Actual held source receipt and pre-save generation/revision/SHA are checked; original provider saves typed state and performs canonical CAS. Adapter re-reads actual durable owner state before returning a fresh opaque receipt.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 220,
+        "end_line": 236,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "35b300750b49e3681355975b189686df2bff96ba356c0461e507aae8840520fb",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "saveWorkspace",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "expected_receipt_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "sessionToken",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "name",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": false
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "saveWorkspace",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "expected_receipt_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "sessionToken",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "name",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": false
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "35b300750b49e3681355975b189686df2bff96ba356c0461e507aae8840520fb",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "saveDocument",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::saveDocument",
+      "owner_signature": "state currentId sessionToken {expected {}}",
+      "reason": "Original currentId/held receipt/Session contract is preserved; held source receipt is execution-owned, raw caller dictionaries cannot supply expected authority. Returns original stable ID after source re-read.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 216,
+        "end_line": 219,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "f16b5a03a5446929abf143cdf85fc71f3fa394b6738340f0bbf1b0a84fb8a7c8",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "saveDocument",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "currentId",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "sessionToken",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "expected_receipt_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": false
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "saveDocument",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "currentId",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "sessionToken",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "expected_receipt_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": false
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "f16b5a03a5446929abf143cdf85fc71f3fa394b6738340f0bbf1b0a84fb8a7c8",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "publishComputed",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::publishComputed",
+      "owner_signature": "state computed documentId sessionToken outputId",
+      "reason": "Requires immutable calculate token and current held canonical Document receipt. Existing provider codec/native typed_equivalent compare model meaning; actual owner-read payload includes its own workspace_metadata for unchanged original equality guard. Exact source stamps checked before/after; unchanged create-only canonical publisher owns producer/units/values.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 251,
+        "end_line": 299,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "60d96e728e1cf7ca61bab27f81621989656abacae89dc8e5e221b5a4cfede7b7",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "publishComputed",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "computed_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "document_receipt_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "sessionToken",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "outputId",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "publishComputed",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "computed_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "document_receipt_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "sessionToken",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "outputId",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "60d96e728e1cf7ca61bab27f81621989656abacae89dc8e5e221b5a4cfede7b7",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "publishGraph",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::publishGraph",
+      "owner_signature": "state computed documentId token datasetId",
+      "reason": "Same immutable-calculation/canonical-source guards, then unchanged publishGraph creates canonical Dataset, actual Plot-v4 graph and native rendered artifact. Adapter returns Dataset/Plot identities and persists manifest. Original owner explicitly preserves already committed Dataset if graph stage fails.",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 142,
+        "end_line": 162,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "body_sha256": "1fa8cfacfe7a704ca5a8754a64912f4834f8830254ac9a5c2be553b22911406b",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "publishGraph",
+        "arguments": [
+          {
+            "name": "state",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "computed_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "document_receipt_id",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "sessionToken",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          },
+          {
+            "name": "datasetId",
+            "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "line": 156,
+          "end_line": 226,
+          "symbol": "invoke",
+          "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+          "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "MATHEMATICS_EXPLORER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.mathematics_explorer",
+          "operation": "publishGraph",
+          "arguments": [
+            {
+              "name": "state",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "computed_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "document_receipt_id",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "sessionToken",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            },
+            {
+              "name": "datasetId",
+              "kind": "closed mathematical state, execution-owned result/receipt, or explicit scalar",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual shared Numeric values/units or canonical Workspace/Plot identities. calculate returns immutable execution-owned computed_id; read/saveWorkspace returns opaque receipt_id. Updates/publication require that held receipt, exact Session and unchanged canonical model/revision. No caller-computed publication arrays, Tcl variable/callback or host path.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+            "line": 156,
+            "end_line": 226,
+            "symbol": "invoke",
+            "sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+            "body_sha256": "ec6d2673934ef0da3a467916c786507c16325d221b85dbeb027c8bd30301649a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/math_explorer/repaired04/RESULT.json",
+        "receipt_sha256": "dda3bfb1bd883305b41f17939a9fd4e52ca422e8a717978a4d5d1a72cb2b8dcb",
+        "tested_owner_sha256": "358ef2b07e1320bdd2cb3cd83914e25784c136fea9faa574aef3072255dcf757",
+        "tested_owner_body_sha256": "1fa8cfacfe7a704ca5a8754a64912f4834f8830254ac9a5c2be553b22911406b",
+        "tested_binding_sha256": "0349fd413d6dfab22c1dec55564426e9b4834a124400f9970c402076ad41a7e5",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "finiteNumber",
+      "owner_symbol": "::GX::MathematicsExplorer::finiteNumber",
+      "owner_signature": "value label",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "line": 7,
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d",
+        "body_sha256": "9b510b6d6234b186ba027235c98d8aefe7962ccc68755c008b9e759189b8890b"
+      },
+      "body_sha256": "9b510b6d6234b186ba027235c98d8aefe7962ccc68755c008b9e759189b8890b",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Only validates strict finite Tcl double and returns double; rejects NaN/Inf and arbitrary strings. No host authority, paths or state mutation. New source-only adapter calls this exact original owner; it implements transport annotations/bounds only. Normal existing modulePublicApiActivate; original scalar owner, no Numeric computation duplication.",
+      "raw_contract_scope": "required value,label strings; original finite Tcl double or unchanged owner error",
+      "guarded_public_alternative": {
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.mathematics_explorer",
+        "operation": "finiteNumber",
+        "binding_source": {
+          "path": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+          "sha256": "e7870f709054ce8260b701d17ad6cf2f14955b019b5fc095391f2f055dbab8a6"
+        },
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Documented value domain and explicit transport caps only; broader arbitrary Tcl values or other API operations are not aliases."
+      },
+      "retained_baseline": {
+        "path": "security/NONEXPOSED_PUBLIC_APIS.json",
+        "pointer": "/operations/2168",
+        "sha256": "4099f8d9182fd7acb670c787231c5f77b86c58461c456f4b5b3dbb46cc10c130",
+        "scope": "Retained precise semantic reason reassessed against exact current body/source. Prior runtime is historical, not rerun/current credit."
+      },
+      "runtime_qualification": "NOT_RUN_NEW_SOURCE_ONLY; historical original-owner assessment is not a new adapter test or independent acceptance. Normal source/activation and separate Bridge review/check gates required."
+    },
+    {
+      "api_id": "MATHEMATICS_EXPLORER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.mathematics_explorer",
+      "operation": "nativeModel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::MathematicsExplorer::nativeModel",
+      "owner_signature": "state computed",
+      "source": {
+        "path": "plugins/modules/viewer.mathematics_explorer/lib/science.tcl",
+        "sha256": "ee1f54df61ce75a9efcc7ae2b763e409d4ae4061712154180ca229c13fd4a07d"
+      },
+      "raw_contract_scope": "Complete original supplied Tcl values/defaults/result/error. The owner alone supplies operation semantics; unknown metadata remains opaque data. No process, file, renderer, scientific producer or GUI work is added.",
+      "typed_projection_scope": "Existing public Struct/Cell/scalars, or complete opaque TclValue Unicode code units; structured results use whole TclValue without guessing shape. Input16MiB/depth64/100000nodes and output48MiB hexadecimal catch budget are transport limits, not a scientific replacement domain.",
+      "guarded_public_alternative": {
+        "binding_source": "plugins/modules/viewer.mathematics_explorer/api/script_bridge_binding.py",
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Complete Tcl lexeme and original owner semantics within shared transport resources; no claim of recovered high-level types or unbounded transport."
+      },
+      "documentation_ref": "docs/api/P006_SUPPLIED_VALUE_BINDINGS.md",
+      "runtime_qualification": "Focused author checks recorded separately; independent Bridge acceptance remains separate."
+    }
+  ]
+}

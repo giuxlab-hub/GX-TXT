@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:laplace-pulse-request:v1",
+  "title": "Declared finite rectangular pulse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["amplitude", "signal_unit", "duration_s", "title"],
+  "properties": {
+    "amplitude": {"$ref": "#/$defs/binary64"},
+    "signal_unit": {"type": "string", "minLength": 1, "maxLength": 128},
+    "duration_s": {"$ref": "#/$defs/binary64"},
+    "title": {"type": "string", "minLength": 1, "maxLength": 256}
+  },
+  "$defs": {
+    "binary64": {
+      "allOf": [
+        {"$ref": "urn:gxtxt:p012:scalar-value:v1"},
+        {"properties": {"kind": {"const": "binary64"}}}
+      ]
+    }
+  }
+}

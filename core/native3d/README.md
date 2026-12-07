@@ -15,6 +15,33 @@ The engine-wide graphics policy is described in
 `docs/api/NATIVE_3D_GRAPHICS_POLICY_v1.md`. It is inherited by targets and
 does not alter Session scientific state.
 
+## Native PDF export receipt
+
+`gx3de_target_write_vector` requires a completed frame on the original target
+owner thread. Supported single-viewport PolyData scenes emit original
+GPU-transformed point, line and triangle primitives through GL2PS. The result
+is a hybrid PDF with original raster or stock vector annotations; it is not
+advertised as a fully vector frame or identical fragment lighting. Every
+visible scientific prop must be accounted for. Unsupported scenes use the
+complete native frame. Perspective scenes with nonuniform interpolated colours
+retain raster output because PDF device-space interpolation would change the
+original GPU colour meaning. SVG retains its existing complete-frame output.
+Supported capture failures refuse atomically instead of hiding a failed
+capture behind raster fallback. Temporary export mappers are restored before
+the original target is used again.
+
+The additive `gx3de_target_export_receipt` getter reads bounded UTF-8 JSON for
+the last successful export on the same owner thread. Capacity zero reports
+the required size including the terminating NUL. The receipt records the
+requested format, actual hybrid/raster class, scientific geometry class,
+annotation and colour qualifications, frame dimensions, captured counts,
+fallback reason and original frame/output SHA-256 digests. It grants no path,
+publication, mathematical or raw Script authority. A failed export does not
+replace the previous successful receipt. The original export path-return
+contracts are unchanged. A saved Plot Graph binds this receipt to its sidecar
+through the existing atomic publication owner; detached exports have no such
+Graph-bundle claim.
+
 `libgx3de` is the existing C++17 Native 3D engine with a plain, size-tagged C
 ABI in `include/native_3d_engine_api_v1.h`. This dev-032 continuation adds a
 VTK/OpenGL presentation layer to the validated non-rendering CORE. It does not

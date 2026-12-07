@@ -15,6 +15,7 @@ proc ::GX::ScientificWorksheet::Charts::attach {w area tab} {
     set state($w,serial) 0;set state($w,token) [::GX::interactiveDocumentSessionToken]
     set state($w,areaActive) 0
     set state($w,areaReady) 0
+    set state($w,requiredArea) 280
     set state($w,selectedError) {}
     $w.menu.insert add command -label {Native chart from selection} -command [list [namespace current]::safe $w add]
     $w.menu.view add command -label {Chart properties} -command [list $w.body.inspector.tabs select $tab]
@@ -102,7 +103,7 @@ proc ::GX::ScientificWorksheet::Charts::select {w id {object chart}} {
 }
 proc ::GX::ScientificWorksheet::Charts::inspect {w} {
     variable edit;variable state;set d [selected $w]
-    set id [dict get $d id];set state($w,selectedError) [expr {[info exists state($w,error,$id)]?$state($w,error,$id):{}}]
+    set id [dict get $d id];set state($w,selectedError) [displayError $w $id]
     foreach field {id title x_column y_columns right_columns first last kind panels annotation} {set edit($w,$field) [get $d $field {}]}
     foreach {field fallback} {color auto line_width 1.5 marker none} {set edit($w,$field) [get [get $d style {}] $field $fallback]}
     foreach {prefix axis} {x x y y_left} {foreach field {min max scale} {set edit($w,${prefix}_$field) [get [get [get $d axes {}] $axis {}] $field [expr {$field eq {scale}?{linear}:{}}]]}}
@@ -176,12 +177,72 @@ proc ::GX::ScientificWorksheet::Charts::annotations {descriptor bounds} {
     lassign $bounds xl yl xh yh
     return [list [dict create type text axis left label $text x [expr {$xl+.08*($xh-$xl)}] y [expr {$yh-.12*($yh-$yl)}]]]
 }
+proc ::GX::ScientificWorksheet::Charts::displayError {w id} {
+    variable state
+    foreach kind {error renderError} {
+        if {[info exists state($w,$kind,$id)]} {return $state($w,$kind,$id)}
+    }
+    return {}
+}
+proc ::GX::ScientificWorksheet::Charts::renderStatus {w id message} {
+    variable state
+    if {![info exists state($w,frames)] || ![dict exists [descriptors $w] $id]} return
+    set f [dict get $state($w,frames) $id]
+    if {![winfo exists $f]} return
+    set d [dict get [descriptors $w] $id]
+    if {$message ne {}} {
+        set state($w,renderError,$id) "Chart render unavailable: $message"
+        if {![info exists state($w,error,$id)]} {$f.header configure -text "[dict get $d title] · Render unavailable"}
+    } else {
+        catch {unset state($w,renderError,$id)}
+        if {![info exists state($w,error,$id)]} {$f.header configure -text [dict get $d title]}
+    }
+    if {$state($w,selected) eq $id} {
+        set state($w,selectedError) [displayError $w $id]
+        if {$message ne {}} {ui status $w $state($w,selectedError)} elseif {$state($w,selectedError) eq {}} {ui status $w {Native chart rendered}}
+    }
+}
+# Conservative initial viewport allowance for the existing vertical legend.
+# This is a geometry hint only; the native owner still measures the legend
+# and rejects any insufficient viewport. No legend item or data is removed.
+proc ::GX::ScientificWorksheet::Charts::minimumFrameHeight {descriptor} {
+    set n [llength [dict get $descriptor y_columns]]
+    if {[get $descriptor panels overlay] eq {separate}} {return [expr {max(220,130*$n+60)}]}
+    if {$n>=4 && [get $descriptor legend inside] in {inside left right}} {return [expr {280+32*($n-4)}]}
+    return 220
+}
+proc ::GX::ScientificWorksheet::Charts::areaRequirement {charts} {
+    set required 280
+    dict for {id d} $charts {
+        if {[get $d panels overlay] eq {separate}} {
+            set required [expr {max($required,130*[llength [dict get $d y_columns]]+100)}]
+        } elseif {[minimumFrameHeight $d]>220} {
+            set required [expr {max($required,[minimumFrameHeight $d]+45)}]
+        }
+    }
+    return $required
+}
+proc ::GX::ScientificWorksheet::Charts::invalidate {w} {
+    variable state
+    array unset state $w,rendered,*
+}
 proc ::GX::ScientificWorksheet::Charts::refresh {w} {
     variable state
     if {![info exists state($w,area)] || ![winfo exists $state($w,area)]} return
     set charts [descriptors $w];set area $state($w,area);set book [ui book $w]
+    set required [areaRequirement $charts]
+    if {$required>$state($w,requiredArea)} {set state($w,areaReady) 0}
+    set state($w,requiredArea) $required
+    # Automatic charts depend on the complete scientific workbook (including
+    # cross-sheet references), and on their own exact descriptor. Manual
+    # calculation retains the previous conservative refresh behavior.
+    if {[dict get $book options calculation_mode] eq "automatic"} {
+        set scientificStamp [model _calculationSnapshot $book]
+    } else {
+        set scientificStamp [list manual [dict get $book revision] [model activeSheet $book]]
+    }
     set choice $state($w,tab).scroller.content.choice;$choice configure -values [dict keys $charts]
-    foreach id [dict keys $state($w,frames)] {if {![dict exists $charts $id]} {set f [dict get $state($w,frames) $id];::GX::PlotDatasetAPIv4::widgetDestroy $f.plot;::destroy $f;dict unset state($w,frames) $id;catch {unset state($w,rendered,$id)}}}
+    foreach id [dict keys $state($w,frames)] {if {![dict exists $charts $id]} {set f [dict get $state($w,frames) $id];::GX::PlotDatasetAPIv4::widgetDestroy $f.plot;::destroy $f;dict unset state($w,frames) $id;catch {unset state($w,rendered,$id)};catch {unset state($w,error,$id)};catch {unset state($w,renderError,$id)}}}
     dict for {id d} $charts {
         if {![dict exists $state($w,frames) $id]} {
             set f $area.c[incr state($w,serial)];ttk::frame $f -borderwidth 2 -relief ridge
@@ -195,13 +256,18 @@ proc ::GX::ScientificWorksheet::Charts::refresh {w} {
             bind $f.grip <ButtonRelease-1> [list [namespace current]::finish $w]
             dict set state($w,frames) $id $f
         }
-        set f [dict get $state($w,frames) $id];$f.header configure -text [dict get $d title]
-        set stamp [list [dict get $book revision] [dict get $d revision] [model activeSheet $book]]
-        if {[info exists state($w,rendered,$id)] && $state($w,rendered,$id) eq $stamp} continue
+        set f [dict get $state($w,frames) $id]
+        set title [dict get $d title]
+        if {[info exists state($w,renderError,$id)]} {append title { · Render unavailable}}
+        if {[info exists state($w,error,$id)]} {append title { · Source unavailable}}
+        $f.header configure -text $title
+        set stamp [list $scientificStamp $d]
+        if {[info exists state($w,rendered,$id)] && $state($w,rendered,$id) eq $stamp && ![info exists state($w,error,$id)]} continue
         if {[catch {
             guard $w;set native [presentation $book $d]
             if {[winfo exists $f.plot]} {::GX::PlotDatasetAPIv4::widgetConfigure $f.plot $native {prepared_model 1}} else {
                 ::GX::PlotDatasetAPIv4::widgetCreate $f.plot $native {prepared_model 1};pack $f.plot -fill both -expand 1
+                bind $f.plot <<NativePlotDrawStatusChanged>> [list [namespace current]::renderStatus $w $id %d]
                 bind $f.plot <ButtonPress-1> [list [namespace current]::hit $w $id %x %y]
                 foreach event {<Button-4> <Button-5> <MouseWheel> <ButtonRelease-2>} {bind $f.plot $event +[list [namespace current]::queueView $w $id 0]}
                 bind $f.plot <Double-Button-1> +[list [namespace current]::queueView $w $id 1]
@@ -209,7 +275,8 @@ proc ::GX::ScientificWorksheet::Charts::refresh {w} {
             set state($w,view_frame,$id) [viewFrame $d $native]
             if {[get $d view_state {}] ne {} && [get $d view_frame {}] eq $state($w,view_frame,$id)} {::GX::PlotDatasetAPIv4::widgetView $f.plot restore [dict get $d view_state]}
             catch {unset state($w,error,$id)}
-            if {$state($w,selected) eq $id} {set state($w,selectedError) {}}
+            if {$state($w,selected) eq $id} {set state($w,selectedError) [displayError $w $id]}
+            if {![info exists state($w,renderError,$id)]} {$f.header configure -text [dict get $d title]}
             set state($w,rendered,$id) $stamp
         } message]} {
             set state($w,error,$id) "Chart source is unavailable: $message. The last valid representation is retained."
@@ -220,7 +287,7 @@ proc ::GX::ScientificWorksheet::Charts::refresh {w} {
     }
     if {$state($w,selected) eq {} && [dict size $charts]} {set state($w,selected) [lindex [dict keys $charts] 0];inspect $w}
     if {![dict size $charts]} {set state($w,selected) {}}
-    if {[dict size $charts] && !$state($w,areaActive)} {set state($w,areaActive) 1;after idle [list [namespace current]::ensureArea $w]}
+    if {[dict size $charts] && !$state($w,areaActive)} {set state($w,areaActive) 1;set state($w,areaReady) 0}
     if {![dict size $charts]} {set state($w,areaActive) 0;set state($w,areaReady) 0}
     layout $w
 }
@@ -231,10 +298,7 @@ proc ::GX::ScientificWorksheet::Charts::ensureArea {w} {
     set total [winfo height $w.body.main]
     if {$total<=420} return
     set state($w,areaReady) 1
-    set required 280
-    dict for {id d} [descriptors $w] {
-        if {[get $d panels overlay] eq {separate}} {set required [expr {max($required,130*[llength [dict get $d y_columns]]+100)}]}
-    }
+    set required [areaRequirement [descriptors $w]]
     set required [expr {min($required,$total-160)}]
     if {[winfo height $state($w,area)]<$required-20} {$w.body.main sashpos 0 [expr {$total-$required}]}
     layout $w
@@ -243,7 +307,7 @@ proc ::GX::ScientificWorksheet::Charts::layout {w} {
     variable state;if {![info exists state($w,area)] || ![winfo exists $state($w,area)]} return
     set area $state($w,area);set width [winfo width $area];set height [winfo height $area]
     if {$state($w,areaActive) && !$state($w,areaReady) && ![info exists state($w,areaPending)] && [winfo height $w.body.main]>420} {set state($w,areaPending) [after idle [list [namespace current]::ensureArea $w]]}
-    dict for {id f} $state($w,frames) {if {![dict exists [descriptors $w] $id]} continue;set d [dict get [descriptors $w] $id];set minimum [expr {[get $d panels overlay] eq {separate}?max(220,130*[llength [dict get $d y_columns]]+60):220}];lassign [dict get $d geometry] x y sw sh;place $f -x [expr {round($x*$width)}] -y [expr {round($y*$height)}] -width [expr {max(250,round($sw*$width))}] -height [expr {max($minimum,round($sh*$height))}]}
+    dict for {id f} $state($w,frames) {if {![dict exists [descriptors $w] $id]} continue;set d [dict get [descriptors $w] $id];set minimum [minimumFrameHeight $d];lassign [dict get $d geometry] x y sw sh;place $f -x [expr {round($x*$width)}] -y [expr {round($y*$height)}] -width [expr {max(250,round($sw*$width))}] -height [expr {max($minimum,round($sh*$height))}]}
 }
 proc ::GX::ScientificWorksheet::Charts::begin {w id operation x y} {
     variable state;select $w $id

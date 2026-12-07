@@ -1,10 +1,15 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_design_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Declarative design-time facade of Viewer GUI Host. Rendering, command,
 # field, Dataset, native and scientific state retain their public owners.
 namespace eval ::GX::ViewerGui {variable manifests {};variable shells {};variable instances {};variable values;variable serial 0;variable traces {}}
 proc ::GX::_viewerGuiGeometryObserved window {
     if {![dict exists $::GX::ViewerGui::instances $window] || ![winfo exists $window]} return
     catch {dict unset ::GX::ViewerGui::instances $window resize_timer}
+    if {[dict exists $::GX::ViewerGui::instances $window documents_minimum_base]} {
+        _viewerDocumentsMinimumSize $window
+    }
     set geometry [lindex [split [wm geometry $window] +] 0]
     if {[datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] workspace_geometry_pending 0]} {
         # Mapping settles the requested saved size. Only this presentation
@@ -80,7 +85,7 @@ proc ::GX::viewerGuiComponentCapabilities {} {
     set result [uiFieldComponentCapabilities]
     foreach {type label api properties} {
         api_catalog {Installed API Catalog} API_CATALOG_SERVICE_API_v1 {title string language choice surface choice query string api_filter string provider_filter string presentation choice enabled boolean}
-        library_browser {Scientific Library Browser page} SCIENTIFIC_LIBRARY_MANAGER_API_v1 {page choice group identifier scope dictionary}
+        library_browser {Scientific Library Browser page} SCIENTIFIC_LIBRARY_MANAGER_API_v1 {page choice group identifier scope dictionary resizable_lists list}
         command_toolbar {Responsive command toolbar} CONFIGURATION_API_v1 {actions list}
         native2d {Native2D scientific viewport} NATIVE2D_VIEWPORT_HOST_v1 {title string diagram_catalog choice document_slot identifier source_kind choice}
         plot {Native Plot Dataset v4 host} PLOT_DATASET_API_v4 {title string spec dictionary empty_style choice}
@@ -93,14 +98,26 @@ proc ::GX::viewerGuiComponentCapabilities {} {
     } {dict set result $type [dict create label $label api_id $api api_version [expr {$type eq {plot} ? 4 : 1}] owner core/tcl/viewer_gui_host_api_v1.tcl properties $properties events [expr {$type in {native2d plot} ? {selection view_changed} : {invoke}}] status AVAILABLE]}
     dict set result api_catalog owner core/tcl/api_catalog_service_v1.tcl
     dict set result document default_properties {kind code mode read_only title Document}
+    foreach {property datatype} {canvas_width number canvas_height number canvas_background list canvas_controls boolean} {dict set result native2d properties $property $datatype}
+    dict set result native2d canvas_mode [dict create source_kind canvas label Canvas native_owner NATIVE2D_API_v1 multiple_instances 1]
+    dict set result native2d label {Native2D viewport / Multilayer Canvas}
     dict set result library_browser owner core/tcl/scientific_library_browser_v1.tcl
     dict set result library_browser events {view_changed}
     dict set result library_browser default_properties {page records group libraries}
     dict set result library_browser scope_contract [dict create type dictionary dimensions {library_types record_types library_ids provider_ids source_ids} max_ids_per_dimension 64 max_utf8_json_bytes 32768 semantics {OR within each dimension; AND across dimensions; shared by every page in the group; absent or empty is unfiltered}]
+    dict set result library_browser resizable_list_targets {records {records properties relations resources} sources {results selected_records suggestions}}
+    dict set result library_browser properties record_view_actions dictionary
+    dict set result action properties menu_only boolean
+    dict set result table properties context_actions list
     dict set result api_catalog events {selection_changed manual_opened view_changed}
     dict set result checkbutton properties plot_visibility dictionary
     foreach type {toggle checkbutton action} {dict set result $type properties component_visibility identifier}
     foreach type {menu context_menu command_toolbar} {dict set result $type properties visibility_commands dictionary}
+    dict set result menu properties section_labels dictionary
+    dict set result command_toolbar properties checked_components dictionary
+    dict set result command_toolbar properties overlay_targets list
+    dict set result history properties presentation choice
+    dict set result help properties alignment choice
     foreach {key datatype} {scientific_provider string scientific_parameters dictionary scientific_destination identifier scientific_status identifier scientific_log identifier} {dict set result section properties $key $datatype}
     foreach {key datatype} {scientific_sweep_axes dictionary scientific_sweep_enabled identifier scientific_sweep_case identifier scientific_sweep_workers identifier scientific_sweep_fail_fast identifier} {dict set result section properties $key $datatype}
     foreach key {scientific_probe_diagram scientific_probe_plot scientific_probe_mode scientific_probe_ac_form} {dict set result section properties $key identifier}
@@ -109,6 +126,8 @@ proc ::GX::viewerGuiComponentCapabilities {} {
     foreach key {plot_series plot_series_label plot_series_axis plot_series_enabled plot_panel plot_panel_title plot_series_target plot_series_status} {dict set result section properties $key identifier}
     dict set result section properties plot_series_commands dictionary
     foreach key {comparison_target comparison_dataset comparison_x comparison_y comparison_library comparison_entry comparison_mode comparison_normalization comparison_offset comparison_floor comparison_sources comparison_source comparison_status} {dict set result section properties $key identifier}
+    dict set result section properties documents_owner choice
+    dict set result section properties documents_components dictionary
     dict set result section properties comparison_commands dictionary
     dict set result section properties analysis_module string
     foreach key {analysis_dataset analysis_status analysis_candidates analysis_candidate analysis_comparison_form analysis_page} {dict set result section properties $key identifier}
@@ -159,11 +178,20 @@ proc ::GX::viewerGuiComponentCapabilities {} {
     dict set result context_menu properties semantic_rules dictionary
     dict set result context_menu properties cad_context identifier
     foreach type {field toggle choice dataset_selector entry combobox checkbutton list table} {dict set result $type properties change_action identifier}
-    dict set result native3d [dict create label {Native3D embedded viewport} api_id NATIVE_3D_GUI_HOST_API_v2 api_version 2 owner core/tcl/native3d_gui_host_v2.tcl properties {title string width number height number projection choice camera_position string camera_target string camera_up string axes_world boolean navigation_cube_visible boolean demo boolean} events {ready view_changed selected error source_changed released} status AVAILABLE]
+    dict set result native3d [dict create label {Native3D embedded viewport} api_id NATIVE_3D_GUI_HOST_API_v2 api_version 2 owner core/tcl/native3d_gui_host_v2.tcl properties {title string width number height number projection choice camera_position string camera_target string camera_up string axes_world boolean navigation_cube_visible boolean lighting_ambient number background_rgb string compact_chrome boolean direct_presentation boolean demo boolean model_provider string model_actions list} events {ready view_changed selected error source_changed released} status AVAILABLE]
     dict set result editable3d [dict create label {Native3D canonical geometry editor} api_id WORKBENCH_3D_API_v1 api_version 1 owner plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl properties {title string} events {ready selected view_changed error released} status AVAILABLE]
     foreach {type owner} {native2d core/tcl/native2d_viewport_curve_source.tcl plot plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl menu core/tcl/configuration_viewer_commands.tcl help app/gui/documentation_module_window.tcl workspace core/tcl/session_workspace_api_v1.tcl history core/tcl/scientific_recipe_history.tcl} {dict set result $type owner $owner}
     dict for {type descriptor} $result {
-        dict set descriptor supported_parents [expr {$type eq {menu} ? {menubar} : ($type eq {context_menu} ? {canvas} : ($type eq {command_toolbar} ? {toolbar} : ($type in {workspace history help} ? {footer} : ($type eq {tab} ? {tabs} : {toolbar inspector canvas footer panel section splitter tab}))))}]
+        switch -- $type {
+            menu {set parents menubar}
+            context_menu {set parents canvas}
+            command_toolbar {set parents {toolbar panel section}}
+            help {set parents {toolbar footer}}
+            workspace - history {set parents footer}
+            tab {set parents tabs}
+            default {set parents {toolbar inspector canvas footer panel section splitter tab}}
+        }
+        dict set descriptor supported_parents $parents
         dict set descriptor construction [expr {[dict exists [uiFieldComponentCapabilities] $type] ? {::GX::uiFieldComponentCreate} : {::GX::viewerGuiDesignCompose}}]
         dict set descriptor callback_signature [expr {$type eq {action} ? {window action -> status} : {CORE event -> component ID and redacted detail}}]
         dict set descriptor limitations [expr {$type in {native2d plot} ? {Empty until an explicit public scientific source binding; display is not scientific authority.} : ($type in {history workspace} ? {Requires a current Session; saved state uses existing Workspace/History owners.} : ($type eq {table} ? {Read-only bounded pages; no Worksheet formulas or editing.} : {Only declared properties and events are supported.}))}]
@@ -258,7 +286,7 @@ proc ::GX::viewerGuiDesignAction {window id} {
                 if {$navigationTarget ne {} && $component ne $navigationTarget} continue
                 if {[winfo exists $widget.curve] && ![catch {native2DViewportCurveDescribe $widget.curve}]} {
                     set op [expr {$id eq {fit} ? {fit} : {zoom}}]
-                    if {$op eq {fit}} {native2DViewportCurveNavigate $widget.curve fit} else {native2DViewportCurveNavigate $widget.curve zoom [expr {$id eq {zoom_in} ? 1.25 : 0.8}] [expr {[winfo width $widget.curve]/2}] [expr {[winfo height $widget.curve]/2}]}
+                    if {$op eq {fit}} {native2DViewportCurveNavigate $widget.curve fit} else {native2DViewportCurveNavigate $widget.curve zoom [expr {$id eq {zoom_in} ? 0.8 : 1.25}] [expr {[winfo width $widget.curve]/2}] [expr {[winfo height $widget.curve]/2}]}
                     set status completed
                 }
                 if {[dict exists $instance demo_bindings $component]} {
@@ -314,6 +342,8 @@ proc ::GX::viewerGuiDesignActionEnabled {window id} {
     set transform [_viewerGuiTransformActionEnabled $window $id]
     if {$transform ne {}} {return $transform}
     if {![viewerGuiDesignGuard $window]} {return 0}
+    set extension [_viewerGuiExtensionViewerCall $window action_enabled $id]
+    if {$extension ne {} && !$extension} {return 0}
     set uml [_viewerGuiUmlActionEnabled $window $id]
     if {$uml ne {}} {return $uml}
     set instance [dict get $::GX::ViewerGui::instances $window]
@@ -369,6 +399,8 @@ proc ::GX::_viewerGuiPlotViewState axes {
 proc ::GX::viewerGuiDesignCapture {window {validateCustom 1}} {
     if {[llength [info commands ::GX::comparisonPlotApiInfo]] && [llength [info commands ::GX::_viewerGuiComparisonCapture]]} {_viewerGuiComparisonCapture $window}
     _viewerGuiMarkdownCapture $window
+    _viewerDocumentsCapture $window
+    _viewerCanvasCapture $window
     _viewerGuiScriptLibraryWorkspaceCapture $window
     set bindings [dict get $::GX::ViewerGui::instances $window bindings]
     dict for {id binding} $bindings {
@@ -393,7 +425,9 @@ proc ::GX::viewerGuiDesignCapture {window {validateCustom 1}} {
         }
     }
     set choices [_viewerGuiEMCapturedChoices $window [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] choice_options {}]]
-    set state [dict create schema gxtxt.viewer_interface_state.v1 values [_viewerGuiAnchoredCaptureValues $window] bindings $bindings choices $choices visibility [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] component_visibility {}] domain_state [viewerGuiDesignContextGet $window] gui_properties [dict create geometry [wm geometry $window]]]
+    set visibility [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] component_visibility {}]
+    set visibility [_viewerGuiExtensionViewerCall $window capture_visibility $visibility]
+    set state [dict create schema gxtxt.viewer_interface_state.v1 values [_viewerGuiAnchoredCaptureValues $window] bindings $bindings choices $choices visibility $visibility domain_state [viewerGuiDesignContextGet $window] gui_properties [dict create geometry [wm geometry $window]]]
     if {[dict exists $::GX::ViewerGui::instances $window cpp_workspace_state]} {dict set state custom_state [dict get $::GX::ViewerGui::instances $window cpp_workspace_state]}
     set hooks [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] workspace_hooks {}]
     if {[dict exists $hooks capture]} {set custom [uplevel #0 [list {*}[dict get $hooks capture] $window]];if {$validateCustom && [dict exists $hooks validate]} {uplevel #0 [list {*}[dict get $hooks validate] $custom]};dict set state custom_state $custom}
@@ -430,6 +464,152 @@ proc ::GX::_viewerGuiDesignTraceMount {window id widget} {
         if {[winfo exists $target]} {bindtags $target [linsert [bindtags $target] 0 $tag]}
     }
 }
+proc ::GX::_viewerGuiWorkspaceSnapshotChanged {before after} {
+    # Use the existing native History patch's top-level dictionary semantics.
+    if {[lsort [dict keys $before]] ne [lsort [dict keys $after]]} {return 1}
+    dict for {key value} $after {if {[dict get $before $key] ne $value} {return 1}}
+    return 0
+}
+# A sweep can receive its Jobs and default selection without a field edit.
+# Compare the persistent form state before pairing it with a History cursor.
+proc ::GX::_viewerGuiWorkspaceSweepProjection {window snapshot} {
+    set campaigns [datasetPublicationV2DictDefault [dict get $snapshot domain_state] scientific_campaigns {}]
+    set domain {};set values {};set choices {}
+    if {[dict size $campaigns]} {dict set domain scientific_campaigns $campaigns}
+    foreach form [dict keys $campaigns] {
+        if {[dict exists $snapshot domain_state scientific_jobs $form]} {
+            dict set domain scientific_jobs $form [dict get $snapshot domain_state scientific_jobs $form]
+        }
+        set selector [dict get [viewerGuiDesignComponent $window $form] properties scientific_sweep_case]
+        if {[dict exists $snapshot values $selector]} {dict set values $selector [dict get $snapshot values $selector]}
+        if {[dict exists $snapshot choices $selector]} {dict set choices $selector [dict get $snapshot choices $selector]}
+    }
+    return [dict create domain_state $domain values $values choices $choices]
+}
+proc ::GX::_viewerGuiWorkspaceRecordSweep {window checkpoint snapshot} {
+    if {![dict exists $checkpoint domain_state scientific_campaigns] && ![dict exists $snapshot domain_state scientific_campaigns]} {return 0}
+    set before [_viewerGuiWorkspaceSweepProjection $window $checkpoint]
+    set after [_viewerGuiWorkspaceSweepProjection $window $snapshot]
+    if {$before eq $after} {return 0}
+    set design [dict get $::GX::ViewerGui::instances $window design]
+    if {[workspaceNative typed_equal [viewerGuiWorkspaceEncode $before $design] [viewerGuiWorkspaceEncode $after $design]]} {return 0}
+    if {![scientificHistoryViewerPrepareEdit $window]} {error {Workspace save cancelled; the current sweep and History are retained}}
+    scientificHistoryViewerRecordOperation $window {Save physical sweep state} $snapshot
+    return 1
+}
+proc ::GX::_viewerGuiWorkspaceInputsChanged {window before after} {
+    if {[lsort [dict keys $before]] ne [lsort [dict keys $after]]} {return 1}
+    set changed 0
+    dict for {id value} $after {
+        set previous [dict get $before $id]
+        set component [viewerGuiDesignComponent $window $id]
+        set properties [dict get $component properties]
+        set datatype [datasetPublicationV2DictDefault $properties datatype {}]
+        if {[dict get $component type] in {field toggle choice combobox checkbutton} && $datatype in {double number}} {
+            # Undo can restore an integer spelling of a declared double. Use
+            # the original input owner for both representations and bounds;
+            # never coerce arbitrary string controls or scientific snapshots.
+            set descriptor [dict create type $datatype]
+            foreach key {min max} {if {[dict exists $properties $key]} {dict set descriptor $key [dict get $properties $key]}}
+            set previous [uiFieldNormalize $descriptor $previous]
+            set value [uiFieldNormalize $descriptor $value]
+        }
+        if {$previous ne $value} {set changed 1}
+    }
+    return $changed
+}
+# Draft content is independent of the editor's transient cursor and viewport.
+# The existing typed Workspace codec validates text, assets and baseline records.
+proc ::GX::_viewerGuiMarkdownContentEqual {left right} {
+    if {$left eq $right} {return 1}
+    foreach name {left right} {
+        set contents {}
+        dict for {component draft} [set $name] {
+            dict set contents $component [dict remove $draft view zoom selection splitters cursor yview xview]
+        }
+        set $name [_viewerWorkspaceMarkdownEncode $contents]
+    }
+    return [workspaceNative typed_equal $left $right]
+}
+proc ::GX::_viewerGuiWorkspaceInitialProjection {window token id stamp nativeState} {
+    # Only Compose supplies this prefix, after the ordinary validated Restore.
+    # A History recovery dialog can yield: recheck the exact original context.
+    if {![viewerGuiDesignGuard $window] || [interactiveDocumentSessionToken] ne $token ||
+        [dict get $::GX::ViewerGui::instances $window workspace_id] ne $id ||
+        [dict get $::GX::ViewerGui::instances $window workspace_stamp] ne $stamp} {error {Workspace changed during History adoption; reopen it}}
+    set item [sessionWorkspaceGet $id]
+    if {[list [dict get $item generation] [dict get $item revision] [dict get $item sha256]] ne $stamp} {error {Workspace changed during History adoption; reopen it}}
+    set projection [viewerGuiDesignCapture $window]
+    # Older saves captured local Markdown edits in the Document while keeping
+    # the previous History checkpoint. Adopt the already-restored editor only
+    # for the exact saved Document. The History owner checks journal selection
+    # separately and restores a chosen recovery journal in full.
+    set saved [dict get $item payload]
+    if {[dict exists $saved domain_state markdown_drafts] &&
+        [dict exists $projection domain_state markdown_drafts]} {
+        set drafts [dict get $projection domain_state markdown_drafts]
+        set hasHistoryDrafts [dict exists $nativeState domain_state markdown_drafts]
+        if {(!$hasHistoryDrafts || [lsort [dict keys [dict get $nativeState domain_state markdown_drafts]]] eq [lsort [dict keys $drafts]]) &&
+            [_viewerGuiMarkdownContentEqual [dict get $saved domain_state markdown_drafts] $drafts]} {
+            dict set nativeState domain_state markdown_drafts $drafts
+        }
+    }
+    # Controls/geometry and source-admitted C++ presentation state can be newer
+    # than an old unrecorded History snapshot. Scientific bindings/domain data
+    # and the C++ source/callback identities must still agree exactly.
+    foreach variable {projection nativeState} {
+        set value [dict remove [set $variable] values gui_properties]
+        if {[dict exists $value domain_state restricted_cpp]} {
+            dict set value domain_state restricted_cpp [dict remove [dict get $value domain_state restricted_cpp] state]
+        }
+        # Comparison's original Restore treats an absent forms map as empty;
+        # its Capture can add that empty map after this old snapshot was saved.
+        if {[dict exists $value domain_state comparison_forms] && [dict get $value domain_state comparison_forms] eq {}} {dict unset value domain_state comparison_forms}
+        set $variable $value
+    }
+    return [expr {![_viewerGuiWorkspaceSnapshotChanged $nativeState $projection]}]
+}
+proc ::GX::_viewerGuiTableContextsMount {window} {
+    set instance [dict get $::GX::ViewerGui::instances $window]
+    foreach component [dict get $instance design components] {
+        set properties [dict get $component properties]
+        if {[dict get $component type] ne {table} || ![dict exists $properties context_actions]} continue
+        set actions [dict get $properties context_actions]
+        if {![llength $actions]} continue
+        set widget [dict get $instance widgets [dict get $component id]]
+        set table [uiFieldComponentTableWidget $widget]
+        set menu $table.rowContext
+        menu $menu -tearoff 0
+        viewerCommandMenuBatchBegin $window
+        try {
+            foreach id $actions {
+                if {$id eq {-}} {$menu add separator} else {viewerCommandMenuAdd $window $menu $id}
+            }
+        } finally {viewerCommandMenuBatchEnd $window}
+        bind $table <Button-3> +[list ::GX::_viewerGuiTableContextPost $window $table $menu %x %y]
+        bind $table <Shift-F10> +[list ::GX::_viewerGuiTableContextPost $window $table $menu {} {}]
+    }
+}
+proc ::GX::_viewerGuiTableContextPost {window table menu x y} {
+    if {![viewerGuiDesignGuard $window]} return
+    if {$x eq {}} {
+        set row [lindex [$table selection] 0]
+        if {$row eq {}} return
+        set bounds [$table bbox $row]
+        if {[llength $bounds]!=4} return
+        lassign $bounds x y width height
+        incr y $height
+    } else {
+        if {[$table identify region $x $y] ni {cell tree}} return
+        set row [$table identify item $x $y]
+        if {$row eq {}} return
+        $table selection set $row
+        $table focus $row
+        focus $table
+    }
+    viewerCommandMenusRefresh $window
+    uiMenuPopup $menu [expr {[winfo rootx $table]+$x}] [expr {[winfo rooty $table]+$y}]
+}
 proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} {handlers {}} {context {}}} {
     set design [viewerGuiDesignValidate $design]
     if {$mode ni {preview runtime demo}} {error {Choose preview, demo or runtime mode.}}
@@ -442,17 +622,22 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
     }
     set catalog [dict create gui_inspect [dict create label {Inspect interface}]]
     set commands [dict create gui_inspect [dict create command [list ::GX::viewerGuiRuntimeInspect $window]]]
-    set menus {};set history 0;set workspace 0;set help 0;set regions {canvas}
+    set menus {};set history 0;set historyPresentation full;set workspace 0;set help 0;set toolbarHelp 0;set regions {canvas}
     dict for {id contract} [dict get $design handlers] {
         dict set catalog $id [dict create label [datasetPublicationV2DictDefault $contract label [string totitle [string map {_ { }} $id]]] default [datasetPublicationV2DictDefault $contract default {}]]
         dict set commands $id [dict create command [list ::GX::viewerGuiDesignAction $window $id] enabled [list ::GX::viewerGuiDesignActionEnabled $window $id]]
-        if {[dict exists [viewerGuiDesignVisibilityCommands $design] $id]} {dict set commands $id checked [list ::GX::viewerGuiDesignVisibilityChecked $window $id]}
+        if {[dict exists [viewerGuiDesignVisibilityCommands $design 1] $id]} {dict set commands $id checked [list ::GX::viewerGuiDesignVisibilityChecked $window $id]}
     }
     dict for {id pair} [viewerGuiDesignDiagramToolBindings $design] {
         dict set commands $id checked [list ::GX::viewerGuiDesignDiagramToolChecked $window {*}$pair]
     }
     dict for {id pair} [viewerGuiDesignRasterToolBindings $design] {
         dict set commands $id checked [list ::GX::viewerGuiDesignRasterToolChecked $window {*}$pair]
+    }
+    dict for {id pair} [_viewerDocumentsCommandBindings $design] {
+        lassign $pair form operation
+        dict set commands $id enabled [list ::GX::_viewerDocumentsCommandEnabled $window $form $operation $id]
+        if {$operation in {roi pan}} {dict set commands $id checked [list ::GX::_viewerDocumentsCommandChecked $window $form $operation]}
     }
     foreach component [dict get $design components] {
         set properties [dict get $component properties];set type [dict get $component type]
@@ -462,18 +647,35 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             if {[dict exists $properties cad_action]} {
                 foreach state {enabled checked} {dict set commands $id $state [list ::GX::_viewerGuiCadBindingState $window [dict get $properties cad_action] $state]}
             }
-        } elseif {$type eq {menu}} {lappend menus $properties} elseif {$type eq {history}} {set history 1} elseif {$type eq {workspace}} {set workspace 1} elseif {$type eq {help}} {set help 1}
+        } elseif {$type eq {menu}} {lappend menus $properties} elseif {$type eq {history}} {set history 1;set historyPresentation [datasetPublicationV2DictDefault $properties presentation full]} elseif {$type eq {workspace}} {set workspace 1} elseif {$type eq {help}} {
+            set help 1
+            set toolbarHelp [expr {[dict get $component parent] eq {toolbar}}]
+            if {$toolbarHelp} {lappend regions toolbar}
+            if {!$toolbarHelp && $mode ne {demo} &&
+                [datasetPublicationV2DictDefault $properties alignment standard] eq {end} &&
+                [tk windowingsystem] eq {x11}} {
+                option add *[string trimleft $window .]*Menu.useMotifHelp true widgetDefault
+            }
+        }
         # Embedded services report actionable diagnostics through the existing
         # shell status when no catalog status component is declared. A minimal
         # compatible Viewer must not need to author its own footer to see them.
         if {$type eq {library_browser} && $mode eq {runtime}} {lappend regions footer}
-        set parent [dict get $component parent];if {$parent in {toolbar inspector footer} && ($type ni {menu context_menu workspace help}||$mode eq {demo})} {lappend regions $parent}
+        set parent [datasetPublicationV2DictDefault [dict get $component layout] slot [dict get $component parent]]
+        if {$parent in {toolbar inspector footer} && ![datasetPublicationV2DictDefault $properties menu_only 0] && ($type ni {menu context_menu workspace help}||$mode eq {demo}) && !($type eq {history} && $historyPresentation eq {commands})} {lappend regions $parent}
     }
     # History is a declared CORE component. Older generated sources need no
     # handwritten Undo handlers to receive the shared actions and shortcuts.
-    if {$history && $mode ne {demo}} {
+    if {$history} {
         foreach {action shortcut} {undo Ctrl+z redo Ctrl+y} {
             if {![dict exists $catalog $action]} {
+                # Explicit design commands own their declared keys. Keep the
+                # archive command available without injecting a competing
+                # default; the original catalog still rejects authored clashes.
+                dict for {declared descriptor} $catalog {
+                    set key [viewerShortcutNormalize [datasetPublicationV2DictDefault $descriptor default {}] [datasetPublicationV2DictDefault $descriptor clipboard_operation {}]]
+                    if {$key eq $shortcut} {set shortcut {};break}
+                }
                 dict set catalog $action [dict create label [string totitle $action] default $shortcut]
                 dict set commands $action [dict create command [list ::GX::scientificHistoryViewerNavigate $window $action] enabled [list ::GX::viewerGuiDesignHistoryEnabled $window $action]]
             }
@@ -482,9 +684,11 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
     set commandCatalog [datasetPublicationV2DictDefault $context command_catalog $module.$provider.design_commands]
     set shortcutKey design_shortcuts_[format %08x [zlib crc32 [list [dict get $design module_id] [dict get $design provider_id]]]]
     viewerCommandCatalogRegister $commandCatalog $catalog {} $shortcutKey $module
-    set manifest [dict create schema gxtxt.viewer_gui_manifest.v1 viewer_id $module provider_id $provider command_catalog $commandCatalog window $window title [dict get $design title] handlers $commands menus $menus geometry [dict get $design geometry] toolbar_mode declarative help $help]
+    set manifest [dict create schema gxtxt.viewer_gui_manifest.v1 viewer_id $module provider_id $provider command_catalog $commandCatalog window $window title [dict get $design title] handlers $commands menus $menus geometry [dict get $design geometry] toolbar_mode declarative help [expr {$help && !$toolbarHelp && $mode ne {demo}}]]
     foreach component [dict get $design components] {if {[dict get $component type] eq {context_menu}} {dict set manifest context_actions [dict get $component properties actions]}}
-    if {[dict exists $design shell inspector_width]} {dict set manifest inspector_width [dict get $design shell inspector_width]}
+    foreach option {inspector_width inspector_side} {
+        if {[dict exists $design shell $option]} {dict set manifest $option [dict get $design shell $option]}
+    }
     if {$mode eq {demo}} {set history 0;set workspace 0;set help 0;lappend regions footer}
     if {[dict exists $design shell status]} {lappend regions footer}
     set token {};if {$mode ne {demo}} {catch {set token [interactiveDocumentSessionToken]}}
@@ -507,7 +711,11 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
         set index 0;set widgets {};set actionWidgets {};set policies {}
         foreach component [_viewerGuiDesignParentOrder [dict get $design components]] {
             set id [dict get $component id];set type [dict get $component type];set parent [dict get $component parent];set p [dict get $component properties]
-            if {$type in {menu context_menu}||($type in {workspace history help}&&$mode ne {demo})} continue
+            if {$type in {menu context_menu} || ($mode ne {demo} && ($type in {workspace history} || ($type eq {help} && !$toolbarHelp))) ||
+                [datasetPublicationV2DictDefault $p menu_only 0]} continue
+            # A presentation slot moves a panel and its children together.
+            # Its logical owner and the compiled component order are retained.
+            set parent [datasetPublicationV2DictDefault [dict get $component layout] slot $parent]
             if {[dict exists $slots $parent]} {set host [dict get $slots $parent]} else {set host [dict get $widgets $parent]}
             if {$parent eq {footer}} {
                 if {![winfo exists $window.footer.designed]} {ttk::frame $window.footer.designed;pack $window.footer.designed -fill x -before [dict get $slots status]}
@@ -517,6 +725,12 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             set ::GX::ViewerGui::values($window,$id) [datasetPublicationV2DictDefault $p default [expr {$type in {toggle checkbutton progress} ? 0 : {}}]]
             if {$mode eq {demo}&&$type in {workspace history help}} {
                 viewerGuiLifecycleDemoCreate $widget $type [list ::GX::viewerGuiDemoLifecycleEvent $window $id]
+            } elseif {$type eq {help}} {
+                # The documentation owner populates the native menu. The
+                # Builder layout places its button alongside authored actions.
+                ttk::menubutton $widget -text Help
+                dict set ::GX::ViewerGui::instances $window toolbar_help $widget
+                documentationBrowserAttachViewerHelp $module $provider $window
             } elseif {$mode eq {demo}&&$type eq {native2d}} {
                 native2DTemporaryDisplayCreate $widget [list ::GX::viewerGuiDemoNativeEvent $window $id]
                 dict set ::GX::ViewerGui::instances $window demo_bindings $id [dict create fixture native2d widget $widget provenance display_only_RAM scientific_source {}]
@@ -537,8 +751,12 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
                 bind $widget <<ApiCatalogManual>> [list ::GX::viewerGuiTraceEmit $window $id manual_opened {status reference_manual}]
                 bind $widget <<ApiCatalogView>> [list ::GX::viewerGuiTraceEmit $window $id view_changed {status indexed_reference_view}]
             } elseif {$type eq {command_toolbar}} {
-                set widget $host
-                viewerGuiActionsMount $window $widget [dict get $p actions]
+                if {$parent eq {toolbar}} {set widget $host}
+                if {[dict exists $p overlay_targets]} {
+                    viewerCommandToolbarCreate $window $widget [dict get $p actions] 1
+                } else {
+                    viewerGuiActionsMount $window $widget [dict get $p actions]
+                }
             } elseif {$mode eq {demo}&&$type eq {cad_sketch}} {
                 # Builder's synthetic layout demonstration must not create a
                 # canonical Sketch Document or attach a scientific History.
@@ -555,6 +773,7 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
                 pack $widget.empty -fill both -expand 1 -padx 12 -pady 12
             } elseif {$type eq {native3d}} {
                 set options $p;dict unset options title;dict unset options demo
+                dict unset options model_provider;dict unset options model_actions
                 set handle [native3DViewportCreate $widget $options]
                 dict set ::GX::ViewerGui::instances $window native3d $id $handle
                 foreach event {ready view_changed selected error source_changed} {native3DViewportSubscribe $handle $event [list ::GX::_viewerGuiNative3DEvent $window $id]}
@@ -575,11 +794,17 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             if {[dict exists $p icon]&&[dict get $p icon] ne {}} {uiFieldIconApply $widget $p [dict get $design icons [dict get $p icon]] [dict get $design icons]}
             dict set widgets $id $widget
             if {$type eq {document} && [dict get $p kind] in {markdown uml}} {_viewerGuiMarkdownMount $window $id $widget [datasetPublicationV2DictDefault $context dataset_id {}]}
-            if {$type eq {action}} {dict lappend actionWidgets [dict get $p action] $widget}
+            if {$type eq {action}} {
+                dict lappend actionWidgets [dict get $p action] $widget
+                # Apply the pure declared extension veto before layout or a later
+                # constructor can yield; the command owner handles re-enable.
+                set extension [_viewerGuiExtensionViewerCall $window action_enabled [dict get $p action]]
+                if {$extension ne {} && !$extension} {$widget state disabled}
+            }
             set parentType {};foreach ancestor [dict get $design components] {if {[dict get $ancestor id] eq $parent} {set parentType [dict get $ancestor type];break}}
             set layout [dict get $component layout]
-            if {$type eq {command_toolbar}} {
-                # Mount in the existing shell toolbar, preserving its layout.
+            if {$type eq {command_toolbar} && ($parent eq {toolbar} || [dict exists $p overlay_targets])} {
+                # The shell and canvas overlay use their own layout owners.
             } elseif {$parentType eq {splitter}} {$host add $widget -weight [datasetPublicationV2DictDefault $layout weight 1]} elseif {$parentType eq {tabs}} {$host add $widget -text [datasetPublicationV2DictDefault $p title $id]} elseif {[datasetPublicationV2DictDefault $layout manager grid] eq {pack}} {uiFieldComponentLayout $widget $host $layout} else {
                 set row [datasetPublicationV2DictDefault $layout row 0];set col [datasetPublicationV2DictDefault $layout column 0]
                 grid $widget -row $row -column $col -rowspan [datasetPublicationV2DictDefault $layout rowspan 1] -columnspan [datasetPublicationV2DictDefault $layout columnspan 1] -sticky [datasetPublicationV2DictDefault $layout sticky ew] -padx [datasetPublicationV2DictDefault $layout padding 3] -pady [datasetPublicationV2DictDefault $layout padding 3]
@@ -601,12 +826,22 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             set placeholder [dict get $widgets $id]
             if {[winfo manager $placeholder] eq {grid}} {grid remove $placeholder} elseif {[winfo manager $placeholder] eq {pack}} {pack forget $placeholder}
         }
+        _viewerDocumentsInitialize $window
+        _viewerGuiCanvasInitialize $window $payload
         _viewerGuiVisibilityInitialize $window
         _viewerGuiTeXInitialize $window $context
         _viewerGuiEMInitialize $window $context
         _viewerGuiWorkbenchInitialize $window
         _viewerGuiPCBInitialize $window
         _viewerGuiAnalysisInitialize $window
+        if {$payload eq {} && $mode eq {runtime} && [info exists ::GX::ViewerDevelopment::windows] && [dict exists $::GX::ViewerDevelopment::windows $window validated_snapshot]} {
+            set nativeClient [dict get $::GX::ViewerDevelopment::windows $window]
+            if {[dict get $nativeClient module] ne $module || [dict get $nativeClient provider] ne $provider} {error {Native Viewer identity differs from the composed interface}}
+            set domain [viewerGuiDesignContextGet $window]
+            dict set domain restricted_cpp [_viewerDevelopmentStateEnvelope $window [dict get $nativeClient state]]
+            viewerGuiDesignContextSet $window $domain
+        }
+        if {$mode eq {runtime} && ($workspace || $history)} {_viewerGuiRetainedWorkspaceAttach $window}
         if {$payload ne {}} {viewerGuiDesignRestore $window $payload}
         dict set ::GX::ViewerGui::instances $window committed_values [viewerGuiDesignValues $window]
         dict set ::GX::ViewerGui::instances $window saved [viewerGuiDesignCapture $window]
@@ -614,23 +849,29 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             scientificRecipeHostRegister $module [dict create capture [list ::GX::viewerGuiDesignCapture $window] validate ::GX::viewerGuiDesignHistoryValidate replay ::GX::scientificHistoryState]
             set savedHistory [datasetPublicationV2DictDefault $payload history {}]
             set libraryPresentation [_viewerGuiScriptLibraryRecoveryCapture $window $savedHistory $payload]
-            set activeHistory [scientificHistoryViewerAttach $window $module [dict create capture [list ::GX::viewerGuiDesignCapture $window] restore [list ::GX::viewerGuiDesignRestore $window] commit [list ::GX::viewerGuiDesignHistoryCommit $window] guard [list ::GX::viewerGuiDesignGuard $window] before_transition [list ::GX::_viewerGuiScriptLibraryHistoryFlush $window] document_id $workspaceId] $savedHistory]
+            set historyCallbacks [dict create capture [list ::GX::viewerGuiDesignCapture $window] restore [list ::GX::viewerGuiDesignRestore $window] commit [list ::GX::viewerGuiDesignHistoryCommit $window] guard [list ::GX::viewerGuiDesignGuard $window] before_transition [list ::GX::_viewerGuiHistoryBeforeTransition $window] document_id $workspaceId]
+            dict set historyCallbacks snapshot_equal [list ::GX::_viewerGuiHistorySnapshotEqual $design]
+            if {$payload ne {} && $workspaceId ne {}} {dict set historyCallbacks initial_projection [list ::GX::_viewerGuiWorkspaceInitialProjection $window $token $workspaceId $stamp]}
+            set activeHistory [scientificHistoryViewerAttach $window $module $historyCallbacks $savedHistory]
             _viewerGuiScriptLibraryRecoveryRestore $window $libraryPresentation
             set savedRevision [dict get [scientificHistoryViewerStatus $window] revision]
             if {$savedHistory ne {} && $activeHistory ne $savedHistory} {set savedRevision -1}
             dict set ::GX::ViewerGui::instances $window saved_history_revision $savedRevision
-            scientificHistoryViewerStrip $window [dict get $slots footer] [dict get $slots status]
-            menu $window.menus.history -tearoff 0 -postcommand [list ::GX::viewerCommandMenusRefresh $window]
-            foreach action {undo redo} {viewerCommandMenuAdd $window $window.menus.history $action}
-            $window.menus.history add separator
-            $window.menus.history add command -label {Show / hide Description / History strip} -command [list ::GX::scientificHistoryViewerStripToggle $window]
-            $window.menus.history add command -label {History details…} -command [list ::GX::scientificHistoryViewerDetails $window]
-            $window.menus add cascade -label History -menu $window.menus.history
+            if {$historyPresentation eq {full}} {
+                scientificHistoryViewerStrip $window [dict get $slots footer] [dict get $slots status]
+                menu $window.menus.history -tearoff 0 -postcommand [list ::GX::viewerCommandMenusRefresh $window]
+                foreach action {undo redo} {viewerCommandMenuAdd $window $window.menus.history $action}
+                $window.menus.history add separator
+                $window.menus.history add command -label {Show / hide Description / History strip} -command [list ::GX::scientificHistoryViewerStripToggle $window]
+                $window.menus.history add command -label {History details…} -command [list ::GX::scientificHistoryViewerDetails $window]
+                $window.menus add cascade -label History -menu $window.menus.history
+            }
         }
         if {$workspace && $token ne {}} {
             set registered [viewerGuiWorkspaceProviderEnsure $module $provider $design $mode $handlers $context]
             set wp [dict get $registered provider];set open [dict get $registered open]
             set callbacks [dict create current [list ::GX::viewerGuiDesignCurrent $window] save [list ::GX::viewerGuiDesignWorkspaceSave $window] dirty [list ::GX::viewerGuiDesignDirty $window] close [list ::GX::viewerGuiDesignWorkspaceClose $window] open $open discard [list ::GX::viewerGuiDesignWorkspaceDiscard $window]]
+            if {$history} {dict set callbacks prepare [list ::GX::_viewerGuiHistoryBeforeTransition $window]}
             dict set callbacks rename [list ::GX::viewerGuiDesignWorkspaceRename $window]
             dict set callbacks save_as [list ::GX::viewerGuiDesignWorkspaceSaveAs $window]
             dict set ::GX::ViewerGui::instances $window workspace_provider $wp
@@ -640,7 +881,15 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             $window.menus add cascade -label Workspace -menu $window.menus.workspace
             if {$help} {documentationBrowserAttachViewerHelp $module $provider $window}
             wm protocol $window WM_DELETE_WINDOW [list ::GX::viewerGuiDesignWorkspaceClose $window]
-        } elseif {($workspace || $history) && $token eq {}} {[dict get $slots status] configure -text {Open a Session to enable Workspace and History.}}
+        } elseif {($workspace || $history) && $token eq {}} {
+            if {$workspace} {
+                menu $window.menus.workspace -tearoff 0
+                $window.menus.workspace add command -label {Open a Session to use Workspaces} -state disabled
+                $window.menus add cascade -label Workspace -menu $window.menus.workspace
+                if {$help} {documentationBrowserAttachViewerHelp $module $provider $window}
+            }
+            [dict get $slots status] configure -text {Open a Session to enable Workspace and History.}
+        }
         # Restore can replace scientific hosts and relocate their declared
         # children (for example anchored raster controls). Preserve that
         # committed map when specializing the shell-owned menu components.
@@ -652,15 +901,22 @@ proc ::GX::viewerGuiDesignCompose {design window module provider {mode preview} 
             switch [dict get $component type] {
                 menu {dict set widgets $id $window.menus.actions[incr menuIndex]}
                 context_menu {dict set widgets $id $window.context}
-                help {dict set widgets $id $window.menus}
+                help {if {!$toolbarHelp} {dict set widgets $id $window.menus}}
                 workspace {dict set widgets $id $window.menus.workspace}
-                history {dict set widgets $id $window.footer.historyStrip}
+                history {
+                    if {$historyPresentation eq {full}} {dict set widgets $id $window.footer.historyStrip} else {dict set widgets $id $window.menus}
+                }
             }
+        }
+        if {$toolbarHelp && [$window cget -menu] eq "$window.menus" && [$window.menus index end] eq {none}} {
+            $window configure -menu {}
         }
         dict set ::GX::ViewerGui::instances $window widgets $widgets
         _viewerGuiCadContextsMount $window
+        _viewerGuiTableContextsMount $window
         uiFieldViewerRegionsSet $window [lsort -unique $regions]
         _viewerGuiCommandIconsMount $window
+        _viewerGuiCommandOverlayMount $window
         if {[dict exists $design shell status]} {[dict get $slots status] configure -text [dict get $design shell status]}
         set scriptLibraryClose 0
         dict for {form maps} [_viewerGuiClientRoleMapsValidate $design] {if {[dict exists $maps script_library_components]} {set scriptLibraryClose 1;break}}
@@ -700,6 +956,8 @@ proc ::GX::viewerGuiDesignDispose {window actual} {
     if {$window eq $actual && [dict exists $::GX::ViewerGui::instances $window]} {_viewerGuiCadDispose $window}
     if {$window ne $actual} return
     if {[llength [info commands ::GX::_viewerNativeClientDisposed]]} {_viewerNativeClientDisposed $window}
+    _viewerDocumentsDispose $window
+    _viewerCanvasDispose $window
     _viewerGuiPCBDispose $window
     _viewerGuiTransformDispose $window
     _viewerGuiCatalogDispose $window
@@ -740,6 +998,14 @@ proc ::GX::viewerGuiDesignFieldChanged {window id args} {
         set ::GX::ViewerGui::values($window,$id) $selected
     }
     set value $::GX::ViewerGui::values($window,$id)
+    if {[dict get $component type] in {entry combobox} && [dict exists $component properties max_utf8_bytes]} {
+        set descriptor [dict merge [dict create type [expr {[dict get $component type] eq {entry}?{string}:{choice}}]] [dict get $component properties]]
+        if {[catch {_uiFieldTextByteBound $descriptor $value} reason]} {
+            set ::GX::ViewerGui::values($window,$id) [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window committed_values] $id {}]
+            [dict get $::GX::ViewerGui::instances $window slots status] configure -text $reason
+            return
+        }
+    }
     # Explicitly choosing the already displayed singleton still replaces local
     # multiple candidates. Do this projection before the scalar no-op guard;
     # only the existing Select command changes authoritative geometry selection.
@@ -800,9 +1066,28 @@ proc ::GX::viewerGuiDesignHandlerBindings {module provider} {
     dict for {id binding} $handlers {if {![dict exists $binding command]} {error {Published GUI bindings require a command prefix.}}}
     return $handlers
 }
+proc ::GX::_viewerGuiHistorySnapshotEqual {design before after} {
+    # Document revision/hash/time can advance during restoration. Compare all
+    # typed scientific state and immutable owner identity, excluding ONLY those
+    # operational receipt fields in local comparison copies. Persisted captures
+    # retain the complete current receipt and every original source guard.
+    foreach variable {before after} {
+        set value [set $variable]
+        if {[dict exists $value domain_state native2d_canvas]} {
+            dict for {component binding} [dict get $value domain_state native2d_canvas] {
+                set receipt [dict get $binding document_receipt]
+                if {[dict get $binding document_id] ne [dict get $receipt id]} {error {History Canvas receipt belongs to a different Document}}
+                dict set binding document_receipt [dict remove $receipt revision sha256 updated_at]
+                dict set value domain_state native2d_canvas $component $binding
+            }
+        }
+        set $variable [viewerGuiWorkspaceEncode $value $design]
+    }
+    return [workspaceNative typed_equal $before $after]
+}
 proc ::GX::viewerGuiDesignHistoryCommit {window record} {dict set ::GX::ViewerGui::instances $window history $record}
 proc ::GX::viewerGuiDesignHistoryValidate record {return [viewerGuiDesignStateValidate [dict get $record base]]}
-proc ::GX::viewerGuiDesignImport {module provider} {
+proc ::GX::viewerGuiDesignImport {module provider {captureLive 1}} {
     set descriptor [viewerProviderDefinition $module $provider 1]
     set query [datasetPublicationV2DictDefault $descriptor gui_design_command {}]
     if {$query ne {}} {
@@ -818,8 +1103,10 @@ proc ::GX::viewerGuiDesignImport {module provider} {
         set file [file normalize [file join $root $path]]
         if {![string match $root/* $file]} {error {Viewer GUI design path escapes its module.}}
         set report [dict create status FULL_DECLARATIVE design [viewerGuiDesignRead $file] boundaries {}]
-        foreach window [viewerGuiPublishedWindows $module $provider] {
-            if {[viewerGuiDesignGuard $window]} {dict set report state [viewerGuiDesignCapture $window];break}
+        if {$captureLive} {
+            foreach window [viewerGuiPublishedWindows $module $provider] {
+                if {[viewerGuiDesignGuard $window]} {dict set report state [viewerGuiDesignCapture $window];break}
+            }
         }
         return $report
     }
@@ -844,7 +1131,8 @@ proc ::GX::viewerGuiDesignModelCreate design {return [dict create schema gxtxt.v
 proc ::GX::_viewerGuiDesignRelocateLayout {layout components parent {excluded {}}} {
     set row 0;set manager [datasetPublicationV2DictDefault $layout manager grid]
     foreach item $components {
-        if {[dict get $item parent] ne $parent || [dict get $item id] in $excluded || [dict get $item type] in {menu help history workspace context_menu command_toolbar}} continue
+        set type [dict get $item type]
+        if {[dict get $item parent] ne $parent || [dict get $item id] in $excluded || $type in {menu history workspace context_menu command_toolbar} || ($type eq {help} && $parent eq {footer})} continue
         set sibling [dict get $item layout];set manager [datasetPublicationV2DictDefault $sibling manager grid]
         set row [expr {max($row,[datasetPublicationV2DictDefault $sibling row 0]+[datasetPublicationV2DictDefault $sibling rowspan 1])}]
     }
@@ -886,8 +1174,16 @@ proc ::GX::viewerGuiDesignModelEdit {model operation args} {
             set capability [dict get [viewerGuiComponentCapabilities] [dict get $item type]]
             dict set design requirements [dict get $capability api_id] [dict get $capability api_version]
             if {[dict get $item type] eq {action}} {set actions [list [dict get $item properties action]]} elseif {[dict get $item type] in {menu context_menu command_toolbar}} {set actions [dict get $item properties actions]}
+            if {[dict get $item type] eq {table} && [dict exists $item properties context_actions]} {
+                lappend actions {*}[dict get $item properties context_actions]
+            }
             if {[dict exists $item properties change_action]} {lappend actions [dict get $item properties change_action]}
-            foreach action $actions {if {$action ne {-} && ![dict exists $design handlers $action]} {dict set design handlers $action [dict create arguments {window action} effect unbound]}}
+            foreach action $actions {
+                if {$action eq {-} || [dict exists $design handlers $action]} continue
+                if {$action in {undo redo} && [dict get $item type] eq {menu} &&
+                    {history} in [lmap component $components {dict get $component type}]} continue
+                dict set design handlers $action [dict create arguments {window action} effect unbound]
+            }
             lappend components $item
         }
         analysis_profile {
@@ -916,7 +1212,13 @@ proc ::GX::viewerGuiDesignModelEdit {model operation args} {
             if {$index<0} {error {Select a component.}}
             set item [lindex $components $index]
             set field [expr {$operation eq {property} ? {properties} : {layout}}]
-            if {$operation eq {constraints}} {dict set item layout [dict merge [dict get $item layout] [lindex $args 1]]} else {dict set item $field [lindex $args 1] [lindex $args 2]}
+            if {$operation eq {constraints}} {
+                dict set item layout [dict merge [dict get $item layout] [lindex $args 1]]
+            } elseif {$operation eq {layout} && [lindex $args 1] eq {slot} && [lindex $args 2] eq {}} {
+                dict unset item layout slot
+            } else {
+                dict set item $field [lindex $args 1] [lindex $args 2]
+            }
             lset components $index $item
         }
         bind {
@@ -1033,7 +1335,7 @@ proc ::GX::viewerGuiDesignModelEdit {model operation args} {
         }
         metadata {
             set key [lindex $args 0];set value [lindex $args 1]
-            if {$key eq {inspector_width}} {dict set design shell inspector_width $value
+            if {$key in {inspector_width inspector_side}} {dict set design shell $key $value
             } elseif {[string match preview.* $key]} {dict set design preview [string range $key 8 end] $value
             } elseif {[string match catalog.* $key]} {dict set design catalog [string range $key 8 end] $value
             } elseif {[string match contract_visualizer.* $key]} {dict set design contract_visualizer [string range $key 20 end] $value
@@ -1164,6 +1466,8 @@ proc ::GX::_viewerGuiDesignRestoreCheck {window state} {
     _viewerGuiWorkbenchRestoreCheck $window [datasetPublicationV2DictDefault $state domain_state {}]
     if {[dict exists $state domain_state markdown_drafts]} {_viewerWorkspaceMarkdownEncode [dict get $state domain_state markdown_drafts]}
     if {[dict exists $state domain_state uml_drafts]} {_viewerWorkspaceUmlEncode [dict get $state domain_state uml_drafts]}
+    _viewerDocumentsRestoreCheck $window [datasetPublicationV2DictDefault $state domain_state {}]
+    _viewerCanvasRestoreCheck $window [datasetPublicationV2DictDefault $state domain_state {}]
     _viewerGuiScriptLibraryWorkspaceCheck $window [datasetPublicationV2DictDefault $state domain_state {}]
     dict for {id binding} [datasetPublicationV2DictDefault $state bindings {}] {
         if {[dict get $binding kind] eq {document}} {_viewerGuiDocumentRestoreCheck $window $id $binding}
@@ -1182,22 +1486,47 @@ proc ::GX::_viewerGuiDesignRestoreApply {window state {checked 0}} {
         if {[dict exists $state custom_state] && [dict exists $hooks restore]} {uplevel #0 [list {*}[dict get $hooks restore] $window [dict get $state custom_state]]}
         _viewerWorkspaceCppRestore $window $state
         viewerGuiDesignContextSet $window [datasetPublicationV2DictDefault $state domain_state {}]
-        if {[dict exists $state gui_properties geometry]} {wm geometry $window [dict get $state gui_properties geometry]}
-        if {[dict exists $state custom_state] && ![dict exists $hooks restore]} {dict set ::GX::ViewerGui::instances $window cpp_workspace_state [dict get $state custom_state]}
+        set retainedEdit [expr {[dict exists $hooks restore_retained] &&
+            [dict exists $::GX::ScientificHistory::viewers $window] &&
+            [dict get [scientificHistoryViewerRestoreContext $window] mode] in {undo redo}}]
+        if {!$retainedEdit && [dict exists $state gui_properties geometry]} {
+            wm geometry $window [dict get $state gui_properties geometry]
+        }
+        if {[dict exists $state custom_state] && ![dict exists $hooks restore] && ![dict exists $hooks restore_retained]} {dict set ::GX::ViewerGui::instances $window cpp_workspace_state [dict get $state custom_state]}
         _viewerGuiTeXRestore $window
-        _viewerGuiEMRestore $window [dict get $state values]
-        dict for {id choices} [datasetPublicationV2DictDefault $state choices {}] {if {[dict exists $::GX::ViewerGui::instances $window widgets $id]} {viewerGuiDesignChoicesSet $window $id $choices}}
-        _viewerGuiVisibilityRestore $window [datasetPublicationV2DictDefault $state visibility {}]
-        dict for {id value} [dict get $state values] {
-            if {![info exists ::GX::ViewerGui::values($window,$id)]} continue
-            set definition [viewerGuiDesignComponent $window $id]
-            if {[dict get $definition type] eq {tabs} && $value ne {}} {
-                set page [viewerGuiDesignComponent $window $value]
-                if {[dict get $page type] ne {tab} || [dict get $page parent] ne $id} {error {Saved notebook selection must name its own declared tab}}
-                set widgets [dict get $::GX::ViewerGui::instances $window widgets]
-                if {[viewerGuiDesignComponentVisibleGet $window $value]} {[dict get $widgets $id] select [dict get $widgets $value]}
-            } elseif {[dict get $definition type] eq {api_catalog}} {apiBrowserRestore [dict get $::GX::ViewerGui::instances $window widgets $id] $value
-            } elseif {[dict get $definition type] in {field toggle choice dataset_selector progress entry combobox checkbutton list}} {viewerGuiDesignValueSet $window $id $value} else {set ::GX::ViewerGui::values($window,$id) $value}
+        set restoreValues [_viewerGuiEMRestore $window [dict get $state values]]
+        # Only full-state restoration batches these field projections. The
+        # broader restoring flag also guards ordinary Plot/Comparison edits.
+        set hadRefreshDeferral [dict exists $::GX::ViewerGui::instances $window restore_values_refresh_deferred]
+        set priorRefreshDeferral [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] restore_values_refresh_deferred 0]
+        dict set ::GX::ViewerGui::instances $window restore_values_refresh_deferred 1
+        try {
+            set restoredChoices [datasetPublicationV2DictDefault $state choices {}]
+            set priorChoices [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] choice_options {}]
+            dict for {id choices} $priorChoices {
+                if {[dict exists $restoredChoices $id] || ![dict exists $::GX::ViewerGui::instances $window widgets $id]} continue
+                set definition [viewerGuiDesignComponent $window $id]
+                if {![dict exists $definition properties choices]} continue
+                viewerGuiDesignChoicesSet $window $id [dict get $definition properties choices]
+                dict unset ::GX::ViewerGui::instances $window choice_options $id
+            }
+            dict for {id choices} $restoredChoices {
+                if {[dict exists $::GX::ViewerGui::instances $window widgets $id]} {viewerGuiDesignChoicesSet $window $id $choices}
+            }
+            _viewerGuiVisibilityRestore $window [datasetPublicationV2DictDefault $state visibility {}]
+            dict for {id value} $restoreValues {
+                if {![info exists ::GX::ViewerGui::values($window,$id)]} continue
+                set definition [viewerGuiDesignComponent $window $id]
+                if {[dict get $definition type] eq {tabs} && $value ne {}} {
+                    set page [viewerGuiDesignComponent $window $value]
+                    if {[dict get $page type] ne {tab} || [dict get $page parent] ne $id} {error {Saved notebook selection must name its own declared tab}}
+                    set widgets [dict get $::GX::ViewerGui::instances $window widgets]
+                    if {[viewerGuiDesignComponentVisibleGet $window $value]} {[dict get $widgets $id] select [dict get $widgets $value]}
+                } elseif {[dict get $definition type] eq {api_catalog}} {apiBrowserRestore [dict get $::GX::ViewerGui::instances $window widgets $id] $value
+                } elseif {[dict get $definition type] in {field toggle choice dataset_selector progress entry combobox checkbutton list}} {viewerGuiDesignValueSet $window $id $value} else {set ::GX::ViewerGui::values($window,$id) $value}
+            }
+        } finally {
+            if {$hadRefreshDeferral} {dict set ::GX::ViewerGui::instances $window restore_values_refresh_deferred $priorRefreshDeferral} else {dict unset ::GX::ViewerGui::instances $window restore_values_refresh_deferred}
         }
         set desired [datasetPublicationV2DictDefault $state bindings {}]
         set prior [dict get $::GX::ViewerGui::instances $window bindings]
@@ -1224,12 +1553,17 @@ proc ::GX::_viewerGuiDesignRestoreApply {window state {checked 0}} {
             }
         }
         _viewerGuiMarkdownRestore $window [datasetPublicationV2DictDefault $state domain_state {}]
+        _viewerDocumentsRestore $window [datasetPublicationV2DictDefault $state domain_state {}]
+        _viewerCanvasRestore $window [datasetPublicationV2DictDefault $state domain_state {}]
         _viewerGuiScriptLibraryWorkspaceRestore $window [datasetPublicationV2DictDefault $state domain_state {}]
         _viewerGuiNumericRestore $window
         if {[llength [info commands ::GX::comparisonPlotApiInfo]] && [llength [info commands ::GX::_viewerGuiComparisonRestore]]} {_viewerGuiComparisonRestore $window [datasetPublicationV2DictDefault $state domain_state {}]}
         _viewerGuiScientificRestore $window
         _viewerGuiWorkbenchRestore $window
         _viewerGuiPCBRestore $window
+        if {[dict exists $state custom_state] && [dict exists $hooks restore_retained]} {
+            {*}[dict get $hooks restore_retained] $window [dict get $state custom_state]
+        }
         _viewerGuiVisibilitySync $window
     } finally {dict set ::GX::ViewerGui::instances $window restoring 0}
     viewerGuiActionsRefresh $window
@@ -1483,7 +1817,7 @@ proc ::GX::viewerGuiDesignPreviewMount {design host callback} {
 }
 proc ::GX::viewerGuiDesignValidate design {
     foreach field {schema title module_id provider_id version geometry requirements components handlers origin} {if {![dict exists $design $field]} {error "Viewer design requires '$field'."}}
-    foreach field [dict keys $design] {if {$field ni {schema title module_id provider_id version geometry requirements components handlers origin shell initial_action icons catalog target preview contract_visualizer}} {error "Unknown Viewer design field '$field'."}}
+    foreach field [dict keys $design] {if {$field ni {schema title module_id provider_id version geometry requirements extensions components handlers origin shell initial_action icons catalog target preview contract_visualizer session_default_enabled}} {error "Unknown Viewer design field '$field'."}}
     if {[dict exists $design contract_visualizer]} {
         set role [dict get $design contract_visualizer]
         foreach key [dict keys $role] {if {$key ni {id name contracts targets inheritance document_kinds media_types formats source_note_open match_provenance_fields}} {error {Unknown Contract Visualizer authoring field}}}
@@ -1500,10 +1834,16 @@ proc ::GX::viewerGuiDesignValidate design {
     }
     set target [datasetPublicationV2DictDefault $design target viewer]
     if {$target ni {viewer preview}} {error {Design target must be viewer or preview}}
+    if {[dict exists $design session_default_enabled] && ($target ne {viewer} || [dict get $design session_default_enabled] ni {0 1})} {
+        error {Session default activation requires a Viewer and a 0 or 1 value.}
+    }
     if {[dict exists $design initial_action] && ![dict exists $design handlers [dict get $design initial_action]]} {error {Initial action must name a declared public handler}}
     if {[dict exists $design shell]} {
-        foreach key [dict keys [dict get $design shell]] {if {$key ni {inspector_width status}} {error {Unknown Viewer shell property.}}}
+        foreach key [dict keys [dict get $design shell]] {if {$key ni {inspector_width inspector_side status}} {error {Unknown Viewer shell property.}}}
         set width [datasetPublicationV2DictDefault [dict get $design shell] inspector_width 320]
+        if {[datasetPublicationV2DictDefault [dict get $design shell] inspector_side left] ni {left right}} {
+            error {Inspector side must be left or right.}
+        }
         if {![string is integer -strict $width] || $width<200 || $width>600} {error {Inspector width must be 200–600 pixels.}}
     }
     if {[dict get $design schema] ne {gxtxt.viewer_design.v1}} {error {Unsupported Viewer design schema.}}
@@ -1524,7 +1864,7 @@ proc ::GX::viewerGuiDesignValidate design {
     set capabilities [viewerGuiComponentCapabilities];set ids {};set cells {};set singletons {}
     set versions {VIEWER_GUI_HOST_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
     dict for {type capability} $capabilities {if {[dict get $capability status] eq {AVAILABLE}} {dict set versions [dict get $capability api_id] [dict get $capability api_version]}}
-    foreach {api command} {SCIENTIFIC_EXECUTION_API_v1 ::GX::scientificExecutionApiInfo SCRIPT_JOB_API_v1 ::GX::scriptJobApiInfo PARALLEL_EXECUTION_API_v1 ::GX::parallelExecutionApiInfo SCIENTIFIC_LIBRARY_MANAGER_API_v1 ::GX::ScientificLibraryManagerAPIv1::apiInfo FILE_PUBLICATION_API_v1 ::GX::filePublicationApiInfo STDERR_DIAGNOSTICS_API_v1 ::GX::stderrDiagnosticsApiInfo} {
+    foreach {api command} {SCIENTIFIC_EXECUTION_API_v1 ::GX::scientificExecutionApiInfo QUANTITATIVE_RASTER_API_v1 ::GX::quantitativeRasterApiInfo SCRIPT_JOB_API_v1 ::GX::scriptJobApiInfo PARALLEL_EXECUTION_API_v1 ::GX::parallelExecutionApiInfo SCIENTIFIC_LIBRARY_MANAGER_API_v1 ::GX::ScientificLibraryManagerAPIv1::apiInfo FILE_PUBLICATION_API_v1 ::GX::filePublicationApiInfo STDERR_DIAGNOSTICS_API_v1 ::GX::stderrDiagnosticsApiInfo} {
         if {[llength [info commands $command]]} {dict set versions $api [dict get [$command] api_version]}
     }
     if {[llength [info commands ::GX::datasetTransformExecuteResponsive]]} {dict set versions DATASET_TRANSFORM_API_v1 1}
@@ -1536,10 +1876,31 @@ proc ::GX::viewerGuiDesignValidate design {
         modulePublicApiActivate math.electromagnetic_simulation ELECTROMAGNETIC_SIMULATION_API_v1
         dict set versions ELECTROMAGNETIC_SIMULATION_API_v1 [dict get [::GX::ElectromagneticSimulation::apiInfo] api_version]
     }
+    foreach {api command version} {OCR_LAYOUT_API_v1 ::GX::OCRLayoutAPIv1::apiInfo 1 TABLE_EXTRACTOR_API_v1 ::GX::TableExtractorAPIv1::apiInfo 1 DATASET_FILE_PUBLICATION_API_v1 ::GX::datasetFilePublicationPublish 1 DATASET_PUBLICATION_API_v2 ::GX::datasetPublicationV2Prepare 2} {
+        if {[llength [info commands $command]]} {dict set versions $api $version}
+    }
     dict set versions NATIVE_WORKSPACE_API_v1 1
     if {[llength [info commands ::GX::scriptLibraryApiInfo]]} {dict set versions SCRIPT_LIBRARY_API_v1 1}
     if {[llength [info commands ::GX::comparisonPlotApiInfo]]} {dict set versions COMPARISON_PLOT_API_v1 [dict get [comparisonPlotApiInfo] api_version]}
     if {[llength [info commands ::GX::moduleTargetedAnalysisApiInfo]]} {dict set versions MODULE_TARGETED_ANALYSIS_API_v1 [dict get [moduleTargetedAnalysisApiInfo] api_version]}
+    dict for {api requiredVersion} [dict get $design requirements] {
+        if {[dict exists $versions $api]} continue
+        set owners {}
+        foreach module $::GX::moduleOrder {if {$api in [modulePublicApiIds $module]} {lappend owners $module}}
+        if {[llength $owners]!=1} {error "Required public API has no unique declared owner: $api"}
+        set module [lindex $owners 0]
+        set descriptor [parseIni [moduleField $module descriptor {}]]
+        set declared [descriptorValue $descriptor public_api.$api api_version {}]
+        if {![string is integer -strict $declared] || $declared<1 || $declared ne $requiredVersion} {error {Required public API/version differs from its actual descriptor}}
+        modulePublicApiActivate $module $api
+        dict set versions $api $declared
+    }
+    dict for {component extension} [datasetPublicationV2DictDefault $design extensions {}] {
+        set definition {};foreach item [dict get $design components] {if {[dict get $item id] eq $component} {set definition $item;break}}
+        if {$definition eq {} || [dict get $definition type] ne {native2d} || [datasetPublicationV2DictDefault [dict get $definition properties] source_kind {}] ne {canvas}} {error {Viewer extension must target its declared Native2D Canvas component}}
+        set contract [dict get [_nativeCanvasExtensionDefinition $extension] contract]
+        if {![dict exists $design requirements [dict get $contract api_id]] || [dict get $design requirements [dict get $contract api_id]] ne [dict get $contract api_version]} {error {Viewer extension requires its actual activated public API/version}}
+    }
     dict for {api version} [dict get $design requirements] {if {![dict exists $versions $api] || ![string is integer -strict $version] || [dict get $versions $api]!=$version} {error "Unavailable CORE API/version: $api @ $version"}}
     # Index every declaration first: a parent may follow its child without
     # changing either one's public one-based SDK component number.
@@ -1564,8 +1925,12 @@ proc ::GX::viewerGuiDesignValidate design {
             lappend singletons $type
         }
         if {$type eq {context_menu} && $parent ne {canvas}} {error {The main contextual menu belongs to the canvas slot.}}
-        if {$type in {workspace history help} && $parent ne {footer}} {error {Workspace, History and Help use the shell footer declaration.}}
-        if {$type eq {command_toolbar} && $parent ne {toolbar}} {error {The responsive command toolbar requires the shell toolbar slot.}}
+        if {$type in {workspace history} && $parent ne {footer}} {error {Workspace and History use the shell footer declaration.}}
+        if {$type eq {help} && $parent ni {toolbar footer}} {error {Help uses the shell toolbar or footer declaration.}}
+        if {$type eq {command_toolbar} && $parent ne {toolbar} &&
+            [datasetPublicationV2DictDefault $ids $parent {}] ni {panel section}} {
+            error {A command toolbar needs the shell toolbar or a declared panel or section.}
+        }
         if {$parent eq {menubar} && $type ne {menu}} {error {Only menu components belong to the menubar.}}
         if {$type eq {menu} && $parent ne {menubar}} {error {Menus require the menubar slot.}}
         if {[dict exists $ids $parent]} {
@@ -1576,6 +1941,29 @@ proc ::GX::viewerGuiDesignValidate design {
         set properties [dict get $component properties]
         if {[dict exists $properties alpha] && ($type ne {field} || [datasetPublicationV2DictDefault $properties datatype string] ne {color})} {error {Alpha is an option of an existing color field only}}
         set allowed [dict get $capabilities $type properties]
+        if {$type eq {command_toolbar} && [dict exists $properties overlay_targets]} {
+            set targets [dict get $properties overlay_targets]
+            if {$parent eq {toolbar} || ![llength $targets] || [llength [lsort -unique $targets]]!=[llength $targets]} {
+                error {A canvas toolbar overlay requires unique surface targets in a declared panel or section.}
+            }
+            foreach target $targets {
+                if {[datasetPublicationV2DictDefault $ids $target {}] ni {native3d panel}} {
+                    error "Canvas toolbar target '$target' is not a declared Native3D viewport or surface panel."
+                }
+                foreach candidate [dict get $design components] {
+                    if {[dict get $candidate id] eq $target && [dict get $candidate parent] ne $parent} {
+                        error "Canvas toolbar target '$target' must share the toolbar's parent."
+                    }
+                }
+            }
+        }
+        if {$type eq {help} && ([datasetPublicationV2DictDefault $properties alignment standard] ni {standard end} ||
+            ([dict exists $properties alignment] && $parent eq {toolbar}))} {
+            error {Help alignment is a menubar option: choose standard or end.}
+        }
+        if {$type eq {history} && [datasetPublicationV2DictDefault $properties presentation full] ni {full commands}} {
+            error {History presentation must be full or commands.}
+        }
         if {$type eq {document}} {
             if {[datasetPublicationV2DictDefault $properties kind {}] ni {html pdf code table tex markdown uml}} {error {Unsupported canonical document kind}}
             if {[datasetPublicationV2DictDefault $properties mode read_only] ni {read_only editable} || ([datasetPublicationV2DictDefault $properties mode read_only] eq {editable} && [dict get $properties kind] ni {tex markdown uml})} {error {Only declared Markdown, TeX or UML source forms are editable}}
@@ -1594,7 +1982,7 @@ proc ::GX::viewerGuiDesignValidate design {
         }
         if {$type eq {table} && [datasetPublicationV2DictDefault $properties scrollbars none] ni {none vertical horizontal both}} {error {Table scrollbars must be none, vertical, horizontal or both.}}
         if {$type eq {tabs} && [datasetPublicationV2DictDefault $properties tab_position north] ni {north west}} {error {Tab position must be north or west}}
-        if {$type eq {dataset_selector} && [datasetPublicationV2DictDefault $properties content_kind {}] ni {{} html pdf code table raster markdown uml}} {error {Unsupported canonical Dataset content_kind}}
+        if {$type eq {dataset_selector} && [datasetPublicationV2DictDefault $properties content_kind {}] ni {{} html pdf code table raster markdown uml document_image}} {error {Unsupported canonical Dataset content_kind}}
         dict for {key value} $properties {
             if {![dict exists $allowed $key]} {error "Unsupported $type property '$key'."}
             set datatype [dict get $allowed $key]
@@ -1619,7 +2007,14 @@ proc ::GX::viewerGuiDesignValidate design {
         if {$type eq {splitter} && [datasetPublicationV2DictDefault $properties orientation horizontal] ni {horizontal vertical}} {error {Splitter orientation must be horizontal or vertical.}}
         if {$type eq {native2d} && [datasetPublicationV2DictDefault $properties diagram_catalog {}] ne {}} {native2DGeometryDiagramCatalog [dict get $properties diagram_catalog]}
         if {$type eq {native2d} && [dict exists $properties source_kind]} {
-            if {[dict get $properties source_kind] ne {raster} || [datasetPublicationV2DictDefault $properties diagram_catalog {}] ne {}} {error {Native2D source_kind raster cannot also declare a diagram catalog}}
+            if {[dict get $properties source_kind] ni {raster canvas} || [datasetPublicationV2DictDefault $properties diagram_catalog {}] ne {}} {error {Native2D source_kind raster/canvas cannot also declare a diagram catalog}}
+            if {[dict get $properties source_kind] eq {canvas}} {
+                _nativeCanvasExtent [datasetPublicationV2DictDefault $properties canvas_width 1024] [datasetPublicationV2DictDefault $properties canvas_height 768]
+                set rgba [datasetPublicationV2DictDefault $properties canvas_background {1 1 1 1}]
+                if {[llength $rgba]!=4} {error {Canvas background requires normalized RGBA}}
+                foreach value $rgba {_nativeCanvasNumber $value 0 1 background}
+                uiFieldNormalize {type boolean} [datasetPublicationV2DictDefault $properties canvas_controls 1]
+            }
         }
         if {$type eq {section} && [dict exists $properties scientific_provider]} {
             if {![dict exists $design requirements SCIENTIFIC_EXECUTION_API_v1] || [dict get $design requirements SCIENTIFIC_EXECUTION_API_v1]!=1} {error {Scientific form requires SCIENTIFIC_EXECUTION_API_v1@1}}
@@ -1665,11 +2060,20 @@ proc ::GX::viewerGuiDesignValidate design {
             if {![dict exists $design requirements STDERR_DIAGNOSTICS_API_v1] || [dict get $design requirements STDERR_DIAGNOSTICS_API_v1]!=1} {error {Diagnostics form requires STDERR_DIAGNOSTICS_API_v1@1}}
         }
         if {$type eq {list} && [datasetPublicationV2DictDefault $properties selectmode browse] ni {browse single multiple extended}} {error {Unsupported native list selection mode.}}
+        if {[datasetPublicationV2DictDefault $properties menu_only 0] && [datasetPublicationV2DictDefault $properties shortcut {}] ne {}} {error {Menu-only actions cannot register global shortcuts}}
         set layout [dict get $component layout]
-        foreach key [dict keys $layout] {if {$key ni {row column rowspan columnspan weight padding sticky minimum_width minimum_height manager side fill expand anchor padx pady}} {error "Unsupported layout property '$key'."}}
+        foreach key [dict keys $layout] {if {$key ni {row column rowspan columnspan weight padding sticky minimum_width minimum_height manager side fill expand anchor padx pady slot}} {error "Unsupported layout property '$key'."}}
+        if {[dict exists $layout slot]} {
+            set slot [dict get $layout slot]
+            if {$target ne {viewer} || $type ne {panel} || $parent ne {canvas} || $slot ne {inspector}} {
+                error {Only a Viewer panel declared in the canvas can move to the inspector presentation slot.}
+            }
+            set parent $slot
+        }
         set manager [datasetPublicationV2DictDefault $layout manager grid]
         if {$manager ni {grid pack}} {error {Use the public grid or pack container layout.}}
-        if {$type ni {menu context_menu workspace history help} && (![dict exists $ids $parent] || [dict get $ids $parent] ni {tabs splitter})} {
+        set managedLayout [expr {![dict exists $properties overlay_targets] && ![datasetPublicationV2DictDefault $properties menu_only 0] && $type ni {menu context_menu workspace history} && ($type ne {help} || $parent eq {toolbar}) && (![dict exists $ids $parent] || [dict get $ids $parent] ni {tabs splitter})}]
+        if {$managedLayout} {
             if {[dict exists $cells manager:$parent] && [dict get $cells manager:$parent] ne $manager} {error {A container cannot mix grid and pack children.}}
             dict set cells manager:$parent $manager
         }
@@ -1681,7 +2085,7 @@ proc ::GX::viewerGuiDesignValidate design {
         }
         foreach key {rowspan columnspan} {if {[dict exists $layout $key] && [dict get $layout $key]<1} {error {Grid spans must be positive.}}}
         if {[dict exists $layout sticky] && ![regexp {^[nsew]*$} [dict get $layout sticky]]} {error {Invalid grid alignment.}}
-        if {$manager eq {grid} && $type ni {menu context_menu workspace history help} && (![dict exists $ids $parent] || [dict get $ids $parent] ni {tabs splitter})} {
+        if {$manager eq {grid} && $managedLayout} {
             set r [datasetPublicationV2DictDefault $layout row 0];set c [datasetPublicationV2DictDefault $layout column 0]
             set bottom [expr {$r+[datasetPublicationV2DictDefault $layout rowspan 1]}];set right [expr {$c+[datasetPublicationV2DictDefault $layout columnspan 1]}]
             foreach cell [datasetPublicationV2DictDefault $cells $parent {}] {
@@ -1707,12 +2111,25 @@ proc ::GX::viewerGuiDesignValidate design {
             if {[lsort [dict keys $target]] ne {component panel series} || ![dict exists $ids [dict get $target component]] || [dict get $ids [dict get $target component]] ne {plot}} {error {Visibility binding requires a declared Plot component, panel and series.}}
         }
         if {[dict get $component type] eq {action}} {set actions [list [dict get $p action]]} elseif {[dict get $component type] in {menu command_toolbar context_menu}} {set actions [dict get $p actions]} else {set actions {}}
+        if {[dict exists $p section_labels]} {_viewerGuiMenuSectionLabelsValidate $actions [dict get $p section_labels]}
+        if {[dict get $component type] eq {table} && [dict exists $p context_actions]} {lappend actions {*}[dict get $p context_actions]}
         if {[dict exists $p change_action]} {lappend actions [dict get $p change_action]}
-        if {{command_toolbar} in $singletons && [dict get $component parent] eq {toolbar} && [dict get $component type] ne {command_toolbar}} {error {Use either the responsive command toolbar or custom toolbar components.}}
-        foreach id $actions {if {$id ne {-} && ![dict exists $design handlers $id]} {error "Missing handler contract '$id'."}}
+        if {[dict get $component parent] eq {toolbar} && [dict get $component type] ne {command_toolbar} &&
+            ![datasetPublicationV2DictDefault $p menu_only 0]} {
+            foreach candidate [dict get $design components] {
+                if {[dict get $candidate type] eq {command_toolbar} && [dict get $candidate parent] eq {toolbar}} {
+                    error {Use either the responsive command toolbar or custom toolbar components.}
+                }
+            }
+        }
+        foreach id $actions {
+            if {$id eq {-} || ($id in {undo redo} && {history} in $singletons && [dict get $component type] eq {menu})} continue
+            if {![dict exists $design handlers $id]} {error "Missing handler contract '$id'."}
+        }
     }
     _viewerGuiScientificDesignValidate $design
     _viewerGuiClientRoleMapsValidate $design
+    _viewerDocumentsDefinitions $design
     _viewerGuiComparisonDesignValidate $design
     _viewerGuiAnalysisDesignValidate $design
     _viewerGuiPlotDesignValidate $design
@@ -1741,7 +2158,7 @@ proc ::GX::viewerGuiDesignValueSet {window id value} {
         set datatype [datasetPublicationV2DictDefault $p datatype [dict get {field string toggle boolean choice choice combobox choice checkbutton boolean} $type]]
         set descriptor [dict create type $datatype]
         if {$datatype eq {choice}} {dict set descriptor values [dict get $p choices];if {[dict exists $::GX::ViewerGui::instances $window choice_options $id]} {dict set descriptor values [dict get $::GX::ViewerGui::instances $window choice_options $id]}}
-        foreach key {min max alpha} {if {[dict exists $p $key]} {dict set descriptor $key [dict get $p $key]}}
+        foreach key {min max alpha max_utf8_bytes} {if {[dict exists $p $key]} {dict set descriptor $key [dict get $p $key]}}
         # The typed C++ numeric transport carries finite doubles. Preserve an
         # exact integral value such as 1.0 for an integer destination; never
         # round a fractional value or relax the interactive field validator.
@@ -1752,6 +2169,7 @@ proc ::GX::viewerGuiDesignValueSet {window id value} {
         }
         set value [uiFieldNormalize $descriptor $value]
     }
+    if {$type eq {entry}} {set value [_uiFieldTextByteBound [dict merge [dict create type string] [dict get $component properties]] $value]}
     if {$type eq {list}} {
         foreach index $value {if {![string is integer -strict $index] || $index<0 || $index>=[$widget size]} {error {List selection index is outside the declared items.}}}
         $widget selection clear 0 end;foreach index $value {$widget selection set $index}
@@ -1764,7 +2182,10 @@ proc ::GX::viewerGuiDesignValueSet {window id value} {
         if {$datatype eq {color}} {uiFieldRefreshColor $widget}
         uiFieldCommit $widget
     }
-    viewerGuiActionsRefresh $window;return $value
+    # Full-state RestoreApply refreshes actions after its field batch; other
+    # callers, including edits under the shared restoring guard, refresh now.
+    if {![datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] restore_values_refresh_deferred 0]} {viewerGuiActionsRefresh $window}
+    return $value
 }
 proc ::GX::viewerGuiDesignValues window {
     set result {};set design [dict get $::GX::ViewerGui::instances $window design]
@@ -1800,6 +2221,19 @@ proc ::GX::viewerGuiDesignWorkspaceDiscard window {
     }
     if {![winfo exists $window] || [winfo id $window] ne $incarnation} {return}
     if {[dict exists $::GX::ScientificHistory::viewers $window]} {scientificHistoryViewerFlush $window 30000 0}
+    # Close an owned scientific child while its original host and adapter are
+    # still live. Its existing Save/Cancel/History guards can refuse teardown.
+    if {![_viewerGuiWorkbenchClose $window]} {return}
+    if {![winfo exists $window] || [winfo id $window] ne $incarnation} {return}
+    # A clean unnamed editor created only a baseline journal. On an explicit
+    # close it has nothing to offer recovery when New opens the next editor.
+    # Retain saved, dirty, stale, and abruptly closed journals as before.
+    if {[dict get $instance workspace_id] eq {} && [viewerGuiDesignGuard $window] &&
+        [dict exists $::GX::ScientificHistory::viewers $window] &&
+        ![llength [dict get [scientificHistoryViewerSummary $window] steps]] &&
+        ![viewerGuiDesignDirty $window]} {
+        scientificHistoryViewerDiscard $window
+    }
     destroy $window
 }
 proc ::GX::viewerGuiDesignWorkspaceOpen {module provider design mode handlers context} {
@@ -1827,6 +2261,33 @@ proc ::GX::viewerGuiDesignWorkspaceSave {window {asynchronous 0}} {
     foreach form [dict keys [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] tex_forms {}]] {if {[_viewerGuiTeXDirty $window $form]} {_viewerGuiTeXSave $window $form}}
     foreach form [dict keys [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] em_forms {}]] {if {[_viewerGuiEMDirty $window $form]} {_viewerGuiEMSave $window $form}}
     foreach form [dict keys [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] workbench_forms {}]] {if {[_viewerGuiWorkbenchDirty $window $form]} {_viewerGuiWorkbenchSave $window $form}}
+    # Programmatic, validated input setters suppress an extra authored field
+    # event. Save must nevertheless keep its payload and retained History
+    # coherent. Do not append on unchanged/Undo saves or silently branch.
+    if {[dict exists $::GX::ScientificHistory::viewers $window]} {
+        set instance [dict get $::GX::ViewerGui::instances $window]
+        set id [dict get $instance workspace_id]
+        if {$id ne {}} {
+            set current [sessionWorkspaceGet $id]
+            if {[dict get $instance workspace_stamp] ne [list [dict get $current generation] [dict get $current revision] [dict get $current sha256]]} {error {Workspace changed in another window; reopen it before saving.}}
+        }
+        set snapshot [viewerGuiDesignCapture $window]
+        # Reconcile inputs, not incidental geometry/C++ presentation changes.
+        # After Undo those can differ while every mounted input is unchanged;
+        # trying to append would incorrectly require an explicit new branch.
+        set checkpoint [scientificHistoryViewerState $window]
+        set currentDrafts [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $snapshot domain_state {}] markdown_drafts {}]
+        set savedDrafts [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $checkpoint domain_state {}] markdown_drafts {}]
+        if {![_viewerGuiMarkdownContentEqual $savedDrafts $currentDrafts]} {
+            if {![scientificHistoryViewerPrepareEdit $window]} {error {Workspace Save cancelled; the Markdown draft remains in the editor}}
+            scientificHistoryViewerRecordOperation $window {Save Markdown draft} $snapshot
+        } elseif {[_viewerGuiWorkspaceInputsChanged $window [dict get $checkpoint values] [dict get $snapshot values]]} {
+            scientificHistoryViewerRecordOperation $window {Save current Workspace inputs} $snapshot
+        } else {
+            _viewerGuiWorkspaceRecordSweep $window $checkpoint $snapshot
+        }
+        scientificHistoryViewerFlush $window
+    }
     set instance [dict get $::GX::ViewerGui::instances $window]
     set payload [viewerGuiDesignCapture $window];dict set payload design [dict get $instance design]
     if {[dict exists $::GX::ScientificHistory::viewers $window]} {dict set payload history [scientificHistoryViewerRecord $window]}
@@ -2017,11 +2478,14 @@ proc ::GX::_viewerGuiSourceScopeDispose {tag expected actual} {
     foreach event [bind $tag] {bind $tag $event {}}
 }
 
-proc ::GX::viewerGuiDesignChoicesSet {window component choices} {
+proc ::GX::viewerGuiDesignChoicesSet {window component choices {presentation {}}} {
     if {[llength $choices]>4096} {error {Choice projection exceeds 4096 entries}}
     set definition [viewerGuiDesignComponent $window $component]
     set widget [dict get $::GX::ViewerGui::instances $window widgets $component]
-    if {[dict get $definition type] eq {list}} {
+    set type [dict get $definition type]
+    set typed [expr {$type eq {choice} || ($type eq {field} && [datasetPublicationV2DictDefault [dict get $definition properties] datatype string] eq {choice})}]
+    if {$presentation ne {} && !$typed} {error {Choice defaults and labels require a typed choice control}}
+    if {$type eq {list}} {
         # Lists project their owning provider's current records. Changed rows
         # invalidate old positional UI selection; the owner restores its actual
         # logical identities explicitly after projecting the new records.
@@ -2033,7 +2497,10 @@ proc ::GX::viewerGuiDesignChoicesSet {window component choices} {
         dict set ::GX::ViewerGui::instances $window choice_options $component $choices
         return $choices
     }
-    if {[dict get $definition type] eq {choice} || ([dict get $definition type] eq {field} && [datasetPublicationV2DictDefault [dict get $definition properties] datatype string] eq {choice})} {uiFieldChoicesSet $widget $choices;set widget $widget.entry}
+    if {$typed} {
+        uiFieldChoicesSet $widget $choices $presentation
+        set widget $widget.entry
+    }
     if {[winfo class $widget] ne {TCombobox}} {error {The component is not a public choice control}}
     $widget configure -values $choices
     dict set ::GX::ViewerGui::instances $window choice_options $component $choices
@@ -2056,11 +2523,19 @@ proc ::GX::viewerGuiDesignContextSet {window value} {
     if {[catch {dict size $value}]} {error {Viewer domain state requires an inert dictionary}}
     # Canonical Markdown draft bodies have their own declared typed owner and
     # 4MiB text limit. Keep the original 64KiB limit for every other domain.
-    if {[string bytelength [dict remove $value markdown_drafts uml_drafts script_library_drafts]]>65536} {error {Ordinary Viewer domain state exceeds64KiB}}
+    if {[string bytelength [dict remove $value markdown_drafts uml_drafts script_library_drafts document_extraction native2d_canvas]]>65536} {error {Ordinary Viewer domain state exceeds64KiB}}
+    if {[dict exists $value native2d_canvas]} {
+        if {[string bytelength [dict get $value native2d_canvas]]>8388608} {error {Canvas Workspace state exceeds the existing8MiB History boundary}}
+        _viewerCanvasEncode [dict get $value native2d_canvas]
+    }
     if {[dict exists $value markdown_drafts]} {
         set drafts [dict get $value markdown_drafts]
         if {[string bytelength $drafts]>16777216} {error {Markdown draft domain exceeds16MiB}}
         _viewerWorkspaceMarkdownEncode $drafts
+    }
+    if {[dict exists $value document_extraction]} {
+        if {[string bytelength [dict get $value document_extraction]]>8388608} {error {Document extraction review exceeds8MiB}}
+        _viewerWorkspaceShapeEncode {map {named document_extraction_state}} [dict get $value document_extraction]
     }
     if {[dict exists $value uml_drafts]} {_viewerWorkspaceUmlEncode [dict get $value uml_drafts]}
     if {[dict exists $value script_library_drafts]} {_viewerWorkspaceScriptLibraryEncode [dict get $value script_library_drafts]}
@@ -2071,7 +2546,77 @@ proc ::GX::viewerGuiDesignContextGet {window} {return [datasetPublicationV2DictD
 proc ::GX::_viewerGuiNative3DEvent {window id handle event detail} {
     if {![viewerGuiDesignGuard $window]} return
     viewerGuiTraceEmit $window $id $event $detail
+    if {$event eq {selected} && [dict exists [viewerGuiDesignComponent $window $id] properties model_provider] &&
+        [dict exists $::GX::ViewerDevelopment::windows $window runtime_module_root]} {
+        set pick [dict get $detail native_pick]
+        if {[datasetPublicationV2DictDefault $detail intent select] eq {context_menu}} {dict set pick intent context_menu}
+        if {[catch {_viewerGuiRetainedModelCall $window $id pick $pick} message]} {
+            viewerGuiTraceEmit $window $id error [dict create reason $message]
+        }
+    }
     viewerGuiActionsRefresh $window
+}
+# The installed service owns action admission and model data. The C++ worker
+# can emit a logical action but supplies no procedure, path or instance handle.
+proc ::GX::_viewerGuiRetainedModelOwner {window component} {
+    if {![viewerGuiDesignGuard $window]} {error {Reopen the Viewer in the active Session.}}
+    set definition [viewerGuiDesignComponent $window $component]
+    set p [dict get $definition properties]
+    if {[dict get $definition type] ne {native3d} || ![dict exists $p model_provider]} {error {Select a declared retained model viewport.}}
+    set module [dict get $p model_provider]
+    set api VIEWER_RETAINED_MODEL_API_v1
+    set descriptor [moduleField $module descriptor {}]
+    # Session selection lists omit ALWAYS services. Use effective runtime
+    # availability, then enforce the original viewer and action declarations.
+    if {$descriptor eq {} || ![file isfile $descriptor]} {
+        error "Retained model provider '$module' is missing from this installation."
+    }
+    if {![moduleIsEnabled $module]} {
+        error "Retained model provider '$module' is disabled."
+    }
+    set manifest [parseIni $descriptor]
+    set viewer [dict get $::GX::ViewerDevelopment::windows $window module]
+    set ns [descriptorValue $manifest public_api.$api namespace {}]
+    if {$viewer ni [splitList [descriptorValue $manifest viewer_retained_model viewers {}]] ||
+        ![regexp {^::GX::[[:alnum:]_]+(?:::[[:alnum:]_]+)*$} $ns]} {
+        error {The retained model service does not admit this Viewer.}
+    }
+    return [list $module $api $ns $manifest]
+}
+proc ::GX::_viewerGuiRetainedModelCall {window component action event} {
+    lassign [_viewerGuiRetainedModelOwner $window $component] module api ns manifest
+    if {$action ni [splitList [descriptorValue $manifest viewer_retained_model actions {}]]} {
+        error {The retained model service does not admit this Viewer action.}
+    }
+    modulePublicApiActivate $module $api
+    return [${ns}::command $window $component $action $event]
+}
+# State belongs to the provider already admitted for this compiled Viewer.
+# The installed provider opts in with fixed callbacks; authored designs cannot
+# supply Tcl callbacks or replace an existing Workspace state owner.
+proc ::GX::_viewerGuiRetainedWorkspaceAttach {window} {
+    if {![info exists ::GX::ViewerDevelopment::windows] || ![dict exists $::GX::ViewerDevelopment::windows $window]} return
+    foreach definition [dict get $::GX::ViewerGui::instances $window design components] {
+        if {[dict get $definition type] ne {native3d} || ![dict exists $definition properties model_provider]} continue
+        set component [dict get $definition id]
+        lassign [_viewerGuiRetainedModelOwner $window $component] module api ns manifest
+        if {![descriptorValue $manifest viewer_retained_model workspace_state 0]} continue
+        if {[dict get $::GX::ViewerGui::instances $window workspace_hooks] ne {}} {
+            error {A Viewer Workspace can have only one model state owner.}
+        }
+        modulePublicApiActivate $module $api
+        foreach callback {workspaceCapture workspaceValidate workspaceRestore} {
+            if {![llength [info commands ${ns}::$callback]]} {error {Retained Workspace provider is incomplete.}}
+        }
+        dict set ::GX::ViewerGui::instances $window workspace_hooks [dict create capture ${ns}::workspaceCapture             validate ${ns}::workspaceValidate restore_retained [list ${ns}::workspaceRestore $component]]
+        if {[llength [info commands ${ns}::workspaceMount]]} {${ns}::workspaceMount $window $component}
+    }
+}
+proc ::GX::viewerGuiDesignRetainedModelCommand {window component action} {
+    set definition [viewerGuiDesignComponent $window $component]
+    if {$action eq {pick} || ![dict exists $definition properties model_actions] ||
+        $action ni [dict get $definition properties model_actions]} {error {Unknown declared model command.}}
+    return [_viewerGuiRetainedModelCall $window $component $action {}]
 }
 proc ::GX::viewerGuiDesignNative3DSet {window component source} {
     if {![viewerGuiDesignGuard $window]} {error {Viewer belongs to a previous Session}}
@@ -2121,3 +2666,97 @@ source [file join [file dirname [info script]] viewer_gui_comparison_presentatio
 source [file join [file dirname [info script]] viewer_gui_role_maps_v1.tcl]
 
 source [file join [file dirname [info script]] viewer_gui_analysis_v1.tcl]
+
+# Typed input write-back reuses original UIField, History and Resource owners.
+# Inert input text never authenticates Dataset/Job/result identity on its own.
+proc ::GX::_viewerInputSourceStamp {window} {
+    if {![viewerGuiDesignGuard $window]} {error {Input Viewer Session lifetime ended}}
+    set instance [dict get $::GX::ViewerGui::instances $window]
+    set result [dict create session [interactiveDocumentSessionToken]];set datasets {}
+    foreach component [dict get $instance design components] {
+        set id [dict get $component id]
+        if {[dict get $component type] eq {dataset_selector} && [info exists ::GX::ViewerGui::values($window,$id)]} {
+            set selected $::GX::ViewerGui::values($window,$id)
+            dict set result selectors $id $selected
+            if {$selected ne {}} {dict set datasets $selected [_viewerInputDatasetStamp $selected]}
+        }
+    }
+    dict for {id handle} [datasetPublicationV2DictDefault $instance canvas_slots {}] {
+        set row [_nativeCanvasRequire $handle]
+        _nativeCanvasAdmitSources $row
+        dict set result documents $id [interactiveDocumentMetadata [dict get $row document]]
+        # Native selection can change without a Document checkpoint.
+        dict set result canvas_selection $id [dict get [native2DCanvasDescribe $handle] selection]
+        dict for {token object} [dict get $::GX::Native2DGeometry::scenes [dict get $row geometry] objects] {
+            if {[dict exists $object metadata raster_dataset dataset_id]} {
+                set source [dict get $object metadata raster_dataset dataset_id]
+                dict set datasets $source [_viewerInputDatasetStamp $source]
+                dict set result canvas_sources $id $token [dict get $object metadata raster_dataset]
+            }
+        }
+    }
+    # Existing provider open context is real authority, unlike an authored ID.
+    set context [datasetPublicationV2DictDefault [dict get $::GX::ViewerDevelopment::windows $window] open_context {}]
+    if {[dict exists $context dataset_id] && [dict get $context dataset_id] ne {}} {set source [dict get $context dataset_id];dict set datasets $source [_viewerInputDatasetStamp $source]}
+    if {[dict exists $context document_id] && [dict get $context document_id] ne {}} {dict set result bound_document [interactiveDocumentMetadata [dict get $context document_id]]}
+    dict set result datasets $datasets
+    return $result
+}
+proc ::GX::_viewerInputValidate {window id value} {
+    set scope [_viewerNativeClientScope $window]
+    set record [dict get $::GX::ViewerDevelopment::windows $window]
+    if {{value_set} ni [datasetPublicationV2DictDefault [dict get $record native_client_grants] VIEWER_GUI_HOST_API_v1 {}] || ![datasetPublicationV2DictDefault $record input_text_input 0]} {error {Input update lacks its admitted value_set method}}
+    # Empty reset carries no source/result identity. A stale image must not
+    # prevent clearing old receipt fields in this same live declared event.
+    # Nonempty writes require both held and current canonical source admission.
+    if {$value ne {} && (![datasetPublicationV2DictDefault $record input_source_valid 0] || ![dict exists $record input_source_stamp] || [catch {_viewerInputSourceStamp $window} currentSource] || $currentSource ne [dict get $record input_source_stamp])} {error {Canonical input source changed during native event}}
+    if {[dict get $::GX::ViewerGui::instances $window mode] ne {runtime}} {error {Typed input requires an installed runtime Viewer}}
+    set component [viewerGuiDesignComponent $window $id];set kind [dict get $component type];set properties [dict get $component properties]
+    if {$kind ni {field entry choice combobox}} {error {Input update requires a declared string/choice component}}
+    set datatype [datasetPublicationV2DictDefault $properties datatype [expr {$kind in {choice combobox}?{choice}:{string}}]]
+    if {$datatype ni {string choice}} {error {Input update cannot write a numeric/boolean field}}
+    if {![dict exists $::GX::ViewerGui::instances $window widgets $id] || ![winfo exists [dict get $::GX::ViewerGui::instances $window widgets $id]]} {error {Input control has closed}}
+    if {[_viewerGuiAnchoredMember $window $id] ne {}} {error {Input belongs to a declared CORE form owner}}
+    set descriptor [dict create type $datatype]
+    if {[dict exists $properties max_utf8_bytes]} {dict set descriptor max_utf8_bytes [dict get $properties max_utf8_bytes]}
+    if {$datatype eq {choice}} {
+        dict set descriptor values [datasetPublicationV2DictDefault $properties choices {}]
+        if {[dict exists $::GX::ViewerGui::instances $window choice_options $id]} {dict set descriptor values [dict get $::GX::ViewerGui::instances $window choice_options $id]}
+    }
+    if {$kind eq {entry}} {return [_uiFieldTextByteBound $descriptor $value]}
+    return [uiFieldNormalize $descriptor $value]
+}
+proc ::GX::_viewerInputRead {window id metadata} {
+    # Only the captured opcode55 result selects this fixed internal reader.
+    set context [_viewerBridgeContext $window [_viewerBridgeCurrent $window]]
+    set scope [nativeWorkspaceJsonDecode [dict get $::GX::ViewerDevelopment::windows $window input_control_scope]]
+    if {[nativeWorkspaceDecode $scope] ne [nativeWorkspaceDecode [nativeWorkspaceJsonDecode [_viewerBridgeControlScope $context]]]} {error {Input transport scope changed}}
+    set descriptor [nativeWorkspaceJsonDecode [dict get $metadata descriptor_json]]
+    set fields [dict create descriptor $descriptor scope $scope component [list int [dict get $metadata component]]]
+    set payload [nativeWorkspaceJsonEncode [list object $fields]]
+    set helper [file join $::GX::scriptDir core python viewer_bridge_control_v1.py]
+    set command [list env GXTXT_RESOURCE_LEASE=[dict get [nativeWorkspaceDecode $descriptor] resource_id] GXTXT_RESOURCE_ROOT=[resourceManagementRoot] [runtimeToolRequired python] -I -B $helper input_text]
+    try {
+        set encoded [exec {*}$command << $payload]
+        set value [encoding convertfrom utf-8 [binary decode base64 $encoded]]
+    } finally {
+        # Synchronous exec returned: the exact leased reader has drained before
+        # original Resource release. Cleanup refusal remains protected/error.
+        _viewerInputRelease $metadata [dict get $::GX::ViewerDevelopment::windows $window input_control_scope]
+    }
+    return [_viewerInputValidate $window $id $value]
+}
+proc ::GX::_viewerInputRelease {metadata scopeJson} {
+    set fields [dict create descriptor [nativeWorkspaceJsonDecode [dict get $metadata descriptor_json]] scope [nativeWorkspaceJsonDecode $scopeJson]]
+    set payload [nativeWorkspaceJsonEncode [list object $fields]]
+    exec [runtimeToolRequired python] -I -B [file join $::GX::scriptDir core python viewer_bridge_control_v1.py] input_text_release << $payload
+}
+proc ::GX::_viewerInputDatasetStamp {dataset} {
+    set stamp [list revision [datasetRevisionToken $dataset]]
+    if {[datasetField $dataset contract [datasetField $dataset kind {}]] eq {image.raster}} {
+        # Original payload owner verifies full local SHA (or the original
+        # authenticated remote record) without granting its path to C++.
+        lappend stamp payload [sessionInspectionDatasetPayload $dataset]
+    }
+    return $stamp
+}

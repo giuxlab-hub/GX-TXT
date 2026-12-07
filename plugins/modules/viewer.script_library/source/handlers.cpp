@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Authored P033 source staging. The real MAIN SDK/host extension is required.
-// Paste/save this source through the normal C++ Workspace after GUI generation;
-// this file alone is not a built, packaged or available Viewer.
+// Restricted compiled Script Library over the original CORE Registry, Source,
+// Workspace, History and reviewed Job owners. Build/export this ordinary
+// Development project and install its package through the Plugin Manager.
 #include <stdexcept>
 #include <string_view>
 
@@ -11,7 +11,7 @@ using Value = gx::WorkspaceValue;
 constexpr unsigned form = 1, scope_filter = 4, language_filter = 5;
 constexpr unsigned query = 6, records = 7, record_scope = 11;
 constexpr unsigned record_language = 12, operation_status = 22;
-constexpr unsigned source_files = 31;
+constexpr unsigned source_files = 31, sort_order = 34;
 constexpr std::int64_t page_size = 50;
 
 const Value* field(const Value& object, const char* key) {
@@ -92,6 +92,14 @@ std::string bounded_query(const char* raw) {
         throw std::runtime_error("Narrow the search to at most 256 characters");
     return value;
 }
+std::string inventory_sort(gx::Host& host) {
+    const std::string label(host.input(sort_order));
+    if (label.empty() || label == "Reference A–Z") return "reference_asc";
+    if (label == "Reference Z–A") return "reference_desc";
+    if (label == "Name A–Z") return "name_asc";
+    if (label == "Name Z–A") return "name_desc";
+    throw std::runtime_error("Choose a declared Library sort order");
+}
 void inventory(gx::Host& host, const Value& view, int direction, bool reset) {
     std::int64_t offset = 0;
     const auto* page = field(view, "inventory");
@@ -107,6 +115,7 @@ void inventory(gx::Host& host, const Value& view, int direction, bool reset) {
         {"scope", gx::workspace_text(choice(host.input(scope_filter), "all", "user", "session"))},
         {"language", gx::workspace_text(choice(host.input(language_filter), "all", "python", "octave"))},
         {"query", gx::workspace_text(bounded_query(host.input(query)))},
+        {"sort", gx::workspace_text(inventory_sort(host))},
         {"offset", gx::workspace_integer(offset)},
         {"limit", gx::workspace_integer(page_size)}}));
 }
@@ -131,12 +140,16 @@ constexpr Action actions[] = {
 void route(gx::Host& host, const gx::Event& event) {
     const auto& view = current_view(host);
     const std::string_view action(host.data());
-    if (event.kind == gx::EventKind::open || action == "refresh") {
-        inventory(host, view, 0, event.kind == gx::EventKind::open);
+    if (event.kind == gx::EventKind::open) {
+        inventory(host, view, 0, false);
+        return;
+    }
+    if (action == "refresh") {
+        host.script_library_command(form, "refresh", gx::workspace_object());
         return;
     }
     if (action == "filter_changed" || (event.kind == gx::EventKind::changed &&
-        (event.component == scope_filter || event.component == language_filter || event.component == query))) {
+        (event.component == scope_filter || event.component == language_filter || event.component == query || event.component == sort_order))) {
         inventory(host, view, 0, true);
         return;
     }

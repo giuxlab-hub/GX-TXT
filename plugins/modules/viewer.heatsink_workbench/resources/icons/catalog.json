@@ -1,0 +1,16 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "heatsink": {
+      "title": "Heatsink Workbench",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "svg",
+      "sha256": "3195eda00e92e777663e95002f4bae89d3bbc8f2b2ffecc9bd74da71bfca06d3",
+      "png_sha256": "b2cac19ca232646fe1e66d4f166c58433061c0df011835ee291f16cb2b1e3866",
+      "width": "72",
+      "height": "72",
+      "alpha": "1"
+    }
+  }
+}

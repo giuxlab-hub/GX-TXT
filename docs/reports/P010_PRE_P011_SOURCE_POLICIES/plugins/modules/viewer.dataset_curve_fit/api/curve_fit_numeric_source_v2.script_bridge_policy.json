@@ -1,0 +1,100 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_numeric_source_v2.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "loadSource",
+      "source_surface_id": "9bab76e2c4439983e7d96e185e52c318e0c65aa313530ab86146a9593100c229",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::loadSource",
+      "reason": "The final seven-argument override in curve_fit_numeric_source_v2 is used, not the retired five-argument body in the original main file. Original Variable/filter validation and Curve Source exact identities/finite population admission remain unchanged; the native display is a bounded presentation and not the scientific population.",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_numeric_source_v2.tcl",
+        "line": 172,
+        "sha256": "3465aa5c98bc66a2f10a6a25562ea32205f450b18aed27812dd4eeca5c460718"
+      },
+      "original_definition_sha256": "147ab862bd08bbc362ad361550340afc3ebc980e864aedf2527b216c8ed4352c",
+      "raw_signature": "key dataset x y filters {transformManifest {}} {expectedIdentities {}}",
+      "body_sha256": "ba70e5b31741b5df6465621aa6cec32b3fae0a7c4e840b63353c012a2ae99205",
+      "request_contract": {
+        "raw_signature": "key dataset x y filters {transformManifest {}} {expectedIdentities {}}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "dataset",
+            "kind": "current canonical Dataset ID string",
+            "required": true
+          },
+          {
+            "name": "x",
+            "kind": "enabled real numeric rank-one X Variable ID string",
+            "required": true
+          },
+          {
+            "name": "y",
+            "kind": "distinct enabled real numeric rank-one Y Variable ID string",
+            "required": true
+          },
+          {
+            "name": "filters",
+            "kind": "ordered original variable/operator/value filter dictionaries",
+            "required": true
+          },
+          {
+            "name": "transform_manifest",
+            "kind": "original Curve Source transform manifest dictionary or empty",
+            "required": false,
+            "default": {}
+          },
+          {
+            "name": "expected_identities",
+            "kind": "ordered original Dataset scientific identity dictionaries or empty",
+            "required": false,
+            "default": []
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original execution-scoped source native object ID",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "The final seven-argument override in curve_fit_numeric_source_v2 is used, not the retired five-argument body in the original main file. Original Variable/filter validation and Curve Source exact identities/finite population admission remain unchanged; the native display is a bounded presentation and not the scientific population.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "loadSource",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "line": 115,
+          "sha256": "489756c494b541dfe34dd84da0bd285e1677bc7eefe3dffd5825507f18a0ce89"
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false
+    }
+  ],
+  "additional_lifetime_facets": [
+    "new",
+    "close",
+    "workspaceSources",
+    "activateSource"
+  ],
+  "scope": "Author source-specific Fitter16 implementation; original functions unchanged; independent C/W06/final acceptance not claimed."
+}

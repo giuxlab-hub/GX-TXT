@@ -1,0 +1,903 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_recipe_history.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerAttach",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerAttach executes host callback prefixes, opens/recover-locks a native journal, stores live window/handle/Session ownership and schedules host timers. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerAttach",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 65,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "7c7c6de9f5aaa24280260c3298bbf0eaba72565dc43aee3ebced0e616d9842b4",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRecord",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerRecord reads the complete record through a native handle stored only in the host live-window registry. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerRecord",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 128,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "3aef7725aa16fc21001cba8baf8d0342c089a4bd052b4dbbc4040e882c549d56",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerState",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerState reads state from the native handle belonging to the exact live Viewer window and its browse cursor. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerState",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 129,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "16bec114605c58f2395410098dda2a6b25974a54cfc0915109b0d88c735c7a95",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerEditable",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerEditable queries live Viewer browsing/restoring/hook_pending state, not a portable inert History record. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerEditable",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 133,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "0e91bb554cc35a8e43591d5f27b864d3a0778f060f941cd3e7f4d38d7b4324e7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerPrepareEdit",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerPrepareEdit executes live before-transition/guard callbacks and may present a Tk branch-confirmation dialog before changing a native journal. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerPrepareEdit",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 142,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "29301b73c8a997fe20a6788a7a1670c006fbace50c3d0c0d01080639ac9d9e7d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerChanged",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerChanged records/captures a live Viewer operation and flushes its native/Document owner before compatibility readback. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerChanged",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 165,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "a61c169e77988190ace11b61f086fe3abbeb374a6ae45a613fe1545cb44e7ebd",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerNavigate",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerNavigate executes live restore callbacks and native navigate/branch transactions, with GUI confirmation for destructive local branch changes. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerNavigate",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 170,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "7214aa0d1d44ad03d623bee53bb5740793f31caf97acedb8605b4b6dbae438d7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerBrowse",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerBrowse captures/restores live scientific widgets through owner callbacks while changing the host browse cursor. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerBrowse",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 202,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "e0d4b1302f04833bbb37cdd545f0654396f5eeb933bf754f76ba34c62977fdeb",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerClear",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerClear performs GUI consent/revalidation, optional protected export and exact native-journal clear; operates on live Document/window incarnations. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerClear",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 238,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "64f3416b3e414b52091fe558383ec759e593043c4fb15c7d2e39b15ddf010909",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripGet",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStripGet reads presentation preferences held in the live window registry, not the pure descriptor/default validator. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripGet",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 314,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "662224660c164bb4cce95decf60fc70a0eef4bb1c6ae63a182bc62a7f290f380",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripSet",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStripSet mutates live window settings and may commit Session-scoped configuration only at matching live Session token. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripSet",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 317,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "b8799fe26da649a39181f65af7b80844429329dce3d2ca172b219443468603ce",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripToggle",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStripToggle toggles the active window strip settings through the live host preference path. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripToggle",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 328,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "1a3d0a47d1ba28aaf3f8297e377f37fc369266ca99fa458fba1805c51b12c9de",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStrip",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStrip creates/mounts native Tk strip widgets and command bindings for a live History window. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStrip",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 367,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "8ae2a27cc5c97f8b9e0fab731cb834e88fd3bf46e5ff4995faafde99a15c267b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerDetails",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerDetails reads live status widgets and creates a Tk detail dialog. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerDetails",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 471,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "f55c41c78cbf7a592b8c8b1abe59ecf07ad9011ada10a1be9ac08d7f9ac7603a",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRefresh",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerRefresh renders live Tk Canvas timeline and refreshes Viewer menu state. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerRefresh",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 491,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "1b792672b94c1706ab796907fbeac79b3c6ef504bf2dfdb88383ac78fd866d01",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryCreate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryCreate",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_create dispatches to ::GX::scientificHistoryCreate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 5,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "13eb43e821cf5f63ac7112d87787cabbf7aa20715b46f21b2e605e2acb0cec3c",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_create",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "snapshot",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_create",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "snapshot",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryValidate",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_validate dispatches to ::GX::scientificHistoryValidate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 11,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "c0e4bdd6fdc5e9abb761adebd377583cf8d50a3c0d794b640e24c11e9e759f2c",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_validate",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_validate",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryState",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_state dispatches to ::GX::scientificHistoryState through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 29,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "5d29b18e056b891e267cd0b364f1fbd4d5aeac2d103a768c8bf26162a19cdb91",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_state",
+        "arguments": [
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": false
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_state",
+          "arguments": [
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": false
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryAppend",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryAppend",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_append dispatches to ::GX::scientificHistoryAppend through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 37,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "ad163002183aab5d93848767ff562aa2a3076f2d96fe1c0c5f66d4b414dc4a5b",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_append",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "snapshot",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "description",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_append",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "snapshot",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "description",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryNavigate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryNavigate",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_navigate dispatches to ::GX::scientificHistoryNavigate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 47,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "c6671e01a128ce6ca0f42b6caf44c70d6b3cb4cf5731f7bb741da22b3085a6da",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_navigate",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_navigate",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryBranch",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryBranch",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_branch dispatches to ::GX::scientificHistoryBranch through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 54,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "53969927248e510110b6eb88740914b3e2bc92f733790969e35d9e199b1b43db",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_branch",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_branch",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryStripFields",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryStripFields",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_strip_fields dispatches to ::GX::scientificHistoryStripFields through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 305,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "29127ae8cb07e7dad98ed4d86dae8e764b5c243ccd9f4391d9399d2dfea0f6fb",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_strip_fields",
+        "arguments": [],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_strip_fields",
+          "arguments": [],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryStripValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryStripValidate",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_strip_validate dispatches to ::GX::scientificHistoryStripValidate through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 308,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "30c02797337549909a4de6feee7b24e34b9e9cb7a0c979891d9279f65cad886b",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_strip_validate",
+        "arguments": [
+          {
+            "name": "values",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_strip_validate",
+          "arguments": [
+            {
+              "name": "values",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryGroupedEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryGroupedEntries",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_grouped_entries dispatches to ::GX::scientificHistoryGroupedEntries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 455,
+        "sha256": "f67bfc5d592fa785bef626a684147c58fbdfe27991830348fd351cba7bd402db"
+      },
+      "body_sha256": "0da476050d16bfdd34f1309bb5c1ec9c02852d89bcc8350fd81fa7d9ae65680e",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_grouped_entries",
+        "arguments": [
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "grouped",
+            "kind": "boolean",
+            "required": false
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_grouped_entries",
+          "arguments": [
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "grouped",
+              "kind": "boolean",
+              "required": false
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

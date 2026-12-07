@@ -1,0 +1,33 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_library_launch_v1.tcl",
+  "operations": [
+    {
+      "api_id": "SCRIPT_LIBRARY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scriptLibraryOpen",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::scriptLibraryOpen executes the source path ::GX::scriptLibraryOpen -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::scriptLibraryOpen",
+      "source": {
+        "path": "core/tcl/script_library_launch_v1.tcl",
+        "line": 5,
+        "sha256": "6b53a40be36ee32ec3bb35a6ff7ff4bdb5edf7f352b470b1c972557143b516a3"
+      },
+      "body_sha256": "e761bf006ddab415803dc9acd46f5b01acc3009c7b0d1771a10d914357d89467",
+      "source_call_path": [
+        {
+          "path": "core/tcl/script_library_launch_v1.tcl",
+          "line": 5,
+          "sha256": "6b53a40be36ee32ec3bb35a6ff7ff4bdb5edf7f352b470b1c972557143b516a3",
+          "symbol": "::GX::scriptLibraryOpen",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    }
+  ]
+}

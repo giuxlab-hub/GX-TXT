@@ -1,0 +1,41 @@
+--- a/MagickCore/enhance.c
++++ b/MagickCore/enhance.c
+@@ -4277,9 +4277,35 @@
+ 
+   so that the key denominator s(1)-s(0) is about a/4 (a/2 with tanh).
+ */
+-#define ScaledSigmoidal(a,b,x) (                    \
+-  (Sigmoidal((a),(b),(x))-Sigmoidal((a),(b),0.0)) / \
+-  (Sigmoidal((a),(b),1.0)-Sigmoidal((a),(b),0.0)) )
++/* GX-TXT P006 modification, 2026-11-08: evaluate the same normalized
++   sigmoid without subtracting almost equal endpoint values.  expm1 and
++   sign-selected logistic forms retain tiny finite HDRI inputs; the
++   original formula remains the fallback outside the public center domain. */
++static inline double ScaledSigmoidal(const double a,const double b,
++  const double x)
++{
++  if (isfinite(a) && (a > 0.0) && (b >= 0.0) && (b <= 1.0) &&
++      isfinite(x))
++    {
++      const double scale=(1.0+exp(a*(b-1.0)))/(-expm1(-a));
++      double value;
++
++      if (x < 0.0)
++        value=scale*expm1(a*x)*exp(-a*b)/(1.0+exp(a*(x-b)));
++      else
++        {
++          const double t=a*(x-b);
++          const double e=exp(t >= 0.0 ? -t : t);
++          const double probability=t >= 0.0 ? 1.0/(1.0+e) : e/(1.0+e);
++
++          value=scale*(-expm1(-a*x))*probability;
++        }
++      if (isfinite(value))
++        return(value);
++    }
++  return((Sigmoidal(a,b,x)-Sigmoidal(a,b,0.0))/
++    (Sigmoidal(a,b,1.0)-Sigmoidal(a,b,0.0)));
++}
+ /*
+   Inverse of ScaledSigmoidal, used for +sigmoidal-contrast.  Because b
+   may be 0 or 1, the argument of the hyperbolic tangent (resp. logistic

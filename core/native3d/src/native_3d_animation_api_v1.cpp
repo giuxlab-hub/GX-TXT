@@ -142,7 +142,8 @@ void prune_cache(A* a){
     auto count=[&](A::Frame& f){if(f.owns&&f.source){++resident;resident_bytes+=f.estimated_bytes;}};
     for(auto& f:a->frames)count(f);
     for(auto& layer:a->layers)for(auto& pair:layer->frames)count(pair.second);
-    while(resident>a->max_resident||resident_bytes>a->max_resident_bytes){
+    while((a->max_resident&&resident>a->max_resident)||
+          (a->max_resident_bytes&&resident_bytes>a->max_resident_bytes)){
         A::Frame* victim=nullptr;uint64_t oldest=UINT64_MAX;
         auto candidate=[&](A::Frame& f,bool current){if(!current&&f.owns&&f.source&&f.last_use<oldest){
             victim=&f;oldest=f.last_use;}};
@@ -223,7 +224,7 @@ gx3de_result seek(A* a,double time){
         if(rc!=GX3DE_OK)return rc;
         if(owner!=a->scene)return GX3DE_WRONG_OWNER; /* foreign object remains caller-owned */
         uint64_t bytes=0;rc=estimate_frame_bytes(object,bytes);
-        if(rc==GX3DE_OK&&bytes>a->max_resident_bytes)rc=GX3DE_RANGE;
+        if(rc==GX3DE_OK&&a->max_resident_bytes&&bytes>a->max_resident_bytes)rc=GX3DE_RANGE;
         if(rc==GX3DE_OK)rc=gx3de_object_set_visible(object,0);
         if(rc!=GX3DE_OK){gx3de_object_destroy(object);return rc;}
         frame.source=object;frame.owns=true;frame.estimated_bytes=bytes;
@@ -243,7 +244,8 @@ gx3de_result seek(A* a,double time){
     active_count(selected);
     for(auto& layer:a->layers){auto it=layer->frames.find(idx);
         if(it!=layer->frames.end())active_count(it->second);}
-    if(active_bytes>a->max_resident_bytes||active_frames>a->max_resident){discard_created();return GX3DE_RANGE;}
+    if((a->max_resident_bytes&&active_bytes>a->max_resident_bytes)||
+       (a->max_resident&&active_frames>a->max_resident)){discard_created();return GX3DE_RANGE;}
     std::vector<std::pair<gx3de_object*,A::ObjectState>> desired;
     try{
         desired.reserve(a->object_keys.size());backup.reserve(a->object_keys.size());
@@ -422,14 +424,16 @@ GX3DE_API gx3de_result gx3de_animation_layer_bind_isosurface(gx3de_animation_lay
 GX3DE_API gx3de_result gx3de_animation_layer_bind_pathlines(gx3de_animation_layer* layer,
     gx3de_animation_layer* source,const gx3de_field_pathline_spec* spec){
     if(!valid_binding(layer,source)||!spec||spec->struct_size<sizeof(*spec)||
-       !spec->seed_points||spec->seed_count<1||spec->seed_count>10000||
+       !spec->seed_points||!spec->seed_count||
        !std::isfinite(spec->time_step)||spec->time_step<=0||
        !std::isfinite(spec->min_vector_magnitude)||spec->min_vector_magnitude<=0||
        !std::isfinite(spec->tube_radius)||spec->tube_radius<0||
-       spec->max_steps_per_seed<1||spec->max_steps_per_seed>100000||
-       spec->max_output_points<2||spec->max_output_points>1000000||
-       spec->max_memory_bytes<1024||spec->max_memory_bytes>512ull*1024*1024||
+       !spec->max_steps_per_seed||
+       spec->max_output_points<2||
+       spec->max_memory_bytes<1024||
        layer->timeline->frames.size()<2)return GX3DE_INVALID_ARGUMENT;
+    if(spec->seed_count>spec->max_memory_bytes/sizeof(gx3de_vec3)||
+       spec->seed_count>std::vector<gx3de_vec3>().max_size())return GX3DE_RANGE;
     for(size_t i=0;i<spec->seed_count;++i)if(!std::isfinite(spec->seed_points[i].x)||
         !std::isfinite(spec->seed_points[i].y)||!std::isfinite(spec->seed_points[i].z))
         return GX3DE_INVALID_ARGUMENT;
@@ -444,16 +448,16 @@ GX3DE_API gx3de_result gx3de_animation_layer_bind_pathlines(gx3de_animation_laye
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
 GX3DE_API gx3de_result gx3de_animation_set_resident_limit(gx3de_animation* a,uint64_t n){
-    if(!a||n<1||n>256)return GX3DE_INVALID_ARGUMENT;
-    if(a->initialized){uint64_t active=0;
+    if(!a)return GX3DE_INVALID_ARGUMENT;
+    if(n&&a->initialized){uint64_t active=0;
         if(a->frames[a->current_frame].owns&&a->frames[a->current_frame].source)++active;
         for(auto& layer:a->layers){auto it=layer->frames.find(a->current_frame);
             if(it!=layer->frames.end()&&it->second.owns&&it->second.source)++active;}
         if(active>n)return GX3DE_RANGE;}
     a->max_resident=n;prune_cache(a);return GX3DE_OK;}
 GX3DE_API gx3de_result gx3de_animation_set_memory_limit(gx3de_animation* a,uint64_t bytes){
-    if(!a||bytes<1024||bytes>4ull*1024*1024*1024)return GX3DE_INVALID_ARGUMENT;
-    if(a->initialized){uint64_t active=0;auto& frame=a->frames[a->current_frame];
+    if(!a)return GX3DE_INVALID_ARGUMENT;
+    if(bytes&&a->initialized){uint64_t active=0;auto& frame=a->frames[a->current_frame];
         if(frame.owns&&frame.source)active+=frame.estimated_bytes;
         for(auto& layer:a->layers){auto it=layer->frames.find(a->current_frame);
             if(it!=layer->frames.end()&&it->second.owns&&it->second.source)active+=it->second.estimated_bytes;}

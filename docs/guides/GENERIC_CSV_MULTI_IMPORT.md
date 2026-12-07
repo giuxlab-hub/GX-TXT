@@ -14,7 +14,7 @@ CSV delimiter
 Header rows
 ```
 
-The Channels/Variables page can still be used by the established single-file path to rename/map source columns.
+Use **Dataset → Variables** to select the pending or imported Dataset and rename/map source columns in the established single-file workflow.
 
 ## Multi-CSV batch mode
 
@@ -85,7 +85,11 @@ The custom value is stored literally in the session manifest and dataset registr
 
 ## Batch canonicalization
 
-By default, batch mode uses the final configured header row as an identity mapping. Before import, each row may define an independent variable map. Canonical aliases are written into the canonical CSV header while RAW sources are preserved unchanged for provenance.
+Batch mode uses names from the final configured header row. For a heading with spaces or punctuation such as `t/h`, Variables proposes a unique API-compatible alias and retains the original heading. You can review and change the alias before import.
+
+Generic CSV recognizes decimal commas in numeric columns of tab- and semicolon-delimited tables. Recognition preserves the original measurement tokens. A column containing spreadsheet errors such as `#RIF!` stays text. Other columns in the table can still be plotted.
+
+A header such as `t/h` proposes hours as the source unit. A column of HMS values with source unit `h`, `min` or `s` is read as elapsed time. A clock column without a time unit stays text until you specify its meaning. To repair a previously imported table, open Variables, select **elapsed_time**, **hms** and the source time unit for X. For Y, select **number** and its decimal separator. Save Schema and reopen the graph. Canonical unit and conversion formulas can stay empty.
 
 Example:
 

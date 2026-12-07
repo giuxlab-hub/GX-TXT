@@ -7,7 +7,28 @@ proc ::GX::_acquisitionPreparedIds {value} {
     if {[llength $value]>1 && [string first {;} $value]<0 && [string first , $value]<0} {return $value}
     return [datasetSchemaV3SplitIds $value]
 }
-proc ::GX::acquisitionPreparedPublicationsPreflight {moduleId session outputDir declarations} {
+proc ::GX::_acquisitionVolatileNumericRoot {session allocation} {
+    if {![datasetAuthorityActive $session] || [dict get $allocation allocation_medium] ne {memory} ||
+        [dict get $allocation owner_pid] != [pid] || [dict get $allocation session] ne $session ||
+        [dict get $allocation subsystem] ne {acquisition_publication} || ![dict get $allocation managed] ||
+        [dict get $allocation path] ne [dict get $allocation envelope]} {error {Volatile Acquisition workspace is not owned by this request}}
+    set path [dict get $allocation path]
+    set tracked [dict create id [dict get $allocation id] path [file normalize $path]]
+    if {$tracked ni [datasetPublicationV2DictDefault $::GX::AcquisitionManaged::worker publication_resources {}]} {
+        error {Volatile Acquisition workspace is missing from request recovery custody}
+    }
+    file lstat $path st
+    if {[list $st(dev) $st(ino)] ne [dict get $allocation identity] || $st(type) ne {directory}} {
+        error {Volatile Acquisition workspace identity changed}
+    }
+    set root [file join $path arrays]
+    if {[file type $root] ne {directory}} {error {Volatile Acquisition buffer directory is unavailable}}
+    return $root
+}
+proc ::GX::acquisitionPreparedPublicationsPreflight {moduleId session outputDir declarations {volatile {}}} {
+    if {$volatile ne {} && $outputDir ne [_acquisitionVolatileNumericRoot $session $volatile]} {
+        error {Volatile Acquisition buffer directory does not match the admitted workspace}
+    }
     if {[llength $declarations]<1 || [llength $declarations]>64} {error {Acquisition must prepare 1..64 actual numeric Datasets}}
     set result {};set definitions {};set ids {}
     set declared [splitList [moduleField $moduleId output_datasets {}]]
@@ -32,8 +53,9 @@ proc ::GX::acquisitionPreparedPublicationsPreflight {moduleId session outputDir 
             if {![string is wideinteger -strict $size] || $size<1 || $size>536870912} {error {Prepared dimensions require positive bounded integer sizes}}
         }
         set variables [dict get $item variables]
-        if {[llength $variables]<1 || [llength $variables]>128} {error {Prepared Acquisition requires 1..128 variables}}
-        set prepared {};set variableIds {};set usedDimensions {};set actualRows 0;set totalBytes 0
+        set maxVariables [expr {[acquisitionHandlerHasCapability [acquisitionHandlerLoadModule $moduleId] wide_prepared_columns] ? 512 : 128}]
+        if {[llength $variables]<1 || [llength $variables]>$maxVariables} {error "Prepared Acquisition requires 1..$maxVariables variables"}
+        set prepared {};set variableIds {};set usedDimensions {};set actualRows 0;set totalBytes 0;set pins {}
         foreach variable $variables {
             if {[lsort [dict keys $variable]] ni {{path schema variable_id} {path schema sha256 variable_id}}} {error {Prepared Acquisition variable requires path, schema, variable_id and an optional integrity SHA}}
             set vid [datasetPublicationV2ValidateId variable [dict get $variable variable_id]]
@@ -54,8 +76,20 @@ proc ::GX::acquisitionPreparedPublicationsPreflight {moduleId session outputDir 
             } else {set dimIds row;set shape [list $rows]}
             set count [datasetPublicationV2ElementCount $shape]
             set expected [expr {$count*$width}]
-            if {$expected>536870912} {error {Prepared numeric variable exceeds the existing 512 MiB resource bound}}
-            lassign [acquisitionHandlerSafeDatasetPath $session $outputDir [dict get $variable path]] path unused
+            if {$expected>536870912 && [llength $shape]!=1} {error {A shaped prepared variable exceeds the 512 MiB resource bound}}
+            if {$expected>33554432 && [llength $shape]==1} {
+                dict set definition capabilities_required [lsort -unique [concat range_write [dict get $definition capabilities_required]]]
+            }
+            set relative [dict get $variable path]
+            if {$volatile eq {}} {
+                lassign [acquisitionHandlerSafeDatasetPath $session $outputDir $relative] path unused
+            } else {
+                if {![regexp {^[A-Za-z0-9_][A-Za-z0-9_.-]*[.]bin$} $relative]} {
+                    error {Volatile numeric buffer needs a local binary filename}
+                }
+                set path [file join $outputDir $relative]
+                if {[file type $path] ne {file}} {error {Volatile numeric buffer must be a regular file}}
+            }
             if {[file size $path]!=$expected} {error {Prepared Acquisition array byte length does not match its typed shape}}
             foreach {key expectedValue} [list variable_id $vid rank [llength $shape] dimension_ids $dimIds shape $shape] {
                 if {[dict exists $schema $key]} {
@@ -75,8 +109,17 @@ proc ::GX::acquisitionPreparedPublicationsPreflight {moduleId session outputDir 
             incr totalBytes $expected
             if {[llength $shape]>1} {dict set definition capabilities_required [lsort -unique [concat multidimensional [dict get $definition capabilities_required]]]}
             set pin [datasetPublicationV2DictDefault $variable sha256 {}]
-            if {$pin ne {} && (![regexp {^[0-9a-f]{64}$} $pin] || [sha256File $path] ne $pin)} {error {Prepared Acquisition array SHA differs from the sealed output}}
+            if {$pin ne {}} {
+                if {![regexp {^[0-9a-f]{64}$} $pin] || ([dict exists $pins $path] && [dict get $pins $path] ne $pin)} {
+                    error {Prepared Acquisition array SHA differs from the sealed output}
+                }
+                dict set pins $path $pin
+            }
             lappend prepared [dict create variable_id $vid schema $schema path $path dtype $dtype width $width shape $shape count $count byte_count $expected sha256 $pin]
+        }
+        set hashes [_acquisitionExactHashes [dict keys $pins]]
+        dict for {path pin} $pins {
+            if {[dict get $hashes $path] ne $pin} {error {Prepared Acquisition array SHA differs from the sealed output}}
         }
         if {[lsort $usedDimensions] ne [lsort [dict keys $dimensions]] || $rows!=$actualRows} {error {Prepared dimensions/row summary do not match the actual Variables}}
         if {[dict get $definition contract] eq {spectrum.scientific}} {
@@ -96,7 +139,15 @@ proc ::GX::_acquisitionPreparedConsumables {session plans callbacks} {
     if {$root eq {}} {return {}}
     set root [file normalize $root]
     set transactionRoot [file normalize [file join $session .acquisition-txn]]
-    if {[file tail $root] ne {datasets} || [file dirname [file dirname $root]] ne $transactionRoot || ![regexp {^[A-Za-z0-9_.-]+-[0-9]+-[0-9]+$} [file tail [file dirname $root]]]} {error {Consumable buffers require CORE's owned Acquisition staging root}}
+    set volatile [datasetPublicationV2DictDefault $callbacks volatile_workspace {}]
+    if {$volatile ne {}} {
+        if {$root ne [_acquisitionVolatileNumericRoot $session $volatile]} {
+            error {Consumable buffers escaped CORE's volatile Acquisition staging root}
+        }
+    } elseif {[file tail $root] ne {datasets} || [file dirname [file dirname $root]] ne $transactionRoot ||
+        ![regexp {^[A-Za-z0-9_.-]+-[0-9]+-[0-9]+$} [file tail [file dirname $root]]]} {
+        error {Consumable buffers require CORE's owned Acquisition staging root}
+    }
     set state {}
     foreach plan $plans {
         foreach variable [dict get $plan variables] {
@@ -118,20 +169,97 @@ proc ::GX::_acquisitionPreparedConsumed {stateName path} {
         file delete -- $path
     }
 }
+proc ::GX::_acquisitionPreparedMayGroup {session plans} {
+    if {[llength $plans]<2 || ![_datasetRegistryMetadataViewActive $session]} {return 0}
+    # A producer may need a previously published output as an input.
+    foreach plan $plans {
+        set definition [dict get $plan definition]
+        foreach key {source_dataset_ids expected_source_revisions} {
+            if {[datasetPublicationV2DictDefault $definition $key {}] ne {}} {return 0}
+        }
+    }
+    return 1
+}
+proc ::GX::_acquisitionManagedCloseWriterSeries {} {
+    variable ::GX::AcquisitionManaged::writerSeries
+    if {![info exists writerSeries] || $writerSeries eq {}} return
+    set channel [lindex $writerSeries 0]
+    set writerSeries {}
+    catch {close $channel}
+}
+# Preserve each delegated file until its writer acknowledges the complete
+# batch. Cancellation and write errors leave the transaction free to abort.
+proc ::GX::_acquisitionPreparedFlushHdf5Writes {writer pendingName bytesName consumablesName completedName cancel} {
+    upvar 1 $pendingName pending $bytesName pendingBytes $consumablesName consumables $completedName completed
+    if {![llength $pending]} {return {}}
+    try {
+        if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric payload transfer}}
+        _datasetPublicationV2WriteHdf5Resources $writer [lmap entry $pending {lindex $entry 0}]
+        foreach entry $pending {
+            lassign $entry command path source sourceKey handoff
+            if {$handoff eq {moved}} {
+                dict unset consumables $sourceKey
+            } else {
+                _acquisitionPreparedConsumed consumables $source
+            }
+            incr completed
+        }
+        return [lindex [lindex $pending end] 0 0]
+    } finally {
+        foreach entry $pending {file delete -- [lindex $entry 1]}
+        set pending {}
+        set pendingBytes 0
+    }
+}
+
 proc ::GX::acquisitionPublishPreparedSerial {moduleId session plans sourceProvenance {callbacks {}}} {
     if {![datasetAuthorityActive $session]} {error {Prepared Acquisition publication requires the existing outer Dataset authority transaction}}
+    variable datasetPublicationWriter
+    set grouped [_acquisitionPreparedMayGroup $session $plans]
+    set auxiliary [datasetPublicationV2DictDefault $callbacks acquisition_auxiliary_registration {}]
+    if {$auxiliary ne {} && !$grouped} {error {Combined Acquisition registration requires grouped numeric publication}}
+    set provenance [datasetPublicationV2DictDefault $callbacks acquisition_registry_provenance {}]
+    if {!($grouped || $provenance ne {}) || ![datasetPublicationV2DictDefault $callbacks registry_projected 0]} {
+        loadDatasetRegistry $session
+    }
+    set sealed {}
     set consumables [_acquisitionPreparedConsumables $session $plans $callbacks]
+    # Reserve room for the HDF5 conversion and staged parser jobs. The
+    # existing transport's whole-buffer maximum still applies.
+    set contiguousBudget [expr {min(536870912, 262144*[configurationGet acquisition.ram_mib])}]
     set ids {}
     set channel 0
     set totalVariables 0;foreach plan $plans {incr totalVariables [llength [dict get $plan variables]]}
     set completedVariables 0
-    set allocation [resourceManagementAllocate acquisition_publication [dict create kind directory session $session lifetime computation]]
-    set groupWorkspace [dict get $allocation path]
+    set volatile [datasetPublicationV2DictDefault $callbacks volatile_workspace {}]
+    set allocation {}
+    if {$volatile eq {}} {
+        set allocation [resourceManagementAllocate acquisition_publication [dict create kind directory session $session lifetime computation]]
+        set groupWorkspace [dict get $allocation path]
+    } else {
+        _acquisitionVolatileNumericRoot $session $volatile
+        set groupWorkspace [file join [dict get $volatile path] publish]
+        file mkdir $groupWorkspace
+    }
     set hadScope [info exists ::env(GXTXT_BRIDGE_WORKSPACE)]
     if {$hadScope} {set previousScope $::env(GXTXT_BRIDGE_WORKSPACE)}
     set writer {}
+    set writerSeries {}
+    set sharedWriter [info exists ::GX::AcquisitionManaged::writerSeries]
+    set localProfileSeries [expr {$grouped && ![info exists ::GX::AcquisitionManaged::profileSeries]}]
     try {
-    if {[llength [info commands ::GX::_acquisitionManagedResourceTrack]]} {_acquisitionManagedResourceTrack $allocation}
+    if {$localProfileSeries} {set ::GX::AcquisitionManaged::profileSeries 1}
+    if {$allocation ne {} && [llength [info commands ::GX::_acquisitionManagedResourceTrack]]} {_acquisitionManagedResourceTrack $allocation}
+    if {$sharedWriter} {
+        # Each item still closes and seals its own carriers before commit.
+        if {$::GX::AcquisitionManaged::writerSeries eq {}} {
+            set ::GX::AcquisitionManaged::writerSeries [_datasetPublicationV2Hdf5Start {--series}]
+        }
+        set writerSeries $::GX::AcquisitionManaged::writerSeries
+    } elseif {$grouped} {
+        set ::env(GXTXT_BRIDGE_WORKSPACE) $groupWorkspace
+        set writerSeries [_datasetPublicationV2Hdf5Start {--series}]
+    }
     foreach plan $plans {
         incr channel
         set progress [datasetPublicationV2DictDefault $callbacks progress_callback {}]
@@ -146,54 +274,182 @@ proc ::GX::acquisitionPublishPreparedSerial {moduleId session plans sourceProven
         }
         dict set definition structured_metadata $metadata
         set publication [datasetPublicationV2Prepare $session $moduleId $definition]
-        set workspace [file join $groupWorkspace [format channel-%04d $channel]]
+        set workspace [expr {$grouped ? $groupWorkspace : [file join $groupWorkspace [format channel-%04d $channel]]}]
         file mkdir $workspace
+        set pendingWrites {}
+        set pendingBytes 0
         try {
             # Reuse the already public managed binary lane. No numeric values
             # cross the Tcl/Base64 control channel and no HDF5 writer is cloned.
             set ::env(GXTXT_BRIDGE_WORKSPACE) $workspace
-            set writer [datasetPublicationV2OpenWriter $publication]
+            # The journal owns each partial carrier. The grouped Acquisition
+            # already has one protected Resource allocation and staging receipt.
+            if {$writerSeries ne {}} {
+                set writer [_datasetPublicationV2OpenWriter $publication 0 $writerSeries]
+            } else {
+                set writer [datasetPublicationV2OpenWriter $publication]
+            }
             if {![datasetPublicationV2DictDefault [datasetPublicationV2WriterCapabilities $writer] managed_binary_write 0]} {error {Prepared numeric Acquisition requires a CORE managed-binary writer; choose HDF5}}
             dict for {dim size} [dict get $plan dimensions] {datasetPublicationV2DeclareDimension $writer $dim $size}
-            foreach variable [dict get $plan variables] {
-                if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric publication}}
-                datasetPublicationV2DeclareVariable $writer [dict get $variable variable_id] [dict get $variable schema]
+            set variables [dict get $plan variables]
+            set batch [expr {$datasetPublicationWriter($writer,provider) eq {hdf5} && [llength $variables]>1}]
+            if {$batch} {
+                for {set begin 0} {$begin<[llength $variables]} {incr begin 32} {
+                    if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric publication}}
+                    _datasetPublicationV2DeclareHdf5Variables $writer [lrange $variables $begin [expr {$begin+31}]]
+                }
+            } else {
+                foreach variable $variables {
+                    if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric publication}}
+                    datasetPublicationV2DeclareVariable $writer [dict get $variable variable_id] [dict get $variable schema]
+                }
             }
+            # Bound how much prepared payload can await an acknowledgement.
+            # Large or pinned variables retain their existing handling.
+            set batchBytes 2097152
             set serial 0
-            foreach variable [dict get $plan variables] {
+            foreach variable $variables {
                 if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric payload transfer}}
                 set name [format %032x.bin [incr serial]]
                 set path [file join $workspace $name]
                 set pin [datasetPublicationV2DictDefault $variable sha256 {}]
                 if {$pin ne {} && [sha256File [dict get $variable path]] ne $pin} {error {Prepared numeric array changed after admission}}
-                file copy -- [dict get $variable path] $path
                 set expected [dict get $variable byte_count]
-                if {[file size $path]!=$expected} {error {Prepared numeric array changed during publication}}
-                if {$pin ne {} && ([sha256File $path] ne $pin || [sha256File [dict get $variable path]] ne $pin)} {error {Prepared numeric array SHA changed during publication}}
                 set shape [dict get $variable shape]
-                set resource [dict create version 2 dtype [dict get $variable dtype] endian little order F shape [join $shape {;}] count [dict get $variable count] byte_count $expected resource_id $name resource_root $workspace]
-                datasetPublicationV2WriteVariable $writer [dict get $variable variable_id] \
-                    [dict create __gxtxt_binary_resource 1 shape $shape resource $resource] $shape
-                _acquisitionPreparedConsumed consumables [dict get $variable path]
-                incr completedVariables
-                acquisitionHandlerInvokeCallback $progress [dict create phase publication mode determinate current $completedVariables total $totalVariables message "Publishing channel $channel / [llength $plans]: [dict get $variable variable_id]"]
-                file delete -- $path
+                set vid [dict get $variable variable_id]
+                set source [dict get $variable path]
+                set ranged [expr {$expected>33554432 && [llength $shape]==1}]
+                set queue [expr {$batch && $pin eq {} && $expected<=$batchBytes}]
+                if {[llength $pendingWrites] &&
+                    (!$queue || [llength $pendingWrites]>=32 || $pendingBytes+$expected>$batchBytes)} {
+                    set written [_acquisitionPreparedFlushHdf5Writes $writer pendingWrites pendingBytes consumables completedVariables $cancel]
+                    acquisitionHandlerInvokeCallback $progress [dict create phase publication mode determinate current $completedVariables total $totalVariables message "Publishing channel $channel / [llength $plans]: $written"]
+                }
+                set retained 0
+                set handoff copy
+                set sourceKey [file normalize $source]
+                # The parser has stopped. Within the same volatile Resource,
+                # transfer a uniquely consumed buffer by rename so recovery
+                # never encounters a second link from an interrupted write.
+                if {$consumables ne {} && (!$ranged || $expected<=$contiguousBudget) && [file type $source] eq {file}} {
+                    file stat $source owner
+                    if {$owner(nlink)==1} {
+                        if {$volatile ne {}} {
+                            if {[dict get $consumables $sourceKey]==1 && ![catch {file rename -- $source $path}]} {set handoff moved}
+                        } elseif {![catch {file link -hard $path $source}]} {
+                            set handoff linked
+                        }
+                    }
+                }
+                try {
+                    if {$ranged && $handoff eq {copy}} {
+                        _acquisitionPreparedWriteRanges $writer $variable $workspace $name $cancel
+                        if {$pin ne {} && [sha256File $source] ne $pin} {error {Prepared numeric array SHA changed during range publication}}
+                    } else {
+                        if {$handoff eq {copy}} {file copy -- $source $path}
+                        if {[file size $path]!=$expected} {error {Prepared numeric array changed during publication}}
+                        if {$pin ne {} && ([sha256File $path] ne $pin || ($handoff eq {copy} && [sha256File $source] ne $pin))} {
+                            error {Prepared numeric array SHA changed during publication}
+                        }
+                        set resource [dict create version 2 dtype [dict get $variable dtype] endian little order F shape [join $shape {;}] count [dict get $variable count] byte_count $expected resource_id $name resource_root $workspace]
+                        set payload [dict create __gxtxt_binary_resource 1 shape $shape resource $resource]
+                        if {$queue} {
+                            lappend pendingWrites [list [list $vid $shape $payload] $path $source $sourceKey $handoff]
+                            incr pendingBytes $expected
+                            set retained 1
+                            continue
+                        }
+                        datasetPublicationV2WriteVariable $writer $vid $payload $shape
+                        if {$pin ne {} && $handoff ne {copy}} {
+                            set original [expr {$handoff eq {moved} ? $path : $source}]
+                            if {[sha256File $original] ne $pin} {error {Prepared numeric array SHA changed during publication}}
+                        }
+                    }
+                    if {$handoff eq {moved}} {
+                        dict unset consumables $sourceKey
+                    } else {
+                        _acquisitionPreparedConsumed consumables $source
+                    }
+                    incr completedVariables
+                    acquisitionHandlerInvokeCallback $progress [dict create phase publication mode determinate current $completedVariables total $totalVariables message "Publishing channel $channel / [llength $plans]: [dict get $variable variable_id]"]
+                } finally {
+                    if {!$retained} {file delete -- $path}
+                }
+            }
+            if {[llength $pendingWrites]} {
+                _acquisitionPreparedFlushHdf5Writes $writer pendingWrites pendingBytes consumables completedVariables $cancel
             }
             acquisitionHandlerInvokeCallback $progress [dict create phase finalization mode indeterminate message "Validating and finalizing channel $channel / [llength $plans]"]
             if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled before finalization}}
-            set result [datasetPublicationV2Finalize $writer];set writer {}
-            lappend ids [dict get $result dataset_id]
+            if {$grouped} {
+                lappend sealed [_datasetPublicationV2Seal $writer]
+            } else {
+                if {$provenance eq {}} {
+                    set result [datasetPublicationV2Finalize $writer]
+                } else {
+                    set result [_datasetPublicationV2Commit {*}[_datasetPublicationV2Seal $writer] $provenance]
+                }
+                lappend ids [dict get $result dataset_id]
+            }
+            set writer {}
             acquisitionHandlerInvokeCallback $progress [dict create phase publication mode determinate current $completedVariables total $totalVariables prepared_channels $channel message "Validated channel $channel / [llength $plans]; Group commit pending"]
         } finally {
             if {$writer ne {}} {catch {datasetPublicationV2Abort $writer};set writer {}}
+            foreach entry $pendingWrites {file delete -- [lindex $entry 1]}
         }
     }
+    if {$grouped} {
+        if {!$sharedWriter} {
+            set transport [lindex $writerSeries 0]
+            puts $transport QUIT
+            flush $transport
+            datasetPublicationV2Hdf5Read $transport
+            close $transport
+            set writerSeries {}
+        }
+        if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled before grouped publication}}
+        set ids [_datasetPublicationV2CommitNumericCreates $session $sealed $provenance $auxiliary]
+    }
+    } on error {message options} {
+        foreach item $sealed {catch {datasetPublicationV2Abort [lindex $item 0]}}
+        if {$sharedWriter} {_acquisitionManagedCloseWriterSeries}
+        return -options $options $message
     } finally {
+        if {!$sharedWriter && $writerSeries ne {}} {catch {close [lindex $writerSeries 0]}}
+        if {$localProfileSeries} {
+            _hdf5ProfileSeriesStop
+            unset ::GX::AcquisitionManaged::profileSeries
+        }
         if {$hadScope} {set ::env(GXTXT_BRIDGE_WORKSPACE) $previousScope} else {unset -nocomplain ::env(GXTXT_BRIDGE_WORKSPACE)}
-        resourceManagementRelease [dict get $allocation id]
-        resourceManagementCleanup [list [dict get $allocation id]]
+        if {$allocation ne {}} {
+            resourceManagementCall retire_acquisition resource_id [dict get $allocation id]
+        }
     }
     return $ids
+}
+
+proc ::GX::_acquisitionPreparedWriteRanges {writer variable workspace name cancel} {
+    set width [dict get $variable width]
+    set count [dict get $variable count]
+    set path [file join $workspace $name]
+    set input [open [dict get $variable path] rb]
+    try {
+        fconfigure $input -buffersize 1048576
+        for {set at 0} {$at<$count} {incr at $length} {
+            if {$cancel ne {} && [acquisitionHandlerInvokeCallback $cancel]} {error {Acquisition cancelled during numeric range publication}}
+            set length [expr {min(8388608/$width,$count-$at)}]
+            set bytes [expr {$length*$width}]
+            set output [open $path wb]
+            try {
+                fconfigure $output -buffersize 1048576
+                if {[fcopy $input $output -size $bytes]!=$bytes} {error {Prepared numeric range ended early}}
+            } finally {close $output}
+            set resource [dict create version 2 dtype [dict get $variable dtype] endian little order F shape $length count $length byte_count $bytes resource_id $name resource_root $workspace]
+            datasetPublicationV2WriteRange $writer [dict get $variable variable_id] $at \
+                [dict create __gxtxt_binary_resource 1 shape [list $length] resource $resource]
+        }
+        if {[read $input 1] ne {}} {error {Prepared numeric array changed length during range publication}}
+    } finally {close $input}
 }
 proc ::GX::acquisitionHandlerDispatchApiInfo {} {
     set nativeContracts [dict create \

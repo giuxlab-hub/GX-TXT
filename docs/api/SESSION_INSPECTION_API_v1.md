@@ -13,7 +13,7 @@ Public entry points:
 
 ```tcl
 ::GX::sessionInspectionSummary ?session?
-::GX::sessionInspectionDatasetIds ?session?
+::GX::sessionInspectionDatasetIds ?session? ?formats?
 ::GX::sessionInspectionDataset datasetId ?session?
 ::GX::sessionInspectionDatasetPayload datasetId ?session?
 ::GX::sessionInspectionCurrentSession
@@ -24,7 +24,7 @@ Public entry points:
 ::GX::sessionInspectionWriteSnapshot path ?session?
 ```
 
-The optional Session argument defaults to the open Session.
+The optional Session argument defaults to the open Session. For Dataset IDs, an optional list of storage formats filters a single validated registry snapshot. Format matching is case-insensitive. An empty list returns all IDs in their usual order.
 
 `sessionInspectionCurrentSession` returns the validated current Session path
 for a module that must create Session-owned resources. It does not expose

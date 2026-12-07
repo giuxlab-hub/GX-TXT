@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: comparison_plot_api_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Generic transient comparison controller. Canonical access, Numeric, Plot and
 # Workspace remain the scientific, mathematical, presentation and store owners.

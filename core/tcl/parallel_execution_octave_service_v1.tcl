@@ -449,7 +449,10 @@ if {[llength [info commands ::GX::onAnalysisReadable_before_parallel_octave_bind
         variable ui
         set runId [expr {[info exists ui(analysisCurrentRunId)] ? $ui(analysisCurrentRunId) : ""}]
         set code [catch {::GX::onAnalysisReadable_before_parallel_octave_binding_v1 $p} result options]
-        if {$runId ne "" && ($analysisPipe eq "" || $analysisPipe ne $p)} { catch {parallelOctaveServiceStop $runId} }
+        # A subsequent stage can reuse the channel name immediately after EOF.
+        if {$runId ne "" && ($analysisPipe eq "" || $analysisPipe ne $p || $ui(analysisCurrentRunId) ne $runId)} {
+            catch {parallelOctaveServiceStop $runId}
+        }
         if {$code} { return -options $options $result }
         return $result
     }

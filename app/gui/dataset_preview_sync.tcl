@@ -3,6 +3,8 @@
 proc ::GX::datasetPageTabChanged {} {
     if {[info exists ::GX::ui(datasetPageDeferred)] && [.top.nb.channels.views select] ne ".top.nb.channels.views.preview"} {refreshNativeVariablesGui}
     datasetPageEditState
+    _datasetPageExportMenuRefresh
+    ::GX::FunctionBrowser::tabChanged
     # Notebook unmapping retains the one active preview and its viewing state.
     # Refresh validates identity even while hidden, but only generates when shown.
     refreshCsvPreview
@@ -30,6 +32,7 @@ proc ::GX::datasetPageContextEdit {} {
     }
 }
 proc ::GX::datasetPageForceRefresh {} {
+    unset -nocomplain ::GX::inspectVar(owner)
     datasetPreviewStop
     unset -nocomplain ::GX::ui(previewSignature)
     # A deliberate force refresh does not revoke an explicit Clear.
@@ -66,6 +69,10 @@ proc ::GX::datasetPreviewStop {} {
     if {![info exists ui(previewEpoch)]} {set ui(previewEpoch) 0}
     incr ui(previewEpoch)
     if {[info exists ui(previewCacheWatch)]} {after cancel $ui(previewCacheWatch)}
+    foreach {key command} {previewCatalogSubscription datasetCatalogUnsubscribe previewConfigurationSubscription configurationUnsubscribe} {
+        if {[info exists ui($key)]} {$command $ui($key);unset ui($key)}
+    }
+    if {[info exists ui(previewCheckAfter)]} {after cancel $ui(previewCheckAfter);unset ui(previewCheckAfter)}
     unset -nocomplain ui(previewCacheWatch) ui(previewSignature) ui(previewSourceStamp) ui(previewGenerating)
     if {$previewJob ne {}} {datasetViewerClose $previewJob;set previewJob {}}
     native3DPreviewRelease .top.nb.preview.txt
@@ -90,6 +97,9 @@ proc ::GX::datasetPreviewCacheSignature {} {
     if {$mode ne "imported"} {
         set channels {};foreach key [lsort [array names ::GX::ch]] {lappend channels $key $::GX::ch($key)}
         lappend options channels $channels
+        # Pending/single-source variable Use and naming edits affect only this
+        # retained textual presentation; include the existing mapping snapshot.
+        lappend options mapping [datasetInspectionMappingRows $mode $id]
     }
     return [list [datasetPreviewStamp] $options]
 }
@@ -101,8 +111,8 @@ proc ::GX::datasetPreviewCacheWatch {} {
     # retained Preview. Its signature describes the old text/image surface.
     if {[dict size $::GX::PreviewLive::active]} {
         unset -nocomplain ui(previewSignature) ui(previewSourceStamp) ui(previewGenerating)
-        datasetPreviewLiveCheck
-        if {[dict size $::GX::PreviewLive::active]} {set ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]}
+        # An old legacy timer has no ownership of a live view. Registered
+        # Dataset/asset and Configuration notifications own its invalidation.
         return
     }
     if {![info exists ui(previewSignature)]} return
@@ -110,7 +120,37 @@ proc ::GX::datasetPreviewCacheWatch {} {
         datasetPreviewStop
         return
     }
-    set ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]
+    lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode id
+    if {$mode ne {imported}} {set ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]}
+}
+proc ::GX::datasetPreviewLegacyChanged {expected args} {
+    variable ui
+    if {![info exists ui(previewEpoch)] || $ui(previewEpoch)!=$expected || ![info exists ui(previewSignature)]} return
+    if {[llength $args]==1 && ![catch {dict get [lindex $args 0] change_kind} kind]} {
+        set receipt [lindex $args 0]
+        if {$kind eq {status}} return
+        lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode id
+        if {$kind ni {session namespace groups providers resync} && [llength [dict get $receipt dataset_ids]] && $id ni [dict get $receipt dataset_ids]} return
+    }
+    if {[info exists ui(previewCheckAfter)]} return
+    set ui(previewCheckAfter) [after 0 [list ::GX::datasetPreviewLegacyCheck $expected]]
+}
+proc ::GX::datasetPreviewLegacyCheck {expected} {
+    variable ui
+    unset -nocomplain ui(previewCheckAfter)
+    if {[info exists ui(previewEpoch)] && $ui(previewEpoch)==$expected} {datasetPreviewCacheWatch}
+}
+proc ::GX::datasetPreviewWatchStart {} {
+    variable ui
+    lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode id
+    if {$mode eq {imported}} {
+        set ui(previewCatalogSubscription) [datasetCatalogSubscribe [list ::GX::datasetPreviewLegacyChanged $ui(previewEpoch)]]
+        set ui(previewConfigurationSubscription) [configurationSubscribe [list ::GX::datasetPreviewLegacyChanged $ui(previewEpoch)]]
+    } else {
+        # Pending/single-file input is not an admitted Dataset catalog entry.
+        # Retain its original cheap raw-file stat observer until import.
+        set ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]
+    }
 }
 proc ::GX::datasetPreviewClear {} {
     variable ui
@@ -148,12 +188,38 @@ proc ::GX::datasetPreviewToolsDrag {phase X Y} {
     datasetPreviewToolsPlace
     set ui(previewToolsXY) [list [dict get [place info .top.nb.preview.actions] -x] [dict get [place info .top.nb.preview.actions] -y]]
 }
-proc ::GX::datasetPreviewActionsState {} {
+proc ::GX::datasetPreviewActionsState {{renderOwner {}} {windowId {}} {tableAvailable {}}} {
     set f .top.nb.preview
-    if {![winfo exists $f.actions]} return
-    lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode id
+    if {![winfo exists $f.actions] || ![winfo exists $f.actions.pages]} return
+    set choice $::GX::variableDatasetChoice
+    lassign [datasetInspectionParseChoice $choice] mode id
     set tabular 0
-    if {$mode eq "imported" && $id ne {}} {catch {set page [datasetPreviewPage $::GX::currentSession $id [dict create count 1]];set tabular [dict get $page available]}}
+    if {$mode eq "imported" && $id ne {}} {
+        if {$renderOwner ne {}} {
+            set task [info coroutine]
+            if {($task ne {} && ![_datasetPreviewLiveRenderCurrent $task]) ||
+                $id ne [lindex $renderOwner 0] ||
+                ![datasetPreviewLiveExtensionCurrent $f.live.panes $windowId $renderOwner]} return
+            set buttonId [winfo id $f.actions.pages]
+        }
+        if {$tableAvailable ne {}} {
+            set tabular $tableAvailable
+        } else {catch {
+            if {$renderOwner eq {}} {
+                set page [datasetPreviewPage $::GX::currentSession $id [dict create count 1]]
+            } else {
+                set page [_datasetPreviewRetainedPage $f.actions $::GX::currentSession $id [dict create count 1]]
+            }
+            set tabular [dict get $page available]
+        }}
+        # The page provider can service Tk events before it returns.
+        if {$renderOwner ne {} && (($task ne {} && ![_datasetPreviewLiveRenderCurrent $task]) ||
+            $choice ne $::GX::variableDatasetChoice ||
+            ![datasetPreviewLiveExtensionCurrent $f.live.panes $windowId $renderOwner] ||
+            ![winfo exists $f.actions.pages] || [winfo id $f.actions.pages] ne $buttonId)} return
+    } elseif {$renderOwner ne {}} {
+        return
+    }
     $f.actions.pages state [expr {$tabular?"!disabled":"disabled"}]
     set visual [expr {[dict exists $::GX::PreviewLive::active rendered_key] || [dict size $::GX::DigitizerPreview::state]>0 || $::GX::DatasetViewer::previewImage ne {} || $::GX::DatasetViewer::previewJob ne {} || [info exists ::GX::previewBinaryTaskState] && $::GX::previewBinaryTaskState in {running ready} || [info exists ::GX::previewArtifactImages($f.txt)]}]
     $f.actions.clear state [expr {$visual?"!disabled":"disabled"}]
@@ -236,6 +302,6 @@ proc ::GX::refreshCsvPreview {} {
         # Controls reconcile defaults/filters during generation; freeze their
         # final values so the first return does not invalidate its own cache.
         set ui(previewSignature) [datasetPreviewCacheSignature]
-        set ui(previewCacheWatch) [after 1000 ::GX::datasetPreviewCacheWatch]
+        datasetPreviewWatchStart
     }
 }

@@ -1,0 +1,659 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+  "purpose": "Operation-specific source evidence; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "cellFieldSpec",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::cellFieldSpec",
+      "owner_signature": "dataset xVariable yVariable binding {title {Cell-associated field}}",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+        "line": 10,
+        "end_line": 15,
+        "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+        "body_sha256": "17e5aba8d489a3ee3b3145b277e920866dd078a2ac4ae50664f340f75c861615"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Retained existing cell_field_spec delegates actual declared canonical roles and true integer-connectivity binding to unchanged owner; actual both clients confirm complete canonical fixture. No interpolation, caller mesh or solver result authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 27,
+          "end_line": 42,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldValidate",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "4b080d7762047d8f443aaf05668c9c231108d0ee5cc381a0600eed437d63afd7"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 43,
+          "end_line": 50,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldColumns",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "0b32aed4593c35183a07cfba9a70b59b0b53425b56e0612c792c14ce84acb430"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 109,
+          "end_line": 123,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldSeries",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "2f06720d7314a413b62abe270b11388c52028de9b62be731d318d51531907dd4"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "cell_field_spec",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "canonical Dataset ID",
+            "required": true
+          },
+          {
+            "name": "x_variable_id",
+            "kind": "Variable ID",
+            "required": true
+          },
+          {
+            "name": "y_variable_id",
+            "kind": "Variable ID",
+            "required": true
+          },
+          {
+            "name": "binding",
+            "kind": "exact cell binding struct",
+            "required": true
+          },
+          {
+            "name": "title",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "Retained existing cell_field_spec delegates actual declared canonical roles and true integer-connectivity binding to unchanged owner; actual both clients confirm complete canonical fixture. No interpolation, caller mesh or solver result authority.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 50,
+          "end_line": 69,
+          "symbol": "_original",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "69b797514145a72b4af9b775a9457b9500351895f9c45e9652c39a45ee639f82"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "cell_field_spec",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "canonical Dataset ID",
+              "required": true
+            },
+            {
+              "name": "x_variable_id",
+              "kind": "Variable ID",
+              "required": true
+            },
+            {
+              "name": "y_variable_id",
+              "kind": "Variable ID",
+              "required": true
+            },
+            {
+              "name": "binding",
+              "kind": "exact cell binding struct",
+              "required": true
+            },
+            {
+              "name": "title",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "Retained existing cell_field_spec delegates actual declared canonical roles and true integer-connectivity binding to unchanged owner; actual both clients confirm complete canonical fixture. No interpolation, caller mesh or solver result authority.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 50,
+            "end_line": 69,
+            "symbol": "_original",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "69b797514145a72b4af9b775a9457b9500351895f9c45e9652c39a45ee639f82"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "1a7b764fbda79c7fdd2e3c946cad4ca439327b5a09d4443f6cd2164df4997ba8",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "cellFieldProfileSpec",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::cellFieldProfileSpec",
+      "owner_signature": "fieldSpec",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+        "line": 16,
+        "end_line": 26,
+        "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+        "body_sha256": "4d80df476bc02851dcbc68fbd2917a28324a63ab49b11aef402fdcd32741e0a6"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Closed complete PlotSpec is checked by the existing native PlotSpec schema and original complete cell-field source owner; original method returns actual stored cell-centroid X/scalar scatter samples across all Y. No interpolation, centerline or new sampling algorithm.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 27,
+          "end_line": 42,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldValidate",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "4b080d7762047d8f443aaf05668c9c231108d0ee5cc381a0600eed437d63afd7"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 43,
+          "end_line": 50,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldColumns",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "0b32aed4593c35183a07cfba9a70b59b0b53425b56e0612c792c14ce84acb430"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 109,
+          "end_line": 123,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldSeries",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "2f06720d7314a413b62abe270b11388c52028de9b62be731d318d51531907dd4"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "cell_field_profile_spec",
+        "arguments": [
+          {
+            "name": "spec",
+            "kind": "complete canonical cell-field PlotSpec",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed complete PlotSpec is checked by the existing native PlotSpec schema and original complete cell-field source owner; original method returns actual stored cell-centroid X/scalar scatter samples across all Y. No interpolation, centerline or new sampling algorithm.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "cell_field_profile_spec",
+          "arguments": [
+            {
+              "name": "spec",
+              "kind": "complete canonical cell-field PlotSpec",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed complete PlotSpec is checked by the existing native PlotSpec schema and original complete cell-field source owner; original method returns actual stored cell-centroid X/scalar scatter samples across all Y. No interpolation, centerline or new sampling algorithm.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "1a7b764fbda79c7fdd2e3c946cad4ca439327b5a09d4443f6cd2164df4997ba8",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "cellFieldSourceIdentity",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::cellFieldSourceIdentity",
+      "owner_signature": "spec",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+        "line": 52,
+        "end_line": 63,
+        "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+        "body_sha256": "6a0e5b82e07c1504fdfbbb7e3798b4c736752ef706b00f2f71681d55c858f29b"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Adapter extracts only the closed canonical cell/nodes IDs from the one-field PlotSpec to capture source/revision/coordinate/Session BEFORE original cellFieldSourceIdentity validates/reads the source. Immediate and final checks refuse any intervening canonical schema/Use/coordinate/source change. Result remains closed exact Dataset/payload/schema identities plus digest stamp, not raw stat/schema records or caller source authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 27,
+          "end_line": 42,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldValidate",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "4b080d7762047d8f443aaf05668c9c231108d0ee5cc381a0600eed437d63afd7"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 43,
+          "end_line": 50,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldColumns",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "0b32aed4593c35183a07cfba9a70b59b0b53425b56e0612c792c14ce84acb430"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 109,
+          "end_line": 123,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldSeries",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "2f06720d7314a413b62abe270b11388c52028de9b62be731d318d51531907dd4"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "cell_field_source_identity",
+        "arguments": [
+          {
+            "name": "spec",
+            "kind": "complete canonical cell-field PlotSpec",
+            "required": true
+          }
+        ],
+        "result_contract": "Adapter extracts only the closed canonical cell/nodes IDs from the one-field PlotSpec to capture source/revision/coordinate/Session BEFORE original cellFieldSourceIdentity validates/reads the source. Immediate and final checks refuse any intervening canonical schema/Use/coordinate/source change. Result remains closed exact Dataset/payload/schema identities plus digest stamp, not raw stat/schema records or caller source authority.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "cell_field_source_identity",
+          "arguments": [
+            {
+              "name": "spec",
+              "kind": "complete canonical cell-field PlotSpec",
+              "required": true
+            }
+          ],
+          "result_contract": "Adapter extracts only the closed canonical cell/nodes IDs from the one-field PlotSpec to capture source/revision/coordinate/Session BEFORE original cellFieldSourceIdentity validates/reads the source. Immediate and final checks refuse any intervening canonical schema/Use/coordinate/source change. Result remains closed exact Dataset/payload/schema identities plus digest stamp, not raw stat/schema records or caller source authority.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "1a7b764fbda79c7fdd2e3c946cad4ca439327b5a09d4443f6cd2164df4997ba8",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "cellFieldNativeScene",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::cellFieldNativeScene",
+      "owner_signature": "spec",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+        "line": 81,
+        "end_line": 108,
+        "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+        "body_sha256": "ba164b0c4048a3a17859a4651f0b77c950f6bb42345e041b9bc78de0b35d8c86"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Actual unchanged cell-field/coordinate/native owners supply bounded original mesh topology and scalar data with planar XY/Z=0 coloring. Adapter captures canonical cell/nodes identity before source admission and checks after it and after preparation. Integer IDs/connectivity/rows remain int64; original scalar cells and source_scalar_range now retain the actual scalar dtype through shared numeric_column_tokens, including uint64 near max. XY and expanded color_range remain derived float64 display values. No scalar-to-height inference, copied mesh/coordinate algorithm, fabricated precision, caller arrays or scientific publication authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 27,
+          "end_line": 42,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldValidate",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "4b080d7762047d8f443aaf05668c9c231108d0ee5cc381a0600eed437d63afd7"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 43,
+          "end_line": 50,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldColumns",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "0b32aed4593c35183a07cfba9a70b59b0b53425b56e0612c792c14ce84acb430"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_cell_field.tcl",
+          "line": 109,
+          "end_line": 123,
+          "symbol": "::GX::PlotDatasetAPIv4::_cellFieldSeries",
+          "sha256": "f8a347f46ae9a42173a4db3aea99c2d08efae74675497556091b7aa86438f69a",
+          "body_sha256": "2f06720d7314a413b62abe270b11388c52028de9b62be731d318d51531907dd4"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "cell_field_native_scene",
+        "arguments": [
+          {
+            "name": "spec",
+            "kind": "complete canonical cell-field PlotSpec",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual unchanged cell-field/coordinate/native owners supply bounded original mesh topology and scalar data with planar XY/Z=0 coloring. Adapter captures canonical cell/nodes identity before source admission and checks after it and after preparation. Integer IDs/connectivity/rows remain int64; original scalar cells and source_scalar_range now retain the actual scalar dtype through shared numeric_column_tokens, including uint64 near max. XY and expanded color_range remain derived float64 display values. No scalar-to-height inference, copied mesh/coordinate algorithm, fabricated precision, caller arrays or scientific publication authority.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "cell_field_native_scene",
+          "arguments": [
+            {
+              "name": "spec",
+              "kind": "complete canonical cell-field PlotSpec",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual unchanged cell-field/coordinate/native owners supply bounded original mesh topology and scalar data with planar XY/Z=0 coloring. Adapter captures canonical cell/nodes identity before source admission and checks after it and after preparation. Integer IDs/connectivity/rows remain int64; original scalar cells and source_scalar_range now retain the actual scalar dtype through shared numeric_column_tokens, including uint64 near max. XY and expanded color_range remain derived float64 display values. No scalar-to-height inference, copied mesh/coordinate algorithm, fabricated precision, caller arrays or scientific publication authority.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "1a7b764fbda79c7fdd2e3c946cad4ca439327b5a09d4443f6cd2164df4997ba8",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_successor_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4_integrity/repaired02/RESULT.json",
+        "receipt_sha256": "c87e10e96484a5762f0628e0d92965ae2b914aca1a4389ebf7ac79991da90f42",
+        "tested_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "qualification": "Targeted actual real-owner interleaving/dtype proof only; unchanged broader ten-route scientific campaign not repeated."
+      },
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    }
+  ]
+}

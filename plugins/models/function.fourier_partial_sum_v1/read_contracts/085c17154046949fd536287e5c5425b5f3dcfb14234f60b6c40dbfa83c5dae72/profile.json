@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.retained-fourier-function.v1",
+  "version": "1.0.0",
+  "provider_id": "function.fourier_partial_sum_v1",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.retained-fourier.v1",
+  "rule_source_sha256": "b43f8275690a98ab76f78ea9b3556720862478a4658cb5e08502a2ad72f5574d",
+  "backend_manifest": {
+    "path": "plugins/models/function.fourier_partial_sum_v1/backend.json",
+    "sha256": "b8fcff833041e8becd563cbe5b3697d316a17ab8421b4538949c1002ed74a3d5"
+  }
+}

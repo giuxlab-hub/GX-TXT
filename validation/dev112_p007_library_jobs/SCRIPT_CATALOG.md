@@ -1,0 +1,11 @@
+# DEV112-P007 Script Library and Jobs checks
+
+`xvfb-run -a python3 -B validation/dev112_p007_library_jobs/check.py NEW_OUTPUT [--baseline]` creates a fresh isolated Configuration, cache, Job, Resource, scripts and Session tree; sources this framework, opens its actual Script Library and Script Jobs windows, measures selection and repeated closure, and saves JSON evidence. It uses disposable Python, Octave and project scripts. No installed framework, owner configuration or real Session is changed. Scope: P006 r5 reproduction and P007 correction.
+
+`--framework FRAMEWORK` selects the immutable P006 r5 source for comparison; `--jobs-only` limits execution to Jobs; `--width-case` uses xdotool to drag the first real Treeview header wider than the 3000-pixel persistence limit (requires an Xvfb screen at least 4000 pixels wide). The corrected run also exercises five close/reopen cycles, Workspace save/rename/manager/delete, original Job completion/log retention, and History hide/restore.
+
+`python3 -B validation/dev112_p007_library_jobs/hash_check.py NEW_OUTPUT` sources only this private framework, explicitly selects the normal Python runtime and loads the existing API catalog native digest. Compares empty, ASCII, NUL/high-byte, Unicode UTF-8, all-byte and 1 MiB byte/file digests against hashlib and checks the original fallback without the native command. Writes disposable fixture files and one JSON receipt only.
+
+MAIN continuation: the same actual event-only `check.py NEW_OUTPUT --framework FRAMEWORK` benchmarks the source-verification managed-read continuation. Read-only selected-source Python helpers use the existing Script Job auxiliary request owner while Tk services events. Mutations and non-Library public callers retain their original synchronous paths. Fresh private output only; no working installation or real Session.
+
+`xvfb-run -a python3 -B validation/dev112_p007_library_jobs/read_integrity.py NEW_OUTPUT --case tamper|session|close` creates a fresh native Library with private source fixtures; a timer modifies only that fixture source, changes only its live Session context, or destroys only its own Library during a managed source read. Verifies no stale adoption, prior draft retention where present and no pending managed requests/background errors. Restores the private source bytes on exit. No owner installation/data.

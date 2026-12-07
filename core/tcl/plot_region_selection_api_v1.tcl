@@ -53,7 +53,7 @@ proc ::GX::plotRegionCurrentInfo {} {
     return [list [lindex $q 0] [graphKeyForPath $p] $p]
 }
 
-proc ::GX::plotRegionGeometry {png} {
+proc ::GX::plotRegionGeometry {png {allowSharedX 1}} {
     set fn [plotRegionMetadataPath $png]
     if {![file isfile $fn]} { error "Plot geometry metadata is missing. Rerender this plot once with GX-TXT v0.9.1 or later." }
     set d [parseIni $fn]
@@ -62,7 +62,7 @@ proc ::GX::plotRegionGeometry {png} {
         # its main sidecar. Its established X-range selection calibration is
         # stored separately so it cannot disguise the primary axes count.
         set native [nativeGraphInfoForPath $png]
-        if {[llength $native] == 2 && [plotRegionType [lindex $native 0] [graphKeyForPath $png]] eq "x_range"} {
+        if {$allowSharedX && [llength $native] == 2 && [plotRegionType [lindex $native 0] [graphKeyForPath $png]] eq "x_range"} {
             set special [file join [file dirname $fn] "[file rootname [file tail $png]].xrange.ini"]
             if {[file isfile $special]} {
                 set xdata [parseIni $special]
@@ -79,7 +79,7 @@ proc ::GX::plotRegionGeometry {png} {
             }
             if {![dict exists $d plot_metadata.selection_calibration_valid] ||
                 ![dict get $d plot_metadata.selection_calibration_valid]} {
-                error "Region Selection calibration is unavailable for this valid 2D plot. Rerender the plot to regenerate its raster geometry."
+                error "Region Selection cannot verify the coordinates of this 2D plot. Check the axis mapping and make sure the primary plot frame is visible. Move any overlapping legend or adjust the layout before rerendering."
             }
         }
         error "Region Selection API v1 supports only one primary 2D data axes. This plot is multi-panel, 3D, or lacks calibrated legacy metadata."

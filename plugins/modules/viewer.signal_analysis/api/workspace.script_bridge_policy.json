@@ -1,0 +1,45 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.signal_analysis/api/workspace.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "SIGNAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.signal_analysis",
+      "operation": "workspaceOpen",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Routes canonical Workspace context into the actual Signal Analysis open owner. Creating/raising its Tk widgets and attaching their host callbacks is desktop lifecycle authority beyond canonical Workspace data access.",
+      "owner_symbol": "::GX::SignalAnalysisViewer::workspaceOpen",
+      "owner_signature": "context",
+      "source": {
+        "path": "plugins/modules/viewer.signal_analysis/api/workspace.tcl",
+        "line": 7,
+        "end_line": 11,
+        "sha256": "53659fdb8541bfabe3a22603ad5261308ae977d2344a01d60fb2bafd7d8bfabc",
+        "body_sha256": "394a00632ad448cdaa314d59a8d0ab2710e47cf637628d86b1941baa69beb8df"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+          "line": 11,
+          "end_line": 11,
+          "sha256": "976e47bf8dd040a9f4558441280f7dfb043531698056e7b104f35bf4d59c79ed",
+          "body_sha256": "48fc6a9f8824fb02afbc635160b602330e0246d728787c1809763ed8400c4b26",
+          "symbol": "::GX::SignalAnalysisViewer::design"
+        },
+        {
+          "path": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+          "line": 12,
+          "end_line": 12,
+          "sha256": "976e47bf8dd040a9f4558441280f7dfb043531698056e7b104f35bf4d59c79ed",
+          "body_sha256": "011039d928f63d610e35d6ec1287ae1bf56ae4777504a7daa79c64c8796ef3d3",
+          "symbol": "::GX::SignalAnalysisViewer::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

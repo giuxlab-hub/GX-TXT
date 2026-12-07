@@ -1,0 +1,79 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "SPECTRAL_LIBRARY_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.spectral_library",
+      "operation": "viewerDispatch",
+      "provider_version": "1.0.16",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host Viewer lifecycle actions to the actual Spectral Library window owner. Its desktop widgets, Library selection state and callbacks are process-local GUI resources rather than canonical spectral data queries.",
+      "owner_symbol": "::GX::SpectralLibraryViewer::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+        "line": 867,
+        "end_line": 876,
+        "sha256": "cc81afb33296bcf9c875463552dae9cc355b008b0b773e13fa04670292d5bf2a",
+        "body_sha256": "0503db3ac149b873ffcbad4fa7764f4e93edbc9a994144356bf72354a373777f",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+          "line": 774,
+          "end_line": 783,
+          "sha256": "8e86baf03465fc164e42b0e41396e58213bddd0045f93eced1e58d0e493c7814",
+          "body_sha256": "0503db3ac149b873ffcbad4fa7764f4e93edbc9a994144356bf72354a373777f",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+            "line": 773,
+            "end_line": 782,
+            "sha256": "f8a213abe0415b0a6ab14781ea2e95244578abecbf48bcda3720aff19741303d",
+            "body_sha256": "0503db3ac149b873ffcbad4fa7764f4e93edbc9a994144356bf72354a373777f"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+          "line": 702,
+          "end_line": 844,
+          "sha256": "cc81afb33296bcf9c875463552dae9cc355b008b0b773e13fa04670292d5bf2a",
+          "body_sha256": "20fd6571a3221b1faa580b69978e5def80be3345637754014dde90e76e93175d",
+          "symbol": "::GX::SpectralLibraryViewer::_open",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+            "line": 611,
+            "end_line": 751,
+            "sha256": "8e86baf03465fc164e42b0e41396e58213bddd0045f93eced1e58d0e493c7814",
+            "body_sha256": "e6714fe4da7cfdd0e06b254b3a3cf3c44d8c6894cd70d1019ff6571fe2200a9b",
+            "symbol": "::GX::SpectralLibraryViewer::_open",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/viewer.spectral_library/api/spectral_library_viewer_api_v1.tcl",
+              "line": 610,
+              "end_line": 750,
+              "sha256": "f8a213abe0415b0a6ab14781ea2e95244578abecbf48bcda3720aff19741303d",
+              "body_sha256": "9f495cd4f9916c86d3667252399ef725fbfb9df01ea0622d3b193e0dc015ec2b",
+              "symbol": "::GX::SpectralLibraryViewer::_open"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: native_3d_field_api_v1.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 /* Generic Native 3D field tracing. Public C ABI; no VTK or window types. */
 #ifndef NATIVE_3D_FIELD_API_V1_H
 #define NATIVE_3D_FIELD_API_V1_H
@@ -45,9 +48,9 @@ typedef struct gx3de_field_line_spec {
     double step_size; /* local distance per normalized-vector RK4 step */
     double min_vector_magnitude; /* below this, line terminates */
     double tube_radius; /* 0: line; >0: rendered tube */
-    uint64_t max_steps_per_direction; /* 1..100000 */
-    uint64_t max_output_points; /* 2..1000000 */
-    uint64_t max_memory_bytes; /* temporary grid + output, at most 512 MiB */
+    uint64_t max_steps_per_direction; /* positive integration step limit */
+    uint64_t max_output_points; /* at least two, within max_memory_bytes */
+    uint64_t max_memory_bytes; /* temporary grid and output byte budget, at least 1024 */
     uint64_t reserved[4];
 } gx3de_field_line_spec;
 typedef struct gx3de_field_line_info {
@@ -70,8 +73,8 @@ typedef struct gx3de_field_slice_spec {
     gx3de_object *field; /* immutable structured image scalar field */
     uint64_t scalar_array; /* point-associated scalar array */
     gx3de_vec3 origin,u_step,v_step; /* field-local grid-plane samples */
-    uint32_t u_count,v_count; /* 2..1024 each, at most 1M points */
-    uint64_t max_memory_bytes; /* input + output, at most 512 MiB */
+    uint32_t u_count,v_count; /* at least two on each axis */
+    uint64_t max_memory_bytes; /* input and output preparation bytes */
     uint64_t reserved[4];
 } gx3de_field_slice_spec;
 /* A fully in-domain slice, sampled bilinearly/trilinearly from the supplied

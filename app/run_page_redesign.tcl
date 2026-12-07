@@ -24,7 +24,9 @@ proc ::GX::runPlanEntries {} {
     set out {}
     set order 0
     foreach id $moduleOrder {
-        if {![moduleIsRunnableAnalysis $id]} continue
+        # CORE workspace replacement controls Analysis panels, not execution
+        # eligibility. The Module owner defines Analysis identity for Run.
+        if {![moduleAnalysisEligible $id]} continue
         set enabled [moduleIsEnabled $id]
         if {!$enabled} continue
         set selected [moduleRunIsSelected $id]
@@ -34,10 +36,50 @@ proc ::GX::runPlanEntries {} {
         if {$reason eq "" && !$selected} { set reason "Not selected for this run" }
         if {$reason eq "" && $runner ni {standard_octave script_execution script_module}} { set reason "No standard analysis runner" }
         if {$reason eq "" && ($currentSession eq "" || ![file isdirectory $currentSession])} { set reason "Open a Session" }
+        set status [expr {$reason eq "" ? "PENDING" : "SKIPPED"}]
+        set scriptSource [expr {[moduleConfigField $id registered_script type {}] eq {registered_script}}]
+        if {$reason eq "" && !$scriptSource && [moduleSupportsAnalysisSources $id] && [catch {analysisSourceValidateModule $id} inputError]} {
+            set status BLOCKED
+            set reason "Dataset inputs: $inputError"
+        }
+        if {$reason eq {} && $scriptSource &&
+            [catch {scriptAnalysisPreflight $id} scriptError]} {
+            set status BLOCKED
+            set reason "Script preflight: $scriptError"
+        }
+        if {$reason eq "" && $runner eq "standard_octave"} {
+            foreach role [moduleBindingRoles $id] {
+                if {[moduleBindingField $id $role runtime_identity canonical] ne "variable_id"} continue
+                if {[catch {moduleRuntimeBinding $id $role {}} message]} {
+                    set status BLOCKED
+                    set reason $message
+                    break
+                }
+            }
+        }
+        if {$reason eq "" && $runner eq "standard_octave"} {
+            foreach key [moduleConfigKeys $id] {
+                if {[moduleConfigField $id $key required_only_when {}] eq {} || ![string equal -nocase [moduleConfigField $id $key type {}] temporal_set]} continue
+                if {[catch {temporalSetValidateConfig $id $key} message]} {
+                    set status BLOCKED
+                    set reason $message
+                    break
+                }
+            }
+        }
+        if {$reason eq "" && $runner eq "standard_octave"} {
+            foreach key [repeatableConfigTableKeys $id] {
+                set reason [repeatableConfigMaximumRowsError $id $key]
+                if {$reason ne ""} {
+                    set status BLOCKED
+                    break
+                }
+            }
+        }
         if {$reason eq ""} { incr order }
         lappend out [dict create id $id name [moduleField $id name $id] version [moduleField $id version ""] \
             enabled $enabled selected $selected order [expr {$reason eq "" ? $order : ""}] \
-            inputs [runPlanInputs $id] status [expr {$reason eq "" ? "PENDING" : "SKIPPED"}] reason $reason]
+            inputs [runPlanInputs $id] status $status reason $reason]
     }
     return $out
 }
@@ -50,18 +92,18 @@ proc ::GX::runPlanRefresh {} {
     if {[info exists ::GX::analysisPipe] && $::GX::analysisPipe ne ""} return
     $tree delete [$tree children {}]
     array unset runPlanState *
-    set ready 0; set skipped 0
+    set ready 0; set skipped 0; set blocked 0
     foreach entry [runPlanEntries] {
         set id [dict get $entry id]
         set status [dict get $entry status]
-        if {$status eq "PENDING"} { incr ready } else { incr skipped }
+        if {$status eq "PENDING"} { incr ready } elseif {$status eq "BLOCKED"} {incr blocked} else { incr skipped }
         set runPlanState($id) $status
         $tree insert {} end -id $id -text [dict get $entry name] -values [list \
             [dict get $entry order] [dict get $entry version] \
             [expr {[dict get $entry enabled] ? "Enabled" : "Disabled"}] \
             [dict get $entry inputs] $status [dict get $entry reason]]
     }
-    set ui(runPlanSummary) "$ready analysis module(s) ready; $skipped skipped. Import files separately in Acquisition."
+    set ui(runPlanSummary) "$ready analysis module(s) ready for execution preflight; $blocked blocked; $skipped skipped."
 }
 
 proc ::GX::runPlanStatus {id status {reason ""}} {
@@ -72,13 +114,13 @@ proc ::GX::runPlanStatus {id status {reason ""}} {
     set runPlanState($id) $status
     set values [$tree item $id -values]
     lset values 4 $status
-    if {$reason ne ""} { lset values 5 $reason }
+    lset values 5 $reason
     $tree item $id -values $values
     $tree see $id
     set counts [dict create]
     foreach key [array names runPlanState] { dict incr counts $runPlanState($key) }
     set pieces {}
-    foreach state {PASS RUNNING PENDING FAILED SKIPPED} {
+    foreach state {PASS RUNNING PENDING BLOCKED FAILED SKIPPED} {
         set count [expr {[dict exists $counts $state] ? [dict get $counts $state] : 0}]
         if {$count} { lappend pieces "$state $count" }
     }
@@ -88,6 +130,43 @@ proc ::GX::runPlanStatus {id status {reason ""}} {
 proc ::GX::runPageStart {} {
     runPlanRefresh
     startAnalysis
+}
+
+# This is a projection of the original queue identity, not another Job store.
+# Standalone Script Runner, targeted Analysis and rerender cannot update it.
+proc ::GX::runPlanQueueBegin {queue operation} {
+    set ::GX::ui(runPlanQueue) {}
+    set ::GX::ui(runPlanSession) $::GX::currentSession
+    if {$operation ne {Selective analysis}} return
+    foreach item $queue {
+        if {[llength $item] >= 4} {
+            dict lappend ::GX::ui(runPlanQueue) [lindex $item 2] [lindex $item 3]
+        }
+    }
+}
+
+proc ::GX::runPlanQueueStatus {id runId status {reason {}}} {
+    if {![info exists ::GX::ui(runPlanQueue)] ||
+        ![info exists ::GX::analysisOperation] || $::GX::analysisOperation ne {Selective analysis} ||
+        $::GX::currentSession ne $::GX::ui(runPlanSession) ||
+        ![dict exists $::GX::ui(runPlanQueue) $id] ||
+        $runId ni [dict get $::GX::ui(runPlanQueue) $id]} return
+    runPlanStatus $id $status $reason
+    if {$status in {PASS FAILED}} {
+        set remaining [dict get $::GX::ui(runPlanQueue) $id]
+        set remaining [lreplace $remaining [lsearch -exact $remaining $runId] [lsearch -exact $remaining $runId]]
+        dict set ::GX::ui(runPlanQueue) $id $remaining
+        if {$status eq {PASS} && [llength $remaining]} {
+            runPlanStatus $id PENDING {Remaining graph stages are queued}
+        }
+    }
+    if {$status eq {FAILED}} {
+        foreach pending [array names ::GX::runPlanState] {
+            if {$::GX::runPlanState($pending) eq {PENDING}} {
+                runPlanStatus $pending SKIPPED {Not executed because an earlier Run stage failed}
+            }
+        }
+    }
 }
 
 proc ::GX::runPageScriptRunner {} {
@@ -169,25 +248,21 @@ proc ::GX::buildRunPage {} {
 }
 
 proc ::GX::runNextAnalysis {} {
-    if {[info exists ::GX::analysisQueue] && [llength $::GX::analysisQueue]} {
-        set item [lindex $::GX::analysisQueue 0]
-        if {[llength $item] >= 3} { runPlanStatus [lindex $item 2] RUNNING }
+    # Verify the captured Session before snapshotting documentation or starting
+    # the next renderer's parallel service.
+    if {[info exists ::GX::ui(plotRerenderBatch)] &&
+        ([catch {interactiveDocumentSessionToken} token] || $token ne [dict get $::GX::ui(plotRerenderBatch) session])} {
+        stopAnalysis 0
+        setStatus "Plot rerendering interrupted because the Session changed." 0
+        return
     }
     ::GX::runNextAnalysis_before_plan_status
 }
 
 proc ::GX::onAnalysisReadable {pipe} {
-    set id [expr {[info exists ::GX::ui(analysisCurrentModuleId)] ? $::GX::ui(analysisCurrentModuleId) : ""}]
-    set before [expr {[info exists ::GX::analysisDone] ? $::GX::analysisDone : 0}]
-    set result [::GX::onAnalysisReadable_before_plan_status $pipe]
-    if {$id ne ""} {
-        if {[info exists ::GX::analysisDone] && $::GX::analysisDone > $before} {
-            runPlanStatus $id PASS
-        } elseif {![info exists ::GX::analysisPipe] || $::GX::analysisPipe ne $pipe} {
-            runPlanStatus $id FAILED "Execution or publication failed"
-        }
-    }
-    return $result
+    # The original queue owner reports completion before starting another item.
+    # A recursive next item or an unrelated Job cannot certify this invocation.
+    tailcall ::GX::onAnalysisReadable_before_plan_status $pipe
 }
 
 proc ::GX::stopAnalysis {{message 1}} {

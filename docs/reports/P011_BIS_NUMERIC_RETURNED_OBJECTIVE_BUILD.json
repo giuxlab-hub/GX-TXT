@@ -1,0 +1,29 @@
+{
+  "source_sha256": "c42d10e59f8707089d0dbf7021979d34110a4cd26ae69f2648a3e9d2a6caaf3d",
+  "previous_binary_sha256": "713da7d0de29e67e39e551fba23ed6961db6046546b67fe73b7bb739881e77b2",
+  "dependency_build_sha256": "9a12290e02a438f5bc9f0dd4bea0e2217cec0bfd4cd6a85278ed21a07e46ad23",
+  "libceres_sha256": "6fbd8419e46ab57e74aec03358099410a31d7972b85c6b7519581c09cd42d3ea",
+  "command": [
+    "mkoctfile",
+    "-std=c++17",
+    "-O2",
+    "-DEIGEN_MPL2_ONLY",
+    "-I/srv/gxtxt/agents/scratch/DEV112-P011-SCI-VALIDATOR/P011-bis/GXCF009/diagnostic/dependencies/prefix/include",
+    "-I/srv/gxtxt/agents/scratch/DEV112-P011-SCI-VALIDATOR/P011-bis/GXCF009/diagnostic/dependencies/prefix/include/eigen3",
+    "-I/srv/gxtxt/agents/scratch/DEV112-P011-SCI-VALIDATOR/P011-bis/GXCF009/diagnostic/dependencies/prefix/include/ceres/internal/miniglog",
+    "/srv/gxtxt/agents/scratch/DEV112-P011-MAIN/framework/plugins/modules/math.numeric/api/octave/gxtxt_numeric_ceres_native.cc",
+    "/srv/gxtxt/agents/scratch/DEV112-P011-SCI-VALIDATOR/P011-bis/GXCF009/diagnostic/dependencies/prefix/lib/libceres.a",
+    "-pthread",
+    "-o",
+    "/srv/gxtxt/agents/scratch/DEV112-P011-MAIN/P011-bis/builds/numeric-objective-b013-01/gxtxt_numeric_ceres_native.oct"
+  ],
+  "exit_code": 0,
+  "automatic_promotion": false,
+  "independent_acceptance": false,
+  "binary_sha256": "6911bb1f30aa579e85d88d817dd5e36bbcaf92507cc31fa0ccf26fa8153dab27",
+  "ldd": "\tlinux-vdso.so.1 (0x00007f95f0579000)\n\tlibstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007f95efe00000)\n\tlibm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6 (0x00007f95f0483000)\n\tlibgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007f95f0456000)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007f95efc0c000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007f95f057b000)\n",
+  "scope": "Original static Ceres2.2/Eigen3.4 rebuild; equations and optimization options unchanged. Build input paths are historical provenance, not installation requirements.",
+  "source_file": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_ceres_native.cc",
+  "binary_file": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_ceres_native.oct",
+  "dependency_source_archives": "Original distributed third_party sources; see docs/legal/DEBIAN_NATIVE_REBUILD_dev097.md"
+}

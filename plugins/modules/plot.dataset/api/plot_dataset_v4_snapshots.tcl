@@ -24,6 +24,11 @@ proc ::GX::PlotDatasetAPIv4::snapshotValidate {directory {graph {}}} {
 proc ::GX::PlotDatasetAPIv4::captureForArtifact {artifact destination} {
     set ref [plotRefForArtifact $artifact];if {$ref eq {}||[_get $ref module_id {}] ne {plot.dataset}} {error {Artifact has no genuine canonical Plot Dataset reference}}
     set spec [loadSpec $ref];set datasets {}
+    if {[dict get $spec graph_id] eq {plot.dataset.xyz}} {
+        # Frozen captures retain the effective Source presentation and budget;
+        # the live Variant keeps its original inherited configuration.
+        set spec [_3dCapturedSpec [_3dWithPreparedLegend $ref [_3dSourceColourbar $ref $spec]]]
+    }
     dict for {key variable} [_specSourceVariables $spec] {lappend datasets [dict get $variable dataset_id]}
     file mkdir [file join $destination resources];set resources {}
     foreach id [lsort -unique $datasets] {
@@ -48,20 +53,74 @@ proc ::GX::PlotDatasetAPIv4::renderSnapshot {directory graph} {
     set allocation [::GX::resourceManagementAllocate plot_native_snapshot [dict create category temporary kind directory lifetime operation retention_seconds 0 descendant_lease 1]]
     set savedEnvironment {}
     foreach key {GXTXT_RESOURCE_ROOT GXTXT_RESOURCE_LEASE} {dict set savedEnvironment $key [expr {[info exists ::env($key)]?[list present $::env($key)]:[list absent]}]}
+    set pending {};set originals {};set temporary {};set published 0;set cleaned 0;set preserveBackups 0
     try {
         set work [dict get $allocation path]
         ::GX::stderrDiagnosticsDirectoryValidate [file join $work diagnostics]
         set ::env(GXTXT_RESOURCE_ROOT) [::GX::resourceManagementRoot]
         set ::env(GXTXT_RESOURCE_LEASE) [dict get $allocation id]
-        exec -- $tcl $script $::GX::scriptDir [file normalize $directory] $graph $work 2>@1
+        set output [file join $work output]
+        exec -- $tcl $script $::GX::scriptDir [file normalize $directory] $graph $work $output 2>@1
         set artifact [file join $directory graph.png]
-        if {![file isfile $artifact]||[file size $artifact]<100} {error {Native scientific snapshot produced no graph}}
-        return $artifact
-    } finally {
+        if {![file isfile [file join $output graph.png]]||[file size [file join $output graph.png]]<100} {error {Native scientific snapshot produced no graph}}
+        # Keep completed output private until the original Resource authority
+        # confirms descendant retirement and cleanup. Preimages also make a
+        # later filesystem publication failure reversible.
+        set sources [list [file join $output graph.png] [::GX::plotRegionMetadataPath [file join $output graph.png]] [file join $output .gxtxt_plotmeta graph.xrange.ini] [file join $output graph.png.presentation.json]]
+        set targets [list $artifact [::GX::plotRegionMetadataPath $artifact] [file join $directory .gxtxt_plotmeta graph.xrange.ini] $artifact.presentation.json]
+        set clone [::GX::PlotClone::infoForPath $artifact]
+        if {$clone ne {}} {
+            set manifest [::GX::_plotRenderSettingsCloneBuild [dict get $clone clone.id] $artifact [file join $output graph.png] scientific [file join $output graph.png.presentation.json]]
+            set path [file join $output graph.png.render-settings.json]
+            set stream [open $path w]
+            try {fconfigure $stream -encoding utf-8;puts -nonewline $stream [::GX::nativeWorkspaceJsonEncode $manifest]} finally {close $stream}
+            lappend sources $path;lappend targets $artifact.render-settings.json
+        }
+        foreach source $sources target $targets {
+            file mkdir [file dirname $target]
+            if {[file exists $target]} {
+                if {[file type $target] ne {file}} {error {Native snapshot output must be a regular file}}
+                set channel [file tempfile backup [file join [file dirname $target] .native-preimage-]];close $channel
+                lappend temporary $backup;file copy -force -- $target $backup;dict set originals $target $backup
+            } else {dict set originals $target {}}
+            if {[file isfile $source]} {
+                set channel [file tempfile staged [file join [file dirname $target] .native-publish-]];close $channel
+                lappend temporary $staged;file copy -force -- $source $staged;dict set pending $target $staged
+            } else {dict set pending $target {}}
+        }
+        # Retirement helpers must not inherit the worker's descendant lease.
         foreach key {GXTXT_RESOURCE_ROOT GXTXT_RESOURCE_LEASE} {set saved [dict get $savedEnvironment $key];if {[lindex $saved 0] eq {present}} {set ::env($key) [lindex $saved 1]} else {unset -nocomplain ::env($key)}}
         set id [dict get $allocation id]
-        ::GX::resourceManagementRelease $id verified_orphan 0
-        ::GX::resourceManagementCleanup [list $id]
+        foreach delay {0 100 250} {
+            if {$delay} {after $delay}
+            set releaseCode [catch {::GX::resourceManagementRelease $id verified_orphan 0} releaseMessage releaseOptions]
+            if {!$releaseCode || $releaseMessage ne {Live or unverifiable child still holds this resource lease}} break
+        }
+        if {$releaseCode} {return -options $releaseOptions $releaseMessage}
+        ::GX::resourceManagementCleanup [list $id];set cleaned 1
+        set published 1
+        dict for {target staged} $pending {
+            if {$staged eq {}} {file delete -force -- $target} else {file rename -force -- $staged $target}
+        }
+        return $artifact
+    } on error {message options} {
+        if {$published} {
+            if {[catch {dict for {target backup} $originals {
+                if {$backup eq {}} {file delete -force -- $target} else {file rename -force -- $backup $target}
+            }} rollback]} {
+                set preserveBackups 1
+                append message "; output restoration failed: $rollback; retained preimages: [dict values $originals]"
+            }
+        }
+        return -options $options $message
+    } finally {
+        foreach key {GXTXT_RESOURCE_ROOT GXTXT_RESOURCE_LEASE} {set saved [dict get $savedEnvironment $key];if {[lindex $saved 0] eq {present}} {set ::env($key) [lindex $saved 1]} else {unset -nocomplain ::env($key)}}
+        foreach path $temporary {if {!$preserveBackups || $path ni [dict values $originals]} {file delete -force -- $path}}
+        if {!$cleaned} {
+            # Failure keeps live/unverifiable descendants protected. The
+            # original failure is returned; this is only best-effort retirement.
+            if {![catch {::GX::resourceManagementRelease [dict get $allocation id] verified_orphan 0}]} {catch {::GX::resourceManagementCleanup [list [dict get $allocation id]]}}
+        }
     }
 }
 proc ::GX::PlotDatasetAPIv4::snapshotPresentationFields {directory graph} {
@@ -69,29 +128,100 @@ proc ::GX::PlotDatasetAPIv4::snapshotPresentationFields {directory graph} {
     set np [_get $spec native_presentation {}];set graphics [_get $np graphics {}];set layout [_get $np layout {}];set legend [_get $np legend {}]
     set result [dict create title [_get $spec title auto] spec $spec renderer_owner PLOT_DATASET_API_v4]
     if {$graph eq {plot.dataset.xyz}} {set axes [_get $spec axes {}]} else {set axes [_get [lindex [dict get $spec panels] 0] axes {}]}
-    foreach {key axis field default} {x_label x label {} y_label y_left label {} y2_label y_right label {} x_min x min auto x_max x max auto y_min y_left min auto y_max y_left max auto} {dict set result $key [_get [_get $axes $axis {}] $field $default]}
+    foreach {key axis field default} {x_label x label {} y_label y_left label {} y2_label y_right label {} x_min x min auto x_max x max auto y_min y_left min auto y_max y_left max auto} {
+        if {$graph eq {plot.dataset.xyz} && $axis eq {y_left}} {set axis y}
+        dict set result $key [_get [_get $axes $axis {}] $field $default]
+    }
     foreach key {line_width marker_size} {dict set result $key [_get [_get [_get $spec defaults {}] style {}] $key [_get $graphics $key [expr {$key eq {line_width}?1.5:4}]]]}
-    dict set result legend_placement [_get $legend placement inside]
-    foreach key {xgrid ygrid} {dict set result $key [_get [_get $np axes {}] $key on]}
+    if {$graph eq {plot.dataset.xyz}} {
+        foreach key {line_width marker_size} {
+            set value [_get [_get $np plot_config {}] $key [_get [_get $spec config {}] $key [dict get $result $key]]]
+            if {$value in {inherit auto {}}} {set value [_get $graphics $key [dict get $result $key]]}
+            dict set result $key $value
+        }
+    } else {
+        # Report a uniform visible series size instead of a hidden fallback.
+        foreach key {line_width marker_size} {
+            set values {};set fallback [dict get $result $key]
+            foreach panel [dict get $spec panels] {foreach series [dict get $panel series] {
+                if {![_get $series enabled 1]} continue
+                set style [dict merge [_get [_get $spec defaults {}] style {}] [_get $series style {}]]
+                if {$key eq {marker_size}} {
+                    set kind [_get $series kind auto];set marker [_get $style marker {}]
+                    if {$marker eq {none} || ($marker eq {} && $kind ni {scatter line_marker errorbar box_whisker})} continue
+                } elseif {[_get $style line_style solid] eq {none}} {continue}
+                lappend values [_get $style $key $fallback]
+            }}
+            if {[llength $values] && [llength [lsort -unique $values]]==1} {dict set result $key [lindex $values 0]}
+        }
+    }
+    set placement [_get $legend placement inside]
+    if {$graph eq {plot.dataset.xyz} && [_3dPreparedLegendApplicable $legend]} {set placement [dict get $legend prepared_source legend effective_placement]}
+    dict set result legend_placement $placement
+    foreach key {xgrid ygrid} {
+        set fallback [_get [_get $np axes {}] $key on];set values {}
+        foreach panel [_get $spec panels {}] {lappend values [_get [_get [_get $np panels {}] [dict get $panel id] {}] $key $fallback]}
+        dict set result $key [expr {[llength $values] && [llength [lsort -unique $values]]==1 ? [lindex $values 0] : $fallback}]
+    }
     foreach key {layout_auto layout_margin_left layout_margin_right layout_margin_top layout_margin_bottom layout_gap layout_ylabel_dist} {dict set result $key [_get $layout $key [expr {$key eq {layout_auto}?1:6}]]}
     foreach key {width_px height_px} {dict set result $key [_get $graphics $key [expr {$key eq {width_px}?1000:720}]]}
     return $result
 }
 proc ::GX::PlotDatasetAPIv4::snapshotPresentationSet {directory graph fields} {
     set m [snapshotValidate $directory $graph];set prior $m;set spec [dict get $m spec]
+    set priorFields [snapshotPresentationFields $directory $graph]
+    set usingStoredSpec [expr {![dict exists $fields spec]}]
     set allowed {title spec x_label y_label y2_label line_width marker_size legend_placement x_min x_max y_min y_max xgrid ygrid layout_auto layout_margin_left layout_margin_right layout_margin_top layout_margin_bottom layout_gap layout_ylabel_dist width_px height_px}
     foreach key [dict keys $fields] {if {$key ni $allowed} {error "Unknown native snapshot presentation field '$key'"};set value [dict get $fields $key];if {$key ni {spec}&&[regexp {[\r\n]} $value]} {error {Presentation fields must be single-line values}}}
     if {[dict exists $fields spec]} {set spec [dict get $fields spec];if {[dict get $spec graph_id] ne $graph} {error {Snapshot graph identity cannot change}}}
     dict for {key value} [dict remove $fields spec] {
         if {$key eq {title}} {dict set spec title $value;continue}
-        if {$key in {line_width marker_size}} {if {![string is double -strict $value]||$value<=0||![expr {abs($value)<Inf}]} {error {Style sizes must be positive finite numbers}};dict set spec defaults style $key $value;dict set spec native_presentation graphics $key $value;continue}
-        if {$key eq {legend_placement}} {if {$value ni {none inside below above right left manual}} {error {Invalid legend placement}};dict set spec native_presentation legend placement $value;continue}
-        if {$key in {xgrid ygrid}} {if {$value ni {on off major minor both 0 1}} {error {Invalid grid visibility}};dict set spec native_presentation axes $key $value;continue}
+        if {$graph eq {plot.dataset.xyz} && $key eq {y2_label}} {
+            if {[string trim $value] ne {}} {error {A 3D scientific Clone has no secondary Y axis}}
+            continue
+        }
+        if {$key in {line_width marker_size}} {
+            if {![string is double -strict $value]||$value<=0||![expr {abs($value)<Inf}]} {error {Style sizes must be positive finite numbers}}
+            if {$usingStoredSpec && [string is double -strict [dict get $priorFields $key]] && $value==[dict get $priorFields $key]} continue
+            dict set spec defaults style $key $value;dict set spec native_presentation graphics $key $value
+            if {$graph eq {plot.dataset.xyz}} {
+                dict set spec config $key $value;dict set spec native_presentation plot_config $key $value
+            } else {
+                set panels {}
+                foreach panel [dict get $spec panels] {
+                    set seriesList {}
+                    foreach series [dict get $panel series] {
+                        if {[dict exists $series style $key]} {dict set series style $key $value}
+                        lappend seriesList $series
+                    }
+                    dict set panel series $seriesList;lappend panels $panel
+                }
+                dict set spec panels $panels
+            }
+            continue
+        }
+        if {$key eq {legend_placement}} {
+            if {$value ni {none inside below above right left manual}} {error {Invalid legend placement}}
+            if {$usingStoredSpec && $value eq [dict get $priorFields $key]} continue
+            dict set spec native_presentation legend placement $value;continue
+        }
+        if {$key in {xgrid ygrid}} {
+            if {$value ni {inherit on off major minor both 0 1}} {error {Invalid grid visibility}}
+            if {$usingStoredSpec && $value eq [dict get $priorFields $key]} continue
+            dict set spec native_presentation axes $key $value
+            foreach panel [_get $spec panels {}] {dict set spec native_presentation panels [dict get $panel id] $key $value}
+            continue
+        }
         if {$key in {width_px height_px}} {if {![string is integer -strict $value]||$value<240||$value>16384} {error {Export dimension outside 240–16384 pixels}};dict set spec native_presentation graphics $key $value;continue}
         if {[string match layout_* $key]} {if {![string is double -strict $value]||![expr {abs($value)<Inf}]} {error {Layout must be finite}};dict set spec native_presentation layout $key $value;continue}
         lassign [split $key _] axis field
         if {$axis eq {y}} {set axis y_left} elseif {$axis eq {y2}} {set axis y_right}
         if {$field in {min max}&&$value ni {auto {}}&&(![string is double -strict $value]||![expr {abs($value)<Inf}])} {error {Axis limits must be finite or auto}}
+        # The original form shows the first panel. An unrelated edit must not
+        # broadcast its unchanged captions or limits over distinct panels.
+        if {$usingStoredSpec && ($value eq [dict get $priorFields $key] ||
+            ($field in {min max} && [string is double -strict $value] &&
+             [string is double -strict [dict get $priorFields $key]] && $value==[dict get $priorFields $key]))} continue
         if {$graph eq {plot.dataset.xyz}} {if {$axis eq {y_left}} {set axis y};dict set spec axes $axis $field $value} else {set panels {};foreach panel [dict get $spec panels] {dict set panel axes $axis $field $value;lappend panels $panel};dict set spec panels $panels}
     }
     dict set m spec $spec;set m [dict remove $m source_dataset_ids source_variable_ids source_variables]

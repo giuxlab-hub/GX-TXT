@@ -1,13 +1,17 @@
 {
-  "adapter_sha256": "767ef48d85a012a5a76fbdabab8279b19d03d3b0b211a1c2a0dd74798f8235af",
-  "binary_sha256": "b17bb6132504dd228a1bb6a25ba0b365c159449bccc5ce598f19b6095c67feda",
+  "adapter_sha256": "fef69557bdab2a94ff2fec800d518759a9ea7301f9e452256fc9cab1cb41ce80",
+  "artifact_reused": true,
+  "binary_sha256": "c88358d164365d706344cf96f00e462adb212cccdb61cefdd55660f9e1577c49",
   "build_dependencies": {
     "files": {
-      "core/development/policy_v1.json": "d5b22667b9ad1ddbbd2eb14c2f42a248f1805057222a159690d2550e28d355ad",
-      "core/development/sdk/gxtxt_viewer_sdk_v1.hpp": "b901b6155f3fa733b00438e5a46d09db2b81dc922fd288bb0ad352b2c1a06382",
-      "core/development/sdk/trusted_adapter_v1.cpp": "767ef48d85a012a5a76fbdabab8279b19d03d3b0b211a1c2a0dd74798f8235af",
+      "core/development/policy_v1.json": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+      "core/development/sdk/gxtxt_native_job_v1.hpp": "aa518b7f2172063ca08471dbdbf5e64eb00341aa30ac6bf58ef495ca10ab848a",
+      "core/development/sdk/gxtxt_viewer_sdk_v1.hpp": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+      "core/development/sdk/trusted_adapter_v1.cpp": "fef69557bdab2a94ff2fec800d518759a9ea7301f9e452256fc9cab1cb41ce80",
       "core/development/toolchain/clang-19": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
-      "core/development/toolchain/manifest.json": "5ec19600eb988358ed8467daec98420a3adc78ff0393e8d9fd5b39a440bd4ee7"
+      "core/development/toolchain/manifest.json": "5ec19600eb988358ed8467daec98420a3adc78ff0393e8d9fd5b39a440bd4ee7",
+      "core/python/viewer_native_build_v1.py": "2cdc05a04696e06921cb0bcefd7c91664345578f1b213b360e191ec0547f9ff7",
+      "core/python/viewer_project_entries_v1.py": "2a7ab56e455147788a98797a0514557abdfddf6e15de1121d9e3a798cb14d724"
     },
     "flags": [
       "--no-default-config",
@@ -20,8 +24,8 @@
       "-isystem",
       "/usr/lib/gcc/x86_64-linux-gnu/14/include"
     ],
-    "recipe_sha256": "9601d5ad32c27586cde0dd1c4f124d0772fbea0a5580ce0a4072fed901b9807a",
-    "validation_owner_sha256": "0822274b6e3e98ce890eb42be85d916463ff25fbb3bba42a3fb09d4b94f5e5bf"
+    "recipe_sha256": "8b1faba8a405a22d17f22b291fa5fc8c98cad5003d838ac411d28ff4169c4f71",
+    "validation_owner_sha256": "bc0216f2a1a8a7b0696332e240cd1378e11c324206c9307c948cb7e2f9721afb"
   },
   "capabilities": [
     {
@@ -56,12 +60,12 @@
       "version": 1
     }
   ],
-  "code_generation_invoked": true,
+  "code_generation_invoked": false,
   "compiler_version": "19.1.7",
   "debug_symbols": false,
   "header_dependencies": {
-    "/srv/gxtxt/agents/scratch/DEV111-P033-NATIVE-VIEWERS/framework/core/development/sdk/gxtxt_viewer_sdk_v1.hpp": "b901b6155f3fa733b00438e5a46d09db2b81dc922fd288bb0ad352b2c1a06382",
-    "/srv/gxtxt/agents/scratch/DEV111-P033-NATIVE-VIEWERS/framework/core/development/sdk/trusted_adapter_v1.cpp": "767ef48d85a012a5a76fbdabab8279b19d03d3b0b211a1c2a0dd74798f8235af",
+    "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/slib_module/framework/core/development/sdk/gxtxt_viewer_sdk_v1.hpp": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+    "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/slib_module/framework/core/development/sdk/trusted_adapter_v1.cpp": "fef69557bdab2a94ff2fec800d518759a9ea7301f9e452256fc9cab1cb41ce80",
     "/usr/include/alloca.h": "8655ed58a5aedda99207d636aba00cbbf9842cfed6722593876a083700b4d138",
     "/usr/include/asm-generic/bitsperlong.h": "3a8e58cc67210c5a2b3bf24c84a96328e974dfe94206c74e5478d3142c991cf7",
     "/usr/include/asm-generic/errno-base.h": "2c148e92b8318deeb767fabd60822113e575ee664ff09a1873aed8f7a495793c",
@@ -331,6 +335,9 @@
   },
   "link_policy": "fixed SDK adapter; reviewed system C/C++ runtime, math and pthread; no undefined symbols; extra libraries/options require review",
   "log": "\n\n",
+  "metadata_only_project_update": true,
+  "native_jobs": {},
+  "original_build_receipt_sha256": "56a20c44799da99a0f1b4c07db68bb31d5391c3456205f99c2b697f30f4928a5",
   "schema": "gxtxt.viewer_build.v1",
   "status": "BUILT",
   "validation": {
@@ -433,7 +440,7 @@
     "code_generation_invoked": false,
     "compiler_sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
     "compiler_version": "19.1.7",
-    "design_sha256": "48eb587ac3a852568d9f69fe43f96b5c3a36b5bdfc8079da1822db82dd81aded",
+    "design_sha256": "996bb0972a96e76cc4dcb81fc44d7360ef32404b0b56cf7f84645fc1fd287d9b",
     "diagnostics": [],
     "functions": [
       "on_event"
@@ -460,17 +467,19 @@
       "standard": "C++17 including C facilities"
     },
     "native_client_grants": {
+      "COMPARISON_PLOT_API_v1": [],
+      "MODULE_TARGETED_ANALYSIS_API_v1": [],
       "PREVIEW_COMPONENT_GUI_API_v1": [],
       "SCRIPT_LIBRARY_API_v1": [
         "script_library_command"
       ]
     },
     "native_client_module": "viewer.script_library",
-    "policy_sha256": "d5b22667b9ad1ddbbd2eb14c2f42a248f1805057222a159690d2550e28d355ad",
+    "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
     "profile": "cpp_view_v1",
-    "project_digest_sha256": "f233383b2d52d145d27dba927fc55836d6e46bcac01d61f20c9b737660867309",
+    "project_digest_sha256": "6333d7d0b61abaaa0ce701e1df42315e14bc4af162c569f48dce79f8d58ef852",
     "project_profile": "document_view_v1",
-    "project_sha256": "72e51c8806d6dc8ec4d3939d2f2be166a743b5303328519a5832c4c8fa4fd186",
+    "project_sha256": "b50c3e27c019b3fa4b3b982e550cbf517d5c6e64aa6f05cb60590e353a357727",
     "schema": "gxtxt.cpp_validation.v1",
     "sdk_calls": [
       "data",
@@ -479,23 +488,23 @@
       "script_library_result",
       "text"
     ],
-    "sdk_sha256": "b901b6155f3fa733b00438e5a46d09db2b81dc922fd288bb0ad352b2c1a06382",
+    "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
     "source_manifest": [
       {
-        "bytes": 11343,
+        "bytes": 11945,
         "path": "handlers.cpp",
         "role": "entrypoint",
-        "sha256": "804fba4400756f3072243aa9f392bf433acd7bb868a772ec730617d40dd286c4"
+        "sha256": "2459d36d3c4c9b2aa5c7538c9140adbeae20f4b8b89856ab18f9a18b98bde982"
       }
     ],
-    "source_sha256": "804fba4400756f3072243aa9f392bf433acd7bb868a772ec730617d40dd286c4",
-    "source_tree_sha256": "fa50a0432dab742b26fddf481c743d5f05fb4c8f880e8a6d62e354c91a660b65",
+    "source_sha256": "2459d36d3c4c9b2aa5c7538c9140adbeae20f4b8b89856ab18f9a18b98bde982",
+    "source_tree_sha256": "1e22c1767cc6e0bd2317d8577cd0a1a7a0c2a0bdb60e7ee111a3e49d9268a499",
     "stages": [
       "clang_raw_lexer",
       "clang_resolved_ast"
     ],
     "status": "PASS",
-    "workspace_callback_contract_sha256": "937feb0c3d83af473ebdeebded47e3994a3a149536fcc4813b3202e75d2350a8",
+    "workspace_callback_contract_sha256": "a69434bc948264b71ec5a0df5bfb5c6b283a0f73c76d813bb6613a193a884ce8",
     "workspace_hooks": []
   }
 }

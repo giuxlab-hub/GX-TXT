@@ -8,7 +8,70 @@ It loads module-owned expression/state adapters and optional native UI, while
 all numerical evaluation/calculus uses public math.numeric. Formula parsing is
 data grammar, never Tcl eval or a replacement numerical engine.
 
-## Exact host signatures
+## Versioned general model and existing Bridge
+
+The existing `MATHEMATICS_EXPLORER_API_v1` registration serves both Python and
+Octave through the original Script Bridge. `initialState()` retains schema1;
+`initialState2()` returns the bounded general model documented in
+[model v2](MATHEMATICS_EXPLORER_MODEL_v2.md). Named parameters, local definitions,
+explicit square systems, independent families and disconnected physical branches
+reuse original Numeric/Unit/Workspace/Publication/Plot owners. Module availability
+flags remain unchanged. There is no additional scripting interpreter or engine.
+
+`validateState` and `calculate` accept either schema. Schema2 calculation returns
+an execution-owned `computed_id`, independent connected segments, physical units,
+solve receipts and the captured Unit Registry context. `integralOfSelected` uses
+that held computation. `analyzeSelected(state,mode,otherFunction?,minimum?,maximum?)`
+uses original roots/extrema/intersection solvers on admitted connected intervals;
+intersections require another explicit existing function. Viewport changes do
+not alter mathematical buffers. Unit definition changes require recomputation.
+
+Schema2 native Workspaces use distinct provider `mathematics_explorer_v2`, format
+`gxtxt.mathematics_explorer.state`, version2 and an explicit new native contract.
+Original version1 field types/provider remain intact. Structural upgrade from a
+held schema1 source creates a new Workspace and preserves that historical source.
+Existing Save/Read/List operations support both versions with original source
+generation/revision/Session ownership. No Session-open migration occurs.
+
+Script publication accepts actual retained `computed_id` and opaque
+`document_receipt_id`, never caller output arrays. Schema2 publishes separate
+canonical component Datasets under the explicit output prefix, then optionally
+an original Plot v4 Graph. Preflight checks all IDs; later failure reports and
+preserves committed receipts. No common grid or gap values are fabricated.
+
+### Read a saved Workspace from Python or GNU Octave
+
+Register the script in the Session containing the Workspace and declare `MATHEMATICS_EXPLORER_API_v1@1` under **Required APIs**. Copy the document ID shown in Mathematics Explorer under **File → Open…** into the example. The ID below belongs to the illustrated three-function Workspace. A script can also call `listDocuments` with no arguments to list the available records.
+
+**Python**
+
+```python
+from gxtxt import gxtxt_api_call
+
+api = "MATHEMATICS_EXPLORER_API_v1"
+workspace_id = "idoc_8412939550348475"
+token = gxtxt_api_call(api, "sessionToken", [])
+doc = gxtxt_api_call(api, "readDocument", [workspace_id, token])
+print(doc["id"], doc["provider_id"], doc["format_version"], doc["revision"])
+print(doc["generation"], doc["sha256"])
+```
+
+**GNU Octave**
+
+```octave
+api = 'MATHEMATICS_EXPLORER_API_v1';
+workspace_id = 'idoc_8412939550348475';
+token = gxtxt_api_call(api, 'sessionToken', {});
+doc = gxtxt_api_call(api, 'readDocument', {workspace_id, token});
+disp({doc.id, doc.provider_id, doc.format_version, doc.revision});
+disp({doc.generation, doc.sha256});
+```
+
+`doc.state` (Python: `doc["state"]`) contains the validated model. A three-function document reports provider `mathematics_explorer`, format version 1. A named model reports `mathematics_explorer_v2`, format version 2. Record the document ID, generation, revision and digest when citing a saved model.
+
+For an intentional edit, use the `receipt_id` returned by `readDocument` in that same Job when calling `saveWorkspace(state, expected_receipt_id, sessionToken, name?)`. Read the new saved identity from the returned receipt. Saving a version 2 model against a held version 1 source creates a separate Workspace. If the Session or source revision changes, read the current source and review your edits before saving. A later Job must obtain its own token and receipt.
+
+## Legacy schema1 host signatures
 
 All arguments below are required except open's optional context. Non-underscore
 module helpers are listed so their real shape is clear; this does not create a
@@ -112,9 +175,11 @@ set state [::GX::MathematicsExplorer::initialState]
 set checked [::GX::MathematicsExplorer::validateState $state]
 ```
 
-This family has no registered Python/Octave Script Bridge or typed C++ SDK
-method. Underlying NUMERIC_API_v1/Plot/Publication grants are distinct; no generic
-C++ invoke exists. Consult the installed docs/USER_GUIDE.md,
+Both Python and Octave have the existing registered Mathematics Script Bridge.
+New schema2 operations extend that registration; they do not create a parallel
+binding. `nativeModel` retains its original whole-value adapter. Raw-directory
+`renderPreview` and GUI callbacks remain host-only; no generic C++ invoke exists.
+Consult the installed docs/USER_GUIDE.md,
 [Numeric operation catalog](NUMERIC_EXPRESSION_OPERATIONS.md),
 [Interactive Document](INTERACTIVE_DOCUMENT_API_v1.md),
 [Plot v4](PLOT_DATASET_API_v4.md) and

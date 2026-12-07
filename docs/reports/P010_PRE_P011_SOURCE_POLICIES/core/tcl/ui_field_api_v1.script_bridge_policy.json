@@ -1,0 +1,178 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/ui_field_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldComponentEnabled",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates a live value widget and sets the enabled/disabled state of its native controls. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldComponentEnabled",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 385,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "b83b6a68d3fef708b9a1538e4c365f62f6d40b0565c007165194396508d665ae",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldChoicesSet",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the host widget registry, changes the combobox values and reads its globally bound Tcl variable. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldChoicesSet",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 394,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "9b33793a564f10863cbdf781889598bcab08d2c8fc9125e7752055f7e6bc9b38",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldFormCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates a complete Tk form with globally bound host form variables and stores a trusted apply callback. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldFormCreate",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 454,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "894f2e534bd1a6a478a014f41b6259a8b758369a09393a7e008860fb08b2241c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldFormSectionEnabled",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the host form registry and changes actual notebook tab enablement. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldFormSectionEnabled",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 533,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "2883c6af8d35c83204bf0f91a4800d0062b6643fa2a72bf9eba8efe389d4f5cf",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorWithinViewer",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates the combobox owning toplevel and modifies its bindtags/input/Destroy callbacks. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldSelectorWithinViewer",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 22,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "76015e4b8c405534785efd5712c967e596d4d13e2933e0a89f1dec2c512f6bc6",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorPost",
+      "decision": "HOST_ONLY",
+      "reason": "This operation invokes the native widget postcommand, creates a Viewer-bounded popdown and schedules focus/grab/input bindings. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldSelectorPost",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 70,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "4dfd7d71c8c7fed9cefb70c950de4fb16c13595575d74b8c9b522b760ea89b75",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldSelectorClose",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads native listbox selection, releases grab, destroys popdown and may set/focus the existing combobox. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldSelectorClose",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 51,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "76d6b2d811bceaf0b2cf59fd42c343c87a2efa85eb096a4ab2cb1b4881af5f01",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldInspectionColumnsFit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads actual Treeview contents/headings and Tk font metrics, then changes native column styles/dimensions. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldInspectionColumnsFit",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 818,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "35959225066f92d3eb3cad39ea0cb957941a8e3d6fe8db727d15f3ac312950b0",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldInspectionColumnsSchedule",
+      "decision": "HOST_ONLY",
+      "reason": "This operation records an idle host layout callback keyed to an existing Treeview widget. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldInspectionColumnsSchedule",
+      "source": {
+        "path": "core/tcl/ui_field_api_v1.tcl",
+        "line": 853,
+        "sha256": "a26733ccb0c8f126c936b21fb12681db2bdea59de9403835ca83f2b81bf7428f"
+      },
+      "body_sha256": "27c87d0b5d7c04961a0df99e9024cf00ca6b9f6f2f4208d7140940992cbfc47b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

@@ -5,10 +5,12 @@ namespace eval ::GX {
     variable audioDecodeApiVersion 1
     variable audioDecodeState
     variable audioDecodeCounter 0
+    variable audioDecodeDependencies {}
     array set audioDecodeState {}
 }
 
 proc ::GX::audioDecodeDependencyInfo {} {
+    variable audioDecodeDependencies
     if {[llength [info commands ::GX::runtimeToolResolve]]} {
         if {[catch {set ffmpeg [runtimeToolResolve ffmpeg]}]} { set ffmpeg "" }
         if {[catch {set ffprobe [runtimeToolResolve ffprobe]}]} { set ffprobe "" }
@@ -19,9 +21,25 @@ proc ::GX::audioDecodeDependencyInfo {} {
     if {$ffmpeg eq "" || $ffprobe eq ""} {
         return [dict create available 0 ffmpeg $ffmpeg ffprobe $ffprobe reason "FFmpeg and FFprobe executables are required"]
     }
+    # Availability and path selection still use the current Runtime tools.
+    # A successful version query belongs to the resolved executable, not to
+    # every separate probe or decoder started with it.
+    set identity {}
+    foreach executable [list $ffmpeg $ffprobe] {
+        if {[catch {file stat $executable state}] || $state(type) ne {file}} {
+            set identity {}
+            break
+        }
+        lappend identity [list $executable $state(dev) $state(ino) $state(size) $state(mtime) $state(ctime)]
+    }
+    if {$identity ne {} && [lindex $audioDecodeDependencies 0] eq $identity} {
+        return [lindex $audioDecodeDependencies 1]
+    }
     set fv [lindex [split [exec $ffmpeg -version] \n] 0]
     set pv [lindex [split [exec $ffprobe -version] \n] 0]
-    return [dict create available 1 backend ffmpeg ffmpeg_path $ffmpeg ffprobe_path $ffprobe ffmpeg_version $fv ffprobe_version $pv]
+    set result [dict create available 1 backend ffmpeg ffmpeg_path $ffmpeg ffprobe_path $ffprobe ffmpeg_version $fv ffprobe_version $pv]
+    if {$identity ne {}} {set audioDecodeDependencies [list $identity $result]}
+    return $result
 }
 
 proc ::GX::audioDecodeRequireDependencies {} {

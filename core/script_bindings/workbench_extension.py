@@ -13,6 +13,66 @@ REGISTRATION = {
     },
 }
 
+_METADATA = {'api_info': [], 'list_extensions': ['workbench', 'category'],
+             'describe_extension': ['module_id', 'action_id']}
+REGISTRATION['operations'].update({name: {
+    'name': name, 'summary': 'Original installed Workbench Extension metadata: '+name,
+    'arguments': [{'name': field, 'kind': 'bounded logical string',
+                   'required': name == 'describe_extension'} for field in fields],
+    'result_contract': 'Inert original descriptor data; no provider invocation, transaction, destination or callback authority',
+} for name, fields in _METADATA.items()})
+
+
+def _metadata_text(host, value):
+    return str(host.tcl.call('format', '%s', value))
+
+
+def _definition(host, raw):
+    result = {}
+    for key, value in host.as_dict(raw).items():
+        if key == 'mutates':
+            result[key] = bool(host.tcl.getboolean(value))
+        elif key in ('workbenches', 'selection_kinds', 'parameters', 'required_apis'):
+            result[key] = [_metadata_text(host, item) for item in host.as_list(value)]
+        elif key == 'fields':
+            fields = {}
+            for name, spec in host.as_dict(value).items():
+                field = {}
+                for prop, literal in host.as_dict(spec).items():
+                    if prop == 'values':
+                        field[prop] = [_metadata_text(host, item) for item in host.as_list(literal)]
+                    elif prop in ('required', 'alpha', 'allow_inherit'):
+                        field[prop] = bool(host.tcl.getboolean(literal))
+                    else:
+                        field[prop] = _metadata_text(host, literal)
+                fields[name] = field
+            result[key] = fields
+        else:
+            result[key] = _metadata_text(host, value)
+    return result
+
+
+def _metadata(host, operation, args):
+    valid_arity = len(args) == len(_METADATA[operation])
+    if operation == 'list_extensions':
+        valid_arity = len(args) <= 2
+    if not valid_arity or any(not isinstance(value, str) or len(value.encode('utf-8')) > 512 or
+                              '\0' in value for value in args):
+        raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'Use the declared bounded Extension metadata arguments')
+    if operation == 'api_info':
+        fields = host.as_dict(host.call('::GX::workbenchExtensionApiInfo'))
+        return {'api_id': _metadata_text(host, fields['api_id']),
+                'api_version': int(fields['api_version']),
+                'categories': [_metadata_text(host, value) for value in host.as_list(fields['categories'])],
+                'operations': [_metadata_text(host, value) for value in host.as_list(fields['operations'])],
+                'arbitrary_tk': bool(host.tcl.getboolean(fields['arbitrary_tk']))}
+    if operation == 'list_extensions':
+        return [_definition(host, value) for value in host.as_list(
+            host.call('::GX::workbenchExtensionProviderList', *args))]
+    if any(not value for value in args):
+        raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'Describe requires actual logical module and action IDs')
+    return _definition(host, host.call('::GX::workbenchExtensionDescribe', *args))
+
 def _context(host):
     encoded = host.config.get('workbench_extension','context',fallback='')
     if not encoded:
@@ -43,6 +103,8 @@ def _context(host):
     return result
 
 def invoke(host, operation, args):
+    if operation in _METADATA:
+        return _metadata(host, operation, args)
     if operation == 'script_context' and not args:
         return _context(host)
     if operation == 'return_result' and len(args)==1 and isinstance(args[0],dict):

@@ -1,0 +1,84 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/python_environment_audit_v1.tcl",
+  "operations": [
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "pythonEnvironmentAuditImports",
+      "reason": "The exact _pythonEnvironmentAuditPlan first rejects active DatasetPrivate Module context, then resolves registered user/project source paths or scans installed framework/Module Python files and pins the configured interpreter. Its synchronous branch does not require Tk, but these unfiltered author/admin source scopes and optional executable Tcl completion prefix remain host authority, not a current scientific Job dependency query.",
+      "owner_symbol": "::GX::pythonEnvironmentAuditImports",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/python_environment_audit_v1.tcl",
+        "line": 75,
+        "sha256": "183434c67bfc552332ef343a8f976974ddf5f2d7cb9355acd8c5ee364092ef12"
+      },
+      "body_sha256": "a4dce6d3283802016bab510d735224ca57b9a4420290b3b5afa977607f3e345d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "task_id": "MAIN-EXPOSURE-0533"
+    },
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "audit_imports",
+      "owner_symbol": "::GX::pythonEnvironmentAuditImports",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This declared alias routes to the original pythonEnvironmentAuditImports contract, whose plan first rejects active DatasetPrivate Module context. It admits registered Script/Project or enabled installed framework/Module filesystem source scopes and pins actual configured interpreter identity; the optional executable Tcl completion prefix and host asynchronous request lifetime are outside an ordinary worker source-text preflight. The synchronous branch is also host source-scope administration; no generic GUI requirement or whole-API exemption is inferred.",
+      "source": {
+        "path": "core/tcl/python_environment_audit_v1.tcl",
+        "line": 75,
+        "sha256": "183434c67bfc552332ef343a8f976974ddf5f2d7cb9355acd8c5ee364092ef12"
+      },
+      "body_sha256": "66aae41ff846132207a8c64d95e95195be1397628919eb0850ff0eb0524c9368",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0528"
+    },
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "audit_cancel",
+      "owner_symbol": "::GX::pythonEnvironmentAuditCancel",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Cancels an actual interpreter-local auxiliary request created by the host audit owner, forwarding its request token to scriptJobRequestCancel and captured pipe/PID/process-group/timer cleanup. A serialized worker token cannot transfer that original host callback/channel lifetime. This is not a durable Job ID or a caller-scoped scientific request cancellation interface.",
+      "source": {
+        "path": "core/tcl/python_environment_audit_v1.tcl",
+        "line": 102,
+        "sha256": "183434c67bfc552332ef343a8f976974ddf5f2d7cb9355acd8c5ee364092ef12"
+      },
+      "body_sha256": "530e1d1d2435370b61dd712af5a17917f97c972b54ef1f4c1ff967c7f17b3716",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0527"
+    },
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "pythonEnvironmentAuditCancel",
+      "owner_symbol": "::GX::pythonEnvironmentAuditCancel",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Cancels an actual interpreter-local auxiliary request created by the host audit owner, forwarding its request token to scriptJobRequestCancel and captured pipe/PID/process-group/timer cleanup. A serialized worker token cannot transfer that original host callback/channel lifetime. This is not a durable Job ID or a caller-scoped scientific request cancellation interface.",
+      "source": {
+        "path": "core/tcl/python_environment_audit_v1.tcl",
+        "line": 102,
+        "sha256": "183434c67bfc552332ef343a8f976974ddf5f2d7cb9355acd8c5ee364092ef12"
+      },
+      "body_sha256": "530e1d1d2435370b61dd712af5a17917f97c972b54ef1f4c1ff967c7f17b3716",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0532"
+    }
+  ]
+}

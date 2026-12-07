@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: curve_workbench_comparison_v4.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # A comparison is an explicit reference/target/method request, independent of
 # the primary property focus. Drawing another curve never retargets that request.
 # Read-only binding to the actual committed comparison owner. Neither capture

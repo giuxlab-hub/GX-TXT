@@ -81,22 +81,33 @@ proc ::GX::validate {} {
     return [::GX::validate_v048]
 }
 
-proc ::GX::makeSession_v092_before_note_files {} {
+proc ::GX::_acquisitionSessionDestination {} {
     variable cfg
-    variable currentSession
-    file mkdir $cfg(output_root)
     if {[string trim $cfg(session_name)] ne ""} {
         set name [sanitize $cfg(session_name)]
     } else {
         set stem [sanitize [file rootname [file tail $cfg(input_csv)]]]
         set name "[clock format [clock seconds] -format %Y%m%d_%H%M%S]_$stem"
     }
-    set currentSession [file join [file normalize $cfg(output_root)] $name]
-    if {[file exists $currentSession]} {
-        append currentSession "_[clock clicks]"
+    set target [file join [file normalize $cfg(output_root)] $name]
+    if {[file exists $target]} {
+        append target "_[clock clicks]"
     }
+    return $target
+}
+
+proc ::GX::makeSession_v092_before_note_files {} {
+    variable cfg
+    variable currentSession
+    file mkdir $cfg(output_root)
+    set currentSession [_acquisitionSessionDestination]
     foreach d {raw metadata channels analysis report logs} {
         file mkdir [file join $currentSession $d]
+    }
+    if {[info exists ::GX::Parameters::acquisitionManifest]} {
+        _parameterEnsure
+        set ::GX::Parameters::state $::GX::Parameters::acquisitionManifest
+        unset ::GX::Parameters::acquisitionManifest
     }
     return $currentSession
 }

@@ -1,0 +1,16 @@
+{
+  "source": {
+    "workspace_json_v1.hpp": "a3af4e266de0e20aec31ed598da043dd2ecfb91f616429f05e93e823cfa405fc",
+    "workspace_capsule_v1.inc": "d3e717f5a919935eb50452e455d600c6cfe88552c7192c114b2afd1292e08795",
+    "workspace_v1.hpp": "240354864f77f409467e17ac03378aa8f004e86c7280c6951f3946afa63c5de7",
+    "workspace_tcl.cpp": "a20103c49a9dd118db04f5b09884b184e0c8b5e27a46be4cf1ebe2149d1a31a8",
+    "workspace_v1.cpp": "8ca73db89f1b508ee52ab157e0ae4b1d5fe2f3ecb150fa7c4b507435ca8a9773",
+    "workspace_transition_v1.inc": "e2854a001a0a5042546dd69c120607fad137acde8ab2e4627b629f42fd61df0c",
+    "viewer_workspace_v1.hpp": "9eb829d9dc632f2d2a58c9dede52e28038b2fe2e3042254e3427a604ce6e8033",
+    "Makefile": "45f9d026623c094266a1a2b9173e8498d1f36363f92abe36c8134c21d6d9786f"
+  },
+  "previous_sha256": "d84c1af580893aeec9304961a95fec873a65ef73990c8d28c3acd9f38bdf869a",
+  "sha256": "d28ec7a0d4b5899801c8ee3f4afd29f6da9e54f7b69fb9e15b08f74775473e14",
+  "automatic_promotion": false,
+  "independent_acceptance": false
+}

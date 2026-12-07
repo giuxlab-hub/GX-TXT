@@ -1,0 +1,369 @@
+{
+  "schema": "gxtxt.script_bridge.operation_policy.v1",
+  "owner_source": "core/tcl/native_workspace_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceResourceOwnerGeneration",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+      "reason": "The original current-Session Store returns the exact generation of an existing entry or its admitted scientific-owner fallback. This is a copied identity string, not a Store pointer or a new Resource grant.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 156,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "52a47483d52e94dd3ba1efd27f7ab60e3bfd5dc37b210f7623c7f64f991426ba",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::resource_owner_generation",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "resource_owner_generation",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceRetiredOwnerGeneration",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+      "reason": "The original current-Session Store returns only a deleted entry generation and refuses a live or absent owner. It does not recreate a tombstone or revive Resource authority.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 157,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "e8aabe4ed528ee4a30166334d05dcaf34eb9918bf7396224db82feba103cd1d0",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::retired_owner_generation",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "retired_owner_generation",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceLineage",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceLineage",
+      "reason": "The original Store returns exact ancestor identity, revision and SHA values as explicit native nodes. No graph is imported, adopted or recomputed by this read.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 155,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "fca7241a48a90333973bb3038b2a786264c56e1432a1e0cb227ee146bf206b00",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::lineage",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "lineage",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceRetainedReferences",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+      "reason": "The original Store owns its retention index, recovery checks and accepted-write durability barrier. Both exclude_workspace and only_workspace filters are forwarded without a parallel scan or retention ledger. Active graphs and named archives retain their original Resource identities.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 158,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "5d13e7ec7c6de4efc2f727a425e8acc705195430ab08283281273022e65f2c53",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::retained_references",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "retained_references",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceSetProperties",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+      "reason": "The original held id/generation/revision CAS changes properties without replacing or recapturing state. Existing write/Parameter-prepare guards and scientific Resource admission remain authoritative. Optional asynchronous acceptance is distinct from explicit durability.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 81,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "ec48ae3af1b28d706e4c41595ac764c52e5ff961972c8fd0273b3a7c9e4d40eb",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::save_properties",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "save_properties",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceCapsuleInspectResource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+      "reason": "The original managed Resource owner verifies current Session, exact owner generation, byte count and SHA before and after the existing bounded native capsule parser. Callers cannot supply a filesystem path. Returned kind-preserving nodes are inert inspection data; this does not import a graph, adopt bytes or renew embedded Resource grants.",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 163,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a"
+      },
+      "body_sha256": "43c160566fbf171141c14d5ba93ae69ce0b8bbdd1b28480df113d795084d52dd",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::capsule_inspect",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0"
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "capsule_inspect_resource",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d"
+        }
+      },
+      "raw_contract_equivalence": "MANAGED_RESOURCE_PROJECTION_NOT_RAW_FILESYSTEM_AUTHORITY",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY"
+    }
+  ],
+  "source_context_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+  "current_source_qualification": "Actual committedb348 source-only metadata. Existing public decisions/routes/defaults preserved; old runtime and initial comment/sourcepreimage fields remain historical, not requalified runtime or current-body equality.",
+  "historical_initial_source_context": {},
+  "b348_private_source_facets": [
+    {
+      "owner_symbol": "::GX::_nativeWorkspaceAdmissionOwnersCAS",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Uses original Session write guard and Store CAS with exact owner scope/independent metadata revision. It mutates locator metadata only, preserving scientific tables/History/hash/revision; copied data alone is not Supervisor authenticity.",
+      "raw_signature": "owner_scope expected_revision typed_record",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 476,
+        "end_line": 479,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a",
+        "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "symbol": "::GX::_nativeWorkspaceAdmissionOwnersCAS",
+        "arguments": "owner_scope expected_revision typed_record",
+        "body_sha256": "1a66525e20cd47ceb7dac76478d05a85cc61c261859586c14bcae0235a5c299e",
+        "function_sha256": "518726ff1ee528c9b76f42df6d4cd557208f23b75b84c524337551b6874ad4c9"
+      },
+      "body_sha256": "1a66525e20cd47ceb7dac76478d05a85cc61c261859586c14bcae0235a5c299e",
+      "function_sha256": "518726ff1ee528c9b76f42df6d4cd557208f23b75b84c524337551b6874ad4c9",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "::GX::_nativeWorkspaceAdmissionOwnersGet",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_OWNER_CONTEXT_AND_LIFETIME",
+      "reason": "Reads only the original current Session Store admission-locator metadata via fixed native dispatcher. Revision0/null is absence data, not proof no Job exists or permission to substitute a root.",
+      "raw_signature": "owner_scope",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 473,
+        "end_line": 475,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a",
+        "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "symbol": "::GX::_nativeWorkspaceAdmissionOwnersGet",
+        "arguments": "owner_scope",
+        "body_sha256": "a37339a0847e7f8ad5a92bd2c5d7ed1fe2cc34fa91432555011c999e4d74595a",
+        "function_sha256": "f0cdcc1cd1a9c8cae8655bf29291555d33e4767087340191766fb2e9429d99cf"
+      },
+      "body_sha256": "a37339a0847e7f8ad5a92bd2c5d7ed1fe2cc34fa91432555011c999e4d74595a",
+      "function_sha256": "f0cdcc1cd1a9c8cae8655bf29291555d33e4767087340191766fb2e9429d99cf",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance.",
+      "decision": "HOST_ONLY"
+    },
+    {
+      "owner_symbol": "::GX::_nativeWorkspaceAdmissionScopeEncode",
+      "change_kind": "NEW_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "INTERNAL_DATA_UTILITY_NO_AUTHORITY_GRANT",
+      "reason": "DATA-only encoding of seven fixed Session/Document/provider owner fields using the original native Workspace codec. This utility does not authenticate Supervisor epochs, read locators or mutate Session/scientific state.",
+      "raw_signature": "scope",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 470,
+        "end_line": 472,
+        "sha256": "54ae5310594ea898d62d83c91517b4756858813453576f23c7518e2bc8eeaf9a",
+        "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+        "symbol": "::GX::_nativeWorkspaceAdmissionScopeEncode",
+        "arguments": "scope",
+        "body_sha256": "fb46bde631a96506bee58617e980a203cd2f4cf71a6841cf27ad37564c6e1d81",
+        "function_sha256": "7ac2d34806ed5f310becee785e3f149507f5e9dde24056951c72eff3df868a5b"
+      },
+      "body_sha256": "fb46bde631a96506bee58617e980a203cd2f4cf71a6841cf27ad37564c6e1d81",
+      "function_sha256": "7ac2d34806ed5f310becee785e3f149507f5e9dde24056951c72eff3df868a5b",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Source implementation classification only; data helpers neither mint authority nor exclude a public value operation. No new registry/SDK/service grant, full alias, runtime/ABI/controller acceptance."
+    }
+  ],
+  "b348_changed_public_wrapper_evidence": [],
+  "private_facet_classification_note": "Private DATA encoders/comparators/shape validators carry no HOST_ONLY publicomission decision. Host-context facets describe exact original Store/journal/pipe/Viewer lifetimes; no family GUI exclusion or new value/API hiding.",
+  "bounded_workspace_source_artifact_review": {
+    "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/workspace_locator_source_review01/REVIEW_315AAF4.json",
+    "sha256": "c9c8084dfda8d34adc5b00cbda7a30e87236b6f7010ace85e8a6500c9949fbcf",
+    "source_cpp_sha256": "1ac56939ce616a45c1cfd29de201734c98f3c5e3fde405ebe44dd878276a48e0",
+    "native_library_sha256": "701fa8870f240e69a13a8d1387957533df2a2f6c86258a583fa12ef2b35edbb8",
+    "source_provenance_sha256": "a0472c39ec5160390822b60d1dd87c2a8958b15fdb2b9c9e7bf23d1030591fda",
+    "scope": "Exact315/b49source proof,6Tclgetter definitions unchanged;41old+2newStore exports/PImpl/closed locatorDATA sourceartifacts only. No wholeABI/publictransport/runtime acceptance; source1ac vsbinary701 distinct."
+  },
+  "historical_current_references_before_b348": {
+    "classification": "ARCHIVED_PREVIOUS_EPOCH_OBJECTS_NOT_CURRENT",
+    "policy_preimage_sha256": "dfd6c7bd22684585c6115c807848f005093a7334c21bb0b666522a8e974cb296",
+    "references": [
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/0/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 156,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      },
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/1/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 157,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      },
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/2/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 155,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      },
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/3/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 158,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      },
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/4/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 81,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      },
+      {
+        "policy": "core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+        "pointer": "/operations/5/source",
+        "historical_object": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 163,
+          "sha256": "1e5f41f238640b00a1982a88401a87da8bd05ef3a574a4718dd6626f0e86caf3"
+        }
+      }
+    ],
+    "old_private_diagnostic_and_consumer_contracts": {}
+  },
+  "p006_archive_single_record_private_facet": {
+    "documentation_only": true,
+    "source": "core/tcl/workspace_history_archives_v1.tcl",
+    "source_sha256": "cfdaaedd89e8cca86041bdfac6fb8e2c3f3ed6a02e87f18a46629086e6c77afa",
+    "symbols": [
+      "::GX::_workspaceArchiveTypedReplace",
+      "::GX::_workspaceArchiveContextState"
+    ],
+    "scope": "Private typed projection reconstruction. No public operation, authorization, omission exemption or new authority. New named archives retain the complete typed record once; legacy duplicated context remains readable. Original owner/projection/Resource/transition/CAS checks execute on reconstructed complete state. Original native bounds unchanged.",
+    "runtime_qualification": "Pending focused executable controls and independent review; no GUI/final PASS."
+  }
+}

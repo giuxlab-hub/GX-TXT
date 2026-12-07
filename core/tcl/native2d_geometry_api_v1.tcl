@@ -19,8 +19,46 @@ proc ::GX::native2DGeometryPolarBulk {frame encoded} {
         return [dict create format native2d.float64_theta_r_le_v1 row_count [expr {[string length $bytes]/16}] theta_r_base64 [binary encode base64 -maxlen 0 [dict get $result theta_r]] angle_defined_base64 [binary encode base64 -maxlen 0 [dict get $result angle_defined]] frame $frame policy native_cartesian_to_polar origin_angle_policy zero_placeholder_with_explicit_angle_defined0 normalization positive_full_turn]
     } finally {::GX::Native2D::core destroy $scene}
 }
+# Pure queries use the same native owner as path_validate. The temporary scene
+# satisfies the native Tcl adapter lifetime contract and never escapes this call.
+proc ::GX::native2DGeometryPure {operation request} {
+    if {$operation ni {distance angle_normalize rotation_matrix_degrees scaling_matrix reflection_matrix}} {error {Unknown pure Native2D operation}}
+    native2DEnsure
+    set scene [::GX::Native2D::core scene]
+    try {
+        switch -- $operation {
+            distance {return [::GX::Native2D::core distance $scene [dict get $request point_a] [dict get $request point_b]]}
+            angle_normalize {return [::GX::Native2D::core angle_normalize $scene [dict get $request angle] [dict get $request degrees]]}
+            rotation_matrix_degrees {return [::GX::Native2D::core rotation_matrix_degrees $scene [dict get $request pivot] [dict get $request degrees]]}
+            scaling_matrix {return [::GX::Native2D::core scaling_matrix $scene [dict get $request pivot] [dict get $request scale]]}
+            reflection_matrix {return [::GX::Native2D::core reflection_matrix $scene [dict get $request axis_a] [dict get $request axis_b]]}
+        }
+    } finally {::GX::Native2D::core destroy $scene}
+}
+# Standalone definitions are transient values, not adopted scientific objects.
+# The native adapter shares sketch_read and the exact public geometry kernels.
+proc ::GX::native2DGeometryDefinitionQuery {operation request} {
+    if {$operation ni {definition_validate definition_evaluate definition_bounds definition_sample numeric_pack}} {error {Unknown Native2D value operation}}
+    native2DEnsure
+    set scene [::GX::Native2D::core scene]
+    try {
+        switch -- $operation {
+            definition_validate {return [dict create valid [::GX::Native2D::core definition_validate $scene [dict get $request definition]]]}
+            definition_evaluate {return [::GX::Native2D::core definition_evaluate $scene [dict get $request definition] [dict get $request parameter]]}
+            definition_bounds {return [dict create bounds [::GX::Native2D::core definition_bounds $scene [dict get $request definition]]]}
+            definition_sample {
+                set points [::GX::Native2D::core definition_sample $scene [dict get $request definition] [dict get $request first] [dict get $request last] [dict get $request total] [dict get $request start] [dict get $request count]]
+                return [dict create points $points start [dict get $request start] count [dict get $request count] total [dict get $request total]]
+            }
+            numeric_pack {
+                set packed [::GX::Native2D::core numeric_pack_values $scene [dict get $request points] [dict get $request source_rows] [dict get $request row_base]]
+                return [dict create row_count [dict get $packed row_count] xy_dtype float64 source_rows_dtype uint64 endian little xy_base64 [binary encode base64 -maxlen 0 [dict get $packed xy]] source_rows_base64 [binary encode base64 -maxlen 0 [dict get $packed source_rows]]]
+            }
+        }
+    } finally {::GX::Native2D::core destroy $scene}
+}
 proc ::GX::native2DGeometryApiInfo {} {
-    return [dict create api_id NATIVE_2D_GEOMETRY_API_v1 api_version 1 operations {path_validate open raster_dataset_bind raster_snapshot raster_save raster_restore raster_roi_set raster_roi_get raster_roi_remove raster_roi_geometry raster_roi_pick raster_roi_propose raster_layer_get raster_layer_update raster_prepare raster_submit raster_freeze axis_presentation composition_parts composition_traversal part_direction part_direction_batch part_render part_marker_geometry part_marker_hit part_marker_place part_pick image_calibration_reset selection_definition spline_line_plan spline_span_to_line composition_create composition_part composition_split composition_explode path_vertices path_split path_join primitive_publish dataset_promote image_attach image_get image_update image_calibrate image_map symmetry_preview symmetry_construct canvas_preview spline_tangent_get spline_tangent_edit fit_all fit_selected fit_bounds zoom pan scene_bounds world_to_device device_to_world pixel_tolerance construct_attached placement_points placement_preview reference_connected sketch_status sketch_component dimension_infer dimension_preview dimension_apply dimension_geometry relationship_state relationship_hit construct construct_preview from_fit controls reference reference_resolve reference_point_index control_definition control_edit constraint_options constraint_apply constraint_location polar_bulk compare_geometry geometry_role series_create series_get series_list series_members series_update series_transform series_bounds series_delete series_explode saved_view_create saved_view_get saved_view_list saved_view_update saved_view_restore saved_view_delete view_state view_state_rescale layer_create layer_get layer_list layer_update layer_delete layer_assign selection_pick selection_region selection_set_apply selection_set_restore selection_set_bounds selection_set_create selection_set_get selection_set_list selection_set_update selection_set_add_member selection_set_remove_member selection_set_delete selection_set_activate identity fragment_create fragment_get fragment_list fragment_update fragment_delete fragment_sample fragment_length fragment_bounds fragment_materialize sketch sketch_update sketch_evaluate sketch_sample sketch_materialize sketch_explode curve from_source describe metrics measure path_point replace_points points_page nearest_vertex rescale_coordinates affine series group group_members group_add group_remove ungroup delete endpoint_frame bridge spline compare selection pivot grid polar view style direction export_resource restore_resource constraint_create constraint_join constraint_get constraint_list constraint_update constraint_enable constraint_delete checkpoint close} host_operations {native2DGeometryViewportAttach native2DGeometryViewportDraw} raw_pointers 0 implicit_dataset_publication 0 point_page_limit 65536]
+    return [dict create api_id NATIVE_2D_GEOMETRY_API_v1 api_version 1 operations {definition_validate definition_evaluate definition_bounds definition_sample numeric_pack distance angle_normalize rotation_matrix_degrees scaling_matrix reflection_matrix path_validate open raster_dataset_bind raster_snapshot raster_save raster_restore raster_roi_set raster_roi_get raster_roi_remove raster_roi_geometry raster_roi_pick raster_roi_propose raster_layer_get raster_layer_update raster_prepare raster_submit raster_freeze axis_presentation composition_parts composition_traversal part_direction part_direction_batch part_render part_marker_geometry part_marker_hit part_marker_place part_pick image_calibration_reset selection_definition spline_line_plan spline_span_to_line composition_create composition_part composition_split composition_explode path_vertices path_split path_join primitive_publish dataset_promote image_attach image_get image_update image_pixel_projection image_copy_presentation image_calibrate image_map symmetry_preview symmetry_construct canvas_preview spline_tangent_get spline_tangent_edit fit_all fit_selected fit_bounds zoom pan scene_bounds world_to_device device_to_world pixel_tolerance construct_attached placement_points placement_preview reference_connected sketch_status sketch_component dimension_infer dimension_preview dimension_apply dimension_geometry relationship_state relationship_hit construct construct_preview from_fit controls reference reference_resolve reference_point_index control_definition control_edit constraint_options constraint_apply constraint_location polar_bulk compare_geometry geometry_role series_create series_get series_list series_members series_update series_transform series_bounds series_delete series_explode saved_view_create saved_view_get saved_view_list saved_view_update saved_view_restore saved_view_delete view_requested view_state view_state_rescale layer_create layer_get layer_list layer_update layer_delete layer_assign selection_pick selection_region selection_set_apply selection_set_restore selection_set_bounds selection_set_create selection_set_get selection_set_list selection_set_update selection_set_add_member selection_set_remove_member selection_set_delete selection_set_activate identity fragment_create fragment_get fragment_list fragment_update fragment_delete fragment_sample fragment_length fragment_bounds fragment_materialize sketch sketch_update sketch_evaluate sketch_sample sketch_materialize sketch_explode curve from_source describe metrics measure path_point replace_points points_page nearest_vertex rescale_coordinates affine series group group_members group_add group_remove ungroup delete endpoint_frame bridge spline compare selection pivot grid polar view style direction export_resource restore_resource constraint_create constraint_join constraint_get constraint_list constraint_update constraint_enable constraint_delete checkpoint close} host_operations {native2DGeometryViewportAttach native2DGeometryViewportDraw} raw_pointers 0 implicit_dataset_publication 0 point_page_limit 65536]
 }
 proc ::GX::native2DGeometryOpen {document} {
     variable ::GX::Native2DGeometry::scenes;variable ::GX::Native2DGeometry::serial
@@ -35,16 +73,18 @@ proc ::GX::_native2DGeometryRequire {token} {
     if {![dict exists $scenes $token]} {error "Unknown or closed Native2D scene token"}
     set scene [dict get $scenes $token]
     if {[dict get $scene session_token] ne [interactiveDocumentSessionToken]} {error "Native2D scene belongs to another Session lifetime"}
-    set owner [interactiveDocumentRead [dict get $scene document_id]]
+    set owner [interactiveDocumentReadCached [dict get $scene document_id] stored 0]
     if {[dict get $scene generation] ne [dict get $owner generation]} {error "Native2D document owner was replaced"}
     if {[dict get $scene revision] ne [dict get $owner revision]} {error "Native2D document revision changed; reopen and restore authoritative geometry"}
     return $scene
 }
 proc ::GX::_native2DGeometryObject {scene token} {
     if {![dict exists $scene objects $token]} {error "Object token is not owned by this Native2D scene"}
-    set object [dict get $scene objects $token]
-    if {[dict get $object native] ni [::GX::Native2D::core ids [dict get $scene native]]} {error "Native2D object was removed; its token is stale"}
-    return [dict get $object native]
+    set object [dict get $scene objects $token native]
+    if {[catch {::GX::Native2D::core kind [dict get $scene native] $object}]} {
+        error "Native2D object was removed; its token is stale"
+    }
+    return $object
 }
 proc ::GX::_native2DGeometryAdopt {token native {metadata {}}} {
     variable ::GX::Native2DGeometry::scenes;variable ::GX::Native2DGeometry::serial
@@ -59,10 +99,19 @@ proc ::GX::_native2DGeometryAdopt {token native {metadata {}}} {
 proc ::GX::_native2DGeometryAdoptCopies {token receipt operation parameters} {
     variable ::GX::Native2DGeometry::scenes
     set scene [_native2DGeometryRequire $token];set native [dict get $scene native];set tokens {};set objects {}
+    set wanted {}
+    foreach sourceId [dict get $receipt source_ids] {dict set wanted $sourceId 1}
+    set sourceMetadata {}
+    dict for {old entry} [dict get $scene objects] {
+        if {[dict size $wanted]==0} break
+        set sourceId [dict get $entry native]
+        if {![dict exists $wanted $sourceId]} continue
+        dict set sourceMetadata $sourceId [dict merge [dict get $entry metadata] [dict create parent_geometry_token $old]]
+        dict unset wanted $sourceId
+    }
     try {
         foreach id [dict get $receipt object_ids] sourceId [dict get $receipt source_ids] {
-            set metadata {}
-            dict for {old entry} [dict get $scene objects] {if {[dict get $entry native]==$sourceId} {set metadata [dict get $entry metadata];dict set metadata parent_geometry_token $old;break}}
+            set metadata [datasetPublicationV2DictDefault $sourceMetadata $sourceId {}]
             dict set metadata geometry_operation $operation;dict set metadata geometry_parameters $parameters
             if {$operation eq "affine_copy"} {dict set metadata affine_matrix [dict get $parameters matrix]}
             set item [_native2DGeometryAdopt $token $id $metadata]
@@ -477,6 +526,14 @@ proc ::GX::native2DGeometryCall {token operation request} {
                 set kind auto;if {[dict exists $request kind]} {set kind [dict get $request kind]}
                 set id [interactiveDocumentNative2DRestore $resource $native $kind]
             }
+            # The original restore owner already binds the actual image
+            # Resource in its raster registry. Preserve that same binding in
+            # the public geometry owner, including legacy geometry resources
+            # without a geometry_metadata envelope. Never infer it from an
+            # application marker or reconstruct it from a filename.
+            if {[dict exists $::GX::Native2DRaster::resources $native $id]} {
+                dict set metadata image_resource [dict get $::GX::Native2DRaster::resources $native $id]
+            }
             return [_native2DGeometryAdopt $token $id $metadata]
         }
         affine {
@@ -491,7 +548,9 @@ proc ::GX::native2DGeometryCall {token operation request} {
             set ids {};foreach id [dict get $request object_tokens] {lappend ids [_native2DGeometryObject $scene $id]}
             set parameters [dict get $request parameters]
             foreach key [dict keys $parameters] {if {$key ni {circular include_origin rotate_geometry rows columns positions spacing_x spacing_y angle_step pivot}} {error "Unknown Native2D series parameter: $key"}}
-            set result [::GX::Native2D::core series $native $ids $parameters]
+            set limits [dict create object_budget [configurationGet viewers.native2d.series_objects] \
+                point_budget [configurationGet viewers.native2d.series_points]]
+            set result [::GX::Native2D::core series $native $ids [dict merge $parameters $limits]]
             return [_native2DGeometryAdoptCopies $token $result series_copy $parameters]
         }
         group {
@@ -514,7 +573,8 @@ proc ::GX::native2DGeometryCall {token operation request} {
             dict set result polar_frame [dict get $result frame];dict unset result frame
             return $result
         }
-        pivot - grid - polar - view {
+        pivot - grid - polar - view - view_requested {
+            if {$operation eq {view_requested} && [dict size $request]} {error {Requested camera metadata is read-only}}
             set args {}
             if {[dict exists $request arguments]} {set args [dict get $request arguments]}
             set result [::GX::Native2D::core $operation $native {*}$args]
@@ -594,7 +654,13 @@ proc ::GX::native2DGeometryCall {token operation request} {
                     return [::GX::Native2D::core $command $native $object {*}$args]
                 }
                 export_resource {
-                    return [interactiveDocumentNative2DStore [dict get $scene document_id] $native $object [dict create geometry_metadata [dict get $scene objects $objectToken metadata]]]
+                    # Optional inert metadata preserves existing dependencies
+                    # when an owned staged object is edited through this API.
+                    # Geometry/source ownership remains the original scene's.
+                    set metadata [datasetPublicationV2DictDefault $request metadata {}]
+                    if {[dict exists $request metadata]} {nativeWorkspaceEncode {named resource_metadata} $metadata}
+                    dict set metadata geometry_metadata [dict get $scene objects $objectToken metadata]
+                    return [interactiveDocumentNative2DStore [dict get $scene document_id] $native $object $metadata]
                 }
                 default {error "Unsupported Native2D geometry operation: $operation"}
             }
@@ -859,10 +925,27 @@ proc ::GX::_native2DSeriesRequire {scene id} {
     if {![dict exists $scene series_containers $id]} {error "Series token is not owned by this Native2D scene"}
     return [dict get $scene series_containers $id]
 }
+proc ::GX::_native2DSeriesRemoveMembers {token objects} {
+    variable ::GX::Native2DGeometry::scenes
+    set ids {}
+    set owned {}
+    foreach object $objects {
+        if {![dict exists $scenes $token objects $object]} continue
+        lappend owned $object
+        lappend ids [dict get $scenes $token objects $object native]
+    }
+    if {$ids eq {}} return
+    ::GX::Native2D::core delete_objects [dict get $scenes $token native] $ids 1
+    foreach object $owned {dict unset scenes $token objects $object}
+}
 proc ::GX::_native2DSeriesReceipt {token id} {
     set scene [_native2DGeometryRequire $token];set record [_native2DSeriesRequire $scene $id];set missing {}
+    set live {}
+    foreach id [::GX::Native2D::core ids [dict get $scene native]] {dict set live $id 1}
     foreach object [dict get $record object_tokens] {
-        if {![dict exists $scene objects $object]||[dict get $scene objects $object native] ni [::GX::Native2D::core ids [dict get $scene native]]} {lappend missing $object}
+        if {![dict exists $scene objects $object] || ![dict exists $live [dict get $scene objects $object native]]} {
+            lappend missing $object
+        }
     }
     dict set record missing_refs $missing;dict set record valid [expr {$missing eq {}}]
     return $record
@@ -893,13 +976,7 @@ proc ::GX::native2DGeometryCall {token operation request} {
             series_explode {dict unset scenes $token series_containers $id;return [dict create object_tokens [dict get $record object_tokens] geometry_modified 0]}
             series_delete {
                 if {[::GX::Native2D::core drag_active $native]} {error "Finish the Native2D gesture before deleting a series"}
-                foreach object [dict get $record object_tokens] {
-                    if {[dict exists $scenes $token objects $object]} {
-                        set owner [dict get $scenes $token objects $object native]
-                        if {$owner in [::GX::Native2D::core ids $native]} {::GX::Native2D::core delete $native $owner}
-                        dict unset scenes $token objects $object
-                    }
-                }
+                _native2DSeriesRemoveMembers $token [dict get $record object_tokens]
                 dict unset scenes $token series_containers $id;return 1
             }
             series_transform {
@@ -928,8 +1005,17 @@ proc ::GX::native2DGeometryCall {token operation request} {
     set adopted [_native2DGeometryAdoptCopies $token $raw rectangular_series [dict get $raw parameters]]
     set cells {};set cursor 0
     dict for {index ids} [dict get $raw cells] {set count [llength $ids];dict set cells $index [lrange [dict get $adopted object_tokens] $cursor [expr {$cursor+$count-1}]];incr cursor $count}
-    foreach object $old {
-        if {[dict exists $scenes $token objects $object]} {set owner [dict get $scenes $token objects $object native];if {$owner in [::GX::Native2D::core ids $native]} {::GX::Native2D::core delete $native $owner};dict unset scenes $token objects $object}
+    try {
+        _native2DSeriesRemoveMembers $token $old
+    } on error {message options} {
+        # The new members were just adopted. Roll them back even if allocating
+        # storage for a bulk removal failed.
+        foreach object [dict get $adopted object_tokens] {
+            set owner [dict get $scenes $token objects $object native]
+            ::GX::Native2D::core delete $native $owner
+            dict unset scenes $token objects $object
+        }
+        return -options $options $message
     }
     dict set scenes $token series_containers $id [dict create series_token $id name $name source_tokens $sources parameters [dict get $raw parameters] frame $frame object_tokens [dict get $adopted object_tokens] cells $cells originals_preserved 1 origin_policy [dict get $raw origin_policy]]
     return [_native2DSeriesReceipt $token $id]
@@ -1334,14 +1420,13 @@ proc ::GX::native2DGeometryCall {token operation request} {
 
 rename ::GX::native2DGeometryCall ::GX::native2DGeometryCall_scene056_base
 proc ::GX::native2DGeometryCall {token operation request} {
-    if {$operation ni {image_attach image_get image_update image_calibrate image_map symmetry_preview symmetry_construct canvas_preview}} {return [native2DGeometryCall_scene056_base $token $operation $request]}
+    if {$operation ni {image_attach image_get image_update image_pixel_projection image_copy_presentation image_calibrate image_map symmetry_preview symmetry_construct canvas_preview}} {return [native2DGeometryCall_scene056_base $token $operation $request]}
     variable ::GX::Native2DGeometry::scenes
     set scene [_native2DGeometryRequire $token];set native [dict get $scene native]
     if {$operation eq "canvas_preview"} {return [native2DCanvasPreview $native [dict get $scene document_id] [dict get $request mode] [datasetPublicationV2DictDefault $request options {}]]}
     if {$operation eq "image_attach"} {
         set resource [dict get $request resource];interactiveDocumentResourceInfo $resource
-        set path [file join [_documentResourceRoot [dict get $resource document_id] 1] [dict get $resource sha256].blob]
-        lassign [_native2DRasterHelper info $path] width height
+        lassign [_native2DImageDimensions $resource] width height
         set unit [dict get $request working_unit]
         if {$unit eq {px}} {unitRegistryConversionPlan px px} else {unitRegistryConversionPlan $unit m}
         set state [dict merge [dict create width $width height $height length_unit $unit resource_id [dict get $resource sha256] scale 1 translation {0 0} rotation 0 opacity 1 visible 1 locked 0] [datasetPublicationV2DictDefault $request state {}]]
@@ -1378,10 +1463,28 @@ proc ::GX::native2DGeometryCall {token operation request} {
     if {$state eq {}} {error {Object is not a reference image}}
     switch $operation {
         image_get {return [dict create image_state $state resource [dict get $scene objects [dict get $request object_token] metadata image_resource]]}
-        image_update {
+        image_update - image_pixel_projection {
             set changes [dict get $request changes]
             foreach key [dict keys $changes] {if {$key ni {scale rotation translation opacity visible locked}} {error "Unsupported image state change '$key'"}}
+            if {$operation eq {image_pixel_projection}} {
+                # An independent staged pixel presentation keeps the original
+                # Resource/dimensions. Only its presentation calibration resets.
+                dict set state length_unit px;dict set state calibrated 0
+                if {[uiFieldNormalize {type boolean} [datasetPublicationV2DictDefault $request reset_calibration 0]]} {
+                    dict set state calibration {{0 0} {0 0}};dict set state calibrated_distance 0
+                }
+            }
             return [dict create image_state [::GX::Native2D::core image_update $native $object [dict merge $state $changes]]]
+        }
+        image_copy_presentation {
+            foreach key [dict keys $request] {if {$key ni {object_token source_geometry source_object_token}} {error {Image presentation copy accepts only scoped original owners}}}
+            set sourceToken [dict get $request source_geometry];set sourceScene [_native2DGeometryRequire $sourceToken]
+            if {[dict get $scene document_id] ne [dict get $sourceScene document_id] || [dict get $scene generation] ne [dict get $sourceScene generation]} {error {Image presentation copy requires the same Document generation}}
+            set source [dict get [_native2DRasterImage $sourceScene [dict get $request source_object_token]] state]
+            # Copy precisely the original retained pose/unit fields. Intrinsic
+            # Resource, pixel dimensions and target calibration stay untouched.
+            foreach key {scale rotation translation opacity visible locked length_unit} {dict set state $key [dict get $source $key]}
+            return [dict create image_state [::GX::Native2D::core image_update $native $object $state]]
         }
         image_calibrate {
             set distance [dict get $request distance]
@@ -1558,4 +1661,16 @@ proc ::GX::native2DGeometryApiInfo {} {
     dict set info diagram_electrical_notation {catalog electrical.basic canonical SI m milli meg mega editable_exact_roundtrip 1}
     dict set info diagram_symbol_variants {attribute declared_choice marks choice_to_paths}
     return $info
+}
+
+# Read-only companion presentations reuse this exact Geometry owner. Scoped
+# query and camera operations remain available; retained geometry edits do not.
+rename ::GX::native2DGeometryCall ::GX::native2DGeometryCall_read_only_base
+proc ::GX::native2DGeometryCall {token operation request} {
+    if {[dict exists $::GX::Native2DGeometry::scenes $token read_only] && [dict get $::GX::Native2DGeometry::scenes $token read_only]} {
+        set queries {describe image_get image_map raster_roi_get raster_roi_geometry identity view view_requested view_state grid polar world_to_device device_to_world pixel_tolerance scene_bounds fit_all fit_selected fit_bounds zoom pan}
+        if {$operation ni $queries} {error {Read-only presentation cannot edit retained geometry}}
+        if {$operation eq {identity} && ([dict exists $request name] || [dict exists $request value] || [datasetPublicationV2DictDefault $request remove 0])} {error {Read-only presentation identity is immutable}}
+    }
+    return [native2DGeometryCall_read_only_base $token $operation $request]
 }

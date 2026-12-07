@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_scientific_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Typed declared form bindings; existing Scientific Execution owns every Job.
 source [file join [file dirname [info script]] viewer_gui_scientific_netlist_v1.tcl]
 proc ::GX::_viewerGuiScientificDesignValidate {design} {

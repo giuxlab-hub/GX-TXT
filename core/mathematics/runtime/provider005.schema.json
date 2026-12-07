@@ -1,0 +1,589 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:c01-provider:v1",
+  "title": "P012 closed C01 provider and operation declaration",
+  "$comment": "PROPOSED_NOT_INSTALLED; design data only; authentication, semantic validity and runtime behavior require original owners.",
+  "$defs": {
+    "argument": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/symbol_id"
+        },
+        "schema_ref": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "default_json": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "meaning": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        }
+      },
+      "required": [
+        "name",
+        "schema_ref",
+        "required",
+        "nullable",
+        "meaning"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "required": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "default_json"
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "default_json"
+            ]
+          }
+        }
+      ]
+    },
+    "dependency": {
+      "type": "object",
+      "properties": {
+        "dependency_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "api_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/api_id"
+        },
+        "minimum_api_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        },
+        "required_for": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "describe",
+              "validate",
+              "notation",
+              "evaluate",
+              "algebra",
+              "sample",
+              "study",
+              "export"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 8
+        }
+      },
+      "required": [
+        "dependency_id",
+        "api_id",
+        "minimum_api_version",
+        "capabilities",
+        "required_for"
+      ],
+      "additionalProperties": false
+    },
+    "pinned_dependency": {
+      "type": "object",
+      "properties": {
+        "reference": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "provider_version": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/semver"
+        },
+        "required_for": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "notation",
+              "evaluate",
+              "algebra",
+              "sample",
+              "study",
+              "export"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 6
+        }
+      },
+      "required": [
+        "reference",
+        "provider_version",
+        "required_for"
+      ],
+      "additionalProperties": false
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "owner_kind": {
+          "enum": [
+            "core",
+            "module"
+          ]
+        },
+        "owner_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "api_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/api_id"
+        },
+        "api_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "operation_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "implementation_sha256": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/sha256"
+        },
+        "admission": {
+          "const": "installed_registered_public_owner"
+        }
+      },
+      "required": [
+        "owner_kind",
+        "owner_id",
+        "api_id",
+        "api_version",
+        "operation_id",
+        "implementation_sha256",
+        "admission"
+      ],
+      "additionalProperties": false
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "max_work_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "max_wall_time_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16777280
+        },
+        "max_ast_nodes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "max_depth": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "cancellation": {
+          "enum": [
+            "synchronous_bounded",
+            "original_job_cancellable"
+          ]
+        }
+      },
+      "required": [
+        "max_work_units",
+        "max_wall_time_ms",
+        "max_output_bytes",
+        "max_ast_nodes",
+        "max_depth",
+        "cancellation"
+      ],
+      "additionalProperties": false
+    },
+    "operation": {
+      "type": "object",
+      "properties": {
+        "operation_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "operation_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "input_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "result_kinds": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "arguments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/argument"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "result_schema_ref": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+        },
+        "classification_policy": {
+          "enum": [
+            "fixed",
+            "input_and_receipt_dependent"
+          ]
+        },
+        "possible_classifications": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "exact",
+              "formal",
+              "numerical",
+              "approximate"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "unit_domain_binding_policy_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "semantic_validator_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "authority": {
+          "$ref": "#/$defs/authority"
+        },
+        "dependency_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "script_admission": {
+          "enum": [
+            "script_callable",
+            "intentionally_host_only",
+            "intentionally_not_script_safe",
+            "not_yet_bridged"
+          ]
+        },
+        "restriction_reason": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4096
+        },
+        "budget": {
+          "$ref": "#/$defs/budget"
+        },
+        "stable_errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/operation_error"
+          },
+          "maxItems": 128,
+          "minItems": 0
+        }
+      },
+      "required": [
+        "operation_id",
+        "operation_version",
+        "label",
+        "description",
+        "input_kinds",
+        "result_kinds",
+        "arguments",
+        "result_schema_ref",
+        "classification_policy",
+        "possible_classifications",
+        "unit_domain_binding_policy_id",
+        "semantic_validator_ids",
+        "authority",
+        "dependency_ids",
+        "script_admission",
+        "restriction_reason",
+        "budget",
+        "stable_errors"
+      ],
+      "additionalProperties": false,
+      "description": "Declared metadata only; possible classification is not a result. Original registered delegate/semantics/permissions must admit every actual call. Argument names unique, required arguments precede optional arguments, defaults validate against referenced schemas."
+    },
+    "notation": {
+      "type": "object",
+      "properties": {
+        "serializer_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "serializer_version": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/semver"
+        },
+        "serializer_source_sha256": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/sha256"
+        },
+        "definition_schema_ref": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+        },
+        "notation_schema_ref": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+        },
+        "contexts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "inline",
+              "display",
+              "aligned"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "safe_package_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "source_node_mapping_required": {
+          "const": true
+        },
+        "faithfulness_validator_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "max_fragment_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "required": [
+        "serializer_id",
+        "serializer_version",
+        "serializer_source_sha256",
+        "definition_schema_ref",
+        "notation_schema_ref",
+        "contexts",
+        "safe_package_ids",
+        "source_node_mapping_required",
+        "faithfulness_validator_id",
+        "max_fragment_bytes"
+      ],
+      "additionalProperties": false
+    },
+    "intent": {
+      "type": "object",
+      "properties": {
+        "intent_id": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+        },
+        "input_schema_ref": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+        },
+        "required_plot_api": {
+          "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/api_id"
+        },
+        "minimum_plot_api_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2147483647
+        },
+        "required_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "actual_plot_optional": {
+          "const": true
+        }
+      },
+      "required": [
+        "intent_id",
+        "input_schema_ref",
+        "required_plot_api",
+        "minimum_plot_api_version",
+        "required_capabilities",
+        "actual_plot_optional"
+      ],
+      "additionalProperties": false
+    },
+    "operation_error": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "maxLength": 256,
+          "pattern": "^GXTXT:[A-Za-z0-9_:.-]+$"
+        },
+        "status": {
+          "enum": [
+            "existing_original_owner",
+            "proposed"
+          ]
+        },
+        "trigger": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "original_error_preserved": {
+          "const": true
+        }
+      },
+      "required": [
+        "identifier",
+        "status",
+        "trigger",
+        "original_error_preserved"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "gxtxt.mathematical_provider.v1"
+    },
+    "provider_id": {
+      "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+    },
+    "provider_version": {
+      "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/semver"
+    },
+    "family_id": {
+      "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+    },
+    "implementation_sha256": {
+      "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/sha256"
+    },
+    "required_apis": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dependency"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "pinned_dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/pinned_dependency"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "symbol_kinds": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/qualified_id"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "input_schema_ref": {
+      "$ref": "urn:gxtxt:p012:proposal:public-types:v1#/$defs/schema_ref"
+    },
+    "operations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/operation"
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "notation": {
+      "$ref": "#/$defs/notation"
+    },
+    "presentation_intents": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/intent"
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "budget": {
+      "$ref": "#/$defs/budget"
+    }
+  },
+  "required": [
+    "schema",
+    "provider_id",
+    "provider_version",
+    "family_id",
+    "implementation_sha256",
+    "required_apis",
+    "pinned_dependencies",
+    "symbol_kinds",
+    "input_schema_ref",
+    "operations",
+    "notation",
+    "presentation_intents",
+    "budget"
+  ],
+  "additionalProperties": false,
+  "description": "Optional companion to legacy model.ini. No manifest_sha256/self-hash field, executable path, callback, live owner token or raw drawing command. Trusted installed registration computes manifest digest externally. Family IDs are extensible, not limited to five fixed names. New mathematical.function publication requires faithful notation admission."
+}

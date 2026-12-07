@@ -14,10 +14,10 @@ proc ::GX::sessionStorageProfilesRead {{session {}}} {
     dict for {name values} $profiles {sessionStorageProfileValidate $name $values}
     return [dict create version 1 active $active profiles $profiles]
 }
-proc ::GX::sessionStorageProfileValidate {name values} {
+proc ::GX::sessionStorageProfileValidate {name values {scope private}} {
     if {![regexp {^[A-Za-z0-9_.-]+$} $name]} {error {Profile name may contain letters, digits, '.', '_' and '-'.}}
     dict for {role path} $values {
-        workspaceValidateRole $role
+        workspaceValidateRole $role $scope
         if {[regexp {[\r\n]} $path]} {error {Directory paths must be single-line.}}
         if {[string match @session/* $path]} {
             set rel [string range $path 9 end]
@@ -36,7 +36,7 @@ proc ::GX::_sessionStorageProfilesWrite {data {session {}}} {
 proc ::GX::sessionStorageProfileSave {name values {session {}}} {
     sessionStorageProfileValidate $name $values
     set data [sessionStorageProfilesRead $session]
-    set complete {};foreach role [workspaceProfileFields] {dict set complete $role [datasetPublicationV2DictDefault $values $role {}]}
+    set complete {};foreach role [workspaceProfileFields private] {dict set complete $role [datasetPublicationV2DictDefault $values $role {}]}
     dict set data profiles $name $complete
     _sessionStorageProfilesWrite $data $session
     return $name
@@ -44,7 +44,7 @@ proc ::GX::sessionStorageProfileSave {name values {session {}}} {
 proc ::GX::sessionStorageProfileCopyGlobal {global name {session {}}} {
     workspaceProfilesLoadCatalog
     if {$global ni [workspaceProfileNames]} {error "Unknown global Storage Profile '$global'."}
-    set values {};foreach role [workspaceProfileFields] {dict set values $role $::GX::workspaceProfileCatalog($global,$role)}
+    set values {};foreach role [workspaceProfileFields private] {dict set values $role $::GX::workspaceProfileCatalog($global,$role)}
     return [sessionStorageProfileSave $name $values $session]
 }
 proc ::GX::sessionStorageProfileApply {name {session {}}} {
@@ -66,6 +66,7 @@ proc ::GX::sessionStorageProfileDelete {name {session {}}} {
 }
 proc ::GX::sessionStorageProfileEffective {role {session {}}} {
     workspaceValidateRole $role
+    if {$role eq {project_root}} {return {}}
     if {$session eq {}} {set session $::GX::currentSession}
     if {$session eq {}} {return {}}
     # A legacy channels-only Session has no private profile yet. Effective
@@ -74,7 +75,7 @@ proc ::GX::sessionStorageProfileEffective {role {session {}}} {
     if {![file isdirectory [file join $session metadata]] && [file isdirectory [file join $session channels]]} {return {}}
     set data [sessionStorageProfilesRead $session];set active [dict get $data active]
     if {$active eq {}} {return {}}
-    set path [dict get $data profiles $active $role]
+    set path [datasetPublicationV2DictDefault [dict get $data profiles $active] $role {}]
     if {[string match @session/* $path]} {return [file normalize [file join $session [string range $path 9 end]]]}
     return $path
 }
@@ -87,6 +88,12 @@ proc ::GX::workspaceInitialDir {role {fallback {}}} {
 # Host runtime mirrors the same effective directory policy as native choosers.
 # Read-only refresh never writes a private registry or modifies global profiles.
 proc ::GX::_sessionStorageProfileRuntimeRefresh {} {
+    # A blank remembered Global export role inherits Configuration, not the
+    # previous private runtime mirror. Keep explicit remembered/profile paths
+    # under the existing Workspace owner and do not capture a stale default.
+    if {![info exists ::GX::workspaceDir(export_dir)] || [string trim $::GX::workspaceDir(export_dir)] eq {}} {
+        set ::GX::cfg(export_dir) [configurationGet storage.export_dir]
+    }
     foreach {role key} {session_root output_root export_dir export_dir} {set ::GX::cfg($key) [workspaceInitialDir $role]}
 }
 # Recognize Session-owned directories even when an imported private absolute path

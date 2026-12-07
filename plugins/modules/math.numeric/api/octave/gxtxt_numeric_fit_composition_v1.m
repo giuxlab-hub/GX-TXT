@@ -46,6 +46,8 @@ function cards=read_catalog()
     path=fullfile(paths(k).folder,paths(k).name);
     if(paths(k).bytes>65536),fail('Model descriptor exceeds 64 KiB');endif
     d=gxtxt_ini_read(path,true);
+    % General mathematical providers are not legacy fitting declarations.
+    if(isKey(d,'meta.kind')&&strcmp(d('meta.kind'),'mathematical_provider')),continue;endif
     if(!isKey(d,'fitting.api_version')),continue;endif
     if(!strcmp(required(d,'meta.api_version'),'1')||!strcmp(required(d,'fitting.api_version'),'1')),fail('Unsupported fitting descriptor version');endif
     card=struct('id',required(d,'meta.id'),'version',required(d,'meta.version'), ...

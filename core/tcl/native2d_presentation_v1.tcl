@@ -230,6 +230,7 @@ proc ::GX::native2DPresentationSnapshot {scene {options {}}} {
     set presentation [::GX::Native2D::core presentation $scene]
     set textColor [::GX::uiFieldColorToRGBA [::GX::uiFieldColorReadableText [::GX::uiFieldColorFromRGBA [dict get $presentation background]]]]
     set grid [dict get $presentation grid];set gridLines {}
+    ::GX::native2DApplyGridResources $scene
     foreach line [::GX::Native2D::core render_grid $scene] {
         set kind [lindex {minor major axes} [dict get $line classification]]
         lappend gridLines [dict merge $line [dict create color [dict get $grid ${kind}_color] width [dict get $grid ${kind}_width] style [dict get $grid ${kind}_style]]]
@@ -355,7 +356,7 @@ proc ::GX::native2DPresentationSnapshot {scene {options {}}} {
     }
     return [dict create api_id NATIVE2D_PRESENTATION_SNAPSHOT_v1 api_version 1 presentation $presentation view $view axis_plans $plans axis_presentation $descriptor axes_visible $axesVisible point_budget $budget include_construction_reference $includeReference excluded_object_ids $excluded objects $objects grid_primitives $gridLines legend_primitives $legendLines texts $texts legend $legend]
 }
-proc ::GX::native2DCanvasSnapshot {canvas snapshot} {
+proc ::GX::native2DCanvasPaintSnapshot {canvas snapshot} {
     set background [uiFieldColorComposite [uiFieldColorFromRGBA [dict get $snapshot presentation background]] #FFFFFF]
     $canvas configure -background [dict get $background rgb]
     $canvas delete all

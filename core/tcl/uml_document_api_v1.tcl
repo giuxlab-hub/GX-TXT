@@ -1,3 +1,5 @@
+# Script Bridge operation policy: uml_document_api_v1.script_bridge_policy.json (exact operation contracts).
+# Source evidence only; runtime admission remains with the shared provider registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # One bounded source/semantic owner. No evaluator, external renderer, registry,
 # pathname resolution, canonical publication or GUI is entered by parsing.

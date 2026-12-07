@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: workbench_3d_organization_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 namespace eval ::GX::Workbench3D {variable organizationNative {};variable organizationScene {}}
 proc ::GX::Workbench3D::organizationCollection {kind} {return [dict get {selection_set selection_sets layer layers saved_view views} $kind]}
 proc ::GX::Workbench3D::organizationMemberState {member} {

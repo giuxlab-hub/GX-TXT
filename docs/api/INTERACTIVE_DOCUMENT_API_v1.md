@@ -318,13 +318,52 @@ Session token and current Document generation. PDF states are `unbuilt`, `stale`
 Revision/generation values are identities/counters, not times or scientific
 units. Source/asset limits are byte counts; native diagnostic lines are one-based.
 
-These TeX-profile entrypoints are trusted Tcl host contracts in the existing
-Interactive Document family. No Python/Octave TeX-profile binding or generic C++
-Document invocation is registered. Restricted C++ uses the specific declared
-GUI Host `tex_command` plan; it does not receive canonical article bytes or
-resource paths through this method. API discovery exposes the profile beneath
-`INTERACTIVE_DOCUMENT_API_v1` and points to this existing manual; it is not a new
-API family or proof of full installed editor acceptance.
+The TeX profile is callable through the original Script Bridge from registered
+Python and Octave Jobs. Restricted C++ retains its existing GUI Host contract.
+The Scientific LaTeX Viewer associates this CORE API with its installed
+`api/article_contract.json` manifest; it does not create a second API family.
+
+### Script Bridge TeX lifecycle (DEV112-P009)
+
+`tex_info()` returns the original bounds and declared TeX Workspace providers,
+their module versions and current enabled availability. The original module
+Workspace discovery registers installed providers without opening a Viewer.
+Generic CORE operations keep their independent availability when a Viewer is
+absent or disabled. `list()` supplies canonical Document identities; use
+`tex_read(document_id)` to inspect a selected article. Create with
+`tex_create(provider_id, name)` and read exact UTF-8 with
+`tex_read_source(document_id)`.
+
+`tex_save(expected, source, assets)` requires the held article receipt's `id`,
+`generation`, integer `revision` and `sha256`. It delegates to the native
+Workspace compare-and-swap owner. Assets map normalized relative filenames to
+same-article canonical Resource receipts. Use the existing
+`MANAGED_RESOURCE_API_v1.write`/`copy` or bounded
+`INTERACTIVE_DOCUMENT_RESOURCE_API_v1` writers for figures, bibliography and
+other assets, then save their receipts. No caller filesystem path, callback,
+second Resource store or numerical recomputation is introduced.
+
+`tex_build(document_id, engine="pdflatex")` starts the original managed worker;
+allowed engines are `pdflatex`, `xelatex`, and `lualatex` with the configured
+native runtime. It returns the managed request, input SHA map and source
+revision. Poll `tex_status(document_id)` until `status` becomes `idle`, then
+inspect `last_build.status`, diagnostics and canonical log/PDF Resources.
+Polling services the original Tcl fileevents in the headless host. A build
+started without a GUI owner is independent of Viewer-window closure. Complete
+or cancel the request before ending its calling Script Bridge execution.
+`tex_cancel(document_id, expected_generation?)` uses the original cancellation
+owner and refuses a foreign Document lifetime. Invalid TeX, missing compiler
+dependencies and stale input revisions retain authentic diagnostics and never
+authorize export of a noncurrent PDF. Native no-shell-escape policy is retained.
+
+`tex_export(document_id, kind, include_assets=false)` accepts `source` or `pdf`.
+The original TeX and File Publication owners write into a private managed
+allocation; the result contains `files` with relative filenames, SHA-256,
+byte counts and exact typed `uint8` bytes. Large byte vectors use the original
+Bridge binary descriptors. The 256 MiB article budget applies to the complete
+export. There is no arbitrary external-destination grant. The owner refuses
+stale/failed PDF output and checks the article receipt again after export.
+Normal Viewer refresh/reopen observes these same canonical source revisions.
 
 ### Declared schema transitions and duplication policy (dev109)
 

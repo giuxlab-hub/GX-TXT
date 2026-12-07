@@ -1,0 +1,269 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_compact_preview_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "camera_reset",
+      "decision": "HOST_ONLY",
+      "reason": "This declared semantic facet is the reset arm of native3DPreviewCamera, not a separate numerical reset function. It restores initialCamera captured by that compact host and queues the literal camera request to the same retained renderer/temp PNG. The initial view, source identity, worker queue, RAM photo and lifetime belong to DatasetViewer state; arbitrary supplied camera values or geometry transforms are not exact aliases.",
+      "owner_symbol": "::GX::native3DPreviewCamera",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 126,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewCamera",
+        "body_sha256": "2cfafee8c3493d19794cc01ab5c272a5d10cad0b62ac9cc811266dcf983e3436"
+      },
+      "body_sha256": "2cfafee8c3493d19794cc01ab5c272a5d10cad0b62ac9cc811266dcf983e3436",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/mesh_dataset_viewer_v1.tcl",
+          "line": 111,
+          "sha256": "f45e2ca1b15c4537b892173bb24132c628d2da90edddf704d954e0085642219a",
+          "owner_symbol": "::GX::meshDatasetRequest",
+          "signature": "proc ::GX::meshDatasetRequest {w request}",
+          "body_sha256": "02951662b9ee6e292c96f25a0442f88e91f8958dd2f546d93ff1a3de7b23db98",
+          "definition": "proc ::GX::meshDatasetRequest {w request} {\n    variable ::GX::DatasetViewer::state\n    if {![info exists state($w,worker)]} return\n    set queue $state($w,pending);set kind [lindex $request 0]\n    if {$kind eq {navigate} && $state($w,busy)} {\n        set step [lrange $request 1 3];set png [lindex $request 4]\n        if {[llength $queue] && [lindex [lindex $queue end] 0] eq {navigate_batch}} {\n            set last [lindex $queue end];set steps [lindex $last 1]\n            if {[llength $steps]>=4096} {error {Native3D navigation buffer is full; wait for the current frame}}\n            lappend steps $step;set queue [lreplace $queue end end [list navigate_batch $steps $png]]\n        } else {lappend queue [list navigate_batch [list $step] $png]}\n    } elseif {$kind in {viewport render} && [llength $queue] && [lindex [lindex $queue end] 0] eq $kind} {\n        # Absolute presentation requests may supersede the same pending kind.\n        # Relative camera steps are preserved in their original order.\n        set queue [lreplace $queue end end $request]\n    } else {lappend queue $request}\n    if {[llength $queue]>32} {error {Native3D command buffer is full; wait for the current frame}}\n    set state($w,pending) $queue\n    meshDatasetNext $w\n}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      },
+      "exact_dispatch_arms": [
+        "reset"
+      ]
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "camera_roll",
+      "decision": "HOST_ONLY",
+      "reason": "The cw/ccw arms of native3DPreviewCamera route fixed relative roll deltas through meshDatasetNavigate into the existing retained worker. They operate on its current camera and ordered input queue and render the existing scene; they do not calculate a generic rotation matrix or mutate canonical geometry. Native numeric/geometry transformations remain separate existing APIs.",
+      "owner_symbol": "::GX::native3DPreviewCamera",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 126,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewCamera",
+        "body_sha256": "2cfafee8c3493d19794cc01ab5c272a5d10cad0b62ac9cc811266dcf983e3436"
+      },
+      "body_sha256": "2cfafee8c3493d19794cc01ab5c272a5d10cad0b62ac9cc811266dcf983e3436",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/mesh_dataset_viewer_v1.tcl",
+          "line": 263,
+          "sha256": "f45e2ca1b15c4537b892173bb24132c628d2da90edddf704d954e0085642219a",
+          "owner_symbol": "::GX::meshDatasetNavigate",
+          "signature": "proc ::GX::meshDatasetNavigate {w mode x y}",
+          "body_sha256": "2bf39dcc7a6551522d2bb6f98a6e86443a9ff9d59043980b010682cd9dd45fa8",
+          "definition": "proc ::GX::meshDatasetNavigate {w mode x y} {\n    variable ::GX::DatasetViewer::state\n    if {![info exists state($w,id)]} return\n    if {$state($w,ready) && $state($w,image) ne {}} {meshDatasetRequest $w [list navigate $mode $x $y [file join $state($w,temp) render.png]]}\n}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      },
+      "exact_dispatch_arms": [
+        "cw",
+        "ccw"
+      ]
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "compact_preview_acquire",
+      "decision": "HOST_ONLY",
+      "reason": "The source acquires/reuses at most two actual parent-owned Tk compact Canvas/controls and meshDatasetViewer window/worker/photo state. It stores current Dataset scientific/source identity and accepts trusted local check/prepare command prefixes, invoking preparation with that live host handle. Its return is the existing GUI controller handle; it is not a standalone native scene constructor or pure canonical data reader.",
+      "owner_symbol": "::GX::native3DPreviewAcquire",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 9,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewAcquire",
+        "body_sha256": "9313c75d7e982c9a4a230ac37705af4d4a88a0a349c9b40b7ffb808284222180"
+      },
+      "body_sha256": "9313c75d7e982c9a4a230ac37705af4d4a88a0a349c9b40b7ffb808284222180",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "compact_preview_release",
+      "decision": "HOST_ONLY",
+      "reason": "Takes the actual parent key in Native3DPreview::hosts and closes that exact DatasetViewer owner, retiring its worker, photos, controls and pending callbacks through existing cleanup. This revokes a live GUI consultation lease, not a scientific scene/object token or canonical Dataset. It does not authorize release of another process's native resources.",
+      "owner_symbol": "::GX::native3DPreviewRelease",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 170,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewRelease",
+        "body_sha256": "55afb8e650a6ea2b6ade32256ba8663aed7b44cc64dabc4d9d7b7b7c2dea8dfb"
+      },
+      "body_sha256": "55afb8e650a6ea2b6ade32256ba8663aed7b44cc64dabc4d9d7b7b7c2dea8dfb",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientific_axes_grid",
+      "decision": "HOST_ONLY",
+      "reason": "native3DPreviewAxes toggles the calibrated scientificFigure axes_grid_visible field only for a live prepared, idle DatasetViewer host and queues the original scientific_axes request for that same native view. Its scientific calibration/source identity and retained photo/worker state are already admitted by that consultation owner. General scene axes_world metadata or numeric coordinate arrays are not proved equivalent to this calibrated figure control.",
+      "owner_symbol": "::GX::native3DPreviewAxes",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 368,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewAxes",
+        "body_sha256": "19cc6215806c3d281271983de3c76841d63d05b14a23321927fc287a3890fcf2"
+      },
+      "body_sha256": "19cc6215806c3d281271983de3c76841d63d05b14a23321927fc287a3890fcf2",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "screenshot_dataset_publication",
+      "decision": "HOST_ONLY",
+      "reason": "This semantic facet is native3DPreviewSave plus its asynchronous native3DPreviewExportReady completion: it snapshots the current consultation camera/scientificFigure/presentation/graph bindings/source hashes and graphics policy, queues bounded original offscreen PNG export, validates completed dimensions through the actual Tk photo decoder, then uses create-only canonical Dataset File Publication and verifies SHA. It needs the retained current GUI/source/worker/export-request lifetime; it does not accept a caller PNG/path/snapshot or claim the generic geometry exporter is an exact image-presentation alias. Internal temporary files and canonical publication alone are not reasons for exclusion.",
+      "owner_symbol": "::GX::native3DPreviewSave",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 451,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewSave",
+        "body_sha256": "07b8f202ac773b9b2991183b4eb2090fdc47fec18a81e726895fd99d1a0e7f7f"
+      },
+      "body_sha256": "07b8f202ac773b9b2991183b4eb2090fdc47fec18a81e726895fd99d1a0e7f7f",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_compact_preview_v1.tcl",
+          "line": 478,
+          "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+          "owner_symbol": "::GX::native3DPreviewExportReady",
+          "signature": "proc ::GX::native3DPreviewExportReady {w status result}",
+          "body_sha256": "da4cdd9358e4825c2b9cd0ee3a764fa440c0d31c068e496b9d3ae3eb28acf487",
+          "definition": "proc ::GX::native3DPreviewExportReady {w status result} {\n    variable ::GX::DatasetViewer::state\n    if {$status ne \"ok\"} {\n        set state($w,exportStatus) \"Image rendering failed: $result\";unset -nocomplain state($w,exportRequest)\n        file delete -force [file join $state($w,temp) screenshot.png]\n        meshDatasetNext $w\n        return\n    }\n    if {[catch {\n        datasetViewerCheck $w\n        set request $state($w,exportRequest);unset state($w,exportRequest)\n        set path [file join $state($w,temp) screenshot.png]\n        set photo [image create photo -file $path]\n        set dimensions [list [image width $photo] [image height $photo]];image delete $photo\n        if {$dimensions ne [dict get $request dimensions]} {error {Native3D image dimensions do not match the completed export.}}\n        set metadata [dict create image.width [lindex $dimensions 0] image.height [lindex $dimensions 1] rendering.engine Native3D rendering.settings [dict get $request graphics_policy] rendering.requested_settings [dict get $request requested_graphics_policy] rendering.camera [dict get $request camera] rendering.scientific_figure [dict get $request scientific_figure] rendering.plot_presentation [dict get $request presentation] source.plot_reference [dict get $request source plot_ref] source.plot_fingerprint [dict get $request source fingerprint] source.dataset_sha256 [dict get $request source_sha256] source.bindings [dict get $request source bindings]]\n        set before [sha256File $path]\n        set receipt [datasetFilePublicationPublish $::GX::currentSession core.native3d [dict create dataset_id [dict get $request dataset_id] contract image.raster format png source_file $path storage_kind binary media_type image/png producer_version $::GX::version source_dataset_ids [dict get $request source_dataset_ids] source {Native3D scientific graph screenshot} provenance \"Current Native3D camera and calibrated presentation of [dict get $request source plot_ref]\" structured_metadata $metadata]]\n        if {[dict get $receipt sha256] ne $before} {error {Published image SHA-256 verification failed.}}\n        set state($w,lastPublication) $receipt\n        set state($w,exportStatus) \"Published Dataset [dict get $receipt dataset_id] \u2014 [join $dimensions \u00d7] PNG; SHA-256 verified.\"\n        catch {refreshDatasetInspectionChoices};catch {refreshNativeVariablesGui}\n        setStatus $state($w,exportStatus) 100\n    } message]} {set state($w,exportStatus) \"Image publication failed: $message\"}\n    meshDatasetNext $w\n}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "shared_enlarged_viewport",
+      "decision": "HOST_ONLY",
+      "reason": "native3DPreviewEnlarge verifies the existing source/host and moves its retained prepared scene, worker, view and photo into a new resizable Tk toplevel/Canvas, wiring close/resize controls and scheduling an idle refresh. Close returns the synchronized camera to the original embedded owner. It is a transient widget/controller transfer with no duplicate geometry engine or canonical publication.",
+      "owner_symbol": "::GX::native3DPreviewEnlarge",
+      "source": {
+        "path": "core/tcl/native3d_compact_preview_v1.tcl",
+        "line": 375,
+        "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+        "owner_symbol": "::GX::native3DPreviewEnlarge",
+        "body_sha256": "935d259c8f718044148b0f825453ccf3255071db5abe90554fb6fb52a0469eaf"
+      },
+      "body_sha256": "935d259c8f718044148b0f825453ccf3255071db5abe90554fb6fb52a0469eaf",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "core/tcl/native3d_compact_preview_v1.tcl",
+          "line": 397,
+          "sha256": "7058e6d81d028f3ee8b67e19ca849ac4eb8eda94c21e2ac40367bc83aa4fe6c8",
+          "owner_symbol": "::GX::native3DPreviewLargeClose",
+          "signature": "proc ::GX::native3DPreviewLargeClose {w}",
+          "body_sha256": "6b180d00207f8d4cf7517a6fb28f0fd1156796ade420d6ea3bbe2b1f4141d4cb",
+          "definition": "proc ::GX::native3DPreviewLargeClose {w} {\n    variable ::GX::DatasetViewer::state\n    if {![info exists state($w,largeWindow)]} return\n    set large $state($w,largeWindow);unset state($w,largeWindow)\n    if {[info exists state($w,exportDialog)]} {catch {destroy $state($w,exportDialog)};unset state($w,exportDialog)}\n    set state($w,compactCanvas) $state($w,embeddedCanvas)\n    destroy $large\n    native3DPreviewShow $w\n    native3DPreviewResize $w\n}"
+        }
+      ],
+      "declaration_evidence": {
+        "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+        "path": "core/tcl/native3d_gui_host_v1.tcl",
+        "line": 182,
+        "sha256": "32ef0467313fb90af9b34b48738ea1687ed923fc4e630113ed1e2db92645d8f3",
+        "owner_symbol": "::GX::native3DGuiHostApiInfo",
+        "signature": "proc ::GX::native3DGuiHostApiInfo {}",
+        "body_sha256": "37e352a8ecc893940b0d0187a4101c5bfeefb052f7a2590e1c4e9902e3fad686",
+        "definition": "proc ::GX::native3DGuiHostApiInfo {} {\n    return [dict create api_id NATIVE_3D_GUI_HOST_API_v1 api_version 1 shared_renderer 1 shared_worker 1 operations {configure mount suspend resume backend panel rpc close compact_preview_acquire compact_preview_release camera_reset camera_roll scientific_axes_grid shared_enlarged_viewport screenshot_dataset_publication layer_texture_validate layer_texture_bind layer_texture_anchor cad_surface document_presentation_set document_presentation_remove document_presentation_inspect}]\n}"
+      }
+    }
+  ]
+}

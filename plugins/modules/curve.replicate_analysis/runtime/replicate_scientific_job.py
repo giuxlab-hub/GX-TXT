@@ -7,6 +7,7 @@ API='CURVE_REPLICATE_ANALYSIS_API_v1'
 N='NUMERIC_API_v1'
 S='STATISTICAL_RESULT_SEMANTICS_API_v1'
 C='CURVE_SOURCE_API_v1'
+SOURCE_PAGE_ROWS=1000
 request=call(API,'preflight_encoded',['@REQUEST_BASE64@'])
 frame=request['reference_frame']
 traces=[]
@@ -21,13 +22,23 @@ for trace_index,trace in enumerate(request['traces']):
     source=call(C,'open',[source_request])
     try:
         description=call(C,'describe',[source])
-        if description['row_count']>65536:raise ValueError('Study source exceeds the explicit 65536-point per-trace bound')
-        # Full canonical pages, never a reduced display proxy as science.
+        row_count=description['row_count']
+        if row_count>65536:raise ValueError('Study source exceeds the explicit 65536-point per-trace bound')
+        if row_count<3:raise ValueError('A source requires at least three finite ordered points')
+        # Full canonical pages use the Curve Source bound, independent of the
+        # coordinate conversion batch size below.
         chunks=[];rows=[]
-        for start in range(0,description['row_count'],4096):
-            page=call(C,'page',[source,start,min(4096,description['row_count']-start)])
-            chunks.append(np.asarray(page['rows']))
-            rows.extend(page['source_rows'])
+        for start in range(0,row_count,SOURCE_PAGE_ROWS):
+            count=min(SOURCE_PAGE_ROWS,row_count-start)
+            page=call(C,'page',[source,start,count])
+            points_page=np.asarray(page['rows'])
+            source_rows=page['source_rows']
+            if (page['source_id']!=description['source_id'] or page['row_count']!=row_count
+                    or page['start']!=start or page['count']!=count
+                    or points_page.shape!=(count,2) or len(source_rows)!=count):
+                raise ValueError('Curve Source page coordinates or row lineage do not match the requested selection')
+            chunks.append(points_page)
+            rows.extend(source_rows)
         points=np.vstack(chunks)
     finally:call(C,'close',[source])
     if len(points)<3 or not np.isfinite(points).all():raise ValueError('A source requires at least three finite ordered points')

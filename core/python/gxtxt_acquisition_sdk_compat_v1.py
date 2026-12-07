@@ -16,10 +16,27 @@ P032_OPERATIONS = frozenset({'source_info', 'source_read', 'progress', 'cancelle
     'prepare_output', 'output_write', 'output_finish', 'helper_call'})
 
 
+# Accepted packaged P033 SDK bytes differ from this precise current SDK only by
+# the single source-policy comment. Adapter/policy bytes and ABI are unchanged.
+# Both tuples are pinned: no comment stripping or general older-SDK admission.
+P033_POLICY_COMMENT_SOURCE = {
+    'sdk_sha256': '2a379c29e18f9cf565bb9876bec791eaad7408aec125249b3511067db4cbfe90',
+    'adapter_sha256': 'da41f4d7964f2d74184a4464aa41754e8bf5f0d979e4d3b1e200c0aab3d99ee3',
+    'policy_sha256': 'ad9789192f51e0d28e955411c1d35561cbc1ff73500675892e494616d59d4c6c',
+}
+P033_POLICY_COMMENT_CURRENT = {
+    **P033_POLICY_COMMENT_SOURCE,
+    'sdk_sha256': '36a3f8746ba30596c05187f62b880949dee34cbdd5ff6acc64c396054f897fb1',
+}
+P033_OPERATIONS = P032_OPERATIONS | {'scientific_spectrum_parse', 'scientific_spectrum_read'}
+
+
 def sdk_hash_compatible(current_hash, admitted_hash):
     # Parent admission already checks the full exact SDK/adapter/policy tuple.
     # The fixed worker verifies this header version before authored binary load.
-    return admitted_hash in {current_hash, P032['sdk_sha256']}
+    return (admitted_hash in {current_hash, P032['sdk_sha256']} or
+            (current_hash == P033_POLICY_COMMENT_CURRENT['sdk_sha256'] and
+             admitted_hash == P033_POLICY_COMMENT_SOURCE['sdk_sha256']))
 
 
 def admit_package(root, built, current, operations):
@@ -40,4 +57,8 @@ def admit_package(root, built, current, operations):
         return 'current_sdk_v1'
     if packaged == P032 and set(operations).issubset(P032_OPERATIONS):
         return 'DEV111-P032_ACCEPTED_SDK_v1'
+    if (current == P033_POLICY_COMMENT_CURRENT and
+            packaged == P033_POLICY_COMMENT_SOURCE and
+            set(operations).issubset(P033_OPERATIONS)):
+        return 'DEV111-P033_EXACT_SOURCE_POLICY_COMMENT_SDK_v1'
     raise ValueError('Native Acquisition SDK/policy is not an admitted compatible contract')

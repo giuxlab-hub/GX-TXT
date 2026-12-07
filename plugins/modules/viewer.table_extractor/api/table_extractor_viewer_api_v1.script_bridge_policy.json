@@ -1,0 +1,37 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.table_extractor/api/table_extractor_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "TABLE_EXTRACTOR_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.table_extractor",
+      "operation": "viewerDispatch",
+      "provider_version": "1.0.3",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches host Viewer lifecycle actions into the actual Table Extractor desktop owner. Its live Tk widgets and extraction form callback lifetime are separate from the typed table-extraction scientific request.",
+      "owner_symbol": "::GX::TableExtractor::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.table_extractor/api/table_extractor_viewer_api_v1.tcl",
+        "line": 331,
+        "end_line": 336,
+        "sha256": "54ea38035d53cbf383849040f6e8cb308981d68af260eb4d957da77c5a0d7a0a",
+        "body_sha256": "bbf899b01accc211aa6ba8877f4992a3b0bb6b0ecea27ff286cd0d62deb1c91a"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.table_extractor/api/table_extractor_viewer_api_v1.tcl",
+          "line": 305,
+          "end_line": 330,
+          "sha256": "54ea38035d53cbf383849040f6e8cb308981d68af260eb4d957da77c5a0d7a0a",
+          "body_sha256": "510f0d5bbb91094a2dc8d1941ffd42f753d633ca1182d1205ad6eb1376ef1c46",
+          "symbol": "::GX::TableExtractor::_launch"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

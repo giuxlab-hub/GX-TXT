@@ -1,3 +1,4 @@
+# Script Bridge source contract scope: script_job_presentation_v1.script_bridge_policy.json (exact operations; no added runtime authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # SCRIPT_JOB_API_v1 view preferences, owned by existing user Configuration.
 # Neither hidden IDs nor named layouts alter the durable Job journal.

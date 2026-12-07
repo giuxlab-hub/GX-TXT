@@ -40,8 +40,9 @@ proc ::GX::_viewerWorkspaceSdkSnapshot {window {acknowledgement {}} {restoring {
         foreach key {revision durable_revision} {dict set fields $key [list int [dict get $status $key]]}
         foreach key {pending failed} {dict set fields $key [list bool [dict get $status $key]]}
     }
-    if {[dict exists $instance workspace_provider]} {
-        set entries {};foreach entry [nativeWorkspaceQuery [dict get $instance workspace_provider] {} {} 0 1000] {lappend entries [list object [dict create id [list text [dict get $entry id]] name [list text [dict get $entry name]] provider [list text [dict get $entry provider_id]] revision [list int [dict get $entry revision]]]]};dict set fields entries [list array $entries]
+    # A blank editor can open before the first Workspace has created a Store.
+    if {$::GX::currentSession ne {} && [dict exists $instance workspace_provider]} {
+        set entries {};foreach entry [_nativeWorkspaceQueryIfPresent [dict get $instance workspace_provider] {}] {lappend entries [list object [dict create id [list text [dict get $entry id]] name [list text [dict get $entry name]] provider [list text [dict get $entry provider_id]] revision [list int [dict get $entry revision]]]]};dict set fields entries [list array $entries]
     }
     if {$acknowledgement ne {}} {
         foreach key {id generation error} {dict set fields $key [list text [dict get $acknowledgement $key]]}
@@ -103,8 +104,16 @@ proc ::GX::_viewerGuiWorkspaceSdkCommand {window request} {
         save_as {
             if {[dict exists $instance workspace_restore_failure]} {error {Recover the retained prior snapshot or reopen the saved Workspace before Save As}}
             set incarnation [winfo id $window]
-            set payload [viewerGuiDesignCapture $window];dict set payload design [dict get $instance design]
-            if {[dict exists $::GX::ScientificHistory::viewers $window]} {scientificHistoryViewerFlush $window;dict set payload history [scientificHistoryViewerRecord $window]}
+            set hasHistory [dict exists $::GX::ScientificHistory::viewers $window]
+            if {$hasHistory} {scientificHistoryViewerFlush $window}
+            set payload [viewerGuiDesignCapture $window]
+            if {$hasHistory} {
+                if {[_viewerGuiWorkspaceRecordSweep $window [scientificHistoryViewerState $window] $payload]} {
+                    scientificHistoryViewerFlush $window
+                }
+                dict set payload history [scientificHistoryViewerRecord $window]
+            }
+            dict set payload design [dict get $instance design]
             set original [dict get $instance workspace_id]
             if {$original eq {}} {
                 set copy [sessionWorkspaceCreate [dict get $instance workspace_provider] $value $payload 0 [dict get $instance workspace_properties]]

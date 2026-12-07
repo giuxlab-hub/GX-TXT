@@ -66,3 +66,70 @@ set options [dict create spectrum_id exp-1 display_name {Measured IR} spectrum_k
     y_representation absorbance y_unit 1 x_column wavenumber y_column absorbance delimiter ,]
 set result [::GX::SpectrumSessionAPIv1::importExperimental $session exp.ir csv /path/to/exp.csv $options]
 ```
+
+## Script Bridge metadata
+
+`SCIENTIFIC_SPECTRUM_IMPORT_API_v1` version 1, provider `CORE`, exposes
+`api_info()` in Python and Octave. It calls the original no-argument
+`::GX::SpectrumImportAPIv1::apiInfo` and returns all five declared fields:
+`api_name`, integer `api_version`, ordered text list `formats`,
+`native_value_owner` and `host_validation_operation`. The current formats are
+`csv` and `jcamp`; method and owner names remain metadata.
+
+This route accepts no arguments. Parsing, raw file access, validation callbacks,
+Library mutation and arbitrary method dispatch are not registered by this
+metadata adapter. Declared formats do not assert configured tool availability.
+The owner Tcl and Python parser are unchanged. The exact operation policy is
+recorded in `core/tcl/scientific_spectrum_import_api_v1.script_bridge_policy.json`;
+it is source documentation rather than another runtime registry.
+
+## Managed Resource parsing and validation
+
+The preceding metadata-only statement describes `api_info`. Four additional
+operations provide a bounded Resource profile through the same API/version/CORE:
+
+| Operation | Arguments |
+| --- | --- |
+| `parse_resource` | format text, Resource receipt, options |
+| `parse_csv_resource` | Resource receipt, options |
+| `parse_jcamp_resource` | Resource receipt, options |
+| `validate_resource` | format text, Resource receipt, options, integer expected_count |
+
+These call the original corresponding `parse`, `parseCsv`, `parseJcamp` or
+`validateSource` owner with an owned byte snapshot. The source is an existing
+Document Resource reference: api_id, document_id, sha256, integer size_bytes,
+scalar-text metadata and optional original owner_generation. Extra receipt
+fields, caller paths, Session/reader selectors and executable callback objects
+refuse. Original current-Session, incarnation, generation-when-present, retained
+and legacy read rules apply. There is no added same-Module rule or SourceGrant.
+
+Options retain original scalar text and metadata/provenance text-map semantics;
+unused inert text remains data. `source_identity` must be explicitly supplied as
+caller text, including empty when the owner permits it. It is a declared label,
+not verified provenance. Caller annotation/header overrides remain declared
+data. The independently checked Resource byte SHA is returned separately.
+
+Parsing returns `{spectrum, validated_source}`; `spectrum` contains all original
+21 fields, binary64 column-vector X/Y, integer sample_count, floating x_min/max,
+and exact metadata/provenance text. Validation returns
+`{validation, validated_source}` with all original six validation fields;
+expected SHA comes from the admitted Resource. No scientific parsing, value,
+hash, order or unit rules are duplicated or changed. The default source_filename
+is the actual fixed snapshot basename `data.spectrum`; no original host filename
+or raw physical-path identity equivalence is claimed.
+
+New managed limits are 1 MiB source bytes before parsing, 48 KiB compact UTF-8
+JSON options, and one million returned samples checked after the original owner.
+These are profile limits, not raw-owner limits, CPU timeouts or prevention of all
+parser allocations. Readers and temporary allocations belong only to this call;
+source bytes and metadata are not rewritten. Source/Session/snapshot checks run
+at admission and around the original owner; no cross-owner atomicity is claimed.
+
+Scientific refusals remain refusals. Fixed path-free public errors distinguish
+argument/budget/Resource/snapshot/owner/result/cleanup categories. Exact owner
+diagnostics remain in the existing private execution `bridge.log`; no new durable
+log or persistence guarantee is created. Native Acquisition source grants, raw
+path entry points and Library publication/mutation remain separate contracts.
+The adjacent operation policy records the precise projection and author proof;
+final MAIN source linkage/catalog/package refresh and independent review remain
+separate.

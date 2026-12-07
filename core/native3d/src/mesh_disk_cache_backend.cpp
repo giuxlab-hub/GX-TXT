@@ -14,13 +14,13 @@
 #include <cerrno>
 #include <fcntl.h>
 #include <sys/stat.h>
+#include <sys/file.h>
 #include <sys/types.h>
 #include <unistd.h>
 #endif
 
 namespace gx3de_backend {
 namespace {
-constexpr uint64_t default_max_payload=1ull<<30;
 constexpr uint32_t schema_version=1;
 constexpr size_t header_bytes=136;
 constexpr char magic[8]={'G','X','3','D','M','C','H','1'};
@@ -185,7 +185,16 @@ Fd open_root(const char* root) {
                                       system_error("unsafe or inaccessible cache directory"));
         dir=std::move(next);
     }
+    // Maintenance takes the exclusive side only while retiring one entry.
+    int locked;
+    do {locked=::flock(dir.value,LOCK_SH);} while(locked!=0&&errno==EINTR);
+    if(locked!=0)throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot lock cache directory"));
     return dir;
+}
+void mark_cache_used(int file) noexcept {
+    const timespec times[2]={{0,UTIME_NOW},{0,UTIME_OMIT}};
+    // A read-only filesystem may provide a valid cached payload.
+    (void)::futimens(file,times);
 }
 bool existing_regular_or_missing(int dir,const std::string& name) {
     struct stat st{};
@@ -279,14 +288,18 @@ MeshDiskCacheLoad mesh_disk_cache_load(const char* root,const MeshDiskCacheKey& 
         const uint64_t vertices=get_u64(header.data()+16);
         const uint64_t indices=get_u64(header.data()+24);
         const uint64_t bytes=get_u64(header.data()+32);
-        const uint64_t limit=max_bytes?max_bytes:default_max_payload;
+        const uint64_t limit=max_bytes?max_bytes:UINT64_MAX;
         if(!vertices||vertices>UINT32_MAX||!indices||indices%3||
            vertices>UINT64_MAX/24||indices>UINT64_MAX/4||
            vertices*24>UINT64_MAX-indices*4||
-           bytes!=vertices*24+indices*4||bytes>limit||bytes>uint64_t(INT64_MAX)-header_bytes||
+           bytes!=vertices*24+indices*4||bytes>uint64_t(INT64_MAX)-header_bytes||
            uint64_t(entry.st_size)!=header_bytes+bytes)
             throw Failure(MeshDiskCacheLoad::Invalid,"cache counts or byte length are invalid");
-        MeshData mesh;mesh.vertices.reserve(size_t(vertices));mesh.triangles.reserve(size_t(indices));
+        if(bytes>limit){error.clear();return MeshDiskCacheLoad::Miss;}
+        MeshData mesh;
+        if(vertices>mesh.vertices.max_size()||indices>mesh.triangles.max_size())
+            throw Failure(MeshDiskCacheLoad::Invalid,"cache geometry cannot be represented in memory");
+        mesh.vertices.reserve(size_t(vertices));mesh.triangles.reserve(size_t(indices));
         PayloadReader reader(file.value,bytes);
         for(uint64_t i=0;i<vertices;++i){
             gx3de_vec3 v{};double* coord[3]={&v.x,&v.y,&v.z};
@@ -301,6 +314,7 @@ MeshDiskCacheLoad mesh_disk_cache_load(const char* root,const MeshDiskCacheKey& 
         const Digest sha=reader.finish(bytes);
         if(std::memcmp(sha.data(),header.data()+72,32)!=0)
             throw Failure(MeshDiskCacheLoad::Invalid,"cache payload SHA-256 mismatch");
+        mark_cache_used(file.value);
         output=std::move(mesh);error.clear();return MeshDiskCacheLoad::Hit;
     }catch(const Failure& e){error=e.what();return e.status;}
      catch(const std::invalid_argument& e){error=e.what();return MeshDiskCacheLoad::Unsafe;}
@@ -309,15 +323,15 @@ MeshDiskCacheLoad mesh_disk_cache_load(const char* root,const MeshDiskCacheKey& 
 #endif
 }
 bool mesh_disk_cache_store(const char* root,const MeshDiskCacheKey& key,
-                           const MeshData& mesh,std::string& error,uint64_t max_bytes) {
+                           const MeshData& mesh,std::string& error,uint64_t max_bytes,bool synchronize) {
 #if defined(_WIN32)
-    (void)root;(void)key;(void)mesh;(void)max_bytes;
+    (void)root;(void)key;(void)mesh;(void)max_bytes;(void)synchronize;
     error="Windows disk cache backend is not implemented";return false;
 #else
     Fd dir;std::string temporary;
     try {
         const auto prepared=prepare(key);
-        const uint64_t limit=max_bytes?max_bytes:default_max_payload;
+        const uint64_t limit=max_bytes?max_bytes:UINT64_MAX;
         const uint64_t bytes=checked_payload_size(mesh,limit);
         const Digest payload_hash=payload_sha256(mesh);
         const auto header=make_header(prepared,mesh,bytes,payload_hash);
@@ -334,14 +348,16 @@ bool mesh_disk_cache_store(const char* root,const MeshDiskCacheKey& key,
         if(file.value<0)throw Failure(MeshDiskCacheLoad::IoError,"cannot reserve a cache temporary file");
         write_all(file.value,header.data(),header.size());
         serialized_payload(mesh,[&](const unsigned char* p,size_t n){write_all(file.value,p,n);});
-        if(::fsync(file.value)!=0)throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot sync cache temporary file"));
+        if(synchronize&&::fsync(file.value)!=0)
+            throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot sync cache temporary file"));
         file=Fd();
         if(!existing_regular_or_missing(dir.value,prepared.filename))
             throw Failure(MeshDiskCacheLoad::Unsafe,"cache entry became non-regular");
         if(::renameat(dir.value,temporary.c_str(),dir.value,prepared.filename.c_str())!=0)
             throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot publish cache entry"));
         temporary.clear();
-        if(::fsync(dir.value)!=0)throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot sync cache directory"));
+        if(synchronize&&::fsync(dir.value)!=0)
+            throw Failure(MeshDiskCacheLoad::IoError,system_error("cannot sync cache directory"));
         error.clear();return true;
     }catch(const std::exception& e){
         if(dir.value>=0&&!temporary.empty())::unlinkat(dir.value,temporary.c_str(),0);
@@ -351,7 +367,6 @@ bool mesh_disk_cache_store(const char* root,const MeshDiskCacheKey& key,
 }
 
 namespace {
-constexpr uint64_t scientific_max_payload=256ull*1024*1024;
 constexpr size_t scientific_header_bytes=88;
 constexpr char scientific_magic[8]={'G','X','3','D','S','C','H','1'};
 struct PreparedScientificKey {Digest hash;std::string filename;};
@@ -393,9 +408,9 @@ std::string scientific_disk_cache_filename(const ScientificDiskCacheKey& key) {
     try{return prepare_scientific(key).filename;}catch(...){return {};}
 }
 MeshDiskCacheLoad scientific_disk_cache_load(const char* root,
-    const ScientificDiskCacheKey& key,std::string& payload,std::string& error) {
+    const ScientificDiskCacheKey& key,std::string& payload,std::string& error,uint64_t max_bytes) {
 #if defined(_WIN32)
-    (void)root;(void)key;(void)payload;
+    (void)root;(void)key;(void)payload;(void)max_bytes;
     error="Windows scientific disk cache is not implemented";return MeshDiskCacheLoad::IoError;
 #else
     try {
@@ -423,15 +438,17 @@ MeshDiskCacheLoad scientific_disk_cache_load(const char* root,
            std::memcmp(header.data()+24,prepared.hash.data(),32)!=0)
             throw Failure(MeshDiskCacheLoad::Invalid,"scientific cache header or key mismatch");
         const uint64_t bytes=get_u64(header.data()+16);
-        if(!bytes||bytes>scientific_max_payload||
-           uint64_t(entry.st_size)!=scientific_header_bytes+bytes)
+        if(!bytes||bytes>std::string().max_size()||
+           bytes!=uint64_t(entry.st_size)-scientific_header_bytes)
             throw Failure(MeshDiskCacheLoad::Invalid,"scientific cache length mismatch");
+        if(max_bytes&&bytes>max_bytes){error.clear();return MeshDiskCacheLoad::Miss;}
         std::string read(size_t(bytes),'\0');
         read_all(file.value,reinterpret_cast<unsigned char*>(&read[0]),read.size());
         auto hash=new_hash();hash_bytes(hash.get(),read.data(),read.size());
         const auto actual=finish_hash(hash.get());
         if(std::memcmp(actual.data(),header.data()+56,32)!=0)
             throw Failure(MeshDiskCacheLoad::Invalid,"scientific cache payload SHA-256 mismatch");
+        mark_cache_used(file.value);
         payload=std::move(read);error.clear();return MeshDiskCacheLoad::Hit;
     }catch(const Failure& e){error=e.what();return e.status;}
      catch(const std::invalid_argument& e){error=e.what();return MeshDiskCacheLoad::Unsafe;}
@@ -440,15 +457,15 @@ MeshDiskCacheLoad scientific_disk_cache_load(const char* root,
 #endif
 }
 bool scientific_disk_cache_store(const char* root,const ScientificDiskCacheKey& key,
-    const std::string& payload,std::string& error) {
+    const std::string& payload,std::string& error,uint64_t max_bytes) {
 #if defined(_WIN32)
-    (void)root;(void)key;(void)payload;
+    (void)root;(void)key;(void)payload;(void)max_bytes;
     error="Windows scientific disk cache is not implemented";return false;
 #else
     Fd dir;std::string temporary;
     try {
-        if(payload.empty()||payload.size()>scientific_max_payload)
-            throw std::invalid_argument("scientific cache payload exceeds 256 MiB limit");
+        if(payload.empty()||(max_bytes&&payload.size()>max_bytes))
+            throw std::invalid_argument("scientific cache payload is empty or exceeds the selected byte limit");
         const auto prepared=prepare_scientific(key);
         const auto header=scientific_header(prepared,payload);
         dir=open_root(root);

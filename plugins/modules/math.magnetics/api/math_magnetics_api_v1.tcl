@@ -44,3 +44,15 @@ proc ::GX::MagneticsAPIv1::call {family action a b c {options {kind struct field
     return [dict get $raw values]
 }
 proc ::GX::MagneticsAPIv1::resultTypes {} {variable lastTypes;return $lastTypes}
+
+
+# Exact per-signature Script Bridge profiles; original owner procedures are unchanged.
+# MAGNETICS_API_v1 / math.magnetics / apiInfo / REGISTERED_TYPED_ADAPTER
+# The original math.magnetics owner reads its fixed installed descriptor/version and capabilities without caller-selected paths or numerical execution. The api_info adapter calls that literal original owner and preserves every field, original capability order and provider-version lexeme, typing only the declared API version. Shared registry describe metadata is a distinct contract, not a substitute for this source result. No GUI, Document mutation, callback or new scientific implementation is involved.
+# MAGNETICS_API_v1 / math.magnetics / call / REGISTERED_TYPED_ADAPTER
+# The original public call accepts family,action,a,b,c and optional typed options, checks the concatenated ID against its own source list and invokes unchanged ScientificTransportv1 and the original fixed module kernel. The new call profile forwards the exact signature; omitted options reach the original Tcl default. It uses the original resultTypes and unchanged existing result codec, preserving complete current result fields, binary64 real/complex components, shapes and unit strings in the original bounded transport profile. Existing per-family/action routes remain compatible qualified specializations; Signal bulk execution remains its separate original route. No new estimator, arbitrary Tcl prefix, scientific whitelist, local-only restriction or native-buffer/uint64 extension is introduced. Typed result representation is not a promise of raw Tcl lexical/state-interface equivalence.
+# MAGNETICS_API_v1 / math.magnetics / listOperations / REGISTERED_TYPED_ADAPTER
+# The original owner reads its fixed module operations TSV and preserves order and exact membership. list_operations calls it literally; it does not return or regenerate Script Bridge registration keys. Signal original membership appends only statistical_contract, while operation_schema, validate_operation and new adapter profiles remain separate registered names. Unknown arguments refuse; installed path/descriptor authority stays with the original module. No calculation or host GUI lifetime is required.
+# MAGNETICS_API_v1 / math.magnetics / operationMetadata / REGISTERED_TYPED_ADAPTER
+# The original owner admits an actual operation ID against its fixed TSV, merges its original family/help metadata, and for Signal includes the original complete operationSchema result. operation_metadata preserves every original field, ordered argument descriptors/result fields, exact unit/default/bound lexemes and keyed full Signal schema including ui_field and final_scientific_checks. Unknown IDs retain the original owner error. This is installed data discovery, with no provider-command execution, caller file path or scientific algorithm copy.
+# Script Bridge operation policy: math_magnetics_api_v1.script_bridge_policy.json

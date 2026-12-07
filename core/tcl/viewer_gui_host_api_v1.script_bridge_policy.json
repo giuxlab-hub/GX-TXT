@@ -1,0 +1,629 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_host_api_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiActionsMount",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Creates a command toolbar in an actual host frame through viewerCommandToolbarCreate, which tests/creates Tk widgets and installs action bindings. The window/frame names and command lifetime are process-local GUI authority rather than worker data.",
+      "owner_symbol": "::GX::viewerGuiActionsMount",
+      "owner_signature": "window frame {commandIds {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 62,
+        "end_line": 62,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "1369527e53344cbc596aa5a30986ea3f6d1bf29fd4ce73c6b41c7fd84b5086c7"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 62,
+          "end_line": 62,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "1369527e53344cbc596aa5a30986ea3f6d1bf29fd4ce73c6b41c7fd84b5086c7",
+          "symbol": "::GX::viewerGuiActionsMount"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 189,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "if {![winfo exists $frame]} {ttk::frame $frame}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 197,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "set label [datasetPublicationV2DictDefault $descriptor toolbar_label [dict get $descriptor label]]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 200,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "dict set buttons $id $widget",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 201,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "bind $widget <Enter> [list ::GX::native2DViewportTooltipShow $widget [datasetPublicationV2DictDefault $descriptor tooltip [dict get $descriptor label]]]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 204,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "dict set ::GX::ViewerCommands::windows $window toolbar [dict create frame $frame buttons $buttons]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The exact unchanged body still delegates to viewerCommandToolbarCreate with raw window/frame names; its unchanged dependency creates/configures Tk widgets and host action bindings.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          }
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiActionsRefresh",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Refreshes the live Viewer EM availability, command widget states, toolbar and menus for a host window. It reads GUI instance/component state and mutates the owning Tk presentation; a worker window string does not carry that event-loop lifetime.",
+      "owner_symbol": "::GX::viewerGuiActionsRefresh",
+      "owner_signature": "window",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 119,
+        "end_line": 125,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "5f3701457101b8746557b0c759906e7dda20dfc141185ab29f305d0affcdc017"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 119,
+          "end_line": 125,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "5f3701457101b8746557b0c759906e7dda20dfc141185ab29f305d0affcdc017",
+          "symbol": "::GX::viewerGuiActionsRefresh"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 61,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window em_forms]} return",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 62,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "if {[dict exists $::GX::ViewerGui::instances $window em_availability_timer]} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 63,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "after cancel [dict get $::GX::ViewerGui::instances $window em_availability_timer]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 64,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "dict unset ::GX::ViewerGui::instances $window em_availability_timer",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 66,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "set availability {};set poll 0;set instance [dict get $::GX::ViewerGui::instances $window]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The exact unchanged body still refreshes live EM/command widgets, toolbars and menus. New API-info metadata is outside this procedure and does not change its GUI window lifetime.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          }
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiCompose",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Creates the actual Viewer shell and attaches manifest handler/guard callbacks, menus, Workspace/History and optional canvas mounts. The raw window, executable callbacks and widget lifecycle remain host GUI authority. The shared manifest_validate Script Bridge operation admits a separate closed inert projection with empty handlers and rejects callbacks, guards, mounts, Workspace and History fields; that data-only validation does not compose or grant a GUI window.",
+      "owner_symbol": "::GX::viewerGuiCompose",
+      "owner_signature": "manifest",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 63,
+        "end_line": 102,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "fdebcdbf55aa695b2597525afe0eabb3722858caff9bb4441e53abc91ac5cdb2"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 63,
+          "end_line": 102,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "fdebcdbf55aa695b2597525afe0eabb3722858caff9bb4441e53abc91ac5cdb2",
+          "symbol": "::GX::viewerGuiCompose"
+        },
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 97,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "source_text": "dict set ::GX::ViewerGui::manifests [list $module $provider] [dict remove $manifest history_record]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 98,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "source_text": "dict set ::GX::ViewerGui::shells $window [dict create manifest [dict remove $manifest history_record] slots $slots]",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        },
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "symbol": "::GX::viewerGuiManifestValidate",
+          "line": 27,
+          "end_line": 61,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The primary Compose body/signature is unchanged. Its transitive ManifestValidate dependency now defers command-catalog admission only for EMPTY-handler inert manifests. Compose still calls viewerCommandsAttach for its actual catalog and creates live Tk shell/widgets/callbacks. The guarded metadata adapter rejects all callback/guard/mount/Workspace/History fields; this policy preserves that data-only route and applies only to live composition.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          },
+          "changed_transitive_dependency": "::GX::viewerGuiManifestValidate"
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiContextMount",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Checks that the actual Viewer context menu and target widget exist, then installs a Button-3 Tk binding. Both widget names and the popup callback must be owned by the host event loop.",
+      "owner_symbol": "::GX::viewerGuiContextMount",
+      "owner_signature": "window widget",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 111,
+        "end_line": 114,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "4770047fbbd034c90228150c360826d47f74042aaeca6f060d99055cefe604ea"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 111,
+          "end_line": 114,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "4770047fbbd034c90228150c360826d47f74042aaeca6f060d99055cefe604ea",
+          "symbol": "::GX::viewerGuiContextMount"
+        },
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 112,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "source_text": "if {![winfo exists $window.context] || ![winfo exists $widget]} {error {Viewer context host is not mounted}}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The exact unchanged body still requires actual context-menu/widget existence and installs the Button-3 popup binding. Its window/widget and event callback lifetime remain host-local.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          }
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiMenuMount",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Creates an actual Tk menu with a host postcommand and declared action bindings. Its window/menu names and executable callback prefixes are process-local GUI authority, not portable typed worker arguments.",
+      "owner_symbol": "::GX::viewerGuiMenuMount",
+      "owner_signature": "window menu actions",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 104,
+        "end_line": 110,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "416c702589824413a7166efcfc401203c36321c9824c3527377c84d434a3809f"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 104,
+          "end_line": 110,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "416c702589824413a7166efcfc401203c36321c9824c3527377c84d434a3809f",
+          "symbol": "::GX::viewerGuiMenuMount"
+        },
+        {
+          "path": "core/tcl/configuration_viewer_commands.tcl",
+          "line": 165,
+          "sha256": "49bda71645e954b1ad0e73088b929241935da5b56502f4832bbecc1a12ff4c67",
+          "source_text": "if {![dict exists $::GX::ViewerCommands::windows $window handlers $id] || ![winfo exists $window]} {return 0}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The exact unchanged body still creates a Tk menu with a postcommand and action bindings. New generic frontend metadata does not turn those raw Tcl callback/menu handles into typed worker data.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          }
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiSelectionAttach",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Checks that a live widget belongs to the specified Viewer top-level and adds a Tk event binding that refreshes its actions. The widget ownership and callback lifetime must remain in that GUI process.",
+      "owner_symbol": "::GX::viewerGuiSelectionAttach",
+      "owner_signature": "window widget {event <<ListboxSelect>>}",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 115,
+        "end_line": 118,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+        "body_sha256": "029e9ef1a3604c4474d7929c02c217fe5d30368ffcd531b751c7ab7e966b15e3"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 115,
+          "end_line": 118,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "body_sha256": "029e9ef1a3604c4474d7929c02c217fe5d30368ffcd531b751c7ab7e966b15e3",
+          "symbol": "::GX::viewerGuiSelectionAttach"
+        },
+        {
+          "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+          "line": 116,
+          "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+          "source_text": "if {![winfo exists $widget] || [winfo toplevel $widget] ne $window} {error {Selection must belong to its Viewer}}",
+          "constraint_kind": "TCL_TK_WIDGET_CONTEXT"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "semantic_review": {
+        "source_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+        "source_state": "PENDING_FINAL_COHERENT_MERGE",
+        "primary_body_status_vs_prior_prospective": "UNCHANGED",
+        "primary_signature_status_vs_prior_prospective": "UNCHANGED",
+        "prior_prospective_semantic_review": {
+          "source_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+          "primary_body_status": "UNCHANGED",
+          "signature_status": "UNCHANGED",
+          "review": "The exact unchanged body still checks widget-to-top-level ownership and adds the native selection event binding. The raw widget/window event lifetime remains host-owned.",
+          "qualification": "Author source-only review; no runtime or independent C/W06 approval",
+          "source_patch": {
+            "base_main_commit": "5af88a8bdac6629dc88c05bdc693b5c5d499a27f",
+            "tested_source_patch_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f",
+            "patch_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/evidence/MANIFEST_BODY_DIFF.diff",
+            "patch_sha256": "40052a9b291a6093b45d9ea63d36abb77be124022e29fdf3857a16c42e27dd3a",
+            "procedure": "::GX::viewerGuiManifestValidate",
+            "before_body_sha256": "f634b84e2f1f8db9338dc9fc650c7d9e266644e5d2414e82ce192c1bbfb055c2",
+            "after_body_sha256": "ea77b0839563cd6320352a2fde8d5608b6d8609bdffbf18083593ea2b6f5a1ff",
+            "prospective_owner_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+            "prospective_owner_sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8",
+            "source_composition": "Exact MAIN5af owner with ONLY the tested literal ManifestValidate procedure replacement; no owner/runtime file modified."
+          }
+        },
+        "review": "Exact primary definition/signature byte hashes equal prior prospective review. Its source-specific raw interface/guarded alternative contract remains as previously reviewed.",
+        "changed_transitive_procedures": [],
+        "qualification": "Author source-only semantic review; runtime NOT_RUN; independent final approval pending"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiManifestValidate",
+      "owner_symbol": "::GX::viewerGuiManifestValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original validator reads inert manifest fields and the installed Viewer/Provider declaration. For its empty-handler branch it does not consult a live command catalog, create a widget, invoke a handler or execute the window/title strings. The already registered manifest_validate route requires exactly a dictionary with empty handlers, bounds its supported field set/types and rejects callback/guard/mount/canvas/Workspace/History/command-catalog/action fields before calling this exact owner. It returns the original typed caller dictionary only after owner schema, registered Viewer/provider, toolbar/help and inspector-width checks. Raw nonempty handler/catalog/menu/canvas validation remains a broader contract and is not claimed equivalent; it is not a reason to hide the existing inert facet.",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 27,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8"
+      },
+      "body_sha256": "3edd37987f75838a414ea4807708de5c828f8fb2a7880f5c1f1a58cfff9e7400",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "manifest_validate",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 122,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "full_raw_equivalence": false
+      },
+      "runtime_evidence": [
+        {
+          "path": "safe/baseline08/RESULT.json",
+          "sha256": "581182edd3f6532b7a5abb9050d28b5bf19411a2a772f4e2ed25dac683a7d1e6",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "safe/repaired10/RESULT.json",
+          "sha256": "40bcf4ae67f0fdf4d9badba344f065f4b4037dbe8f0aa1f4b92df9793ac1f17f",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "safe/repaired10/owner_manifest.tcldict",
+          "sha256": "4fde05b243ac67769683ee550ca5d6f2f0a863e5c5418428e2f55368c76d0475",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "Historical actual Python16/Octave16 campaign tested the explicitly retained 91a4/4da binding and captured original owner body, including the installed positive empty-handler Viewer/provider and prohibited/invalid field controls. Current32b3/3c626 adds no-argument discovery metadata only; all 13 existing route descriptors and the original invoke suffix retain exact source/AST continuity as recorded in guarded_metadata_projection. The complete current binding is not byte-identical to that historical tested binding. No manifest runtime replay, GUI/nonempty-handler grant, whole-binding runtime equivalence or independent approval is claimed."
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "api_info",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::viewerGuiHostApiInfo",
+      "reason": "The original no-argument discovery owner returns complete copied metadata, including original inert command-name tables. This adapter converts every declared dictionary/list/version/limit/boolean field without invoking listed actions or accepting any caller widget, scene, callback, path, module, process or owner authority. CAD preserves its original installed/configured native adapter activation and capability refusal. Existing raw GUI/action contracts remain separately scoped.",
+      "source": {
+        "path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "line": 6,
+        "sha256": "6284e43d18a45515099fefbbeb66c1dfb4f8e58dab855a8ce5153fa5ce47d9c8"
+      },
+      "body_sha256": "635153bae0e51e2f05b157aa51f4983c40811b062f589c53bce92a6f55428737",
+      "source_profile_original_identity": {
+        "source_surface_id": "17bc3394de28fb9fbf20494656f6bf7b4b5e3cda6103605fdbbefdaad3ea34db",
+        "source_profile_id": null,
+        "case_id": null,
+        "task_id": null,
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": null,
+        "source_symbol": "::GX::viewerGuiHostApiInfo",
+        "source_path": "core/tcl/viewer_gui_host_api_v1.tcl",
+        "selector_id": null,
+        "profile": "DIRECT_TCL_DISCOVERY_METADATA_GETTER; normal installed framework current metadata context",
+        "qualified_source": null
+      },
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "line": 108,
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "full_raw_native_ABI_alias": false
+      },
+      "qualification": "Author candidate with original owner bodies unchanged; final coherent MAIN source/catalog/checksum refresh and independent review remain required."
+    }
+  ],
+  "source_policy_review": {
+    "main_commit": "4189d3c03de4e1020ae66b0c83312b7c2c18016f",
+    "source_state": "PENDING_FINAL_COHERENT_MERGE",
+    "prior_prospective_directory": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/helper_refresh/prospective",
+    "prior_authored_policy_commit": "3357d6b",
+    "scope": "Exactly 35 existing raw authoring/GUI identities across two tables; data-only guarded manifest_validate and generic C++ shared-provider eligibility remain separately admitted. No source operation is added or hidden.",
+    "runtime_qualification": "NOT_RUN; source-only proposals require final immutable freeze/controller review",
+    "independent_approval": false
+  },
+  "guarded_metadata_projection": {
+    "api_id": "VIEWER_GUI_HOST_API_v1",
+    "api_version": 1,
+    "provider_id": "viewer_gui_host",
+    "operation": "manifest_validate",
+    "owner_symbol": "::GX::viewerGuiManifestValidate",
+    "tested_binding_source": {
+      "path": "core/script_bindings/viewer_gui_model.py",
+      "sha256": "4daefd9432684ddada20e64538fd72de2478838c7f45a8ce0a596c941ffc22f0",
+      "source_commit": "91a4fb19b0cfefaa4252e3f1f9b85e46f129505f"
+    },
+    "contract": "Closed inert manifest with empty handlers. Callback/guard/mount/Workspace/History fields are rejected. Registered module/provider/schema/typed geometry and bounds remain checked by the unchanged owner authorities; no GUI window, source path or callback invocation is granted.",
+    "raw_host_contract": "Normal full handler manifests still resolve and verify the owning command catalog; live viewerGuiCompose still admits its catalog through viewerCommandsAttach. Data-only validation is not a host composition capability.",
+    "current_binding_source": {
+      "path": "core/script_bindings/viewer_gui_model.py",
+      "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+      "review": "Historical 32b3 api_info source proof below covers that earlier addition only. The current getter3 successor also adds the fixed zero-argument icon_catalog route and bounded original-owner metadata conversion. Root reviewed the scoped getter3 inverse against 12589: all preexisting route descriptors and nonmetadata branches remain unchanged. Whole-file or whole-invoke byte equality and full raw GUI alias coverage are not asserted.",
+      "whole_file_byte_equivalence_to_tested_binding": false,
+      "scoped_source_proof": {
+        "path": "native/metadata_getters3_198/gui_provenance_correction01/SCOPED_BINDING_SOURCE_PROOF.json",
+        "sha256": "9ac08ac8c6e2dc120cfde5ee7f150134de839865de16d98eda4fe5a3f7c9d7b3",
+        "reference_purpose": "HISTORICAL_32b3_AUTHOR_SOURCE_REVIEW_NOT_CURRENT_WHOLE_BINDING_OR_RUNTIME_PROOF"
+      },
+      "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE",
+      "current_source_qualification": "Current viewer_gui_model.py 0c566d47 successor projects the original viewerGuiIconCatalog through the existing CORE provider. Focused Python/Octave getter controls are component evidence only; original callback, Workspace, History and installed GUI acceptance remain separately qualified."
+    }
+  }
+}

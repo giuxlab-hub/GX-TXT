@@ -119,13 +119,13 @@ proc ::GX::SpectralLibraryViewer::ImportUI::_addPaths {paths} {
     _refreshList
     if {$selected eq "" && [dict size $jobs]} {
         set first [lindex [dict keys $jobs] 0]
-        $window.left.files selection set $first
+        $window.left.files selection set [list $first]
         _selectionChanged
     }
     set status "[dict size $jobs] source file(s) queued. Select each file, inspect its preview, and confirm its metadata."
 }
 proc ::GX::SpectralLibraryViewer::ImportUI::_addFiles {} {
-    set paths [tk_getOpenFile -parent .gx_spectrum_import -multiple 1 -filetypes {{Spectra {.csv .jdx .dx .jcm .jcamp}} {All files {*}}}]
+    set paths [tk_getOpenFile -parent .gx_spectrum_import -multiple 1 -filetypes {{Spectra {.csv .jdx .dx .jcm .jcamp}} {{All files} *}}]
     if {[llength $paths]} { _addPaths $paths }
 }
 proc ::GX::SpectralLibraryViewer::ImportUI::_addDirectory {} {

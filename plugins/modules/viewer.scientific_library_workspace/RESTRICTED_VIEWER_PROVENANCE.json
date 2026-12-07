@@ -1,25 +1,25 @@
 {
   "author_tcl": false,
-  "binary_sha256": "557522cd9f5f9b090ece594ec88d0a978d1ba0b514b727b42694f01507915808",
-  "design_sha256": "413e5b05f50bcc717bb2b13e475a45e986fcd655d3279b22167e55558847ef47",
+  "binary_sha256": "7c8d0f30280558b4d31c35cbf45864f82a3100794efa0fe2cdf8ea31b69313e0",
+  "design_sha256": "a4631e9b7018bbb1d05cf8e2810e73ef0fe63e6724ee082ff2e4913bc91c7c46",
   "manual_assets": {},
-  "manual_sha256": "03fcc8547191772f31e112fe745100dfb5df0d7ac39c50bd982171bef01a9abf",
+  "manual_sha256": "b38fd4b8e7ab674e5e25f313f60224df11a188125433a5d516f806acec12b304",
   "module_id": "viewer.scientific_library_workspace",
-  "policy_sha256": "19575e86f2f905f36e63bb6c7de08f66fa94924e97f6dc78073696c9745712f5",
-  "project_digest_sha256": "3543eb4d957c75b0cc879fd5af6418bc9ece22cb7169018f13df6c8dfbdf5c89",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "project_digest_sha256": "c13699ff1bb078d2889c34b5f82512375b6aafd4a765c1437338f976e63b515f",
   "promotion": "official Plugin Manager only",
   "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
   "schema": "gxtxt.restricted_viewer_candidate.v1",
-  "sdk_sha256": "b55073e021bc8b78f72758122418e17d7e4ca0a6f91f1e252858091932d8a74a",
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
   "source_manifest": [
     {
-      "bytes": 1988,
+      "bytes": 2037,
       "path": "handlers.cpp",
       "role": "entrypoint",
-      "sha256": "e365580bf46ed4c4d4e99df567066bdb9b1b119868afb64178b7e57c7c13646a"
+      "sha256": "ed8389e386a23a0812e21221aeba4e8add3bcfa1606bb3cfe08ca5ba8ff167dd"
     }
   ],
-  "source_sha256": "e365580bf46ed4c4d4e99df567066bdb9b1b119868afb64178b7e57c7c13646a",
-  "source_tree_sha256": "98989a622b1e68905dbc4ffe52dcf8bdaf5efffc8e92e1158d1da5d19a7f517c",
-  "version": "1.1.0"
+  "source_sha256": "ed8389e386a23a0812e21221aeba4e8add3bcfa1606bb3cfe08ca5ba8ff167dd",
+  "source_tree_sha256": "fef5b1d50f27cf4654e63a981e0de0815471b4e277c6d16f2fee04582f683194",
+  "version": "1.2.4"
 }

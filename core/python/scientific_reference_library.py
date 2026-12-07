@@ -407,13 +407,40 @@ def spectrum(root: str, library_id: str, spectrum_id: str, include_data: bool, *
         if row is None:
             fail("reference spectrum not found")
         fields = json.loads(row["fields_json"])
+        if (not isinstance(fields, dict) or fields.get("spectrum_id") != row["spectrum_id"]
+                or fields.get("spectrum_hash") != row["spectrum_hash"]):
+            fail("spectrum header identity or scientific hash differs from its stored record")
         fields["entity_id"] = row["entity_id"] or ""
+        # SQLite v1 stores numerical bounds independently of its descriptive
+        # JSON header. Older legitimate headers can omit those two fields.
+        # Never replace an inconsistent supplied bound with the stored value.
+        for key in ("x_min", "x_max"):
+            stored = row[key]
+            if not isinstance(stored, (int, float)) or not math.isfinite(stored):
+                fail(f"stored spectrum {key} must be finite")
+            # Keep a supplied spelling for the original Tcl numerical owner,
+            # whose accepted finite-number syntax includes hexadecimal values.
+            # Its complete validation compares that value with the actual data.
+            if key not in fields:
+                fields[key] = stored
+        # These fields are optional in the original Spectrum constructor.
+        # Empty defaults do not invent a source identity or source digest.
+        fields.setdefault("source_identity", "")
+        fields.setdefault("source_hash", "")
         pairs = None
         if include_data:
             n = row["sample_count"]
             if _managed_path is not None and n>32768:fail("Large managed spectra require the existing bounded Manager readLibraryEntry interface")
             x = struct.unpack("<" + "d" * n, row["x_payload"])
             y = struct.unpack("<" + "d" * n, row["y_payload"])
+            digest = hashlib.sha256(row["x_payload"])
+            digest.update(row["y_payload"])
+            if digest.hexdigest() != row["payload_hash"]:
+                fail("spectrum payload differs from its stored digest")
+            if n < 2 or not all(math.isfinite(value) for value in (x[0], x[-1])):
+                fail("spectrum has invalid coordinate endpoints")
+            if row["x_min"] != min(x[0], x[-1]) or row["x_max"] != max(x[0], x[-1]):
+                fail("stored spectrum bounds differ from its numerical payload")
             pairs = zip(x, y)
         write_wire(fields, json.loads(row["metadata_json"]), json.loads(row["provenance_json"]), pairs)
 

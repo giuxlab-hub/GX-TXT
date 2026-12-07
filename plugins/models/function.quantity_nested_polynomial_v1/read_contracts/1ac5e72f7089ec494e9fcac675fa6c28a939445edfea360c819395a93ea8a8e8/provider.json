@@ -1,0 +1,167 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.quantity_nested_polynomial_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.quantity-nested-polynomial",
+  "implementation_sha256": "477d2cfd4435829f8ae7057cb3636c1d82f048cf1bb197a60b216b6ae7d9ceae",
+  "required_apis": [],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "6db2b7633c4b11f9782204afa86ff841bdb4a76c37effb30f7128cc1f3411b6f"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar",
+    "boolean"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct an ordered nested Function",
+      "description": "Compose the two admitted source references with a proved inner image.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "exact",
+        "formal",
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.quantity-nested-polynomial.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.quantity-nested-polynomial.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "477d2cfd4435829f8ae7057cb3636c1d82f048cf1bb197a60b216b6ae7d9ceae",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Complete declared source only; numerical evaluation, convergence proofs and scientific inference are not granted.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "evaluate",
+      "operation_version": 1,
+      "label": "Evaluate the original nested Functions",
+      "description": "Apply the inner Mathematics Function first and the original outer fitted polynomial second.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "queries",
+          "schema_ref": "urn:gxtxt:mathematics:finite-polynomial-queries:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Ordered coordinates encoded as exact IEEE binary64 bits in the coordinate Unit."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:nested-polynomial-evaluation-wire:v1",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.quantity-nested-polynomial.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.quantity-nested-polynomial.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "evaluate_dataset_function",
+        "implementation_sha256": "4971140732123d6457d2f7c3fe173f57b2c37be5e4317dfd1e96703187fed28b",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires the canonical Dataset reader and explicit stored binary64 evaluation permission.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.nested-source-reference.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "222b3f1463fe4b9c4cd8144f0c9d8eac26421f106f64538efdd52304dc3d80df",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.nested-source.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

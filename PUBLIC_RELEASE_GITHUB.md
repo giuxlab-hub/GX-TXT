@@ -1,43 +1,19 @@
-# GX-TXT 0.9.8.10-dev-112-r2 — Public GitHub release
+# GX-TXT DEV113 — public distribution
 
-This branch holds the **original, unmodified public framework source tree** from the canonical DEV112-r2 framework archive:
+Development release 0.9.8.10-dev-113, patch level 000. Debian 13 amd64.
 
-`gxtxt_pipeline_dev112_public.tar.gz` — SHA-256 `8fda1fd6e485d9d917adfb08d64991c2403f8faf19ed10f4770565d8afcdbaa0`.
+The exact original release artifacts are available at [DEV113 on GitHub](https://github.com/giuxlab-hub/GX-TXT/releases/tag/v0.9.8.10-dev-113).
+This branch contains the public framework snapshot from the original standalone archive.
+Install the desktop Debian package through APT, optionally adding the demos, Session Generators,
+Compute Node, MCP Server and Mathematics compatibility packages. The graphical installer
+provides an alternative separate home-folder installation.
 
-Every original framework file in this branch is preserved with its source bytes and UNIX mode. This note is the only additional file for GitHub distribution. The source tree contains the original `GX-TXT_REMAINING_WORK_TODO.md`, including remaining scientific limitations.
+The desktop package is revision 2; Compute Node is revision 1. The release includes the
+Math compatibility reader and optional archived data package, 41 public Session Generators,
+15 demonstrations and the new Compute Node provider, profile and private-node workflows.
+The original archive and Debian payloads are authoritative for installation. The public
+source archive, Compute Node source bundle and packaging source archive accompany the release.
 
-**Public release:** https://github.com/giuxlab-hub/GX-TXT/releases/tag/v0.9.8.10-dev-112-r2
+DEV112-r2 and its [P012 micropatch register](https://giuxlab-hub.github.io/GX-TXT/hotfixes/dev112-r2-p012-bugs-and-micropatches/) remain available as historical development releases.
 
-## What is distributed
-
-GX-TXT DEV112-r2 is a **complete standalone version**, not an incremental DEV111 patch. You do not need to replay DEV111-P001–P035 on it.
-
-The public release provides the main `gxtxt` Debian package (Debian 13 / amd64), optional `gxtxt-demos`, `gxtxt-generators` and `gxtxt-compute-node` Debian packages, a self-contained graphical home-folder installer, the complete public framework archive, a reproducible installer/compute build-source Git bundle and the unchanged Curve Digitizer Viewer/Preview package ZIPs.
-
-The base framework includes **149 non-demo modules**, with **15 optional Demo modules**; the Generator package supplies **39 Generators**.
-
-## Installation
-
-For Debian 13 amd64, use a graphical APT-capable package manager or install the local Debian packages using APT:
-
-```sh
-sudo apt install ./gxtxt_0.9.8.10~dev112-1_amd64.deb
-sudo apt install ./gxtxt-demos_0.9.8.10~dev112-1_all.deb
-sudo apt install ./gxtxt-generators_0.9.8.10~dev112-1_all.deb
-```
-
-The optional Compute Node service is separately installed from `gxtxt-compute-node_0.9.8.10~dev112r2-1_amd64.deb`. It requires explicit configuration and grants; a production listener must not be assumed to be active. The alternative graphical installer can install the complete public framework into a new folder without changing Debian packages.
-
-For migration, keep the previous installation, Sessions, RAW, Configuration, personal libraries and archives intact. Do not overwrite a live DEV111 installation or open the same writable Session concurrently in both versions.
-
-## Distribution and source history
-
-The public files have the exact hashes in the release `SHA256SUMS` and `PUBLIC_MANIFEST.json`. The original release includes source provenance:
-
-- Accepted DEV111-P035 source `ce34988db2c7500b60f7235b237b2fdb67e5d434`.
-- DEV112 framework consolidation source `8e637adff46306b5005297679166c09a1e9d36b8`.
-- Installer/Compute source `f2bdfd20df261e3a34f3240c90873661ebcbe52a`.
-
-The original release documentation records focused packaging, Debian dependency, GUI installation and optional Compute Node checks, including explicit limitations. Publishing these artifacts does not add new scientific or GPU validation.
-
-The source code is distributed under the license included in `LICENSE`. Consult individual third-party licenses and data rights where applicable.
+[Italian documentation](https://giux-lab.it/software/gx-txt/) · [English documentation](https://giux-lab.it/en/programs/gx-txt/)

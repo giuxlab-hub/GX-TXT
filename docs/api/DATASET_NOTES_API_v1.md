@@ -7,6 +7,19 @@
 
 Every canonical Dataset ID may have a user-authored laboratory note. The note is distinct from producer-owned dataset metadata and does not alter data, hashes, provenance or units.
 
+## Script Bridge
+
+Python and Octave expose exactly two operations under `DATASET_NOTES_API_v1`:
+
+| Operation | Existing CORE function | Result |
+| --- | --- | --- |
+| `read(dataset_id)` | `::GX::datasetUserNotes datasetId` | Existing UTF-8 Markdown text |
+| `write(dataset_id, markdown)` | `::GX::datasetUserNotesSave datasetId markup` | Existing CORE save result (note file path) |
+
+Both use the Bridge's current Session and existing Dataset identity. Registered
+module writes retain the original module authorization context; authorized direct
+calls retain User authority. Storage and the CORE notes implementation are unchanged.
+
 ## Physical storage
 
 Notes are real UTF-8 Markdown files inside the session:

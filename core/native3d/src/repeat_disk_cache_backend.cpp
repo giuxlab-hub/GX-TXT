@@ -169,12 +169,12 @@ std::string repeat_root(const char* root){
 MeshDiskCacheLoad repeat_disk_cache_load(const char* mesh_root,
     const std::string& namespace_utf8,const std::string& operation_sha256_hex,
     const std::string& source_fingerprint,uint64_t selected,
-    RepeatResult& output,std::string& error){
+    RepeatResult& output,std::string& error,uint64_t max_bytes){
     try{
         ScientificDiskCacheKey key{namespace_utf8,operation_sha256_hex};
         std::string payload;
         auto root=repeat_root(mesh_root);
-        auto state=scientific_disk_cache_load(root.c_str(),key,payload,error);
+        auto state=scientific_disk_cache_load(root.c_str(),key,payload,error,max_bytes);
         if(state!=MeshDiskCacheLoad::Hit)return state;
         auto decoded=decode(payload,source_fingerprint,selected);
         output=std::move(decoded);error.clear();return MeshDiskCacheLoad::Hit;
@@ -185,12 +185,12 @@ MeshDiskCacheLoad repeat_disk_cache_load(const char* mesh_root,
 bool repeat_disk_cache_store(const char* mesh_root,
     const std::string& namespace_utf8,const std::string& operation_sha256_hex,
     const std::string& source_fingerprint,const RepeatResult& data,
-    std::string& error){
+    std::string& error,uint64_t max_bytes){
     try{
         auto payload=encode(source_fingerprint,data);
         ScientificDiskCacheKey key{namespace_utf8,operation_sha256_hex};
         auto root=repeat_root(mesh_root);
-        return scientific_disk_cache_store(root.c_str(),key,payload,error);
+        return scientific_disk_cache_store(root.c_str(),key,payload,error,max_bytes);
     }catch(const std::exception& e){error=e.what();return false;}
 }
 }

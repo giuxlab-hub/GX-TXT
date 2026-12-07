@@ -1,5 +1,11 @@
 # Python Script Client v1
 
+String data uses the shared [String wire facet](SCRIPT_BRIDGE_STRING_WIRE_v1.md).
+Actual NUL selects canonical UTF-8 Base64 inside the existing typed String
+node; public calls still return `str`. Ordinary plain strings retain their
+existing wire representation. Matching CORE clients/server deploy together;
+this adds no operation or grant.
+
 The public runtime-safe `gxtxt_parameter_declare(name, type, *, required=False,
 default='', description='', values=None, min=None, max=None, alpha=None,
 allow_inherit=None)` declares literal typed parameters. Save-time static discovery
@@ -61,6 +67,15 @@ Bridge, arrays with more than 64 elements, or a dtype other than `float64`, use
 the existing typed binary descriptor transport. Small `float64` arrays may use
 inline values. A one-dimensional NumPy input is represented as a column array;
 matrix shape and column-major logical order remain explicit.
+
+The Bridge accepts a NumPy `MaskedArray` with no masked elements using the
+same dtype, shape and values as its dense array. An active mask, including the
+masked scalar `np.ma.masked`, raises `GXTXT:ScriptBridge:InvalidArguments`
+during packing. This also applies to arrays inside dictionaries and lists, and
+to callback return values. For operations that support missing observations,
+pass the explicit values and validity fields defined by that operation.
+Mathematical Function evaluation requires finite coordinates for each
+requested point. A masked coordinate has no numerical value to evaluate.
 
 `None` uses the exact one-field typed envelope `{"kind":"null"}`. Both the
 client and server reject extra fields on that envelope. It remains distinct
@@ -152,3 +167,16 @@ bindings. The [dev093 history](SCIENTIFIC_BINARY_TRANSPORT_dev093.md) describes
 that implementation's resource limits, optional Signal uniform grids/result
 projection and output bindings. The current additive dtype contract is
 [scientific binary descriptor v2](SCIENTIFIC_BINARY_TRANSPORT_v2.md).
+
+### Prepared revisions in Analysis Source aliases
+
+The existing Standard Analysis Source Map opt-in `require_source_revision=1`
+causes the framework to capture a revision alongside source metadata. An
+ordinary Analysis source alias now exposes the decoded opaque revision in
+`gxtxt_context()["inputs"][alias]["revision"]` when it was prepared. Input
+validation rejects a stale prepared Analysis source before executing the script.
+A module publishing a derived Dataset must supply the unchanged token in
+Publication API v2's existing `expected_source_revisions` dictionary, keyed by
+its actual source Dataset ID. Preparation/start checks do not replace the
+publication authority's prepare and commit checks. No token is exposed for
+an unguarded source; no new API or authority is introduced.

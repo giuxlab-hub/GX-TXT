@@ -7,13 +7,19 @@ The library's original SDFs are CC0-1.0 (wwPDB archive usage policy). PubChem
 lookup is online and user triggered; individual external data source rights
 remain with their providers.
 
-In **Structure**, choose a Dataset and conformer, then open a Native 3D
-ball-and-stick or space-filling representation. The atom table and coordinate
-projection allow selection; select exactly two, three or four atoms before
-requesting a distance, bond angle or dihedral. Measurements use source
-coordinates in ångström. SDF bond order and formal charge appear in the bond
-and atom tables. The source tab exposes canonical payload and RAW SHA-256,
-license, source URL, query and retrieval date when available.
+In **Structure**, choose a Dataset and conformer. In the coordinate projection,
+click an atom to select it, or hold **Ctrl** and click to add or remove it from
+the selection. The canvas and atom table share the selection. Drag the canvas
+or use the arrow keys while it has focus to rotate the molecule in 3D. Use
+**Reset orientation** or **Home** to return to the original view. Rotation
+preserves the selection and source coordinates.
+
+Select exactly two, three or four atoms to measure a distance, bond angle or
+dihedral using the original coordinates in ångström. Use **Open 3D structure**
+for a Native 3D ball-and-stick or space-filling representation. SDF bond order
+and formal charge appear in the bond and atom tables. The source tab exposes
+canonical payload and RAW SHA-256, license, source URL, query and retrieval
+date when available.
 
 Use **Save view** to retain the selected Dataset, conformer, style and label
 setting in the Session. The generated VTP mesh is a derived display artifact

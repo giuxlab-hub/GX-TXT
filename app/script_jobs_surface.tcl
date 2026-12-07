@@ -132,6 +132,7 @@ proc ::GX::scriptWorkspaceSubmitted {response} {
     set r [dict get $response result]
     set scriptRunUi(status) "[dict get $r state]: [dict get $r id]"
     if {[dict exists $r deduplicated] && [dict get $r deduplicated]} {append scriptRunUi(status) { (existing equivalent job)}}
+    if {[scientificExecutionRemoteId [dict get $r id]]} {scriptJobDetailsWindow [dict get $r id];return}
     scriptJobsDialog
 }
 proc ::GX::scriptJobsDialog {} {
@@ -139,7 +140,7 @@ proc ::GX::scriptJobsDialog {} {
     variable scriptJobsUiEpoch
     variable scriptJobsBusy
     set w .gxtxtScriptJobs
-    if {[winfo exists $w]} {raise $w;return}
+    if {[winfo exists $w]} {uiFieldDialogPresent $w $w.jobs;return}
     incr scriptJobsUiEpoch
     set scriptJobsBusy 0
     toplevel $w;wm title $w {GX-TXT — Script Jobs};wm geometry $w 1280x760
@@ -186,6 +187,7 @@ proc ::GX::scriptJobsDialog {} {
     scriptJobsRecover
     scriptJobAsync [scriptJobCommand configure] {} ::GX::scriptJobsPolicyLoaded
     scriptJobsRefresh
+    uiFieldDialogPresent $w $w.jobs
 }
 proc ::GX::scriptJobsRecover {} {scriptJobAsync [scriptJobCommand recover] {} ::GX::scriptJobsActionDone}
 proc ::GX::scriptJobsPolicyLoaded {response} {
@@ -341,21 +343,40 @@ proc ::GX::scriptJobsPolicyShow {response} {
     variable scriptJobsUi
     if {![dict get $response ok]} {scriptJobsActionDone $response;return}
     set w .gxtxtJobPolicy;catch {destroy $w};toplevel $w;wm title $w {Local script job resource policy}
+    set policy [dict get $response result]
+    set scriptJobsUi(policy,memory_action) keep
     set row 0
-    foreach {key label} {max_jobs {Concurrent jobs} max_queue {Admission limit (active + queued)} threads {Threads per job} memory_mib {Memory per job (MiB)} temp_mib {Temporary disk per job (MiB)} max_processes {Processes per job} timeout_seconds {Time per job (seconds)}} {
-        set scriptJobsUi(policy,$key) [dict get $response result $key]
+    foreach {key label} {max_jobs {Concurrent jobs} max_queue {Admission limit (active + queued)} threads {Threads per job} memory_mib {User Job memory (MiB)} temp_mib {Temporary disk per job (MiB)} max_processes {Processes per job} timeout_seconds {Time per job (seconds)}} {
+        set scriptJobsUi(policy,$key) [dict get $policy $key]
         ttk::label $w.l$key -text $label;ttk::entry $w.e$key -textvariable ::GX::scriptJobsUi(policy,$key)
         grid $w.l$key -row $row -column 0 -sticky e -padx 6 -pady 4;grid $w.e$key -row $row -column 1 -padx 6 -pady 4;incr row
+        if {$key eq {memory_mib}} {
+            ttk::frame $w.memory
+            foreach {value text} {keep {Keep saved limit} set {Set limit} reset {Use default}} {
+                ttk::radiobutton $w.memory.$value -text $text -value $value -variable ::GX::scriptJobsUi(policy,memory_action) \
+                    -command [list ::GX::scriptJobsPolicyMemoryAction $w]
+                pack $w.memory.$value -side left -padx 3
+            }
+            grid $w.memory -row $row -column 0 -columnspan 2 -padx 6 -pady 4;incr row
+            scriptJobsPolicyMemoryAction $w
+        }
     }
-    ttk::label $w.hint -text {Limits apply to newly admitted jobs. Resource monitoring is sampled; publication recovery protects committed data.} -wraplength 460
+    ttk::label $w.hint -text {The RAM limit applies to newly admitted user Jobs. Framework previews use operating-system memory. A new limit takes effect when you save.} -wraplength 460
     grid $w.hint -row $row -column 0 -columnspan 2 -padx 6 -pady 5;incr row
     ttk::button $w.save -text Save -command ::GX::scriptJobsPolicySave
     grid $w.save -row $row -column 1 -pady 6
 }
+proc ::GX::scriptJobsPolicyMemoryAction {w} {
+    $w.ememory_mib configure -state [expr {$::GX::scriptJobsUi(policy,memory_action) eq {set} ? {normal} : {disabled}}]
+}
 proc ::GX::scriptJobsPolicySave {} {
     variable scriptJobsUi
     set args {}
-    foreach key {max_jobs max_queue threads memory_mib temp_mib max_processes timeout_seconds} {lappend args $key=$scriptJobsUi(policy,$key)}
+    foreach key {max_jobs max_queue threads temp_mib max_processes timeout_seconds} {lappend args $key=$scriptJobsUi(policy,$key)}
+    switch -- $scriptJobsUi(policy,memory_action) {
+        set {lappend args memory_mib=$scriptJobsUi(policy,memory_mib)}
+        reset {lappend args memory_mib=default}
+    }
     scriptJobAsync [scriptJobCommand configure {*}$args] {} ::GX::scriptJobsPolicySaved
 }
 proc ::GX::scriptJobsPolicySaved {response} {

@@ -293,3 +293,16 @@ Ticks/grid/font layout follows Native3D's scientific presentation rather than Oc
 pixel layout. Logarithmic/reversed axes still require a nonlinear calibrated coordinate
 mapping contract and are rejected, never labeled as linear. Other providers/base graphs
 need an exact prepared-scene identity API. Transparent figure backgrounds remain unsupported.
+
+## Historical stacked plot label placement
+
+Automatic stacked layout reserves a physical export band for the bottom X caption.
+A single-Y bottom panel also reserves its native GNUplot caption row; a below-plot
+legend follows that band. Explicit manual layout margins retain their authority.
+
+The Axes editor's manual Y-label X value positions the **Left** label in normalized
+panel coordinates. A panel value overrides the common value; a blank panel value
+inherits the common or automatic position. This manual position also applies while
+layout is Automatic. The Right label keeps its existing automatic or separate
+layout-distance placement. These are compatibility corrections for historical
+plots; v3 remains deprecated for new authoring.

@@ -1,0 +1,178 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_diagram_viewport_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "diagram_create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk diagram widgets and a process-local document/session/selection/callback record with pointer/key bindings. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportCreate",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 6,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "f0e80ac4dccff120f59a07353a3839d3ef608df4a05dc942530bce6894079cad",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "diagram_describe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads the host viewport selected/tool/routing state after its captured Session guard; canonical document reading is a separate operation. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportDescribe",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 39,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "d7b31428ff84dfecff4423259f03506d9b3e9a1d3c09f9823df387cdb71fd9f8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "diagram_edit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live viewport projection/expected source and emits trusted before-edit/commit callbacks for its existing Viewer History. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportEdit",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 160,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "f9c05b93fa2d93913750e9003d6bb244d867e9ceb139209031cd3fa25928642d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "diagram_hit_test",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the host viewport projection/Session and resolves terminal/wire hits in its current device view. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportHitTest",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 226,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "62e0a5734f0bba1fc1966477987d6a2c92643a8ae5ef867d1036b739f69d3a04",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryDiagramViewportCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk diagram widgets and a process-local document/session/selection/callback record with pointer/key bindings. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportCreate",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 6,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "f0e80ac4dccff120f59a07353a3839d3ef608df4a05dc942530bce6894079cad",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryDiagramViewportCommand",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live viewport tool/selection/route/projection and may show host property UI or dispatch guarded edits. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportCommand",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 182,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "2be1146c6b1dc28eab2e8a7ade030238e2b187b00d59b9addecd60a10c474791",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryDiagramViewportEdit",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live viewport projection/expected source and emits trusted before-edit/commit callbacks for its existing Viewer History. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportEdit",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 160,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "f9c05b93fa2d93913750e9003d6bb244d867e9ceb139209031cd3fa25928642d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryDiagramViewportDescribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads the host viewport selected/tool/routing state after its captured Session guard; canonical document reading is a separate operation. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportDescribe",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 39,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "d7b31428ff84dfecff4423259f03506d9b3e9a1d3c09f9823df387cdb71fd9f8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryDiagramViewportHitTest",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the host viewport projection/Session and resolves terminal/wire hits in its current device view. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DGeometryDiagramViewportHitTest",
+      "source": {
+        "path": "core/tcl/native2d_diagram_viewport_v1.tcl",
+        "line": 226,
+        "sha256": "ee6332aa0a87e1ca7a2085cdfb1efa890f10f2096b7bb0cdb052d53568e4a099"
+      },
+      "body_sha256": "62e0a5734f0bba1fc1966477987d6a2c92643a8ae5ef867d1036b739f69d3a04",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

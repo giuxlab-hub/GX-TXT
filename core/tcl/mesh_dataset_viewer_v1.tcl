@@ -65,8 +65,10 @@ proc ::GX::meshDatasetWorkerStart {w} {
     variable ::GX::DatasetViewer::state
     set temp $state($w,temp)
     if {[catch {
-        set command [list [auto_execok tclsh] [file join $::GX::scriptDir core native3d renderer_worker.tcl] [file join $::GX::scriptDir core native3d bin libgx3de_viewer_tcl.so] readonly]
-        if {[auto_execok prlimit] ne {}} {set command [concat [list prlimit --as=[expr {[configurationGet viewers.native3d.worker_address_space_budget_mib]*1024*1024}] --] $command]}
+        set library [file join $::GX::scriptDir core native3d bin libgx3de_viewer_tcl.so]
+        if {![file isfile $library]} {error {Native3D bridge missing; repair GX-TXT.}}
+        set command [list [auto_execok tclsh] [file join $::GX::scriptDir core native3d renderer_worker.tcl] $library readonly]
+        # Trusted consultation inherits the actual OS memory allowance.
         set command [concat [list env LIBGL_ALWAYS_INDIRECT=0] $command]
         set state($w,previewSoftware) [expr {([info exists state($w,previewWidget)] || [info exists state($w,compactCanvas)]) && [configurationGet viewers.native3d.execution] eq "Auto"}]
         if {[configurationGet viewers.native3d.execution] eq "Software" || $state($w,previewSoftware)} {set command [concat [list env __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe] $command]}
@@ -76,7 +78,7 @@ proc ::GX::meshDatasetWorkerStart {w} {
         fconfigure $worker -blocking 0 -buffering line -encoding utf-8 -translation lf
         fileevent $worker readable [list ::GX::meshDatasetReadable $w]
         set state($w,status) {Opening isolated CORE Native3D renderer…}
-    } message]} {set state($w,status) $message}
+    } message]} {meshDatasetFailure $w $message}
 }
 proc ::GX::meshDatasetDecoded {w} {
     variable ::GX::DatasetViewer::state
@@ -132,7 +134,7 @@ proc ::GX::meshDatasetNext {w} {
     variable ::GX::DatasetViewer::state
     if {![info exists state($w,worker)] || $state($w,busy) || ![llength $state($w,pending)]} return
     set request [lindex $state($w,pending) 0];set state($w,pending) [lrange $state($w,pending) 1 end]
-    if {[catch {datasetViewerCheck $w} reason]} {datasetViewerClose $w;setStatus $reason 100;return}
+    if {[catch {datasetViewerCheck $w} reason]} {datasetViewerCloseWithStatus $w $reason;return}
     if {[lindex $request 0] eq {render} && $state($w,image) ne {}} {
         set scene [lindex $request 1]
         foreach key {camera_position camera_target camera_up projection vertical_fov_degrees near_clip far_clip orthographic_height} {
@@ -143,7 +145,14 @@ proc ::GX::meshDatasetNext {w} {
     set state($w,busy) 1;set state($w,status) {Rendering in isolated Native3D worker; Cancel remains available.}
     set state($w,lastRequest) [lindex $request 0]
     set state($w,requestStarted) [clock milliseconds]
-    puts $state($w,worker) $request;flush $state($w,worker)
+    # Keep prepared multiline legends within one physical worker request line.
+    set wireWords {}
+    foreach word $request {
+        if {[regexp {[\r\n]} $word]} {
+            lappend wireWords [format {"%s"} [string map [list \\ \\\\ \" \\\" \n \\n \r \\r] $word]]
+        } else {lappend wireWords [list $word]}
+    }
+    puts $state($w,worker) [join $wireWords { }];flush $state($w,worker)
 }
 proc ::GX::meshDatasetRender {w} {
     variable ::GX::DatasetViewer::state
@@ -199,7 +208,7 @@ proc ::GX::meshDatasetReadable {w} {
         set state($w,frameTransport) [dict get $result frame_transport]
         meshDatasetNext $w;return
     }
-    if {[catch {datasetViewerCheck $w} reason]} {datasetViewerClose $w;setStatus $reason 100;return}
+    if {[catch {datasetViewerCheck $w} reason]} {datasetViewerCloseWithStatus $w $reason;return}
     if {$state($w,lastRequest) eq "navcube_pick"} {
         if {$result>0} {meshDatasetRequest $w [list navcube_click {*}$state($w,cubePoint) [file join $state($w,temp) render.png]]}
         meshDatasetNext $w
@@ -207,7 +216,7 @@ proc ::GX::meshDatasetReadable {w} {
     }
     set state($w,lastReceipt) $result
     set state($w,lastResponseMs) [expr {[clock milliseconds]-$state($w,requestStarted)}]
-    foreach key {projection vertical_fov_degrees near_clip far_clip} {if {[dict exists $result $key]} {dict set state($w,view) $key [dict get $result $key]}}
+    foreach key {projection vertical_fov_degrees near_clip far_clip orthographic_height} {if {[dict exists $result $key]} {dict set state($w,view) $key [dict get $result $key]}}
     foreach key {camera_position camera_target camera_up} {if {[dict exists $result $key]} {dict set state($w,view) $key [join [dict get $result $key] {;}]}}
     set path [file join $state($w,temp) render.png]
     if {[file isfile $path]} {
@@ -352,7 +361,8 @@ proc ::GX::meshDatasetPreviewArtifact {id directory} {
     if {[string tolower [dict get $payload format]] ni {stl obj step stp vtp vtu vti}} {return {}}
     set command [list [auto_execok tclsh] [file join $::GX::scriptDir core native3d renderer_worker.tcl] [file join $::GX::scriptDir core native3d bin libgx3de_viewer_tcl.so] readonly]
     set policy [native3dGraphicsPolicy];dict set policy execution Software
-    if {[auto_execok prlimit] ne {}} {set command [concat [list prlimit --as=[expr {[dict get $policy worker_address_space_budget_mib]*1024*1024}] --] $command]}
+    # Managed Preview inherits its original Job/OS allowance without a second
+    # unrelated graphics-preference cap. The Job owner still enforces policy.
     set command [concat [list env __GLX_VENDOR_LIBRARY_NAME=mesa LIBGL_ALWAYS_INDIRECT=0 LIBGL_ALWAYS_SOFTWARE=1 MESA_LOADER_DRIVER_OVERRIDE=llvmpipe GALLIUM_DRIVER=llvmpipe] $command]
     set command [_native3dWorkerLaunch $command]
     set channel [open [concat [list |] $command [list 2>[file join $directory native3d-worker.log]]] r+]

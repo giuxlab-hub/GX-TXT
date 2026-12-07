@@ -95,3 +95,14 @@ See also [Viewer design](VIEWER_GUI_DESIGN_v1.md),
 [temporary Native2D](NATIVE2D_TEMPORARY_DISPLAY_API_v1.md),
 [RAM Plot](NATIVE_PLOT_DISPLAY_API_v1.md) and
 [independent Native3D](NATIVE_3D_GUI_HOST_API_v2.md).
+
+
+## Script Bridge contract metadata
+
+The existing `VIEWER_COMPONENT_DEMO_API_v1` version1 CORE owner exposes only the added `api_info()` metadata operation through this adapter. It takes no arguments and returns the full original declared contract with explicit text/list/integer/logical shapes. Feature and operation names are inert data; their presence does not grant execution or establish configured tool availability. The original scientific, Session, publication and trusted-reader owners keep their existing contracts.
+
+The original API/version, operation names, fixture_version, provenance, domain_handlers/publication flags and mode spellings are preserved. It creates no demo fixture or widget and does not register, open or reset anything.
+
+## P006 supplied-value Script Bridge additions
+
+The existing family/provider now exposes the additional original-owner value operations. See [P006_COMPONENT_DESIGN_BINDINGS.md](P006_COMPONENT_DESIGN_BINDINGS.md) for complete arguments, representation, defaults, errors and authority boundaries. These declarations do not grant callbacks, rendering, replay or publication.

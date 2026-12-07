@@ -1,0 +1,501 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_gui_host_v2.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "bind",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, binds guarded scientific source state, changes widget captions and queues its renderer. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportBind",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 95,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "1019a442d35ffc0ba64aa5603dc37857f2d24181b12435c81dcafb4cc524cb41",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "camera",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads or writes the camera of a host viewport handle and may queue rendering to its private frame path. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCamera",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 206,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "036925f278da902e164a2e8342c84c4ae3b7842e1d347e09e2d26478fb587134",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "command",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host handle and widget dimensions before queuing a camera preset for that renderer. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCommand",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 217,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "5e7b7eb5fa758687ecbabe5ade1be3ad455f758ef3471ddfbecafb39525cd4b6",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "configure",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, may configure its Canvas widget, and updates its renderer options. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportConfigure",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 61,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "1e44b65a17c3e8914000b2068ee04060f745d50a9a76e752d8ef43d54d782795",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk frames/buttons/Canvas, Destroy/input bindings, a cache directory and a process-local viewport handle. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCreate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 9,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "460f673220644e1ae8e74cacb028c3cc1337863e6877393ac1b70fd267392658",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "inspect",
+      "decision": "HOST_ONLY",
+      "reason": "This operation returns the host widget path, worker PIDs/log and process-local viewport state. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportInspect",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 566,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "af390a211b8d271058667fbef6852937228ca3be9a74ac1ab62d8d3e37de8fb4",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "navigate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves a host viewport instance and queues navigation/render to its private frame path. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportNavigate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 199,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "d702727533dc5382a4e6ebb9b16dfa65234fb1b223c212be5fdea97bca986129",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "pick",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live host Canvas pixel bounds and queues a pick against its renderer/frame. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportPick",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 225,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "36655176e3aae93b9a4dbb02f517bc5af72f86ae9adf21fa47508f53cb0b647b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "release",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stops the owned renderer, emits host callbacks, retires image/cache state and destroys its GUI widget. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportRelease",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 571,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "5cbf57f0f633fa6c09fc8f141d018abef88ce368793e5c3f1e7dfbaa279f3669",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "subscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stores a trusted Tcl callback prefix in the host viewport subscriber registry. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportSubscribe",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 551,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "87a20c6e11b13ccaf14eea61e9f43f0467a41458a3d123aa178e120fce1b512b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unbind",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stops the owned renderer and clears the associated live Canvas/widgets and scientific binding state. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUnbind",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 134,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "6024248ba27966678fece95f8f826977a66ab2bc3dd347b05330c76fad26efa5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes a subscriber token from the process-local viewport registry. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUnsubscribe",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 558,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "c899b42ae890980e066f743f3918f306a185332656b9a39fb85e631fc826a55d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "update",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, reads actual Canvas dimensions and queues render output into its host cache directory. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUpdate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 176,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "2b375731b305165a16234e2b56bcc785162d88f1ca82ff9d8c64022d7cfe97c3",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates Tk frames/buttons/Canvas, Destroy/input bindings, a cache directory and a process-local viewport handle. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCreate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 9,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "460f673220644e1ae8e74cacb028c3cc1337863e6877393ac1b70fd267392658",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, may configure its Canvas widget, and updates its renderer options. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportConfigure",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 61,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "1e44b65a17c3e8914000b2068ee04060f745d50a9a76e752d8ef43d54d782795",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportBind",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, binds guarded scientific source state, changes widget captions and queues its renderer. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportBind",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 95,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "1019a442d35ffc0ba64aa5603dc37857f2d24181b12435c81dcafb4cc524cb41",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUnbind",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stops the owned renderer and clears the associated live Canvas/widgets and scientific binding state. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUnbind",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 134,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "6024248ba27966678fece95f8f826977a66ab2bc3dd347b05330c76fad26efa5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUpdate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host instance handle, reads actual Canvas dimensions and queues render output into its host cache directory. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUpdate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 176,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "2b375731b305165a16234e2b56bcc785162d88f1ca82ff9d8c64022d7cfe97c3",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportNavigate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves a host viewport instance and queues navigation/render to its private frame path. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportNavigate",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 199,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "d702727533dc5382a4e6ebb9b16dfa65234fb1b223c212be5fdea97bca986129",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCamera",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads or writes the camera of a host viewport handle and may queue rendering to its private frame path. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCamera",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 206,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "036925f278da902e164a2e8342c84c4ae3b7842e1d347e09e2d26478fb587134",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCommand",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves the host handle and widget dimensions before queuing a camera preset for that renderer. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportCommand",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 217,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "5e7b7eb5fa758687ecbabe5ade1be3ad455f758ef3471ddfbecafb39525cd4b6",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportPick",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses the live host Canvas pixel bounds and queues a pick against its renderer/frame. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportPick",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 225,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "36655176e3aae93b9a4dbb02f517bc5af72f86ae9adf21fa47508f53cb0b647b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportSubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stores a trusted Tcl callback prefix in the host viewport subscriber registry. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportSubscribe",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 551,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "87a20c6e11b13ccaf14eea61e9f43f0467a41458a3d123aa178e120fce1b512b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUnsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes a subscriber token from the process-local viewport registry. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportUnsubscribe",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 558,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "c899b42ae890980e066f743f3918f306a185332656b9a39fb85e631fc826a55d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportInspect",
+      "decision": "HOST_ONLY",
+      "reason": "This operation returns the host widget path, worker PIDs/log and process-local viewport state. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportInspect",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 566,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "af390a211b8d271058667fbef6852937228ca3be9a74ac1ab62d8d3e37de8fb4",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportRelease",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stops the owned renderer, emits host callbacks, retires image/cache state and destroys its GUI widget. The current public contract is tied to the host-created Native3DCanvas instances registry and GUI lifetime; sharing ordinary Module/Session scientific grants does not serialize its Tk widget/process/callback ownership.",
+      "owner_symbol": "::GX::native3DViewportRelease",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 571,
+        "sha256": "c93265183c53725406e16eb332a0a30d80d7dfa53652f015a66c548cfb9c1433"
+      },
+      "body_sha256": "5cbf57f0f633fa6c09fc8f141d018abef88ce368793e5c3f1e7dfbaa279f3669",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

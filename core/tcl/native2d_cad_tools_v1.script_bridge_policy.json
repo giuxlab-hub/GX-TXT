@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_cad_tools_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadConstructionCount",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::native2DCadConstructionCount",
+      "reason": "The existing shared Script Bridge registration native2d/construction_count dispatches to ::GX::native2DCadConstructionCount through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/native2d_cad_tools_v1.tcl",
+        "line": 5,
+        "sha256": "770f20f363a03c19e0b4d8619fddee3c7fedace54da5d4ead6c174de81dc0988"
+      },
+      "body_sha256": "e21b535356c916e46be7360e160ac251ecf2b4e0476c6ac0be19ed8a0f8a8297",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d",
+        "operation": "construction_count",
+        "arguments": [
+          {
+            "name": "family",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "integer construction count",
+        "binding_source": {
+          "path": "core/script_bindings/native2d_cad.py",
+          "line": 1,
+          "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/native2d_cad.py",
+            "line": 1,
+            "sha256": "7489e8c3fb0644a17c7ba065455a202618742aa0d634b20541a9443b520ab33e"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NATIVE2D_API_v1",
+          "api_version": 1,
+          "provider_id": "native2d",
+          "operation": "construction_count",
+          "arguments": [
+            {
+              "name": "family",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "integer construction count",
+          "binding_source": {
+            "path": "core/script_bindings/native2d_cad.py",
+            "line": 1,
+            "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_cad.py",
+              "line": 1,
+              "sha256": "7489e8c3fb0644a17c7ba065455a202618742aa0d634b20541a9443b520ab33e"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

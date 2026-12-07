@@ -20,7 +20,7 @@ proc ::GX::_datasetPreviewProviderDescriptor {id} {
     set profile [descriptorValue $data preview_provider profile native]
     if {$profile ni {native presentation}} {error {Unsupported Preview provider profile}}
     set allowed [linsert $::GX::PreviewProvider::descriptorKeys 0 profile]
-    if {$profile eq {presentation}} {set allowed {profile runtime api_version dataset_contracts gui_public_api}}
+    if {$profile eq {presentation}} {set allowed {profile runtime api_version dataset_contracts gui_public_api early_source_gui}}
     set allowed [concat $allowed $::GX::PreviewProvider::matchKeys gui_api_version]
     set prefix preview_provider.
     foreach key [dict keys $data ${prefix}*] {
@@ -30,6 +30,10 @@ proc ::GX::_datasetPreviewProviderDescriptor {id} {
     set guiVersion [descriptorValue $data preview_provider gui_api_version 0]
     if {$guiVersion ni {0 1}} {error {Unsupported optional Preview GUI API version}}
     dict set out gui_api_version $guiVersion
+    set early [descriptorValue $data preview_provider early_source_gui 0]
+    if {$early ni {0 1} || ($early && ($profile ne {presentation} || $guiVersion!=1 ||
+        [descriptorValue $data preview_provider runtime {}] ne {}))} {error {Early Source Preview requires an ordinary presentation GUI}}
+    dict set out early_source_gui $early
     dict set out view_role [descriptorValue $data preview_provider view_role [expr {$profile eq {native} ? {primary} : {complementary}}]]
     if {[dict get $out view_role] ni {primary complementary}} {error {Invalid Preview view role}}
     foreach key [lrange $::GX::PreviewProvider::matchKeys 1 end] {
@@ -293,7 +297,7 @@ proc ::GX::datasetPreviewSelection {id {successful *}} {
         if {$successful eq {*} || $candidate in $successful} {set winner $candidate;set reason {One metadata-compatible specialized component}}
     }
     if {[llength $preferred]>1} {set reason {Equally suitable Preview alternatives; choose explicitly}}
-    set resolution [contractVisualizerResolve [datasetField $id contract [datasetField $id kind {}]] preview $id]
+    set resolution [_contractVisualizerPreviewChoice [datasetField $id contract [datasetField $id kind {}]] $id]
     if {[dict get $resolution status] eq {selected}} {
         set candidate [dict get $resolution module_id]
         if {$successful eq {*} || $candidate in $successful} {
@@ -360,7 +364,7 @@ proc ::GX::_datasetPreviewProviderCanonicalIdentity {id} {
     foreach field {contract producer_module source_module producer_version provenance source_dataset_ids} {dict set result $field [datasetField $id $field {}]}
     set linked {}
     foreach source [splitList [dict get $result source_dataset_ids]] {
-        dict set linked $source [expr {$source in [datasetRegistryIds] ? [datasetField $source contract [datasetField $source kind]] : {unavailable}}]
+        dict set linked $source [expr {[datasetField $source id {}] ne {} ? [datasetField $source contract [datasetField $source kind]] : {unavailable}}]
     }
     dict set result source_contracts $linked
     # Public metadata values already belong to the scientific source identity.
@@ -491,35 +495,40 @@ proc ::GX::_datasetPreviewProviderContext {datasetId representation} {
 }
 
 proc ::GX::_datasetPreviewProviderContextCurrent {id context identity} {
-    expr {![catch {interactiveDocumentSessionToken} token] && $token eq [dict get $context token] && ![catch {datasetViewerScientificIdentity $id} actual] && $actual eq $identity && ![catch {_datasetPreviewProviderCanonicalIdentity $id} canonical] && $canonical eq [dict get $context canonical_identity]}
+    expr {![catch {interactiveDocumentSessionToken} token] && $token eq [dict get $context token] && ![catch {datasetPreviewCacheSource $id} actual] && $actual eq $identity && ![catch {_datasetPreviewProviderCanonicalIdentity $id} canonical] && $canonical eq [dict get $context canonical_identity]}
 }
 
 # Extensions contribute data descriptors to the one CORE Preview notebook.
 # Their contract is read-only; existing trusted Module and Dataset owners remain
 # responsible for package code and scientific access. No new loader/registry.
-proc ::GX::datasetPreviewProviderTabs {datasetId {representation {}}} {
+proc ::GX::datasetPreviewProviderTabs {datasetId {representation {}} {sourceOnly 0}} {
     set tabs {};set diagnostics {};set successful {}
     if {$datasetId ni [datasetRegistryIds]} {_datasetPreviewProviderError INVALID_ARGUMENT {Unknown canonical Dataset}}
     if {[dict exists $representation source] && ([catch {datasetPreviewCacheSource $datasetId} current] || $current ne [dict get $representation source])} {
         return [dict create tabs {} diagnostics [list {Previous Preview source changed; render the current Dataset again}] selection [datasetPreviewSelection $datasetId {}]]
     }
     set candidates [datasetPreviewProviders $datasetId]
-    set contract [datasetField $datasetId contract [datasetField $datasetId kind {}]]
-    set resolution [contractVisualizerResolve $contract preview $datasetId]
     set roleModules {}
-    foreach role [contractVisualizerCandidates $contract preview $datasetId] {lappend roleModules [dict get $role module_id]}
+    if {!$sourceOnly} {
+        set contract [datasetField $datasetId contract [datasetField $datasetId kind {}]]
+        set resolution [_contractVisualizerPreviewChoice $contract $datasetId]
+        foreach role [contractVisualizerCandidates $contract preview $datasetId] {lappend roleModules [dict get $role module_id]}
+        set diagnostics [dict get $resolution diagnostics]
+    }
     set filtered {}
     foreach candidate $candidates {
         set module [dict get $candidate component_id]
+        if {$sourceOnly && [descriptorValue [moduleField $module dict {}] preview_provider early_source_gui 0] ne {1}} continue
         if {$module in $roleModules && ([dict get $resolution status] ne {selected} || $module ne [dict get $resolution module_id])} continue
         lappend filtered $candidate
     }
     set candidates $filtered
-    foreach reason [dict get $resolution diagnostics] {lappend diagnostics $reason}
-    if {![llength $candidates]} {return [dict create tabs {} diagnostics $diagnostics selection [datasetPreviewSelection $datasetId]]}
+    if {![llength $candidates]} {
+        return [dict create tabs {} diagnostics $diagnostics selection [expr {$sourceOnly ? {} : [datasetPreviewSelection $datasetId]}]]
+    }
     if {[catch {
         set context [_datasetPreviewProviderContext $datasetId $representation]
-        set identity [datasetViewerScientificIdentity $datasetId]
+        set identity [datasetPreviewCacheSource $datasetId]
     } message]} {return [dict create tabs {} diagnostics [list "Dataset Preview: $message"]]}
     set previewDir {}
     if {[dict exists $representation key] && [regexp {^[a-f0-9]{64}$} [dict get $representation key]]} {
@@ -556,6 +565,7 @@ proc ::GX::datasetPreviewProviderTabs {datasetId {representation {}}} {
             if {[dict keys $response] ne {tabs} || [llength [dict get $response tabs]]>32} {error {Preview response requires at most32 tab descriptors}}
             set contribution {};set ids {}
             foreach tab [dict get $response tabs] {
+                if {$sourceOnly && [dict get $tab kind] ne {gui}} continue
                 if {[dict exists $tab kind] && [dict get $tab kind] eq {gui} && [dict get $declaration gui_api_version]!=1} {error {GUI panes require preview_provider.gui_api_version=1}}
                 if {[dict exists $tab kind] && [dict get $tab kind] eq {native} && (![dict get $context availability native_model] || [dict get $context core_specialized] || ([dict get $info profile] eq {native} && !$preparedNative))} continue
                 if {[dict exists $tab kind] && [dict get $tab kind] eq {table}} {
@@ -585,5 +595,5 @@ proc ::GX::datasetPreviewProviderTabs {datasetId {representation {}}} {
             return [dict create tabs {} diagnostics [concat $diagnostics [list "$id: Dataset or Session changed; refresh Preview"]]]
         }
     }
-    return [dict create tabs $tabs diagnostics $diagnostics selection [datasetPreviewSelection $datasetId $successful]]
+    return [dict create tabs $tabs diagnostics $diagnostics selection [expr {$sourceOnly ? {} : [datasetPreviewSelection $datasetId $successful]}]]
 }

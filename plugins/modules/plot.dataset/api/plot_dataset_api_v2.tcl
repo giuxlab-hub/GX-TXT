@@ -1,3 +1,4 @@
+# Script Bridge exact newSpec value policy: plot_dataset_api_v2.script_bridge_policy.json; original owner bodies unchanged.
 # GX-TXT plot.dataset public Plot Specification API v2
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -25,7 +26,7 @@ proc ::GX::PlotDatasetAPIv2::_error {message} {
 
 proc ::GX::PlotDatasetAPIv2::_here {} { variable apiDir; return $apiDir }
 
-proc ::GX::PlotDatasetAPIv2::_requireFramework {} {
+proc ::GX::PlotDatasetAPIv2::_requireFramework {{requireCurrentRegistry 0}} {
     foreach cmd {
         ::GX::moduleField ::GX::moduleGraphIds ::GX::moduleGraphField
         ::GX::datasetField ::GX::datasetVariableById ::GX::datasetVariableSchema
@@ -40,7 +41,13 @@ proc ::GX::PlotDatasetAPIv2::_requireFramework {} {
     }
     ::GX::PlotDatasetAPIv1::apiInfo
     if {$::GX::currentSession ne "" && [file isdirectory $::GX::currentSession]} {
-        catch {::GX::loadDatasetRegistry $::GX::currentSession}
+        set session $::GX::currentSession
+        if {$requireCurrentRegistry} {
+            ::GX::loadDatasetRegistry $session
+            if {$::GX::currentSession ne $session} {_error {The Session changed while checking Plot sources. Retry the Plot operation.}}
+        } else {
+            catch {::GX::loadDatasetRegistry $session}
+        }
     }
 }
 
@@ -272,10 +279,8 @@ proc ::GX::PlotDatasetAPIv2::_validateAxis {axis where} {
         set v [string tolower [string trim [dict get $axis direction]]]
         if {$v ni {auto normal reverse}} {_error "$where direction must be auto, normal or reverse"}
     }
-    foreach f {major_step minor_grid} {
-        if {[dict exists $axis $f] && ![string match "*axis x" $where]} {
-            _error "$where $f is supported only for X"
-        }
+    if {[dict exists $axis minor_grid] && ![string match "*axis x" $where]} {
+        _error "$where minor_grid is supported only for X"
     }
     if {[dict exists $axis major_step]} {
         set v [string trim [dict get $axis major_step]]
@@ -514,6 +519,9 @@ proc ::GX::PlotDatasetAPIv2::_validateGridSpec {spec} {
         dict for {key value} $config {
             if {$key ni $allowed} {_error "unknown 3D graph config '$key'"}
             if {[regexp {[\r\n]} $value]} {_error "3D graph config must be single-line"}
+            if {$key in {line_width marker_size contour_levels}} {
+                ::GX::plotVariantGraphicsValidateValue $key [string tolower [string trim $value]]
+            }
         }
         if {[dict exists $config plot_type] && [dict get $config plot_type] ni {line3 scatter3 surface mesh contour3 trisurf heatmap}} {
             _error "unsupported 3D plot_type"
@@ -523,24 +531,119 @@ proc ::GX::PlotDatasetAPIv2::_validateGridSpec {spec} {
     return $spec
 }
 
+# Renderer admission is presentation policy, independent of Graph Series data.
+# v4 scopes its initial mutation before its owner marker is installed.
+proc ::GX::PlotDatasetAPIv2::_nativeSpecMutation {command} {
+    variable nativeMutationDepth
+    if {![info exists nativeMutationDepth]} {set nativeMutationDepth 0}
+    incr nativeMutationDepth
+    try {uplevel 1 $command} finally {incr nativeMutationDepth -1}
+}
+proc ::GX::PlotDatasetAPIv2::_nativeAxisOwner {ref} {
+    variable nativeMutationDepth
+    if {[info exists nativeMutationDepth] && $nativeMutationDepth>0} {return 1}
+    if {$ref eq {}} {return 0}
+    set metadata [::GX::graphMetadataRead [dict create kind provider module_id plot.dataset graph_id [dict get $ref graph_id] variant_id [dict get $ref variant_id]]]
+    expr {[dict exists $metadata renderer_owner] && [dict get $metadata renderer_owner] eq {PLOT_DATASET_API_v4} && [dict exists $metadata renderer_owner_api_version] && [dict get $metadata renderer_owner_api_version]==1}
+}
+proc ::GX::PlotDatasetAPIv2::_legacyAxisAdmission {ref series} {
+    if {[_nativeAxisOwner $ref]} {return}
+    set left 0;set right 0
+    foreach item $series {
+        if {[dict exists $item enabled] && ![_bool [dict get $item enabled] enabled]} continue
+        set axis [expr {[dict exists $item axis]?[dict get $item axis]:{left}}]
+        if {$axis eq {left}} {incr left} elseif {$axis eq {right}} {incr right}
+    }
+    if {$right && !$left} {_error {The historical Octave renderer requires at least one enabled Left-axis series while Right-axis series remain enabled. Keep or enable a Left series, or disable the Right series first. Native Plot v4 supports Right-only plots.}}
+}
+proc ::GX::PlotDatasetAPIv2::_legacySpecAdmission {ref spec} {
+    if {[dict exists $spec graph_type] && [dict get $spec graph_type] eq {cartesian_3d}} {return}
+    set series {};foreach panel [dict get $spec panels] {lappend series {*}[dict get $panel series]}
+    _legacyAxisAdmission $ref $series
+}
+proc ::GX::PlotDatasetAPIv2::_legacySeriesAdmission {ref sid fields {remove 0}} {
+    if {[dict get $ref graph_id] ni {plot.dataset.xy plot.dataset.xy_region} || [_nativeAxisOwner $ref]} {return}
+    set proposed {};set found 0
+    foreach id [::GX::graphSeriesIds plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]] {
+        if {$id eq $sid} {set found 1;if {!$remove} {lappend proposed $fields}} else {lappend proposed [::GX::graphSeriesSnapshot plot.dataset [dict get $ref graph_id] $id [dict get $ref variant_id]]}
+    }
+    if {!$found && !$remove} {lappend proposed $fields}
+    _legacyAxisAdmission $ref $proposed
+}
+# Derive the scientific source from Graph Series or the existing graph bindings.
+proc ::GX::PlotDatasetAPIv2::_deriveGridSpec {ref} {
+    variable schemaId
+    if {[dict get $ref graph_id] ne {plot.dataset.xyz}} {_error {cartesian_3d requires plot.dataset.xyz}}
+    set record [::GX::PlotDatasetAPIv1::readPlot $ref]
+    set spec [dict create schema $schemaId graph_type cartesian_3d graph_id plot.dataset.xyz config [dict get $record config] title [dict get $record config title]]
+    set series [dict get $record series]
+    if {[::GX::graphSeriesHasZ $series]} {
+        set active {}
+        foreach item $series {
+            if {![dict get $item enabled]} continue
+            if {![::GX::graphSeriesHasZ [list $item]]} {_error "Assign a Z variable to series '[dict get $item series_id]' or disable it"}
+            set definition {}
+            foreach key {series_id dataset_id x_variable_id y_variable_id z_variable_id family_variable_id ordering_variable_id label row_filters source_row_ordinals} {
+                if {[dict exists $item $key]} {dict set definition $key [dict get $item $key]}
+            }
+            lappend active $definition
+        }
+        if {![llength $active]} {_error {No enabled 3D series}}
+        foreach key {dataset_id x_variable_id y_variable_id z_variable_id} {
+            dict set spec $key [dict get [lindex $active 0] $key]
+        }
+        dict set spec xyz_series $active
+        _validateGridSpec $spec
+        return $spec
+    }
+    set variant [dict get $ref variant_id]
+    foreach role {x y z family color} {
+        set binding {}
+        if {$variant eq {}} {
+            set token [::GX::moduleRuntimeBinding plot.dataset $role {}]
+            if {$token ni {{} none auto}} {
+                lassign [::GX::moduleBindingSourceParts plot.dataset $token] source dataset value
+                set variable [::GX::datasetVariableResolve $dataset $value]
+                if {![dict get $variable enabled]} {_error "3D Plot $role binding is Use=no"}
+                set binding [dict create dataset_id $dataset variable_id [dict get $variable variable_id]]
+            }
+        } else {
+            set binding [::GX::plotVariantResolvedBinding plot.dataset plot.dataset.xyz $variant $role]
+        }
+        if {$binding eq {}} {if {$role in {x y z}} {_error "3D Plot is missing $role binding"};continue}
+        set dataset [dict get $binding dataset_id]
+        if {[dict exists $spec dataset_id] && [dict get $spec dataset_id] ne $dataset} {_error {XYZ axes must share their canonical Dataset}}
+        dict set spec dataset_id $dataset
+        dict set spec ${role}_variable_id [dict get $binding variable_id]
+    }
+    _validateGridSpec $spec
+    return $spec
+}
 proc ::GX::PlotDatasetAPIv2::_applyGridSpec {ref spec} {
     if {[dict get $ref graph_id] ne "plot.dataset.xyz" || [dict get $ref variant_id] eq ""} {
         _error "cartesian_3d requires a persistent plot.dataset.xyz variant"
     }
     set variant [dict get $ref variant_id]
     set dataset [dict get $spec dataset_id]
-    foreach {role key} {x x_variable_id y y_variable_id z z_variable_id family family_variable_id color color_variable_id} {
-        set variable [expr {[dict exists $spec $key] ? [string trim [dict get $spec $key]] : ""}]
-        if {$variable eq ""} {::GX::plotVariantBindingSet plot.dataset plot.dataset.xyz $variant $role "" ""} else {
-            ::GX::plotVariantBindingSet plot.dataset plot.dataset.xyz $variant $role $dataset $variable
+    # Graph Series owns XYZ bindings for these plots. Saving presentation
+    # must not overwrite the retained fallback bindings.
+    if {![dict exists $spec xyz_series]} {
+        foreach role {x y z family color} {
+            set key ${role}_variable_id
+            set variable [expr {[dict exists $spec $key] ? [string trim [dict get $spec $key]] : ""}]
+            if {$variable eq ""} {::GX::plotVariantBindingSet plot.dataset plot.dataset.xyz $variant $role "" ""} else {
+                ::GX::plotVariantBindingSet plot.dataset plot.dataset.xyz $variant $role $dataset $variable
+            }
         }
     }
-    if {[dict exists $spec title]} {::GX::plotVariantConfigSet plot.dataset plot.dataset.xyz $variant title [dict get $spec title]}
     if {[dict exists $spec config]} {
         dict for {key value} [dict get $spec config] {
             ::GX::plotVariantConfigSet plot.dataset plot.dataset.xyz $variant $key $value
         }
     }
+    # The explicit PlotSpec title is the declarative value, including when a
+    # caller modifies only that field on a loaded canonical specification.
+    if {[dict exists $spec title]} {::GX::plotVariantConfigSet plot.dataset plot.dataset.xyz $variant title [dict get $spec title]}
     return [::GX::PlotDatasetAPIv1::readPlot $ref]
 }
 
@@ -657,10 +760,7 @@ proc ::GX::PlotDatasetAPIv2::_normalizePlotRef {plotRef} {
 proc ::GX::PlotDatasetAPIv2::_specPath {plotRef} {
     set ref [_normalizePlotRef $plotRef]
     if {$::GX::currentSession eq "" || ![file isdirectory $::GX::currentSession]} {_error "no open GX-TXT session"}
-    set gid [string map {. _ / _ \\ _} [dict get $ref graph_id]]
-    set vid [dict get $ref variant_id]; if {$vid eq ""} {set vid base}
-    set dir [file join $::GX::currentSession metadata plot.dataset plotspec_v2]
-    return [file join $dir "${gid}--${vid}.ini"]
+    return [file join $::GX::currentSession [::GX::_plotDatasetSpecRelativePath [dict get $ref graph_id] [dict get $ref variant_id]]]
 }
 
 proc ::GX::PlotDatasetAPIv2::_writeOpt {fd key dictValue field} {
@@ -691,14 +791,34 @@ proc ::GX::PlotDatasetAPIv2::_readOpt {d section prefix field outVar} {
 }
 
 
+# Configuration-title edits and the canonical 2D specification share one title.
+# Called by the original Variant owner before committing its config value.
+proc ::GX::PlotDatasetAPIv2::_titleFromConfig {graphId variantId title} {
+    if {$graphId eq {plot.dataset.xyz}} {return}
+    set ref [::GX::PlotDatasetAPIv1::openPlot $graphId $variantId]
+    if {![file isfile [_specPath $ref]]} {return}
+    set spec [loadSpec $ref 0]
+    if {[string trim $title] in {{} auto inherit}} {dict unset spec title} else {dict set spec title $title}
+    saveSpec $ref $spec
+}
 proc ::GX::PlotDatasetAPIv2::saveSpec {plotRef spec} {
     variable schemaId; variable styleFields; variable axisFields; variable errorFields
     _requireFramework; validateSpec $spec
+    if {[dict exists $spec graph_type] && [dict get $spec graph_type] eq {cartesian_3d}} {
+        set ref [_normalizePlotRef $plotRef]
+        ::GX::_plotVariantRequireManifestSave [list plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]]
+        if {[dict get $spec graph_id] ne [dict get $ref graph_id]} {_error {PlotSpec graph_id does not match plot reference}}
+        _applyGridSpec $ref $spec
+        ::GX::sessionPersistenceCommit
+        return [file normalize [file join $::GX::currentSession metadata manifest.ini]]
+    }
     # Persist one declared shared map. Keep automatic unit omission intact;
     # rendering resolves its actual common source unit without writing it back.
     if {[dict get $spec graph_id] ne {plot.dataset.xyz} && [dict exists [_sharedXAxisCheck [dict get $spec panels]] tick_positions]} {set spec [_sharedXAxisProject $spec 0]}
     set ref [_normalizePlotRef $plotRef]
+    ::GX::_plotVariantRequireManifestSave [list plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]]
     if {[dict get $spec graph_id] ne [dict get $ref graph_id]} {_error "PlotSpec graph_id does not match plot reference"}
+    _legacySpecAdmission $ref $spec
     set path [_specPath $ref]; file mkdir [file dirname $path]
     set tmp "${path}.tmp.[pid].[clock clicks]"
     set fd [open $tmp w]; fconfigure $fd -encoding utf-8 -translation lf
@@ -740,7 +860,7 @@ proc ::GX::PlotDatasetAPIv2::saveSpec {plotRef spec} {
             set i 0
             foreach s $series {
                 incr i; set sec "$psec.series.$i"; puts $fd "\n\[$sec\]"
-                foreach f {id dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id family_label_prefix source_row_ordinals source_row_continuity axis label enabled kind order step_mode bar_width bar_baseline histogram_bins histogram_normalization box_whisker_iqr box_show_outliers} {
+                foreach f {id dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id family_label_prefix row_filters source_row_ordinals source_row_continuity axis label enabled kind order step_mode bar_width bar_baseline histogram_bins histogram_normalization box_whisker_iqr box_show_outliers} {
                     if {[dict exists $s $f]} {::GX::putKV $fd $f [dict get $s $f]}
                 }
                 set st [expr {[dict exists $s style] ? [dict get $s style] : [dict create]}]
@@ -862,11 +982,13 @@ proc ::GX::PlotDatasetAPIv2::_reconcilePersistedSpec {ref spec} {
     foreach item $generic {dict set byId [dict get $item series_id] $item}
 
     set changed 0
+    set hasSource 0
     set seen [dict create]
     set panels {}
     foreach panel [dict get $spec panels] {
         set kept {}
         foreach series [dict get $panel series] {
+            if {[dict exists $series dataset_id] && [dict get $series dataset_id] ne {}} {set hasSource 1}
             if {[_seriesScientificStale $series]} {set changed 1; continue}
             set sid [dict get $series id]
             # Graph Series owns scientific identity. PlotSpec owns presentation
@@ -905,6 +1027,9 @@ proc ::GX::PlotDatasetAPIv2::_reconcilePersistedSpec {ref spec} {
 
     set total 0
     foreach panel $panels {incr total [llength [dict get $panel series]]}
+    if {$hasSource && ($total == 0 || $changed)} {
+        ::GX::_graphSeriesRequireRegistryForRetirement $::GX::currentSession
+    }
     if {$total == 0} {
         removeSpec $ref
         _removeDeadPlotArtifacts $ref
@@ -917,8 +1042,11 @@ proc ::GX::PlotDatasetAPIv2::_reconcilePersistedSpec {ref spec} {
 
 proc ::GX::PlotDatasetAPIv2::loadSpec {plotRef {deriveIfMissing 1}} {
     variable schemaId; variable styleFields; variable axisFields; variable errorFields
-    _requireFramework
+    # Reconciliation can remove a stale saved Plot. An unavailable Registry
+    # supplies no evidence that its Dataset or Variables were removed.
+    _requireFramework 1
     set ref [_normalizePlotRef $plotRef]; set path [_specPath $ref]
+    if {[dict get $ref graph_id] eq {plot.dataset.xyz}} {return [_deriveGridSpec $ref]}
     if {![file isfile $path]} {
         if {!$deriveIfMissing} {_error "no PlotSpec v2 is persisted for this plot"}
         return [deriveSpec $ref]
@@ -951,7 +1079,7 @@ proc ::GX::PlotDatasetAPIv2::loadSpec {plotRef {deriveIfMissing 1}} {
         set n [::GX::descriptorValue $d $psec series_count 0]
         for {set i 1} {$i <= $n} {incr i} {
             set sec "$psec.series.$i"; set s [dict create]
-            foreach f {id dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id family_label_prefix source_row_ordinals source_row_continuity axis label enabled kind order step_mode bar_width bar_baseline histogram_bins histogram_normalization box_whisker_iqr box_show_outliers} {
+            foreach f {id dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id family_label_prefix row_filters source_row_ordinals source_row_continuity axis label enabled kind order step_mode bar_width bar_baseline histogram_bins histogram_normalization box_whisker_iqr box_show_outliers} {
                 set marker [::GX::descriptorValue $d $sec $f "__PLOT_DATASET_MISSING__"]
                 if {$marker ne "__PLOT_DATASET_MISSING__"} {dict set s $f $marker}
             }
@@ -1003,13 +1131,13 @@ proc ::GX::PlotDatasetAPIv2::reconcilePersistentPlots {} {
 proc ::GX::PlotDatasetAPIv2::deriveSpec {plotRef} {
     variable schemaId
     set ref [_normalizePlotRef $plotRef]
+    if {[dict get $ref graph_id] eq {plot.dataset.xyz}} {return [_deriveGridSpec $ref]}
     set r [::GX::PlotDatasetAPIv1::readPlot $ref]
     set p [dict create id main axes [dict create] series {} annotations {}]
     foreach s [dict get $r series] {
-        set d [dict create id [dict get $s series_id] dataset_id [dict get $s dataset_id] x_variable_id [dict get $s x_variable_id] \
-            y_variable_id [dict get $s y_variable_id] axis [dict get $s axis] label [dict get $s label] enabled [dict get $s enabled] \
-            order [dict get $s order] kind auto]
-        dict lappend p series $d
+        # CORE Graph Series owns every scientific filter/order/row binding,
+        # including concrete members created by the standard family editor.
+        dict lappend p series [_seriesFromGeneric $s [dict create kind auto]]
     }
     set title [expr {[dict exists $r config title] ? [dict get $r config title] : "auto"}]
     return [dict create schema $schemaId graph_type cartesian_2d graph_id [dict get $ref graph_id] title $title multi_panel 0 \
@@ -1017,7 +1145,9 @@ proc ::GX::PlotDatasetAPIv2::deriveSpec {plotRef} {
 }
 
 proc ::GX::PlotDatasetAPIv2::removeSpec {plotRef} {
-    set p [_specPath [_normalizePlotRef $plotRef]]
+    set ref [_normalizePlotRef $plotRef]
+    ::GX::_plotVariantRequireManifestSave [list plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]]
+    set p [_specPath $ref]
     if {[file exists $p]} {file delete -force -- $p; return 1}
     return 0
 }
@@ -1028,9 +1158,15 @@ proc ::GX::PlotDatasetAPIv2::applySpec {plotRef spec} {
     set ref [_normalizePlotRef $plotRef]
     if {[dict get $spec graph_id] ne [dict get $ref graph_id]} {_error "PlotSpec graph_id does not match plot reference"}
     if {[dict get $spec graph_type] eq "cartesian_3d"} {return [_applyGridSpec $ref $spec]}
+    _legacySpecAdmission $ref $spec
     set desired {}
     set graphId [dict get $ref graph_id]
     set variantId [dict get $ref variant_id]
+    # Synchronize title while the previous complete PlotSpec is still valid.
+    # Series removal can temporarily leave zero rows before the new comparison
+    # configuration is persisted; title synchronization must not validate that
+    # intermediate state as a standalone scientific PlotSpec.
+    if {[dict exists $spec title]} {::GX::PlotDatasetAPIv1::setTitle $ref [dict get $spec title]}
     set existingIds [::GX::graphSeriesIds plot.dataset $graphId $variantId]
     set existing [dict create]
     foreach id $existingIds {
@@ -1056,18 +1192,23 @@ proc ::GX::PlotDatasetAPIv2::applySpec {plotRef spec} {
     foreach old $existingIds {
         if {[lsearch -exact $desired $old] < 0} {::GX::graphSeriesRemove plot.dataset $graphId $old $variantId}
     }
-    if {[dict exists $spec title]} {::GX::PlotDatasetAPIv1::setTitle $ref [dict get $spec title]}
     saveSpec $ref $spec
     return [readPlot $ref]
 }
 proc ::GX::PlotDatasetAPIv2::createPlotFromSpec {spec {kind base} {sourceVariant ""}} {
     validateSpec $spec
+    _legacySpecAdmission {} $spec
     if {[dict get $spec graph_type] eq "cartesian_3d" && $kind ne "variant"} {_error "3D PlotSpec requires a persistent variant"}
     set ref [::GX::PlotDatasetAPIv1::createPlot [dict get $spec graph_id] $kind $sourceVariant]
-    if {$kind eq "variant" && $sourceVariant eq ""} {
-        ::GX::plotVariantResetInheritedDataView plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]
+    try {
+        if {$kind eq "variant" && $sourceVariant eq ""} {
+            ::GX::plotVariantResetInheritedDataView plot.dataset [dict get $ref graph_id] [dict get $ref variant_id]
+        }
+        applySpec $ref $spec
+    } on error {message options} {
+        if {$kind eq "variant"} {dict set options -gxtxt-created-plot $ref}
+        return -options $options $message
     }
-    applySpec $ref $spec
     return $ref
 }
 
@@ -1150,6 +1291,13 @@ proc ::GX::PlotDatasetAPIv2::_seriesFromGeneric {generic presentation} {
         if {[dict exists $generic $key] && [dict get $generic $key] ne ""} {dict set s $key [dict get $generic $key]}
     }
     dict for {key value} $presentation { dict set s $key $value }
+    # A committed CORE family role is scientific identity, not a stale
+    # provider-side presentation override. Legacy PlotSpec-only grouping is
+    # retained when the generic record has no family role.
+    if {[dict exists $generic family_variable_id] && [dict get $generic family_variable_id] ne {}} {
+        dict set s family_variable_id [dict get $generic family_variable_id]
+    }
+
     return $s
 }
 
@@ -1307,6 +1455,7 @@ proc ::GX::PlotDatasetAPIv2::_seriesExtensionValidate {context} {
     set panelId ""
     if {[dict exists $fields __panel_id]} {set panelId [dict get $fields __panel_id]; dict unset fields __panel_id}
     set presentation [_validatedPresentationForGeneric $generic $fields]
+    _legacySeriesAdmission [_seriesExtensionPlotRef $context] [dict get $context series_id] $generic
     return [dict create presentation $presentation panel_id $panelId]
 }
 
@@ -1568,6 +1717,7 @@ proc ::GX::PlotDatasetAPIv2::panelIdsForArtifact {path} {
 
 proc ::GX::PlotDatasetAPIv2::panelIds {plotRef} {
     set spec [loadSpec [_normalizePlotRef $plotRef] 1]
+    if {[dict get $spec graph_type] eq {cartesian_3d}} {return {}}
     set out {}
     foreach p [dict get $spec panels] {lappend out [dict get $p id]}
     return $out

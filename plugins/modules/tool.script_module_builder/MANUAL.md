@@ -122,3 +122,50 @@ The module ID must be `example.policy` for that preparation file root. Register 
 Runnable examples `examples/experiment_duplication_policy/policy_python.json` and `policy_octave.json` wrap `policy_author.py` and `.m`. Build with `python3 tools/gxtxt_module_builder.py build examples/experiment_duplication_policy/policy_python.json /tmp/new-policy-packages`; install the resulting ZIP normally, enable, choose a fresh primary Dataset and Run. They discover capabilities, inspect supported/absent policy, validate safe and unsafe flat descriptors and read the preparation receipt through actual `gxtxt_api_call`. Both also read canonical Dataset metadata and produce an ordinary output report. Use a new output directory for each immutable package build. `minimal_python.json`/`minimal_octave.json` demonstrate copying no settings; safe projects copy only reviewed gain. Neither source injects duplication logic.
 
 Builder requires the policy v1 capability and Python's standard tkinter/Tcl runtime (headless validation creates no Tk window). Execution validation discovers the required capability; package descriptors declare compatibility bounds.
+
+### Prepared source revisions for generated Analysis modules
+
+An ordinary source row in a Builder project may set the JSON boolean
+`"require_source_revision": true`. The Builder emits the existing Standard
+Analysis Source Map flag on that source; the default is false and legacy
+projects are unchanged. This option is an execution setting, not a new
+source-declaration grammar. The GUI Add Source form also exposes it, and
+existing rows can be edited in the project JSON. Where the source declaration
+is reconciled, an unchanged source identity retains its project opt-in.
+The framework prepares the opaque revision under the existing Dataset
+authority. The Python context exposes it as `context["inputs"][alias]["revision"]`
+when present. Include that value, unchanged, in the existing Publication API
+v2 `expected_source_revisions` map for each output's actual source Datasets.
+Missing revisions must not be manufactured. This flag neither creates new
+mutation authority nor replaces commit-time validation.
+
+### Contextual Standard Analysis configuration
+
+Builder JSON may declare `"config_presentation": "contextual_v1"` and
+`"active_when"` on individual field or repeatable-table column objects.
+The generated module.ini uses the existing Standard Module API contextual
+presentation; the CORE owns layout, choice validation, applicability and
+runtime filtering. Conditions use choice-controller predicates, for example
+`operation:waveform_windows`. AND terms are separated by semicolons,
+OR alternatives by vertical bars. Use commas for alternative choice values.
+Inactive tables keep their saved rows without binding or validating them
+for an unrelated runtime operation. Conditional columns enable the existing
+dynamic-column refresh. Inactive scalar values can remain serialized: the
+script must use only fields relevant to its selected operation. Legacy
+projects without this opt-in retain their layout. Edit these options in
+the Project JSON editor. See MODULE_API_v1.md for the authoritative rules.
+
+### Guided contextual controls
+
+With `config_presentation=contextual_v1`, string fields may specify
+`ui_picker=single|ordered|source` and an explicit `ui_source_role` for a
+Variable picker. The existing native picker presents canonical Variable
+labels, IDs, dtypes and units. `ui_heading` and `ui_help` add section
+captions and tooltips.
+
+A choice field may declare `ui_groups`, a list of objects with id, label
+and values (a list of stable choice IDs), and `ui_values`, a mapping of
+choice IDs to optional label and help strings. The builder emits the
+existing contextual Standard Module descriptor sections. CORE validates
+complete, unique group membership and retains stable runtime IDs; no
+duplicate widget, runtime registry or scientific operation is introduced.

@@ -281,19 +281,75 @@ proc ::GX::DigitizerFamilyPreview::_groups {context schema {yieldPages 0}} {
 }
 # CORE-retained native model consumer. No canonical source rows are scanned
 # by the plugin on this path, including after Session/Preview reopen.
-proc ::GX::DigitizerFamilyPreview::_cachedCurvesReady {host response} {
+proc ::GX::DigitizerFamilyPreview::_cachedCurvesCurrent {host generation} {
+    variable pending
+    expr {[dict exists $pending $host] &&
+        [dict get $pending $host generation]==$generation}
+}
+proc ::GX::DigitizerFamilyPreview::_cachedCurvesFailed {host generation message} {
+    if {![_cachedCurvesCurrent $host $generation]} return
+    _stopPending $host
+    catch {::GX::datasetPreviewGuiControlSet $host notice $message}
+}
+proc ::GX::DigitizerFamilyPreview::_cachedCurvesReady {host generation response} {
+    variable pending
+    if {![_cachedCurvesCurrent $host $generation]} return
     if {[dict get $response status] ne {ready}} {
-        catch {::GX::datasetPreviewGuiControlSet $host notice \
-            "Curve loading failed: [dict get $response message]"}
+        _cachedCurvesFailed $host $generation "Curve loading failed: [dict get $response message]"
         return
     }
-    if {[catch {_displayCachedCurves $host $response} reason]} {
-        catch {::GX::datasetPreviewGuiControlSet $host notice \
-            "Cached scientific display failed: $reason"}
+    if {[catch {
+        set prepared [_prepareCachedCurves $host $response]
+        dict set pending $host prepared $prepared
+        dict set pending $host key [dict get $response key]
+        # Return from the admitted module callback before scheduling another
+        # source-checked delivery. Never yield with CORE's module scope active.
+        dict set pending $host after_id [after 0 [list ::GX::DigitizerFamilyPreview::_cachedCurvesMountRequest $host $generation]]
+    } reason]} {
+        _cachedCurvesFailed $host $generation "Cached scientific display failed: $reason"
+    }
+}
+proc ::GX::DigitizerFamilyPreview::_cachedCurvesMountRequest {host generation} {
+    variable pending
+    if {![_cachedCurvesCurrent $host $generation]} return
+    dict unset pending $host after_id
+    # This deferred entry only schedules the public host operation. The host
+    # re-enters the admitted module scope for the actual mounting callback.
+    if {[catch {
+        set response [::GX::datasetPreviewGuiCachedCurvesRequest $host [list ::GX::DigitizerFamilyPreview::_cachedCurvesMountReady $host $generation]]
+        if {[_cachedCurvesCurrent $host $generation]} {
+            dict set pending $host ticket [dict get $response ticket]
+        }
+    } reason]} {
+        _cachedCurvesFailed $host $generation "Cached scientific display failed: $reason"
+    }
+}
+proc ::GX::DigitizerFamilyPreview::_cachedCurvesMountReady {host generation response} {
+    variable pending
+    if {![_cachedCurvesCurrent $host $generation]} return
+    if {[dict get $response status] ne {ready}} {
+        _cachedCurvesFailed $host $generation "Curve loading failed: [dict get $response message]"
+        return
+    }
+    if {[catch {
+        set task [dict get $pending $host]
+        set prepared [dict get $task prepared]
+        set context [::GX::datasetPreviewGuiContext $host]
+        if {[dict get $response key] ne [dict get $task key] ||
+            [dict get $response dataset_id] ne [dict get $context dataset_id] ||
+            [dict get $prepared context] ne $context} {
+            error {Source, Session or Preview settings changed before Plot mounting}
+        }
+        _mountCachedCurves $host $prepared $response
+        if {[_cachedCurvesCurrent $host $generation]} {dict unset pending $host}
+    } reason]} {
+        _cachedCurvesFailed $host $generation "Cached scientific display failed: $reason"
     }
 }
 proc ::GX::DigitizerFamilyPreview::_displayCachedCurves {host receipt} {
-    variable state
+    return [_mountCachedCurves $host [_prepareCachedCurves $host $receipt] $receipt]
+}
+proc ::GX::DigitizerFamilyPreview::_prepareCachedCurves {host receipt} {
     set context [::GX::datasetPreviewGuiContext $host]
     if {[dict get $receipt dataset_id] ne [dict get $context dataset_id]} {
         error {CORE retained model Dataset identity mismatch}
@@ -375,6 +431,15 @@ proc ::GX::DigitizerFamilyPreview::_displayCachedCurves {host receipt} {
     }
     if {![llength $ids]} {error {No current CORE retained curves}}
     dict set model panels $plots
+    return [dict create context $context dataset $dataset model $model ids $ids labels $labels]
+}
+proc ::GX::DigitizerFamilyPreview::_mountCachedCurves {host prepared receipt} {
+    variable state
+    set context [dict get $prepared context]
+    set dataset [dict get $prepared dataset]
+    set model [dict get $prepared model]
+    set ids [dict get $prepared ids]
+    set labels [dict get $prepared labels]
     ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
     set area [::GX::datasetPreviewGuiControlConfigure $host plotarea {}]
     set container [winfo parent $area]
@@ -382,7 +447,8 @@ proc ::GX::DigitizerFamilyPreview::_displayCachedCurves {host receipt} {
     grid columnconfigure $container 0 -weight 1
     set path $area.nativeplot
     set options [dict create prepared_model 1 retain_presentation 1]
-    ::GX::PlotDatasetAPIv4::widgetValidateSources $model $options
+    # Both original Plot widget owners validate the complete prepared source
+    # before mutating their controller. Avoid repeating that same preflight.
     if {[dict exists $state $host plot] &&
         [winfo exists [dict get $state $host plot]]} {
         set path [dict get $state $host plot]
@@ -407,7 +473,16 @@ proc ::GX::DigitizerFamilyPreview::load {host} {
     set context [::GX::datasetPreviewGuiContext $host]
     if {[llength [info commands ::GX::datasetPreviewGuiCachedCurvesRequest]]} {
         ::GX::datasetPreviewGuiControlSet $host notice {Requesting current CORE cached curves asynchronously...}
-        return [::GX::datasetPreviewGuiCachedCurvesRequest $host [list ::GX::DigitizerFamilyPreview::_cachedCurvesReady $host]]
+        set generation [incr pendingSerial]
+        dict set pending $host [dict create generation $generation]
+        if {[catch {
+            set response [::GX::datasetPreviewGuiCachedCurvesRequest $host [list ::GX::DigitizerFamilyPreview::_cachedCurvesReady $host $generation]]
+            dict set pending $host ticket [dict get $response ticket]
+        } reason options]} {
+            _stopPending $host
+            return -options $options $reason
+        }
+        return $response
     }
     if {![info exists ::env(GXTXT_PREVIEW_TEST_LEGACY)]} {
         error {CORE Preview Cache Bridge 022 is missing. No fallback canonical re-read is permitted}
@@ -437,8 +512,11 @@ proc ::GX::DigitizerFamilyPreview::_stopPending {host} {
     set task [dict get $pending $host]
     dict unset pending $host
     if {[dict exists $task after_id]} {after cancel [dict get $task after_id]}
-    set reader [dict get $task reader]
-    if {[llength [info commands $reader]]} {rename $reader {}}
+    if {[dict exists $task ticket]} {catch {::GX::datasetPreviewGuiCacheCancel $host [dict get $task ticket]}}
+    if {[dict exists $task reader]} {
+        set reader [dict get $task reader]
+        if {[llength [info commands $reader]]} {rename $reader {}}
+    }
 }
 proc ::GX::DigitizerFamilyPreview::_advance {host generation progress} {
     variable pending

@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.statistical_analysis/handlers.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "dispatch",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host Viewer lifecycle actions to the actual Statistical Analysis desktop owner. Its form, configuration dialogs and asynchronous completion callbacks require host GUI lifetime; scientific Analysis service calls remain separate.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::dispatch",
+      "owner_signature": "operation scene",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/handlers.tcl",
+        "line": 134,
+        "end_line": 134,
+        "sha256": "459ac9edf9d33bdd796e24b5eae3dc84c829b76c90040e0e401ecb9d79e8350c",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.statistical_analysis/handlers.tcl",
+          "line": 6,
+          "end_line": 28,
+          "sha256": "459ac9edf9d33bdd796e24b5eae3dc84c829b76c90040e0e401ecb9d79e8350c",
+          "body_sha256": "8094e38537d52f1c8d52a10a87e3ed4c9bc0c4a0bd965d138e75233511b328f4",
+          "symbol": "::GX::StatisticalAnalysisViewer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "STATISTICAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.statistical_analysis",
+      "operation": "open",
+      "provider_version": "1.0.1",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the actual Statistical Analysis Viewer with declared design, handler prefixes and live parameter/Dataset controls. Its window/form/History callbacks belong to the GUI event loop rather than worker data.",
+      "owner_symbol": "::GX::StatisticalAnalysisViewer::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.statistical_analysis/handlers.tcl",
+        "line": 6,
+        "end_line": 28,
+        "sha256": "459ac9edf9d33bdd796e24b5eae3dc84c829b76c90040e0e401ecb9d79e8350c",
+        "body_sha256": "8094e38537d52f1c8d52a10a87e3ed4c9bc0c4a0bd965d138e75233511b328f4"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+          "line": 18,
+          "end_line": 18,
+          "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+          "body_sha256": "48fc6a9f8824fb02afbc635160b602330e0246d728787c1809763ed8400c4b26",
+          "symbol": "::GX::StatisticalAnalysisViewer::design"
+        },
+        {
+          "path": "plugins/modules/viewer.statistical_analysis/api/service.tcl",
+          "line": 19,
+          "end_line": 19,
+          "sha256": "9d317aa1a610b82bcfee9787e980acd1f2aea413563b677cdf4118d36dc56274",
+          "body_sha256": "11159fa7edc52867a6b00ef702d9c55ac3ee1d5e79ec62e6aced0862479ac88c",
+          "symbol": "::GX::StatisticalAnalysisViewer::handlers"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

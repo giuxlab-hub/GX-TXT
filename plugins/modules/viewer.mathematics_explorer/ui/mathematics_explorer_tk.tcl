@@ -1,6 +1,15 @@
 # GX-TXT Mathematics Explorer — Tcl/Tk UI; no scientific algorithms or private renderers.
+# Script Bridge operation policy: mathematics_explorer_tk.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
-namespace eval ::GX::MathematicsExplorer {variable ui}
+namespace eval ::GX::MathematicsExplorer {
+    variable ui
+    variable activeWindow .gx_mathematics_explorer
+    variable switching 0
+}
+source [file join [file dirname [info script]] physical_function_graph.tcl]
+source [file join [file dirname [info script]] formal_chart_dialog.tcl]
+source [file join [file dirname [info script]] .. lib function_to_model_v2.tcl]
 
 proc ::GX::MathematicsExplorer::_status {w message} {
     variable ui
@@ -73,8 +82,53 @@ proc ::GX::MathematicsExplorer::_uiChanged {w} {
     set ui($w,changed) 1
     _uiSchedule $w
 }
+proc ::GX::MathematicsExplorer::_uiEntryRemember {w entry} {
+    variable ui
+    if {[winfo exists $entry]} {set ui($w,entry_focus,$entry) [$entry get]}
+}
+proc ::GX::MathematicsExplorer::_uiEntryApply {w entry callback} {
+    _uiEntryRemember $w $entry
+    {*}$callback
+}
+proc ::GX::MathematicsExplorer::_uiEntryFocusOut {w entry callback} {
+    variable ui
+    if {![winfo exists $entry]} {return}
+    # Traversing unchanged fields is presentation, not a model edit. Compare
+    # exact entry text; do not normalize or validate away a genuine edit.
+    if {[info exists ui($w,entry_focus,$entry)] && $ui($w,entry_focus,$entry) eq [$entry get]} {return}
+    _uiEntryApply $w $entry $callback
+}
+# Modifier keys and menu navigation leave the model untouched. Use a separate
+# text snapshot so the numeric-entry focus/validation guard keeps its own state.
+proc ::GX::MathematicsExplorer::_uiRememberKeyText {w entry} {
+    variable ui
+    # A modifier or second key can be pressed before the first key is released.
+    if {![info exists ui($w,key_text,$entry)]} {set ui($w,key_text,$entry) [$entry get]}
+}
+proc ::GX::MathematicsExplorer::_uiApplyKeyText {w entry callback} {
+    variable ui
+    if {![info exists ui($w,key_text,$entry)]} {return}
+    set before $ui($w,key_text,$entry)
+    unset ui($w,key_text,$entry)
+    if {$before ne [$entry get]} {{*}$callback}
+}
+proc ::GX::MathematicsExplorer::_uiBindKeyText {w entry callback} {
+    set remember [list ::GX::MathematicsExplorer::_uiRememberKeyText $w $entry]
+    set apply [list ::GX::MathematicsExplorer::_uiApplyKeyText $w $entry $callback]
+    bind $entry <KeyPress> $remember
+    bind $entry <KeyRelease> $apply
+    bind $entry <FocusOut> +$apply
+}
+proc ::GX::MathematicsExplorer::_uiEntryBind {w entry callback} {
+    bind $entry <FocusIn> [list ::GX::MathematicsExplorer::_uiEntryRemember $w $entry]
+    bind $entry <FocusOut> [list ::GX::MathematicsExplorer::_uiEntryFocusOut $w $entry $callback]
+    # Explicit Return retains its original action and remembers the committed
+    # text, preventing a following FocusOut from submitting it a second time.
+    bind $entry <Return> [list ::GX::MathematicsExplorer::_uiEntryApply $w $entry $callback]
+}
 proc ::GX::MathematicsExplorer::_uiSchedule {w} {
     variable ui
+    if {[info exists ui($w,staging)]} return
     if {[info exists ui($w,pending)] && $ui($w,pending) ne ""} {
         after cancel $ui($w,pending)
     }
@@ -84,7 +138,7 @@ proc ::GX::MathematicsExplorer::_uiSchedule {w} {
 proc ::GX::MathematicsExplorer::_uiSlider {w parameter value} {
     variable ui
     if {![winfo exists $w] || ([info exists ui($w,updating)] && $ui($w,updating))} return
-    set ui($w,$parameter) [format %.4g $value]
+    set ui($w,$parameter) [format %.17g $value]
     _uiChanged $w
 }
 proc ::GX::MathematicsExplorer::_uiPreset {w i} {
@@ -101,6 +155,21 @@ proc ::GX::MathematicsExplorer::_uiExpressionEdited {w i} {
         set ui($w,preset$i) Custom
     }
     _uiChanged $w
+}
+proc ::GX::MathematicsExplorer::_uiApplyPlotView {w state} {
+    variable ui
+    set plot $w.right.plot.native
+    set axes [dict get $state view_axes]
+    if {$axes ne {}} {
+        ::GX::PlotDatasetAPIv4::widgetView $plot restore $axes
+        return
+    }
+    ::GX::PlotDatasetAPIv4::widgetView $plot fit
+    # The first automatic frame may arrive after a Workspace Save. Its fitted
+    # limits establish the default view against which subsequent gestures compare.
+    set receipt [::GX::PlotDatasetAPIv4::widgetDraw $plot]
+    set fitted [_uiWorkspaceComparisonState [dict create view_axes [dict get $receipt axes]]]
+    set ui($w,default_axes) [dict get $fitted view_axes]
 }
 proc ::GX::MathematicsExplorer::_uiPlot {w} {
     variable ui
@@ -121,7 +190,7 @@ proc ::GX::MathematicsExplorer::_uiPlot {w} {
             pack $w.right.plot.native -fill both -expand 1
             bind $w.right.plot.native <Button-1> [list [namespace current]::_uiPick $w %x %y]
         }
-        if {[dict get $state view_axes] ne {}} {::GX::PlotDatasetAPIv4::widgetView $w.right.plot.native restore [dict get $state view_axes]} else {::GX::PlotDatasetAPIv4::widgetView $w.right.plot.native fit}
+        _uiApplyPlotView $w $state
         set ui($w,view_units) [list [dict get $state symbol_units] [dict get $state output_unit]]
         set ui($w,computed) $result
         set ui($w,computed_state) $state
@@ -198,7 +267,7 @@ print('GXTXT_MATH_RESULT:'+base64.b64encode(text.encode('utf-8')).decode('ascii'
         set job [::GX::scriptJobSubmit session:$id {}]
         set ui($w,analysis_job) [dict create job_id [dict get $job id] session_token [sessionToken] \
             document_id $ui($w,doc_id) generation [dict get $document generation] revision [dict get $document revision] source_state [dict remove $state view_axes]]
-        $w.top.cancel configure -state normal
+        $w.top.operations.menu entryconfigure {Cancel calculation} -state normal
         _status $w "Managed mathematical analysis: [dict get $job id]"
         set ui($w,analysis_pending) [after 150 [list [namespace current]::_uiPollAnalysis $w]]
     } message]} {_notify $w $message}
@@ -218,7 +287,7 @@ proc ::GX::MathematicsExplorer::_uiPollAnalysis {w} {
             _status $w "Mathematical analysis: $phase"
             set ui($w,analysis_pending) [after 150 [list [namespace current]::_uiPollAnalysis $w]];return
         }
-        $w.top.cancel configure -state disabled
+        $w.top.operations.menu entryconfigure {Cancel calculation} -state disabled
         if {$phase ne {COMPLETED}} {_status $w "Mathematical analysis $phase; its actual log remains in Jobs";set ui($w,last_analysis) [dict create state $phase job_id [dict get $ticket job_id]];return}
         if {[sessionToken] ne [dict get $ticket session_token]||$ui($w,doc_id) ne [dict get $ticket document_id]||[dict remove [_uiReadState $w] view_axes] ne [dict get $ticket source_state]} {error {Model or Session changed; completed result remains in Jobs and is not adopted}}
         set document [::GX::interactiveDocumentRead $ui($w,doc_id)]
@@ -241,7 +310,7 @@ proc ::GX::MathematicsExplorer::_uiPollAnalysis {w} {
     } message options]
     if {$code==2} {return -options $options $message}
     if {$code} {
-        catch {$w.top.cancel configure -state disabled}
+        catch {$w.top.operations.menu entryconfigure {Cancel calculation} -state disabled}
         _status $w $message
     }
 }
@@ -261,11 +330,24 @@ proc ::GX::MathematicsExplorer::_uiSave {w} {
     variable ui
     if {[catch {
         set state [_uiReadState $w]
-        set receipt [saveWorkspace $state $ui($w,doc_receipt) $ui($w,session_token) $ui($w,workspace_name)]
+        set notebook [::GX::MathematicsAlgebra::notebookValue $w]
+        set properties [::GX::MathematicsAlgebra::workspaceProperties $w $notebook $ui($w,doc_receipt)]
+        set properties [::GX::MathematicsPresentation::withWorkspaceLayout $w $properties $ui($w,doc_receipt)]
+        if {$ui($w,doc_receipt) eq {} && [info exists ui($w,function_origin)]} {
+            set fields [lindex $properties 1]
+            dict set fields mathematics.function_source $ui($w,function_origin)
+            set properties [list object $fields]
+        }
+        set receipt [::GX::MathematicsAlgebra::saveNotebook $state $ui($w,doc_receipt) $ui($w,session_token) $ui($w,workspace_name) $properties $notebook]
+        if {[info exists ui($w,switch_save)]} {set ui($w,switch_save) $receipt}
         set ui($w,doc_id) [dict get $receipt id]
         set ui($w,doc_receipt) $receipt
         set ui($w,saved_state) $state
+        set ui($w,saved_algebra) [::GX::MathematicsAlgebra::authoredEntries $notebook]
+        ::GX::MathematicsPresentation::layoutStatus $w 1
         _status $w "Saved Session document: $ui($w,doc_id)"
+        if {[catch {::GX::MathematicsAlgebra::adoptSavedCarriers $w $receipt} warning]} {_notify $w "Workspace saved. Notebook Resource refresh needs attention: $warning"}
+        if {[dict exists $receipt cleanup_warning]} {_notify $w "Workspace saved. Resource cleanup needs attention: [dict get $receipt cleanup_warning]"}
     } message]} {_notify $w $message; return 0}
     return 1
 }
@@ -298,7 +380,8 @@ proc ::GX::MathematicsExplorer::_uiOpenDialog {w} {
     toplevel $d
     wm title $d {Session Mathematics Documents}
     wm geometry $d 510x340
-    ttk::label $d.info -text {Select a saved Mathematics Explorer document in this Session.} -padding 8
+    set caption [expr {[llength $docs] ? {Select a saved Mathematics Explorer document in this Session.} : {This session has no saved Mathematics documents. Use File → Save model to create the first one.}}]
+    ttk::label $d.info -text $caption -wraplength 470 -padding 8
     pack $d.info -fill x
     listbox $d.list -exportselection 0 -height 12
     pack $d.list -fill both -expand 1 -padx 8
@@ -309,6 +392,7 @@ proc ::GX::MathematicsExplorer::_uiOpenDialog {w} {
         $d.list insert end "$id     [dict get $doc updated_at]"
     }
     ttk::button $d.open -text Open -command [list ::GX::MathematicsExplorer::_uiOpenSelection $w $d]
+    if {![llength $docs]} {$d.open state disabled}
     ttk::button $d.cancel -text Cancel -command [list destroy $d]
     pack $d.cancel $d.open -side right -padx 8 -pady 8
     bind $d.list <Double-1> [list ::GX::MathematicsExplorer::_uiOpenSelection $w $d]
@@ -318,17 +402,10 @@ proc ::GX::MathematicsExplorer::_uiOpenSelection {w d} {
     if {![winfo exists $d]} return
     set index [lindex [$d.list curselection] 0]
     if {$index eq ""} return
-    if {![_uiConfirmDiscard $w]} return
     set id [lindex $ui($w,document_ids) $index]
-    if {[catch {set state [readDocument $id $ui($w,session_token) receipt]} message]} {
-        _notify $w $message; return
+    if {[catch {_switchWindow [dict create document_id $id] {} 1} message]} {
+        _notify $w $message
     }
-    _uiSetState $w $state
-    set ui($w,doc_id) $id
-    set ui($w,doc_receipt) $receipt;set ui($w,workspace_name) [dict get $receipt name]
-    set ui($w,saved_state) $state
-    destroy $d
-    _uiSchedule $w
 }
 proc ::GX::MathematicsExplorer::_uiPublishDialog {w} {
     variable ui
@@ -386,26 +463,128 @@ proc ::GX::MathematicsExplorer::_uiDestroyed {w actual} {
     array unset ui $w,*
 }
 proc ::GX::MathematicsExplorer::open {{context {}}} {
+    return [dict get [_switchWindow $context {}] window]
+}
+proc ::GX::MathematicsExplorer::_switchWindow {context expected {reload 0}} {
     variable ui
+    variable activeWindow
+    variable switching
     package require Tk
     set token [sessionToken]
-    set w .gx_mathematics_explorer
-    if {[dict exists $context workspace_id]} {
-        set requested [dict get $context workspace_id]
-        if {$requested ne {new}} {dict set context document_id $requested}
-        if {[winfo exists $w] && ($requested eq {new} || $ui($w,doc_id) ne $requested)} {
-            if {![_uiConfirmDiscard $w]} {return $w}
-            _uiDispose $w
+    set requested [::GX::datasetPublicationV2DictDefault $context workspace_id \
+        [::GX::datasetPublicationV2DictDefault $context document_id {}]]
+    set copying [dict exists $context function_copy]
+    if {$copying} {
+        if {$requested ne {new} || [llength [dict get $context function_copy]] != 2} {
+            error {An editable Function copy requires a new Mathematics Workspace.}
         }
-    } elseif {[dict exists $context document_id] && [winfo exists $w] && $ui($w,doc_id) ne [dict get $context document_id]} {
-        if {![_uiConfirmDiscard $w]} {return $w}
-        _uiDispose $w
+        lassign [dict get $context function_copy] sourceViewer sourceRead
     }
-    if {[winfo exists $w]} {
-        if {$ui($w,session_token) ne $token} {error "Existing Mathematics Explorer is bound to another Session. Close it first."}
-        raise $w; focus $w; return $w
+    set old {}
+    if {[winfo exists $activeWindow]} {
+        set old $activeWindow
+        if {$ui($old,session_token) ne $token} {error {Existing Mathematics Explorer is bound to another Session. Close it first.}}
+        if {!$reload && ($requested eq {} || $requested eq $ui($old,doc_id))} {
+            raise $old; focus $old; return [dict create accepted 1 window $old]
+        }
     }
+    if {$switching} {error {A Mathematics Workspace transition is already in progress.}}
+    set switching 1
+    try {
+        if {$old ne {}} {::GX::MathematicsAlgebra::workspaceReview $old 1}
+        set state {};set receipt {};set notebook {}
+        if {$copying} {
+            lassign [::GX::FunctionViewer::editableCopySource $sourceViewer $sourceRead] source origin
+            set state [projectFunctionToState2 $source]
+        } elseif {$requested ni {{} new}} {
+            set state [readDocument $requested $token receipt]
+            set notebook [::GX::MathematicsAlgebra::readNotebook $receipt]
+            if {$expected ne {}} {::GX::_workspaceHostValidateReceipt $expected}
+        }
+        if {$old ne {}} {
+            set oldWindow [winfo id $old]
+            if {$receipt ne {} && $requested eq $ui($old,doc_id)} {set ui($old,switch_save) {}}
+            if {![_uiConfirmDiscard $old]} {
+                if {$copying} {return -code error -errorcode {GXTXT MATHEMATICS CANCELLED} {Workspace copy cancelled.}}
+                return [dict create accepted 0 window $old]
+            }
+            if {$token ne [sessionToken] || ![winfo exists $old] || [winfo id $old] ne $oldWindow} {
+                error {The current Mathematics editor changed during Workspace review.}
+            }
+            # Only a Save acknowledged by this review may advance the selected revision.
+            if {[info exists ui($old,switch_save)] && $ui($old,switch_save) ne {}} {
+                set saved $ui($old,switch_save)
+                if {[dict get $saved id] ne $requested || [dict get $saved generation] ne [dict get $receipt generation]} {
+                    error {The selected Mathematics Workspace was replaced. Select it again.}
+                }
+                set state [readDocument $requested $token receipt]
+                if {[dict get $saved revision] != [dict get $receipt revision] || [dict get $saved generation] ne [dict get $receipt generation]} {
+                    error {The saved Mathematics Workspace changed during review. Select it again.}
+                }
+                set notebook [::GX::MathematicsAlgebra::readNotebook $receipt]
+            }
+        }
+        if {$receipt ne {}} {
+            set stamp [::GX::_workspaceHostReceipt $requested]
+            foreach field {id generation revision provider_id} {
+                if {[dict get $stamp $field] ne [dict get $receipt $field]} {error {The selected Mathematics Workspace changed. Select it again.}}
+            }
+        }
+        # Keep the live editor, including invalid draft text and its pending
+        # scientific work, until every synchronous step of restoration succeeds.
+        set w .gx_mathematics_explorer
+        if {$old eq $w} {set w .gx_mathematics_explorer_next}
+        if {[winfo exists $w]} {error {The destination Mathematics window is already in use.}}
+        set ui($w,staging) 1
+        try {
+            _buildWindow $w $context $token $state $receipt $notebook
+            if {$copying} {
+                set ui($w,function_origin) $origin
+                _status $w {Editable copy of a published Function. Choose File → Save model to keep this Workspace.}
+            }
+            if {$token ne [sessionToken]} {error {Session changed during Mathematics Workspace restoration.}}
+            if {$receipt ne {}} {::GX::_workspaceHostValidateReceipt $stamp}
+            if {$old ne {} && [winfo ismapped $old]} {
+                wm geometry $w [wm geometry $old]
+                if {![catch {wm attributes $old -zoomed} zoomed] && $zoomed} {
+                    wm attributes $w -zoomed 1
+                }
+            }
+            if {$old ne {}} {
+                ::GX::MathematicsAlgebra::workspaceReview $w 1
+                _mUiDrainCalculations $old
+                if {$token ne [sessionToken] || ![winfo exists $old] || [winfo id $old] ne $oldWindow} {
+                    error {The original Mathematics editor changed during calculation retirement.}
+                }
+                if {$receipt ne {}} {::GX::_workspaceHostValidateReceipt $stamp}
+            }
+            if {$copying} {::GX::FunctionViewer::copyEntry $sourceViewer $sourceRead}
+            wm deiconify $w
+        } on error {reason options} {
+            if {[winfo exists $w]} {_uiDispose $w}
+            return -options $options $reason
+        } finally {
+            unset -nocomplain ui($w,staging)
+        }
+        set activeWindow $w
+        if {$old ne {}} {
+            _uiDisposeLegacy $old
+            ::GX::MathematicsAlgebra::workspaceReview $w 0
+        }
+        _uiSchedule $w
+        return [dict create accepted 1 window $w]
+    } finally {
+        set switching 0
+        if {$old ne {}} {
+            unset -nocomplain ui($old,switch_save)
+            ::GX::MathematicsAlgebra::workspaceReview $old 0
+        }
+    }
+}
+proc ::GX::MathematicsExplorer::_buildWindow {w context token restored receipt notebook} {
+    variable ui
     toplevel $w
+    wm withdraw $w
     wm title $w {GX-TXT | Mathematics Explorer}
     wm geometry $w 1240x780
     wm minsize $w 1000 620
@@ -417,13 +596,8 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
     set ui($w,integral) {Integral not calculated}
 
     ttk::frame $w.top -padding 8; pack $w.top -fill x
-    ttk::label $w.top.heading -text {Mathematics Explorer}
-    pack $w.top.heading -side left -padx {0 20}
-    foreach {key label handler} {new New _uiNew open Open... _uiOpenDialog save {Save model} _uiSave plot {Plot / Refresh} _uiPlot integral {Integrate F1} _uiIntegral publish {Publish Dataset...} _uiPublishOnly graph {Publish Graph...} _uiPublishGraph analyze Analyze _uiAnalyze cancel {Cancel analysis} _uiCancelAnalysis} {
-        ttk::button $w.top.$key -text $label -command [list ::GX::MathematicsExplorer::$handler $w]
-        pack $w.top.$key -side left -padx 3
-    }
-    $w.top.cancel configure -state disabled
+    _mUiToolbar $w
+    $w.top.publish.menu add command -label {Create a formal chart Function…} -command [list ::GX::FormalChartDialog::open $w]
     ttk::panedwindow $w.pane -orient horizontal
     pack $w.pane -fill both -expand 1 -padx 8 -pady 4
     ttk::frame $w.left -padding 4
@@ -431,6 +605,150 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
     $w.pane add $w.left -weight 2
     $w.pane add $w.right -weight 3
 
+    _uiBuildLegacyControls $w
+
+    ttk::frame $w.right.title
+    pack $w.right.title -fill x -pady {0 5}
+    ttk::label $w.right.title.label -text {Plot title:}
+    ttk::entry $w.right.title.entry -textvariable ::GX::MathematicsExplorer::ui($w,title)
+    pack $w.right.title.label -side left
+    pack $w.right.title.entry -fill x -expand 1 -side left -padx 4
+    _uiBindKeyText $w $w.right.title.entry [list ::GX::MathematicsExplorer::_uiChanged $w]
+    ttk::labelframe $w.right.plot -text {Interactive native mathematical graph} -padding 6
+    pack $w.right.plot -fill both -expand 1
+    ttk::label $w.right.caption -text {Wheel zooms, middle drag pans, double-click fits. Save model retains the exact viewport. Publication freezes a separate canonical Dataset and Graph.} -wraplength 680
+    pack $w.right.caption -fill x -pady 6
+    bind $w.right.caption <Configure> {
+        set wrap [expr {max(1, %w - 8)}]
+        if {[%W cget -wraplength] != $wrap} {%W configure -wraplength $wrap}
+    }
+    ttk::label $w.status -textvariable ::GX::MathematicsExplorer::ui($w,status) -anchor w -padding 8
+    pack $w.status -fill x
+    wm protocol $w WM_DELETE_WINDOW [list ::GX::MathematicsExplorer::_uiClose $w]
+    bind $w <Destroy> [list ::GX::MathematicsExplorer::_uiDestroyed $w %W]
+
+    _uiSetState $w [initialState2]
+    set ui($w,saved_algebra) {}
+    set ui($w,saved_state) [_uiReadState $w]
+    if {$restored ne {}} {_uiSetState $w $restored}
+    if {$receipt ne {}} {
+        set ui($w,doc_id) [dict get $receipt id]
+        set ui($w,doc_receipt) $receipt;set ui($w,workspace_name) [dict get $receipt name]
+        set ui($w,saved_state) $restored
+    }
+    ttk::menubutton $w.top.workspace -text Workspace -underline 0 -menu $w.top.workspace.menu
+    menu $w.top.workspace.menu -tearoff 0
+    pack $w.top.workspace -side left -padx 3
+    _mUiWorkspaceMenu $w
+    ::GX::MathematicsPresentation::graphAttach $w
+    set study $w.pages.study
+    ttk::button $study.piecewise -text {Study a piecewise Function…} -command [list ::GX::PiecewiseStudy::openStudy $w]
+    pack $study.piecewise -anchor w -pady {5 0}
+    if {[winfo manager $study.report] eq {pack}} {pack configure $study.piecewise -before $study.report}
+    ttk::button $study.acceptedFit -text {Study a fitted polynomial…} -command [list ::GX::PiecewiseStudy::openStudy $w accepted_fit]
+    pack $study.acceptedFit -after $study.piecewise -anchor w -pady {5 0}
+    ttk::button $study.physicalFunctionGraph -text {Graph a saved physical Function…} -command [list ::GX::PhysicalFunctionGraph::open $w]
+    pack $study.physicalFunctionGraph -after $study.piecewise -anchor w -pady {5 0}
+    ttk::button $study.surface -text {Study a physical surface…} -command [list ::GX::PiecewiseStudy::openStudy $w surface]
+    pack $study.surface -after $study.piecewise -anchor w -pady {5 0}
+    ttk::button $study.rlc -text {Series RLC frequency response…} -command [list ::GX::PiecewiseStudy::openStudy $w rlc]
+    pack $study.rlc -after $study.surface -anchor w -pady {5 0}
+    ttk::button $study.parallelRlc -text {Parallel RLC current response…} -command [list ::GX::PiecewiseStudy::openStudy $w rlc parallel_rlc]
+    pack $study.parallelRlc -after $study.rlc -anchor w -pady {5 0}
+    ttk::button $study.continuousTransfer -text {Continuous transfer response…} -command [list ::GX::PiecewiseStudy::openStudy $w rlc continuous_tf]
+    pack $study.continuousTransfer -after $study.parallelRlc -anchor w -pady {5 0}
+    ttk::button $study.trigonometry -text {Trigonometry and plane geometry…} -command [list ::GX::PiecewiseStudy::openStudy $w trigonometry]
+    pack $study.trigonometry -after $study.continuousTransfer -anchor w -pady {5 0}
+    ttk::button $study.fourier -text {Fourier partial sums…} -command [list ::GX::PiecewiseStudy::openStudy $w fourier]
+    pack $study.fourier -after $study.trigonometry -anchor w -pady {5 0}
+    ttk::button $study.variational -text {Lagrangian action and residual…} -command [list ::GX::PiecewiseStudy::openStudy $w variational]
+    pack $study.variational -after $study.fourier -anchor w -pady {5 0}
+    ttk::button $study.laplace -text {Unilateral Laplace transform…} -command [list ::GX::PiecewiseStudy::openStudy $w laplace]
+    ttk::button $study.legendre -text {Legendre transform at one state…} -command [list ::GX::PiecewiseStudy::openStudy $w legendre]
+    pack $study.legendre -after $study.variational -anchor w -pady {5 0}
+    ttk::button $study.variationalFormal -text {Declare quadratic Lagrangian or Hamiltonian…} -command [list ::GX::PiecewiseStudy::openStudy $w variational_formal]
+    pack $study.variationalFormal -after $study.legendre -anchor w -pady {5 0}
+    pack $study.laplace -after $study.variationalFormal -anchor w -pady {5 0}
+    if {$notebook ne {}} {
+        ::GX::MathematicsAlgebra::restoreNotebook $w $notebook
+        set ui($w,saved_algebra) [::GX::MathematicsAlgebra::currentAuthoredEntries $w]
+    }
+    ::GX::documentationBrowserAttachViewerHelp viewer.mathematics_explorer mathematics_explorer $w
+    if {[winfo exists $w.top.gxHelp]} {$w.top.gxHelp configure -underline 0}
+    ::GX::sessionWorkspaceViewerTitle $w {Mathematics Explorer} [list set ::GX::MathematicsExplorer::ui($w,doc_id)]
+    return $w
+}
+proc ::GX::MathematicsExplorer::_workspaceDirty {w} {
+    variable ui
+    if {[info exists ui($w,function_origin)] && $ui($w,doc_receipt) eq {}} {return 1}
+    if {[catch {
+        set state [_uiWorkspaceComparisonState [_uiReadState $w]]
+        set saved [_uiWorkspaceComparisonState $ui($w,saved_state)]
+        if {[dict get $saved view_axes] eq {} && [info exists ui($w,default_axes)] &&
+            [dict get $state view_axes] eq $ui($w,default_axes)} {
+            dict set state view_axes {}
+        }
+    }]} {return 1}
+    # Workspace records have named fields. A restored record may enumerate
+    # those fields differently from the widgets while preserving every value.
+    if {$state ne $saved} {
+        if {[dict size $state] != [dict size $saved]} {return 1}
+        dict for {key value} $state {
+            if {![dict exists $saved $key] || $value ne [dict get $saved $key]} {return 1}
+        }
+    }
+    set now [::GX::MathematicsAlgebra::currentAuthoredEntries $w]
+    if {$now eq {} || $ui($w,saved_algebra) eq {}} {return [expr {$now ne $ui($w,saved_algebra)}]}
+    return [expr {![::GX::workspaceNative typed_equivalent $now $ui($w,saved_algebra)]}]
+}
+proc ::GX::MathematicsExplorer::_uiWorkspaceComparisonState {state} {
+    if {![dict exists $state view_axes]} {return $state}
+    set axes {}
+    foreach axis [dict get $state view_axes] {
+        # Mathematics supplies no custom tick inputs. These fields are native
+        # draw receipts, regenerated from the current device rectangle.
+        set axis [dict remove $axis plot_rect ticks]
+        if {![dict exists $axis requested_limits]} {
+            dict set axis requested_limits [dict get $axis limits]
+        }
+        # The original native restore uses requested limits. Equal-aspect
+        # effective bounds can expand with device size without a new intent.
+        if {[dict exists $axis aspect] && [dict get $axis aspect] eq {xy_equal}} {
+            dict set axis limits [dict get $axis requested_limits]
+        }
+        set ordered {}
+        foreach key [lsort [dict keys $axis]] {dict set ordered $key [dict get $axis $key]}
+        lappend axes $ordered
+    }
+    return [dict replace $state view_axes $axes]
+}
+proc ::GX::MathematicsExplorer::_workspaceSave {w} {if {![_uiSave $w]} {error {Mathematics Workspace was not saved}}}
+proc ::GX::MathematicsExplorer::_workspacePrepare {w action} {variable ui;if {$ui($w,session_token) ne [sessionToken]} {error {Session changed; reopen Mathematics Explorer}}}
+proc ::GX::MathematicsExplorer::_workspaceMetadataAdvanced {w before after} {
+    variable ui;set held $ui($w,doc_receipt)
+    if {$held eq {}} return
+    foreach field {id generation revision} {if {[dict get $held $field] ne [dict get $before $field]} return}
+    set ui($w,doc_receipt) $after;set ui($w,workspace_name) [dict get $after name]
+}
+proc ::GX::MathematicsExplorer::_workspaceCallbacks {w} {
+    return [dict create current [list set ::GX::MathematicsExplorer::ui($w,doc_id)] \
+        save [list ::GX::MathematicsExplorer::_workspaceSave $w] \
+        close [list ::GX::MathematicsExplorer::_uiClose $w] \
+        discard [list ::GX::MathematicsExplorer::_uiDispose $w] \
+        open ::GX::MathematicsExplorer::open switch_workspace ::GX::MathematicsExplorer::_switchWindow \
+        dirty [list ::GX::MathematicsExplorer::_workspaceDirty $w] \
+        prepare [list ::GX::MathematicsExplorer::_workspacePrepare $w] \
+        review [list ::GX::MathematicsAlgebra::workspaceReview $w] \
+        metadata_advanced [list ::GX::MathematicsExplorer::_workspaceMetadataAdvanced $w]]
+}
+proc ::GX::MathematicsExplorer::viewerDispatch {action scene} {
+    if {$action ni {open rerender}} {error "Unsupported viewer dispatch '$action'."}
+    set context [expr {[dict exists $scene open_context] ? [dict get $scene open_context] : [dict create]}]
+    return [open $context]
+}
+
+proc ::GX::MathematicsExplorer::_uiBuildLegacyControls {w} {
+    variable ui
     ttk::labelframe $w.left.functions -text {Functions — select, then edit expression} -padding 8
     pack $w.left.functions -fill x -pady {0 6}
     for {set i 1} {$i <= 3} {incr i} {
@@ -448,8 +766,8 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
         pack $row.preset -side left -padx 3
         pack $row.expr -fill x -expand 1 -padx 3
         bind $row.preset <<ComboboxSelected>> [list ::GX::MathematicsExplorer::_uiPreset $w $i]
-        bind $row.expr <KeyRelease> [list ::GX::MathematicsExplorer::_uiExpressionEdited $w $i]
-        bind $row.label <KeyRelease> [list ::GX::MathematicsExplorer::_uiChanged $w]
+        _uiBindKeyText $w $row.expr [list ::GX::MathematicsExplorer::_uiExpressionEdited $w $i]
+        _uiBindKeyText $w $row.label [list ::GX::MathematicsExplorer::_uiChanged $w]
     }
     ttk::label $w.left.syntax -text {Supported: x, a/b/c, pi; + - * / ^; sin cos tan exp log log10 sqrt abs. Real results only.} -wraplength 480
     pack $w.left.syntax -fill x -pady {0 8}
@@ -468,8 +786,7 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
             -command [list ::GX::MathematicsExplorer::_uiSlider $w $p]
         pack $row.name $row.entry -side left -padx 2
         pack $row.scale -side left -fill x -expand 1 -padx 6
-        bind $row.entry <Return> [list ::GX::MathematicsExplorer::_uiChanged $w]
-        bind $row.entry <FocusOut> [list ::GX::MathematicsExplorer::_uiChanged $w]
+        _uiEntryBind $w $row.entry [list ::GX::MathematicsExplorer::_uiChanged $w]
     }
     ttk::labelframe $w.left.domain -text {Domain and numerical sampling} -padding 8
     pack $w.left.domain -fill x -pady {0 6}
@@ -493,8 +810,7 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
         ttk::label $row.label -text $caption
         ttk::entry $row.value -textvariable ::GX::MathematicsExplorer::ui($w,$field) -width 10
         pack $row.label $row.value -side left -padx 2
-        bind $row.value <Return> [list ::GX::MathematicsExplorer::_uiChanged $w]
-        bind $row.value <FocusOut> [list ::GX::MathematicsExplorer::_uiChanged $w]
+        _uiEntryBind $w $row.value [list ::GX::MathematicsExplorer::_uiChanged $w]
     }
     ttk::checkbutton $w.left.derivative -text {Show sampled derivative of F1} \
         -variable ::GX::MathematicsExplorer::ui($w,derivative) \
@@ -505,62 +821,8 @@ proc ::GX::MathematicsExplorer::open {{context {}}} {
     ttk::label $w.left.integral -textvariable ::GX::MathematicsExplorer::ui($w,integral) -wraplength 500
     pack $w.left.integral -fill x -pady 7
 
-    ttk::frame $w.right.title
-    pack $w.right.title -fill x -pady {0 5}
-    ttk::label $w.right.title.label -text {Plot title:}
-    ttk::entry $w.right.title.entry -textvariable ::GX::MathematicsExplorer::ui($w,title)
-    pack $w.right.title.label -side left
-    pack $w.right.title.entry -fill x -expand 1 -side left -padx 4
-    bind $w.right.title.entry <KeyRelease> [list ::GX::MathematicsExplorer::_uiChanged $w]
-    ttk::labelframe $w.right.plot -text {Interactive native mathematical graph} -padding 6
-    pack $w.right.plot -fill both -expand 1
-    ttk::label $w.right.caption -text {Wheel zooms, middle drag pans, double-click fits. Save model retains the exact viewport. Publication freezes a separate canonical Dataset and Graph.} -wraplength 680
-    pack $w.right.caption -fill x -pady 6
-    ttk::label $w.status -textvariable ::GX::MathematicsExplorer::ui($w,status) -anchor w -padding 8
-    pack $w.status -fill x
-    wm protocol $w WM_DELETE_WINDOW [list ::GX::MathematicsExplorer::_uiClose $w]
-    bind $w <Destroy> [list ::GX::MathematicsExplorer::_uiDestroyed $w %W]
-    ::GX::documentationBrowserAttachViewerHelp viewer.mathematics_explorer mathematics_explorer $w
+}
 
-    _uiSetState $w [initialState]
-    set ui($w,saved_state) [_uiReadState $w]
-    if {[dict exists $context document_id]} {
-        set id [dict get $context document_id]
-        if {[catch {set restored [readDocument $id $token receipt]} reason]} {
-            destroy $w
-            error "Failed to restore the requested Mathematics Document: $reason"
-        }
-        _uiSetState $w $restored
-        set ui($w,doc_id) $id
-        set ui($w,doc_receipt) $receipt;set ui($w,workspace_name) [dict get $receipt name]
-        set ui($w,saved_state) $restored
-    }
-    ttk::menubutton $w.top.workspace -text Workspace -menu $w.top.workspace.menu
-    menu $w.top.workspace.menu -tearoff 0
-    pack $w.top.workspace -side left -padx 3
-    ::GX::sessionWorkspaceViewerMenu $w.top.workspace.menu mathematics_explorer [_workspaceCallbacks $w] $w
-    ::GX::sessionWorkspaceViewerTitle $w {Mathematics Explorer} [list set ::GX::MathematicsExplorer::ui($w,doc_id)]
-    _uiSchedule $w
-    return $w
-}
-proc ::GX::MathematicsExplorer::_workspaceDirty {w} {
-    variable ui
-    if {[catch {set state [_uiReadState $w]}]} {return 1}
-    return [expr {$state ne $ui($w,saved_state)}]
-}
-proc ::GX::MathematicsExplorer::_workspaceSave {w} {if {![_uiSave $w]} {error {Mathematics Workspace was not saved}}}
-proc ::GX::MathematicsExplorer::_workspacePrepare {w action} {variable ui;if {$ui($w,session_token) ne [sessionToken]} {error {Session changed; reopen Mathematics Explorer}}}
-proc ::GX::MathematicsExplorer::_workspaceMetadataAdvanced {w before after} {
-    variable ui;set held $ui($w,doc_receipt)
-    if {$held eq {}} return
-    foreach field {id generation revision} {if {[dict get $held $field] ne [dict get $before $field]} return}
-    set ui($w,doc_receipt) $after;set ui($w,workspace_name) [dict get $after name]
-}
-proc ::GX::MathematicsExplorer::_workspaceCallbacks {w} {
-    return [dict create current [list set ::GX::MathematicsExplorer::ui($w,doc_id)] save [list ::GX::MathematicsExplorer::_workspaceSave $w] close [list ::GX::MathematicsExplorer::_uiClose $w] discard [list ::GX::MathematicsExplorer::_uiDispose $w] open ::GX::MathematicsExplorer::open dirty [list ::GX::MathematicsExplorer::_workspaceDirty $w] prepare [list ::GX::MathematicsExplorer::_workspacePrepare $w] metadata_advanced [list ::GX::MathematicsExplorer::_workspaceMetadataAdvanced $w]]
-}
-proc ::GX::MathematicsExplorer::viewerDispatch {action scene} {
-    if {$action ni {open rerender}} {error "Unsupported viewer dispatch '$action'."}
-    set context [expr {[dict exists $scene open_context] ? [dict get $scene open_context] : [dict create]}]
-    return [open $context]
-}
+source [file join [file dirname [info script]] mathematics_model_tk.tcl]
+source [file join [file dirname [info script]] mathematics_presentation_tk.tcl]
+source [file join [file dirname [info script]] mathematics_graph_presentation_tk.tcl]

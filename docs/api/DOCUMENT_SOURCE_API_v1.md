@@ -47,6 +47,8 @@ The compatible existing `datasetDocumentRead id ?limit?` remains available;
 its default is262144 bytes. Its existing `source`, `complete`, and `sha256`
 fields are preserved, with an additional byte count.
 
+Read-only Code consultations use the acquisition metadata field `text.decoder` to display the original text. The byte limit and SHA-256 refer to the original file, including its original encoding and line endings. Historical sources without a declaration retain the UTF-8 default. The public document editing and writing contract continues to require UTF-8.
+
 Write request:
 
 ```text

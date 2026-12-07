@@ -1,0 +1,145 @@
+{
+  "author_tcl": false,
+  "binary_sha256": "8830213039d8afcec24a8e5e6cb1cc610e6249be3d5fb9d17c4a67f74c0804a1",
+  "design_sha256": "a1da6643378d7ae5e87ce04431dde59f4ec012ba19f91f04ad0a2ac4ae5db7c4",
+  "manual_assets": {},
+  "manual_sha256": "6b206d2e50291064f92b0e166a13d62660842ac6c7256367d6f031ed1b21a810",
+  "module_id": "viewer.electrochemical_reaction_workflow",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "project_digest_sha256": "7cf1d73d3c40cfe2324b0f511c996c75dd4660072ec3b03a90b59a40d78d9ce8",
+  "promotion": "official Plugin Manager only",
+  "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
+  "schema": "gxtxt.restricted_viewer_candidate.v1",
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+  "source_manifest": [
+    {
+      "bytes": 6437,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "19f88d526e46f5a6f23bbecc08c0f2fc1622d9905ff458fd3c99a968a8ccaf5d"
+    },
+    {
+      "bytes": 507,
+      "path": "include/parameter_input.hpp",
+      "role": "header",
+      "sha256": "7600f4fbc1bd60613869a197947293d85383766a952bd8f1c0002d95e9ea919e"
+    },
+    {
+      "bytes": 1329,
+      "path": "scripts/elec_reaction_catalog.m",
+      "role": "script",
+      "sha256": "adac35a65f0310cfb8b6df33d17f2b211179d588d8caf542952715303861c982"
+    },
+    {
+      "bytes": 2747,
+      "path": "scripts/elec_reaction_plan.m",
+      "role": "script",
+      "sha256": "6f301d14c88a3688ebe7d56294a49f6126e87f08ed1baa4244458dacc441d7c9"
+    },
+    {
+      "bytes": 353,
+      "path": "scripts/elec_reaction_receipt.m",
+      "role": "script",
+      "sha256": "2332eb013d11b756c642a69b016a795c6f11e6305571cb52c5be88e698ad42e7"
+    },
+    {
+      "bytes": 3339,
+      "path": "scripts/fast_diagnostics.m",
+      "role": "script",
+      "sha256": "3c6dd3fffd23dd678cb649578211eccc1c24d5bcd34d7e9916ae8d60fb131834"
+    },
+    {
+      "bytes": 13508,
+      "path": "scripts/fast_evaluate.m",
+      "role": "script",
+      "sha256": "390a7da002a352893197af222ec10985913a539c5aaa4e2023e58303a48be2e2"
+    },
+    {
+      "bytes": 5755,
+      "path": "scripts/fast_module_adapter.m",
+      "role": "script",
+      "sha256": "15f2183d59e9724e765d74b4ae5c3aa3be31293c35b353ff55583a6b254671a1"
+    },
+    {
+      "bytes": 8692,
+      "path": "scripts/fast_publish.m",
+      "role": "script",
+      "sha256": "adde94c3414299ff780762e7ae094abb1580fcb2c31b88d47d48892ced9f2394"
+    },
+    {
+      "bytes": 2659,
+      "path": "scripts/reaction_workflow.m",
+      "role": "script",
+      "sha256": "de648859b7061e6ccef2c36132663d5934d8c1dbff9782a7afd413ffc211b8a8"
+    },
+    {
+      "bytes": 14510,
+      "path": "scripts/reduced_evaluate.m",
+      "role": "script",
+      "sha256": "b5901a87d083922b4cf192687986d19cdd81a60de70cb9cbc3d399b07601561c"
+    },
+    {
+      "bytes": 4880,
+      "path": "scripts/reduced_module_adapter.m",
+      "role": "script",
+      "sha256": "b8444e8aef8ee91f2d4771ed093b49a83dd00a4c553ba392d32693431d75ad6f"
+    },
+    {
+      "bytes": 7829,
+      "path": "scripts/reduced_publish.m",
+      "role": "script",
+      "sha256": "e52a5e70153a9b0f9662a18183f47bdc4b8286de5adf157c9b25b0d4a57bc840"
+    },
+    {
+      "bytes": 757,
+      "path": "scripts/elec_reaction_time_schema.m",
+      "role": "script",
+      "sha256": "d639e1ca9c7712e144523cb5e510a6d65cf4f03763aabc290b28e6dc05153ebc"
+    },
+    {
+      "bytes": 4703,
+      "path": "include/network_data.hpp",
+      "role": "header",
+      "sha256": "c226174d579adc2b1e815539e76135c5605faa6dfff859a44837c32acaae1bc9"
+    },
+    {
+      "bytes": 15072,
+      "path": "include/network_editor.hpp",
+      "role": "header",
+      "sha256": "de7ecceb8b520cb091ce9a106ef386fe5f23ee7c9b202c3e7dc371c116b99394"
+    },
+    {
+      "bytes": 18013,
+      "path": "scripts/reaction_network.m",
+      "role": "script",
+      "sha256": "0417f5c6b2c7d71d98c7325ebacfd23b7e44cb0cf557673c0dc4b8ea82d6bd7d"
+    },
+    {
+      "bytes": 5979,
+      "path": "scripts/network_entry.m",
+      "role": "script",
+      "sha256": "1b2a53ae531336b0a4bf65fe5ad549d9447ffe238074f5ac7f1b789afdb36bdd"
+    },
+    {
+      "bytes": 4757,
+      "path": "scripts/network_publish.m",
+      "role": "script",
+      "sha256": "05cecca5eeea7010f96051134effd1bb51490cbd1b38c5088989ca7e535cee61"
+    },
+    {
+      "bytes": 412,
+      "path": "scripts/network_numeric.m",
+      "role": "script",
+      "sha256": "78a85cc92e594b86fd81b1eba297da8a835c4a4633395582a4d52074b0942403"
+    },
+    {
+      "bytes": 8897,
+      "path": "scripts/network_forcings.m",
+      "role": "script",
+      "sha256": "c5eaa3194911cd9440f7fdbd7f95548206ff3c42af3c206313eef6ba950f6a72"
+    }
+  ],
+  "source_sha256": "19f88d526e46f5a6f23bbecc08c0f2fc1622d9905ff458fd3c99a968a8ccaf5d",
+  "source_tree_sha256": "4075133a210c228492f44248d7a90c97423f34f30d9d3646c12f90047b42d231",
+  "version": "0.2.8"
+}

@@ -1,0 +1,32 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/ast_c03_layout_v1.py",
+  "source_sha256": "b7ae90f89507916b2dac6268a9755893905939be3e1c68ad6a4b2f3ef6564217",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_ast_c03_layout_prepare",
+      "owner_symbol": "prepare",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private typed Function presentation only. Source, original read custody, native font context, widget and callback owners are not transferable Script capabilities; this helper grants no scientific or publication authority.",
+      "source": {
+        "path": "core/mathematics/ast_c03_layout_v1.py",
+        "sha256": "b7ae90f89507916b2dac6268a9755893905939be3e1c68ad6a4b2f3ef6564217",
+        "owner_symbol": "prepare",
+        "source_version": "CURRENT_SOURCE",
+        "line": 21,
+        "end_line": 217,
+        "body_sha256": "fd3b6b2ae0db4bdf7669d9109b9583797630491974e18de63b0237aaff7c19fe",
+        "definition_sha256": "c4e68d59894a76114c3d7d193a18d49e4620e857af4d78e3dabc4b6c155d73fa",
+        "function_sha256": "c4e68d59894a76114c3d7d193a18d49e4620e857af4d78e3dabc4b6c155d73fa",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private source classification only; actual current-profile native and GUI acceptance remain required."
+    }
+  ]
+}

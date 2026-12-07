@@ -1,0 +1,363 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/api_catalog_service_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "cancel",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body removes a ticket from the process-global catalogue waiter registry without a caller/Module ownership argument. Existing installed-host reference authority and callback/window/path scope require an explicit operation policy or a fixed projected/owned adapter; metadata_only or host_only_operations names alone are not a technical exclusion.",
+      "owner_symbol": "::GX::apiCatalogCancel",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 447,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "770a2ccacfec5dafc881f28b2711be4e173c3272a52ef9f92543a02498716231",
+      "guarded_public_alternative": null,
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "invalidate",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body marks the shared installed reference catalogue stale and schedules its host refresh. Existing installed-host reference authority and callback/window/path scope require an explicit operation policy or a fixed projected/owned adapter; metadata_only or host_only_operations names alone are not a technical exclusion.",
+      "owner_symbol": "::GX::apiCatalogInvalidate",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 437,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "1b9be15120b74a5443681bf0dda9c83918307320a9187e80fe4a3ac858e25506",
+      "guarded_public_alternative": null,
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "manual_open",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body inspects installed source/manual paths and opens a real Documentation Browser Tk window under an optional parent. Existing installed-host reference authority and callback/window/path scope require an explicit operation policy or a fixed projected/owned adapter; metadata_only or host_only_operations names alone are not a technical exclusion.",
+      "owner_symbol": "::GX::apiCatalogManualOpen",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 712,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "064a9a316a15646efa900130ede1ce8d1bf252b5d027c9d7b5096c9669700dee",
+      "guarded_public_alternative": null,
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "refresh",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body stores a trusted Tcl callback and schedules the shared installed catalogue rebuild/adoption workflow. Existing installed-host reference authority and callback/window/path scope require an explicit operation policy or a fixed projected/owned adapter; metadata_only or host_only_operations names alone are not a technical exclusion.",
+      "owner_symbol": "::GX::apiCatalogRefresh",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 441,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "54788302b3bfb617bd4c7b7278f4e65e92d2f56ccbe49afd6f42020dec53ffc3",
+      "guarded_public_alternative": null,
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "request",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body stores an arbitrary trusted Tcl callback in global waiters and schedules its idle reply or shared catalogue initialization. Existing installed-host reference authority and callback/window/path scope require an explicit operation policy or a fixed projected/owned adapter; metadata_only or host_only_operations names alone are not a technical exclusion.",
+      "owner_symbol": "::GX::apiCatalogRequest",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 448,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "904c15e6140e799f59af630d7ee06b82272c96c9453bc7fa5cf9c24c42d66d4e",
+      "guarded_public_alternative": null,
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "query",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::apiCatalogQuery",
+      "reason": "Existing source-owned installed-reference metadata read. The registered adapter uses the original fixed catalogue startup/reconciliation/snapshot identity checks and reads the same native catalogue records or provider runtime state. It returns closed declared record/source identities, arguments/result contracts and availability booleans; physical cache/source paths, callback/window arguments and raw runtime diagnostics are excluded. This is metadata admission only and grants no scientific execution or provider activation.",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 277,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "90da83a0ba3d4556cc483f068dac7bc5cc4590fc9bf1847f0f2dcd9a8e9929c5",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "api_catalog",
+        "operation": "query",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        }
+      },
+      "raw_contract_equivalence": "CLOSED_REFERENCE_METADATA_PROJECTION; no raw paths/diagnostic strings/window prefixes; no full raw-response equivalence claim",
+      "runtime_qualification": "Author actual catalog_inspection_after01 Python/Octave proof including previous query/get/provider/21handler positives; independent final judgment pending",
+      "optional_default_profile": "Omitted filters use originalemptyfilter{} through unchangedfixednativequery.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ],
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "get",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::apiCatalogGet",
+      "reason": "Existing source-owned installed-reference metadata read. The registered adapter uses the original fixed catalogue startup/reconciliation/snapshot identity checks and reads the same native catalogue records or provider runtime state. It returns closed declared record/source identities, arguments/result contracts and availability booleans; physical cache/source paths, callback/window arguments and raw runtime diagnostics are excluded. This is metadata admission only and grants no scientific execution or provider activation.",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 300,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "ae911d59b15acc90a3e045128a6d2aa95ee6f44891fa460621947abff5aa8cf0",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "api_catalog",
+        "operation": "get",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        }
+      },
+      "raw_contract_equivalence": "CLOSED_REFERENCE_METADATA_PROJECTION; no raw paths/diagnostic strings/window prefixes; no full raw-response equivalence claim",
+      "runtime_qualification": "Author actual catalog_inspection_after01 Python/Octave proof including previous query/get/provider/21handler positives; independent final judgment pending",
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "provider_state",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::apiCatalogProviderState",
+      "reason": "Existing source-owned installed-reference metadata read. The registered adapter uses the original fixed catalogue startup/reconciliation/snapshot identity checks and reads the same native catalogue records or provider runtime state. It returns closed declared record/source identities, arguments/result contracts and availability booleans; physical cache/source paths, callback/window arguments and raw runtime diagnostics are excluded. This is metadata admission only and grants no scientific execution or provider activation.",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 290,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "f8b69ebd242614db43540084d1a5eb3ede85833ea585d972d776d120d107e8d9",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "api_catalog",
+        "operation": "provider_state",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        }
+      },
+      "raw_contract_equivalence": "CLOSED_REFERENCE_METADATA_PROJECTION; no raw paths/diagnostic strings/window prefixes; no full raw-response equivalence claim",
+      "runtime_qualification": "Author actual catalog_inspection_after01 Python/Octave proof including previous query/get/provider/21handler positives; independent final judgment pending",
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "diagnostics",
+      "reason": "The existing shared api_catalog diagnostics adapter retains source-owned metadata and adds the owner snapshot_lifecycle logical_category, total_rows, omitted_rows and global_worker_drain_proven, plus close_receipt snapshot_cleanup_complete, pending_snapshots, stage_worker cancellation/retirement and error-presence booleans. UNKNOWN retirement and the exact false global drain flag are preserved. It accepts no Resource/allocation ownership context: Resource-indexed rows bind allocation/scope/process identities, private paths, copied-content observations and cleanup attempts/receipts, so these remain with the authorized host Resource owner. Request IDs, acknowledgment payloads and raw cleanup/cancellation error text are excluded, with only their documented error-presence booleans exposed. No close/cleanup authority, scientific execution, provider activation or raw-response alias is granted.",
+      "owner_symbol": "::GX::apiCatalogDiagnostics",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 558,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "edf4e3480f1786b209998a00f979743a8744c03ef9090c57f00a355ffdc231a5",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "api_catalog",
+        "operation": "diagnostics",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        },
+        "runtime_receipt": "evidence/catalog_inspection_after01/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "CLOSED_REFERENCE_METADATA_PROJECTION plus safe owner lifecycle counters/status; Resource-indexed ownership rows, physical paths, request/acknowledgment payloads and error text are not the typed contract. Older owners without snapshot_lifecycle retain their previous response shape.",
+      "runtime_qualification": "Author actual catalog_inspection_after01 Python/Octave proof including previous query/get/provider/21handler positives; independent final judgment pending",
+      "optional_default_profile": "Omitted verify_sources uses originalfalse0; explicittrue/false unchanged.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ],
+      "source_review": "Additive shared Python/Octave/generic C++ result projection only; original Tcl diagnostics/Close, Resource ownership, terminal noncreating behavior, registry/grants/optional arguments and all other operations remain unchanged."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "manual_inspect",
+      "reason": "The actual owner resolves an indexed API/provider and checks the declared manual/source through existing containment/hash owners. Its optional live-window branch is avoidable: the registered adapter supplies no window, preserves declared relative source/manual identity, verified hashes, availability/reasons and runtime state, and strips physical paths/raw error strings. Metadata inspection does not open a window, activate a provider or bypass source admission; the former broad HOST_ONLY classification is withdrawn.",
+      "owner_symbol": "::GX::apiCatalogManualInspect",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 636,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "8d74e829c4321a0f2c8f6e09bb7cec458e99f0270e0e1e674c21e0b5bf211bab",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "api_catalog",
+        "operation": "manual_inspect",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        },
+        "runtime_receipt": "evidence/catalog_inspection_after01/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "CLOSED_REFERENCE_METADATA_PROJECTION; no raw paths/diagnostic strings/window prefixes; no full raw-response equivalence claim",
+      "runtime_qualification": "Author actual catalog_inspection_after01 Python/Octave proof including previous query/get/provider/21handler positives; independent final judgment pending",
+      "optional_default_profile": "Omitted provider uses originalempty indexed-source resolution; livewindow argument remains unexposed.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ],
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection."
+    },
+    {
+      "api_id": "API_CATALOG_SERVICE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "status",
+      "reason": "The original status owner exposes installed database/framework paths, full framework identity and raw error/pending metadata along with immutable catalogue state. The fixed no-argument typed route reuses its existing catalogue initialization and status owners, then returns only exact source fingerprints/schema, progress/freshness, integer generation, boolean request/error/pending presence. It omits all physical roots/database/snapshot/staging paths, worker handles and raw errors; no catalogue refresh/control/callback or scientific API is granted.",
+      "owner_symbol": "::GX::apiCatalogStatus",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/api_catalog_service_v1.tcl",
+        "line": 262,
+        "sha256": "4b8a0d185cb4eec8a3b29b0803fecf8281fb3e41fb1eb50c60c7a2b85c646a69"
+      },
+      "body_sha256": "0b61009efc371ce22dd36890f895dcaa1110e3d50dd86109701f146bc3821af3",
+      "guarded_public_alternative": {
+        "api_id": "API_CATALOG_SERVICE_API_v1",
+        "api_version": 1,
+        "provider_id": "api_catalog",
+        "operation": "status",
+        "source": {
+          "path": "core/script_bindings/api_catalog_metadata.py",
+          "line": 195,
+          "sha256": "5ded5cdcd76e5ec17a12abec1b96b42f066222a5cb5fa646d9f8c80c228013cf",
+          "owner_symbol": "invoke"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/core_ui_metadata6/baseline02/RESULT.json",
+          "sha256": "2de9294d58b1e615e66c24b51fb1b88fcc854f597849f656e6636d3e06973556",
+          "qualification": "Actual prior API/operation absence, both public clients"
+        },
+        {
+          "path": "evidence/core_ui_metadata6/repaired01/RESULT.json",
+          "sha256": "f688826c7a1b56e318643b6461ae394df79044b4f687efb1e7b11d904d024462",
+          "qualification": "Same immutable MAIN plus only two bindings; exact Fast/50, original diagnostics status equality, typed counters/flags/no paths/errors/handles, argument/raw-control refusals, private Configuration unchanged"
+        }
+      ],
+      "source_review": "Prospective process snapshots use existing Resource allocation/identity/release/selected-cleanup authority; pending stages unchanged. Existing public signatures/grants/projection are unchanged; diagnostics adds bounded owner lifecycle metadata and noncreating terminal inspection."
+    }
+  ]
+}

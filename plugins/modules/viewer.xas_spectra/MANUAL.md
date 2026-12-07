@@ -4,14 +4,25 @@ Open the viewer from **Viewers** or from a compatible Dataset.
 
 The Viewers action opens a source selector even when no Session or compatible Dataset exists. The empty message remains visible, and graph opening is disabled until a compatible source is available. Opening a compatible Dataset directly still opens the standard Plot Dataset editor. From the viewer shell, select a source and choose **Open persistent XAS graph**.
 
-Supported contracts:
-
-- `spectrum.scientific`;
-- `spectrum.family`.
+The selector lists X-ray absorption spectra and families with a canonical
+energy coordinate and a bound measured signal. It accepts `spectrum.scientific`
+and `spectrum.family` when their scientific metadata declares XAS or their
+registered producer owns an XAS acquisition or normalization. Use the IR
+viewer for infrared spectra.
 
 For a family, `parameter_value` is passed to the public Plot Dataset family
 mechanism. One normal `plot.dataset` graph can therefore display the complete
 spectral family without a private renderer or one duplicated file per member.
+
+New graphs retain the source energy units and use the recorded signal quantity
+or processed representation for the ordinate. Saved plots keep their existing
+configuration.
+
+For explicitly named quantities, the viewer checks the source unit against
+its physical dimension. Linear absorption coefficients use inverse length.
+Mass absorption coefficients use area per mass. Absorbance and normalized
+ratios use dimensionless units. Detector responses retain their declared
+measurement units. Transmittance can retain a stored percent unit.
 
 ## Live graph and configuration
 
@@ -46,4 +57,6 @@ The same v3 facade also supplies:
 Snapshot capture is explicit. Opening an XAS spectrum does not create a hidden
 duplicate of the Dataset.
 
-Dataset discovery and contract checks read the open Session through the public Session Inspection API v1.
+Dataset discovery reads the open Session through Session Inspection API v1.
+Scientific eligibility uses the existing Dataset Metadata, Variable Schema and
+Unit owners.

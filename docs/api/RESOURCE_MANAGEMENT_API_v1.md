@@ -81,7 +81,8 @@ Every cleanup result records resource ID, category, exact path, bytes, time and
 result in the registry audit table. No automatic cleanup or server-wide sweep
 runs on startup, reconciliation, refresh or release.
 
-Default admission budget is 10 GiB of known managed occupancy/reservations;
+New Resource registries have no managed disk allocation ceiling (`max_bytes=0`).
+Existing registries retain their stored policy. With a positive budget,
 `expected_bytes` reserves budget before computation. A rescan updates actual
 occupancy. This is conservative admission/back-pressure, not a kernel disk quota:
 producers must provide realistic estimates and the Job Supervisor separately
@@ -164,3 +165,9 @@ tests live leases, a real killed worker, process identity, independent concurren
 cleanup, symlink/hardlink/inode safety, scientific/recovery preservation, warm
 cache preservation, diagnostic retention, admission and Tcl/async round trips.
 Root integration supplies the real Debian Configuration GUI acceptance.
+
+### Descendant lease birth identity
+
+New descendant-lease allocations record a protected `lease_start_ticks` lower bound on the Linux boot clock, captured before minting the unpredictable token with a conservative one-tick margin. A process demonstrably born before that capability existed cannot have inherited it merely because it postdates a long-lived GUI owner. Potentially relevant opaque processes remain protected; permission failures are not ignored. Same-tick births remain conservative. Old allocations or unsupported timing retain the original stricter owner-start scan. Reboot/PID identity, same-root token matching and all release/cleanup guards remain unchanged.
+
+The Job Supervisor binds this optional field alongside its original allocation identity, and conditional terminal release requires exact matching presence/type/value. This is no new caller-selectable lease bound, arbitrary cleanup capability or Script permission. Snapshot rendering continues to publish only after the original Resource owner confirms safe retirement.

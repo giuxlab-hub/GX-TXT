@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:operator:piecewise:v1",
+  "$comment": "PROPOSED_NOT_INSTALLED. Exact registered schema SHA must match externally before node admission; link/type/unit/domain/source/availability checks remain mandatory.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Id"
+    },
+    "operator_id": {
+      "const": "gxtxt.math.piecewise.v1"
+    },
+    "operator_schema_sha256": {
+      "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Sha256"
+    },
+    "children": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Id"
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "selection_policy": {
+          "enum": [
+            "disjoint_domains",
+            "ordered_first_match"
+          ]
+        },
+        "unmatched_policy": {
+          "const": "undefined"
+        }
+      },
+      "required": [
+        "selection_policy",
+        "unmatched_policy"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "operator_id",
+    "operator_schema_sha256",
+    "children",
+    "attributes"
+  ]
+}

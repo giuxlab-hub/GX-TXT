@@ -1,0 +1,67 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.development_workspace/api/workspace.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "VIEWER_DEVELOPMENT_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.development_workspace",
+      "operation": "dispatch",
+      "provider_version": "1.2.6",
+      "decision": "HOST_ONLY",
+      "reason": "Routes a host Viewer lifecycle action to the actual Development Workspace desktop. Its developer source editor/Preview callbacks and widget lifetimes are trusted author/GUI authority rather than scientific worker invocation data.",
+      "owner_symbol": "::GX::ViewerDevelopmentWorkspace::dispatch",
+      "owner_signature": "operation scene",
+      "source": {
+        "path": "plugins/modules/viewer.development_workspace/api/workspace.tcl",
+        "line": 467,
+        "end_line": 467,
+        "sha256": "8243737e699354eb59457d4621e4ecb071c4e802987ae62756aff03270392e47",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.development_workspace/api/workspace.tcl",
+          "line": 233,
+          "end_line": 369,
+          "sha256": "8243737e699354eb59457d4621e4ecb071c4e802987ae62756aff03270392e47",
+          "body_sha256": "ae508dbb8d388d5afd42a10b9a5c9f7edddd42df4c7605f4144af1b0d1545f70",
+          "symbol": "::GX::ViewerDevelopmentWorkspace::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "VIEWER_DEVELOPMENT_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.development_workspace",
+      "operation": "open",
+      "provider_version": "1.2.6",
+      "decision": "HOST_ONLY",
+      "reason": "Opens the actual Development Workspace authoring window through its existing CORE host owner. Developer project/editor/Preview widgets and their completion callbacks require that trusted GUI lifetime.",
+      "owner_symbol": "::GX::ViewerDevelopmentWorkspace::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.development_workspace/api/workspace.tcl",
+        "line": 233,
+        "end_line": 369,
+        "sha256": "8243737e699354eb59457d4621e4ecb071c4e802987ae62756aff03270392e47",
+        "body_sha256": "ae508dbb8d388d5afd42a10b9a5c9f7edddd42df4c7605f4144af1b0d1545f70"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.development_workspace/api/workspace.tcl",
+          "line": 197,
+          "end_line": 197,
+          "sha256": "8243737e699354eb59457d4621e4ecb071c4e802987ae62756aff03270392e47",
+          "body_sha256": "b27813d9a8edecd86d1340384972d3b02499b65db15c4373e96fc19f0823bab9",
+          "symbol": "::GX::ViewerDevelopmentWorkspace::apiBrowserWidget"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

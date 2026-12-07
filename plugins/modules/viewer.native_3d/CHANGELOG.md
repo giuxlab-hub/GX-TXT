@@ -1,3 +1,9 @@
+## DEV112 P012
+
+The Native 3D chooser opens in a fresh Session. Camera events now persist position, target and up as three-coordinate Workspace values. Reopening a recorded camera waits for its restoration before accepting camera updates from the new host. Historical Workspaces with no stored pose open with the fitted view. A stored pose without a projection uses the historical perspective default. Real pick and plane events continue after camera updates, and identify their source for use by Section Profiles.
+
+Visible Dataset points and trajectories can be picked at their rendered pixel width. These picks return coordinates on the scientific geometry. A line or point has no surface normal.
+
 ## dev109 integration — not yet released
 
 Correct the dedicated native window's application lifetime: root shutdown uses

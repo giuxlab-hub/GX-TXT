@@ -1,0 +1,252 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/file_publication_api_v1.tcl",
+  "source_sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+  "operations": [
+    {
+      "api_id": "FILE_PUBLICATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "publish_bundle",
+      "owner_symbol": "::GX::filePublicationPublishBundle",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+          "symbol": "::GX::_filePublicationCopyWriter",
+          "line": 129,
+          "end_line": 133,
+          "body_sha256": "9708e92a1408ddf617f83d2109310365331d4398d49f73a03d7b98fb1ea56f43",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "bca7e7cd842ad6786676b423088a60e072d8f75b43e428a0672dc7220e692d73",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::_filePublicationCopyWriter",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 283,
+          "end_line": 286,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "00059941ef916f8efd22b65b28aceb7a53ebebb1eec466c409baad97a4c9ab7d",
+          "symbol": "::GX::interactiveDocumentResourceReaderInfo",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 223,
+            "end_line": 226,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "9908a511557ed3cd12183a43f79859e60366360e95139e923b07b81ae84daa9e",
+            "symbol": "::GX::interactiveDocumentResourceReaderInfo",
+            "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 274,
+          "end_line": 282,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "177dd90ccf000666e1242a396bfb06ccd3722322185c94dc690c5c9b46364b2a",
+          "symbol": "::GX::_documentResourceReader",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 214,
+            "end_line": 222,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "b4e352e474ae1b033ac8e59542bee617c09bfb1d1e96c1f0905abbdb25324fff",
+            "symbol": "::GX::_documentResourceReader",
+            "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 178,
+          "end_line": 182,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "56589b8b55bbe289ff774becac637c8aded3f7ad26d7461d4014256a8f1f9ab1",
+          "symbol": "::GX::interactiveDocumentResourceInfo",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 130,
+            "end_line": 134,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "452ff4bfcc4c09b63274081d71add47c3e1473f7cc423976beb1ff2142f3551a",
+            "symbol": "::GX::interactiveDocumentResourceInfo",
+            "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_api_v1.tcl",
+          "sha256": "22269a7ac9f64a2307c9a5ed22f9784500884a9c989077c8f81330540664aa68",
+          "symbol": "::GX::interactiveDocumentMetadata",
+          "line": 410,
+          "end_line": 415,
+          "body_sha256": "f063defdfc9e2b9f835c8b1807ff6ec56d8dd8dc3103107381ef542e55208489",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "8325810adeedc98d9b9bf7ad1e881812cfa00dd765f3f3ded39a806c81264ac2",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::interactiveDocumentMetadata",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "FILE_PUBLICATION_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "file_publication",
+        "operation": "publish_bundle",
+        "arguments": [
+          "artifacts"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/file_publication.py",
+          "symbol": "_run",
+          "sha256": "cd9badc7fd1ed44964c89737558c12f776ba8868cbfc790345dadc9f4470fb78",
+          "source_version": "CURRENT_SOURCE",
+          "line": 79,
+          "end_line": 151,
+          "body_sha256": "2227afc50ae7827220b1a80f824784f795800b789403de490a98a98abebf24af",
+          "body_sha256_convention": "python_ast_function_source_utf8",
+          "owner_symbol": "_run",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        "full_raw_equivalence": false,
+        "profile": "current_execution_return_bytes"
+      },
+      "runtime_evidence": {
+        "main_base": "381b0041ee24b2ac46f96525dc91c674f62b0d18",
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/baseline02/RESULT.json",
+        "baseline_receipt_sha256": "2aeb0e362f415aff3cac6536e2c7d941a56c450d14dceb201b288e270b36dd85",
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/repaired01/RESULT.json",
+        "receipt_sha256": "95b4b5a8d55c007b96e820403e04e062b63985a5ca1311b641e0ed933495a732",
+        "checks_per_client": 31,
+        "managed_target_allocations_removed": 14,
+        "stable_generation_original_resource_refs_verified": 16,
+        "actual_original_owner_mutations": 6,
+        "tested_binding_sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+        "private_trace_sha256": "856debe1b554f8c28952b2260f9cff11d480556790836753fe5fb7761949e828",
+        "private_server_patch_sha256": "e755e0a44348a807b3cb21fe883bfb3846b36ef2146f1eb4e2e5a4ac5df18e34",
+        "qualification": "Author actual synchronous original-owner/public clients and independent PDF readback only; no new asynchronous process owner/standalone hard-kill guarantee or independent approval. Original Tcl comment added after runtime, bodies exact."
+      },
+      "qualification": "Proposed source policy pending independent controller confirmation; raw external-destination/producer authority remains distinct.",
+      "source": {
+        "path": "core/tcl/file_publication_api_v1.tcl",
+        "line": 29,
+        "sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+        "owner_symbol": "::GX::filePublicationPublishBundle",
+        "body_sha256": "bb775d6c2da48443e54c7f932b961d4fac4735651730565e554f008a245b6b92"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "FILE_PUBLICATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "text_document",
+      "owner_symbol": "::GX::filePublicationTextDocument",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+          "symbol": "::GX::_filePublicationDocumentWriter",
+          "line": 13,
+          "end_line": 23,
+          "body_sha256": "831ee043411ffe87033dd0a65a0d435c6ce1cef0d18157ea14470c649a368a68",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "7a3fa2b8bf46125c5aee6a54761e40076bfe5e885f4046e13e568346daef93db",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::_filePublicationDocumentWriter",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+          "symbol": "::GX::filePublicationPublishBundle",
+          "line": 29,
+          "end_line": 121,
+          "body_sha256": "bb775d6c2da48443e54c7f932b961d4fac4735651730565e554f008a245b6b92",
+          "body_sha256_convention": "tcl_procedure_body_utf8",
+          "function_sha256": "9de41c328cf9f6b3d2cb8af0fb698d5b5c2947fa63eb617526f69d37f1579cea",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::filePublicationPublishBundle",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "FILE_PUBLICATION_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "file_publication",
+        "operation": "text_document",
+        "arguments": [
+          "text",
+          "format",
+          "options?"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/file_publication.py",
+          "symbol": "_run",
+          "sha256": "cd9badc7fd1ed44964c89737558c12f776ba8868cbfc790345dadc9f4470fb78",
+          "source_version": "CURRENT_SOURCE",
+          "line": 79,
+          "end_line": 151,
+          "body_sha256": "2227afc50ae7827220b1a80f824784f795800b789403de490a98a98abebf24af",
+          "body_sha256_convention": "python_ast_function_source_utf8",
+          "owner_symbol": "_run",
+          "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+        },
+        "full_raw_equivalence": false,
+        "profile": "current_execution_return_bytes"
+      },
+      "runtime_evidence": {
+        "main_base": "381b0041ee24b2ac46f96525dc91c674f62b0d18",
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/baseline02/RESULT.json",
+        "baseline_receipt_sha256": "2aeb0e362f415aff3cac6536e2c7d941a56c450d14dceb201b288e270b36dd85",
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/repaired01/RESULT.json",
+        "receipt_sha256": "95b4b5a8d55c007b96e820403e04e062b63985a5ca1311b641e0ed933495a732",
+        "checks_per_client": 31,
+        "managed_target_allocations_removed": 14,
+        "stable_generation_original_resource_refs_verified": 16,
+        "actual_original_owner_mutations": 6,
+        "tested_binding_sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+        "private_trace_sha256": "856debe1b554f8c28952b2260f9cff11d480556790836753fe5fb7761949e828",
+        "private_server_patch_sha256": "e755e0a44348a807b3cb21fe883bfb3846b36ef2146f1eb4e2e5a4ac5df18e34",
+        "qualification": "Author actual synchronous original-owner/public clients and independent PDF readback only; no new asynchronous process owner/standalone hard-kill guarantee or independent approval. Original Tcl comment added after runtime, bodies exact."
+      },
+      "qualification": "Proposed source policy pending independent controller confirmation; raw external-destination/producer authority remains distinct.",
+      "source": {
+        "path": "core/tcl/file_publication_api_v1.tcl",
+        "line": 7,
+        "sha256": "12b652f554ace78ddbddac5d0c908ed11d6618cf8bd2ede561aa6b1ca58fe01b",
+        "owner_symbol": "::GX::filePublicationTextDocument",
+        "body_sha256": "e2b9da2f591dff2452b0b7236b8ae58c4dc8df55ba3940266dffe173dca9e8b5"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/file_publication_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "7dd149cf4bf014f8e9c198032ca231afc31b2a5d21d50d8f4545d2ab6981ace2",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

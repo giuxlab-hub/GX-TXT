@@ -1,0 +1,316 @@
+{
+  "admitted_headers": [
+    "algorithm",
+    "array",
+    "assert.h",
+    "atomic",
+    "cassert",
+    "cerrno",
+    "chrono",
+    "condition_variable",
+    "cstddef",
+    "cstdint",
+    "cstdio",
+    "cstdlib",
+    "cstring",
+    "deque",
+    "errno.h",
+    "exception",
+    "functional",
+    "limits",
+    "list",
+    "map",
+    "memory",
+    "mutex",
+    "new",
+    "pthread.h",
+    "queue",
+    "set",
+    "stack",
+    "stddef.h",
+    "stdexcept",
+    "stdint.h",
+    "stdio.h",
+    "stdlib.h",
+    "string",
+    "string.h",
+    "string_view",
+    "sys/types.h",
+    "sys/wait.h",
+    "thread",
+    "tuple",
+    "type_traits",
+    "typeinfo",
+    "unistd.h",
+    "unordered_map",
+    "unordered_set",
+    "utility",
+    "vector"
+  ],
+  "architecture_review": "Language admission is not approval of alternate canonical Dataset/Job/Workspace/Plot ownership; review author data flows separately.",
+  "author_ast_kinds": [
+    "ArraySubscriptExpr",
+    "BinaryOperator",
+    "BreakStmt",
+    "CXX11NoReturnAttr",
+    "CXXBindTemporaryExpr",
+    "CXXBoolLiteralExpr",
+    "CXXCatchStmt",
+    "CXXConstructExpr",
+    "CXXDefaultArgExpr",
+    "CXXDefaultInitExpr",
+    "CXXDestructorDecl",
+    "CXXForRangeStmt",
+    "CXXFunctionalCastExpr",
+    "CXXMemberCallExpr",
+    "CXXMethodDecl",
+    "CXXNullPtrLiteralExpr",
+    "CXXOperatorCallExpr",
+    "CXXRecordDecl",
+    "CXXStdInitializerListExpr",
+    "CXXTemporaryObjectExpr",
+    "CXXThisExpr",
+    "CXXThrowExpr",
+    "CXXTryStmt",
+    "CallExpr",
+    "CaseStmt",
+    "CharacterLiteral",
+    "CompoundAssignOperator",
+    "CompoundStmt",
+    "ConditionalOperator",
+    "ConstantExpr",
+    "ContinueStmt",
+    "DeclRefExpr",
+    "DeclStmt",
+    "DefaultStmt",
+    "ElaboratedType",
+    "ExprWithCleanups",
+    "FieldDecl",
+    "FloatingLiteral",
+    "ForStmt",
+    "FunctionDecl",
+    "IfStmt",
+    "ImplicitCastExpr",
+    "InitListExpr",
+    "IntegerLiteral",
+    "MaterializeTemporaryExpr",
+    "MemberExpr",
+    "NamespaceDecl",
+    "ParenExpr",
+    "ParmVarDecl",
+    "RecordType",
+    "ReturnStmt",
+    "StringLiteral",
+    "SwitchStmt",
+    "TypeAliasDecl",
+    "UnaryExprOrTypeTraitExpr",
+    "UnaryOperator",
+    "UsingDirectiveDecl",
+    "VarDecl",
+    "WeakAttr",
+    "WhileStmt"
+  ],
+  "canonical_lifecycle_scope": "declared canonical Viewer state through existing guarded Workspace/History owners",
+  "code_generation_invoked": false,
+  "compiler_sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+  "compiler_version": "19.1.7",
+  "design_sha256": "a1da6643378d7ae5e87ce04431dde59f4ec012ba19f91f04ad0a2ac4ae5db7c4",
+  "diagnostics": [],
+  "functions": [
+    "on_event"
+  ],
+  "language_support": {
+    "debugger": "Existing managed GDB/MI; detailed threading/fork/aggregate usability requires the next acceptance matrix, not assumed from compilation",
+    "features": [
+      "functions",
+      "pointers/references",
+      "classes/structs/enums/unions",
+      "inheritance/virtual dispatch/RTTI",
+      "overloads/templates",
+      "recursion",
+      "callbacks/lambdas",
+      "malloc/free/new/delete/RAII",
+      "containers/algorithms",
+      "preprocessing/macros/assert",
+      "exceptions",
+      "threads/synchronization",
+      "fork/wait"
+    ],
+    "ownership": "Local project logic/data/concurrency are allowed. Canonical Dataset/Schema/Publication/Session/Workspace/History/Job/scientific Plot remain public CORE responsibilities. Language admission does not approve an architectural bypass.",
+    "runtime": "Debian system libc/libstdc++/libm/pthread; extra libraries and compiler options require purpose-specific review",
+    "standard": "C++17 including C facilities"
+  },
+  "native_client_grants": {
+    "COMPARISON_PLOT_API_v1": [],
+    "MODULE_TARGETED_ANALYSIS_API_v1": [],
+    "PREVIEW_COMPONENT_GUI_API_v1": [],
+    "SCRIPT_LIBRARY_API_v1": [],
+    "VIEWER_GUI_HOST_API_v1": [
+      "text_runs",
+      "text_set",
+      "value_get",
+      "value_set"
+    ]
+  },
+  "native_client_module": "viewer.electrochemical_reaction_workflow",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "profile": "cpp_view_v1",
+  "project_digest_sha256": "7cf1d73d3c40cfe2324b0f511c996c75dd4660072ec3b03a90b59a40d78d9ce8",
+  "project_profile": "scientific_view_v1",
+  "project_sha256": "aae5d74d7f8f9af2bdc6f338e109be006c9186f6bff676f4edbce564ec387430",
+  "schema": "gxtxt.cpp_validation.v1",
+  "sdk_calls": [
+    "input",
+    "input_text",
+    "number",
+    "save_as",
+    "script_bridge",
+    "script_bridge_result",
+    "set_property",
+    "text",
+    "text_runs",
+    "workspace"
+  ],
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+  "source_manifest": [
+    {
+      "bytes": 6437,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "19f88d526e46f5a6f23bbecc08c0f2fc1622d9905ff458fd3c99a968a8ccaf5d"
+    },
+    {
+      "bytes": 507,
+      "path": "include/parameter_input.hpp",
+      "role": "header",
+      "sha256": "7600f4fbc1bd60613869a197947293d85383766a952bd8f1c0002d95e9ea919e"
+    },
+    {
+      "bytes": 1329,
+      "path": "scripts/elec_reaction_catalog.m",
+      "role": "script",
+      "sha256": "adac35a65f0310cfb8b6df33d17f2b211179d588d8caf542952715303861c982"
+    },
+    {
+      "bytes": 2747,
+      "path": "scripts/elec_reaction_plan.m",
+      "role": "script",
+      "sha256": "6f301d14c88a3688ebe7d56294a49f6126e87f08ed1baa4244458dacc441d7c9"
+    },
+    {
+      "bytes": 353,
+      "path": "scripts/elec_reaction_receipt.m",
+      "role": "script",
+      "sha256": "2332eb013d11b756c642a69b016a795c6f11e6305571cb52c5be88e698ad42e7"
+    },
+    {
+      "bytes": 3339,
+      "path": "scripts/fast_diagnostics.m",
+      "role": "script",
+      "sha256": "3c6dd3fffd23dd678cb649578211eccc1c24d5bcd34d7e9916ae8d60fb131834"
+    },
+    {
+      "bytes": 13508,
+      "path": "scripts/fast_evaluate.m",
+      "role": "script",
+      "sha256": "390a7da002a352893197af222ec10985913a539c5aaa4e2023e58303a48be2e2"
+    },
+    {
+      "bytes": 5755,
+      "path": "scripts/fast_module_adapter.m",
+      "role": "script",
+      "sha256": "15f2183d59e9724e765d74b4ae5c3aa3be31293c35b353ff55583a6b254671a1"
+    },
+    {
+      "bytes": 8692,
+      "path": "scripts/fast_publish.m",
+      "role": "script",
+      "sha256": "adde94c3414299ff780762e7ae094abb1580fcb2c31b88d47d48892ced9f2394"
+    },
+    {
+      "bytes": 2659,
+      "path": "scripts/reaction_workflow.m",
+      "role": "script",
+      "sha256": "de648859b7061e6ccef2c36132663d5934d8c1dbff9782a7afd413ffc211b8a8"
+    },
+    {
+      "bytes": 14510,
+      "path": "scripts/reduced_evaluate.m",
+      "role": "script",
+      "sha256": "b5901a87d083922b4cf192687986d19cdd81a60de70cb9cbc3d399b07601561c"
+    },
+    {
+      "bytes": 4880,
+      "path": "scripts/reduced_module_adapter.m",
+      "role": "script",
+      "sha256": "b8444e8aef8ee91f2d4771ed093b49a83dd00a4c553ba392d32693431d75ad6f"
+    },
+    {
+      "bytes": 7829,
+      "path": "scripts/reduced_publish.m",
+      "role": "script",
+      "sha256": "e52a5e70153a9b0f9662a18183f47bdc4b8286de5adf157c9b25b0d4a57bc840"
+    },
+    {
+      "bytes": 757,
+      "path": "scripts/elec_reaction_time_schema.m",
+      "role": "script",
+      "sha256": "d639e1ca9c7712e144523cb5e510a6d65cf4f03763aabc290b28e6dc05153ebc"
+    },
+    {
+      "bytes": 4703,
+      "path": "include/network_data.hpp",
+      "role": "header",
+      "sha256": "c226174d579adc2b1e815539e76135c5605faa6dfff859a44837c32acaae1bc9"
+    },
+    {
+      "bytes": 15072,
+      "path": "include/network_editor.hpp",
+      "role": "header",
+      "sha256": "de7ecceb8b520cb091ce9a106ef386fe5f23ee7c9b202c3e7dc371c116b99394"
+    },
+    {
+      "bytes": 18013,
+      "path": "scripts/reaction_network.m",
+      "role": "script",
+      "sha256": "0417f5c6b2c7d71d98c7325ebacfd23b7e44cb0cf557673c0dc4b8ea82d6bd7d"
+    },
+    {
+      "bytes": 5979,
+      "path": "scripts/network_entry.m",
+      "role": "script",
+      "sha256": "1b2a53ae531336b0a4bf65fe5ad549d9447ffe238074f5ac7f1b789afdb36bdd"
+    },
+    {
+      "bytes": 4757,
+      "path": "scripts/network_publish.m",
+      "role": "script",
+      "sha256": "05cecca5eeea7010f96051134effd1bb51490cbd1b38c5088989ca7e535cee61"
+    },
+    {
+      "bytes": 412,
+      "path": "scripts/network_numeric.m",
+      "role": "script",
+      "sha256": "78a85cc92e594b86fd81b1eba297da8a835c4a4633395582a4d52074b0942403"
+    },
+    {
+      "bytes": 8897,
+      "path": "scripts/network_forcings.m",
+      "role": "script",
+      "sha256": "c5eaa3194911cd9440f7fdbd7f95548206ff3c42af3c206313eef6ba950f6a72"
+    }
+  ],
+  "source_sha256": "19f88d526e46f5a6f23bbecc08c0f2fc1622d9905ff458fd3c99a968a8ccaf5d",
+  "source_tree_sha256": "4075133a210c228492f44248d7a90c97423f34f30d9d3646c12f90047b42d231",
+  "stages": [
+    "clang_raw_lexer",
+    "clang_resolved_ast"
+  ],
+  "status": "PASS",
+  "workspace_callback_contract_sha256": "fa79169e313c90416ca7cb519a1f190c4214697e93618429b39f3ea2871c0f4e",
+  "workspace_hooks": [
+    "on_workspace_capture",
+    "on_workspace_restore",
+    "on_workspace_validate"
+  ]
+}

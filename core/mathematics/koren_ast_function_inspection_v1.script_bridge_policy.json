@@ -1,0 +1,32 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/koren_ast_function_inspection_v1.py",
+  "source_sha256": "e366c508287b1306db2edc3133b6ce77c5121c87533531226e5433e603f620e4",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_koren_ast_function_inspection_inspection",
+      "owner_symbol": "inspection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Formats admitted Koren training-hull details for the Function Viewer.",
+      "source": {
+        "path": "core/mathematics/koren_ast_function_inspection_v1.py",
+        "sha256": "e366c508287b1306db2edc3133b6ce77c5121c87533531226e5433e603f620e4",
+        "owner_symbol": "inspection",
+        "source_version": "CURRENT_SOURCE",
+        "line": 14,
+        "end_line": 182,
+        "body_sha256": "d6c08c8f0acfa48ab3070b6828c44ad2e4de2eebc041f1cc5632a367527a639e",
+        "definition_sha256": "607fe338eb23b20c690d60472485bc25650536df11749f71c4f6be6e3e8a8ba5",
+        "function_sha256": "607fe338eb23b20c690d60472485bc25650536df11749f71c4f6be6e3e8a8ba5",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private source classification only; actual current-profile native and GUI acceptance remain required."
+    }
+  ]
+}

@@ -104,6 +104,12 @@ contains the calibrated synthetic X-only selection surface. The framework
 uses that sidecar only for a descriptor-defined `x_range` graph; rectangular
 selection remains unsupported across multiple panels.
 
+Full-XY point picking uses the original main geometry sidecar and requires its
+single-primary calibration. It never admits the separate shared-X sidecar as
+full-XY geometry. The chooser reports this boundary before arming point gestures
+and rechecks it at each click, preserving ordinary single-panel Left picking and
+shared-X interval selection without selecting a phantom point from another panel.
+
 ## v0.9.2 additive extension: `x_range` and Dataset Selection resources
 
 The original v0.9.1 rectangle contract remains valid. v0.9.2 additionally accepts:
@@ -134,3 +140,11 @@ in-memory normalized axes position and the rendered data rectangle.
 If a reliable four-edge frame cannot be measured, graphical selection
 is unavailable rather than silently using incorrect coordinates.
 Rerender older PNGs to create calibrated metadata.
+
+The separate shared-X interaction surface covers the complete vertical panel
+union in both native v4 and historical v3. Its X bounds retain their original
+renderer/raster calibration. Historical box-off panels cannot supply one pair
+of vertical-span border lines, so the existing metadata owner projects their
+original normalized panel union for the non-quantitative vertical span. This
+adds no scientific Y calibration and leaves strict full-XY point admission and
+the primary multi-panel topology unchanged.

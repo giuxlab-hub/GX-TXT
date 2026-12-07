@@ -1,0 +1,162 @@
+{
+  "schema": "gxtxt.perfboard.board_library.v1",
+  "boards": [
+    {
+      "id": "isolated-fr4-mini",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Isolated-pad FR4 · 11 × 16",
+      "board": {
+        "pattern": "isolated",
+        "substrate": "FR4",
+        "rows": 11,
+        "columns": 16,
+        "pitch_mm": 2.54,
+        "thickness_mm": 1.6,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#396a45",
+        "isolated_rows": []
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    },
+    {
+      "id": "isolated-fr4-standard",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Isolated-pad FR4 · 18 × 24",
+      "board": {
+        "pattern": "isolated",
+        "substrate": "FR4",
+        "rows": 18,
+        "columns": 24,
+        "pitch_mm": 2.54,
+        "thickness_mm": 1.6,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#396a45",
+        "isolated_rows": []
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    },
+    {
+      "id": "phenolic-point-pad",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Phenolic pad board · 15 × 20",
+      "board": {
+        "pattern": "isolated",
+        "substrate": "FR2",
+        "rows": 15,
+        "columns": 20,
+        "pitch_mm": 2.54,
+        "thickness_mm": 1.6,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#795531",
+        "isolated_rows": []
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    },
+    {
+      "id": "phenolic-stripboard",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Phenolic stripboard · 18 × 24",
+      "board": {
+        "pattern": "strip",
+        "substrate": "FR2",
+        "rows": 18,
+        "columns": 24,
+        "pitch_mm": 2.54,
+        "thickness_mm": 1.6,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#795531",
+        "isolated_rows": []
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    },
+    {
+      "id": "mixed-fr4-rails",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Mixed FR4 signal pads and rails · 16 × 22",
+      "board": {
+        "pattern": "mixed",
+        "substrate": "FR4",
+        "rows": 16,
+        "columns": 22,
+        "pitch_mm": 2.54,
+        "thickness_mm": 1.6,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#274d72",
+        "isolated_rows": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    },
+    {
+      "id": "thin-fr4",
+      "schema": "gxtxt.perfboard.board.v1",
+      "version": 1,
+      "units": "mm",
+      "title": "Thin isolated-pad FR4 · 10 × 14",
+      "board": {
+        "pattern": "isolated",
+        "substrate": "FR4",
+        "rows": 10,
+        "columns": 14,
+        "pitch_mm": 2.54,
+        "thickness_mm": 0.8,
+        "hole_mm": 1.0,
+        "pad_mm": 1.95,
+        "copper_mm": 0.035,
+        "color": "#337965",
+        "isolated_rows": []
+      },
+      "source": {
+        "kind": "nominal",
+        "description": "Generic board dimensions; check the stock in hand."
+      }
+    }
+  ]
+}

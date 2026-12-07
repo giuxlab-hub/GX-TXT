@@ -54,7 +54,7 @@ proc ::GX::sessionConfigRefresh {} {
         if {![$tree exists $sectionId]} { $tree insert $groupId end -id $sectionId -text $section -open 0 }
         $tree insert $sectionId end -text $key -values [list [dict get $ini $full]]
     }
-    set sessionsUi(configStatus) "Saved Session manifest: $path (read-only)"
+    set sessionsUi(configStatus) "Saved Session manifest: $path (read-only). Structured view shows parsed keys: unrecognized lines are omitted and the last duplicate key wins. Raw INI shows the saved text."
 }
 
 proc ::GX::sessionPageSelect {{section {}}} {
@@ -113,6 +113,7 @@ proc ::GX::sessionPageSelect {{section {}}} {
             if {[winfo exists $f.workspaceArea]} {grid $f.workspaceArea -in $f.content -row 0 -column 0 -columnspan 2 -sticky nsew}
         }
     }
+    _sessionFileExplorerCopyState
 }
 proc ::GX::sessionConfigToggle {} {sessionPageSelect config}
 
@@ -135,6 +136,10 @@ proc ::GX::buildSessionFileExplorerGui {} {
     ttk::scrollbar $f.left.sx -orient horizontal -command [list $::GX::ui(sessionFileTree) xview]
     $::GX::ui(sessionFileTree) configure -xscrollcommand [list $f.left.sx set]
     $::GX::ui(sessionFileTree) column #0 -width 950 -stretch 0
+    # Keep the long-path column horizontally scrollable without allowing its
+    # requested width to consume the sibling text preview in a compact window.
+    $f.left configure -width 320 -height 200
+    grid propagate $f.left 0
     grid $f.left.sx -row 1 -column 0 -sticky ew
     ttk::button $f.scripts.actions.delete -text "Delete selected..." -command {
         set id [::GX::sessionScriptExplorerSelected]
@@ -145,6 +150,7 @@ proc ::GX::buildSessionFileExplorerGui {} {
     grid columnconfigure $f.config 0 -weight 1
     grid rowconfigure $f.config 0 -weight 1
     ttk::notebook $f.config.pages
+    bind $f.config.pages <<NotebookTabChanged>> ::GX::_sessionFileExplorerCopyState
     grid $f.config.pages -row 0 -column 0 -sticky nsew
     ttk::frame $f.config.pages.structured
     ttk::frame $f.config.pages.raw
@@ -161,10 +167,12 @@ proc ::GX::buildSessionFileExplorerGui {} {
     pack $f.config.pages.structured.tree -fill both -expand 1
     text $f.config.pages.raw.text -wrap none -font TkFixedFont -state disabled -height 10
     ttk::scrollbar $f.config.pages.raw.sy -orient vertical -command [list $f.config.pages.raw.text yview]
-    $f.config.pages.raw.text configure -yscrollcommand [list $f.config.pages.raw.sy set]
+    ttk::scrollbar $f.config.pages.raw.sx -orient horizontal -command [list $f.config.pages.raw.text xview]
+    $f.config.pages.raw.text configure -yscrollcommand [list $f.config.pages.raw.sy set] -xscrollcommand [list $f.config.pages.raw.sx set]
     pack $f.config.pages.raw.sy -side right -fill y
+    pack $f.config.pages.raw.sx -side bottom -fill x
     pack $f.config.pages.raw.text -fill both -expand 1
-    ttk::label $f.config.status -textvariable ::GX::sessionsUi(configStatus) -anchor w
+    ttk::label $f.config.status -textvariable ::GX::sessionsUi(configStatus) -anchor w -width 1 -wraplength 780
     grid $f.config.status -row 1 -column 0 -sticky ew -padx 5 -pady 3
     sessionConfigRefresh
     sessionPageSelect

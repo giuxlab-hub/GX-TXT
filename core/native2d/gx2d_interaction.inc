@@ -276,12 +276,13 @@ gx2d_status gx2d_interaction_pick(const gx2d_scene *s,gx2d_id id,gx2d_point devi
 gx2d_status gx2d_placement_snap(const gx2d_scene *s,gx2d_point device,double tolerance,const gx2d_id *excluded,size_t ne,
     int objects,int grid,gx2d_point *out,int *kind,gx2d_reference *ref) {
     size_t i,j;double best=tolerance;gx2d_point world,p,q;gx2d_reference r={0};int found=0;
-    gx2d_id *excluded_expanded=NULL;size_t expanded_count=0;gx2d_status code;
+    gx2d_id *excluded_expanded=NULL;size_t expanded_count=0,next=0;gx2d_status code;
     if(!s||!out||!kind||!ref||!finite2(device)||!isfinite(tolerance)||tolerance<0||(ne&&!excluded)||(objects!=0&&objects!=1)||(grid!=0&&grid!=1))return GX2D_INVALID;
-    if(ne){code=cad_expand(s,excluded,ne,&excluded_expanded,&expanded_count);if(code!=GX2D_OK)return code;}
+    if(ne){code=cad_snap_exclusions(s,excluded,ne,&excluded_expanded,&expanded_count);if(code!=GX2D_OK)return code;}
     gx2d_device_to_world(s,device,&world);
-    for(i=0;objects&&i<s->object_count;++i){const object *o=&s->objects[i];int skip=0;
-        if(o->kind==GX2D_GROUP||!can_select(s,o)||!o->style.selectable)continue;for(j=0;j<expanded_count;++j)if(excluded_expanded[j]==o->id)skip=1;if(skip)continue;
+    for(i=0;objects&&i<s->object_count;++i){const object *o=&s->objects[i];
+        if(o->kind==GX2D_GROUP||!can_select(s,o)||!o->style.selectable)continue;
+        if(cad_snap_is_excluded(excluded_expanded,expanded_count,&next,o->id))continue;
         if(!o->sketch){gx2d_hit hit;if(gx2d_hit_point_device(s,o->id,device,best,&hit)==GX2D_OK){world=hit.point;best=hit.distance;found=1;gx2d_reference_create(s,o->id,GX2D_ENTITY_CONTROL,hit.point_index,&r);}continue;}
         for(j=0;j<control_count(o);++j){gx2d_control_role role;control_point(o,j,&p,&role);gx2d_world_to_device(s,p,&q);double d=dist(device,q);if(d<=best){best=d;world=p;found=role==GX2D_CONTROL_CENTER?5:role==GX2D_CONTROL_ENDPOINT?4:1;gx2d_reference_create(s,o->id,GX2D_ENTITY_CONTROL,j,&r);}}
         size_t segments=o->sketch->family==GX2D_SKETCH_PATH?o->sketch->control_count-1+(size_t)o->sketch->path_closed:o->sketch->family==GX2D_SKETCH_RECTANGLE?4:(o->sketch->family==GX2D_SKETCH_LINE||o->sketch->family==GX2D_SKETCH_CONSTRUCTION_LINE||o->sketch->family==GX2D_SKETCH_POLYLINE?o->sketch->control_count-1:0);

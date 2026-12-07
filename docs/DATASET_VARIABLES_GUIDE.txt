@@ -67,6 +67,12 @@ Unit strings do not authorize geometric conversion or supply missing calibration
 A mesh with undeclared units is displayed in raw coordinates.
 
 10. Declared, canonical and display units
+For Generic CSV, changing Value kind to number or elapsed_time changes a stored
+string dtype to float64 when you save the schema. For a decimal-comma measurement,
+also select the comma decimal separator. An elapsed coordinate requires the HMS
+format and a source unit of s, min or h. Canonical unit and the two conversion
+formulas can stay empty. The original file and canonical data rows are preserved.
+
 Unit describes the stored/source quantity. Optional Canonical unit plus To canonical
 and From canonical define an explicit reversible relation. Both formulas are
 required. x is the input; supported syntax includes numbers, arithmetic, powers,

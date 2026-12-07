@@ -1,3 +1,4 @@
+# Script Bridge exact operation policy: catalog.script_bridge_policy.json; original owners unchanged.
 # ImageMagick operation registry: no strings from the user become option names.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SII { variable catalog [dict create] }

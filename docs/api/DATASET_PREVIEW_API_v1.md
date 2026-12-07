@@ -57,7 +57,7 @@ A successful page includes Dataset identity, storage provider (informational),
 total row count (`-1` when unknown), start/count/page size, complete selected
 column schemas/labels/units, rows, one-based original `source_rows`, and previous/
 next availability. Non-table resources report `available=0` and a textual reason.
-Invalid variables or ranges fail explicitly. Scientific data is never reduced
+Invalid variables or ranges fail explicitly. For a known positive row count the last valid zero-based start is one less than the row count. An empty Dataset accepts start zero for schema inspection and returns no source rows. Scientific data is never reduced
 or changed. CSV and HDF5 pages use the same table model.
 
 `datasetPreviewCreateTable(parent, session, dataset_id, ?variable_ids?)` embeds a
@@ -145,6 +145,28 @@ geometry. Transparent figure backgrounds remain unsupported.
 ## Persistent Session Preview cache
 
 After a successful canonical catalog commit, CORE schedules standard Preview preparation through the existing Script Job Supervisor. Publication success is independent of preparation success. Native2D prepared Plot models, Digitalizer raster/Quality summaries and supported image/PDF/audio derivatives are disposable representations. Unsupported graphical contracts retain an honest descriptive/table Preview. Existing Native3D consultation remains the owner of supported interactive XYZ and prepared 3D scenes.
+
+A table with text categories and no declared curve partition remains inspectable.
+When the curve-planning owner reports GXTXT SCIENTIFIC_DATASET
+CURVE_MEMBERSHIP_AMBIGUOUS, Standard Preview prepares the existing canonical table
+and returns kind=descriptive, curve_status=grouping_required, and
+table_available=1, without creating a native curve model. The Table pane is
+selected and its visible status explains that grouping must be configured to draw
+a graph. The original, unfiltered table rows are not presented as the result of
+plot predicates. This applies to automatic Standard preparation and explicit
+Standard Render; curve-only scientific consumers still receive the typed refusal.
+
+Axes, dimensions and saved selections remain available for explicit configuration.
+No grouping, single-series confirmation, schema, value or scientific metadata is
+invented or changed. Invalid axes, ordering, predicates and actual reader, source-identity or
+renderer failures remain errors. The accepted table must be readable through the
+existing Dataset Preview/Table Stream owner; a failed table read is not converted
+into successful preparation. Saved grouping or explicit single-series confirmation
+continues to permit the normal curve route. Explicit source-window previews keep
+their existing source contract. The filter summary names an explicit single series
+only when that confirmation is actually set. With no grouping and no confirmation,
+it says curve grouping is not configured; this does not impose grouping on the
+ordinary numeric-only implicit-series route.
 
 `datasetPreviewCacheRequest dataset_id ?options? ?callback?` returns a source-bound key and prepares outside Tk. Callback receipts report preparing with the genuine Supervisor state, then ready/error, key, Job ID and cache hit. `datasetPreviewCacheStatus key`, `datasetPreviewCacheCancel key`, `datasetPreviewCacheRead dataset_id key ?allow_stale?`, `datasetPreviewCacheInventory session`, and `datasetPreviewCacheClear session ?keys?` inspect/manage the same owner. `datasetPreviewCacheGenerate` is the worker operation, not a GUI-thread reader. Python/Octave expose `cache_generate`, `cache_inventory`, and `cache_clear`; widget lifecycle operations are host-only.
 
@@ -502,3 +524,7 @@ For a module requiring Bridge022, apply CORE first and verify its exact current
 postimages before normal Manager installation/update. Standard CORE Preview
 remains an alternative and fallback under the existing generic replacement-role
 policy. Synchronous native widget creation remains a documented limitation.
+
+### Typed Script parameter Datasets
+
+The `gxtxt.script_parameters.v1` Dataset contract represents one typed invocation preset. CORE automatic post-publication prewarming does not submit a curve preparation Job for it. Explicit cached preparation uses the existing descriptive/table representation, with canonical names, types and values; numeric/boolean parameters are not inferred as curve axes. Original scientific grouping, source identity and X/Y safety checks remain unchanged for observation Datasets. This does not change successful parameter publication or classify a failed CORE service as a user Script Run.

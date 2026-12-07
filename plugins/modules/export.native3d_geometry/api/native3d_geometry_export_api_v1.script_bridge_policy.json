@@ -1,0 +1,254 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/export.native3d_geometry/api/native3d_geometry_export_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native3d_geometry",
+      "operation": "publish",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing canonical binding builds its own snapshot from a held current Workbench3D Document generation/revision/SHA and actual stored regular object/managed geometry Resource, invokes exact Workbench extension parameter/dependency admission, and rechecks source/Session after export. The fixed owner explicitly creates a new model.cad/geometry.mesh Dataset from original managed native export, preserving original source bindings/provenance and declared working units. Existing Dataset File Publication owns the create-only transactional write and internal tempfile lifecycle; callers provide a declared Dataset ID/format, not a filesystem path or callback.",
+      "owner_symbol": "::GX::Native3DGeometryExport::publish",
+      "source": {
+        "path": "plugins/modules/export.native3d_geometry/api/native3d_geometry_export_api_v1.tcl",
+        "line": 7,
+        "sha256": "a9d99870511e77146559ca04380c64f8fe5fcde31800243964a585864b687f1d",
+        "owner_symbol": "::GX::Native3DGeometryExport::publish",
+        "body_sha256": "13ed77df1124ced454edda6ef16d006b0f0bf49e00fc7ef55677dceda9ea9584"
+      },
+      "body_sha256": "13ed77df1124ced454edda6ef16d006b0f0bf49e00fc7ef55677dceda9ea9584",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native3d_geometry",
+        "operation": "publish",
+        "evidence": [
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 8,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "REGISTRATION={"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 36,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def _context("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 79,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def invoke("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_geometry_export_v1.tcl",
+            "line": 3,
+            "sha256": "9dca4e625d0d92c04f24f0846ea8b04d8e4848037d6ea3f466808d41196c272b",
+            "owner_symbol": "::GX::native3DGeometryExportData",
+            "signature": "proc ::GX::native3DGeometryExportData {context format {mode bytes}}",
+            "body_sha256": "2034cbeac53bb841d1adf3a217f970b3b5417f85cd53f8431e7261b2c57e378f",
+            "definition": "proc ::GX::native3DGeometryExportData {context format {mode bytes}} {\n    if {$mode ni {bytes resource}} {error \"Invalid Native3D export transport\"}\n    if {$format ni {step stl vtp}} {error \"Choose an audited Native3D STEP, STL or VTP exporter\"}\n    set snapshot [dict get $context presentation_snapshot]\n    if {[dict get $snapshot api_id] ne \"NATIVE3D_GEOMETRY_EXPORT_SNAPSHOT_v1\"||[dict get $snapshot api_version]!=1} {error \"Invalid Native3D geometry export snapshot\"}\n    set owner [interactiveDocumentRead [dict get $context document_id]]\n    if {[dict get $owner revision]!=[dict get $context revision]||[dict get $snapshot document_id] ne [dict get $context document_id]} {error \"Geometry export snapshot is stale\"}\n    set source [dict get $snapshot object];set role [datasetPublicationV2DictDefault $source geometry_role regular]\n    if {$role ne \"regular\"} {error \"Construction/reference geometry is excluded from normal export\"}\n    interactiveDocumentResourceInfo [dict get $source geometry]\n    set unit [dict get $snapshot working_unit];unitRegistryConversionPlan $unit mm\n    set scale [expr {[unitRegistryIntrinsicScale $unit]/[unitRegistryIntrinsicScale mm]}]\n    set scene {};set reader {};set bytes {}\n    try {\n        set scene [native3DGeometryOpen [dict get $context document_id]]\n        set geometry [native3DGeometryCall $scene [expr {[dict get $source kind] eq \"brep\" ? \"load_step\" : \"load_mesh\"}] [dict create resource [dict get $source geometry]]]\n        set object [dict get $geometry object_token]\n        if {$format eq \"step\"&&[dict get $source kind] ne \"brep\"} {error \"STEP export requires an exact accepted B-Rep\"}\n        if {$format ne \"step\"&&[dict get $source kind] eq \"brep\"} {\n            set parameters [dict get $context parameters]\n            set request [dict create object_token $object]\n            foreach {key default} {linear_deflection .01 angular_deflection .3 weld_tolerance 1e-8 max_triangles 1000000 max_output_bytes 134217728} {dict set request $key [datasetPublicationV2DictDefault $parameters $key $default]}\n            set geometry [native3DGeometryCall $scene mesh $request];set object [dict get $geometry object_token]\n        }\n        set resource [native3DGeometryExportResource $scene $object $format $scale]\n        if {[dict get $resource size_bytes]>134217728} {error \"Geometry file export exceeds the explicit128MiB bound\"}\n        if {$mode eq \"resource\"} {return [dict create status ok format $format resource $resource working_unit $unit source_object_id [dict get $snapshot object_id] object $source]}\n        set reader [interactiveDocumentResourceOpenReader $resource]\n        while 1 {set part [interactiveDocumentResourceNext $reader];append bytes [dict get $part bytes];if {[dict get $part eof]} break}\n        if {[dict get [interactiveDocumentRead [dict get $context document_id]] revision]!=[dict get $context revision]} {error \"Geometry changed during file export\"}\n        set metadata [dict create format gxtxt.native3d_geometry_export.v1 geometry_format $format working_unit $unit source_object_id [dict get $snapshot object_id] source_name [dict get $source name] source_geometry_sha256 [dict get $source geometry sha256] source_document_id [dict get $context document_id] source_document_revision [dict get $context revision] geometry_role $role geometry_policy complete_native_world_geometry api_id NATIVE_3D_GEOMETRY_API_v1 api_version 1 module_id [dict get $context workbench_id] module_version [dict get $context workbench_version] tessellation_parameters [dict get $context parameters] source_provenance [dict get $source provenance] source_bindings [dict get $source source_bindings]]\n        set entries {};dict for {key value} $metadata {lappend entries \"[::GX::ScientificTransportv1::_escape $key]:[::GX::ScientificTransportv1::_escape $value]\"}\n        set sidecar [encoding convertto utf-8 \"{[join $entries ,]}\\n\"]\n        return [dict create status ok format $format bytes $bytes sidecars [list [dict create suffix .gxtxt.json bytes $sidecar]] warnings {} export_policy [dict create geometry complete_native working_unit $unit source_object_id [dict get $snapshot object_id] native_resource $resource tessellation_parameters [dict get $context parameters] sidecar_encoding json_string_fields_v1 implicit_dataset_publication 0]]\n    } finally {if {$reader ne {}} {interactiveDocumentResourceCloseReader $reader};if {$scene ne {}} {native3DGeometryClose $scene}}\n}"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_geometry_export_v1.tcl",
+            "line": 39,
+            "sha256": "9dca4e625d0d92c04f24f0846ea8b04d8e4848037d6ea3f466808d41196c272b",
+            "owner_symbol": "::GX::native3DGeometryPublishDataset",
+            "signature": "proc ::GX::native3DGeometryPublishDataset {context format requested}",
+            "body_sha256": "68eddadc33bd7acde27a6c55e366017eccb33da2d5df38a6a0915135f4281ddd",
+            "definition": "proc ::GX::native3DGeometryPublishDataset {context format requested} {\n    set requested [datasetPublicationV2RequestedId $requested geometry]\n    if {$requested in [datasetRegistryIds]} {error \"Dataset ID '$requested' already exists\"}\n    set receipt [native3DGeometryExportData $context $format resource]\n    set source [dict get $receipt object];set resource [dict get $receipt resource]\n    set writer {};set reader {};set path {}\n    try {\n        set writer [file tempfile path];fconfigure $writer -translation binary -encoding binary\n        set reader [interactiveDocumentResourceOpenReader $resource]\n        while 1 {set chunk [interactiveDocumentResourceNext $reader];puts -nonewline $writer [dict get $chunk bytes];if {[dict get $chunk eof]} break}\n        close $writer;set writer {};interactiveDocumentResourceCloseReader $reader;set reader {}\n        if {[dict get [interactiveDocumentRead [dict get $context document_id]] revision]!=[dict get $context revision]} {error \"Geometry export context is stale\"}\n        set metadata [dict create dataset.display_name $requested geometry.working_unit [dict get $receipt working_unit] geometry.source_object_id [dict get $receipt source_object_id] geometry.document_id [dict get $context document_id] geometry.document_revision [dict get $context revision] geometry.complete 1 geometry.provenance [dict get $source provenance] geometry.source_bindings [dict get $source source_bindings] geometry.attributes [dict get $source attrs] geometry.role regular geometry.tessellation_parameters [dict get $context parameters] geometry.export_provider export.native3d_geometry]\n        set sources {}\n        foreach binding [dict get $source source_bindings] {\n            if {[dict exists $binding source_descriptor]} {foreach identity [dict get $binding source_descriptor source_identities] {if {[dict exists $identity dataset_id]&&[dict get $identity dataset_id] ni $sources} {lappend sources [dict get $identity dataset_id]}}} elseif {[dict exists $binding source_dataset_id]&&[dict get $binding source_dataset_id] ni $sources} {lappend sources [dict get $binding source_dataset_id]}\n        }\n        set result [datasetFilePublicationPublish $::GX::currentSession export.native3d_geometry [dict create dataset_id $requested contract [expr {$format eq \"step\" ? \"model.cad\" : \"geometry.mesh\"}] format $format source_file $path source_dataset_ids $sources storage_kind binary media_type application/octet-stream producer_version 1.0.0 provenance \"Explicit complete Native3D $format from [dict get $receipt source_object_id]\" structured_metadata $metadata]]\n        return [dict merge $result [dict create status ok created_ids [list $requested] implicit_dataset_publication 0]]\n    } finally {if {$reader ne {}} {interactiveDocumentResourceCloseReader $reader};if {$writer ne {}} {close $writer};if {$path ne {}} {file delete -force -- $path}}\n}"
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native3d_geometry",
+      "operation": "step",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing canonical binding builds its own snapshot from a held current Workbench3D Document generation/revision/SHA and actual stored regular object/managed geometry Resource, invokes exact Workbench extension parameter/dependency admission, and rechecks source/Session after export. The fixed owner requires exact accepted B-Rep and returns complete STEP uint8 bytes/sidecar through native export in declared units; no user output path or supplied preview mesh.",
+      "owner_symbol": "::GX::Native3DGeometryExport::step",
+      "source": {
+        "path": "plugins/modules/export.native3d_geometry/api/native3d_geometry_export_api_v1.tcl",
+        "line": 4,
+        "sha256": "a9d99870511e77146559ca04380c64f8fe5fcde31800243964a585864b687f1d",
+        "owner_symbol": "::GX::Native3DGeometryExport::step",
+        "body_sha256": "8f7f4a275a65f6d95631e73cb91dd0504f08d729ae1130f485291337d8ef735f"
+      },
+      "body_sha256": "8f7f4a275a65f6d95631e73cb91dd0504f08d729ae1130f485291337d8ef735f",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native3d_geometry",
+        "operation": "step",
+        "evidence": [
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 8,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "REGISTRATION={"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 36,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def _context("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 79,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def invoke("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_geometry_export_v1.tcl",
+            "line": 3,
+            "sha256": "9dca4e625d0d92c04f24f0846ea8b04d8e4848037d6ea3f466808d41196c272b",
+            "owner_symbol": "::GX::native3DGeometryExportData",
+            "signature": "proc ::GX::native3DGeometryExportData {context format {mode bytes}}",
+            "body_sha256": "2034cbeac53bb841d1adf3a217f970b3b5417f85cd53f8431e7261b2c57e378f",
+            "definition": "proc ::GX::native3DGeometryExportData {context format {mode bytes}} {\n    if {$mode ni {bytes resource}} {error \"Invalid Native3D export transport\"}\n    if {$format ni {step stl vtp}} {error \"Choose an audited Native3D STEP, STL or VTP exporter\"}\n    set snapshot [dict get $context presentation_snapshot]\n    if {[dict get $snapshot api_id] ne \"NATIVE3D_GEOMETRY_EXPORT_SNAPSHOT_v1\"||[dict get $snapshot api_version]!=1} {error \"Invalid Native3D geometry export snapshot\"}\n    set owner [interactiveDocumentRead [dict get $context document_id]]\n    if {[dict get $owner revision]!=[dict get $context revision]||[dict get $snapshot document_id] ne [dict get $context document_id]} {error \"Geometry export snapshot is stale\"}\n    set source [dict get $snapshot object];set role [datasetPublicationV2DictDefault $source geometry_role regular]\n    if {$role ne \"regular\"} {error \"Construction/reference geometry is excluded from normal export\"}\n    interactiveDocumentResourceInfo [dict get $source geometry]\n    set unit [dict get $snapshot working_unit];unitRegistryConversionPlan $unit mm\n    set scale [expr {[unitRegistryIntrinsicScale $unit]/[unitRegistryIntrinsicScale mm]}]\n    set scene {};set reader {};set bytes {}\n    try {\n        set scene [native3DGeometryOpen [dict get $context document_id]]\n        set geometry [native3DGeometryCall $scene [expr {[dict get $source kind] eq \"brep\" ? \"load_step\" : \"load_mesh\"}] [dict create resource [dict get $source geometry]]]\n        set object [dict get $geometry object_token]\n        if {$format eq \"step\"&&[dict get $source kind] ne \"brep\"} {error \"STEP export requires an exact accepted B-Rep\"}\n        if {$format ne \"step\"&&[dict get $source kind] eq \"brep\"} {\n            set parameters [dict get $context parameters]\n            set request [dict create object_token $object]\n            foreach {key default} {linear_deflection .01 angular_deflection .3 weld_tolerance 1e-8 max_triangles 1000000 max_output_bytes 134217728} {dict set request $key [datasetPublicationV2DictDefault $parameters $key $default]}\n            set geometry [native3DGeometryCall $scene mesh $request];set object [dict get $geometry object_token]\n        }\n        set resource [native3DGeometryExportResource $scene $object $format $scale]\n        if {[dict get $resource size_bytes]>134217728} {error \"Geometry file export exceeds the explicit128MiB bound\"}\n        if {$mode eq \"resource\"} {return [dict create status ok format $format resource $resource working_unit $unit source_object_id [dict get $snapshot object_id] object $source]}\n        set reader [interactiveDocumentResourceOpenReader $resource]\n        while 1 {set part [interactiveDocumentResourceNext $reader];append bytes [dict get $part bytes];if {[dict get $part eof]} break}\n        if {[dict get [interactiveDocumentRead [dict get $context document_id]] revision]!=[dict get $context revision]} {error \"Geometry changed during file export\"}\n        set metadata [dict create format gxtxt.native3d_geometry_export.v1 geometry_format $format working_unit $unit source_object_id [dict get $snapshot object_id] source_name [dict get $source name] source_geometry_sha256 [dict get $source geometry sha256] source_document_id [dict get $context document_id] source_document_revision [dict get $context revision] geometry_role $role geometry_policy complete_native_world_geometry api_id NATIVE_3D_GEOMETRY_API_v1 api_version 1 module_id [dict get $context workbench_id] module_version [dict get $context workbench_version] tessellation_parameters [dict get $context parameters] source_provenance [dict get $source provenance] source_bindings [dict get $source source_bindings]]\n        set entries {};dict for {key value} $metadata {lappend entries \"[::GX::ScientificTransportv1::_escape $key]:[::GX::ScientificTransportv1::_escape $value]\"}\n        set sidecar [encoding convertto utf-8 \"{[join $entries ,]}\\n\"]\n        return [dict create status ok format $format bytes $bytes sidecars [list [dict create suffix .gxtxt.json bytes $sidecar]] warnings {} export_policy [dict create geometry complete_native working_unit $unit source_object_id [dict get $snapshot object_id] native_resource $resource tessellation_parameters [dict get $context parameters] sidecar_encoding json_string_fields_v1 implicit_dataset_publication 0]]\n    } finally {if {$reader ne {}} {interactiveDocumentResourceCloseReader $reader};if {$scene ne {}} {native3DGeometryClose $scene}}\n}"
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native3d_geometry",
+      "operation": "stl",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing canonical binding builds its own snapshot from a held current Workbench3D Document generation/revision/SHA and actual stored regular object/managed geometry Resource, invokes exact Workbench extension parameter/dependency admission, and rechecks source/Session after export. The fixed owner exports complete native world geometry; B-Rep uses its existing bounded native tessellation parameters, otherwise the original mesh Resource is loaded. Returns binary STL uint8 bytes/sidecar with explicit128MiB owner limit; no preview LOD or alternate mesh algorithm.",
+      "owner_symbol": "::GX::Native3DGeometryExport::stl",
+      "source": {
+        "path": "plugins/modules/export.native3d_geometry/api/native3d_geometry_export_api_v1.tcl",
+        "line": 5,
+        "sha256": "a9d99870511e77146559ca04380c64f8fe5fcde31800243964a585864b687f1d",
+        "owner_symbol": "::GX::Native3DGeometryExport::stl",
+        "body_sha256": "2e1d11c7f3e73a74700a1da89082e52a1a15dd62dc7e94565987d9f70aa080b6"
+      },
+      "body_sha256": "2e1d11c7f3e73a74700a1da89082e52a1a15dd62dc7e94565987d9f70aa080b6",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native3d_geometry",
+        "operation": "stl",
+        "evidence": [
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 8,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "REGISTRATION={"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 36,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def _context("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 79,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def invoke("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_geometry_export_v1.tcl",
+            "line": 3,
+            "sha256": "9dca4e625d0d92c04f24f0846ea8b04d8e4848037d6ea3f466808d41196c272b",
+            "owner_symbol": "::GX::native3DGeometryExportData",
+            "signature": "proc ::GX::native3DGeometryExportData {context format {mode bytes}}",
+            "body_sha256": "2034cbeac53bb841d1adf3a217f970b3b5417f85cd53f8431e7261b2c57e378f",
+            "definition": "proc ::GX::native3DGeometryExportData {context format {mode bytes}} {\n    if {$mode ni {bytes resource}} {error \"Invalid Native3D export transport\"}\n    if {$format ni {step stl vtp}} {error \"Choose an audited Native3D STEP, STL or VTP exporter\"}\n    set snapshot [dict get $context presentation_snapshot]\n    if {[dict get $snapshot api_id] ne \"NATIVE3D_GEOMETRY_EXPORT_SNAPSHOT_v1\"||[dict get $snapshot api_version]!=1} {error \"Invalid Native3D geometry export snapshot\"}\n    set owner [interactiveDocumentRead [dict get $context document_id]]\n    if {[dict get $owner revision]!=[dict get $context revision]||[dict get $snapshot document_id] ne [dict get $context document_id]} {error \"Geometry export snapshot is stale\"}\n    set source [dict get $snapshot object];set role [datasetPublicationV2DictDefault $source geometry_role regular]\n    if {$role ne \"regular\"} {error \"Construction/reference geometry is excluded from normal export\"}\n    interactiveDocumentResourceInfo [dict get $source geometry]\n    set unit [dict get $snapshot working_unit];unitRegistryConversionPlan $unit mm\n    set scale [expr {[unitRegistryIntrinsicScale $unit]/[unitRegistryIntrinsicScale mm]}]\n    set scene {};set reader {};set bytes {}\n    try {\n        set scene [native3DGeometryOpen [dict get $context document_id]]\n        set geometry [native3DGeometryCall $scene [expr {[dict get $source kind] eq \"brep\" ? \"load_step\" : \"load_mesh\"}] [dict create resource [dict get $source geometry]]]\n        set object [dict get $geometry object_token]\n        if {$format eq \"step\"&&[dict get $source kind] ne \"brep\"} {error \"STEP export requires an exact accepted B-Rep\"}\n        if {$format ne \"step\"&&[dict get $source kind] eq \"brep\"} {\n            set parameters [dict get $context parameters]\n            set request [dict create object_token $object]\n            foreach {key default} {linear_deflection .01 angular_deflection .3 weld_tolerance 1e-8 max_triangles 1000000 max_output_bytes 134217728} {dict set request $key [datasetPublicationV2DictDefault $parameters $key $default]}\n            set geometry [native3DGeometryCall $scene mesh $request];set object [dict get $geometry object_token]\n        }\n        set resource [native3DGeometryExportResource $scene $object $format $scale]\n        if {[dict get $resource size_bytes]>134217728} {error \"Geometry file export exceeds the explicit128MiB bound\"}\n        if {$mode eq \"resource\"} {return [dict create status ok format $format resource $resource working_unit $unit source_object_id [dict get $snapshot object_id] object $source]}\n        set reader [interactiveDocumentResourceOpenReader $resource]\n        while 1 {set part [interactiveDocumentResourceNext $reader];append bytes [dict get $part bytes];if {[dict get $part eof]} break}\n        if {[dict get [interactiveDocumentRead [dict get $context document_id]] revision]!=[dict get $context revision]} {error \"Geometry changed during file export\"}\n        set metadata [dict create format gxtxt.native3d_geometry_export.v1 geometry_format $format working_unit $unit source_object_id [dict get $snapshot object_id] source_name [dict get $source name] source_geometry_sha256 [dict get $source geometry sha256] source_document_id [dict get $context document_id] source_document_revision [dict get $context revision] geometry_role $role geometry_policy complete_native_world_geometry api_id NATIVE_3D_GEOMETRY_API_v1 api_version 1 module_id [dict get $context workbench_id] module_version [dict get $context workbench_version] tessellation_parameters [dict get $context parameters] source_provenance [dict get $source provenance] source_bindings [dict get $source source_bindings]]\n        set entries {};dict for {key value} $metadata {lappend entries \"[::GX::ScientificTransportv1::_escape $key]:[::GX::ScientificTransportv1::_escape $value]\"}\n        set sidecar [encoding convertto utf-8 \"{[join $entries ,]}\\n\"]\n        return [dict create status ok format $format bytes $bytes sidecars [list [dict create suffix .gxtxt.json bytes $sidecar]] warnings {} export_policy [dict create geometry complete_native working_unit $unit source_object_id [dict get $snapshot object_id] native_resource $resource tessellation_parameters [dict get $context parameters] sidecar_encoding json_string_fields_v1 implicit_dataset_publication 0]]\n    } finally {if {$reader ne {}} {interactiveDocumentResourceCloseReader $reader};if {$scene ne {}} {native3DGeometryClose $scene}}\n}"
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "export.native3d_geometry",
+      "operation": "vtp",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing canonical binding builds its own snapshot from a held current Workbench3D Document generation/revision/SHA and actual stored regular object/managed geometry Resource, invokes exact Workbench extension parameter/dependency admission, and rechecks source/Session after export. The fixed owner exports complete native world geometry as VTP bytes with its actual native mesh/tessellation and declared mm scale, preserving original metadata sidecar and bounded output. It does not substitute a GUI snapshot, sampled surface or second scientific serializer.",
+      "owner_symbol": "::GX::Native3DGeometryExport::vtp",
+      "source": {
+        "path": "plugins/modules/export.native3d_geometry/api/native3d_geometry_export_api_v1.tcl",
+        "line": 6,
+        "sha256": "a9d99870511e77146559ca04380c64f8fe5fcde31800243964a585864b687f1d",
+        "owner_symbol": "::GX::Native3DGeometryExport::vtp",
+        "body_sha256": "a0543b8c9b8479fecf5aaae961892241f9f5feda3dc370546e871581b3ff44f8"
+      },
+      "body_sha256": "a0543b8c9b8479fecf5aaae961892241f9f5feda3dc370546e871581b3ff44f8",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE3D_GEOMETRY_EXPORT_API_v1",
+        "api_version": 1,
+        "provider_id": "export.native3d_geometry",
+        "operation": "vtp",
+        "evidence": [
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 8,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "REGISTRATION={"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 36,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def _context("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "plugins/modules/export.native3d_geometry/api/script_bridge_binding.py",
+            "line": 79,
+            "sha256": "2d0140d630d11cb7644f24f624459b58eea580dc271d80cb00d027065fb18d37",
+            "match": "def invoke("
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/tcl/native3d_geometry_export_v1.tcl",
+            "line": 3,
+            "sha256": "9dca4e625d0d92c04f24f0846ea8b04d8e4848037d6ea3f466808d41196c272b",
+            "owner_symbol": "::GX::native3DGeometryExportData",
+            "signature": "proc ::GX::native3DGeometryExportData {context format {mode bytes}}",
+            "body_sha256": "2034cbeac53bb841d1adf3a217f970b3b5417f85cd53f8431e7261b2c57e378f",
+            "definition": "proc ::GX::native3DGeometryExportData {context format {mode bytes}} {\n    if {$mode ni {bytes resource}} {error \"Invalid Native3D export transport\"}\n    if {$format ni {step stl vtp}} {error \"Choose an audited Native3D STEP, STL or VTP exporter\"}\n    set snapshot [dict get $context presentation_snapshot]\n    if {[dict get $snapshot api_id] ne \"NATIVE3D_GEOMETRY_EXPORT_SNAPSHOT_v1\"||[dict get $snapshot api_version]!=1} {error \"Invalid Native3D geometry export snapshot\"}\n    set owner [interactiveDocumentRead [dict get $context document_id]]\n    if {[dict get $owner revision]!=[dict get $context revision]||[dict get $snapshot document_id] ne [dict get $context document_id]} {error \"Geometry export snapshot is stale\"}\n    set source [dict get $snapshot object];set role [datasetPublicationV2DictDefault $source geometry_role regular]\n    if {$role ne \"regular\"} {error \"Construction/reference geometry is excluded from normal export\"}\n    interactiveDocumentResourceInfo [dict get $source geometry]\n    set unit [dict get $snapshot working_unit];unitRegistryConversionPlan $unit mm\n    set scale [expr {[unitRegistryIntrinsicScale $unit]/[unitRegistryIntrinsicScale mm]}]\n    set scene {};set reader {};set bytes {}\n    try {\n        set scene [native3DGeometryOpen [dict get $context document_id]]\n        set geometry [native3DGeometryCall $scene [expr {[dict get $source kind] eq \"brep\" ? \"load_step\" : \"load_mesh\"}] [dict create resource [dict get $source geometry]]]\n        set object [dict get $geometry object_token]\n        if {$format eq \"step\"&&[dict get $source kind] ne \"brep\"} {error \"STEP export requires an exact accepted B-Rep\"}\n        if {$format ne \"step\"&&[dict get $source kind] eq \"brep\"} {\n            set parameters [dict get $context parameters]\n            set request [dict create object_token $object]\n            foreach {key default} {linear_deflection .01 angular_deflection .3 weld_tolerance 1e-8 max_triangles 1000000 max_output_bytes 134217728} {dict set request $key [datasetPublicationV2DictDefault $parameters $key $default]}\n            set geometry [native3DGeometryCall $scene mesh $request];set object [dict get $geometry object_token]\n        }\n        set resource [native3DGeometryExportResource $scene $object $format $scale]\n        if {[dict get $resource size_bytes]>134217728} {error \"Geometry file export exceeds the explicit128MiB bound\"}\n        if {$mode eq \"resource\"} {return [dict create status ok format $format resource $resource working_unit $unit source_object_id [dict get $snapshot object_id] object $source]}\n        set reader [interactiveDocumentResourceOpenReader $resource]\n        while 1 {set part [interactiveDocumentResourceNext $reader];append bytes [dict get $part bytes];if {[dict get $part eof]} break}\n        if {[dict get [interactiveDocumentRead [dict get $context document_id]] revision]!=[dict get $context revision]} {error \"Geometry changed during file export\"}\n        set metadata [dict create format gxtxt.native3d_geometry_export.v1 geometry_format $format working_unit $unit source_object_id [dict get $snapshot object_id] source_name [dict get $source name] source_geometry_sha256 [dict get $source geometry sha256] source_document_id [dict get $context document_id] source_document_revision [dict get $context revision] geometry_role $role geometry_policy complete_native_world_geometry api_id NATIVE_3D_GEOMETRY_API_v1 api_version 1 module_id [dict get $context workbench_id] module_version [dict get $context workbench_version] tessellation_parameters [dict get $context parameters] source_provenance [dict get $source provenance] source_bindings [dict get $source source_bindings]]\n        set entries {};dict for {key value} $metadata {lappend entries \"[::GX::ScientificTransportv1::_escape $key]:[::GX::ScientificTransportv1::_escape $value]\"}\n        set sidecar [encoding convertto utf-8 \"{[join $entries ,]}\\n\"]\n        return [dict create status ok format $format bytes $bytes sidecars [list [dict create suffix .gxtxt.json bytes $sidecar]] warnings {} export_policy [dict create geometry complete_native working_unit $unit source_object_id [dict get $snapshot object_id] native_resource $resource tessellation_parameters [dict get $context parameters] sidecar_encoding json_string_fields_v1 implicit_dataset_publication 0]]\n    } finally {if {$reader ne {}} {interactiveDocumentResourceCloseReader $reader};if {$scene ne {}} {native3DGeometryClose $scene}}\n}"
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false
+    }
+  ]
+}

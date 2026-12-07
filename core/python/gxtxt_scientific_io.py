@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import stat
 import sys
-from gxtxt_scientific_execution import tvalue
+from gxtxt_scientific_execution import tvalue, tdict
 
 
 def open_scoped(root,relative):
@@ -75,7 +75,74 @@ def operate(root,operation,relative,offset,count,expected,destination=""):
         return {'identity':signature(before),'sha256':sha,'size_bytes':before.st_size,'bytes_base64':base64.b64encode(raw).decode(),'next_offset':offset+len(raw)}
     finally:os.close(fd)
 
-if __name__=='__main__':
+def _resource_control(value=None):
+    """Finite internal data frames on the existing managed duplex owner."""
+    prefix='GXTXT_SCIENTIFIC_IO_V1'
+    if value is not None:
+        raw=tvalue(value).encode('utf-8')
+        line=prefix+' '+base64.b64encode(raw).decode('ascii')
+        if len(line)>131072:raise ValueError('Image reader frame exceeds its bound')
+        print(line,flush=True)
+        return
+    line=sys.stdin.buffer.readline(32769)
+    if not line or len(line)>32768 or not line.endswith(b'\n'):raise ValueError('Image reader control is incomplete')
+    parts=line.rstrip(b'\n').split(b' ')
+    if len(parts)!=2 or parts[0]!=prefix.encode():raise ValueError('Invalid image reader control')
+    raw=base64.b64decode(parts[1],validate=True)
+    if base64.b64encode(raw)!=parts[1]:raise ValueError('Noncanonical image reader control')
+    return tdict(raw.decode('utf-8','strict'))
+
+
+def stream_resource(root,relative,operation,expected):
+    """Read one chooser-admitted ordinary FD; never reopen it for a chunk."""
+    fd=open_scoped(root,relative)
+    try:
+        before=os.fstat(fd)
+        observed=[before.st_dev,before.st_ino,before.st_size,before.st_mtime_ns//1000000000,before.st_ctime_ns//1000000000]
+        if not stat.S_ISREG(before.st_mode) or before.st_nlink!=1 or before.st_size<1 or observed!=expected:
+            raise ValueError('Selected image source identity changed or is not ordinary')
+        digest=hashlib.sha256()
+        while True:
+            chunk=os.read(fd,65536)
+            if not chunk:break
+            digest.update(chunk)
+        if signature(os.fstat(fd))!=signature(before):raise ValueError('Selected image source changed during hashing')
+        sha=digest.hexdigest();size=before.st_size
+        os.lseek(fd,0,os.SEEK_SET)
+        _resource_control({'operation':operation,'kind':'ready','size_bytes':size,'sha256':sha})
+        offset=0;sequence=0;streamed=hashlib.sha256()
+        while True:
+            control=_resource_control()
+            if set(control)!={'operation','action','sequence'} or control['operation']!=operation or control['action']!='next' or control['sequence']!=str(sequence):
+                raise ValueError('Invalid image reader sequence')
+            chunk=os.read(fd,65536)
+            if not chunk:break
+            streamed.update(chunk)
+            _resource_control({'operation':operation,'kind':'chunk','sequence':sequence,'offset':offset,'bytes_base64':base64.b64encode(chunk).decode('ascii')})
+            offset+=len(chunk);sequence+=1
+        if offset!=size or streamed.hexdigest()!=sha or signature(os.fstat(fd))!=signature(before):
+            raise ValueError('Selected image source changed during transfer')
+    finally:
+        os.close(fd)
+    # The FD is already closed before verification is reported. The host then
+    # drains this SAME managed child before finalizing its existing writer.
+    _resource_control({'operation':operation,'kind':'verified','size_bytes':size,'sha256':sha})
+    control=_resource_control()
+    if control!={'operation':operation,'action':'finish','sequence':str(sequence)}:
+        raise ValueError('Invalid image reader completion')
+
+
+if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='--resource-stream':
+    try:
+        if len(sys.argv)!=10:raise ValueError('Invalid private image reader arguments')
+        root,relative,operation=sys.argv[2:5]
+        expected=[int(value) for value in sys.argv[5:10]]
+        stream_resource(root,relative,operation,expected)
+    except BaseException:
+        # Chosen paths and file identities never enter a public result/error.
+        _resource_control({'operation':sys.argv[4] if len(sys.argv)>4 else '', 'kind':'error'})
+        sys.exit(1)
+elif __name__=='__main__':
     try:
         root,operation,relative,offset,count,expected=sys.argv[1:7]
         destination=sys.argv[7] if len(sys.argv)>7 else ""

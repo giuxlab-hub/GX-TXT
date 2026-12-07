@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_development_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Trusted host for the common restricted author backend; no authored Tcl is evaluated.
 namespace eval ::GX::ViewerDevelopment {variable windows {};variable serial 0}
 source [file join [file dirname [info script]] viewer_development_api_browser_v1.tcl]
@@ -10,8 +12,10 @@ source [file join [file dirname [info script]] script_library_host_v1.tcl]
 source [file join [file dirname [info script]] viewer_native_clients_v1.tcl]
 source [file join [file dirname [info script]] viewer_development_project_workspace_v1.tcl]
 source [file join [file dirname [info script]] viewer_development_acquisition_test_v1.tcl]
+source [file join [file dirname [info script]] viewer_script_bridge_v1.tcl]
+source [file join [file dirname [info script]] native_job_api_v1.tcl]
 proc ::GX::viewerDevelopmentApiInfo {} {
-    return [dict create api_id VIEWER_DEVELOPMENT_API_v1 api_version 1 language cpp python_authoring 0 acquisition_project_api [dict create schema gxtxt.acquisition_development_project.v1 description_schema gxtxt.development_project_description.v1 edit_schema gxtxt.development_project_edit.v1 operations {project_init describe read add remove rename save_all profile_put profile_remove metadata_set} build_operations {validate build test export runtime_inspect} sdk_header core/development/sdk/gxtxt_acquisition_sdk_v1.hpp native_protocol gxtxt.native_acquisition_request.v1 config_field_types {string integer number double boolean choice} config_field_limit 32 config_owner MODULE_API_v1 contract_declaration_fields {input_contracts provided_contracts} contract_declaration_owner CONTRACT_REGISTRY_API_v1 source_note_local_languages {cpp python} source_note_operations {note_read note_identity note_write note_asset_read} project_import source_only native_runtime [expr {[llength [info commands ::GX::acquisitionHandlerNativeInvoke]]>0}] project_test_available [expr {[llength [info commands ::GX::viewerDevelopmentAcquisitionTestChoose]]>0}] helper_runtime [expr {[llength [info commands ::GX::acquisitionHandlerNativeHelperAvailable]]>0 && [acquisitionHandlerNativeHelperAvailable]}]] profiles {synthetic_view_v1 numeric_view_v1 document_view_v1 scientific_view_v1} operations {request inspect project_init project_files import_project save check_source facility_request builder manual_asset debug debug_status debug_control preview invoke close installed_open installed_test_open installed_bindings workspace_upgrade_review workspace_review workspace_upgrade gui_test_attach gui_test_detach gui_test maintenance_modules maintenance_create maintenance_init maintenance_inspect maintenance_save maintenance_validate maintenance_export} managed_preview_host_operations {viewerDevelopmentPreviewTabs viewerDevelopmentPreviewMount viewerDevelopmentPreviewDispose} managed_preview_runtime distributed_cpp_worker backend core/python/gxtxt_viewer_development.py source_surface SOURCE_SURFACE_API_v1 gui_owner VIEWER_GUI_HOST_API_v1 renderer_owners {NATIVE2D_VIEWPORT_HOST_v1 NATIVE2D_TEMPORARY_DISPLAY_API_v1 NATIVE_PLOT_DISPLAY_API_v1 NATIVE_3D_GUI_HOST_API_v2} publication 0 dataset_producer_api [dict create owner DATASET_GROUP_PRODUCER_API_v1 sdk_methods {dataset_group_review dataset_group_create dataset_publish_batch dataset_producer_result} request_bytes_max 49152 result_bytes_max 1048576 capabilities {DATASET_GROUP_API_v1 DATASET_PUBLICATION_API_v2} result_scope transient_next_event] install {candidate export; normal Plugin Manager promotion}]
+    return [dict create api_id VIEWER_DEVELOPMENT_API_v1 api_version 1 language cpp python_authoring 0 acquisition_project_api [dict create schema gxtxt.acquisition_development_project.v1 description_schema gxtxt.development_project_description.v1 edit_schema gxtxt.development_project_edit.v1 operations {project_init describe read add remove rename save_all profile_put profile_remove metadata_set} build_operations {validate build test export runtime_inspect} sdk_header core/development/sdk/gxtxt_acquisition_sdk_v1.hpp native_protocol gxtxt.native_acquisition_request.v1 config_field_types {string integer number double boolean choice} config_field_limit 32 config_owner MODULE_API_v1 contract_declaration_fields {input_contracts provided_contracts} contract_declaration_owner CONTRACT_REGISTRY_API_v1 source_note_local_languages {cpp python} source_note_operations {note_read note_identity note_write note_asset_read} project_import source_only native_runtime [expr {[llength [info commands ::GX::acquisitionHandlerNativeInvoke]]>0}] project_test_available [expr {[llength [info commands ::GX::viewerDevelopmentAcquisitionTestChoose]]>0}] helper_runtime [expr {[llength [info commands ::GX::acquisitionHandlerNativeHelperAvailable]]>0 && [acquisitionHandlerNativeHelperAvailable]}]] profiles {synthetic_view_v1 numeric_view_v1 document_view_v1 scientific_view_v1} operations {request inspect project_init project_files import_project save check_source facility_request builder manual_asset debug debug_status debug_control preview invoke installed_open installed_test_open installed_bindings workspace_upgrade_review workspace_review workspace_upgrade gui_test_attach gui_test_detach gui_test maintenance_modules maintenance_create maintenance_init maintenance_inspect maintenance_save maintenance_validate maintenance_export} managed_preview_host_operations {viewerDevelopmentPreviewTabs viewerDevelopmentPreviewMount viewerDevelopmentPreviewDispose} managed_preview_runtime distributed_cpp_worker backend core/python/gxtxt_viewer_development.py source_surface SOURCE_SURFACE_API_v1 gui_owner VIEWER_GUI_HOST_API_v1 renderer_owners {NATIVE2D_VIEWPORT_HOST_v1 NATIVE2D_TEMPORARY_DISPLAY_API_v1 NATIVE_PLOT_DISPLAY_API_v1 NATIVE_3D_GUI_HOST_API_v2} publication 0 canvas_client_api [dict create owner VIEWER_GUI_HOST_API_v1 operation canvas_command sdk_methods {canvas_command canvas_result} component {native2d source_kind canvas} request_bytes_max 49152 result_bytes_max 49152 result_scope transient_next_event] dataset_producer_api [dict create owner DATASET_GROUP_PRODUCER_API_v1 sdk_methods {dataset_group_review dataset_group_create dataset_publish_batch dataset_producer_result} request_bytes_max 49152 result_bytes_max 1048576 capabilities {DATASET_GROUP_API_v1 DATASET_PUBLICATION_API_v2} result_scope transient_next_event] install {candidate export; normal Plugin Manager promotion}]
 }
 proc ::GX::viewerDevelopmentMaintenanceModules {} {
     set result {}
@@ -135,7 +139,7 @@ proc ::GX::viewerDevelopmentSourceFiles {project} {
     set names [datasetPublicationV2DictDefault $meta source_files {handlers.cpp}]
     if {[llength $names]<1 || [llength $names]>32 || [lindex $names 0] ne {handlers.cpp} || [llength [lsort -unique $names]]!=[llength $names]} {error {Invalid project source manifest}}
     foreach name $names {
-        if {$name ne {handlers.cpp} && ![regexp {^(src/[A-Za-z0-9_./-]+\.cpp|include/[A-Za-z0-9_./-]+\.hpp)$} $name]} {error {Invalid project source name}}
+        if {$name ne {handlers.cpp} && ![regexp {^(src/[A-Za-z0-9_./-]+\.cpp|include/[A-Za-z0-9_./-]+\.hpp|scripts/[A-Za-z0-9_./-]+\.(py|m)|jobs/[A-Za-z0-9_./-]+\.(cpp|hpp))$} $name]} {error {Invalid project source name}}
         foreach part [split $name /] {if {$part in {{} . ..}} {error {Project path traversal is forbidden}}}
     }
     if {[datasetPublicationV2DictDefault $meta schema {}] eq {gxtxt.acquisition_development_project.v1}} {
@@ -152,23 +156,33 @@ proc ::GX::viewerDevelopmentSourceFiles {project} {
     }
     return $names
 }
-proc ::GX::_viewerDevelopmentSnapshot {project} {
+proc ::GX::_viewerDevelopmentExactHashes {paths} {tailcall ::GX::sha256FilesExact $paths}
+proc ::GX::_viewerDevelopmentSnapshot {project {additionalPaths {}} {additionalHashesVar {}}} {
     if {![file isdirectory $project]||[file type $project] eq {link}} {error {Developer project root changed}}
-    set result {}
+    set paths {}
     foreach {name key} {handlers.cpp source_sha256 design.gxtxt-viewer design_sha256 project.json project_sha256} {
         set path [file join $project $name];file lstat $path stat
         if {$stat(type) ne {file}||$stat(nlink)!=1||$stat(size)>4194304} {error {Developer project source is no longer an ordinary bounded file}}
-        dict set result $key [sha256File $path]
+        lappend paths $path
     }
     set names [viewerDevelopmentSourceFiles $project]
     if {[llength $names]>1} {
-        set files {}
         foreach name $names {
             set path [file join $project $name];file lstat $path stat
             if {$stat(type) ne {file} || $stat(nlink)!=1 || $stat(size)>65536 || [file normalize $path] ne $path} {error {Project source changed: $name}}
-            dict set files $name [sha256File $path]
+            lappend paths $path
         }
+    }
+    set hashes [_viewerDevelopmentExactHashes [concat $paths $additionalPaths]]
+    set result {}
+    foreach {name key} {handlers.cpp source_sha256 design.gxtxt-viewer design_sha256 project.json project_sha256} {dict set result $key [dict get $hashes [file join $project $name]]}
+    if {[llength $names]>1} {
+        set files {};foreach name $names {dict set files $name [dict get $hashes [file join $project $name]]}
         dict set result source_file_sha256 $files
+    }
+    if {$additionalHashesVar ne {}} {
+        upvar 1 $additionalHashesVar additionalHashes
+        set additionalHashes {};foreach path $additionalPaths {dict set additionalHashes $path [dict get $hashes $path]}
     }
     return $result
 }
@@ -177,7 +191,36 @@ proc ::GX::viewerDevelopmentPreview {project {module viewer.development_workspac
 }
 proc ::GX::_viewerDevelopmentOpenWindow {project module provider context {runtimeRoot {}} {testOptions {}}} {
     if {[dict size $::GX::ViewerDevelopment::windows]>=8 && ($testOptions eq {} || ![dict exists $::GX::ViewerDevelopment::windows [dict get $testOptions window]])} {error {Close an existing development Preview before opening another}}
-    foreach key [dict keys $context] {if {$key ni {workspace_id workspace_name dataset_id dataset_reference open_role tex_document_id em_document_id library_id entry_id}} {error {Unsupported restricted Viewer open context}}}
+    foreach key [dict keys $context] {if {$key ni {workspace_id workspace_name dataset_id dataset_reference open_role tex_document_id em_document_id library_id entry_id library_reference library_content_contract}} {error {Unsupported restricted Viewer open context}}}
+    if {[dict exists $context library_reference]} {
+        if {$runtimeRoot eq {} || [dict keys [dict remove $context library_content_contract]] ne {library_reference}} {
+            error {A pinned Library editor reference is an independent installed Viewer context.}
+        }
+        set pin [dict get $context library_reference]
+        if {[lsort [dict keys $pin]] ne {content_sha256 entry_id library_id record_type revision} ||
+            ![regexp {^[a-f0-9]{64}$} [dict get $pin content_sha256]]} {
+            error {Open the Library record with its exact identity and revision.}
+        }
+        set library [::GX::ScientificLibraryManagerAPIv1::getLibraryInfo [dict get $pin library_id]]
+        set owner [datasetPublicationV2DictDefault $library provider_id {}]
+        set descriptor [moduleField $owner descriptor {}]
+        if {$descriptor eq {} || $owner ni [selectedModuleIds] || [dict get $library state] ne {installed} ||
+            [dict get $library mode] ne {managed}} {error {Viewer opening requires a current managed Library.}}
+        set declaration [parseIni $descriptor]
+        set section library_entry_editor
+        set contract [datasetPublicationV2DictDefault $context library_content_contract {}]
+        if {$contract ne {} && [descriptorValue $declaration $section.$contract api_version {}] eq {1}} {append section .$contract}
+        if {$contract ne {} && [descriptorValue $declaration $section content_contract {}] ne $contract} {
+            error {The requested Library representation is not declared for this editor.}
+        }
+        foreach {key expected} [list api_version 1 viewer_module $module viewer_id $provider record_type [dict get $pin record_type]] {
+            if {[descriptorValue $declaration $section $key {}] ne $expected} {
+                error {The Library provider does not declare this editor for the selected record type.}
+            }
+        }
+        # The retained model uses the Library Manager's pinned staging API
+        # on open. The restricted C++ worker receives only the open event.
+    }
     if {[dict exists $context entry_id] && ![dict exists $context library_id]} {error {A Library entry requires its actual Library identity}}
     if {[dict exists $context library_id]} {
         set library [::GX::ScientificLibraryManagerAPIv1::getLibraryInfo [dict get $context library_id]]
@@ -248,6 +291,7 @@ proc ::GX::_viewerDevelopmentPreviewValidated {w lifetime response} {
         if {[winfo exists $w.loading]} {$w.loading configure -text "Viewer could not open: $message"}
     }
     if {![dict exists $::GX::ViewerDevelopment::windows $w] || [dict get $::GX::ViewerDevelopment::windows $w lifetime] != $lifetime} return
+    if {[::GX::DocumentMount::isPending $w]} return
     set record [dict get $::GX::ViewerDevelopment::windows $w]
     if {[dict exists $record installed_test]} {
         set status [expr {[dict get $record status] eq {COMPLETED} ? {ready} : {rejected}}]
@@ -258,6 +302,7 @@ proc ::GX::_viewerDevelopmentPreviewValidated {w lifetime response} {
     }
 }
 proc ::GX::_viewerDevelopmentPreviewAdmit {w response} {
+    set documentAdmissionStarted [clock microseconds]
     if {![dict exists $::GX::ViewerDevelopment::windows $w]||![winfo exists $w]} return
     # Refusal/source change cannot leave an older form proof reachable.
     catch {dict unset ::GX::ViewerDevelopment::windows $w pcb_source_form_admission}
@@ -283,13 +328,18 @@ proc ::GX::_viewerDevelopmentPreviewAdmit {w response} {
     }
     set report [dict get $response result]
     if {[dict get $report status] eq {BUILT}} {set report [dict get $report validation]}
+    dict set ::GX::ViewerDevelopment::windows $w input_text_input [expr {{input_text} in [dict get $report sdk_calls]}]
     dict set ::GX::ViewerDevelopment::windows $w typed_input [expr {{input} in [dict get $report sdk_calls] || {data} in [dict get $report sdk_calls]}]
     dict set ::GX::ViewerDevelopment::windows $w workspace_input [expr {{workspace} in [dict get $report sdk_calls] || [datasetPublicationV2DictDefault $report workspace_hooks {}] ne {}}]
     dict set ::GX::ViewerDevelopment::windows $w producer_input [expr {{dataset_producer_result} in [dict get $report sdk_calls]}]
+    dict set ::GX::ViewerDevelopment::windows $w canvas_input [expr {{canvas_result} in [dict get $report sdk_calls]}]
+    dict set ::GX::ViewerDevelopment::windows $w quantitative_input [expr {{quantitative_raster_result} in [dict get $report sdk_calls]}]
     dict set ::GX::ViewerDevelopment::windows $w analysis_input [expr {{analysis_result} in [dict get $report sdk_calls] || {analysis_command} in [dict get $report sdk_calls]}]
     dict set ::GX::ViewerDevelopment::windows $w comparison_input [expr {{comparison_result} in [dict get $report sdk_calls] || {comparison_command} in [dict get $report sdk_calls]}]
     dict set ::GX::ViewerDevelopment::windows $w script_library_input [expr {{script_library_result} in [dict get $report sdk_calls] || {script_library_command} in [dict get $report sdk_calls]}]
-    foreach key {dataset_producer_module dataset_producer_grants native_client_module native_client_grants} {
+    dict set ::GX::ViewerDevelopment::windows $w script_bridge_input [expr {{script_bridge_result} in [dict get $report sdk_calls] || {script_bridge} in [dict get $report sdk_calls]}]
+    dict set ::GX::ViewerDevelopment::windows $w native_job_input [expr {{native_job_result} in [dict get $report sdk_calls] || {native_job} in [dict get $report sdk_calls]}]
+    foreach key {dataset_producer_module dataset_producer_grants native_client_module native_client_grants canvas_grants quantitative_grants} {
         if {[dict exists $report $key]} {dict set ::GX::ViewerDevelopment::windows $w $key [dict get $report $key]}
     }
     foreach {name key} {handlers.cpp source_sha256 design.gxtxt-viewer design_sha256 project.json project_sha256} {
@@ -348,6 +398,8 @@ proc ::GX::_viewerDevelopmentPreviewAdmit {w response} {
         dict set context workspace_open [list ::GX::viewerDevelopmentProjectWorkspaceOpen $project $module $provider]
         dict set context workspace_provider [string map {. _ - _} $module]_${provider}_project_[format %08x [zlib crc32 $project]]_interface_state
     }
+    ::GX::DocumentMount::measure compiled_admission_before_document $documentAdmissionStarted
+    if {[::GX::DocumentMount::admission $w $response $design $context]} {return}
     set restoredState [dict get $r state]
     # Saved project providers are scoped by the admitted source project. They
     # must exist before the first saved-ID read, including a fresh process.
@@ -362,22 +414,23 @@ proc ::GX::_viewerDevelopmentPreviewAdmit {w response} {
         if {[catch {
             set saved [dict get [sessionWorkspaceGet $workspace] payload]
             if {![dict exists $saved domain_state restricted_cpp]} {error {Workspace lacks a restricted C++ source identity; it cannot silently restore unverified callbacks}}
-            set savedCpp [dict get $saved domain_state restricted_cpp]
-            if {[dict get $savedCpp snapshot] ne [dict get $::GX::ViewerDevelopment::windows $w validated_snapshot]} {
-                set contract [datasetPublicationV2DictDefault $savedCpp callback_contract {}]
-                if {![regexp {^[0-9a-f]{64}$} $contract] || $contract ne [dict get $::GX::ViewerDevelopment::windows $w workspace_callback_contract] || [dict get $savedCpp snapshot source_sha256] ne [dict get $report source_sha256]} {error {Workspace source/design/profile differs from this validated project; reopen its matching project or module version}}
-            }
-            set restoredState [dict get $savedCpp state]
-            viewerDevelopmentStateJson $restoredState
+            set nativeClient [dict get $::GX::ViewerDevelopment::windows $w]
+            set restoredState [_viewerDevelopmentAdmitWorkspaceState $nativeClient [dict get $saved domain_state restricted_cpp]]
         } reason]} {wm title $w {Workspace restoration refused};$w.loading configure -text "Workspace restoration refused: $reason";dict set ::GX::ViewerDevelopment::windows $w status SOURCE_CHANGED;return}
     }
     bind $w <Destroy> {};destroy $w
+    # Compose captures the fresh Viewer History base. Its native-client state
+    # must already be available to that capture, including explicit branch0.
+    dict set ::GX::ViewerDevelopment::windows $w state $restoredState
+    set documentComposeStarted [clock microseconds]
     if {[catch {viewerGuiDesignCompose $design $w $module $provider runtime $handlers $context} message]} {
         catch {destroy $w};toplevel $w;ttk::label $w.error -text "Interface construction failed: $message" -wraplength 650 -padding 12;pack $w.error
         dict set ::GX::ViewerDevelopment::windows $w status FAILED
+        dict set ::GX::ViewerDevelopment::windows $w last_result [dict create ok 0 error $message]
         bind $w <Destroy> +[list ::GX::_viewerDevelopmentDisposed $w %W]
         return
     }
+    ::GX::DocumentMount::measure actual_gui_compose $documentComposeStarted
     dict set ::GX::ViewerDevelopment::windows $w state $restoredState
     bind $w <Destroy> +[list ::GX::_viewerDevelopmentDisposed $w %W]
     if {[dict exists $r installed_test]} {
@@ -405,8 +458,10 @@ proc ::GX::_viewerDevelopmentPreviewAdmit {w response} {
     }
     wm title $w [dict get $design title]
     if {$projectDraft ne {}} {wm title $w "[dict get $design title] — [file tail [dict get $projectDraft project]] (local project)"}
+    set documentInvokeStarted [clock microseconds]
     documentationBrowserAttachViewerHelp $module $provider $w
     viewerDevelopmentInvoke $w __open__
+    ::GX::DocumentMount::measure actual_native_initial_open $documentInvokeStarted
 }
 proc ::GX::viewerDevelopmentInvoke {window action} {
     if {![dict exists $::GX::ViewerDevelopment::windows $window]||![viewerGuiDesignGuard $window]} {return {status rejected message {Development Viewer lifetime ended}}}
@@ -424,10 +479,17 @@ proc ::GX::viewerDevelopmentInvoke {window action} {
         [dict get $::GX::ViewerGui::instances $window slots status] configure -text {Project source/design/facilities changed; close and reopen Demo before executing another event.}
         return {status SOURCE_CHANGED message {Reopen Demo for the current project revision}}
     }
+    # A local compiled validation message is not a successful canonical Save.
+    # Refuse the declared Library Save before invoking its worker when no bound
+    # record/draft exists; valid saves keep their original compiled/CAS path.
+    if {[catch {_viewerNativeClientLibrarySavePreflight $window $action} refusal]} {
+        return [dict create status failed message $refusal]
+    }
     set domain [viewerGuiDesignContextGet $window]
     if {[dict exists $domain restricted_cpp]} {
-        if {[dict get $domain restricted_cpp snapshot] ne [dict get $r validated_snapshot]} {return {status SOURCE_CHANGED message {Saved native state belongs to another source revision}}}
-        set restored [dict get $domain restricted_cpp state];viewerDevelopmentStateJson $restored
+        if {[catch {_viewerDevelopmentAdmitWorkspaceState $r [dict get $domain restricted_cpp]} restored]} {
+            return [dict create status SOURCE_CHANGED message $restored]
+        }
         dict set r state $restored
     } else {dict set r state [dict create values [lrepeat 16 0.0] counter 0]}
     set index 0;set component 0;set changed {};set actionValue 0.0
@@ -459,6 +521,13 @@ proc ::GX::viewerDevelopmentInvoke {window action} {
         set effect [expr {$declared?[dict get $::GX::ViewerGui::instances $window design handlers $action effect]:{presentation}}]
         dict set r native_client_event_scope [dict create incarnation $incarnation lifetime [dict get $r lifetime] module [dict get $r module] session_token [_viewerNativeClientSessionToken] generation $generation action $action effect $effect user_action [expr {$declared||$sourceEvent}]]
     }
+    if {[datasetPublicationV2DictDefault $r input_text_input 0]} {
+        if {$action eq {__open__} && $::GX::DocumentMount::scope ne {} && [dict get $::GX::DocumentMount::scope entry window] eq $window} {
+            set sourceStamp [::GX::DocumentMount::initialStamp $window];set sourceValid 1
+        } else {set sourceValid [expr {![catch {_viewerInputSourceStamp $window} sourceStamp]}]}
+        dict set r input_source_valid $sourceValid
+        dict set r input_source_stamp $sourceStamp
+    }
     # The managed exchange runs a Tk event loop while the native callback is
     # executing. Reserve this lifetime BEFORE the exchange, so asynchronous
     # public data notifications cannot start a second callback on that worker.
@@ -470,12 +539,18 @@ proc ::GX::viewerDevelopmentInvoke {window action} {
         set payload [format {{"event":%s,"state":%s}} [viewerDevelopmentEventJson [dict create kind $kind component $component value $value]] [viewerDevelopmentStateJson [dict get $r state]]]
         set contextFields {}
         if {[datasetPublicationV2DictDefault $r typed_input 0]} {
-            set inputs {}
+            set inputs {};set unavailable {}
             foreach item [dict get $::GX::ViewerGui::instances $window design components] {
-                set text [datasetPublicationV2DictDefault $values [dict get $item id] {}]
-                if {[string length [encoding convertto utf-8 $text]]>4096} {set text {}}
+                set id [dict get $item id]
+                set text [datasetPublicationV2DictDefault $values $id {}]
+                # The unchanged legacy getter ABI cannot represent these
+                # values. Omit its projection with an explicit reason, never
+                # truncate or change the full mounted/Workspace input value.
+                if {[string length [encoding convertto utf-8 $text]]>4096} {dict set unavailable $id exceeds_legacy_4096_utf8_bytes;set text {}}
+                if {[string first \x00 $text]>=0} {dict set unavailable $id embedded_nul_not_representable_by_legacy_c_string;set text {}}
                 lappend inputs [viewerDevelopmentJsonString $text]
             }
+            dict set ::GX::ViewerDevelopment::windows $window input_projection_unavailable $unavailable
             set data [datasetPublicationV2DictDefault $r event_data {}]
             if {$data eq {} && $component == 0 && $action ne {__open__} && [dict exists $::GX::ViewerGui::instances $window design handlers $action]} {set data $action}
             lappend contextFields [format {"inputs":[%s]} [join $inputs ,]] [format {"data":%s} [viewerDevelopmentJsonString $data]]
@@ -484,6 +559,10 @@ proc ::GX::viewerDevelopmentInvoke {window action} {
         if {[datasetPublicationV2DictDefault $r workspace_input 0]} {lappend contextFields [format {"workspace":%s} [_viewerWorkspaceSdkSnapshot $window]]}
         if {[datasetPublicationV2DictDefault $r producer_input 0]} {lappend contextFields [format {"producer":%s} [_viewerDatasetProducerSnapshot $window]]}
         if {[datasetPublicationV2DictDefault $r script_library_input 0]} {lappend contextFields [format {"script_library_result":%s} [_viewerNativeClientLibrarySnapshot $window]]}
+        if {[datasetPublicationV2DictDefault $r canvas_input 0]} {lappend contextFields [format {"canvas_result":%s} [_viewerCanvasClientSnapshot $window [datasetPublicationV2DictDefault $r canvas_result_component {}]]]}
+        if {[datasetPublicationV2DictDefault $r quantitative_input 0]} {lappend contextFields [format {"quantitative_raster_result":%s} [nativeWorkspaceJsonEncode [datasetPublicationV2DictDefault $r quantitative_result {object {}}]]]}
+        if {[datasetPublicationV2DictDefault $r script_bridge_input 0]} {lappend contextFields [format {"script_bridge_result":%s} [nativeWorkspaceJsonEncode [datasetPublicationV2DictDefault $r script_bridge_result {object {}}]]]}
+        if {[datasetPublicationV2DictDefault $r native_job_input 0]} {lappend contextFields [format {"native_job_result":%s} [nativeWorkspaceJsonEncode [datasetPublicationV2DictDefault $r native_job_result {object {}}]]]}
         if {[datasetPublicationV2DictDefault $r analysis_input 0]} {lappend contextFields [format {"analysis_result":%s} [_viewerAnalysisSnapshot $window]]}
         if {[datasetPublicationV2DictDefault $r comparison_input 0]} {lappend contextFields [format {"comparison_result":%s} [_viewerComparisonSnapshot $window]]}
         if {$contextFields ne {}} {set payload [format {{"event":%s,"state":%s,"context":{%s}}} [viewerDevelopmentEventJson [dict create kind $kind component $component value $value]] [viewerDevelopmentStateJson [dict get $r state]] [join $contextFields ,]]}
@@ -511,6 +590,14 @@ proc ::GX::viewerDevelopmentInvoke {window action} {
     if {[dict exists $::GX::ViewerDevelopment::windows $window]} {catch {dict unset ::GX::ViewerDevelopment::windows $window native_client_event_scope}}
     if {![dict exists $::GX::ViewerDevelopment::windows $window] || ![winfo exists $window] || [winfo id $window] ne $incarnation} {return [dict create status completed window_closed 1 elapsed_us [expr {[clock microseconds]-$started}]]}
     set reply [dict create status [expr {[dict get $::GX::ViewerDevelopment::windows $window status] eq {COMPLETED} ? {completed} : {failed}}] elapsed_us [expr {[clock microseconds]-$started}]]
+    # A compiled event can finish successfully while its host operation is cancelled.
+    if {[dict get $reply status] eq {completed} && [dict exists $::GX::ViewerDevelopment::windows $window script_library_result]} {
+        set fields [lindex [dict get $::GX::ViewerDevelopment::windows $window script_library_result] 1]
+        if {[dict get $fields event_generation] eq [list int $generation] && [dict get $fields status] eq {text cancelled}} {
+            dict set reply status cancelled
+            dict set reply message [lindex [dict get $fields error] 1]
+        }
+    }
     if {[dict get $reply status] eq {failed} && [dict exists $::GX::ViewerDevelopment::windows $window last_result]} {
         set last [dict get $::GX::ViewerDevelopment::windows $window last_result]
         foreach key {host_error error} {
@@ -538,13 +625,25 @@ proc ::GX::_viewerDevelopmentRan {window generation response {eventScope {}}} {
             }
             if {[catch {_viewerDevelopmentSnapshot $project} current]||$current ne $expected||$observed ne $expected} {set status SOURCE_CHANGED} else {
                 if {[catch {
-                    set workspaceOperations {};set ownerCurrent 1
+                    set workspaceOperations {};set ownerCurrent 1;set inputValues {};set inputChanged 0
+                    # Validate and drain all new inputs before any frame writes.
+                    # Multiple writes to one field collapse to its final value.
+                    foreach operation [dict get $result operations] {
+                        if {[dict get $operation operation] eq {input_text_control}} {
+                            set id [dict get $operation component]
+                            dict set inputValues $id [_viewerInputRead $window $id [dict get $operation value]]
+                        }
+                    }
                     foreach operation [dict get $result operations] {
                         set component [dict get $operation component];set value [dict get $operation value]
                         switch [dict get $operation operation] {
+                            input_text_control {}
                             workspace_command {lappend workspaceOperations $value}
                             dataset_producer_command {_viewerDatasetProducerCommand $window $eventScope $value}
                             script_library_command {_viewerNativeClientLibraryCommand $window $component $value}
+                            script_bridge_control {viewerScriptBridgeControlCommand $window [dict get $value operation] [dict get $value descriptor_json] [dict get $value header_json]}
+                            script_bridge_command {viewerScriptBridgeCommand $window [dict get $value operation] [nativeWorkspaceJsonDecode [dict get $value request_json]]}
+                            native_job_command {viewerNativeJobCommand $window [dict get $value operation] [nativeWorkspaceJsonDecode [dict get $value request_json]]}
                             text_set - number_set - flag_set {viewerGuiDesignValueSet $window $component $value}
                             demo_bind {viewerGuiDesignTemporarySceneSet $window $component [dict get {0 native2d 1 plot 2 native3d} [expr {int($value)}]]}
                             diagram_open {if {![dict exists $::GX::ViewerGui::instances $window bindings $component]} {viewerGuiDesignDiagramSet $window $component}}
@@ -570,7 +669,11 @@ proc ::GX::_viewerDevelopmentRan {window generation response {eventScope {}}} {
                             tex_command {viewerGuiDesignTeXCommand $window $component $value}
                             em_command {viewerGuiDesignEMCommand $window $component $value}
                             workbench_command {viewerGuiDesignWorkbenchCommand $window $component $value}
+                            retained_model_command {viewerGuiDesignRetainedModelCommand $window $component $value}
                             cad_command {viewerGuiDesignCadCommand $window $component $value}
+                            documents_command {viewerGuiDesignDocumentsCommand $window $component $value}
+                            canvas_command {_viewerDevelopmentCanvasCommand $window $component $value}
+                            quantitative_raster_command {_viewerDevelopmentQuantitativeCommand $window $component $value}
                             diagnostics_command {viewerGuiDesignDiagnosticsCommand $window $component $value}
                             text_runs {viewerGuiDesignTextRuns $window $component $value}
                             table_set {viewerGuiDesignTableSet $window $component $value}
@@ -588,8 +691,24 @@ proc ::GX::_viewerDevelopmentRan {window generation response {eventScope {}}} {
                         # not recreate a partial record while applying the rest
                         # of the worker reply or touch a replacement incarnation.
                         if {![winfo exists $window] || [winfo id $window] ne $incarnation || ![dict exists $::GX::ViewerDevelopment::windows $window lifetime] || [dict get $::GX::ViewerDevelopment::windows $window lifetime] ne $lifetime} {set ownerCurrent 0;break}
+                        if {[dict get $operation operation] eq {canvas_command}} {
+                            # A transient diagnostic receipt follows the last
+                            # successful declared target, after lifetime admission.
+                            dict set ::GX::ViewerDevelopment::windows $window canvas_result_component $component
+                        }
                     }
                     if {$ownerCurrent} {
+                    if {[dict size $inputValues] && [dict exists $::GX::ScientificHistory::viewers $window]} {
+                        if {![scientificHistoryViewerEditable $window] || ![scientificHistoryViewerPrepareEdit $window]} {error {History inspection/preparation refuses native input changes}}
+                    }
+                    # Revalidate the complete new input group after all other
+                    # owner operations. No input changes precede this gate.
+                    dict for {id value} $inputValues {dict set inputValues $id [_viewerInputValidate $window $id $value]}
+                    # Original ValueSet suppresses reentrant authored change
+                    # callbacks. No event-loop yield separates this group.
+                    dict for {id value} $inputValues {
+                        if {![info exists ::GX::ViewerGui::values($window,$id)] || $::GX::ViewerGui::values($window,$id) ne $value} {viewerGuiDesignValueSet $window $id $value;set inputChanged 1}
+                    }
                     dict set ::GX::ViewerDevelopment::windows $window state [dict get $result state]
                     dict set ::GX::ViewerDevelopment::windows $window workspace_hook_mask [datasetPublicationV2DictDefault $result workspace_hook_mask 0]
                     if {[dict exists $result workspace_capture]} {
@@ -599,12 +718,20 @@ proc ::GX::_viewerDevelopmentRan {window generation response {eventScope {}}} {
                     set domain [viewerGuiDesignContextGet $window]
                     dict set domain restricted_cpp [_viewerDevelopmentStateEnvelope $window [dict get $result state]]
                     viewerGuiDesignContextSet $window $domain
+                    if {$inputChanged && [dict exists $::GX::ScientificHistory::viewers $window]} {scientificHistoryViewerRecordOperation $window {Native input update}}
                     # Save captures this event's completed native state. Close
                     # and Open may replace the window only after that handoff.
                     foreach request $workspaceOperations {_viewerGuiWorkspaceSdkCommand $window $request;if {![dict exists $::GX::ViewerDevelopment::windows $window] || ![winfo exists $window] || [winfo id $window] ne $incarnation} {break}}
                     }
                 } problem]} {set status FAILED;dict set response host_error $problem}
             }
+        }
+    }
+    # Refused/stale frames can contain sealed input Resources that were never
+    # read. Release only their captured original scope; no new Session recapture.
+    if {[dict exists $response result operations] && [dict exists $::GX::ViewerDevelopment::windows $window input_control_scope]} {
+        foreach operation [dict get $response result operations] {
+            if {[dict get $operation operation] eq {input_text_control}} {catch {_viewerInputRelease [dict get $operation value] [dict get $::GX::ViewerDevelopment::windows $window input_control_scope]}}
         }
     }
     # Exiting inside catch would become TCL_RETURN and be treated as failure.
@@ -623,7 +750,53 @@ proc ::GX::_viewerDevelopmentRan {window generation response {eventScope {}}} {
     # Refresh shared command state from their actual resulting associations,
     # including a newly submitted/reconnected scientific Job.
     viewerGuiActionsRefresh $window
+    after idle [list ::GX::viewerNativeJobDrain $window]
+    if {[llength [info commands ::GX::viewerScriptBridgeDrain]]} {after idle [list ::GX::viewerScriptBridgeDrain $window]}
     if {[llength [info commands ::GX::_viewerDiagnosticsResume]]} {_viewerDiagnosticsResume $window}
+}
+# An installed retained model may declare exact predecessor callbacks for a
+# stateless worker. The retained model still owns validation of its old data.
+proc ::GX::_viewerDevelopmentStatelessPredecessor {record saved} {
+    if {![dict exists $record runtime_module_root]} {return 0}
+    set state [dict get $saved state]
+    if {[dict get $state counter]!=0} {return 0}
+    foreach value [dict get $state values] {if {$value!=0} {return 0}}
+    set snapshot [dict get $saved snapshot]
+    set source [datasetPublicationV2DictDefault $snapshot source_sha256 {}]
+    set callback [datasetPublicationV2DictDefault $saved callback_contract {}]
+    if {![regexp {^[0-9a-f]{64}$} $source] || ![regexp {^[0-9a-f]{64}$} $callback]} {return 0}
+    set design [viewerGuiDesignRead [file join [dict get $record project] design.gxtxt-viewer]]
+    foreach component [dict get $design components] {
+        if {[dict get $component type] ne {native3d} || ![dict exists $component properties model_provider]} continue
+        set provider [dict get $component properties model_provider]
+        set path [moduleField $provider descriptor {}]
+        if {$path eq {} || ![moduleIsEnabled $provider]} continue
+        set manifest [parseIni $path]
+        if {[dict get $record module] ni [splitList [descriptorValue $manifest viewer_retained_model viewers {}]] ||
+            ![descriptorValue $manifest viewer_retained_model workspace_state 0]} continue
+        if {"$source:$callback" in [splitList [descriptorValue $manifest viewer_retained_model stateless_workspace_predecessors {}]]} {
+            return 1
+        }
+    }
+    return 0
+}
+# History can restore a state from before a presentation-only Viewer update.
+# Admit that state by the same source and callback identity used at open.
+proc ::GX::_viewerDevelopmentAdmitWorkspaceState {record saved} {
+    set current [dict get $record validated_snapshot]
+    set snapshot [dict get $saved snapshot]
+    if {$snapshot ne $current} {
+        set contract [datasetPublicationV2DictDefault $saved callback_contract {}]
+        if {(![regexp {^[0-9a-f]{64}$} $contract] ||
+            $contract ne [dict get $record workspace_callback_contract] ||
+            [dict get $snapshot source_sha256] ne [dict get $current source_sha256]) &&
+            ![_viewerDevelopmentStatelessPredecessor $record $saved]} {
+            error {Workspace source or callbacks differ from this Viewer. Reopen its matching project or module version.}
+        }
+    }
+    set state [dict get $saved state]
+    viewerDevelopmentStateJson $state
+    return $state
 }
 proc ::GX::_viewerDevelopmentStateEnvelope {window state} {
     set record [dict get $::GX::ViewerDevelopment::windows $window]
@@ -633,6 +806,8 @@ proc ::GX::_viewerDevelopmentStateEnvelope {window state} {
 }
 proc ::GX::_viewerDevelopmentDisposed {window actual} {
     if {$window ne $actual||![dict exists $::GX::ViewerDevelopment::windows $window]} return
+    catch {viewerNativeJobDispose $window}
+    catch {viewerScriptBridgeDispose $window}
     set request [dict get $::GX::ViewerDevelopment::windows $window busy]
     if {$request ne {}} {scriptJobRequestCancel $request closed}
     set record [dict get $::GX::ViewerDevelopment::windows $window]
@@ -667,17 +842,49 @@ proc ::GX::viewerDevelopmentProjectWorkspaceOpen {project module provider contex
     if {$context ne {} && ![catch {sessionWorkspaceGet $context} item]} {set context [dict create workspace_id [dict get $item workspace_id]]}
     return [viewerDevelopmentPreview $project $module $provider $context]
 }
+# A saved Workspace may already have a local editor with unsaved changes. Its
+# registered adapter follows Save As and records both Session and Tk lifetime.
+proc ::GX::_viewerDevelopmentPresentWorkspace {id {module {}} {provider {}}} {
+    dict for {window adapter} $::GX::SessionWorkspace::adapters {
+        if {![dict exists $::GX::ViewerDevelopment::windows $window runtime_module_root] ||
+            ![dict exists $::GX::ViewerGui::instances $window workspace_provider] ||
+            [catch {_workspaceHostCheck $adapter}] || ![viewerGuiDesignGuard $window]} continue
+        set instance [dict get $::GX::ViewerGui::instances $window]
+        if {[dict get $instance workspace_id] ne $id ||
+            ($module ne {} && [dict get $instance module] ne $module) ||
+            ($provider ne {} && [dict get $instance provider] ne $provider)} continue
+        set item [sessionWorkspaceMetadata $id]
+        if {[dict get $item module_id] ne [dict get $instance module] ||
+            [dict get $item provider_id] ne [dict get $instance workspace_provider]} continue
+        if {[dict get $instance workspace_stamp] ne [list [dict get $item generation] [dict get $item revision] [dict get $item sha256]]} {
+            error {The saved Workspace changed while its editor was open. Review the open draft before reopening.}
+        }
+        if {[wm state $window] in {iconic withdrawn}} {wm deiconify $window}
+        raise $window
+        focus [focus -lastfor $window]
+        return $window
+    }
+    return {}
+}
 proc ::GX::viewerDevelopmentInstalledOpen {module provider root {context {}}} {
     if {$context ne {} && ![catch {sessionWorkspaceGet $context} item]} {set context [dict create workspace_id [dict get $item workspace_id]]}
     if {[file normalize [file dirname [moduleField $module descriptor]]] ne [file normalize $root]} {error {Restricted Viewer package must be registered through the normal Plugin Manager}}
     if {![file isfile [file join $root native viewer.so]]} {error {Installed C++ Viewer has no native/viewer.so. Install a compatible precompiled package; runtime never compiles it.}}
+    if {[dict keys $context] eq {workspace_id} && [interactiveDocumentIdValid [dict get $context workspace_id]]} {
+        set existing [_viewerDevelopmentPresentWorkspace [dict get $context workspace_id] $module $provider]
+        if {$existing ne {}} {return $existing}
+    }
     return [_viewerDevelopmentOpenWindow [file join $root source] $module $provider $context $root]
 }
-proc ::GX::viewerDevelopmentInstalledTestOpen {window module provider moduleRoot fixtureRoot retained onReady {geometry {}}} {
+proc ::GX::viewerDevelopmentInstalledTestOpen {window module provider moduleRoot fixtureRoot retained onReady {geometry {}} {context {}}} {
     # This is a trusted host connection, never a portable/authored callback.
     if {$window ne {.gxInterfacePreview} || ![viewerGuiDesignGuard $window]} {error {Installed tests require the existing Builder Preview}}
     if {![llength $onReady] || ![llength [info commands [lindex $onReady 0]]]} {error {Installed tests require a trusted live completion callback}}
     if {$geometry ne {} && ![regexp {^[0-9]{3,4}x[0-9]{3,4}(?:[+-][0-9]{1,5}){0,2}$} $geometry]} {error {Invalid installed test window geometry}}
+    if {$context ne {}} {
+        if {[llength $context]!=2 || [dict keys $context] ne {workspace_id} || ![interactiveDocumentIdValid [dict get $context workspace_id]]} {error {Installed test context requires one canonical saved Workspace ID}}
+        if {$retained ne {} || [dict get $::GX::ViewerGui::instances $window mode] ne {demo}} {error {Open a saved test Workspace from inert design mode without an overriding retained draft}}
+    }
     set design [dict get $::GX::ViewerGui::instances $window design]
     set options [dict create fixture_root $fixtureRoot permitted_commands [dict keys [dict get $design handlers]]]
     if {![viewerGuiTestFixtureValidate $window $options]} {error {Installed tests require a marked private fixture containing the current Session}}
@@ -698,16 +905,22 @@ proc ::GX::viewerDevelopmentInstalledTestOpen {window module provider moduleRoot
     # Package admission pumps Tk. Recheck the exact old owner before replacing it.
     if {![viewerGuiDesignGuard $window] || [winfo id $window] ne $incarnation || [interactiveDocumentSessionToken] ne $session ||
         [dict remove [dict get $::GX::ViewerGui::instances $window design] origin] ne [dict remove $design origin] || ![viewerGuiTestFixtureValidate $window $options]} {error {Builder design or Session changed during installed test admission}}
+    if {$context ne {} && [dict get $::GX::ViewerGui::instances $window mode] ne {demo}} {error {Saved test Workspace design mode changed during admission}}
     if {[dict remove [viewerGuiDesignCapture $window] gui_properties] ne [dict remove $fallback gui_properties]} {error {Preview draft changed during installed test admission; reconnect without replacing the current draft}}
     if {![moduleIsEnabled $module] || {RESTRICTED_VIEWER_CLIENT_API_v1} ni [modulePublicApiIds $module] ||
         [file normalize [file dirname [moduleField $module descriptor]]] ne $root || ![file isfile [file join $root native viewer.so]] ||
         [viewerProviderDefinition $module $provider] ne $descriptor || [viewerGuiDesignRead [file join $root gui design.tcldict]] ne $installed} {error {Installed module/provider changed during test admission}}
     modulePublicApiActivate $module RESTRICTED_VIEWER_CLIENT_API_v1
+    if {$context ne {}} {
+        set registered [viewerGuiWorkspaceProviderEnsure $module $provider $design runtime {} [dict create workspace_open [list ::GX::viewerDevelopmentInstalledOpen $module $provider $root]]]
+        set saved [sessionWorkspaceMetadata [dict get $context workspace_id]]
+        if {![dict get $saved native_workspace] || ![dict get $saved compatible] || [dict get $saved module_id] ne $module || [dict get $saved provider_id] ne [dict get $registered provider]} {error {Saved test Workspace belongs to another installed Viewer provider}}
+    }
     set resources [viewerGuiDesignResourceLeaseAcquire $window]
     set test [dict create window $window retained $retained fallback $fallback on_ready $onReady geometry $geometry resources $resources fixture_options $options session_token $session]
     # If construction fails synchronously, hand the carriers back before error;
     # callers keep them through their own retained-state recovery.
-    if {[catch {_viewerDevelopmentOpenWindow [file join $root source] $module $provider {} $root $test} result options]} {
+    if {[catch {_viewerDevelopmentOpenWindow [file join $root source] $module $provider $context $root $test} result options]} {
         # A partially allocated host may still be disposed by caller recovery.
         # Transfer these carriers once, rather than notifying again on Destroy.
         if {[dict exists $::GX::ViewerDevelopment::windows $window installed_test]} {
@@ -746,6 +959,19 @@ proc ::GX::_viewerDevelopmentCompiledService {window} {
         set root [dict get $record runtime_module_root];set work [dict get $record runtime_allocation path]
     } else {set root [dict get $record project];set work $root}
     set command [list /usr/bin/python3 -I -B [file join $::GX::scriptDir core python gxtxt_viewer_development.py] runtime_serve $root --runtime-work $work]
+    if {([datasetPublicationV2DictDefault $record script_bridge_input 0] || [datasetPublicationV2DictDefault $record input_text_input 0]) && $::GX::currentSession ne {}} {
+        set controlContext [_viewerBridgeContext $window [_viewerBridgeCurrent $window]]
+        if {[dict get $controlContext client_identity] eq {}} {
+            set controlIdentity [exec {*}[scriptJobCommand process_identity [pid]]]
+            if {![dict get $controlIdentity ok] || [dict get $controlIdentity result] eq {}} {error {Captured generic control GUI process identity is unavailable}}
+            dict set controlContext client_identity [dict get $controlIdentity result]
+            set ::GX::ViewerScriptBridge::clientPid [pid]
+            set ::GX::ViewerScriptBridge::clientIdentity [dict get $controlContext client_identity]
+        }
+        set capturedControlScope [_viewerBridgeControlScope $controlContext]
+        dict set ::GX::ViewerDevelopment::windows $window input_control_scope $capturedControlScope
+        set command [list env GXTXT_VIEWER_CONTROL_SCOPE=$capturedControlScope {*}$command]
+    }
     set request [scriptJobAsync $command {} [list ::GX::_viewerDevelopmentCompiledEnded $window [dict get $record lifetime]] [dict create duplex 1 send_pending_bytes 2097152 max_bytes 4194304 process_group 1 ui_lifetime 1 label {Compiled Viewer lifetime}]]
     dict set ::GX::ViewerDevelopment::windows $window compiled_service $request
     set ready [encoding convertfrom utf-8 [binary decode base64 [scriptJobRequestExchange $request {} 5000]]]
@@ -756,7 +982,9 @@ proc ::GX::_viewerDevelopmentCompiledService {window} {
     return $request
 }
 proc ::GX::_viewerDevelopmentCompiledEnded {window lifetime response} {
-    if {![winfo exists $window] || ![dict exists $::GX::ViewerDevelopment::windows $window lifetime] || [dict get $::GX::ViewerDevelopment::windows $window lifetime] != $lifetime} return
+    # The managed request can finish draining after Tk destroyed its main
+    # application. Such a terminal callback belongs to no live widget owner.
+    if {[catch {winfo exists $window} exists] || !$exists || ![dict exists $::GX::ViewerDevelopment::windows $window lifetime] || [dict get $::GX::ViewerDevelopment::windows $window lifetime] != $lifetime} return
     dict set ::GX::ViewerDevelopment::windows $window status FAILED
     dict set ::GX::ViewerDevelopment::windows $window last_result $response
     if {[dict exists $::GX::ViewerGui::instances $window slots status]} {[dict get $::GX::ViewerGui::instances $window slots status] configure -text {Compiled Viewer worker ended; reopen this Viewer.}}
@@ -782,3 +1010,55 @@ proc ::GX::viewerDevelopmentPackageVerify {root} {
     }
 }
 proc ::GX::_viewerDevelopmentPackageVerified {variable response} {set $variable $response}
+
+# Finite Canvas SDK owning-thread admission. The public Canvas service retains
+# the model/source/Document/Session guards and validates the complete request.
+proc ::GX::_viewerDevelopmentCanvasCommand {window component intent} {
+    if {![dict exists $::GX::ViewerDevelopment::windows $window] || ![viewerGuiDesignGuard $window]} {error {Canvas Viewer lifetime ended}}
+    set r [dict get $::GX::ViewerDevelopment::windows $window]
+    set grants [datasetPublicationV2DictDefault $r canvas_grants {}]
+    if {{canvas_command} ni [datasetPublicationV2DictDefault $grants VIEWER_GUI_HOST_API_v1 {}]} {error {Canvas lacks its explicit GUI Host command grant}}
+    if {[lsort [dict keys $intent]] ne {operation request}} {error {Canvas requires a finite operation/request intent}}
+    set operation [dict get $intent operation];set request [dict get $intent request]
+    set schemas {
+        new {{width height} {background}} bind_source {{} {source_selector dataset_id layer}}
+        tool_set {{tool} {}} selection_set {{objects} {mode}}
+        object_create {{definition} {style layer kind text fill}} object_update {{object} {definition style text fill}}
+        object_delete {{} {objects}} copy {{} {objects}} cut {{} {objects}}
+        object_affine {{objects matrix} {}} object_duplicate {{objects} {layer matrix}}
+        object_group {{objects} {layer}} object_ungroup {{object} {}} paste {{} {layer}}
+        layer_create {{} {name properties blend}} layer_update {{layer} {properties name blend}}
+        layer_delete {{layer} {delete_objects}} layer_assign {{layer objects} {}} layer_select {{layer} {}}
+        layer_reorder {{layer order} {}} merge {{layers} {target}} flatten {{} {layers precision}}
+        filter {{name} {object parameters}} extension {{extension command arguments} {}} undo {{} {}} redo {{} {}} fit {{} {}} save {{} {}}
+        cancel {{} {}} dispose {{} {}} inspect {{} {}} zoom {{factor} {center}}
+        pan {{dx dy} {}} open {{document_id} {}} publish {{dataset_id} {name format precision}}
+    }
+    set schemas [dict merge $schemas [_nativeCanvasRoiSchemas]]
+    if {![dict exists $schemas $operation]} {error {Unknown finite Canvas operation}}
+    lassign [dict get $schemas $operation] required optional
+    foreach key $required {if {![dict exists $request $key]} {error {Missing finite Canvas request field}}}
+    foreach key [dict keys $request] {if {$key ni [concat $required $optional expected_revision]} {error {Unknown finite Canvas request field}}}
+    if {[string bytelength $request]>49152} {error {Canvas request exceeds 48 KiB}}
+    if {$operation eq {extension}} {dict set request arguments [_viewerWorkspaceSdkValue [dict get $request arguments]]}
+    if {[dict exists $request expected_revision] && (![string is entier -strict [dict get $request expected_revision]] || [dict get $request expected_revision]<0)} {error {Canvas revision must be a nonnegative integer}}
+    set declared {}
+    foreach item [dict get $::GX::ViewerGui::instances $window design components] {
+        if {[dict get $item id] eq $component} {set declared $item;break}
+    }
+    if {$declared eq {} || [dict get $declared type] ne {native2d} || [datasetPublicationV2DictDefault [dict get $declared properties] source_kind {}] ne {canvas}} {error {Canvas target is not its declared native2d Canvas component}}
+    if {$operation in {filter flatten} && {submit} ni [datasetPublicationV2DictDefault $grants SCIENTIFIC_EXECUTION_API_v1 {}]} {error {Canvas managed raster work lacks its Scientific Execution grant}}
+    if {$operation eq {publish} && {datasetFilePublicationPublish} ni [datasetPublicationV2DictDefault $grants DATASET_FILE_PUBLICATION_API_v1 {}]} {error {Canvas publication lacks its Dataset File Publication grant}}
+    if {$operation in {undo redo} && {scientificHistoryViewerNavigate} ni [datasetPublicationV2DictDefault $grants SCIENTIFIC_RECIPE_API_v1 {}]} {error {Canvas History lacks its navigation grant}}
+    if {$operation eq {bind_source}} {
+        if {{raster_bind} ni [datasetPublicationV2DictDefault $grants VIEWER_GUI_HOST_API_v1 {}]} {error {Canvas source binding lacks its raster binding grant}}
+        if {[dict exists $request source_selector]} {
+            set found 0
+            foreach item [dict get $::GX::ViewerGui::instances $window design components] {
+                if {[dict get $item id] eq [dict get $request source_selector] && [dict get $item type] eq {dataset_selector} && [datasetPublicationV2DictDefault [dict get $item properties] content_kind {}] eq {raster}} {set found 1;break}
+            }
+            if {!$found} {error {Canvas source is not its declared canonical raster selector}}
+        }
+    }
+    return [viewerGuiDesignCanvasCommand $window $component $operation $request]
+}

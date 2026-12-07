@@ -6,12 +6,33 @@ namespace eval ::GX::Workbench3D {}
 ::GX::nativeWorkspaceShapeRegister wb3_specification {record {kind text tolerance real matrix {array real} local_point {array real} world_point {array real} target real plane {named wb3_plane} plane2 {named wb3_plane} anchors {array {named wb3_anchor}} surface_object_id text}}
 ::GX::nativeWorkspaceShapeRegister wb3_style {record {base_color text opacity real representation text visible bool line_width real point_size real texture {named texture3d}}}
 ::GX::nativeWorkspaceShapeRegister wb3_origin {record {schema text document_id text module_id text provider_id text generation text revision int sha256 text object_id text geometry_sha256 text working_unit text session_origin {named origin} plane {named wb3_plane}}}
+# Geometry intake retains the canonical payload digest. Numerical contours
+# retain the richer Curve Source descriptor, including its variable schema.
+proc ::GX::Workbench3D::workspaceSourceDescriptorEncode {value} {
+    if {![dict exists $value source_dataset_id]} {
+        return [::GX::nativeWorkspaceEncode {named curve_descriptor} $value]
+    }
+    set dataset [dict get $value source_dataset_id]
+    set identities [dict get $value source_identities]
+    if {[dict get $value source_kind] ne "dataset" || $dataset eq {} || [llength $identities] != 1} {
+        error {Invalid canonical Dataset identity in 3D Workbench source descriptor}
+    }
+    set source [lindex $identities 0]
+    if {[dict get $source dataset_id] ne $dataset || ![regexp {^[0-9a-fA-F]{64}$} [dict get $source canonical_sha256]]} {
+        error {Invalid canonical Dataset reference or SHA-256 in 3D Workbench source descriptor}
+    }
+    return [::GX::nativeWorkspaceEncode {record {
+        source_kind text source_dataset_id text
+        source_identities {array {record {dataset_id text canonical_sha256 text}}}
+    }} $value]
+}
 ::GX::nativeWorkspaceShapeRegister wb3_binding {record {
-    xy_resource {resource {named resource_metadata}} gap_resource {resource {named resource_metadata}} source_rows_resource {resource {named resource_metadata}} source_descriptor {named curve_descriptor} closed bool
+    xy_resource {resource {named resource_metadata}} gap_resource {resource {named resource_metadata}} source_rows_resource {resource {named resource_metadata}} source_descriptor {codec ::GX::Workbench3D::workspaceSourceDescriptorEncode} closed bool
     source_kind text source_dataset_id text source_sha256 text source_format text source_resource {resource {named resource_metadata}}
     input_unit text dataset_declared_unit text unit_policy text assumed_input_unit bool working_unit text coordinate_factor real
 }}
 ::GX::nativeWorkspaceShapeRegister wb3_diagnostics {record {
+    dataset_binding {named wb3_binding}
     kind text geometry_role text geometry_sha256 text transform {array real} world_transform {array real} bounds_min {array real} bounds_max {array real}
     surface_area real volume real volume_defined bool topology_valid bool closed bool solids int point_count int cell_count int array_count int boundary_edges int nonmanifold_edges int orientation_conflicts int components int
     status text residual real iterations int converged bool constraint_status int maximum_residual real satisfied_count int
@@ -29,6 +50,7 @@ namespace eval ::GX::Workbench3D {}
     name text visible bool locked bool group text attrs {map text} source_bindings {array {named wb3_binding}} provenance {codec ::GX::Workbench3D::workspaceProvenanceEncode} style {named wb3_style} geometry_role text
 }}
 ::GX::nativeWorkspaceShapeRegister wb3_provenance {record {
+    dataset_binding {named wb3_binding}
     operation text parameters {named wb3_parameters} source_snapshots {map {named wb3_object}} kernel text boolean bool target_id text profile_snapshot {named wb3_profile}
     source_unit text target_unit text factor real source_geometry {resource {named resource_metadata}} source_object_id text
     api_id text api_version int replay_policy text module_id text action_id text plugin_version text config_snapshot {map text}
@@ -102,6 +124,7 @@ proc ::GX::Workbench3D::workspaceEncode {payload} {
     set fields {};dict for {key value} [dict remove $payload workspace_metadata] {
         switch -- $key {
             model {set encoded [workspaceModelEncode $value]}
+            presentation_layers {set encoded [::GX::nativeWorkspaceEncode {map {named layer3d}} $value]}
             undo - redo {if {$value ne {}} {error {Obsolete private Undo/Redo cannot be converted into native Workspaces}};set encoded {array {}}}
             allocation_counters {set encoded [::GX::nativeWorkspaceEncode {record {next_object int next_profile int next_group int next_constraint int next_measurement int next_organization int next_comparison int}} $value]}
             scientific_history {set encoded [workspaceHistoryEncode $value]}

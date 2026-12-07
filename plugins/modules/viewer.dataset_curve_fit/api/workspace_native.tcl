@@ -2,6 +2,7 @@
 # Independent Fitter persistence adapters; frozen receipts and resource bytes
 # retain their original scientific owners and exact existing digest contracts.
 namespace eval ::GX::DatasetCurveFit {}
+source [file join [file dirname [info script]] curve_fit_history_fields.tcl]
 ::GX::nativeWorkspaceShapeRegister fitter_result_reference {record {schema text document_id text generation text fit_curve_id text provenance_sha256 text}}
 ::GX::nativeWorkspaceShapeRegister fitter_template {record {
     format text recipe text requirements {map {record {unit text value_kind text rank int dtype text}}} origin_result {named fitter_result_reference}
@@ -29,9 +30,15 @@ proc ::GX::DatasetCurveFit::templateWorkspaceDecode {typed} {tailcall ::GX::nati
     name text selected text qx text qy text dataset_out text nx text ny text xmin text xmax text ymin text ymax text style text
     parameters {array {record {id text unit text initial text lower text upper text fixed bool}}}
 }}
+::GX::nativeWorkspaceShapeRegister fitter_surface_publication {record {
+    schema text dataset_id text dataset_identity {named fitter_identity}
+    reference {record {schema text workspace_id text owner_generation text fit_id text state_sha256 text}}
+    representation text interpolation_performed bool fit_performed bool coordinate_units {array text}
+    domain_meaning text extrapolation text shape {array int}
+}}
 ::GX::nativeWorkspaceShapeRegister fitter_surface_workspace {record {
     version int source {named fitter_surface_source} recipe {named fitter_formula_recipe} settings {named fitter_surface_options}
-    preview {named fitter_surface_result} records {array {named fitter_surface_result}}
+    preview {named fitter_surface_result} records {array {named fitter_surface_result}} publications {array {named fitter_surface_publication}}
     controls {record {name text selected text qx text qy text dataset_out text nx text ny text xmin text xmax text ymin text ymax text style text editor {named fitter_surface_draft}}}
 }}
 proc ::GX::DatasetCurveFit::surfaceWorkspaceEncode {payload} {tailcall ::GX::nativeWorkspaceShapePayloadEncode [dict get $::GX::WorkspaceScientificCodec::shapes fitter_surface_workspace] $payload}
@@ -124,14 +131,14 @@ proc ::GX::DatasetCurveFit::surfaceWorkspaceDecode {typed} {tailcall ::GX::nativ
 ::GX::nativeWorkspaceShapeRegister fitter_template_binding {record {schema text template_id text template_generation text template_sha256 text original_dataset_id text target_dataset_id text target_sha256 text variable_mapping {map text} selection_policy text dropped_original_row_picks int}}
 ::GX::nativeWorkspaceShapeRegister fitter_influence_link {record {row int point {array real}}}
 ::GX::nativeWorkspaceShapeRegister fitter_options {record {
-    influence_diagnostics bool smoothing_lambda real period real orientation text noise_model text confidence real prediction_band text
+    influence_diagnostics bool smoothing_lambda real period {number_or_symbol {{}}} orientation text noise_model text confidence real prediction_band text
     covariance {named fitter_covariance_options} profile {named fitter_profile_options} bootstrap {named fitter_bootstrap_options}
     knot_options {named fitter_knot_options} smoothing_options {named fitter_smoothing_options} registered_model {named fitter_registered_model}
     component_recipe {named fitter_component_recipe} rational_recipe {named fitter_rational_recipe} rational_extrapolation text formula_recipe {named fitter_formula_recipe}
     implicit_recipe {named fitter_implicit_recipe} implicit_branch {named fitter_implicit_branch} complex_recipe {named fitter_complex_recipe} complex_data {named fitter_complex_data}
     region_recipe {named fitter_region_recipe} prediction_sigma text prediction_weights text measurement {named fitter_measurement_options} solver_options {named fitter_solver_policy}
     translation_u {record {mode text delta real}} translation_v {record {mode text delta real}} polar_frame {named fitter_polar_frame}
-    topology text parameterization text parameter_variable_id text user_period real closure_tolerance real
+    topology text parameterization text parameter_variable_id text user_period {number_or_symbol {{}}} closure_tolerance {number_or_symbol {{}}}
     covariance_binding {named fitter_covariance_binding} measurement_binding {named fitter_measurement_binding} complex_binding {named fitter_complex_binding}
 }}
 set ::GX::DatasetCurveFit::nativeSourceFields {}
@@ -152,12 +159,60 @@ set ::GX::DatasetCurveFit::nativeSourceFields [dict merge $::GX::DatasetCurveFit
 }]
 ::GX::nativeWorkspaceShapeRegister fitter_source_state [list record $::GX::DatasetCurveFit::nativeSourceFields]
 unset ::GX::DatasetCurveFit::nativeSourceFields
+::GX::nativeWorkspaceShapeRegister fitter_gui_presentation {record {
+    presentation {named presentation2d} view_bounds {array real} source_views {map {array real}}
+    panel {record {visible bool fraction real residual_axis text}} active_tab text residual_view_bounds {array real}
+    diagnostic_target {record {kind text fit_id text source_curve_id text identity text}}
+    diagnostic_labels {map {record {identity text visible bool}}}
+}}
 ::GX::nativeWorkspaceShapeRegister fitter_workspace {record {
     version int workspace_sources {array {record {id text visible bool state {named fitter_source_state}}}} active_source text next_source int next_fit int
-    records {array {named fitter_accepted_record}} presentation {named presentation2d} view_bounds {array real} panel {record {visible bool fraction real residual_axis text}}
+    records {array {named fitter_accepted_record}} presentation {named presentation2d} view_bounds {array real} panel {record {visible bool fraction real residual_axis text}} gui_presentation {named fitter_gui_presentation}
 }}
-proc ::GX::DatasetCurveFit::workspaceEncode {payload} {tailcall ::GX::nativeWorkspaceShapePayloadEncode [dict get $::GX::WorkspaceScientificCodec::shapes fitter_workspace] $payload}
-proc ::GX::DatasetCurveFit::workspaceDecode {typed} {tailcall ::GX::nativeWorkspaceShapeDecode [dict get $::GX::WorkspaceScientificCodec::shapes fitter_workspace] $typed}
+proc ::GX::DatasetCurveFit::workspaceEncode {payload} {
+    set shape [dict get $::GX::WorkspaceScientificCodec::shapes fitter_workspace]
+    set history [::GX::datasetPublicationV2DictDefault $payload scientific_history {}]
+    dict unset payload scientific_history
+    lassign [::GX::nativeWorkspaceShapePayloadEncode $shape $payload] kind fields
+    if {$history ne {}} {
+        set projected [dict exists [dict get $history base] [_historyFieldKey layout]]
+        if {$projected} {
+            _historyUnproject [dict get $history base]
+            set encoder ::GX::DatasetCurveFit::_historyFieldsEncode
+        } else {
+            set encoder [list ::GX::nativeWorkspaceShapePayloadEncode $shape]
+        }
+        set typed [::GX::nativeWorkspaceHistoryEncode $history $encoder]
+        if {[string bytelength $typed]>1048576} {
+            # The original exact typed graph codec remains a Save optimization;
+            # the live native History byte and step limits remain authoritative.
+            if {!$projected} {set typed [::GX::_workspaceFitterPreviewHistory $typed 0]}
+            set typed [::GX::_nativeWorkspaceHistoryCompactTyped $typed]
+        }
+        dict set fields scientific_history $typed
+    }
+    return [list $kind $fields]
+}
+proc ::GX::DatasetCurveFit::workspaceDecode {typed} {
+    lassign $typed kind fields
+    set hasHistory [dict exists $fields scientific_history]
+    if {$hasHistory} {set history [dict get $fields scientific_history];dict unset fields scientific_history}
+    set payload [::GX::nativeWorkspaceShapeDecode [dict get $::GX::WorkspaceScientificCodec::shapes fitter_workspace] [list $kind $fields]]
+    if {$hasHistory} {
+        set history [::GX::_viewerWorkspaceHistoryStorageDecode $history]
+        set fields [lindex $history 1]
+        if {[dict exists $fields base] && [lindex [dict get $fields base] 0] eq {object} &&
+            [dict exists [lindex [dict get $fields base] 1] [_historyFieldKey layout]]} {
+            set decoder ::GX::DatasetCurveFit::_historyFieldsDecode
+        } else {
+            set decoder [list ::GX::nativeWorkspaceShapeDecode [dict get $::GX::WorkspaceScientificCodec::shapes fitter_workspace]]
+        }
+        set record [::GX::nativeWorkspaceHistoryDecode $history $decoder]
+        if {$decoder eq {::GX::DatasetCurveFit::_historyFieldsDecode}} {_historyUnproject [dict get $record base]}
+        dict set payload scientific_history $record
+    }
+    return $payload
+}
 ::GX::nativeWorkspaceShapeRegister fitter_input_policy {record {schema text model text order text duplicates text aggregation text endpoint text removed_terminal_endpoint bool parameterization text observation_count real model_input_count real}}
 ::GX::nativeWorkspaceShapeRegister fitter_preprocessing {record {
     schema text status text reason text source {codec ::GX::DatasetCurveFit::nativePreprocessingSourceEncode} source_request {named curve_request} selection_descriptor {named native_point_mask}
@@ -200,30 +255,48 @@ proc ::GX::DatasetCurveFit::nativePreprocessingSourceEncode {source} {
 ::GX::nativeWorkspaceShapeRegister fitter_alias {record {
     status text label text unit text kind text reason text definition text value scientific_real convention text interpretation text id text quantity text unit_text text sample_role text
 }}
-::GX::nativeWorkspaceShapeRegister fitter_registered_execution {record {reference text callable_id text source_sha256 text declaration_sha256 text revision int language text entrypoint text}}
+::GX::nativeWorkspaceShapeRegister fitter_coefficient_basis {record {
+    schema text version int status text reason text retention text scope text coefficient_space text orientation text
+    parameters {array {record {id text power int unit text role text}}} top_level_parameter_order {array text}
+    covariance_parameter_order {array text} covariance_space text coordinate_transform {named statistical_translation}
+    independent_scale real response_scale real independent_definition text response_definition text physical_definition text convention text
+}}
+::GX::nativeWorkspaceShapeRegister fitter_registered_project_snapshot {record {
+    schema text project_sha256 text language text entrypoint text manifest_resource {resource {named resource_metadata}}
+    files {map {resource {named resource_metadata}}}
+}}
+::GX::nativeWorkspaceShapeRegister fitter_registered_execution {record {reference text callable_id text source_sha256 text declaration_sha256 text revision int language text entrypoint text
+    run_id text consumer_api text consumer_operation text}}
+# Prediction resources retain the coefficient basis declared by the Numeric producer.
+::GX::nativeWorkspaceShapeRegister fitter_prediction_metadata [list record [dict merge \
+    [lindex [dict get $::GX::WorkspaceScientificCodec::shapes resource_metadata] 1] {coefficient_space text}]]
 set ::GX::DatasetCurveFit::nativeResultFields [lindex [dict get $::GX::WorkspaceScientificCodec::shapes fitter_source_provenance] 1]
 foreach field {model parameters model_state_json scope initial physical_formula accepted_name producer_framework_version export_domain training_domain training_domain_basis
     translation_algorithm translation_u_mode translation_v_mode translation_u_original_bounds translation_v_original_bounds translation_u_transformed_bounds translation_v_transformed_bounds
     model_state_storage parameters_storage grid_kind residual_convention r2_convention zero_normal_sign_policy residual_columns metric_unit coordinate_mode independent_axis angle_unit unwrap_policy
-    topology parameterization prediction_display_note numeric_model_state_sha256 registered_model_state_sha256 complex_model_state_sha256 rational_state_sha256 knot_binding_sha256 fit_curve_id} {dict set ::GX::DatasetCurveFit::nativeResultFields $field text}
+    topology parameterization prediction_display_note numeric_model_state_sha256 registered_model_state_sha256 complex_model_state_sha256 rational_state_sha256 knot_binding_sha256 fit_curve_id diagnostic_identity} {dict set ::GX::DatasetCurveFit::nativeResultFields $field text}
 foreach field {output_n source_n train_n point_count exact_source_rows output_extrapolated_count residual_stride model_state_bytes parameter_count degree} {dict set ::GX::DatasetCurveFit::nativeResultFields $field int}
 foreach field {converged parametric translation_inverse_applied display_is_scientific_data} {dict set ::GX::DatasetCurveFit::nativeResultFields $field bool}
+foreach alias {train_n train_rmse train_r2 source_rmse source_r2 train_geometric_rmse source_geometric_rmse train_geometric_dispersion_score source_geometric_dispersion_score train_max_geometric_distance source_max_geometric_distance} {
+    foreach suffix {status reason} {dict set ::GX::DatasetCurveFit::nativeResultFields ${alias}_$suffix text}
+}
 foreach field {translation_u_delta translation_v_delta translation_u_margin translation_v_margin angular_min angular_max train_rmse train_r2 source_rmse source_r2
     train_geometric_rmse source_geometric_rmse train_geometric_dispersion_score source_geometric_dispersion_score train_max_geometric_distance source_max_geometric_distance} {dict set ::GX::DatasetCurveFit::nativeResultFields $field scientific_real}
 foreach field {geometry_resource preview_geometry_resource preview_residual_plot_resource residual_resource model_state_resource source_rows_resource comparison_rows_resource
     profile_values_resource profile_parameters_resource profile_status_resource profile_messages_resource bootstrap_parameters_resource bootstrap_status_resource bootstrap_seed_resource
     influence_resource influence_input_rows_resource influence_source_rows_resource region_membership_resource measurement_resource measurement_rows_resource training_rows_resource orthogonal_resource
-    prediction_resource prediction_lower_resource prediction_upper_resource prediction_gap_resource covariance_resource registered_source_resource
+    prediction_lower_resource prediction_upper_resource prediction_gap_resource covariance_resource registered_source_resource
     complex_training_observations_resource complex_source_observations_resource complex_training_covariance_resource complex_source_covariance_resource
     preprocessing_input_rows_resource preprocessing_nonfinite_rows_resource preprocessing_unselected_rows_resource preprocessing_selected_rows_resource preprocessing_model_rows_resource preprocessing_region_rows_resource} {dict set ::GX::DatasetCurveFit::nativeResultFields $field {resource {named resource_metadata}}}
 foreach field {preprocessing_input_rows preprocessing_nonfinite_rows preprocessing_unselected_rows preprocessing_selected_rows preprocessing_fit_rows preprocessing_model_rows preprocessing_region_rows selected_indices fitted_indices fitted_breaks} {dict set ::GX::DatasetCurveFit::nativeResultFields $field {array int}}
 set ::GX::DatasetCurveFit::nativeResultFields [dict merge $::GX::DatasetCurveFit::nativeResultFields {
     orientation text options {named fitter_options} translation {named statistical_translation} polar_frame {named fitter_polar_frame}
-    statistical_results {map {named statistical_result}} statistical_aliases {map {named fitter_alias}} observation_binding {named fitter_observation_binding}
+    statistical_results {map {named statistical_result}} statistical_aliases {map {named fitter_alias}} coefficient_basis {named fitter_coefficient_basis} observation_binding {named fitter_observation_binding}
     model_input_policy {named fitter_input_policy} preprocessing {named fitter_preprocessing} output_domain {named fitter_output_domain}
+    prediction_resource {resource {named fitter_prediction_metadata}}
     output_domain_resource {resource {named resource_metadata}} output_domain_values {array real} numeric_model_types {map text} complex_model_types {map text}
     complex_conversion_types {map text}
-    registered_model_state {named fitter_registered_state} registered_execution {named fitter_registered_execution}
+    registered_model_state {named fitter_registered_state} registered_project_snapshot {named fitter_registered_project_snapshot} registered_execution {named fitter_registered_execution}
     fitted {array {array real}} residual {array {array real}} residual_display {array {array real}} residual_rows {array int}
     selection_descriptor {named native_point_mask} recipe_producers {map text} template_binding {named fitter_template_binding}
     parameter_variable_descriptor {map text} measurement_binding {named fitter_measurement_binding} measurement_selection {named fitter_measurement_selection}
@@ -251,6 +324,7 @@ proc ::GX::DatasetCurveFit::nativeResultEncode {result} {
 ::GX::nativeWorkspaceCodecDecodeRegister ::GX::DatasetCurveFit::nativeResultEncode ::GX::nativeWorkspaceScientificDecode
 ::GX::nativeWorkspaceShapeRegister fitter_result {codec ::GX::DatasetCurveFit::nativeResultEncode}
 ::GX::nativeWorkspaceShapeRegister fitter_accepted_record {record {
+    diagnostic_identity text
     label text color {array real} visible bool points {array {array real}} model text parameters text model_state_json text scope text
     domain {codec ::GX::DatasetCurveFit::nativeDomainEncode} rmse scientific_real r2 scientific_real provenance {named fitter_result}
     source_curve_id text fit_curve_id text point_count int geometry_resource {resource {named resource_metadata}}

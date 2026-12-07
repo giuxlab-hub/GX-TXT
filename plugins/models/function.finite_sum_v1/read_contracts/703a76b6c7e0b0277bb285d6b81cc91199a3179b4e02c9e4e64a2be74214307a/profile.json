@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.finite-polynomial-sum.source.v3",
+  "version": "1.0.0",
+  "provider_id": "function.finite_sum_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.finite-polynomial-sum.v3",
+  "rule_source_sha256": "98e8904c2f0ee3229e0fa46db473d34ac94829d767897b10ade912aa9a36ddfb",
+  "backend_manifest": {
+    "path": "plugins/models/function.finite_sum_v1/backend.json",
+    "sha256": "5037d41cd9039e55b6bd714b2e46a108d69dbcd3c5145b6abe48bc08360953fb"
+  }
+}

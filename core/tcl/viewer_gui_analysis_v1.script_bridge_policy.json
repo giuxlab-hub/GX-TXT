@@ -1,0 +1,147 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_analysis_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignAnalysisCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches finite Analysis actions using live form values, the Viewer actor_module and History guards, then updates its host presentation. The form/caller/History authority is distinct from the underlying scientific Analysis provider request.",
+      "owner_symbol": "::GX::viewerGuiDesignAnalysisCommand",
+      "owner_signature": "window form operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+        "line": 160,
+        "end_line": 215,
+        "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+        "body_sha256": "69315735ae2832643986abd2d310164cb6c7932c6f3092c051f23b5a9060c7cf"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 160,
+          "end_line": 215,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "body_sha256": "69315735ae2832643986abd2d310164cb6c7932c6f3092c051f23b5a9060c7cf",
+          "symbol": "::GX::viewerGuiDesignAnalysisCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 162,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "source_text": "set module [dict get $p analysis_module];set caller [dict get $::GX::ViewerGui::instances $window actor_module]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 178,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "source_text": "dict set ::GX::ViewerGui::instances $window analysis_runs $form [dict get $receipt run_id]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 182,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window analysis_runs $form]} {error {This form has no admitted Analysis invocation}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 183,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "source_text": "set run [dict get $::GX::ViewerGui::instances $window analysis_runs $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 190,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window analysis_candidates $form]} {error {Read the current candidate table before selecting a reference}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer_gui_host",
+      "operation": "viewerGuiDesignAnalysisProfile",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "owner_symbol": "::GX::viewerGuiDesignAnalysisProfile",
+      "source": {
+        "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+        "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e"
+      },
+      "reason": "Original supplied-data/local-interpreter owner, normal declaration/resource admission retained. This binding forwards original arguments/selectors once; it adds no algorithm, Window, callback invocation, renderer, replay or scientific Job authority. No HOST-only exclusion remains for this operation.",
+      "raw_contract_scope": "Unchanged original defaults, complete result and errors; full original selector contract where variadic. Original state, file and size checks remain with original owner.",
+      "typed_projection_scope": "Existing declared Viewer Workspace/schema kinds. Component property values with no declared universal type remain whole inert TclValues; HandlerSource uses exact uint8 bytes via existing Document Resource byte transport. Register returns the entire updated local specification map; model saved and design are separately encoded.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "viewer_gui_host",
+        "operation": "viewerGuiDesignAnalysisProfile",
+        "binding_source": "core/script_bindings/viewer_gui_model.py",
+        "transport_source": "core/python/gxtxt_design_values_v1.py"
+      },
+      "documentation_ref": "docs/api/P006_COMPONENT_DESIGN_BINDINGS.md",
+      "runtime_qualification": "Focused author results in separate handoff; independent Bridge acceptance remains separate.",
+      "previous_source_decision": "TYPED_BINDING_CANDIDATE",
+      "prior_source_policy": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiDesignAnalysisProfile",
+        "decision": "TYPED_BINDING_CANDIDATE",
+        "documentation_only": true,
+        "source": {
+          "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+          "line": 250,
+          "end_line": 276,
+          "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e"
+        },
+        "source_evidence": [
+          {
+            "path": "core/tcl/viewer_gui_analysis_v1.tcl",
+            "sha256": "e1577f37435be01d5ec3325e1f169887986fce5b8773eaf9f4a2925fc460ba9e",
+            "expected_postimage_match": true,
+            "line": 250,
+            "end_line": 276,
+            "symbol": "::GX::viewerGuiDesignAnalysisProfile"
+          }
+        ],
+        "raw_contract_scope": "viewerGuiDesignAnalysisProfile {design form properties}; <=16384-byte allowed property dictionary, declared section and action/menu conflict guards; returns original validated design.",
+        "reason": "Transforms caller design components/handler declarations and requirements, then delegates original design validation. It does not submit/cancel Analysis or execute generated handler names. Dependencies include original design/icon/module metadata validation, not a live Analysis-command waiver.",
+        "guarded_public_alternative": null,
+        "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+        "independent_input_finding": "SYMBOL31-EXACT-19",
+        "owner_symbol": "::GX::viewerGuiDesignAnalysisProfile",
+        "owner_declaration": "proc ::GX::viewerGuiDesignAnalysisProfile {design form properties} {",
+        "minimal_typed_route_proposal": {
+          "status": "HOLD_SOURCE_ONLY_NOT_IMPLEMENTED",
+          "proposal": "HOLD complete design/property codec and normal-owner baseline. Future thin value route calls original transformation and validator, preserves all fields/conflicts/errors and validation/helper effects; no Analysis dispatch, generated handler evaluation or replacement model logic.",
+          "existing_owner_only": true,
+          "required_before_implementation": [
+            "Exact complete codec/domain and existing executable baseline proof",
+            "Original independent Bridge source review",
+            "Separate MAIN authoring/check gates as applicable"
+          ],
+          "no_new_registry_descriptor_or_grant": true
+        }
+      }
+    }
+  ]
+}

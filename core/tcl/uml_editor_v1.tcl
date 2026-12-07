@@ -1,3 +1,4 @@
+# Script Bridge operation policy: uml_editor_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared Document record/source/Undo owner; the semantic model is always derived.
 proc ::GX::_umlEditorGrant {record operation} {

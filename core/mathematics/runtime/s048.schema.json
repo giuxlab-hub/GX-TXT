@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:source-reference:v1",
+  "title": "Proposed immutable portable scientific source claim",
+  "$comment": "DESIGN PROPOSAL, NOT INSTALLED. This inert record grants no access. Resolve through original Dataset/Workspace/Resource/provider ownership with captured source Session and lifetime. Preserve authorized foreign-Session canonical read behavior. Never treat absence as permission to rebind by label/hash alone.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "id", "revision", "content_sha256"],
+  "properties": {
+    "kind": {"enum": ["canonical_dataset", "native_workspace", "managed_resource", "provider_model"]},
+    "id": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.:-]*$"},
+    "revision": {"type": "string", "minLength": 1, "maxLength": 1048576},
+    "content_sha256": {"$ref": "#/$defs/sha256"},
+    "session_origin_sha256": {"$ref": "#/$defs/sha256"},
+    "schema_sha256": {"$ref": "#/$defs/sha256"},
+    "metadata_revision": {"type": "string", "minLength": 1, "maxLength": 1024},
+    "variable_ids": {"type": "array", "maxItems": 256, "uniqueItems": true, "items": {"type": "string", "maxLength": 128, "pattern": "^[A-Za-z][A-Za-z0-9_.-]*$"}}
+  },
+  "$defs": {"sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}}
+}

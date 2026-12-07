@@ -12,14 +12,15 @@ required.
 | Public Tcl operation | Contract |
 | --- | --- |
 | `apiCatalogRequest CALLBACK` | Initialize/read the process snapshot asynchronously; return a consumer ticket. Callback contains `ok` and `result` status or `error`. |
-| `apiCatalogQuery FILTERS` | Bounded page containing rows/total/offset/limit/generation/fingerprint/freshness/error. |
+| `apiCatalogQuery ?FILTERS?` | Bounded page containing rows/total/offset/limit/generation/fingerprint/freshness/error. |
 | `apiCatalogGet RECORD_ID` | Exact API/provider/operation record; unknown identity is an explicit error. |
 | `apiCatalogStatus` | Loaded identity/count/generation, framework identity, freshness, progress, request activity, target fingerprint, pending metadata and last error. |
 | `apiCatalogRefresh CALLBACK` | Public manual validation/reconciliation API. Preserve the running immutable snapshot; use the same ticket/callback contract. |
 | `apiCatalogCancel TICKET` | Detach this consumer while other consumers/shared reconciliation continue. |
 | `apiCatalogInvalidate` | Trusted Plugin Manager lifecycle notification; coalesce automatic reconciliation. |
 | `apiCatalogProviderState PROVIDER` | Current installed/enabled/active/pending projection from existing module/lifecycle owners; grant no execution access. |
-| `apiCatalogDiagnostics ?verify_sources?` | Host inspection of packaged/loaded/staged identities. Boolean verification defaults to false; explicit true checks current source and file hashes. |
+| apiCatalogDiagnostics ?verify_sources? | Host inspection of packaged/loaded/staged identities and bounded snapshot lifecycle receipts. After close, noncreating inspection; source verification explicitly not attempted. |
+| apiCatalogClose | Existing zero-argument host close: confirm own snapshot cleanup, or raise GX API_CATALOG CLEANUP_PENDING retaining pending ownership for explicit retry. |
 | `apiCatalogManualInspect RECORD_ID ?PROVIDER? ?WINDOW?` | Bounded read-only inspection of one exact API/provider manual and optional correlated presentation result. |
 | `apiCatalogManualOpen RECORD_ID ?PROVIDER? ?PARENT?` | Open the normal Documentation Browser manual host and return its current inspection, including `window` when opened. |
 
@@ -48,14 +49,23 @@ incompatible packaged indexes fail explicitly. Packaged seeds use DELETE journal
 mode and create no installation sidecars. Native contention waits are bounded
 to 100 ms.
 
-Private snapshots/stages reside under
-`$XDG_CACHE_HOME/gxtxt/api-catalog-v2/`, falling back to `~/.cache`, and are bound
-to executed framework and configuration identities. The installation is never a
-cache target. Each process retains one definition snapshot. Successful runtime
-updates stage a complete next-process database and report `pending_restart`.
-First initialization may adopt a valid matching stage before a Browser sees it.
-Failed/interrupted staging preserves the previous good snapshot and diagnostic
-evidence. Consumer cancellation does not discard another consumer's work.
+Process snapshots use the existing Resource Management owner: before copying,
+the service allocates a managed temporary directory with interpreter lifetime,
+a database-plus-64-KiB reservation, actual owner PID/boot/start identity and exact
+envelope generation. Original Resource root/storage/caller scope is captured;
+later profile/ENV changes cannot retarget cleanup. Copies are byte-bounded and
+checksum-validated, then opened through existing native open_readonly. Managed
+physical bytes remain logical CACHE for all cache/other/union accounting.
+Consumers must classify the exact Resource/envelope binding from diagnostics;
+moving snapshots never grants an OTHER-budget exemption.
+
+Pending/retained next-process stages remain under
+$XDG_CACHE_HOME/gxtxt/api-catalog-v2/, falling back to ~/.cache, bound to executed
+framework/configuration identities. Installation remains read-only. Each process
+retains one definition snapshot. Successful updates stage a complete next-process
+database and report pending_restart; first initialization may adopt a matching
+stage. Failed staging preserves the previous snapshot/evidence. Consumer
+cancellation does not discard another consumer's work.
 
 Normal plugin reconciliation reads inert descriptors/Tcl data and literal Python
 AST metadata. It never imports plugin code, executes installers, constructs a
@@ -96,6 +106,54 @@ Explicit verification adds actual packaged/loaded/staged file SHA-256 values,
 current packaged manifest/database agreement and a source fingerprint result
 (`current`, `catalog_stale` or `failed`). A failed verification retains its actual
 bounded error. Diagnostics do not mutate or regenerate a catalog.
+
+The shared Script Bridge `api_catalog.diagnostics` operation also returns the
+owner's `snapshot_lifecycle` metadata when available: `logical_category`,
+`total_rows`, `omitted_rows` and boolean `global_worker_drain_proven`. Its
+`close_receipt` is empty before a close receipt exists; afterwards it contains
+boolean `snapshot_cleanup_complete`, integer `pending_snapshots`, boolean
+`errors_present` and the original stage-worker `cancellation`/`retirement`
+statuses. A cancellation error is represented only by
+`cancellation_error_present`. `UNKNOWN` retirement and a false drain flag remain
+unproven; a cancellation acknowledgment does not establish retirement. The same
+projection serves Python, Octave and generic C++ callers without new SDK methods.
+
+Resource-keyed lifecycle rows remain host-only: their identifiers, allocation
+scopes, physical file/content observations, owner process identities, cleanup
+attempts and receipts belong to the Resource owner. The shared metadata operation
+does not accept that Resource ownership context. Private paths, request IDs,
+acknowledgment payloads and diagnostic error text are excluded. This is a bounded
+metadata projection, not a raw-response alias or permission to close the catalog.
+
+## Process snapshot close and cleanup
+
+Successful zero-argument apiCatalogClose returns snapshot_cleanup_complete=1,
+pending_snapshots=0, stage_worker and errors. Success guarantees no remaining own
+process snapshot/native handle, including the never-opened case. The service
+stays closed until interpreter restart. After original Workspace leave/save
+guards accept, its close owner may call this before destroying the window;
+cancelled leave keeps the catalog open.
+
+Known synchronous native snapshot handles stop before original Resource Release
+with verified_orphan/retention0 and selected Cleanup. Root/storage/envelope
+identity and current file/content checks remain mandatory. Failure raises
+GX API_CATALOG CLEANUP_PENDING, retaining original allocation, handle state,
+bounded attempt/error history and actual receipts. Release and removal are
+distinct: successful Release plus refused Cleanup stays pending. Explicit Close
+retry uses the same original authority. It never converts refusal into success,
+infers cleanup from missing paths, or deletes unrelated stages.
+
+snapshot_lifecycle adds up to16 owned-history rows with bounded returned detail
+and omission counts, logical category, allocation/scope identities, copied file
+content/byte-bound evidence and actual attempts/receipts. Terminal diagnostics
+never Require/open a native database/allocate Resource storage/regenerate.
+Requested source verification reports closed_not_checked. Historical content
+identities are observations, not current-file or peak claims. Independent worker
+cancellation stays separate: ACK is not retirement/global drain. Pending stages
+and unknown worker fates remain protected.
+
+Prospective ownership evidence only: existing G02/WAL/SHM failures, unrecorded
+per-path MAX and historical creator/disposal questions remain HOLD.
 
 ## Manual inspection and presentation
 
@@ -217,3 +275,12 @@ or result type. Partial or malformed reference fields produce visible metadata
 diagnostics instead of a selection-event error. This is inert documentation:
 selecting a family or method does not invoke it or grant Script Bridge/native
 runtime capabilities, and registration/admission validation remains unchanged.
+
+## Script Bridge optional metadata defaults
+
+The existing `api_catalog` provider preserves `query()` as `query({})`,
+`diagnostics()` as `diagnostics(false)`, and `manual_inspect(record_id)` as
+`manual_inspect(record_id, "")`. The empty provider uses the original indexed
+source resolution and retains its ambiguity/error behavior. The live-window
+argument remains outside this metadata projection. Explicit arguments keep
+their existing validation; physical paths and raw diagnostics remain withheld.

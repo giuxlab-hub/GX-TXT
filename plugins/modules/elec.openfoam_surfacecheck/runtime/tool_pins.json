@@ -1,0 +1,592 @@
+{
+  "schema": "elec.openfoam.tool_pins.v1",
+  "status": "READY_REVIEWED",
+  "reason": "Static closure independently accepted; actual native installation/admission/runtime/geometry gates remain",
+  "closure_review_receipt_sha256": "db54ec419d91600e11c22d319033ad90a9d89b41ee990ef875d3d2dd1b03ab02",
+  "executable": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+  "executable_sha256": "7c83184f8325b2715b4b56b8dce7f3f22c65890b461c31c73b7581c246c7fc89",
+  "version_claim": "14 installed source/directory only; actual native Job banner not observed",
+  "dependencies": [
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "size": 3127768,
+      "sha256": "e38acd595eb28ea3de4012608553e1e2e4b8c0006ebf0bbad7877f3aa1ca4d66"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "size": 703240,
+      "sha256": "b73c6c95d237cde85cebe00d809fc88b868754a640584189ec0099cd625a82a5"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "size": 246872,
+      "sha256": "afa24be40d1d833f96771b7337647dbbbad4d21e81875f5d11b94c9e67e9f095"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "size": 5904152,
+      "sha256": "a702ef6dd7ad57d194f45286e202e4bde3e32ba058edb9f0d116425efc2091f2"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "size": 12348464,
+      "sha256": "a2cd5fe9bf98e0a81a2e7c5df7a40f90ac1026d0aafdd065a48e102527b8495c"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+      "size": 2497768,
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "size": 977112,
+      "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "size": 182856,
+      "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "size": 1995216,
+      "sha256": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "size": 42951960,
+      "sha256": "29b50c83f0d55791904a617a93d4f35556d107deaadd0f6d58317428be4b2233"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "size": 1233920,
+      "sha256": "1698505af9487d2fa7a4eeba521c833854a2b01b96f6694c7eb1fae4a5b4e613"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "size": 228896,
+      "sha256": "a0db8270e6ec33bd6daec82c909831f6280e3a917d58053498328543ece1adae"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "size": 23224,
+      "sha256": "5289ace1d2c71189bffe44b25b68ab13fb44873e8e2e85faf959223245388f6d"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "resolved_path": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "size": 104712,
+      "sha256": "965627147d6d91fb53b01149d779cbde330cd1081a0e13bcdfd9444d408d46be"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+      "size": 125376,
+      "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e"
+    },
+    {
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "size": 225672,
+      "sha256": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0"
+    },
+    {
+      "path": "/lib64/ld-linux-x86-64.so.2",
+      "resolved_path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "size": 225672,
+      "sha256": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0"
+    }
+  ],
+  "runtime_config_files": [
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/etc/configDict",
+      "size": 5172,
+      "sha256": "70de4fd83593939154d03ecc8edc9057b93a16433c5e8da93d4ea81def70dc49"
+    },
+    {
+      "path": "/opt/OpenFOAM/OpenFOAM-14/etc/cellModels",
+      "size": 7586,
+      "sha256": "42329c2efdd72041b84d9d457dbc8fa8666bc5413ad09653c632581c1e1c4612"
+    }
+  ],
+  "inline_config_source": "/opt/OpenFOAM/OpenFOAM-14/etc/configDict",
+  "runtime_account_home": "/home/giu",
+  "absent_paths": [
+    "/home/giu/.OpenFOAM/configDict",
+    "/home/giu/.OpenFOAM/14/configDict",
+    "/home/giu/.OpenFOAM/controlDict",
+    "/home/giu/.OpenFOAM/14/controlDict",
+    "/home/giu/.OpenFOAM/cellModels",
+    "/home/giu/.OpenFOAM/14/cellModels",
+    "/etc/ld.so.preload",
+    "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/glibc-hwcaps",
+    "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/glibc-hwcaps",
+    "/usr/lib/x86_64-linux-gnu/glibc-hwcaps"
+  ],
+  "static_discovery_receipt_sha256": "569c3da041dace1198421375648efc923ad11f3c33e8e49167d980957331d6bc",
+  "declared_library_search": [
+    "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib",
+    "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy",
+    "/usr/lib/x86_64-linux-gnu"
+  ],
+  "environment": {
+    "LD_LIBRARY_PATH": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib:/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy:/usr/lib/x86_64-linux-gnu",
+    "WM_PROJECT_DIR": "/opt/OpenFOAM/OpenFOAM-14",
+    "WM_PROJECT_VERSION": "14",
+    "WM_PROJECT_USER_DIR": "@MANAGED_SCRATCH@/openfoam_user",
+    "FOAM_CONFIGDICT": "/*--------------------------------*- C++ -*----------------------------------*\\\n  =========                 |\n  \\\\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox\n   \\\\    /   O peration     | Website:  https://openfoam.org\n    \\\\  /    A nd           | Version:  14\n     \\\\/     M anipulation  |\n\\*---------------------------------------------------------------------------*/\nFoamFile\n{\n    format      ascii;\n    class       dictionary;\n    object      configDict;\n}\n// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //\n\ndocumentation\n{\n    docBrowser      \"firefox\";\n    doxyDocDirs\n    (\n        \"$WM_PROJECT_USER_DIR/html\"\n        \"~OpenFOAM/html\"\n        \"$WM_PROJECT_DIR/doc/Doxygen/html\"\n        \"http://cpp.openfoam.org/v14\"\n    );\n    doxySourceFileExt \"_8C.html\";\n}\n\nInfoSwitches\n{\n    writePrecision          6;\n    writeJobControl         0;\n    writeJobInfo            0;\n    writeDictionaries       0;\n\n    // Allow case-supplied C++ code (#codeStream, codedFixedValue)\n    allowSystemOperations   1;\n}\n\nOptimisationSwitches\n{\n    // On NFS mounted file system: maximum wait for files to appear/get\n    // updated. Set to 0 on distributed case.\n    fileModificationSkew 10;\n\n    //- Modification checking:\n    //  - timeStamp         : use modification time on file\n    //  - inotify           : use inotify framework\n    //  - timeStampMaster   : do time stamp (and file reading) only on master.\n    //  - inotifyMaster     : do inotify (and file reading) only on master.\n    fileModificationChecking timeStampMaster;\n\n    //- Parallel IO file handler\n    //  uncollated (default), collated or masterUncollated\n    fileHandler uncollated;\n\n    //- collated: thread buffer size for queued file writes.\n    //  If set to 0 or not sufficient for the file size threading is not used.\n    //  Default: 2e9\n    maxThreadFileBufferSize 2e9;\n\n    //- masterUncollated: non-blocking buffer size.\n    //  If the file exceeds this buffer size scheduled transfer is used.\n    //  Default: 2e9\n    maxMasterFileBufferSize 2e9;\n\n    commsType       nonBlocking; // scheduled; // blocking;\n    floatTransfer   0;\n    nProcsSimpleSum 0;\n\n    // Force dumping (at next timestep) upon signal (-1 to disable)\n    writeNowSignal              -1; // 10; // SIGUSR1\n\n    // Force dumping and exit (at next timestep) upon signal (-1 to disable)\n    stopAtWriteNowSignal        -1; // 12; // SIGUSR2\n}\n\nDebugSwitches\n{\n    dimensionSet        1;\n    fileName            2;\n    GAMGAgglomeration   1;\n    level               2;\n    lduMatrix           1;\n    SolverPerformance   1;\n    vtkUnstructuredReader 1;\n}\n\nunits\n{\n    set     SI;\n\n    SI\n    {\n        kg      [1 0 0 0 0 0 0];\n        m       [0 1 0 0 0 0 0];\n        s       [0 0 1 0 0 0 0];\n        K       [0 0 0 1 0 0 0];\n        kmol    [0 0 0 0 1 0 0];\n        A       [0 0 0 0 0 1 0];\n        Cd      [0 0 0 0 0 0 1];\n    }\n\n    CGS\n    {\n        g       [1 0 0 0 0 0 0];\n        cm      [0 1 0 0 0 0 0];\n        s       [0 0 1 0 0 0 0];\n        K       [0 0 0 1 0 0 0];\n        mol     [0 0 0 0 1 0 0];\n        A       [0 0 0 0 0 1 0];\n        Cd      [0 0 0 0 0 0 1];\n    }\n\n    USCS\n    {\n        lb      [1 0 0 0 0 0 0];\n        ft      [0 1 0 0 0 0 0];\n        s       [0 0 1 0 0 0 0];\n        R       [0 0 0 1 0 0 0];\n        lbmol   [0 0 0 0 1 0 0];\n        A       [0 0 0 0 0 1 0];\n        Cd      [0 0 0 0 0 0 1];\n    }\n\n    // Conversions between fundamental units\n    g       1e-3                [kg];\n    lb      0.45359237          [kg];\n    cm      1e-2                [m];\n    ft      0.3048              [m];\n    K       1.8                 [R];\n    kmol    1000                [mol];\n    lbmol   453.59237           [mol];\n\n    // Derived units\n    Hz      1                   [s^-1];\n    N       1                   [kg m s^-2];\n    pdl     1                   [lb ft s^-2];\n    Pa      1                   [N m^-2];\n    J       1                   [N m];\n    W       1                   [J s^-1];\n    V       1                   [W/A];\n\n    // Scaled units\n    um      1e-6                [m];\n    mm      1e-3                [m];\n    km      1e3                 [m];\n    in      25.4                [mm];\n    yd      3                   [ft];\n    mi      1760                [yd];\n    us      1e-6                [s];\n    ms      1e-3                [s];\n    min     60                  [s];\n    hr      3600                [s];\n    lbf     32.174049           [pdl];\n\n    // Derived scaled units\n    l       1e-3                [m^3];\n    ml      1e-6                [m^3];\n    rpm     1                   [rot/min];\n    bar     1e5                 [Pa];\n    atm     101325              [Pa];\n    kPa     1e3                 [Pa];\n    MPa     1e6                 [Pa];\n    psi     1                   [lbf/in^2];\n    cal     4.184               [J];\n    kcal    4184                [J];\n    cSt     1e-6                [m^2/s];\n    cP      1e-3                [kg/m/s];\n}\n\nconstants\n{\n    pStd    1e5                 [kg m^-1 s^-2];\n    Tstd    298.15              [K];\n}\n\n// ************************************************************************* //\n",
+    "LANG": "C",
+    "LC_ALL": "C"
+  },
+  "scope": "Fixed binary STL surfaceCheck -checkSelfIntersection only. Serial dummy Pstream. Static closure is not successful runtime proof; optional unused etc templates are inventoried separately, not claimed as consumed dependencies.",
+  "needed_resolution": [
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libsampling.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libtriSurface.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libfileFormats.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libmeshTools.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/bin/surfaceCheck",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libfiniteVolume.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libmeshTools.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libsurfMesh.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libfileFormats.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libtriSurface.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "liblagrangian.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libPstream.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsampling.so",
+      "soname": "libtracking.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libfileFormats.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libsurfMesh.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libtriSurface.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libfileFormats.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so",
+      "soname": "libPstream.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libPstream.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libz.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libz.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "soname": "ld-linux-x86-64.so.2",
+      "selected": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "soname": "ld-linux-x86-64.so.2",
+      "selected": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "soname": "ld-linux-x86-64.so.2",
+      "selected": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "soname": "ld-linux-x86-64.so.2",
+      "selected": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libtriSurface.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtriSurface.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libmeshTools.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfiniteVolume.so",
+      "soname": "libPstream.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "soname": "libfileFormats.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libfileFormats.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libsurfMesh.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libmeshTools.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libtracking.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/liblagrangian.so",
+      "soname": "libPstream.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/dummy/libPstream.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libmeshTools.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libmeshTools.so"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libstdc++.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libm.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libm.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libgcc_s.so.1",
+      "selected": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    },
+    {
+      "requester": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libtracking.so",
+      "soname": "libOpenFOAM.so",
+      "selected": "/opt/OpenFOAM/OpenFOAM-14/platforms/linux64GccDPInt32Opt/lib/libOpenFOAM.so"
+    },
+    {
+      "requester": "/usr/lib/x86_64-linux-gnu/libz.so.1",
+      "soname": "libc.so.6",
+      "selected": "/usr/lib/x86_64-linux-gnu/libc.so.6"
+    }
+  ]
+}

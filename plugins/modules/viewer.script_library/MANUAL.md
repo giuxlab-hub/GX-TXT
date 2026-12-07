@@ -1,23 +1,17 @@
-# Script Library 1.0.4
+# Script Library
 
-This genuine Builder-authored compiled C++ Viewer uses the shared Script Registry,
-Project, SourceSurface, parameter, SourceNote and reviewed Runner owners. It never
-implements a second Registry, source store, scheduler or filesystem interface.
+Script Library is a compiled C++ Viewer over the shared CORE Script Registry, Source editor, Project, Workspace, History and reviewed Script Job owners. Open it from Viewers → Scripts. Browsing and importing do not run a script.
 
-File provides User/Session New Script, equally visible New Project, Save, copy,
-assign, source/project import and export. View provides filtering, bounded paging
-and the existing language Workspace; Run provides reviewed execution and Jobs.
-Source and parameter drafts remain CORE-owned. Existing canonical Save checks the
-exact source/revision/full-record/namespace; cold Restore is inert until explicit
-review. Metadata distinguishes static declared provided APIs from consumed APIs
-and actual execution authority. Per-file Notes stay in the language Workspace.
+Use Scope to show User scripts, scripts in the current Session, or both. User scripts are available without a Session. Session actions require the intended Session to be open. Language and search narrow the inventory. Sort orders the complete filtered inventory by Name or Reference before paging; matching names keep a stable Reference order. View → Previous scripts/Next scripts changes the bounded page. Select a row to inspect its metadata, exact registered identity, source files and parameter definitions. Refresh consults the original owners again and retains local drafts; an external change requires explicit source review or reload rather than overwriting it.
 
-This private candidate requires matching P033 CORE public native-client admission.
-At authoring, strict Copy/Assign/Delete and the Workspace/History/close bridge may
-explicitly refuse until their common owner integration is complete. Generic
-headless Test is only a compiled no-owner-context smoke, never Library feature or
-native acceptance. Normal installed GUI and independent gates remain mandatory.
+File → New User script or New Session script creates an editable draft. Choose its language and metadata, edit Source/Parameters, then Save to the canonical Registry. Save is separate from saving the Viewer Workspace. File → New Project opens the existing language Workspace for a multi-file Project. The Source files roster selects a Project source file; the language Workspace provides file authoring and per-file Notes.
 
-Source-file selection requires the matching CORE source_read_valid feature. The finite CORE owner checks reads separately from canonical write admission; older CORE without this feature explicitly refuses source selection. Write checks and source authority remain unchanged.
+File → Import script opens the normal host chooser for `.py` or `.m` source. Import Project ZIP accepts a Project exported by the shared owner. Choose the scope and an unused record ID. Cancel leaves the Registry unchanged. Imported source is registered and readable without execution. Export writes the selected source or canonical Project archive through the normal host chooser. Copy registered script and Assign to Session retain original source provenance and use their guarded owner dialogs. Delete registered script requires the normal confirmation and current source/revision identity.
 
-Review registered source… in File explicitly reviews the current owner of the selected restored record while retaining local drafts. Approval does not save source. Save remains a separate guarded action. A CORE version lacking typed select.review_owner explicitly refuses the request.
+Focus Source or Parameters before using Edit → Undo/Redo, Cut/Copy/Paste, Select all, Find or Replace. Metadata, parameters and source drafts remain CORE-owned. History browsing is read-only; resume editing in the current state. Review registered source explicitly reviews the current owner of a restored record while retaining its local draft; it does not save source. Save remains a separate guarded action.
+
+Run → Review and run opens the existing reviewed Runner for the selected saved script and current Session. Review its source, APIs and parameters before submitting. Jobs opens the original Job Manager for status, result, failure and cancellation; closing Library does not create another executor or Job queue. Importing, selecting, filtering and restoring a Workspace never submits a Job.
+
+Workspace and History menus use the existing shared owners. Save or Save As retains the Viewer draft and presentation; opening an older draft does not silently overwrite newer Registry source. Close reviews unsaved work. A changed Session, source owner, revision or native incarnation may require reopening or explicit review. Complete any modal chooser/review before switching Session or Workspace.
+
+Default accelerators include Ctrl+N for New User script, Ctrl+S for Save, F5 for Refresh and F1 for the module Manual. Standard editor shortcuts apply to the focused editor. Help also provides About Module. Disabled actions and status messages describe the current owner/context requirement.

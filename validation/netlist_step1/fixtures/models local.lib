@@ -1,0 +1,4 @@
+* SPDX-License-Identifier: GPL-3.0-only
+.lib TYP
+.model ext D(IS=1e-12)
+.endl TYP

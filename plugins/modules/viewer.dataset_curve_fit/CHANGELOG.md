@@ -1,3 +1,29 @@
+## 0.46.4 — Published time coordinates
+
+Preserve explicitly bound numeric elapsed-time predictors in published fits.
+The fitted response links to its time coordinate. Source selection and
+row-only views retain the predictor's original semantic metadata.
+
+## DEV112 P012
+
+The Plot now has a scrollable fit legend with native object-ID hit testing and
+the original guarded accepted-fit actions. Hidden fits and duplicate names keep
+their identities; legend interaction leaves the scientific camera unchanged.
+
+Inspecting an accepted fit now uses that result's retained diagnostics, source
+and units. Row menus, hidden-fit inspection and optional native curve labels
+retain the selected fit identity through export and publication.
+
+Curve Fitter preserves each preview in History while sharing unchanged preview data across consecutive source states. Save confirms the exact Workspace revision on disk. You can return to editing while the write finishes.
+
+Transferring an accepted fit opens its saved Curve Workbench Workspace. If the editor stays on another document, the transfer identifies the saved Workspace so it can be opened later.
+
+Saving an accepted fit with a pointwise confidence band now preserves the prediction resource’s coefficient space in its Workspace. The saved calibration can then be selected as a reusable Dataset template.
+
+Rational fits retain each diagnostic pole as one real/imaginary pair in training and evaluation results, including fits with a single exterior pole.
+
+The Physical surface fit command in Curve Fitter now opens the same registered Viewer as the Surface Fitter tile and preserves the current curve draft.
+
 ## 0.46.1 — 2026-10-17
 
 Surface command catalogs retain their distinct shortcut namespace while using the actual installed module identity for authenticated callbacks.

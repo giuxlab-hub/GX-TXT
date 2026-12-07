@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_temporary_display_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Disposable presentation scenes over the existing Native2D engine and host.
 namespace eval ::GX::Temporary2D {variable instances {};variable mode;variable serial 0}

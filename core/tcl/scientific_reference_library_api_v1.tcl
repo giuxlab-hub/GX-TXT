@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: scientific_reference_library_api_v1.script_bridge_policy.json (exact existing managed Reference projections; original scientific authority unchanged).
 # GX-TXT Scientific Reference Library API v1 (CORE).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Persistent libraries are independent of Sessions and use a compact SQLite
@@ -165,7 +166,23 @@ proc ::GX::ReferenceLibraryAPIv1::spectrumInfo {libraryId spectrumId} {
 
 proc ::GX::ReferenceLibraryAPIv1::readSpectrum {libraryId spectrumId} {
     set spectrum [_parseWire [_run spectrum [root] [_safeId $libraryId] [_safeId $spectrumId]]]
-    ::GX::SpectrumAPIv1::validate $spectrum
+    if {[catch {::GX::SpectrumAPIv1::validate $spectrum} problem options]} {
+        # The original SQLite v1 NMR reference producer hashed the canonical
+        # kind "nmr" while retaining the display spelling "NMR" in its header.
+        # Recognize only that exact legacy spelling and only after the complete
+        # original constructor validates every sample and its persisted hash.
+        # Generic Spectrum hashing and the managed NMR provider stay unchanged.
+        if {[dict exists $spectrum spectrum_kind] && [dict get $spectrum spectrum_kind] eq {NMR}} {
+            set normalized [dict replace $spectrum spectrum_kind nmr]
+            if {![catch {::GX::SpectrumAPIv1::validate $normalized}]} {
+                dict set normalized reference_read_compatibility [dict create \
+                    format GXSRL_SQLITE_v1 original_spectrum_kind NMR \
+                    normalized_spectrum_kind nmr spectrum_hash [dict get $spectrum spectrum_hash]]
+                return $normalized
+            }
+        }
+        return -options $options $problem
+    }
     return $spectrum
 }
 

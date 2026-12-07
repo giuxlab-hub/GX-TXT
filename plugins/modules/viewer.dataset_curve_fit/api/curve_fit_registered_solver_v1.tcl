@@ -35,8 +35,7 @@ proc ::GX::DatasetCurveFit::_registeredSolverDialog {w} {
     # Existing aliases select the same backend; the form displays its real name.
     dict set settings solver scipy_least_squares
     ::GX::uiFieldFormCreate $w.solverSettings {Registered callback solver settings} $fields $settings [list ::GX::DatasetCurveFit::_registeredSolverApply $w $state($w,activeSource) $registered] $w
-    ttk::label $w.solverSettings.note -text "Parameter order: [join [dict get $registered definition parameter_ids] {, }]. Bounds and fixed roles come from the model declaration. The limit counts solver function evaluations; numerical Jacobians add callback invocations. Cancel uses the supervised Job." -wraplength 600
-    pack $w.solverSettings.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.solverSettings "Parameter order: [join [dict get $registered definition parameter_ids] {, }]. Bounds and fixed roles come from the model declaration. The limit counts solver function evaluations; numerical Jacobians add callback invocations. Cancel uses the supervised Job."
 }
 proc ::GX::DatasetCurveFit::_registeredSolverApply {w owner captured values} {
     variable state

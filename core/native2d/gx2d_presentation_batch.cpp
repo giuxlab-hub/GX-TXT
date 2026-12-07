@@ -8,6 +8,7 @@
 #include <array>
 #include <cmath>
 #include <cctype>
+#include <climits>
 #include <new>
 #include <string>
 #include <unordered_set>
@@ -38,10 +39,12 @@ int memory(Tcl_Interp *ip){Tcl_SetObjResult(ip,Tcl_NewStringObj("Native2D presen
 }
 extern "C" int gx2d_coordinate_batch(Tcl_Interp *ip,const gx2d_scene *scene,Tcl_Obj *points,int toWorld){
     try {
-        const auto rows=elements(ip,points);
-        if(rows.size()>65536)fail(ip,"Coordinate batch exceeds65536 points");
+        int rowCount=0;
+        Tcl_Obj **rows=nullptr;
+        if(Tcl_ListObjGetElements(ip,points,&rowCount,&rows)!=TCL_OK)throw Failure{};
         Obj result(Tcl_NewListObj(0,nullptr));
-        for(auto row:rows){
+        for(int i=0;i<rowCount;++i){
+            auto* row=rows[i];
             int count=0;Tcl_Obj **xy=nullptr;
             if(Tcl_ListObjGetElements(ip,row,&count,&xy)!=TCL_OK)throw Failure{};
             if(count!=2)fail(ip,"Coordinate batch points require two finite coordinates");
@@ -55,10 +58,18 @@ extern "C" int gx2d_coordinate_batch(Tcl_Interp *ip,const gx2d_scene *scene,Tcl_
         Tcl_SetObjResult(ip,result.p);return TCL_OK;
     }catch(const Failure &){return TCL_ERROR;}catch(const std::bad_alloc &){return memory(ip);}
 }
-extern "C" int gx2d_grid_presentation(Tcl_Interp *ip,const gx2d_scene *scene,double spacing){
+static int grid_result(Tcl_Interp *ip,const gx2d_scene *scene,double spacing,bool structured){
     try {
-        std::array<gx2d_grid_segment,2048> lines;size_t n=0;
-        auto code=gx2d_grid_render(scene,lines.data(),lines.size(),&n);
+        std::array<gx2d_grid_segment,2048> local;
+        std::vector<gx2d_grid_segment> expanded;
+        auto* lines=local.data();
+        size_t n=0;
+        auto code=gx2d_grid_render(scene,lines,local.size(),&n);
+        if(code==GX2D_RANGE&&n>local.size()&&n<=INT_MAX){
+            expanded.resize(n);
+            lines=expanded.data();
+            code=gx2d_grid_render(scene,lines,expanded.size(),&n);
+        }
         if(code!=GX2D_OK)fail(ip,gx2d_status_text(code));
         std::vector<double> coordinates[3][2];bool suppressed[3][2]={{false,false},{false,false},{false,false}};
         if(spacing>0){
@@ -68,10 +79,22 @@ extern "C" int gx2d_grid_presentation(Tcl_Interp *ip,const gx2d_scene *scene,dou
         Obj result(Tcl_NewListObj(0,nullptr));
         for(size_t i=0;i<n;++i){auto &l=lines[i];int axis=std::fabs(l.a.x-l.b.x)<.5?0:1;if(suppressed[l.classification][axis])continue;
             Tcl_Obj *v[]={Tcl_NewDoubleObj(l.a.x),Tcl_NewDoubleObj(l.a.y),Tcl_NewDoubleObj(l.b.x),Tcl_NewDoubleObj(l.b.y),Tcl_NewIntObj(l.classification)};
-            Tcl_ListObjAppendElement(ip,result.p,Tcl_NewListObj(5,v));
+            if(structured){
+                Tcl_Obj* row=Tcl_NewDictObj();
+                Tcl_DictObjPut(ip,row,Tcl_NewStringObj("a",1),Tcl_NewListObj(2,v));
+                Tcl_DictObjPut(ip,row,Tcl_NewStringObj("b",1),Tcl_NewListObj(2,v+2));
+                Tcl_DictObjPut(ip,row,Tcl_NewStringObj("classification",-1),v[4]);
+                Tcl_ListObjAppendElement(ip,result.p,row);
+            }else Tcl_ListObjAppendElement(ip,result.p,Tcl_NewListObj(5,v));
         }
         Tcl_SetObjResult(ip,result.p);return TCL_OK;
     }catch(const Failure &){return TCL_ERROR;}catch(const std::bad_alloc &){return memory(ip);}
+}
+extern "C" int gx2d_grid_presentation(Tcl_Interp *ip,const gx2d_scene *scene,double spacing){
+    return grid_result(ip,scene,spacing,false);
+}
+extern "C" int gx2d_grid_geometry(Tcl_Interp *ip,const gx2d_scene *scene){
+    return grid_result(ip,scene,0.,true);
 }
 extern "C" int gx2d_canvas_clip(Tcl_Interp *ip,const gx2d_scene *scene,Tcl_Obj *canvas,Tcl_Obj *protectedTags,Tcl_Obj *photos,Tcl_Obj *items){
     try {

@@ -1,0 +1,197 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_grid_presenter_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterBegin",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves or creates the Canvas-owned native object before beginning its frame. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterBegin",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 21,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "f97365e6887deec74cc6204c128a5d91468fad5f9ea31f7b5bfe04b9fa59bb51",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "This operation configures the native object belonging to the Canvas and invalidates its host presentation. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterConfigure",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 37,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "6adeee5cf00a83e8accd9368d1dd2922eb5af81584ba9ef8425104231e164974",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterControls",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates a host Canvas native object and draws controls for its scientific scene. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterControls",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 65,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "b460dae1514086233458ad355f66b6baa031e063d4dfa86c1075e073a23507cf",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterCreate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates an existing Tk Canvas, creates its native presentation object and installs configuration/Destroy callbacks. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterCreate",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 8,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "583eb705218e039a0231463f1f4a961e6a8352a2a687afa5b85c57eb350eceed",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterDescribe",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates a Canvas-owned native object and reads that native object, rather than an independent serializable scene. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterDescribe",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 52,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "d81a2eb9e68c97cf37e99ad8789e0873e3cb37b54b20fa62e76351a2da8ac818",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterDispose",
+      "decision": "HOST_ONLY",
+      "reason": "This operation removes its host Canvas registry entry, configuration subscription and native Tcl presentation object. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterDispose",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 55,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "4d3b967c72dd03b60a353c6d5fdbbd5f84179a94f7680a90853bd32016df0c54",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterEnd",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates the host Canvas native object before ending its frame. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterEnd",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 64,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "f55608b2f7f5342aa13404010ce916ebc5ecfea5d765d439413424535295fef3",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterInvalidate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation looks up the host Canvas/native registry and may invoke the trusted changed callback via uplevel. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterInvalidate",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 41,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "b27bb7fd2bb6d5c738b6ca3ac582fdfd6f3402c10d2f2078b78d1e784a9e886d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterPosition",
+      "decision": "HOST_ONLY",
+      "reason": "This operation resolves/creates the host Canvas native object then changes presentation positions. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterPosition",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 53,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "a01a6ef4d79063990e6a69a6de9a1ca667c319b21c8bb5783f024d3d5a550e5c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_GRID_PRESENTER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "native2DGridPresenterUpdate",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses Canvas-owned native resources and host Tk font metrics while projecting an existing scene. Its actual contract takes a host Tk Canvas/native command identity, not a worker-owned managed resource; a raw Canvas/callback/native command cannot be serialized or granted by ordinary Script Bridge data calls.",
+      "owner_symbol": "::GX::native2DGridPresenterUpdate",
+      "source": {
+        "path": "core/tcl/native2d_grid_presenter_v1.tcl",
+        "line": 25,
+        "sha256": "d7d88447a75cebfe6bb86031f79e8a05ff3680f64032a9ea56f4de3f4f0828fe"
+      },
+      "body_sha256": "8ec5afdb74e58a540c4eb35d7ff090a55a5f6eccb57b1296b8060446b85e4e42",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

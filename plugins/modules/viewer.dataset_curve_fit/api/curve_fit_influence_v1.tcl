@@ -109,13 +109,7 @@ proc ::GX::DatasetCurveFit::_influenceDrawLink {w} {
 }
 proc ::GX::DatasetCurveFit::_influenceDetails {w} {
     variable state
-    set chosen [$w.left.viewport.content.accepted.list curselection]
-    if {[llength $chosen]==1} {
-        set result [dict get [lindex $state($w,records) [lindex $chosen 0]] provenance]
-    } else {
-        _assertLoaded $w
-        set result [dict merge [_sourceProvenance $w] $state($w,preview)]
-    }
+    set result [_diagnosticReport $w]
     _validateInfluenceMetadata $result
     if {![dict exists $result statistical_results influence]} {error {This fit has no influence diagnostics; enable them in Statistical assumptions and preview a supported model}}
     set d $w.influenceDetails;if {[winfo exists $d]} {destroy $d}

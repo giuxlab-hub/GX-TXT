@@ -66,3 +66,31 @@ contracts. They let a Worksheet or other guided client display the public
 call's inputs and unit/result expectations without parsing implementation
 code. The existing `call(family, action, a, b, c, options)` contract is
 unchanged.
+
+
+## Complete original owner profiles in Script Bridge
+
+Provider `math.rf_network` additionally registers `api_info()`, `list_operations()`,
+`operation_metadata(operation)` and `call(family, action, a, b, c, options?)`
+under the same `RF_NETWORK_API_v1` version1. These fixed adapters call the original owning
+Tcl procedures. Metadata preserves every original field, source list order and
+unit/default/bound lexemes; API version is a typed integer. Original source
+list membership differs from Script Bridge registration names and is retained.
+No caller path, command prefix or new calculation is accepted.
+
+`call` reaches the original optional default by actual omission and returns all
+current owner result fields using the unchanged resultTypes/typed codec. It
+retains the original bounded ScientificTransportv1 binary64 real/complex and
+shape semantics. Existing family.action operations keep their original argument
+and bulk/binary-buffer profiles. Typed arrays/scalars are not raw Tcl lexical
+strings or a new universal uint64 transport promise. Errors and numerical
+checks remain in the original provider/kernel; metadata does not execute it.
+
+Focused author evidence records21 baseline and50 repaired checks per actual
+Python/Octave client, original method/counter and complete-field comparisons,
+original default/error behavior, binary64 complex components and physical units.
+A separate original Signal host control uses real native typing and verifies
+request/Destroy/stale-parent ownership. These are source-scoped author proofs,
+not an independent installed C/W06 or broad scientific campaign. Original Tcl
+procedure bytes, kernels and TSV registries remain unchanged; appended source
+reasons and adjacent policies qualify exact profiles.

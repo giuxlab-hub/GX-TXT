@@ -2,16 +2,27 @@
   "record_types": {
     "electronics.component": {
       "library_type": "electronics.components",
-      "label": "Manufacturer component",
+      "label": "Electronic component",
       "fields": {
+        "component_kind": {
+          "type": "string",
+          "enum": [
+            "component",
+            "heatsink"
+          ],
+          "editor": "choice",
+          "choices": [
+            "component",
+            "heatsink"
+          ],
+          "label": "Component type"
+        },
         "manufacturer": {
           "type": "string",
-          "required": true,
           "label": "Manufacturer"
         },
         "mpn": {
           "type": "string",
-          "required": true,
           "label": "Manufacturer part number"
         },
         "supplier": {
@@ -28,20 +39,13 @@
         },
         "category": {
           "type": "string",
-          "label": "Component category",
-          "editor": "choice",
-          "choices": [
-            "",
-            "Power connector",
-            "Capacitor",
-            "Memory IC",
-            "Other"
-          ]
+          "label": "Component category"
         },
         "properties": {
           "type": "array",
-          "label": "Technical specifications",
+          "label": "Technical and custom properties",
           "editor": "table",
+          "max_rows": 1024,
           "columns": {
             "source_name": {
               "type": "string",
@@ -50,37 +54,15 @@
             },
             "source_value": {
               "type": "scalar",
-              "label": "Original value",
-              "required": true
+              "label": "Original value"
             },
             "value": {
               "type": "number",
-              "label": "Numeric value (optional)"
+              "label": "Numeric value"
             },
             "unit": {
               "type": "string",
-              "label": "Unit",
-              "editor": "choice",
-              "choices": [
-                "",
-                "F",
-                "pF",
-                "nF",
-                "µF",
-                "V",
-                "A",
-                "mA",
-                "ohm",
-                "mΩ",
-                "Hz",
-                "kHz",
-                "MHz",
-                "°C",
-                "bit",
-                "kbit",
-                "Mbit",
-                "mm"
-              ]
+              "label": "Unit"
             },
             "tolerance": {
               "type": "string",
@@ -89,9 +71,87 @@
             "conditions_text": {
               "type": "string",
               "label": "Test conditions / frequency (original)"
+            },
+            "property_id": {
+              "type": "string",
+              "label": "Identifier"
+            },
+            "description": {
+              "type": "string",
+              "label": "Description"
+            },
+            "category": {
+              "type": "string",
+              "label": "Category"
+            },
+            "data_type": {
+              "type": "string",
+              "label": "Data type",
+              "editor": "choice",
+              "choices": [
+                "",
+                "number",
+                "text",
+                "boolean",
+                "range",
+                "tolerance",
+                "dataset_reference"
+              ]
+            },
+            "minimum": {
+              "type": "number",
+              "label": "Minimum"
+            },
+            "maximum": {
+              "type": "number",
+              "label": "Maximum"
+            },
+            "nominal": {
+              "type": "number",
+              "label": "Nominal"
+            },
+            "notes": {
+              "type": "string",
+              "label": "Notes"
+            },
+            "source_id": {
+              "type": "string",
+              "label": "Source identity"
+            },
+            "source_url": {
+              "type": "string",
+              "label": "Original URL"
+            },
+            "origin": {
+              "type": "string",
+              "label": "Provenance category",
+              "editor": "choice",
+              "choices": [
+                "",
+                "manufacturer",
+                "distributor",
+                "datasheet",
+                "technical_document",
+                "measurement",
+                "simulation",
+                "estimate",
+                "manual",
+                "package_specification"
+              ]
+            },
+            "dataset_session": {
+              "type": "string",
+              "label": "Dataset Session ID"
+            },
+            "dataset_id": {
+              "type": "string",
+              "label": "Dataset ID"
+            },
+            "dataset_revision": {
+              "type": "string",
+              "label": "Dataset revision"
             }
-          },
-          "skip_empty_field": "source_value"
+          }
         },
         "supplier_listings": {
           "type": "array",
@@ -119,6 +179,260 @@
           "type": "string",
           "label": "Original pasted specifications",
           "editor": "multiline"
+        },
+        "description": {
+          "type": "string",
+          "label": "Description",
+          "editor": "multiline"
+        },
+        "subcategory": {
+          "type": "string",
+          "label": "Subcategory"
+        },
+        "lcsc_part_number": {
+          "type": "string",
+          "label": "LCSC part number"
+        },
+        "mouser_part_number": {
+          "type": "string",
+          "label": "Mouser part number"
+        },
+        "package_definition": {
+          "type": "string",
+          "label": "Standard 3D package",
+          "editor": "choice",
+          "choices": [
+            "",
+            "Chip 0201",
+            "Chip 0402",
+            "Chip 0603",
+            "Chip 0805",
+            "Chip 1206",
+            "Chip 1210",
+            "Chip 2512",
+            "SOT-23-3",
+            "SOT-89-3",
+            "SOT-223-4",
+            "SOIC-8 narrow",
+            "SOIC-14 narrow",
+            "SOIC-16 narrow",
+            "SOP-8 5.3 mm",
+            "SSOP-16 5.3 mm",
+            "TSSOP-16 4.4 mm",
+            "QFN-24 4 mm",
+            "DFN-8 3 mm",
+            "TQFP-32 7 mm",
+            "LQFP-48 7 mm",
+            "QFP-44 10 mm",
+            "DIP-8 7.62 mm",
+            "DIP-14 7.62 mm",
+            "DIP-16 7.62 mm",
+            "DO-35 axial",
+            "Axial resistor 6.3 × 2.5 mm",
+            "Radial capacitor 6.3 × 11 mm",
+            "Tantalum A 3216-18",
+            "Tantalum B 3528-21",
+            "TO-92 inline",
+            "TO-220-3 straight",
+            "DPAK TO-252",
+            "D2PAK TO-263",
+            "LED SMD 0603",
+            "LED T-1 3 mm",
+            "Pin header 1×4 2.54 mm",
+            "Ceramic 0805 1.25 mm",
+            "Ceramic 1206 1.60 mm",
+            "SOD-123",
+            "SMA DO-214AC",
+            "JST XH 2-pin vertical",
+            "LED T-1¾ 5 mm"
+          ]
+        },
+        "package_dimensions": {
+          "type": "array",
+          "label": "Geometry overrides (mm except terminal count)",
+          "editor": "table",
+          "columns": {
+            "parameter": {
+              "type": "string",
+              "label": "Parameter",
+              "required": true,
+              "editor": "choice",
+              "choices": [
+                "body_length",
+                "body_width",
+                "body_height",
+                "pin_count",
+                "pitch",
+                "lead_span",
+                "lead_length",
+                "lead_width",
+                "lead_thickness",
+                "standoff",
+                "tab_length",
+                "tab_width",
+                "exposed_length",
+                "exposed_width"
+              ]
+            },
+            "value": {
+              "type": "number",
+              "label": "Value",
+              "required": true
+            }
+          }
+        },
+        "package_model": {
+          "type": "object",
+          "label": "Generated package metadata",
+          "generated": true
+        },
+        "terminals": {
+          "type": "array",
+          "label": "Electrical terminals",
+          "editor": "table",
+          "columns": {
+            "number": {
+              "type": "string",
+              "label": "Pin",
+              "required": true
+            },
+            "name": {
+              "type": "string",
+              "label": "Name"
+            },
+            "function": {
+              "type": "string",
+              "label": "Function"
+            },
+            "type": {
+              "type": "string",
+              "label": "Electrical type"
+            },
+            "footprint_pad": {
+              "type": "string",
+              "label": "Footprint pad"
+            },
+            "simulation_terminal": {
+              "type": "string",
+              "label": "Simulation terminal"
+            },
+            "x_mm": {
+              "type": "number",
+              "label": "X (mm)"
+            },
+            "y_mm": {
+              "type": "number",
+              "label": "Y (mm)"
+            }
+          }
+        },
+        "footprint": {
+          "type": "array",
+          "label": "Footprint pads (mm)",
+          "editor": "table",
+          "columns": {
+            "number": {
+              "type": "string",
+              "label": "Pad",
+              "required": true
+            },
+            "x_mm": {
+              "type": "number",
+              "label": "X"
+            },
+            "y_mm": {
+              "type": "number",
+              "label": "Y"
+            },
+            "width_mm": {
+              "type": "number",
+              "label": "Width"
+            },
+            "height_mm": {
+              "type": "number",
+              "label": "Height"
+            },
+            "drill_mm": {
+              "type": "number",
+              "label": "Drill"
+            },
+            "shape": {
+              "type": "string",
+              "label": "Shape",
+              "editor": "choice",
+              "choices": [
+                "",
+                "rectangle",
+                "circle",
+                "oval"
+              ]
+            },
+            "rotation_deg": {
+              "type": "number",
+              "label": "Rotation (degrees)"
+            }
+          }
+        },
+        "simulation_models": {
+          "type": "array",
+          "label": "Simulation model descriptions",
+          "editor": "table",
+          "columns": {
+            "name": {
+              "type": "string",
+              "label": "Model name",
+              "required": true
+            },
+            "format": {
+              "type": "string",
+              "label": "Format"
+            },
+            "type": {
+              "type": "string",
+              "label": "Type"
+            },
+            "simulator": {
+              "type": "string",
+              "label": "Target simulator"
+            },
+            "parameters": {
+              "type": "string",
+              "label": "Parameters"
+            },
+            "terminals": {
+              "type": "string",
+              "label": "Terminals"
+            },
+            "source": {
+              "type": "string",
+              "label": "Provenance"
+            }
+          }
+        },
+        "heatsink": {
+          "type": "object",
+          "editor": "multiline",
+          "label": "Heatsink specification (JSON)",
+          "lines": 13
+        },
+        "designation": {
+          "type": "string",
+          "label": "Component designation"
+        },
+        "mechanical_note": {
+          "type": "string",
+          "label": "Mounting notes",
+          "editor": "multiline"
+        },
+        "perfboard_mount": {
+          "type": "object",
+          "label": "Perfboard placement rules (JSON)",
+          "editor": "multiline"
+        },
+        "adapter": {
+          "type": "object",
+          "label": "Adapter pin layout (JSON)",
+          "editor": "multiline"
         }
       },
       "paste": {
@@ -133,7 +447,9 @@
         "image/png": "image.raster",
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
-        "chemical/x-mdl-sdfile": "molecular.structure"
+        "chemical/x-mdl-sdfile": "molecular.structure",
+        "model/step": "model.cad",
+        "image/webp": "image.raster"
       },
       "manual_templates": {
         "General component": {
@@ -244,11 +560,50 @@
               }
             ]
           }
+        },
+        "Heatsink": {
+          "fields": {
+            "component_kind": "heatsink",
+            "category": "Heatsinks",
+            "heatsink": "{\n  \"dimensions_mm\": {\n    \"height\": 14,\n    \"length\": 28,\n    \"width\": 19\n  },\n  \"fan\": {\n    \"included\": false,\n    \"status\": \"none\"\n  },\n  \"finish\": {\n    \"color\": \"#32373e\",\n    \"description\": \"Black anodized\"\n  },\n  \"geometry\": {\n    \"copper_base\": false,\n    \"kind\": \"parametric\",\n    \"parameters_mm\": {\n      \"base_thickness\": 3,\n      \"fin_count\": 8,\n      \"fin_thickness\": 1,\n      \"mount_clearance\": 0\n    },\n    \"source\": \"GX-TXT nominal mechanical definition\",\n    \"style\": \"parallel_fins\"\n  },\n  \"materials\": [\n    {\n      \"material\": \"Aluminum\",\n      \"region\": \"Fins and body\",\n      \"source\": \"GX-TXT nominal mechanical definition\"\n    }\n  ],\n  \"mounting\": {\n    \"compatibility\": [\n      \"TO-220\"\n    ],\n    \"fixing_points\": [\n      {\n        \"axis\": [\n          0,\n          0,\n          1\n        ],\n        \"diameter_mm\": 3.3,\n        \"id\": \"tab-screw\",\n        \"kind\": \"through_hole\",\n        \"position_mm\": [\n          0,\n          2,\n          0\n        ]\n      }\n    ],\n    \"style\": \"Through screw\",\n    \"surfaces\": [\n      {\n        \"id\": \"case-contact\",\n        \"kind\": \"thermal_contact\",\n        \"normal\": [\n          0,\n          0,\n          -1\n        ],\n        \"position_mm\": [\n          0,\n          0,\n          0\n        ],\n        \"size_mm\": [\n          28,\n          19\n        ]\n      }\n    ]\n  },\n  \"schema\": \"gxtxt.electronics.heatsink.v1\",\n  \"thermal\": {\n    \"properties\": [],\n    \"resistance\": []\n  }\n}"
+          },
+          "tables": {}
         }
       },
       "compatible_schema_sha256": [
-        "40055b9f0f306cfc5aec1b4572c7f9402bfe22b8b6f1596e1b4b51e6248a26a6"
-      ]
+        "40055b9f0f306cfc5aec1b4572c7f9402bfe22b8b6f1596e1b4b51e6248a26a6",
+        "43f771468c9f9f866fa28c1aaef477c832d796528cf13c9af68f3508383e86e2",
+        "e7ad7a06e0fd9648e5aa9bf2add69ca85db4e61350898ae546a9e9425f181b06",
+        "ddc15372e0f0b657ed76293303914c85be0f70204a3aeb2cb4791c5fcf81bc95",
+        "c796097ab1c34a5e1d83fc5b89050fe4ee5b0459828f5830f99c462d71d6af1d",
+        "7222493f49f64fad84fe5feebb8775a777ec13724daaf7190e26804e57c1db70",
+        "28268698e7885e87c3db4099400213a0dfc35c2cee731caa352a94dc57e0ae59",
+        "687c9d9c6b2242cd8b5e1bc9c4300f1d555289f4036f57049ec61fb431afbad3",
+        "48dbef6c1b1d783842a91d3aee1019a63c3c1fb212261950c8b0ab94c7929aaf"
+      ],
+      "manual_resource_roles": {
+        "step_model": "model/step",
+        "spice_model": "application/vnd.gxtxt.spice-model",
+        "photo": "image",
+        "datasheet": "application/pdf",
+        "drawing": "image",
+        "document": "application/pdf",
+        "document_text": "text/plain",
+        "footprint_file": "application/vnd.kicad.footprint"
+      },
+      "library_types": [
+        "electronics.components",
+        "electronics.heatsinks"
+      ],
+      "content_contract_by_field": {
+        "field": "component_kind",
+        "default": "component",
+        "values": {
+          "component": "electronics.component.record",
+          "heatsink": "electronics.heatsink"
+        }
+      },
+      "validator": "api/heatsink.py"
     },
     "electronics.supplier_listing": {
       "library_type": "electronics.components",
@@ -289,7 +644,14 @@
         "chemical/x-mdl-sdfile": "molecular.structure"
       },
       "compatible_schema_sha256": [
-        "40055b9f0f306cfc5aec1b4572c7f9402bfe22b8b6f1596e1b4b51e6248a26a6"
+        "c796097ab1c34a5e1d83fc5b89050fe4ee5b0459828f5830f99c462d71d6af1d",
+        "ddc15372e0f0b657ed76293303914c85be0f70204a3aeb2cb4791c5fcf81bc95",
+        "40055b9f0f306cfc5aec1b4572c7f9402bfe22b8b6f1596e1b4b51e6248a26a6",
+        "43f771468c9f9f866fa28c1aaef477c832d796528cf13c9af68f3508383e86e2",
+        "e7ad7a06e0fd9648e5aa9bf2add69ca85db4e61350898ae546a9e9425f181b06",
+        "7222493f49f64fad84fe5feebb8775a777ec13724daaf7190e26804e57c1db70",
+        "687c9d9c6b2242cd8b5e1bc9c4300f1d555289f4036f57049ec61fb431afbad3",
+        "48dbef6c1b1d783842a91d3aee1019a63c3c1fb212261950c8b0ab94c7929aaf"
       ]
     }
   },

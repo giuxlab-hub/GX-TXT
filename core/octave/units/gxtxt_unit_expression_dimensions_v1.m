@@ -1,13 +1,19 @@
 % SPDX-License-Identifier: GPL-3.0-or-later
 % Unit/Dimension API: shared grammar, structural dimensions and bounded inference.
 % This does not evaluate scientific observations or fit model parameters.
-function result=gxtxt_unit_expression_dimensions_v1(expression,units,output_unit,unknown_ids)
+function [result,tokens]=gxtxt_unit_expression_dimensions_v1(expression,units,output_unit,unknown_ids)
   if(nargin<3),output_unit='';endif
   if(nargin<4),unknown_ids={};endif
   if(!ischar(expression)||numel(expression)>32768||!isstruct(units)||numel(units)!=1||!ischar(output_unit)||!iscellstr(unknown_ids)||numel(unknown_ids)>128||numel(unique(unknown_ids))!=numel(unknown_ids))
     fail('Invalid or unbounded expression dimensional request');
   endif
-  here=fileparts(mfilename('fullpath'));addpath(fullfile(here,'..','analysis'));
+  analysis_dir=fullfile(fileparts(mfilename('fullpath')),'..','analysis');
+  canonical=canonicalize_file_name(analysis_dir);
+  % Keep analysis first after Octave's current-directory entry.
+  prefix=['.' pathsep() canonical pathsep()];
+  if(isempty(canonical)||!strncmp([path() pathsep()],prefix,numel(prefix)))
+    addpath(analysis_dir);
+  endif
   tokens=gxtxt_analysis_expression_parse(expression);
   if(numel(tokens)>4096),fail('Expression dimensional program exceeds 4096 tokens');endif
   bases={'A','K','V','g','m','mol','s'};p=numel(unknown_ids);A=zeros(0,p);B=zeros(0,7);stack={};used={};scales=struct();known=struct();

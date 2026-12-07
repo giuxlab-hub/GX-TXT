@@ -1,0 +1,2380 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+  "documentation_only": true,
+  "source_context_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8",
+  "scope": "Exactly9 existing managed identities, current-source-reviewed composition of frozen33165; no new API/grant/exclusion/runtime/science. Existing v1/native/selected readers and six-leaf apiCall unchanged.",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "presets",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "presets",
+      "raw_result_contract": "Original15 literal title/description/steps/roi_compatible records; listing does not execute those recipes or attest tool availability.",
+      "raw_effects": "Reads original basicPresetCatalog/preset and catalog metadata, encodes existing Workspace typed nodes; no Job, image processing, publication, GUI callback or caller source access.",
+      "reason": "This identity is ONLY the literal presets arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Reads original basicPresetCatalog/preset and catalog metadata, encodes existing Workspace typed nodes; no Job, image processing, publication, GUI callback or caller source access.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 429,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        presets {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 242,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingRequestNode",
+          "arguments": "request",
+          "body_sha256": "b5e11252d7bed983f9f0beded1ab9082c9bac86a541cb6d915f61d5f5a090349",
+          "function_sha256": "d857c57ad71d851b1e98f809783724aeb55daa9f33c7d186e606b1987901fdc6",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "presets",
+        "arguments": [],
+        "result_contract": "Original15 literal title/description/steps/roi_compatible records; listing does not execute those recipes or attest tool availability.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "presets",
+          "arguments": [],
+          "result_contract": "Original15 literal title/description/steps/roi_compatible records; listing does not execute those recipes or attest tool availability.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "validate_steps",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "validate_steps",
+      "raw_result_contract": "Original normalized step array, <=64, original op/parameter defaults, optional scope defaults all, ROI defaults empty and inactive ROI retained. Only active ROI has exact4/area/supported-operation semantics; actual per-stage source containment remains processing-time.",
+      "raw_effects": "Runs original validateSteps/validate/operationStatus; may query configured ImageMagick help for declared executable status. No Job or output/publication; no replacement scientific/catalog validator.",
+      "reason": "This identity is ONLY the literal validate_steps arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Runs original validateSteps/validate/operationStatus; may query configured ImageMagick help for declared executable status. No Job or output/publication; no replacement scientific/catalog validator.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 447,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        validate_steps {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 242,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingRequestNode",
+          "arguments": "request",
+          "body_sha256": "b5e11252d7bed983f9f0beded1ab9082c9bac86a541cb6d915f61d5f5a090349",
+          "function_sha256": "d857c57ad71d851b1e98f809783724aeb55daa9f33c7d186e606b1987901fdc6",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+          "line": 301,
+          "sha256": "aa2a914503e3f3014fc9e47f4d8609d5312bea37499926f51bb5889ab3180225",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::SII::validateSteps",
+          "arguments": "steps",
+          "body_sha256": "d1db69d8a59f1af5e2bd863734f3b7fc98dc88463144e20fe271653af6901dea",
+          "function_sha256": "83c2b931fc25a8f4fdfeb748adaac5f8f74ed3d85c2ee4d1ef93722085c0b59c"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+          "line": 246,
+          "sha256": "aa2a914503e3f3014fc9e47f4d8609d5312bea37499926f51bb5889ab3180225",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::SII::validate",
+          "arguments": "id values",
+          "body_sha256": "1a051c415ed82286dc2c79308a355c6e65167f081412fa71baa4e0a46e44bee5",
+          "function_sha256": "1f5f58d41efb2967891a76f4c7042ba60c59e9bfd683bc405442ea91da0e8e18"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "validate_steps",
+        "arguments": [
+          {
+            "name": "steps",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Original normalized step array, <=64, original op/parameter defaults, optional scope defaults all, ROI defaults empty and inactive ROI retained. Only active ROI has exact4/area/supported-operation semantics; actual per-stage source containment remains processing-time.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 343,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_steps",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "validate_steps",
+          "arguments": [
+            {
+              "name": "steps",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Original normalized step array, <=64, original op/parameter defaults, optional scope defaults all, ROI defaults empty and inactive ROI retained. Only active ROI has exact4/area/supported-operation semantics; actual per-stage source containment remains processing-time.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 343,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_steps",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_prepare",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_prepare",
+      "raw_result_contract": "Portable preparation DATA schema/request/provider_id/provider_version/worker_sha256/adapter_sha256/runtime_files/source_guards/preparation_sha256. Source guards exact session_fingerprint/session_origin text/datasets array1..12 with dataset_id/source_sha256/source_revision/source_stamp.",
+      "raw_effects": "Validates original canonical sources/recipe/figure and current Session; registers/inspects existing SII provider and hashes registered sources/runtime and source metadata; checks configured ImageMagick HDRI/version. No snapshot files, Resource reservation, durable Job or publication. Digest is correlation/integrity, not authentication, source permission or reservation.",
+      "reason": "This identity is ONLY the literal processing_prepare arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Validates original canonical sources/recipe/figure and current Session; registers/inspects existing SII provider and hashes registered sources/runtime and source metadata; checks configured ImageMagick HDRI/version. No snapshot files, Resource reservation, durable Job or publication. Digest is correlation/integrity, not authentication, source permission or reservation. CURRENT: The registered closure adds fixed native_figure_placement_bridge_v1.tcl since a7. LOD and conditional managed ImageMagick loader/manifest anchors already existed; incomplete anchors or a mismatched already-registered closure refuse. This changes hashes/correlation, not public sources/grants. Precision/runtime artifact final cut remains pending; no old native-asset pin is treated as current proof.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 453,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_prepare {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 174,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingPrepareData",
+          "arguments": "request",
+          "body_sha256": "c6ac9069a1239a8912561528da74074ef57a5e52a3d36cff3e85a71394d30706",
+          "function_sha256": "a4059b5f4a86b0619fe0aba28af12a4ff14e5aa013173fbc89d18da70e106659",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 85,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingNormalize",
+          "arguments": "request {capturedSources {}}",
+          "body_sha256": "763a392fb3f1f26744e24db4c9b0ce3a0fc8b4f335af58709c898293a6e4cddd",
+          "function_sha256": "c903160e139a6ecb69f1224911c2b4cd5f41891ec2dba28042a8e363699e85be",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 28,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingSourceGuards",
+          "arguments": "sources",
+          "body_sha256": "32b54ec4dad72687802281aa1fa122e85b372193d3d340dd28eaafa4c823a2ba",
+          "function_sha256": "19ec8cd393d733575ebf0515a999a2253e18ab2e832913cf194348d54cbb894c",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 48,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingProvider",
+          "arguments": "",
+          "body_sha256": "6cd3bcd5f1237524342e2dd4b8045921f002090dc473ce40c56c0757ad48e063",
+          "function_sha256": "0551d99561ada38bec4edda811b776386d1b3442f6739bd5a1e96302420ff141",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 10,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingFactsProfile",
+          "arguments": "request",
+          "body_sha256": "4c5239c2ea0c7fdf862229b62c3a533c77e4fa1e588019e06b8f43d393e579e0",
+          "function_sha256": "94dd8531853741ab60ce2e634b245c0df6a4fd6d1fb4f9a1b84f5fd299bd197d",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_prepare",
+        "arguments": [
+          {
+            "name": "request",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Portable preparation DATA schema/request/provider_id/provider_version/worker_sha256/adapter_sha256/runtime_files/source_guards/preparation_sha256. Source guards exact session_fingerprint/session_origin text/datasets array1..12 with dataset_id/source_sha256/source_revision/source_stamp.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 391,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_request",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 469,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_preparation_guards",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_prepare",
+          "arguments": [
+            {
+              "name": "request",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Portable preparation DATA schema/request/provider_id/provider_version/worker_sha256/adapter_sha256/runtime_files/source_guards/preparation_sha256. Source guards exact session_fingerprint/session_origin text/datasets array1..12 with dataset_id/source_sha256/source_revision/source_stamp.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 391,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_request",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 469,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_preparation_guards",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof.",
+      "author_shape_evidence": [
+        {
+          "path": "safe/d04_facts_binding01/guards01/RESULT.json",
+          "sha256": "f0e5166f005d4bf7c880bf6176aab2e276e64427c93dcd52593ad355a39a3cad",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "73 pure binding new-field/synthetic DTO guards on original125d binding; NOT actual producer/native/Job/GUI/publicclient/scientific acceptance"
+        }
+      ]
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_submit",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_submit",
+      "raw_result_contract": "One portable preparation DATA record, rechecked against normalized current owner data and digest; returns job_id/state/provider_id from existing durable ScriptJob.",
+      "raw_effects": "Revalidates current Session/source/metadata/provider/worker/adapter/runtime/tool identity; requires original local destination and refuses remote/auto image admission, never silently falls back. Calls original ScientificExecutionPrepare+Submit in SAME Host; process-local prepared tokens never cross public boundary. Capture/quota/guardian/cancel owners remain CORE; no new store/scheduler or caller worker/tool/path/grant.",
+      "reason": "This identity is ONLY the literal processing_submit arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Revalidates current Session/source/metadata/provider/worker/adapter/runtime/tool identity; requires original local destination and refuses remote/auto image admission, never silently falls back. Calls original ScientificExecutionPrepare+Submit in SAME Host; process-local prepared tokens never cross public boundary. Capture/quota/guardian/cancel owners remain CORE; no new store/scheduler or caller worker/tool/path/grant. CURRENT: The registered closure adds fixed native_figure_placement_bridge_v1.tcl since a7. LOD and conditional managed ImageMagick loader/manifest anchors already existed; incomplete anchors or a mismatched already-registered closure refuse. This changes hashes/correlation, not public sources/grants. Precision/runtime artifact final cut remains pending; no old native-asset pin is treated as current proof. B348 PRIVATE HELPER DELTA (unchanged for public managed call at11ca): _processingSubmit accepts optional documentGuard/callback/tracked for the original GUI caller and cleans its locally held pre-ID token on a thrown refusal. This public processingCall arm still supplies ONLY preparation, so callback remains empty and tracked remains0; no public async/callback/owner-capsule field or result change. ScientificExecution public wrapper defaults tracked0; tracked local Document ownership is a separate original private route.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 460,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_submit {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 202,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingSubmit",
+          "arguments": "prepared {documentGuard {}} {callback {}} {tracked 0}",
+          "body_sha256": "1c7fd9940187c18d377d83db8cdeea65238fa66b1635f230fb2cab651d2abb02",
+          "function_sha256": "3a4c3aab43feeb3b58f73515e922b01b38b75ea37b342b48caef7881b934f291",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 174,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingPrepareData",
+          "arguments": "request",
+          "body_sha256": "c6ac9069a1239a8912561528da74074ef57a5e52a3d36cff3e85a71394d30706",
+          "function_sha256": "a4059b5f4a86b0619fe0aba28af12a4ff14e5aa013173fbc89d18da70e106659",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_submit",
+        "arguments": [
+          {
+            "name": "preparation",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "One portable preparation DATA record, rechecked against normalized current owner data and digest; returns job_id/state/provider_id from existing durable ScriptJob.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 447,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_preparation",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 469,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_preparation_guards",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_submit",
+          "arguments": [
+            {
+              "name": "preparation",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "One portable preparation DATA record, rechecked against normalized current owner data and digest; returns job_id/state/provider_id from existing durable ScriptJob.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 447,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_preparation",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 469,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_preparation_guards",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof.",
+      "author_shape_evidence": [
+        {
+          "path": "safe/d04_facts_binding01/guards01/RESULT.json",
+          "sha256": "f0e5166f005d4bf7c880bf6176aab2e276e64427c93dcd52593ad355a39a3cad",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "73 pure binding new-field/synthetic DTO guards on original125d binding; NOT actual producer/native/Job/GUI/publicclient/scientific acceptance"
+        }
+      ]
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_status",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_status",
+      "raw_result_contract": "Allowlisted typed Job status: job_id/provider_id/state, optional created/started/finished/error/cancel/cpu_seconds/peak_rss_bytes/peak_processes/peak_threads/temporary_bytes/progress map[text]. No command, ENV, private runtime/output path or arbitrary journal root.",
+      "raw_effects": "Requires original current-Session/origin Job and exact SII provider/image profile. Observes state/progress; does not assert current sources, COMPLETED state, scientific eligibility, publication permission or reserved later budget.",
+      "reason": "This identity is ONLY the literal processing_status arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Requires original current-Session/origin Job and exact SII provider/image profile. Observes state/progress; does not assert current sources, COMPLETED state, scientific eligibility, publication permission or reserved later budget.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 464,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_status {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 288,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingStatusNode",
+          "arguments": "id",
+          "body_sha256": "d82eec9cae000e7a8051a31a8cbdd6af732c5276d08eda8abd55633681458af3",
+          "function_sha256": "f0190dcbb9527e2bdcb552f8a9a548b485a085b06ad3b78b01c1227b1f66086c",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_status",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Allowlisted typed Job status: job_id/provider_id/state, optional created/started/finished/error/cancel/cpu_seconds/peak_rss_bytes/peak_processes/peak_threads/temporary_bytes/progress map[text]. No command, ENV, private runtime/output path or arbitrary journal root.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_status",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Allowlisted typed Job status: job_id/provider_id/state, optional created/started/finished/error/cancel/cpu_seconds/peak_rss_bytes/peak_processes/peak_threads/temporary_bytes/progress map[text]. No command, ENV, private runtime/output path or arbitrary journal root.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_cancel",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_cancel",
+      "raw_result_contract": "Same allowlisted status projection after original Supervisor cancellation request. Cancellation is a lifecycle state, not an implicit accepted result.",
+      "raw_effects": "Checks actual SII Job ownership, delegates scientificExecutionCancel/ScriptJob cancellation, then projects status. No arbitrary process/Job-root selector, caller callback, restart, output adoption or publication; cancellation/drain remains existing owner authority.",
+      "reason": "This identity is ONLY the literal processing_cancel arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Checks actual SII Job ownership, delegates scientificExecutionCancel/ScriptJob cancellation, then projects status. No arbitrary process/Job-root selector, caller callback, restart, output adoption or publication; cancellation/drain remains existing owner authority.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 468,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_cancel {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 288,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingStatusNode",
+          "arguments": "id",
+          "body_sha256": "d82eec9cae000e7a8051a31a8cbdd6af732c5276d08eda8abd55633681458af3",
+          "function_sha256": "f0190dcbb9527e2bdcb552f8a9a548b485a085b06ad3b78b01c1227b1f66086c",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_cancel",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Same allowlisted status projection after original Supervisor cancellation request. Cancellation is a lifecycle state, not an implicit accepted result.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_cancel",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Same allowlisted status projection after original Supervisor cancellation request. Cancellation is a lifecycle state, not an implicit accepted result.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_result",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_result",
+      "raw_result_contract": "Typed object job_id/provider_id/summary/outputs/request. Only COMPLETED source-current original SII Job and validated_structure output. Optional D04 facts all-or-none and correlated to immutable Job request/tool/snapshot/actual canonical aliases and encoded source provenance.",
+      "raw_effects": "Read-only observed result; explicitly REFUSES any private image_resource_sources and never relabels Resource sources as Dataset identities. Output descriptors omit physical source_file paths; no truncation means whole-image availability or precision guarantee. Source/Session/provider/output owners enforce actual identity; source_kind/digests are data, not grants.",
+      "reason": "This identity is ONLY the literal processing_result arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Read-only observed result; explicitly REFUSES any private image_resource_sources and never relabels Resource sources as Dataset identities. Output descriptors omit physical source_file paths; no truncation means whole-image availability or precision guarantee. Source/Session/provider/output owners enforce actual identity; source_kind/digests are data, not grants.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 474,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_result {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 389,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingResultNode",
+          "arguments": "id",
+          "body_sha256": "5189358472a1ed8564e6467e4e8b521acbf795a91e94df525bbd6de710ea3b71",
+          "function_sha256": "73d099a66533d928de1cad8f178ab7ff2ad2540fa6277ae5c7d92f2c52c2ac75",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 362,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingSummaryNode",
+          "arguments": "summary",
+          "body_sha256": "ad1c175345862354dfd15745b111aad15e1cd1da12f4671e54b729d71e4d9810",
+          "function_sha256": "908dd1cc692376c34a281c984bbd02389bf4aa1dcfee0ea03f9777b6c71201f2",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 296,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingFactsNode",
+          "arguments": "rows",
+          "body_sha256": "96a8031aea2aa27aa081f8931973bd5c0d7a3da6183e18f64181fa61ba95591e",
+          "function_sha256": "4ff74fe546f3d1589a1e0de5e63ab5c8bc8e6f46da59bfa4e3e704916d9947d5",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 242,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingRequestNode",
+          "arguments": "request",
+          "body_sha256": "b5e11252d7bed983f9f0beded1ab9082c9bac86a541cb6d915f61d5f5a090349",
+          "function_sha256": "d857c57ad71d851b1e98f809783724aeb55daa9f33c7d186e606b1987901fdc6",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_result",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Typed object job_id/provider_id/summary/outputs/request. Only COMPLETED source-current original SII Job and validated_structure output. Optional D04 facts all-or-none and correlated to immutable Job request/tool/snapshot/actual canonical aliases and encoded source provenance.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 597,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_facts_result",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 537,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_facts_source",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_result",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Typed object job_id/provider_id/summary/outputs/request. Only COMPLETED source-current original SII Job and validated_structure output. Optional D04 facts all-or-none and correlated to immutable Job request/tool/snapshot/actual canonical aliases and encoded source provenance.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 597,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_facts_result",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 537,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_facts_source",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof.",
+      "author_shape_evidence": [
+        {
+          "path": "safe/d04_facts_binding01/guards01/RESULT.json",
+          "sha256": "f0e5166f005d4bf7c880bf6176aab2e276e64427c93dcd52593ad355a39a3cad",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "73 pure binding new-field/synthetic DTO guards on original125d binding; NOT actual producer/native/Job/GUI/publicclient/scientific acceptance"
+        }
+      ]
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_resource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_resource",
+      "raw_result_contract": "Owned Job ID, exact declared output token and complete Document guard {document_id,generation text,revision positive exact integer,sha256}. Returns original full Document Resource reference with owner_generation/sha256/size_bytes/metadata.",
+      "raw_effects": "Explicit COMPLETED/source-current original Job plus current Session, exact output generation/count/SHA and Document CAS before/through paced streaming and before/after Resource finalize; original managed writer and lease/reservation/drained helper. Not a16MiB truncated freeze or Canvas/History/Workspace commit. No public raw Resource-source input, callback, pathname, allocation or owner selector; a finalized unadopted blob is not a cross-owner transaction rollback claim.",
+      "reason": "This identity is ONLY the literal processing_resource arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Explicit COMPLETED/source-current original Job plus current Session, exact output generation/count/SHA and Document CAS before/through paced streaming and before/after Resource finalize; original managed writer and lease/reservation/drained helper. Not a16MiB truncated freeze or Canvas/History/Workspace commit. No public raw Resource-source input, callback, pathname, allocation or owner selector; a finalized unadopted blob is not a cross-owner transaction rollback claim. C518 SOURCE REVIEW: The import and completion bodies now capture the original physical Resource scope/reader environment and defer original reservation cleanup through the bounded lifecycle owner; guard and step bodies remain exact. Adoption invalidations are sticky and independent of confirmed owned cleanup. Only cleaned primary success without invalidations yields the original full Resource; cleanup complete/finalized/operation_ok alone never grant adoption. No error carries a Resource reference. This source contract preserves full-resource/DocCAS semantics without promoting historical runtime/child evidence to the current source cut. 70 ACCEPTED SOURCE CLEANUP/CONSUMER REVIEW: SCI whole-sourcefcbdfac and unchanged accepted Resourcefc8 retain exact b348/675 cleanup/importconsumer bodies and24field private lifecycle semantics; new private Docread diagnostics do not alter this public resource contract. clock_verified gates integer-or-EMPTY-Tcl-text finished_ms/observed_ms/observation_late_ms; child/CLI/admission unknowns remain empty, neverzero/JSONnull. Parent observed duration/lateness is not CLI work/SQL/commit proof. Actual GUI observer route changed to tracked owner/terminal checks, but import callbacks still ok-before-result; no full public diagnostic forwarding or new reference authority.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 478,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_resource {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 496,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOutput",
+          "arguments": "id token",
+          "body_sha256": "af31ea3b14169ea3b9629c5c83651987870df9e9cce81ad7790b3d1f34b8ec30",
+          "function_sha256": "c487d44493759714715b7dd9ab227561d4935c1a3cb1b3e7bd13ab4d7d941de1",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 503,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingResource",
+          "arguments": "id token guard",
+          "body_sha256": "2b2f7f80032ab4cec3ec073cd4856e8f2385655960ed80cc8e903508139914e9",
+          "function_sha256": "e27b3c3a8856b4bff10314ae3fa2da8e574aeeeae371b3b797ade23bbd9cbdf6",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 953,
+          "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::_scientificExecutionImageImport",
+          "arguments": "id output guard callback {inputAlias {}}",
+          "body_sha256": "4dd7c8b6f735d31db889000371dbe583a6124cecfb58f3f2b13122090bd88ad5",
+          "function_sha256": "b82f800c48ced38a64eb47e5c0a321ac2d4952fa9463ca70c77d3c262d151e8c"
+        },
+        {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 944,
+          "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::_scientificExecutionImageImportGuard",
+          "arguments": "task",
+          "body_sha256": "2674b147fe6955468355500d6f1263646ef8684c2906faa1e5844ad45d36a676",
+          "function_sha256": "fa68a9d6d65f4d03e6079124da208afb14e0d1b1a99692252e95190c5f15ee3c"
+        },
+        {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 1030,
+          "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::_scientificExecutionImageImportStep",
+          "arguments": "ticket",
+          "body_sha256": "65148fb31d9643082490985d4e23517c0515fe8617dd8d9a46e646f316f82f1c",
+          "function_sha256": "85c55780e47b97b5a6091c96332c8cfeb94b37ec89f6abf81b36f86432b0a164"
+        },
+        {
+          "path": "core/tcl/scientific_execution_api_v1.tcl",
+          "line": 1088,
+          "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::_scientificExecutionImageImportDone",
+          "arguments": "ticket response",
+          "body_sha256": "6d508c61608eae8b318423ac470442784f631317a5741297299e2836ac2749e8",
+          "function_sha256": "0bc9a01ebc1483f0b22ab41ec6d5a5677fa0187bbaa15ea5e11c26c44a4aa40e"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_resource",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          },
+          {
+            "name": "output_token",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          },
+          {
+            "name": "document_guard",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Owned Job ID, exact declared output token and complete Document guard {document_id,generation text,revision positive exact integer,sha256}. Returns original full Document Resource reference with owner_generation/sha256/size_bytes/metadata.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 438,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_document",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_resource",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            },
+            {
+              "name": "output_token",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            },
+            {
+              "name": "document_guard",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Owned Job ID, exact declared output token and complete Document guard {document_id,generation text,revision positive exact integer,sha256}. Returns original full Document Resource reference with owner_generation/sha256/size_bytes/metadata.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 438,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_document",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "processing_publish",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SII::processingCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+        "line": 404,
+        "end_line": 471,
+        "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+        "symbol": "::GX::SII::processingCall",
+        "arguments": "operation arguments",
+        "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+        "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+        "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+      },
+      "body_sha256": "f62f90126a9c117d28f7f1f97f7a330027e008063519a9805d8a70b764d6d6bf",
+      "function_sha256": "19ab0037f1b956af2561ac07a026ec2597087e7770658b4487c0804611eda7b2",
+      "raw_signature": "operation arguments",
+      "fixed_dispatch_operation": "processing_publish",
+      "raw_result_contract": "Owned Job ID, exact immutable raster output token, closed publication {dataset_id,format png16|tiff16|tiff32f, optional workspace_id}. Original canonical receipt fields dataset_id/contract/format/storage_kind/media_type/path/sha256; path is canonical SESSION-RELATIVE Dataset storage data, not worker source_file or caller path authority.",
+      "raw_effects": "Canonical sources only, explicit COMPLETED/source-current SII Job and immutable nonlive raster role/format match; analysis and8bit channel previews cannot masquerade as high-depth raster output. Fixed original producer module under Dataset Authority transaction, original manifest/actual encoded output SHA and source/Session guards rechecked before commit. Create-only no caller producer/path/replace_owned flag or automatic publication. Canonical relative receipt.path follows original safe publication target and does not select filesystem roots.",
+      "reason": "This identity is ONLY the literal processing_publish arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Canonical sources only, explicit COMPLETED/source-current SII Job and immutable nonlive raster role/format match; analysis and8bit channel previews cannot masquerade as high-depth raster output. Fixed original producer module under Dataset Authority transaction, original manifest/actual encoded output SHA and source/Session guards rechecked before commit. Create-only no caller producer/path/replace_owned flag or automatic publication. Canonical relative receipt.path follows original safe publication target and does not select filesystem roots. CURRENT: Public arm still supplies only three arguments. Native whole-Document and selected-Resource publication require separate original private entries plus actual captured current predicate/receipt; default empty private arguments fail those routes closed. Public canonical publication stays create-only. Commit helper now explicitly refreshes immutable output/result and current sources under the same Dataset Authority transaction; no durable postcommit rollback claim.",
+      "source_evidence": [
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 485,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "match": "        processing_publish {",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 427,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::processingCall",
+          "arguments": "operation arguments",
+          "body_sha256": "535b437af6fcec7ec491360f23c92acc7bdf875ff38d2b2a221ba0e6f7a47d11",
+          "function_sha256": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 281,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOwnedJob",
+          "arguments": "id {currentSources 0}",
+          "body_sha256": "f6e63559dc5e7b602233f98fca4ccd0bfea2f25a5f5d71e2d0ce874c8ff66802",
+          "function_sha256": "e0f9e0b80efe146fb02beee3e4d9154334b1f52e68eeec24e403d9dd1b20deb4",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 496,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingOutput",
+          "arguments": "id token",
+          "body_sha256": "af31ea3b14169ea3b9629c5c83651987870df9e9cce81ad7790b3d1f34b8ec30",
+          "function_sha256": "c487d44493759714715b7dd9ab227561d4935c1a3cb1b3e7bd13ab4d7d941de1",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 633,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingPublish",
+          "arguments": "id token publication {currentPredicate {}} {resourceCapture {}}",
+          "body_sha256": "87ffa88b1ed8fb1d4984de756c7559852f0adb51e73100ba59380cfc908d8139",
+          "function_sha256": "1865355af77a53bcd858e0d6b1e7f64ec361fe962f2a229535e9c042d270b890",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+          "line": 761,
+          "sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+          "symbol": "::GX::SII::_processingPublishCommit",
+          "arguments": "id publication output result sessionToken originalRequest currentPredicate resourceCapture",
+          "body_sha256": "6088f8d839205caf7d955f329f871187874c32bac0dffbe837f14470569785b0",
+          "function_sha256": "0644582a09dc9dc1d8d65599f5fa4d1f535c8fd0feb9a92302164d866b20157d",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+        },
+        {
+          "path": "core/tcl/dataset_file_publication_api_v1.tcl",
+          "line": 72,
+          "sha256": "a6deca2a1dd92f1348d7b0f1247e99f237f5db63aa5577754ca59641837654dd",
+          "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+          "symbol": "::GX::datasetFilePublicationPublish",
+          "arguments": "session moduleId request",
+          "body_sha256": "9e8c0b9dad87f0262e98693c77484ceddc64c53b8e2482a04212702ce6c3fc79",
+          "function_sha256": "354fe835643206d306d6ba82a48c0a58ed0aaeadbb550ee67695d7efe3e6466e"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "processing_publish",
+        "arguments": [
+          {
+            "name": "job_id",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          },
+          {
+            "name": "output_token",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          },
+          {
+            "name": "publication",
+            "kind": "closed existing owner DTO; see docs/API.md managed section",
+            "required": true
+          }
+        ],
+        "result_contract": "Owned Job ID, exact immutable raster output token, closed publication {dataset_id,format png16|tiff16|tiff32f, optional workspace_id}. Original canonical receipt fields dataset_id/contract/format/storage_kind/media_type/path/sha256; path is canonical SESSION-RELATIVE Dataset storage data, not worker source_file or caller path authority.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 625,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "symbol": "_processing",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "guarded_argument_sources": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 489,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing_publication",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.scientific_image_inspector",
+          "operation": "processing_publish",
+          "arguments": [
+            {
+              "name": "job_id",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            },
+            {
+              "name": "output_token",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            },
+            {
+              "name": "publication",
+              "kind": "closed existing owner DTO; see docs/API.md managed section",
+              "required": true
+            }
+          ],
+          "result_contract": "Owned Job ID, exact immutable raster output token, closed publication {dataset_id,format png16|tiff16|tiff32f, optional workspace_id}. Original canonical receipt fields dataset_id/contract/format/storage_kind/media_type/path/sha256; path is canonical SESSION-RELATIVE Dataset storage data, not worker source_file or caller path authority.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 625,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "symbol": "_processing",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          },
+          "guarded_argument_sources": [
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 489,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing_publication",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            },
+            {
+              "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+              "line": 625,
+              "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+              "symbol": "_processing",
+              "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+              "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+            }
+          ]
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Current11ca source-only requalification after the narrowly trusted ordinary LOCAL/nativeCanvas Flatten callback reader selection. All9 registered public identities/arguments/signatures/results/decisions remain unchanged; synchronous public managed calls do not expose this selector. Prior0baf/b348/c518/675 evidence stays immutable historical epochs, not current runtime/physicalFlatten/Source proof."
+    }
+  ],
+  "pending_final_composition": "Accepted70 source prerequisite517fa is CLOSED by exact original-owner digestliteral/SQLitecomment only; no runtime/119W/boundedworkflowPASS. Native composes its held3+Resource/SCI2policies and exact owningSIIchecksum with this onepolicy donor. ONEcatalog only after explicit Rootcoherencebarrier; MAINalone integrates, independentBridgeauthority unchanged.",
+  "qualification": "Current operation references match the exact committed source bindings recorded in this policy. APIv1, provider IDs, grants, argument/result contracts, processing algorithms and old retained Job provenance are preserved. Earlier detailed source/runtime reviews remain bound to their original commits and scopes; current source binding does not infer runtime or final qualification.",
+  "required_coherent_binding_successor": {
+    "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+    "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+    "purpose": "CURRENT_SOURCE_REVIEW_PIN_NOT_RUNTIME_ACCEPTANCE",
+    "historical_required_binding": "27e7 empty-ROI correction is integrated in c3a953; subsequent reader unions do not change managed signatures.",
+    "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+    "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+  },
+  "historical_current_source_review": {
+    "classification": "HISTORICAL_PRIOR_SOURCE_PROPOSAL_OR_REVIEW_NOT_CURRENT_B348",
+    "original_value": {
+      "base": "78db01b9c041e1d1eb0e34373b45a7b2b5faa44e",
+      "review_path": "safe/sii_managed9_composition01/SOURCE_CONTRACT_REVIEW.json",
+      "review_sha256": "3827af3bb7c69fc7625220ca01124f4e3ae88560a8c4063b59ebee6e751db8e3",
+      "classification": "AUTHOR_SOURCE_REVIEW_NOT_PRODUCT_RUNTIME_EVIDENCE",
+      "historical_packet": "safe/sii_managed_policy_docs01/HANDOFF.json",
+      "historical_packet_sha256": "33165b67a94fd8776722803904fb8714bafb30a4ff6864e472f06f3aaa481123",
+      "source_closure_qualified": "Private native/selected publication and import/provider runtime closure changed; no historical a7 whole-runtime equality claim.183,209 and macro1 scopes remain separate; no combined census/acceptance proof."
+    }
+  },
+  "historical_comment_only_citation_proposal": {
+    "classification": "HISTORICAL_PRIOR_SOURCE_PROPOSAL_OR_REVIEW_NOT_CURRENT_B348",
+    "original_value": {
+      "base_commit": "6113f95913d409dab1b84ed7a6534b5978be592f",
+      "classification": "UNAPPLIED_ISOLATED_SOURCE_COMMENT_AND_CITATION_PROPOSAL_ONLY",
+      "owner_preimage_sha256": "f1a37c920585701bcba3097b93191148439ad14ff7f8f0c3b926ca7088ecccd5",
+      "owner_proposed_sha256": "b31ce9e7256842c019b3f5ae386bc5c64758df78490c4123d1c97cf27d4f784c",
+      "continuity": "Entire old owner bytes exact suffix; all original proc arguments/bodies/functions identical; every original source line+1.",
+      "prior_source_review_retained": "current_source_review remains the historical78 source review record, not relabelled as current runtime.",
+      "runtime_tuple_dependency": "Separately authored UNAPPLIED README/manifest/loader coupled diff bea439580e5eaa94340dd07ed433a4fce51942c0aeedb56c1ed5bd063a58b44e; ROOT/Native compose it separately. This policy proposal never applies/approves assets or retags historical tuple evidence.",
+      "authority_scopes": "183 public/209 SDK signatures/one macro remain separate; no census, combined proof or BridgeController audit claim."
+    }
+  },
+  "historical_transitive_import_cleanup_successor_review": {
+    "classification": "HISTORICAL_PRIOR_SOURCE_PROPOSAL_OR_REVIEW_NOT_CURRENT_B348",
+    "original_value": {
+      "classification": "CURRENT_SOURCE_ONLY_C518_TRANSITIVE_IMPORT_REVIEW_NOT_RUNTIME_ACCEPTANCE",
+      "actual_core_source_commit": "c518b97d04d40374ad14f37fe4c90023d647fae0",
+      "current_core_source_sha256": "af869f19b32ec7028ddf186a73aca8c36cb03127f9aa53384c6c264b6b5ad99e",
+      "historical_references_not_current": [
+        {
+          "pointer": "/operations/7/source_evidence/5",
+          "value": {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 857,
+            "sha256": "4527777138e12544590478874d6b78a0a51a6f1c94cc5b972d6d79950363b6a9",
+            "source_commit": "6113f95913d409dab1b84ed7a6534b5978be592f",
+            "symbol": "::GX::_scientificExecutionImageImport",
+            "arguments": "id output guard callback {inputAlias {}}",
+            "body_sha256": "80628eef105b2668a67da2931b1d67a1f6ccf708d1e4e529611e734797a481fc",
+            "function_sha256": "94ef031e874af71f58d9afe3c97ac3f3adedf24897b6b995e43b4820e7265fe7"
+          }
+        },
+        {
+          "pointer": "/operations/7/source_evidence/6",
+          "value": {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 848,
+            "sha256": "4527777138e12544590478874d6b78a0a51a6f1c94cc5b972d6d79950363b6a9",
+            "source_commit": "6113f95913d409dab1b84ed7a6534b5978be592f",
+            "symbol": "::GX::_scientificExecutionImageImportGuard",
+            "arguments": "task",
+            "body_sha256": "2674b147fe6955468355500d6f1263646ef8684c2906faa1e5844ad45d36a676",
+            "function_sha256": "fa68a9d6d65f4d03e6079124da208afb14e0d1b1a99692252e95190c5f15ee3c"
+          }
+        },
+        {
+          "pointer": "/operations/7/source_evidence/7",
+          "value": {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 920,
+            "sha256": "4527777138e12544590478874d6b78a0a51a6f1c94cc5b972d6d79950363b6a9",
+            "source_commit": "6113f95913d409dab1b84ed7a6534b5978be592f",
+            "symbol": "::GX::_scientificExecutionImageImportStep",
+            "arguments": "ticket",
+            "body_sha256": "65148fb31d9643082490985d4e23517c0515fe8617dd8d9a46e646f316f82f1c",
+            "function_sha256": "85c55780e47b97b5a6091c96332c8cfeb94b37ec89f6abf81b36f86432b0a164"
+          }
+        },
+        {
+          "pointer": "/operations/7/source_evidence/8",
+          "value": {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 978,
+            "sha256": "4527777138e12544590478874d6b78a0a51a6f1c94cc5b972d6d79950363b6a9",
+            "source_commit": "6113f95913d409dab1b84ed7a6534b5978be592f",
+            "symbol": "::GX::_scientificExecutionImageImportDone",
+            "arguments": "ticket response",
+            "body_sha256": "157b5d17cc5318d57670551af20151d0a9c8953833ef3aa89556fbd5bfac909f",
+            "function_sha256": "972cd9441aa8ae6d080b6aa4cc00484fa7cdb63a3403c78fa00ef5da23282b93"
+          }
+        }
+      ],
+      "historical_processing_resource_reason": "This identity is ONLY the literal processing_resource arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Explicit COMPLETED/source-current original Job plus current Session, exact output generation/count/SHA and Document CAS before/through paced streaming and before/after Resource finalize; original managed writer and lease/reservation/drained helper. Not a16MiB truncated freeze or Canvas/History/Workspace commit. No public raw Resource-source input, callback, pathname, allocation or owner selector; a finalized unadopted blob is not a cross-owner transaction rollback claim. CURRENT: Four cited CORE import/guard/step/done argument lists and bodies are byte-identical to a7, while surrounding CORE source and line locations changed. This retains the full-resource/DocCAS contract without promoting old runtime tests to current surrounding-runtime/child proof.",
+      "historical_processing_resource_qualification": "Current source review against exact MAIN78db immutable source; nine dispatch/argument contracts unchanged from historicala7, with explicit integrated transitive/runtime deltas in CURRENT_SOURCE_REVIEW. Original DTO/runtime author evidence retains historical binding/source pins and does not qualify this current runtime, installed assets or GUI/Job behavior. Source-only composition; no full raw equivalence or independent acceptance. COMMENT_ONLY_6113_PROPOSAL: Current references target the isolated neutral-comment owner plus exact immutable6113 helper/binding sources; all cited argument/body/function/Python-AST contracts remain the reviewed78 source. Prior source/runtime evidence is not rehashed or promoted; actual mixed-runtime CPP numerical/timing and independent qualification remain pending.",
+      "body_changed_symbols": [
+        "::GX::_scientificExecutionImageImport",
+        "::GX::_scientificExecutionImageImportDone"
+      ],
+      "body_unchanged_symbols": [
+        "::GX::_scientificExecutionImageImportGuard",
+        "::GX::_scientificExecutionImageImportStep"
+      ],
+      "safe_consumer_closure": {
+        "path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/safe/c518_import_error_consumer_closure01/HANDOFF.json",
+        "sha256": "29a51fcb6cc6067fee0caa96c99bf8a61e1b4f313379d1ec1d9ac3b54e88a21e",
+        "visibility": "No full public forwarding claim; existing wire error remains ok:false/identifier/message. Original private failure task retention is interpreter-local, not a new durable log/query API. Exporting a new structured diagnostic DTO would be separate explicit contract work, not invented here."
+      },
+      "retained_owner_context": "source_context_commit6113 and all53 UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE owner references remain exact prior fields; unchanged6113 binding/helper fields are not blanket relabelled.",
+      "workflow": "MAIN integrates coherent noncatalog source/policy first, then ONE actual-input catalog successor before normallyinstalled4caseCPP; oldcatalogpairs stale, no gate waived."
+    }
+  },
+  "current_source_review": {
+    "base": "70b467bfc426d938c5f8578feea0d92fbb020663",
+    "owner_sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+    "binding_sha256": "c3a95365e5884a9c6d35b08874c36f6a79c4ba13c32c04118e798ec5b5f313e6",
+    "core_sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+    "classification": "ACTUAL_ACCEPTED_SOURCE_GUARD_IDENTITY_CLOSURE_ONLY_NO_RUNTIME_RETAG",
+    "public_contracts": "All9 public operation identities/arguments/signatures/results/decisions and115row/binding sourceobjects unchanged. Only original accepted ResourceTcl guardliteral/SQLitecomment sourceepoch and currentproof links are projected; no newgrant/SDK/service/callback/default or boundedworkflow PASS.",
+    "direct_flatten_contract": {
+      "path": "safe/direct_flatten_11ca_metadata01/DIRECT_FLATTEN_READER_SOURCE_CONTRACT.json",
+      "sha256": "5db2ea2441c02ea6bdc7e3ec431283a61155c49f3982804460d7d3cd670f235b"
+    },
+    "resource_Tcl_sha256": "fc8f764aa022a334e3acf73c12766e92e13e90942c599ed8f4cbde618d474f67",
+    "resource_manager_sha256": "b9c27b108142d5bb6a53e128bd1a14edc439be101c40bb77a75e30dd02e0d1f5",
+    "guard_prerequisite": {
+      "path": "safe/terminal_70_metadata01/ACCEPTED_GUARD_SOURCE_PREREQUISITE.json",
+      "sha256": "ed15a6db2bd26a3980958a431331e01dbcdbce262ba25aae08dbaa4d2f4a8aff",
+      "reference_purpose": "EXTERNAL_AUTHOR_SOURCE_REVIEW_EVIDENCE_NOT_PRODUCT_SOURCE"
+    }
+  },
+  "private_cleanup_and_consumer_span_requalification": {
+    "classification": "PRIVATE_SOURCE_CONTRACT_ONLY_NO_NEW_PUBLIC_DTO",
+    "source_commit": "70b467bfc426d938c5f8578feea0d92fbb020663",
+    "resource_sha256": "fc8f764aa022a334e3acf73c12766e92e13e90942c599ed8f4cbde618d474f67",
+    "scientific_execution_sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+    "private_lifecycle_field_count": 24,
+    "source_contract_review_path": "safe/terminal_70_metadata01/PRIVATE_CLEANUP_DTO_SOURCE_CONTRACT.json",
+    "source_contract_review_sha256": "10241794ea77d8e51334692815edaa01d0834003e57a30e663514ea7d8e455bf",
+    "consumer_review_path": "safe/terminal_70_metadata01/CURRENT_CONSUMER_SOURCE_CONTRACT.json",
+    "consumer_review_sha256": "025e5207862d3ea947928a55dec78bc0a094c4aa1eb084d5094ee554e9bcf363",
+    "timing_unknowns": "clock_verified0 -> finished_ms/observed_ms/observation_late_ms EMPTY Tcl text; integer actual parent observations if1. child_ready_ms/cli_started_ms empty until validated markers; admission_deadline_ms empty only when optional argument omitted. Not JSONnull/zero. Exact key observation_late_ms, never late_ms.",
+    "semantics": "All fields always present only on constructed private lifecycle; incomplete cleanup_attempt rows may lack lifecycle. started/deadline/cap/budget remain original admission facts. The existing bounded bootstrap verifies exact accepted ResourceManager b9c27b108142d5bb6a53e128bd1a14edc439be101c40bb77a75e30dd02e0d1f5 bytes before its CLI-entry marker and compile/exec. This is a new source-identity epoch only; original parent/child/UID/filetype/size/scope/clock/deadline guards,24field timing meanings and original SQLite behavior remain. Timing/flags are not permission, reference, workduration or SQLcommit facts; no runtime compatibility/PASS inferred.",
+    "public_error": "No public forwarding change. Import errors never carry a Resource reference; cleanup complete may coexist with primary operation failure. Private DOCREAD return option/tracked text is separate from private24field lifecycle."
+  },
+  "historical_b348_source_review": {
+    "classification": "HISTORICAL_B348_SOURCE_REVIEW_NOT_CURRENT0BAF_RUNTIME",
+    "original_value": {
+      "base": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "owner_sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+      "binding_sha256": "c3a95365e5884a9c6d35b08874c36f6a79c4ba13c32c04118e798ec5b5f313e6",
+      "core_sha256": "d3bdf82120cdb2274ac07eecbf2c7e260daa7d8a9365bfc1957511a3e9bc2139",
+      "classification": "GENUINELY_COMMITTED_CURRENT_SOURCE_REVIEW_ONLY_NO_RUNTIME_RETAG",
+      "previous_epoch_packets": [
+        "29a51fcb6cc6067fee0caa96c99bf8a61e1b4f313379d1ec1d9ac3b54e88a21e",
+        "3ccafb63055089e8d3594e0162099bf8c40e50377ab5255d814a130bdff3c6d6",
+        "67396e6a510fc1128291c037bb6cfa705554f55d6af4506d6cb088d2c3b7bbda"
+      ],
+      "public_contracts": "All9 identities/decisions/registered argument table/dispatch body/binding AST preserved; only transitive private Submit/sourcecontext changed. No grants/SDK/service alias expansion."
+    }
+  },
+  "historical_b348_private_cleanup_and_consumer_span_requalification": {
+    "classification": "HISTORICAL_B348_SOURCE_REVIEW_NOT_RETAGGED",
+    "original_value": {
+      "classification": "PRIVATE_SOURCE_CONTRACT_ONLY_NO_NEW_PUBLIC_DTO",
+      "source_commit": "b348ea20d3b6917e822248aed1682803b0e7ecca",
+      "resource_sha256": "fe5bdedbb29c01e005fa6ff750a72ebf10173b854ebce16793a7e28d7193be7f",
+      "scientific_execution_sha256": "d3bdf82120cdb2274ac07eecbf2c7e260daa7d8a9365bfc1957511a3e9bc2139",
+      "private_lifecycle_field_count": 24,
+      "timing_unknowns": "clock_verified0 -> finished_ms/observed_ms/observation_late_ms EMPTY Tcl text; integer actual parent observations if1. child_ready_ms/cli_started_ms empty until validated markers; admission_deadline_ms empty only when optional argument omitted. Not JSONnull/zero. Exact key observation_late_ms, never late_ms.",
+      "semantics": "All fields always present only on constructed private lifecycle; incomplete cleanup_attempt rows may lack lifecycle. started/deadline/cap/budget known admission facts. CLI marker after immutable493d sourceverification BEFOREcompile/exec. Timing/flags are not permission, reference, workduration or SQLcommit facts.",
+      "source_contract_review_path": "safe/b348_metadata_closure01/PRIVATE_CLEANUP_DTO_SOURCE_CONTRACT.json",
+      "source_contract_review_sha256": "3e26762a973d44e0fc2d55393d061512bfa95b5833fb002aae296cf3d744a6c3",
+      "consumer_review_path": "safe/b348_metadata_closure01/CURRENT_CONSUMER_SPAN_REVIEW.json",
+      "consumer_review_sha256": "d8131f168046e42a4e76c2ae6c3169a861004e28e9a7a5802dc60f094b5bc166",
+      "public_error": "Existing ok:false/identifier/message unchanged; rich raw diagnostics remain original interpreter task, no new durable log or public fullforwarding contract."
+    }
+  },
+  "private_docread_diagnostic_requalification": {
+    "classification": "PRIVATE_DATA_TEXT_NOT_PUBLIC_DTO_OR_AUTHORITY",
+    "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+    "review_path": "safe/direct_flatten_11ca_metadata01/FINAL_PRIVATE_DOCREAD_DIAGNOSTIC_SOURCE_CONTRACT.json",
+    "review_sha256": "7a5e684f4d9f983f0d9adedd0a9f654a16756184c55cb1c038f7040a055b0110",
+    "meaning": "Original STALE_SOURCE message/code/guards and8192 TclUTF8 bounded TEXT diagnostic/error option unchanged. Truncated characterPREFIX is not guaranteed dict; caller_phase UNKNOWN. Tracked-only error-option forwarding remains distinct from third private reader consumer: narrowly trusted ordinary retainedLOCAL/nativeCanvas Flatten. No public/worker selector or grant."
+  },
+  "historical_0baf_source_review": {
+    "classification": "HISTORICAL_SOURCE_EPOCH_NOT_RETAGGED",
+    "original_value": {
+      "base": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+      "owner_sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+      "binding_sha256": "c3a95365e5884a9c6d35b08874c36f6a79c4ba13c32c04118e798ec5b5f313e6",
+      "core_sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+      "classification": "COMMITTED_CURRENT_SOURCE_REVIEW_ONLY_NO_RUNTIME_RETAG",
+      "public_contracts": "All9 registered identities/arguments/dispatch/results/decisions unchanged. Private DOCREAD formatter/error-option/tracked preparer reader delta only; no public grant or callback/default/schema change.",
+      "previous_epoch_review_preserved": "historical_b348_source_review and all prior artifacts remain immutable."
+    }
+  },
+  "historical_0baf_private_cleanup_and_consumer_span_requalification": {
+    "classification": "HISTORICAL_SOURCE_EPOCH_NOT_RETAGGED",
+    "original_value": {
+      "classification": "PRIVATE_CURRENT_SOURCE_CONTRACT_ONLY_NO_NEW_PUBLIC_DTO",
+      "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+      "resource_sha256": "fe5bdedbb29c01e005fa6ff750a72ebf10173b854ebce16793a7e28d7193be7f",
+      "scientific_execution_sha256": "8d57305af7b068d8d215ed2e176908e8d1860f45f798fce8a670930fdaac718c",
+      "private_lifecycle_field_count": 24,
+      "source_contract_review_path": "safe/docread_0baf_metadata01/PRIVATE_CLEANUP_DTO_SOURCE_CONTRACT.json",
+      "source_contract_review_sha256": "859e35970440578060fa6944d494ea55e6bb622f97750e494ccf8f2cfc124b54",
+      "consumer_review_path": "safe/docread_0baf_metadata01/CURRENT_CONSUMER_SPAN_REVIEW.json",
+      "consumer_review_sha256": "0d3edbbe4a9e66bf95720880d0b427ab27b78c51c5c4ddcc6ba1b267d3b99892",
+      "timing_unknowns": "clock_verified0 -> finished_ms/observed_ms/observation_late_ms EMPTY Tcl text; integer actual parent observations if1. child_ready_ms/cli_started_ms empty until validated markers; admission_deadline_ms empty only when optional argument omitted. Not JSONnull/zero. Exact key observation_late_ms, never late_ms.",
+      "semantics": "All fields always present only on constructed private lifecycle; incomplete cleanup_attempt rows may lack lifecycle. started/deadline/cap/budget known admission facts. CLI marker after immutable493d sourceverification BEFOREcompile/exec. Timing/flags are not permission, reference, workduration or SQLcommit facts.",
+      "public_error": "No public forwarding change. Import errors never carry a Resource reference; cleanup complete may coexist with primary operation failure. Private DOCREAD return option/tracked text is separate from private24field lifecycle."
+    }
+  },
+  "historical_0baf_private_docread_diagnostic_requalification": {
+    "classification": "HISTORICAL_SOURCE_EPOCH_NOT_RETAGGED",
+    "original_value": {
+      "classification": "PRIVATE_DATA_TEXT_NOT_PUBLIC_DTO_OR_AUTHORITY",
+      "source_commit": "0baf6c11d93bc1c079725f364e6fbcee9f8f44df",
+      "review_path": "safe/docread_0baf_metadata01/PRIVATE_DOCREAD_DIAGNOSTIC_SOURCE_CONTRACT.json",
+      "review_sha256": "6db62061977f356931f2a2f23bb8a4cfcf5e1fb241a3117784099d44db34b488",
+      "meaning": "Original STALE_SOURCE message/code and SourcesCurrent checks preserved; private8192 TclUTF8 bounded error-option TEXT, tracked-only preparer forwarding into existing diagnostic_tail. Truncated prefix is not a guaranteed dictionary; caller_phase UNKNOWN. Existing fixed tracked reader selection is not a frontend/worker grant."
+    }
+  },
+  "proposed_comment_source_dependencies": [
+    {
+      "path": "core/tcl/script_job_api_v1.tcl",
+      "sha256": "e3218dec594cbba65d3e260a8a51e3687668e29addbd1ec37bb6957231c9eba8",
+      "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+      "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE",
+      "qualification": "Native-owned exact COMMENTONLY postimage; not immutable11ca content or new authority."
+    },
+    {
+      "path": "core/tcl/script_job_request.tcl",
+      "sha256": "713852f89515b77964728a510cf0784f9f35b233d4e0bfa41695d4ec9717c2a6",
+      "source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+      "proposed_postimage_state": "UNAPPLIED_COMMENT_ONLY_PROPOSED_POSTIMAGE",
+      "qualification": "Native-owned exact COMMENTONLY postimage; not immutable11ca content or new authority."
+    }
+  ],
+  "historical_pre70_guard_source_epoch": {
+    "classification": "VERBATIM_PRIOR_ACTUAL493D_SOURCE_AND_PROOF_EPOCH_NOT_CURRENT70_RUNTIME",
+    "old_source_context_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+    "old_cleanup_object": {
+      "classification": "PRIVATE_SOURCE_CONTRACT_ONLY_NO_NEW_PUBLIC_DTO",
+      "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+      "resource_sha256": "fe5bdedbb29c01e005fa6ff750a72ebf10173b854ebce16793a7e28d7193be7f",
+      "scientific_execution_sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+      "private_lifecycle_field_count": 24,
+      "source_contract_review_path": "safe/direct_flatten_11ca_metadata01/PRIVATE_CLEANUP_DTO_SOURCE_CONTRACT.json",
+      "source_contract_review_sha256": "958eb22e321b1bf3a237e520fbe8993475b440dc936cd4f0aae578b5aab20cd2",
+      "consumer_review_path": "safe/direct_flatten_11ca_metadata01/FINAL_CURRENT_CONSUMER_SPAN_REVIEW.json",
+      "consumer_review_sha256": "45f5cc1c77c1110d01d1c0249155885d5f909d70741bf37b51a41b0b82ec66f6",
+      "timing_unknowns": "clock_verified0 -> finished_ms/observed_ms/observation_late_ms EMPTY Tcl text; integer actual parent observations if1. child_ready_ms/cli_started_ms empty until validated markers; admission_deadline_ms empty only when optional argument omitted. Not JSONnull/zero. Exact key observation_late_ms, never late_ms.",
+      "semantics": "All fields always present only on constructed private lifecycle; incomplete cleanup_attempt rows may lack lifecycle. started/deadline/cap/budget known admission facts. CLI marker after immutable493d sourceverification BEFOREcompile/exec. Timing/flags are not permission, reference, workduration or SQLcommit facts.",
+      "public_error": "No public forwarding change. Import errors never carry a Resource reference; cleanup complete may coexist with primary operation failure. Private DOCREAD return option/tracked text is separate from private24field lifecycle."
+    },
+    "old_current_source_review": {
+      "base": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973",
+      "owner_sha256": "e33b8066de782d1c30c65a61db4dd1ae6268eb236ca21bc23f02b884c5f0e6bb",
+      "binding_sha256": "c3a95365e5884a9c6d35b08874c36f6a79c4ba13c32c04118e798ec5b5f313e6",
+      "core_sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+      "classification": "COMMITTED_SOURCE_REVIEW_ONLY_NO_RUNTIME_RETAG",
+      "public_contracts": "All9 registered managed identities/signatures/arguments/results/dispatch/decisions unchanged. Private ordinary callback retainedLOCAL/nativeCanvas Flatten selects existing fixed reader after full original guards. No public selector/grant/SDK/service or tracked reroute.",
+      "direct_flatten_contract": {
+        "path": "safe/direct_flatten_11ca_metadata01/DIRECT_FLATTEN_READER_SOURCE_CONTRACT.json",
+        "sha256": "5db2ea2441c02ea6bdc7e3ec431283a61155c49f3982804460d7d3cd670f235b"
+      }
+    },
+    "old_pending_final_composition": "Managed row references target actual committed11ca SCI/owner/binding. Native exact two COMMENTONLY JobAPI/Request dependencies carry truthful11ca source context/UNAPPLIED state; no source_commit11ca claim for their proposed hashes. Native owns CORE/checksum coupling; ONEcatalog only after explicit Root barrier. No actual Source/physicalFlatten/CPP/runtime/GUI/Job/precision/timing/independent acceptance.",
+    "old_resource_reason": "This identity is ONLY the literal processing_resource arm of the existing finite processingCall, not a guessed standalone Tcl procedure, arbitrary method/CLI/callback or full raw helper alias. Explicit COMPLETED/source-current original Job plus current Session, exact output generation/count/SHA and Document CAS before/through paced streaming and before/after Resource finalize; original managed writer and lease/reservation/drained helper. Not a16MiB truncated freeze or Canvas/History/Workspace commit. No public raw Resource-source input, callback, pathname, allocation or owner selector; a finalized unadopted blob is not a cross-owner transaction rollback claim. C518 SOURCE REVIEW: The import and completion bodies now capture the original physical Resource scope/reader environment and defer original reservation cleanup through the bounded lifecycle owner; guard and step bodies remain exact. Adoption invalidations are sticky and independent of confirmed owned cleanup. Only cleaned primary success without invalidations yields the original full Resource; cleanup complete/finalized/operation_ok alone never grant adoption. No error carries a Resource reference. This source contract preserves full-resource/DocCAS semantics without promoting historical runtime/child evidence to the current source cut. 11CA CURRENT CLEANUP/CONSUMER REVIEW: SCI whole-sourcefcbdfac and unchanged Resourcefe5 retain exact b348/675 cleanup/importconsumer bodies and24field private lifecycle semantics; new private Docread diagnostics do not alter this public resource contract. clock_verified gates integer-or-EMPTY-Tcl-text finished_ms/observed_ms/observation_late_ms; child/CLI/admission unknowns remain empty, neverzero/JSONnull. Parent observed duration/lateness is not CLI work/SQL/commit proof. Actual GUI observer route changed to tracked owner/terminal checks, but import callbacks still ok-before-result; no full public diagnostic forwarding or new reference authority.",
+    "policy_preimage_sha256": "7434c0b8b4ec34b7561a68577889e0ae0f793aeaa52d11ea5ada0cfa8ab5bf44"
+  },
+  "accepted_70_guard_source_prerequisite": {
+    "path": "safe/terminal_70_metadata01/ACCEPTED_GUARD_SOURCE_PREREQUISITE.json",
+    "sha256": "ed15a6db2bd26a3980958a431331e01dbcdbce262ba25aae08dbaa4d2f4a8aff",
+    "reference_purpose": "EXTERNAL_AUTHOR_SOURCE_REVIEW_EVIDENCE_NOT_PRODUCT_SOURCE"
+  },
+  "p006_native_gray_composition_successor": {
+    "classification_scope": "PRIVATE_EXISTING_REGISTERED_MODULE_RENDERER_NO_PUBLIC_OPERATION_OR_AUTHORITY",
+    "reviewed_predecessor_commit": "5e828c0bbd092ae20551265cb5d5b7c653caab06",
+    "sources": {
+      "runtime/native_figure_placement_bridge_v1.tcl": "d73646dfb01727b72c4532d5998397ffcb7808a3291299879ed32282b72bafb3",
+      "runtime/managed_processing_v1.tcl": "43988a895da99ae2989d2241e415d09b8bcc80776e9ef15dcff7c99e573f7c78"
+    },
+    "owner_symbols": [
+      "::GX::SII::NativeFigurePlacementV1::_compose",
+      "::GX::SII::_processingRegisterProvider"
+    ],
+    "decision": "HOST_ONLY",
+    "public_registration": null,
+    "reason": "Exact existing private compositor promotes only Gray/LinearGray destination channel representation before RGB ink, using original owned intermediate inspection and fixed tag, no gamma/sample conversion or new tool/alias/callback/cap. Existing real provider version0.4.20 identifies changed worker runtime closure; registered grants, public protocols and all input/output/Resource/Job guards unchanged.",
+    "runtime_qualification": "Focused actual captured glyph/full render plus HDRI-neutral controls and independent successor review required; no full ORION/final acceptance asserted."
+  },
+  "p006_inert_design_preferences_restore": {
+    "scope": "Module0.4.21 presentation-only restore in an actual mode demo host validates the original typed preference map, declared Canvas/seven sections and actual mounted sections; projects only sidebar visibility without a native handle. Full runtime preference guard unchanged.",
+    "source": "runtime/native2d_canvas_sii_preferences_v1.tcl",
+    "source_sha256": "67bbe4e5550543afd5be2c7d81dfb65e18adf7aef3801ef7c8173e9ba133b2d4",
+    "authority": "No new worker/profile/Script/SDK grant, Source/Document/Resource/Job write, algorithm, tolerance or runtime authority. Managed processing code version metadata follows module closure; scientific algorithms unchanged.",
+    "historical_evidence": "Existing policy facets/earlier packages and failed runtime evidence preserved. No independent qualification claimed."
+  },
+  "historical_policy_level_before_QC_M02": {
+    "classification": "HISTORICAL_IMPLEMENTATION_VERSION_SOURCE_CONTEXT",
+    "source_policy_sha256": "10ba3ba1dac4efcbabfa920c2eed6893947fab62ecab8a1a1366c5f326bd3486",
+    "source_context_commit": "70b467bfc426d938c5f8578feea0d92fbb020663",
+    "qualification": "DONATABLE_SOURCE_ONLY_COMPOSITION; no runtime/tests, actual producing Job/publication/GUI/precision or exhaustive API acceptance. MAIN final coherent source/runtime cut and BridgeController independent C/W remain separate."
+  },
+  "historical_before_identity32_current_hash_rebinding": {
+    "classification": "HISTORICAL_SOURCE_HASH_BINDINGS_NOT_CURRENT",
+    "source_policy_sha256": "75e42d2f86c5c453eb643f5c962ff4b67c820f243e1ccbdd67ae5393dea2a1e7",
+    "source_context_commit": "bac3a34d35836e8ffd8ec1e37b36a2b4da28d7e5",
+    "root_function_sha256": {
+      "presets": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "validate_steps": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_prepare": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_submit": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_status": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_cancel": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_result": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_resource": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8",
+      "processing_publish": "d59772ac6c7dd2803afa78245fd487a236416dee0b04930d4bd48c96389818c8"
+    },
+    "retained_git_source": "46e3099f2d5f5464b0abc8016bf7c5b660a1fd74"
+  },
+  "historical_implementation_version31_binding": {
+    "source_commit": "bac3a34d35836e8ffd8ec1e37b36a2b4da28d7e5",
+    "implementation_version": "0.4.31",
+    "scope": "Existing four version declarations aligned, not a new API/provider/versioning contract.",
+    "processing_provider": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 54,
+      "end_line": 66,
+      "sha256": "ba60fd11f6608f7fe36ee5054e264d6049e8068fb2eb69a7b436f05f6c9e1ccb",
+      "symbol": "::GX::SII::_processingProvider",
+      "arguments": "",
+      "body_sha256": "b08b4a4c1f958ba328a461b5fa86757c1948a44d8d0ab4c796bb8cda901aaf4b",
+      "function_sha256": "5c72a8e2a2cd8f285cb8cbfed170e4b140dab17e1760a2ffaeadcc4f43377ca5",
+      "source_commit": "bac3a34d35836e8ffd8ec1e37b36a2b4da28d7e5"
+    },
+    "original_operation_decisions_unchanged": true,
+    "prior_job_provenance_retagged": false,
+    "independent_qualification": "PENDING"
+  },
+  "historical_before_QC_M04_qualification": {
+    "classification": "HISTORICAL_31_QUALIFICATION_NOT_CURRENT",
+    "policy_source_commit": "b366dba30aa5099ca16185e83f1bc33303b7901c",
+    "policy_sha256": "59ba1b30d69f591425cc854f29a475d3152b5bc951be1a15447fa96bf6c2423a",
+    "qualification": "Current exact operation references rebound to the committed0.4.31 implementation-version synchronization. APIv1, provider IDs, grants, argument/result contracts, processing algorithms and old retained Job provenance are preserved. Earlier detailed source/runtime reviews remain bound to their original commits; no current runtime/final qualification is inferred."
+  },
+  "historical_before_identity33_rebinding": {
+    "classification": "HISTORICAL_CURRENT32_SOURCE_BINDING_NOT_CURRENT33",
+    "policy_source_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91",
+    "policy_sha256": "07a6874c2f380a9378098783b4aaaa72a151a9644f963001dad0f9a7ca5dcec2",
+    "source_context_commit": "b04e47d4a15299e12a00bc390cc5af227ff12097",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_identity32_source_binding": {
+    "source_commit": "b04e47d4a15299e12a00bc390cc5af227ff12097",
+    "implementation_version": "0.4.32",
+    "scope": "QC-M03 root/nested/actual function hashes consistent; completed candidate terminal acknowledgment precedes reentrant comparison; public contracts and guard authorities unchanged.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "230162bb2e7b62729e89790daf8f3481efccd7a5855904f586b17d763b5048b9",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "6865583eb4b932d7fb467b4682c55af31a80cc33d1d96ac664d39c904a8ea8f8",
+      "function_sha256": "e79f9ce65e3c9fa8d61cd872b34c00feda9fdacd783fd59324f513afc23adfdd",
+      "source_commit": "b04e47d4a15299e12a00bc390cc5af227ff12097"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2075,
+      "end_line": 2167,
+      "sha256": "5bff7bd4cccc7322725cbad0c148c210290858856d9c0e2d4084ced53331fcc4",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "b04e47d4a15299e12a00bc390cc5af227ff12097"
+    },
+    "discard": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2582,
+      "end_line": 2757,
+      "sha256": "5bff7bd4cccc7322725cbad0c148c210290858856d9c0e2d4084ced53331fcc4",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiEditorAction",
+      "arguments": "window component handle action",
+      "body_sha256": "41424c23594fcad804cd39ff50fce15b68069a73f4f3708d817ccca162fe1103",
+      "function_sha256": "add68bb02aeb22ca1a503e4ad99e8ce9fc1631327499c9e45b5e71b7bed7fac1",
+      "source_commit": "b04e47d4a15299e12a00bc390cc5af227ff12097"
+    },
+    "qualification": "SOURCE_ONLY_GENUINE_CURRENT_RUNTIME_AND_INDEPENDENT_REVIEW_PENDING"
+  },
+  "historical_before_identity34_rebinding": {
+    "classification": "HISTORICAL_CURRENT33_SOURCE_BINDING_NOT_CURRENT34",
+    "policy_source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55",
+    "policy_sha256": "a345eec0e8d8a6ec205e5fe1debc1ff3a29c6cc835a30e7649eff37e780e84f1",
+    "source_context_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_identity33_source_binding": {
+    "source_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91",
+    "implementation_version": "0.4.33",
+    "scope": "QC-M04 current qualification text corrected; normal versioned metadata delivery. Executable controller, engine algorithms, public contracts and authority checks unchanged from exact32. Runtime and independent evidence keep their actual source identities.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "f06770964eff88819352613741daafbd836bd7d288e74fe0a412b8163db1ff1a",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "bd5571a8fd02f51c9d2efa53006432287c3036587368c7b967aaa58da581c612",
+      "function_sha256": "04f41c8ce24c5e42cbc6e647500378b81cb2bf29f6e4d8aec0c055e450255e6b",
+      "source_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2075,
+      "end_line": 2167,
+      "sha256": "5bff7bd4cccc7322725cbad0c148c210290858856d9c0e2d4084ced53331fcc4",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91"
+    },
+    "discard": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2582,
+      "end_line": 2757,
+      "sha256": "5bff7bd4cccc7322725cbad0c148c210290858856d9c0e2d4084ced53331fcc4",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiEditorAction",
+      "arguments": "window component handle action",
+      "body_sha256": "41424c23594fcad804cd39ff50fce15b68069a73f4f3708d817ccca162fe1103",
+      "function_sha256": "add68bb02aeb22ca1a503e4ad99e8ce9fc1631327499c9e45b5e71b7bed7fac1",
+      "source_commit": "e468b8519e52bdcc4790cc6cb2d7d27c194d3f91"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  },
+  "historical_before_identity35_rebinding": {
+    "classification": "HISTORICAL_CURRENT34_SOURCE_BINDING_NOT_CURRENT35",
+    "policy_source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902",
+    "policy_sha256": "ccc7f85b509eba65862a0702641163c0b24d47ad2f15b049342873f67852dc74",
+    "source_context_commit": "97b611d8c73754792490ca6d28737535bb6f0d55",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_identity34_source_binding": {
+    "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55",
+    "implementation_version": "0.4.34",
+    "scope": "Initialize module-owned transient editor through existing fresh/restore lifecycle hooks; missing-draft first edits and restored current-page values preserved. Original validators, public contracts and authority checks unchanged; previous runtime evidence keeps its actual identity.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "6496e0b38164102a45b57af3b0839d2245c868aa89fc27504e3a427676657f77",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "611f02aec9c43522596bdc50c60c923f7da28aa489e640261115940ca6480595",
+      "function_sha256": "149e24b33477c9917d4b1374f64799b4897516cc949a133fe3f91f94fed0334e",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2088,
+      "end_line": 2180,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "discard": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2595,
+      "end_line": 2770,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiEditorAction",
+      "arguments": "window component handle action",
+      "body_sha256": "41424c23594fcad804cd39ff50fce15b68069a73f4f3708d817ccca162fe1103",
+      "function_sha256": "add68bb02aeb22ca1a503e4ad99e8ce9fc1631327499c9e45b5e71b7bed7fac1",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "editor_fields": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 566,
+      "end_line": 643,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorFields",
+      "arguments": "window handle action",
+      "body_sha256": "b925ac9df996a531b338f1840b404431ddfba8cd5162c6c7fb3af59a4655fa2b",
+      "function_sha256": "411bb408f6c61d7ad4416197ec96aea7a440267dd567e3e624319b61aa1ed066",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "viewer_initialize": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 76,
+      "end_line": 93,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerInitialize",
+      "arguments": "window payload",
+      "body_sha256": "c586b774a4e7df3d94339a54f9c87f38620c30d7ade8103db3c97eb1a9ff62c8",
+      "function_sha256": "5259eb276eecadf5952c663179fb5dea2759b20776297f947fe74bf56832ebb6",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "viewer_restore": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 106,
+      "end_line": 119,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerRestore",
+      "arguments": "window domain",
+      "body_sha256": "8e16b55963af52e2e56e0b9d68eb4984aaa27f124d4376c3b1093d2eef33c33b",
+      "function_sha256": "bcb279182adff72b85afabe134b910c78eb4c5be374d52eecfdfb48931547a18",
+      "source_commit": "97b611d8c73754792490ca6d28737535bb6f0d55"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  },
+  "historical_before_status36_rebinding": {
+    "classification": "HISTORICAL_CURRENT35_SOURCE_BINDING_NOT_CURRENT36",
+    "policy_source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5",
+    "policy_sha256": "7c7a472cb8baaa849a0ed882e1fd9310a3cfa91b7808521f09f2d3c4d146d29e",
+    "source_context_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_grid35_source_binding": {
+    "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902",
+    "implementation_version": "0.4.35",
+    "scope": "Preserve accepted native grid enable state when projecting hidden module grid preference; showing grid still enables it. Original editor, terminal recovery, guards and algorithms unchanged. Prior evidence retains its identity.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "2886ae5959e2d64173cc953868836b161259caef9dcc0ba43dfbee0e67f90ed0",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "6fad5a4d4f86d11aec0b12369428e9857cd7a3bfc613ae6df96122c0e2187ec9",
+      "function_sha256": "6992f237a998935fd9a7e7050ac9d0a2b45aafa6ee4b8be7e3e9aa2139fdff50",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2088,
+      "end_line": 2180,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "discard": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2595,
+      "end_line": 2770,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiEditorAction",
+      "arguments": "window component handle action",
+      "body_sha256": "41424c23594fcad804cd39ff50fce15b68069a73f4f3708d817ccca162fe1103",
+      "function_sha256": "add68bb02aeb22ca1a503e4ad99e8ce9fc1631327499c9e45b5e71b7bed7fac1",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "editor_fields": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 566,
+      "end_line": 643,
+      "sha256": "b5e07ce42c23e41b4c286a623e285c6a8f7256e824d02f0100886576f6b00ebb",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorFields",
+      "arguments": "window handle action",
+      "body_sha256": "b925ac9df996a531b338f1840b404431ddfba8cd5162c6c7fb3af59a4655fa2b",
+      "function_sha256": "411bb408f6c61d7ad4416197ec96aea7a440267dd567e3e624319b61aa1ed066",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "viewer_initialize": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 76,
+      "end_line": 93,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerInitialize",
+      "arguments": "window payload",
+      "body_sha256": "c586b774a4e7df3d94339a54f9c87f38620c30d7ade8103db3c97eb1a9ff62c8",
+      "function_sha256": "5259eb276eecadf5952c663179fb5dea2759b20776297f947fe74bf56832ebb6",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "viewer_restore": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 106,
+      "end_line": 119,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerRestore",
+      "arguments": "window domain",
+      "body_sha256": "8e16b55963af52e2e56e0b9d68eb4984aaa27f124d4376c3b1093d2eef33c33b",
+      "function_sha256": "bcb279182adff72b85afabe134b910c78eb4c5be374d52eecfdfb48931547a18",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "presentation_project": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_preferences_v1.tcl",
+      "line": 350,
+      "end_line": 433,
+      "sha256": "824149d21a6b5047e137d9fb03ad5dd359244fe4d4330adafe3f6e8b6e7f9f25",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiPresentationApply",
+      "arguments": "window component handle prefs",
+      "body_sha256": "b609969eca882f0fdfc85bfa9e578e54e37471f19d07cf6acf08bfb96e22d646",
+      "function_sha256": "29662b0eee84f9652ccdfe60a4ec94d6788c7a21f6e3b6ab723b5a5f9aa61e46",
+      "source_commit": "6e59edd7337485b1e786b9c0f9cc4a9ca94e8902"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  },
+  "historical_before_font37_rebinding": {
+    "classification": "HISTORICAL_CURRENT36_SOURCE_BINDING_NOT_CURRENT37",
+    "policy_source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7",
+    "policy_sha256": "233b22a4ede5baa02a2f0d36d585201567f47d69c5838126f2642dbb33078f5b",
+    "source_context_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_status36_source_binding": {
+    "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5",
+    "implementation_version": "0.4.36",
+    "scope": "Status refreshes a noncurrent cached scientific readiness attachment through original metadata recovery after a native receipt change; no forced READY/restamp/auto producer or source/admission/native guards changed. Prior evidence retains its actual epoch.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "ba9e1f7832f2456f3ac329ab8b8558afb3cd59193063701519c326c287e978f6",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "97fd26dca527f6aa9cfb172340d86cbb12f03ed965c4d5099ead8c4cddceac81",
+      "function_sha256": "a9bc564c733f26f25e1e916f62490d9823f1937bb0f0509746c3924932f71941",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2088,
+      "end_line": 2180,
+      "sha256": "daf3ea0a46b359a481476044f1a6fa5b181511fc94872eba2fd530e1466de90d",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "discard": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2595,
+      "end_line": 2777,
+      "sha256": "daf3ea0a46b359a481476044f1a6fa5b181511fc94872eba2fd530e1466de90d",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiEditorAction",
+      "arguments": "window component handle action",
+      "body_sha256": "e8f7523bb19e18410bcdc2d88c9b15f3aeb547da4aabd40a64e2c636ef826acb",
+      "function_sha256": "722a8d83f2ad694d4d169f61d857dbb006903737c0317ff02101656afac4a723",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "editor_fields": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 566,
+      "end_line": 643,
+      "sha256": "daf3ea0a46b359a481476044f1a6fa5b181511fc94872eba2fd530e1466de90d",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorFields",
+      "arguments": "window handle action",
+      "body_sha256": "b925ac9df996a531b338f1840b404431ddfba8cd5162c6c7fb3af59a4655fa2b",
+      "function_sha256": "411bb408f6c61d7ad4416197ec96aea7a440267dd567e3e624319b61aa1ed066",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "viewer_initialize": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 76,
+      "end_line": 93,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerInitialize",
+      "arguments": "window payload",
+      "body_sha256": "c586b774a4e7df3d94339a54f9c87f38620c30d7ade8103db3c97eb1a9ff62c8",
+      "function_sha256": "5259eb276eecadf5952c663179fb5dea2759b20776297f947fe74bf56832ebb6",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "viewer_restore": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native_canvas_extension_v1.tcl",
+      "line": 106,
+      "end_line": 119,
+      "sha256": "51f9712e8fa77bfce5a9a345f901f5cfc88565c0d2e5bfc85deec50dc01f1f3a",
+      "symbol": "::GX::SII::CanvasApplication::viewerRestore",
+      "arguments": "window domain",
+      "body_sha256": "8e16b55963af52e2e56e0b9d68eb4984aaa27f124d4376c3b1093d2eef33c33b",
+      "function_sha256": "bcb279182adff72b85afabe134b910c78eb4c5be374d52eecfdfb48931547a18",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "presentation_project": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_preferences_v1.tcl",
+      "line": 350,
+      "end_line": 433,
+      "sha256": "824149d21a6b5047e137d9fb03ad5dd359244fe4d4330adafe3f6e8b6e7f9f25",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiPresentationApply",
+      "arguments": "window component handle prefs",
+      "body_sha256": "b609969eca882f0fdfc85bfa9e578e54e37471f19d07cf6acf08bfb96e22d646",
+      "function_sha256": "29662b0eee84f9652ccdfe60a4ec94d6788c7a21f6e3b6ab723b5a5f9aa61e46",
+      "source_commit": "7f3c2eddadde6fd84015a2a4bdba5db0959068f5"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  },
+  "release_qualification": "Current37 adds transient mounted text-unit synchronization only. Pure scalar source checks do not qualify actual UI, resolved fonts, pixels, publication, physical equivalence, full ORION or release. Independent source/runtime and MAIN acceptance remain separate.",
+  "historical_before_font37_correction02_rebinding": {
+    "classification": "HISTORICAL_FONT37_SOURCE01_BINDING_NOT_CORRECTED02",
+    "policy_source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8",
+    "policy_sha256": "9015c6cdf581ebc38a7861ee03639705cedd8da9f1f4e265a32a33ca4fa864b9",
+    "source_context_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7",
+    "exact_prior_policy_preserved_in_git": true
+  },
+  "historical_font37_source01_binding": {
+    "source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7",
+    "implementation_version": "0.4.37",
+    "scope": "Explicit mounted Native Canvas text edits synchronize pixel size and px/pt declaration using declared/current graphic-output DPI. No hydration rewrite, public API, scientific algorithm, owner/History/Resource/Job guard or rendering change. Prior evidence retains its actual epoch.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "548311832bd84a876bcb2684ae229f38a9e7d7bd55b8e7684f8c11766b7b159c",
+      "function_sha256": "131986dc639fd1115cdf0da4cfe69f463aad9ceddd47757ee043bfe5330158d8",
+      "source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2135,
+      "end_line": 2227,
+      "sha256": "94e2f52a9acdc98d65cfd7f158f1b466f7afbb9ec861e7004cb651c5fb009dec",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7"
+    },
+    "editor_fields": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 609,
+      "end_line": 690,
+      "sha256": "94e2f52a9acdc98d65cfd7f158f1b466f7afbb9ec861e7004cb651c5fb009dec",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorFields",
+      "arguments": "window handle action",
+      "body_sha256": "e2f108bf5dc1e6fab8e7ef5f656e66a6c8da147b674ea81a7dd14b2c3e2059a2",
+      "function_sha256": "82fc217fbc2652b96a9cb6598bab4f7067659de7f4f7a818862a708dcee24e22",
+      "source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7"
+    },
+    "text_font_draft": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 566,
+      "end_line": 608,
+      "sha256": "94e2f52a9acdc98d65cfd7f158f1b466f7afbb9ec861e7004cb651c5fb009dec",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiTextFontDraft",
+      "arguments": "before values",
+      "body_sha256": "8c4bb9dbc1da3583e3f4f16adf03089413d1a30fb6b9172d4fc795658babb769",
+      "function_sha256": "e1b0d1f2c1a58c0081574fb605a49571621689c8a8a04830750bba4a6da70cfe",
+      "source_commit": "552cb3b9d83eea96794109b6322ef4540461f6a7"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  },
+  "current_source_binding": {
+    "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8",
+    "implementation_version": "0.4.37",
+    "scope": "N37-D01 preserves accepted value precision and uses round-trip-safe derived serialization; N37-D02 DPI-only px edits preserve actual legacy pixel size and normalize its display only after that explicit edit. No hydration rewrite, public API, scientific algorithm, owner/History/Resource/Job guard or rendering change. Prior evidence retains its actual epoch.",
+    "provider_registration": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/managed_processing_v1.tcl",
+      "line": 37,
+      "end_line": 53,
+      "sha256": "e7ba182be317326dc5a86fcefaf63b0cca7b42b4887563eae6370c1346392555",
+      "symbol": "::GX::SII::_processingRegisterProvider",
+      "arguments": "",
+      "body_sha256": "548311832bd84a876bcb2684ae229f38a9e7d7bd55b8e7684f8c11766b7b159c",
+      "function_sha256": "131986dc639fd1115cdf0da4cfe69f463aad9ceddd47757ee043bfe5330158d8",
+      "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+    },
+    "candidate_completion": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 2143,
+      "end_line": 2235,
+      "sha256": "8208ff83efb25a7eb5995a686dd649b73ab4092794567cd60d67c0129190b976",
+      "symbol": "::GX::SII::CanvasApplication::_nativeCanvasSiiAdopt",
+      "arguments": "context",
+      "body_sha256": "d88816b48f88c588ee396cea6a34d9859a28159c722966260b236a4ce559c3c4",
+      "function_sha256": "510b85f572183f80b4e10193f5080e0b8408cbc91a3b48225c87d1a8bbee86bf",
+      "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+    },
+    "editor_fields": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 617,
+      "end_line": 698,
+      "sha256": "8208ff83efb25a7eb5995a686dd649b73ab4092794567cd60d67c0129190b976",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiEditorFields",
+      "arguments": "window handle action",
+      "body_sha256": "e2f108bf5dc1e6fab8e7ef5f656e66a6c8da147b674ea81a7dd14b2c3e2059a2",
+      "function_sha256": "82fc217fbc2652b96a9cb6598bab4f7067659de7f4f7a818862a708dcee24e22",
+      "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+    },
+    "text_font_draft": {
+      "path": "plugins/modules/viewer.scientific_image_inspector/runtime/native2d_canvas_sii_v1.tcl",
+      "line": 566,
+      "end_line": 616,
+      "sha256": "8208ff83efb25a7eb5995a686dd649b73ab4092794567cd60d67c0129190b976",
+      "symbol": "::GX::SII::CanvasApplication::_viewerGuiSiiTextFontDraft",
+      "arguments": "before values",
+      "body_sha256": "f191fdd97cc10aa6f9341b8616fc3c4af81f1187d0f5a94070b8b730c5aa4210",
+      "function_sha256": "3e8490717f8574258c04a14168ef056ecc19505c2a2b7c38550a3df0c2d99869",
+      "source_commit": "4f2207e1d82a47e2d1838ae9bf4fe7514780c9e8"
+    },
+    "qualification": "SOURCE_BINDING_ONLY_NOT_RUNTIME_OR_FINAL_QUALIFICATION"
+  }
+}

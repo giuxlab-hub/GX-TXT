@@ -26,17 +26,37 @@ proc ::GX::_viewerDevelopmentCatalogAdd {target api row} {
     if {!$merged} {lappend providers $row}
     dict set result $api [dict merge $prior $row [dict create providers $providers]]
 }
-proc ::GX::_viewerDevelopmentRequestApiCatalog {} {
+proc ::GX::_viewerDevelopmentRequestIncludesApi {filter api} {
+    if {![llength $filter] || $api in $filter} {return 1}
+    set family [regsub {_v[0-9]+$} $api {}]
+    foreach requested $filter {if {[regsub {_v[0-9]+$} $requested {}] eq $family} {return 1}}
+    return 0
+}
+proc ::GX::_viewerDevelopmentRequestApiCatalog {{filter {}}} {
     set result {}
     foreach module $::GX::moduleOrder {
         set path [::GX::moduleField $module descriptor {}]
         if {$path eq {}} continue
+        if {[llength $filter]} {
+            # Runtime admission needs the requested API families only. The
+            # full catalog, manuals and operation discovery stay on the
+            # Development Workspace's explicit catalog entry point.
+            set declarations [::GX::moduleField $module dict {}]
+            set families {}
+            foreach api [::GX::splitList [::GX::descriptorValue $declarations public_apis ids {}]] {
+                if {[_viewerDevelopmentRequestIncludesApi $filter $api]} {lappend families $api}
+            }
+            if {$families eq {}} continue
+        }
         set d [::GX::parseIni $path]
         foreach api [::GX::splitList [::GX::descriptorValue $d public_apis ids {}]] {
+            if {![_viewerDevelopmentRequestIncludesApi $filter $api]} continue
             set section public_api.$api
             set documentation [::GX::descriptorValue $d $section documentation docs/api/$api.md]
-            set manual [::GX::documentationResolveApiRef $api]
-            if {[file isfile $manual] && [string first "$::GX::scriptDir/" "$manual/"]==0} {set documentation [string range $manual [expr {[string length $::GX::scriptDir]+1}] end]}
+            if {![llength $filter]} {
+                set manual [::GX::documentationResolveApiRef $api]
+                if {[file isfile $manual] && [string first "$::GX::scriptDir/" "$manual/"]==0} {set documentation [string range $manual [expr {[string length $::GX::scriptDir]+1}] end]}
+            }
             set row [dict create api_id $api version [::GX::descriptorValue $d $section api_version {}] provider $module provider_version [::GX::moduleField $module version] enabled [::GX::moduleIsEnabled $module] name [::GX::descriptorValue $d $section name {}] capabilities [::GX::descriptorValue $d $section capabilities {}] documentation $documentation declaration_ref plugins/modules/$module/module.ini declaration_sha256 [::GX::sha256File $path] deprecated [::GX::descriptorValue $d $section deprecated 0] superseded_by [::GX::descriptorValue $d $section superseded_by {}] new_viewer_admission [::GX::descriptorValue $d $section new_viewer_admission reviewed_sdk_only]]
             if {[catch {set contract [::GX::modulePublicApiDocumentation $module $api]} reason]} {
                 dict set row metadata_error $reason
@@ -50,6 +70,7 @@ proc ::GX::_viewerDevelopmentRequestApiCatalog {} {
         }
     }
     dict for {api command} [::GX::workbenchExtensionCoreApis] {
+        if {![_viewerDevelopmentRequestIncludesApi $filter $api]} continue
         regexp {_v([0-9]+)$} $api -> version
         set row [dict create api_id $api version $version provider CORE enabled [expr {[llength [info commands $command]]>0}] operations {} documentation docs/api/$api.md host_entrypoint $command]
         if {[llength [info procs $command]]} {
@@ -67,7 +88,8 @@ proc ::GX::_viewerDevelopmentRequestApiCatalog {} {
         }
         ::GX::_viewerDevelopmentCatalogAdd result $api $row
     }
-    foreach {api command} {DATASET_GROUP_API_v1 ::GX::datasetGroupApiInfo DATASET_GROUP_PRODUCER_API_v1 ::GX::datasetGroupProducerApiInfoV1 STATISTICAL_RESULT_SEMANTICS_API_v1 ::GX::StatisticsV1::apiInfo VIEWER_DEVELOPMENT_API_v1 ::GX::viewerDevelopmentApiInfo NATIVE2D_VIEWPORT_HOST_v1 ::GX::native2DViewportHostApiInfo SCIENTIFIC_EXECUTION_API_v1 ::GX::scientificExecutionApiInfo SCRIPT_JOB_API_v1 ::GX::scriptJobApiInfo PARALLEL_EXECUTION_API_v1 ::GX::parallelExecutionApiInfo VIEWER_GUI_HOST_API_v1 ::GX::viewerGuiHostApiInfo VIEWER_COMPONENT_DEMO_API_v1 ::GX::viewerGuiComponentDemoApiInfo NATIVE_3D_GUI_HOST_API_v1 ::GX::native3DGuiHostApiInfo NATIVE_3D_GUI_HOST_API_v2 ::GX::native3DGuiHostApiInfoV2 NATIVE2D_TEMPORARY_DISPLAY_API_v1 ::GX::native2DTemporaryDisplayApiInfo NATIVE_PLOT_DISPLAY_API_v1 ::GX::nativePlotDisplayApiInfo SOURCE_SURFACE_API_v1 ::GX::sourceSurfaceApiInfo UI_FIELD_API_v1 ::GX::uiFieldApiInfo} {
+    foreach {api command} {DATASET_GROUP_API_v1 ::GX::datasetGroupApiInfo DATASET_GROUP_PRODUCER_API_v1 ::GX::datasetGroupProducerApiInfoV1 STATISTICAL_RESULT_SEMANTICS_API_v1 ::GX::StatisticsV1::apiInfo VIEWER_DEVELOPMENT_API_v1 ::GX::viewerDevelopmentApiInfo NATIVE2D_VIEWPORT_HOST_v1 ::GX::native2DViewportHostApiInfo SCIENTIFIC_EXECUTION_API_v1 ::GX::scientificExecutionApiInfo QUANTITATIVE_RASTER_API_v1 ::GX::quantitativeRasterApiInfo SCRIPT_JOB_API_v1 ::GX::scriptJobApiInfo PARALLEL_EXECUTION_API_v1 ::GX::parallelExecutionApiInfo VIEWER_GUI_HOST_API_v1 ::GX::viewerGuiHostApiInfo VIEWER_COMPONENT_DEMO_API_v1 ::GX::viewerGuiComponentDemoApiInfo NATIVE_3D_GUI_HOST_API_v1 ::GX::native3DGuiHostApiInfo NATIVE_3D_GUI_HOST_API_v2 ::GX::native3DGuiHostApiInfoV2 NATIVE2D_TEMPORARY_DISPLAY_API_v1 ::GX::native2DTemporaryDisplayApiInfo NATIVE_PLOT_DISPLAY_API_v1 ::GX::nativePlotDisplayApiInfo SOURCE_SURFACE_API_v1 ::GX::sourceSurfaceApiInfo UI_FIELD_API_v1 ::GX::uiFieldApiInfo} {
+        if {![_viewerDevelopmentRequestIncludesApi $filter $api]} continue
         set meta [$command];::GX::_viewerDevelopmentCatalogAdd result $api [dict merge $meta [dict create api_id $api version [dict get $meta api_version] provider CORE enabled 1 documentation docs/api/$api.md]]
     }
     # The new producer batch is an additive operation of the existing writer.
@@ -78,9 +100,11 @@ proc ::GX::_viewerDevelopmentRequestApiCatalog {} {
     }
     # Restricted declared forms project only existing host Transform operations.
     # Keep the general public registry/Script entrypoint unchanged.
-    set meta [::GX::datasetTransformResponsiveApiInfo]
-    dict set meta operations {execute_responsive cancel provenance}
-    ::GX::_viewerDevelopmentCatalogAdd result DATASET_TRANSFORM_API_v1 [dict merge $meta [dict create api_id DATASET_TRANSFORM_API_v1 version 1 provider CORE enabled 1 documentation docs/api/DATASET_TRANSFORM_API_v1.md host_only 1]]
+    if {[_viewerDevelopmentRequestIncludesApi $filter DATASET_TRANSFORM_API_v1]} {
+        set meta [::GX::datasetTransformResponsiveApiInfo]
+        dict set meta operations {execute_responsive cancel provenance}
+        ::GX::_viewerDevelopmentCatalogAdd result DATASET_TRANSFORM_API_v1 [dict merge $meta [dict create api_id DATASET_TRANSFORM_API_v1 version 1 provider CORE enabled 1 documentation docs/api/DATASET_TRANSFORM_API_v1.md host_only 1]]
+    }
     # Analysis run selection does not disable the bundled Plot service.
     # Verify its real public activation; never set an analysis/config flag.
     if {[dict exists $result PLOT_DATASET_API_v4] && [file normalize [::GX::moduleField plot.dataset descriptor]] eq [file normalize [file join $::GX::scriptDir plugins modules plot.dataset module.ini]]} {
@@ -90,6 +114,12 @@ proc ::GX::_viewerDevelopmentRequestApiCatalog {} {
     if {[dict exists $result ELECTROMAGNETIC_SIMULATION_API_v1] && [file normalize [::GX::moduleField math.electromagnetic_simulation descriptor]] eq [file normalize [file join $::GX::scriptDir plugins modules math.electromagnetic_simulation module.ini]]} {
         dict set result ELECTROMAGNETIC_SIMULATION_API_v1 available [expr {![catch {::GX::modulePublicApiActivate math.electromagnetic_simulation ELECTROMAGNETIC_SIMULATION_API_v1}]}]
         dict set result ELECTROMAGNETIC_SIMULATION_API_v1 availability_scope public_service_activation
+    }
+    dict for {api item} $result {
+        if {{native2d_extension} ni [::GX::splitList [::GX::datasetPublicationV2DictDefault $item capabilities {}]]} continue
+        set module [dict get $item provider]
+        dict set result $api available [expr {![catch {::GX::modulePublicApiActivate $module $api}]}]
+        dict set result $api availability_scope public_service_activation
     }
     return $result
 }
@@ -222,7 +252,12 @@ try {
             set result [::GX::viewerGuiDesignValidate $d]
         }
         runtime_design {
-            if {[llength $arguments]!=1} {error {Compiled runtime admission requires its interface path}}
+            if {[llength $arguments] ni {1 2}} {error {Compiled runtime admission requires its interface path and optionally requested API families}}
+            set filter [lindex $arguments 1]
+            if {[llength $filter]>256} {error {Too many runtime API families}}
+            foreach api $filter {
+                if {![regexp {^[A-Za-z0-9_]{1,120}$} $api]} {error {Invalid runtime API family}}
+            }
             set design [::GX::viewerGuiDesignRead [lindex $arguments 0]]
             set tools {}
             foreach component [dict get $design components] {
@@ -230,7 +265,7 @@ try {
                 set catalog [::GX::datasetPublicationV2DictDefault [dict get $component properties] diagram_catalog {}]
                 if {$catalog ne {}} {dict set tools $catalog [concat {select wire junction label pan probe} [dict keys [dict get [::GX::native2DGeometryDiagramCatalog $catalog] symbols]]]}
             }
-            set result [dict create design $design catalog [::GX::_viewerDevelopmentRequestApiCatalog] diagram_tools $tools]
+            set result [dict create design $design catalog [::GX::_viewerDevelopmentRequestApiCatalog $filter] diagram_tools $tools]
         }
         validate_design {
             if {[llength $arguments] ni {1 2} || ([llength $arguments]==2 && [lindex $arguments 1] ne {with_catalog})} {error {validate_design requires one inert design path and optional with_catalog}}

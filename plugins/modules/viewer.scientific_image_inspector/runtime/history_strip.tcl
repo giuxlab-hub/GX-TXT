@@ -5,6 +5,18 @@ proc ::GX::SII::historyAttached {} {
     variable ui
     return [expr {[info exists ui(historyAttached)] && $ui(historyAttached)}]
 }
+proc ::GX::SII::hasFigureComposition {} {
+    variable ui
+    if {[llength $ui(panels)] || $ui(figurePreviewActive) || [llength $ui(figureAnnotations)]} {return 1}
+    # An empty current list may have undoable removals or a redoable first
+    # panel. Image-only annotation History still belongs to the source editor.
+    set history [::GX::scientificHistoryViewerRecord $ui(history-figure)]
+    if {[llength [get [dict get $history base] panels {}]]} {return 1}
+    foreach step [dict get $history steps] {
+        if {[llength [get [dict get $step patch] panels {}]]} {return 1}
+    }
+    return 0
+}
 proc ::GX::SII::historyGuard {} {
     variable ui
     checkSession
@@ -32,7 +44,9 @@ proc ::GX::SII::historyImageSnapshot {} {
     return $value
 }
 proc ::GX::SII::historyFigureSnapshot {} {
-    return [dict remove [historySnapshot] steps history_channels figure_settings source_id source_sha image_reset_previous]
+    set snapshot [dict remove [historySnapshot] steps history_channels figure_settings image_reset_previous]
+    if {![llength [dict get $snapshot image_annotations]]} {return [dict remove $snapshot source_id source_sha]}
+    return $snapshot
 }
 proc ::GX::SII::historyValidate {record} {
     set state [dict get $record base]
@@ -93,7 +107,7 @@ proc ::GX::SII::historyRestore {state} {
     set ui(historyUpdating) 1
     try {
         historyDisplayState $state
-        if {$mode ni {browse latest recovery}} {
+        if {$mode ni {browse latest recovery archive archive_rollback}} {
             foreach channel {image figure} {
                 if {![info exists ui(history-$channel)] || ![dict exists $state history_channels $channel]} continue
                 set key $ui(history-$channel)
@@ -138,7 +152,19 @@ proc ::GX::SII::historyImageRestore {value} {
     historyDisplayState $state
 }
 proc ::GX::SII::historyFigureRestore {value} {
-    set state [dict merge [historySnapshot] $value]
+    set current [historySnapshot]
+    # The figure channel also serves annotation edits on the individual raster.
+    # Old unqualified image layers belong to the original Workspace source.
+    set owner [get $value source_id {}]
+    if {$owner eq {} && [llength [get $value image_annotations {}]]} {
+        variable ui
+        set owner [get [dict get [::GX::scientificHistoryViewerRecord $ui(window)] base] source_id {}]
+    }
+    if {$owner ne {} && ($owner ne [dict get $current source_id] ||
+        [get $value source_sha [dict get $current source_sha]] ne [dict get $current source_sha])} {
+        dict unset value image_annotations
+    }
+    set state [dict merge $current [dict remove $value source_id source_sha]]
     historyDisplayState $state
 }
 proc ::GX::SII::historyStripCreate {w} {
@@ -146,12 +172,38 @@ proc ::GX::SII::historyStripCreate {w} {
     set ui(historyAttached) 0
     set ui(historyUpdating) 0
 }
+# Named archives contain the full image and annotation Undo journals alongside
+# the main recipe. CORE coordinates all three under the same durable intent.
+proc ::GX::SII::historyArchiveChannels {state} {
+    variable ui
+    set payload [workspaceDecode $state]
+    set source [dict get $payload source_id]
+    if {[dict get [inspect $source] sha256] ne [dict get $payload source_sha]} {error {Archived image source fingerprint changed}}
+    figureVerifyPanels [dict get $payload panels]
+    return [dict create image $ui(history-image) figure $ui(history-figure)]
+}
+proc ::GX::SII::historyArchiveAdopt {state} {
+    variable ui
+    set status [::GX::scientificHistoryViewerStatus $ui(window)]
+    set ui(historyCursor) [dict get $status cursor]
+    set ui(historyMainCount) [dict get $status count]
+    set payload [workspaceDecode $state]
+    set ui(sidebarTabs) [sidebarValidSections [get $payload sidebar_sections [sidebarConfiguredTabs]]]
+    set ui(sidebarTemporary) {}
+    sidebarRefresh
+    set ui(projectionDirty) 0
+    set ui(status) "Named History restored: $ui(workspaceName)"
+}
+proc ::GX::SII::historySnapshotEqual {left right} {
+    if {$left eq $right} {return 1}
+    return [::GX::workspaceNative typed_equivalent [workspaceEncode $left] [workspaceEncode $right]]
+}
 proc ::GX::SII::historyAttach {{record {}} {domains {}}} {
     variable ui
     if {![info exists ui(info)]} return
     set ui(historyUpdating) 1
     try {
-        set callbacks [dict create capture ::GX::SII::historySnapshot restore ::GX::SII::historyRestore commit ::GX::SII::historyCommit guard ::GX::SII::historyGuard document_id $ui(documentId) accepted ::GX::SII::historyAccepted error ::GX::SII::historyError]
+        set callbacks [dict create capture ::GX::SII::historySnapshot restore ::GX::SII::historyRestore archive_channels ::GX::SII::historyArchiveChannels archive_adopt ::GX::SII::historyArchiveAdopt snapshot_equal ::GX::SII::historySnapshotEqual commit ::GX::SII::historyCommit guard ::GX::SII::historyGuard document_id $ui(documentId) accepted ::GX::SII::historyAccepted error ::GX::SII::historyError]
         ::GX::scientificHistoryViewerAttach $ui(window) viewer.scientific_image_inspector $callbacks $record
         set ui(historyAttached) 1
         set ui(projectionDirty) [expr {$ui(documentId) eq {}}]
@@ -170,7 +222,7 @@ proc ::GX::SII::historyAttach {{record {}} {domains {}}} {
             set beforeScientific [historySnapshot]
             set hooks [dict create parent $ui(window) channel $channel document_id $ui(documentId) capture ::GX::SII::history[string totitle $channel]Snapshot restore ::GX::SII::history[string totitle $channel]Restore commit ::GX::SII::historyNoCommit guard ::GX::SII::historyGuard accepted [list ::GX::SII::historyDomainAccepted $channel] error ::GX::SII::historyError]
             set ui(history-$channel) [::GX::scientificHistoryContextAttach viewer.scientific_image_inspector $hooks $child]
-            if {[history[string totitle $channel]Snapshot] ne $beforeDomain} {
+            if {![historySnapshotEqual [history[string totitle $channel]Snapshot] $beforeDomain]} {
                 set choice [tk_messageBox -parent $ui(window) -type yesnocancel -default cancel -icon warning -title {Reconcile Image History} -message "The recovered $channel Undo state differs from the selected general History checkpoint.\nYes: use the recovered $channel state and record the reconciliation.\nNo: keep the general checkpoint and explicitly restart this domain's Undo controls.\nCancel: preserve both journals without accepting further edits."]
                 if {$choice eq "cancel"} {error {Image History reconciliation cancelled; journals retained}}
                 if {$choice eq "no"} {historyDisplayState $beforeScientific;historyResetDomain $channel}
@@ -217,6 +269,13 @@ proc ::GX::SII::historyStripRestore {saved {record {}} {domains {}}} {
 proc ::GX::SII::historyObserve {} {
     variable ui
     if {![historyAttached] || $ui(historyUpdating) || $ui(historyBrowsing)} return
+    set snapshot [historySnapshot]
+    set changed [expr {![historySnapshotEqual $snapshot [::GX::scientificHistoryViewerState $ui(window)]]}]
+    foreach channel {image figure} {
+        set value [history[string totitle $channel]Snapshot]
+        if {![historySnapshotEqual $value [::GX::scientificHistoryViewerState $ui(history-$channel)]]} {set changed 1}
+    }
+    if {!$changed} {return 1}
     if {![::GX::scientificHistoryViewerPrepareEdit $ui(window)]} {return 0}
     set ui(historyUpdating) 1
     try {
@@ -224,7 +283,7 @@ proc ::GX::SII::historyObserve {} {
         foreach channel {image figure} {
             set key $ui(history-$channel)
             set snapshot [history[string totitle $channel]Snapshot]
-            if {$snapshot ne [::GX::scientificHistoryViewerState $key]} {
+            if {![historySnapshotEqual $snapshot [::GX::scientificHistoryViewerState $key]]} {
                 if {![::GX::scientificHistoryViewerPrepareEdit $key]} {return 0}
                 set description [expr {$channel eq "image" ? "Edit image recipe" : "Edit figure or annotation"}]
                 ::GX::scientificHistoryViewerRecordOperation $key $description $snapshot
@@ -342,5 +401,6 @@ proc ::GX::SII::historyBrowsingLock {enabled} {
         if {$enabled} {catch {$widget state disabled}} else {catch {$widget state !disabled}}
     }
     pendingSetChildren $w.layout.inspector.tabs $enabled
+    annotationCoordinatesSync
     if {$enabled} {set ui(annotating) 0;set ui(canvasMode) view;set ui(annotationTransform) none}
 }

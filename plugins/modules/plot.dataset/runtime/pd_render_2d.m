@@ -4,7 +4,7 @@ function pd_render_2d(outdir,cfg,P,graph,file_name)
 % supplies presentation and auxiliary bindings only.
 % SPDX-License-Identifier: GPL-3.0-or-later
   lifetime=[];if(any(arrayfun(@(S) isfield(S.x_meta,'coordinate_context')||isfield(S.meta,'coordinate_context'),P.series))),lifetime=gxtxt_presentation_scope_v1();endif
-  pcfg=gxtxt_plot_config();series=P.series;n=numel(series);
+  pcfg=gxtxt_plot_config_for_graph(cfg,graph);series=P.series;n=numel(series);
   left=find(strcmp({series.axis},'left'));right=find(strcmp({series.axis},'right'));
   if(isempty(left)),error('plot.dataset: at least one left-axis Graph Series is required');endif
   V=plotspec(P);core_axis_state=core_axis_state_declared(cfg,graph);core_axis_enabled=core_axis_state_enabled(cfg,graph);
@@ -56,6 +56,7 @@ function pd_render_2d(outdir,cfg,P,graph,file_name)
       continue;
     endif
     color_cursor+=1;auto_color=palette(mod(color_cursor-1,rows(palette))+1,:);st=resolve_style(S,V,kind,graph_lw,graph_ms,auto_color);
+    pd_render_settings_series(fig,S,kind,st,0,k-1,1,n);
 
     hband=[];if(isfield(S.presentation,'band')&&!isempty(fieldnames(S.presentation.band))),[blo,bhi,bruns]=band_values(S,idx,1:numel(idx),target_y,level);hband=draw_band(ax,xp,blo,bhi,st,kind,bruns);endif
     hbase=[];
@@ -109,10 +110,12 @@ function pd_render_2d(outdir,cfg,P,graph,file_name)
   draw_v2_annotations(V,ax1,ax2);
 
   legend_handle=[];if(!isempty(labels)&&!strcmp(legend_mode,'none')),axes(ax1);legend_handle=gxtxt_plot_legend(handles,labels,pcfg,graph,cfg);endif
+  fit_single_text_bands(ax1,ax2,legend_handle,title_txt,pcfg,cfg,graph,fullfile(outdir,file_name));
   auto_place_single_labels(ax1,ax2,cfg,graph,pcfg);
   pd_region_selection_surface(ax1,ax2,legend_handle,fig);pd_region_diagnostic_pre(fig,graph,P);
   if(!isempty(right)),try axes(ax2);catch;end_try_catch;if(!isempty(legend_handle)),try if(strcmpi(get(legend_handle,'type'),'axes')),axes(legend_handle);endif;catch;end_try_catch;endif;endif
-  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi,png_options(fig,V,cfg));pd_print_extra(fig,target,V);pd_region_diagnostic_post(target,graph);close(fig);
+  render_settings_lifetime=pd_render_settings_begin(fig,cfg,graph,pcfg,2);
+  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi,png_options(fig,V,cfg));pd_print_extra(fig,pd_render_settings_output(fig,target),V,cfg);pd_render_settings_commit(fig);pd_region_diagnostic_post(target,graph);close(fig);
   fprintf('[plot.dataset] rendered 2D graph=%s file=%s series=%d dual_y=%d plotspec_v2=%d core_axis_state=%d xunit=%s yunit=%s y2unit=%s\n',graph,target,n,!isempty(right),V.enabled,core_axis_state,xdu,ydu,y2du);
 endfunction
 
@@ -141,7 +144,7 @@ function pd_render_2d_distribution(outdir,cfg,P,graph,file_name,V,mode,core_axis
   if(!strcmp(graph,'plot.dataset.xy')),error('plot.dataset: distribution kinds are supported only by plot.dataset.xy');endif
   if(V.enabled&&isfield(V,'multi_panel')&&V.multi_panel),error('plot.dataset: distribution kinds require one single panel');endif
   series=P.series;n=numel(series);if(any(strcmp({series.axis},'right'))),error('plot.dataset: distribution kinds use only the left axis');endif
-  pcfg=gxtxt_plot_config();values=cell(1,n);units=cell(1,n);
+  pcfg=gxtxt_plot_config_for_graph(cfg,graph);values=cell(1,n);units=cell(1,n);
   for k=1:n,values{k}=series(k).data.y;units{k}=series(k).meta;endfor
   unit_mode=effective_axis_unit(V,'y_left',axis_mode(cfg,graph,'y'),core_axis_state,core_axis_enabled);
   [value_unit,~]=pd_common_display_unit(values,units,unit_mode,'Distribution value axis');
@@ -192,7 +195,8 @@ function pd_render_2d_distribution(outdir,cfg,P,graph,file_name,V,mode,core_axis
   endif
   legend_mode=lower(strtrim(gxtxt_ini_get(cfg,['plot.' graph '.legend_content'],'auto')));if(strcmp(legend_mode,'auto')),legend_mode='series';endif
   legend_handle=[];if(!isempty(labels)&&!strcmp(legend_mode,'none')),legend_handle=gxtxt_plot_legend(handles,labels,pcfg,graph,cfg);endif
-  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi);pd_print_extra(fig,target,V);close(fig);
+  render_settings_lifetime=pd_render_settings_begin(fig,cfg,graph,pcfg,2);
+  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi);pd_print_extra(fig,pd_render_settings_output(fig,target),V,cfg);pd_render_settings_commit(fig);close(fig);
   fprintf('[plot.dataset] rendered distribution graph=%s kind=%s file=%s series=%d full_samples=1\n',graph,mode,target,n);
 endfunction
 
@@ -230,7 +234,12 @@ function pd_render_2d_multipanel(outdir,cfg,P,graph,file_name,V,core_axis_state,
 % Render vertically stacked PlotSpec v2 panels with one synchronized X domain.
 % Graph Series identity remains dataset_id + x_variable_id + y_variable_id;
 % panel membership is presentation state keyed by series_id.
-  pcfg=gxtxt_plot_config();series=P.series;n=numel(series);np=V.panel_count;
+  pcfg=gxtxt_plot_config_for_graph(cfg,graph);series=P.series;n=numel(series);np=V.panel_count;
+  if(core_axis_enabled)
+    align=lower(strtrim(gxtxt_ini_get(cfg,['axis.' graph '.align_ylabels'],'inherit')));
+    if(any(strcmp(align,{'1','on','yes'}))),pcfg.stacked_align_ylabels=true;
+    elseif(any(strcmp(align,{'0','off','no'}))),pcfg.stacked_align_ylabels=false;endif
+  endif
   % Pristine defaults. Every stacked geometry pass is computed from these,
   % never from the previous pass' output, so repeated passes converge on the
   % same layout instead of accumulating margins.
@@ -299,6 +308,7 @@ function pd_render_2d_multipanel(outdir,cfg,P,graph,file_name,V,core_axis_state,
         continue;
       endif
       auto_color=palette(mod(k-1,rows(palette))+1,:);st=resolve_style(S,V,kind,graph_lw,graph_ms,auto_color);
+      pd_render_settings_series(fig,S,kind,st,pi-1,jj-1,np,numel(idxs));
       hband=[];if(isfield(S.presentation,'band')&&!isempty(fieldnames(S.presentation.band))),[blo,bhi,bruns]=band_values(S,rowidx,1:numel(rowidx),target_y,level);hband=draw_band(ax,xp,blo,bhi,st,kind,bruns);endif
       hbase=[];
       if(strcmp(kind,'band'))
@@ -344,6 +354,10 @@ function pd_render_2d_multipanel(outdir,cfg,P,graph,file_name,V,core_axis_state,
   for pi=1:np
     panel=V.panels(pi);apply_panel_axes(panel,shared_x,primary(pi),right_axes{pi},core_axis_state,cfg,graph);
   endfor
+  % Measure the same effective CORE tick strings that final export applies,
+  % after PlotSpec tick setup has finished changing the axes.
+  apply_core_panel_axes(primary,right_axes,pcfg,graph,panel_names,cfg);
+  gxtxt_plot_finalize_output(fig,fullfile(outdir,file_name));
   finalize_bar_baselines(fig);
   try gxtxt_plot_sync_overlay_axes(fig);catch;end_try_catch
 
@@ -423,8 +437,8 @@ function pd_render_2d_multipanel(outdir,cfg,P,graph,file_name,V,core_axis_state,
   gxtxt_plot_finalize_stacked(primary,pcfg);
   link_shared_x_axes(primary,right_axes)
   try gxtxt_plot_sync_overlay_axes(fig);catch;end_try_catch
-  apply_panel_ylabel_spacing(primary,right_axes,pcfg,cfg,graph);
-  position_panel_legends(legend_handles,primary,legend_placement,legend_alignment,legend_margin_px,layout_base,pcfg);
+  apply_panel_ylabel_spacing(primary,right_axes,pcfg,cfg,graph,panel_names);
+  position_panel_legends(legend_handles,primary,legend_placement,legend_alignment,legend_margin_px,layout_base,pcfg,right_axes);
   draw_global_title(fig,title_txt,primary(1),pcfg,legend_handles,legend_placement);
 
   % Same pre-export contract as the single-panel renderer, applied per panel.
@@ -444,9 +458,11 @@ function pd_render_2d_multipanel(outdir,cfg,P,graph,file_name,V,core_axis_state,
   endfor
 
   create_shared_x_selection_frame(fig,primary);
-  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi,png_options(fig,V,cfg));pd_print_extra(fig,target,V);
-  write_shared_x_region_metadata(target,primary(end),P,xdu,xmeta_factor);
-  pd_region_diagnostic_post(target,graph);close(fig);
+  raster_options=png_options(fig,V,cfg);
+  render_settings_lifetime=pd_render_settings_begin(fig,cfg,graph,pcfg,2);
+  target=fullfile(outdir,file_name);gxtxt_print_png_atomic(fig,target,pcfg.dpi,raster_options);pd_print_extra(fig,pd_render_settings_output(fig,target),V,cfg);
+  write_shared_x_region_metadata(pd_render_settings_output(fig,target),primary(end),P,xdu,xmeta_factor,raster_options);
+  pd_render_settings_commit(fig);pd_region_diagnostic_post(target,graph);close(fig);
   fprintf('[plot.dataset] rendered multi-panel 2D graph=%s file=%s panels=%d series=%d plotspec_v2=1 shared_x=1\n',graph,target,np,n);
 endfunction
 
@@ -510,6 +526,31 @@ function idxs=panel_series_indices(series,ids)
   idxs=[];for i=1:numel(ids),j=find(strcmp({series.series_id},ids{i}),1);if(!isempty(j)),idxs(end+1)=j;endif;endfor
 endfunction
 
+function fit_single_text_bands(ax,overlay,legend_handle,title_text,p,cfg,graph,target)
+% Use the established content/legend layout only when automatic single-panel
+% text no longer fits its native rectangle. Explicit manual margins are kept.
+  if(strcmp(strtrim(gxtxt_ini_get(cfg,['axis.' graph '.layout_auto'],'1')),'0')),return;endif
+  ap=axis_position_norm(ax);if(isempty(ap)),return;endif
+  pady=max(0.006,8/max(240,p.height_px));
+  needed=2*title_band_norm(p)+pady;
+  if(isempty(overlay)),needed=max(needed,single_y_xcaption_band_norm(p)+pady);endif
+  if(ap(2)>=needed),return;endif
+  gxtxt_plot_finalize_output(ancestor(ax,'figure'),target);
+  set(get(ax,'title'),'string','');
+  right_axes={overlay};handles={legend_handle};
+  base=multipanel_layout_from_single_panel(ax,right_axes,p);
+  [placement,alignment,margin]=effective_legend_layout(cfg,graph,p);
+  final=reserve_external_legend_layout(base,handles,placement,margin);
+  if(1-(final.stacked_margin_top_pct+final.stacked_margin_bottom_pct)/100<=0.10|| ...
+     1-(final.stacked_margin_left_pct+final.stacked_margin_right_pct)/100<=0.20)
+    error('plot.dataset: automatic font and legend bands do not fit; use a larger output or smaller text');
+  endif
+  gxtxt_plot_finalize_stacked(ax,final);
+  try gxtxt_plot_sync_overlay_axes(ancestor(ax,'figure'));catch;end_try_catch
+  position_panel_legends(handles,ax,placement,alignment,margin,base,final,right_axes);
+  draw_global_title(ancestor(ax,'figure'),title_text,ax,final,handles,placement);
+endfunction
+
 function p=multipanel_layout_from_single_panel(primary,right_axes,p)
 % Derive the stacked geometry from what the panels actually need.
 % p must be the pristine gxtxt_plot_config() values: the result is recomputed
@@ -519,8 +560,8 @@ function p=multipanel_layout_from_single_panel(primary,right_axes,p)
 % measured, not a lower bound. Used as a floor they simply reproduced the
 % 10/4/10/10/2.5 defaults on every plot, because the measured content is
 % normally smaller: the layout looked automatic but was static.
-% Single-panel rendering and CORE defaults are untouched.
-  if(numel(primary)<2),return;endif
+% Single-panel adaptive layout opts in only when its original text does not fit.
+  if(isempty(primary)),return;endif
   try drawnow();catch;end_try_catch
   base_left=p.stacked_margin_left_pct/100;base_right=p.stacked_margin_right_pct/100;
   base_top=p.stacked_margin_top_pct/100;base_bottom=p.stacked_margin_bottom_pct/100;base_gap=p.stacked_gap_pct/100;
@@ -529,6 +570,7 @@ function p=multipanel_layout_from_single_panel(primary,right_axes,p)
 
   % Measured content, with an explicit "was it measurable" flag per band.
   tick_left=0;have_left=false;
+  printed_tick_left=0;printed_tick_right=0;
   right_inset=0;have_right=false;
   bottom_inset=0;have_bottom=false;
   top_inset=0;have_top=false;
@@ -540,7 +582,9 @@ function p=multipanel_layout_from_single_panel(primary,right_axes,p)
       if(k==1),top_inset=ti(4);have_top=true;else gap_inset=max(gap_inset,ti(4));have_gap=true;endif
       if(k==n),bottom_inset=ti(2);have_bottom=true;endif
     endif
+    printed_tick_left=max(printed_tick_left,tick_band_norm(primary(k),'y',p));
     if(k<=numel(right_axes)&&!isempty(right_axes{k}))
+      printed_tick_right=max(printed_tick_right,tick_band_norm(right_axes{k},'y',p));
       tr=axis_tight_inset_norm(right_axes{k});
       if(!isempty(tr)),right_inset=max(right_inset,tr(3));have_right=true;endif
     endif
@@ -565,20 +609,37 @@ function p=multipanel_layout_from_single_panel(primary,right_axes,p)
   % Reserve the tick column, the rotated label and a clear gap on both sides
   % of it, so the label can never be drawn on top of the tick numbers.
   left_need=base_left;if(have_left),left_need=soften(tick_left+lw+2*padx,base_left);endif
+  fs=p.axis_label_font_size;if(!isfinite(fs)||fs<=0),fs=p.font_size;endif
+  caption_gap=max(14,2.2*fs*p.dpi/72)/max(320,p.width_px);
+  printed_padding=caption_gap+padx;
+  if(n>1),printed_padding+=caption_gap;endif
+  if(n==1||printed_tick_left+label_band_norm(p)+2*padx>left_need)
+    left_need=max(left_need,printed_tick_left+label_band_norm(p)+printed_padding);
+  endif
   right_need=base_right;if(have_right),right_need=soften(right_inset+rw+2*padx,base_right);endif
+  if(have_right&&(n==1||printed_tick_right+label_band_norm(p)+2*padx>right_need))
+    right_need=max(right_need,printed_tick_right+label_band_norm(p)+printed_padding);
+  endif
   % Deterministic minima, independent of tightinset: the bottom band must hold
   % a tick line plus the X label line, the top band a panel title plus the
   % global title line, and the gap one title line with air above and below.
   % These hold even when a band cannot be measured at all.
   bottom_need=base_bottom;if(have_bottom),bottom_need=soften(bottom_inset+pady,base_bottom);endif
   bottom_need=max(bottom_need,2*tb+pady);
+  if((isempty(right_axes)||isempty(right_axes{end}))&&strcmpi(graphics_toolkit(ancestor(primary(end),'figure')),'gnuplot'))
+    % GNUplot places a single-Y xlabel in its own terminal character row,
+    % ignoring Octave's measured xlabel position. Reserve that physical row
+    % beyond the tick band; tightinset alone underestimates the printed band.
+    % The established dual-Y caption spacing is already complete.
+    bottom_need=max(bottom_need,single_y_xcaption_band_norm(p)+pady);
+  endif
   top_need=base_top;if(have_top),top_need=soften(top_inset+tb+pady,base_top);endif
   top_need=max(top_need,2*tb+pady);
   gap_need=base_gap;if(have_gap),gap_need=max(base_gap,gap_inset+2*pady);endif
   gap_need=max(gap_need,tb+2*pady);
 
-  p.stacked_margin_left_pct=100*min(0.30,max(0.012,left_need));
-  p.stacked_margin_right_pct=100*min(0.30,max(0.012,right_need));
+  p.stacked_margin_left_pct=100*max(0.012,left_need);
+  p.stacked_margin_right_pct=100*max(0.012,right_need);
   p.stacked_margin_top_pct=100*min(0.30,max(0.012,top_need));
   p.stacked_margin_bottom_pct=100*min(0.30,max(0.012,bottom_need));
   p.stacked_gap_pct=100*min(0.30,max(0.012,gap_need));
@@ -599,9 +660,13 @@ function p=apply_plot_layout_overrides(p,cfg,graph)
 % percentages win. Deliberately bypasses axis.<graph>.enabled, which governs
 % the Axes dialog and not the layout controls.
   prefix=['axis.' graph '.'];
-  if(!cfg_has_key(cfg,[prefix 'layout_auto'])),return;endif
   a=str2double(gxtxt_ini_get(cfg,[prefix 'layout_auto'],'1'));
-  if(!isfinite(a)||a~=0),return;endif
+  if(!isfinite(a)||a~=0)
+    if(p.stacked_margin_left_pct+p.stacked_margin_right_pct>=80)
+      error('plot.dataset: automatic tick and caption bands do not fit; use a larger output or shorter tick format');
+    endif
+    return;
+  endif
   p=layout_pct(p,'stacked_margin_left_pct',cfg,[prefix 'layout_margin_left']);
   p=layout_pct(p,'stacked_margin_right_pct',cfg,[prefix 'layout_margin_right']);
   p=layout_pct(p,'stacked_margin_top_pct',cfg,[prefix 'layout_margin_top']);
@@ -641,6 +706,15 @@ function v=title_band_norm(p)
   if(!isfinite(fs)||fs<=0),fs=12;endif
   dpi=p.dpi;if(!isfinite(dpi)||dpi<=0),dpi=200;endif
   v=min(0.09,max(0.028,1.7*(fs*dpi/72)/max(240,p.height_px)));
+endfunction
+
+function band=single_y_xcaption_band_norm(p)
+% Native single-Y xlabel row plus its tick/character spacing, in figure units.
+% Fonts are already in points; convert their physical size at the export DPI.
+  row=title_band_norm(p);
+  fs=p.axis_label_font_size;if(!isfinite(fs)||fs<=0),fs=1.10*p.font_size;endif
+  caption=max(row,1.7*fs*max(72,p.dpi)/72/max(240,p.height_px));
+  band=2*row+caption;
 endfunction
 
 function apply_single_panel_layout_overrides(ax1,ax2,cfg,graph)
@@ -714,6 +788,27 @@ function n=largest_tick_label(ax,which)
   end_try_catch
 endfunction
 
+function width=tick_band_norm(ax,which,p)
+% Reuse the existing renderer's font metrics in physical points. GNUplot's
+% normalized tight inset can underestimate custom tick strings at print DPI.
+  width=0;h=[];
+  try
+    labels=get(ax,[which 'ticklabel']);if(ischar(labels)),labels=cellstr(labels);endif
+    if(!iscell(labels)||isempty(labels)),return;endif
+    h=text('parent',ax,'units','points','position',[0 0 0],'visible','off', ...
+      'fontunits',get(ax,'fontunits'),'fontsize',get(ax,'fontsize'), ...
+      'fontname',get(ax,'fontname'),'fontweight',get(ax,'fontweight'), ...
+      'fontangle',get(ax,'fontangle'),'interpreter','none');
+    for j=1:numel(labels)
+      set(h,'string',labels{j});box=get(h,'extent');
+      if(numel(box)>=4&&isfinite(box(3))),width=max(width,box(3)*p.dpi/72/max(320,p.width_px));endif
+    endfor
+  catch
+    width=1.2*largest_tick_label(ax,which)*get(ax,'fontsize')*p.dpi/72/max(320,p.width_px);
+  end_try_catch
+  if(!isempty(h)&&ishandle(h)),delete(h);endif
+endfunction
+
 function [placement,alignment,margin_px]=effective_legend_layout(cfg,graph,p)
 % Mirror the public legend override inputs needed only for panel geometry.
   placement=lower(strtrim(p.legend_mode));alignment=lower(strtrim(p.legend_alignment));margin_px=p.legend_external_margin_px;
@@ -760,7 +855,7 @@ function p=reserve_external_legend_layout(base,handles,placement,margin_px)
   endif
 endfunction
 
-function position_panel_legends(handles,axs,placement,alignment,margin_px,base,p)
+function position_panel_legends(handles,axs,placement,alignment,margin_px,base,p,right_axes)
 % External legends are positioned in their reserved band. Inside/manual
 % legends retain the common renderer position and receive only an ownership
 % guard, never an external-to-inside fallback.
@@ -778,22 +873,32 @@ function position_panel_legends(handles,axs,placement,alignment,margin_px,base,p
       x=aligned_start(ap(1),ap(3),lp(3),alignment);y=ap(2)+ap(4)+clear+my;
     elseif(strcmp(placement,'below'))
       ti=axis_tight_inset_norm(axs(k));clear=title_band_norm(p);if(!isempty(ti)),clear=max(clear,ti(2));endif
+      % The bottom single-Y caption occupies the same physical band reserved
+      % by automatic layout; its native GNUplot row is absent from tightinset.
+      if(k==numel(axs)&&(isempty(right_axes)||isempty(right_axes{k}))&&strcmpi(graphics_toolkit(ancestor(axs(k),'figure')),'gnuplot'))
+        clear=max(clear,single_y_xcaption_band_norm(p));
+      endif
       x=aligned_start(ap(1),ap(3),lp(3),alignment);y=ap(2)-clear-my-lp(4);
     elseif(strcmp(placement,'left'))
-      x=ap(1)-base.stacked_margin_left_pct/100-lp(3);y=aligned_start(ap(2),ap(4),lp(4),alignment);
+      x=ap(1)-base.stacked_margin_left_pct/100-lp(3);y=aligned_start(ap(2),ap(4),lp(4),vertical_alignment(alignment));
     else
-      x=ap(1)+ap(3)+base.stacked_margin_right_pct/100;y=aligned_start(ap(2),ap(4),lp(4),alignment);
+      x=ap(1)+ap(3)+base.stacked_margin_right_pct/100;y=aligned_start(ap(2),ap(4),lp(4),vertical_alignment(alignment));
     endif
     x=min(max(0.004,x),0.996-lp(3));y=min(max(0.004,y),0.996-lp(4));
     set_object_position_norm(lh,[x y lp(3) lp(4)]);
   endfor
 endfunction
 
+function a=vertical_alignment(a)
+% UI start/end means top/bottom; normalized Octave Y grows bottom to top.
+  if(strcmp(a,'start')),a='end';elseif(strcmp(a,'end')),a='start';endif
+endfunction
+
 function v=aligned_start(start,span,item,alignment)
   if(strcmp(alignment,'start')),v=start;elseif(strcmp(alignment,'end')),v=start+span-item;else v=start+(span-item)/2;endif
 endfunction
 
-function apply_panel_ylabel_spacing(primary,right_axes,p,cfg,graph)
+function apply_panel_ylabel_spacing(primary,right_axes,p,cfg,graph,panel_names)
 % Freeze both Left and Right labels as normalized free text after the final
 % panel rectangles exist. This avoids toolkit autoposition drift and makes the
 % one spacing control symmetric across both scientific Y sides.
@@ -801,8 +906,11 @@ function apply_panel_ylabel_spacing(primary,right_axes,p,cfg,graph)
   if(isfield(p,'stacked_ylabel_right_x')),rx=p.stacked_ylabel_right_x;endif
   prefix=['axis.' graph '.'];
   explicit=str2double(gxtxt_ini_get(cfg,[prefix 'ylabel_x'],''));
+  enabled=str2double(gxtxt_ini_get(cfg,[prefix 'enabled'],'1'));
+  if(isfinite(enabled)&&enabled==0),explicit=NaN;endif
   distance=str2double(gxtxt_ini_get(cfg,[prefix 'layout_ylabel_dist'],''));
   manual_layout=strcmp(strtrim(gxtxt_ini_get(cfg,[prefix 'layout_auto'],'1')),'0')&&isfinite(distance);
+  left_positions=repmat(lx,1,numel(primary));
   if(!manual_layout&&!isfinite(explicit)&&!isempty(primary))
     ap=axis_position_norm(primary(1));
     if(!isempty(ap)&&ap(3)>0)
@@ -810,20 +918,46 @@ function apply_panel_ylabel_spacing(primary,right_axes,p,cfg,graph)
       fs=max(8,p.axis_label_font_size);fontpx=fs*max(72,p.dpi)/72;
       ticks=0;rightticks=0;
       for k=1:numel(primary)
-        ticks=max(ticks,largest_tick_label(primary(k),'y'));
-        if(k<=numel(right_axes)&&!isempty(right_axes{k})),rightticks=max(rightticks,largest_tick_label(right_axes{k},'y'));endif
+        ticks=max(ticks,tick_band_norm(primary(k),'y',p)*p.width_px);
+        if(k<=numel(right_axes)&&!isempty(right_axes{k})),rightticks=max(rightticks,tick_band_norm(right_axes{k},'y',p)*p.width_px);endif
       endfor
       gap=max(2.2*fontpx,14);
-      lx=-max(0.03,(max(8,0.6*ticks*fontpx)+gap)/width);
-      lx=max(lx,(0.009-ap(1))/ap(3));
+      edge=max(0.009,0.5*label_band_norm(p)+4/max(320,p.width_px));
+      lx=-max(0.03,(max(8,ticks)+gap)/width);
+      lx=max(lx,(edge-ap(1))/ap(3));
+      left_positions(:)=lx;
+      if(isfield(p,'stacked_align_ylabels')&&!p.stacked_align_ylabels)
+        for k=1:numel(primary)
+          local_ticks=tick_band_norm(primary(k),'y',p)*p.width_px;
+          local_x=-max(0.03,(max(8,local_ticks)+gap)/width);
+          left_positions(k)=max(local_x,(edge-ap(1))/ap(3));
+        endfor
+      endif
       if(rightticks>0)
-        rx=1+max(0.03,(max(8,0.6*rightticks*fontpx)+gap)/width);
-        rx=min(rx,(0.991-ap(1))/ap(3));
+        rx=1+max(0.03,(max(8,rightticks)+gap)/width);
+        rx=min(rx,(1-edge-ap(1))/ap(3));
       endif
     endif
   endif
   for k=1:numel(primary)
-    if(!isfinite(explicit)),align_ylabel_side(primary(k),lx,'GXTXT_PD_LEFT_YLABEL');endif
+    % The final native label must retain the same CORE panel→global priority
+    % after automatic layout has recreated its text actor. Manual Y-label X
+    % belongs to Left; the separate layout distance remains symmetric.
+    x=explicit;
+    if(!(isfinite(enabled)&&enabled==0)&&k<=numel(panel_names))
+      count=str2double(gxtxt_ini_get(cfg,[prefix 'panel_count'],'0'));
+      if(isfinite(count))
+        for j=1:round(count)
+          name=gxtxt_ini_get(cfg,sprintf('%spanel%d_name',prefix,j),'');
+          if(!strcmp(strtrim(name),strtrim(panel_names{k}))),continue;endif
+          value=str2double(gxtxt_ini_get(cfg,sprintf('%spanel%d_ylabel_x',prefix,j),''));
+          if(isfinite(value)),x=value;endif
+          break;
+        endfor
+      endif
+    endif
+    if(!isfinite(x)),x=left_positions(k);endif
+    align_ylabel_side(primary(k),x,'GXTXT_PD_LEFT_YLABEL');
     if(k<=numel(right_axes)&&!isempty(right_axes{k})),align_ylabel_side(right_axes{k},rx,'GXTXT_PD_RIGHT_YLABEL');endif
   endfor
 endfunction
@@ -910,9 +1044,11 @@ function apply_core_panel_axes(primary,right_axes,pcfg,graph,panel_names,cfg)
 endfunction
 
 function m=effective_panel_axis_unit(panel,name,fallback,core_declared,core_enabled)
-  if(core_declared&&strcmp(name,'y_left'))
-    if(core_enabled),m=fallback;else m='auto';endif
-    return;
+  if(core_declared&&any(strcmp(name,{'y_left','y_right'})))
+    if(!core_enabled),m='auto';return;endif
+    % A declared automatic CORE unit does not suppress a panel's explicit
+    % source-owned display unit. Preserve genuinely explicit global overrides.
+    if(!any(strcmpi(strtrim(fallback),{'','auto','inherit','source'}))),m=fallback;return;endif
   endif
   m=fallback;if(isfield(panel.axes,name)),a=panel.axes.(name);if(isfield(a,'display_unit')),q=strtrim(a.display_unit);if(!isempty(q)),m=q;endif;endif;endif
 endfunction
@@ -932,15 +1068,22 @@ function apply_panel_axes(panel,shared_x,ax1,ax2,core_declared,cfg,graph)
 % only what CORE left automatic. Suppressing the whole axis instead left a
 % panel autoscaled whenever CORE declared any unrelated axis field.
   apply_axis_one(ax1,shared_x,'x',core_declared);
+  restored_auto=core_declared&&!core_axis_state_enabled(cfg,graph);
   if(isfield(panel.axes,'y_left'))
-    [skip_min,skip_max]=core_axis_bounds_present(cfg,graph,panel.id,'y');
-    apply_axis_one_fill(ax1,panel.axes.y_left,'y',skip_min,skip_max);
+    if(restored_auto),apply_axis_one(ax1,panel.axes.y_left,'y',true);
+    else
+      [skip_min,skip_max]=core_axis_bounds_present(cfg,graph,panel.id,'y');
+      apply_axis_one_fill(ax1,panel.axes.y_left,'y',skip_min,skip_max);
+    endif
   endif
   if(!isempty(ax2))
     apply_axis_one(ax2,shared_x,'x',core_declared);
     if(isfield(panel.axes,'y_right'))
-      [skip_min,skip_max]=core_axis_bounds_present(cfg,graph,panel.id,'y2');
-      apply_axis_one_fill(ax2,panel.axes.y_right,'y',skip_min,skip_max);
+      if(restored_auto),apply_axis_one(ax2,panel.axes.y_right,'y',true);
+      else
+        [skip_min,skip_max]=core_axis_bounds_present(cfg,graph,panel.id,'y2');
+        apply_axis_one_fill(ax2,panel.axes.y_right,'y',skip_min,skip_max);
+      endif
     endif
   endif
 endfunction
@@ -960,17 +1103,29 @@ function create_shared_x_selection_frame(fig,axs)
   end_try_catch
 endfunction
 
-function write_shared_x_region_metadata(target,ax,P,xdu,xfactor)
+function write_shared_x_region_metadata(target,ax,P,xdu,xfactor,raster_options)
 % Keep the real multi-panel topology in the primary metadata sidecar. The
 % established shared-X selection uses a separate synthetic X-only geometry.
+  sf=[];[folder,name,extension]=fileparts(target);
+  sidecar=fullfile(folder,'.gxtxt_plotmeta',[name '.xrange.ini']);
+  if(exist(sidecar,'file')==2),unlink(sidecar);endif
   try
-    sf=figure('visible','off');sa=axes('parent',sf);set(sa,'tag','gxtxt_primary_axis','box','on');
+    frame=findall(ancestor(ax,'figure'),'type','axes','tag','gxtxt_shared_x_selection_frame');
+    if(numel(frame)!=1),error('Shared-X selection extent is unavailable');endif
+    extent=get(frame,'position');
+    sf=figure('visible','off');sa=axes('parent',sf);
+    set(sa,'tag','gxtxt_primary_axis','box','on','units','normalized','position',extent);
+    % Only X is a calibrated scientific coordinate on this synthetic surface.
+    % Its vertical interaction span is the original complete panel union.
+    setappdata(sa,'gxtxt_shared_x_selection_extent',extent);
     set(sa,'xlim',get(ax,'xlim'),'xscale',get(ax,'xscale'),'xdir',get(ax,'xdir'),'ylim',[0 1]);
     gxtxt_plot_set_axis_metadata(sa,'x',P.x_name,P.x_meta.unit,xdu,xfactor,0);
     [d,n,e]=fileparts(target);
-    gxtxt_plot_write_metadata(sf,fullfile(d,[n '.xrange' e]),target);close(sf);
+    device='png';if(isfield(raster_options,'device')),device=raster_options.device;endif
+    gxtxt_plot_write_metadata(sf,fullfile(d,[n '.xrange' e]),target,device);close(sf);
   catch err
-    try close(sf);catch;end_try_catch
+    if(!isempty(sf)&&ishandle(sf)),try close(sf);catch;end_try_catch;endif
+    if(exist(sidecar,'file')==2),unlink(sidecar);endif
     warning('plot.dataset: shared-X Region Selection metadata was not written: %s',err.message);
   end_try_catch
 endfunction
@@ -1131,7 +1286,11 @@ function h=draw_trace(ax,x,y,kind,st)
   ls=line_style_value(st.line_style);mk=marker_value(st.marker);
   if(strcmp(kind,'scatter')),ls='none';if(strcmp(mk,'none')),mk='o';endif;elseif(strcmp(kind,'line_marker')),if(strcmp(mk,'none')),mk='o';endif;elseif(strcmp(kind,'errorbar')),ls='none';if(strcmp(mk,'none')),mk='o';endif;endif
   h=plot(ax,x,y,'linestyle',ls,'marker',mk,'markersize',st.marker_size,'linewidth',st.line_width,'color',st.color);
+  line_opacity(h,st.opacity);
   try if(strcmpi(st.marker_fill,'full')&&!strcmp(mk,'none')),set(h,'markerfacecolor',st.color);elseif(strcmpi(st.marker_fill,'none')&&!strcmp(mk,'none')),set(h,'markerfacecolor','none');endif;catch;end_try_catch
+endfunction
+function line_opacity(handles,opacity)
+  if(opacity<1),for handle=handles(:)',setappdata(handle,'gxtxt_line_opacity',opacity);endfor;endif
 endfunction
 function h=draw_bar(ax,x,y,pres,st,S,idx,ord,target_x,target_y,level)
   % Numeric baselines are source-Y quantities; auto is display zero. Keep
@@ -1160,6 +1319,7 @@ function h=draw_bar(ax,x,y,pres,st,S,idx,ord,target_x,target_y,level)
       % the exact Dataset-bound interval geometry.
       xx=[lo(bi) lo(bi) hi(bi) hi(bi) lo(bi)];yy=[baseline y(bi) y(bi) baseline baseline];
       hb=plot(ax,xx,yy,'-','color',st.color,'linewidth',max(0.5,st.line_width));
+      line_opacity(hb,st.opacity);
       setappdata(hb,'pd_bar_baseline',state);
       if(isempty(h)),h=hb;else h(end+1)=hb;endif %#ok<AGROW>
     endfor
@@ -1260,8 +1420,8 @@ function [v,m]=aux_data(S,id,idx,ord)
 endfunction
 function draw_error_whiskers(ax,x,y,xlo,xhi,ylo,yhi,st)
   lw=max(0.5,0.8*st.line_width);c=st.color;
-  if(!isempty(ylo)),n=numel(x);xx=reshape([x(:)';x(:)';nan(1,n)],[],1);yy=reshape([ylo(:)';yhi(:)';nan(1,n)],[],1);h=plot(ax,xx,yy,'-','color',c,'linewidth',lw);try set(h,'handlevisibility','off');catch;end_try_catch;endif
-  if(!isempty(xlo)),n=numel(y);xx=reshape([xlo(:)';xhi(:)';nan(1,n)],[],1);yy=reshape([y(:)';y(:)';nan(1,n)],[],1);h=plot(ax,xx,yy,'-','color',c,'linewidth',lw);try set(h,'handlevisibility','off');catch;end_try_catch;endif
+  if(!isempty(ylo)),n=numel(x);xx=reshape([x(:)';x(:)';nan(1,n)],[],1);yy=reshape([ylo(:)';yhi(:)';nan(1,n)],[],1);h=plot(ax,xx,yy,'-','color',c,'linewidth',lw);line_opacity(h,st.opacity);try set(h,'handlevisibility','off');catch;end_try_catch;endif
+  if(!isempty(xlo)),n=numel(y);xx=reshape([xlo(:)';xhi(:)';nan(1,n)],[],1);yy=reshape([y(:)';y(:)';nan(1,n)],[],1);h=plot(ax,xx,yy,'-','color',c,'linewidth',lw);line_opacity(h,st.opacity);try set(h,'handlevisibility','off');catch;end_try_catch;endif
 endfunction
 
 function [xs,ys]=step_xy(x,y,mode)
@@ -1323,7 +1483,18 @@ function apply_axis_one(ax,a,which,core_declared)
 endfunction
 function apply_log_x_grid(ax,a,which)
 % PlotSpec owns the major X step for both scales and log subdivisions.
-  if(!strcmp(which,'x')),return;endif
+  if(!strcmp(which,'x'))
+    % The original Y owners expose the same positive major-step control.
+    step=NaN;if(isfield(a,'major_step')),step=str2double(a.major_step);endif
+    if(!isfinite(step)||step<=0),return;endif
+    lim=get(ax,[which 'lim']);logarithmic=strcmp(get(ax,[which 'scale']),'log');
+    if(logarithmic),lim=log10(lim);endif
+    first=ceil((lim(1)-step*1e-10)/step);last=floor((lim(2)+step*1e-10)/step);
+    if(!all(isfinite([first last]))||last-first>1000),error('Requested major tick spacing exceeds bounded display capacity');endif
+    ticks=(first:last)*step;if(logarithmic),ticks=10.^ticks;endif
+    if(!isempty(ticks)),set(ax,[which 'tick'],ticks);endif
+    return;
+  endif
   % Explicit saved tick positions and labels remain authoritative over a step.
   custom=isfield(a,'tick_positions')&&isfield(a,'tick_labels');
   if(custom),apply_axis_ticks(ax,a,which);endif
@@ -1417,18 +1588,21 @@ endfunction
 
 function options=png_options(fig,V,cfg)
   options=struct();
-  if(strcmpi(graphics_toolkit(fig),'gnuplot')&&isfield(V.axes.x,'tick_labels')&&any(double(V.axes.x.tick_labels)>127))
+  if(gxtxt_plot_has_line_opacity(fig)||(strcmpi(graphics_toolkit(fig),'gnuplot')&&isfield(V.axes.x,'tick_labels')&&any(double(V.axes.x.tick_labels)>127)))
     options=struct('device','pngcairo','python_command',gxtxt_ini_get(cfg,'runtime.python_cmd','python3'));
   endif
 endfunction
 
-function pd_print_extra(fig,png_path,V)
+function pd_print_extra(fig,png_path,V,cfg)
   if(!isfield(V,'output_extra_format')),return;endif
   fmt=lower(strtrim(V.output_extra_format));if(isempty(fmt)||strcmp(fmt,'none')),return;endif
   [folder,base,~]=fileparts(png_path);target=fullfile(folder,[base '.' fmt]);
+  python=gxtxt_ini_get(cfg,'runtime.python_cmd','python3');
   switch fmt
-    case 'svg',print(fig,target,'-dsvg');
-    case 'pdf',print(fig,target,'-dpdf','-color');
+    case 'svg'
+      if(gxtxt_plot_has_line_opacity(fig)),gxtxt_plot_print_line_opacity(fig,target,'svg',python);else gxtxt_plot_print(fig,target,'-dsvg');endif
+    case 'pdf'
+      if(gxtxt_plot_has_line_opacity(fig)),gxtxt_plot_print_line_opacity(fig,target,'pdfcairo',python);else gxtxt_plot_print(fig,target,'-dpdf','-color');endif
     otherwise,error('plot.dataset: unsupported extra graph format %s',fmt);
   endswitch
 endfunction

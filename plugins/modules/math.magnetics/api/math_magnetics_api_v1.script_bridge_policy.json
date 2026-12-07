@@ -1,0 +1,369 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "MAGNETICS_API_v1",
+      "api_version": 1,
+      "provider_id": "math.magnetics",
+      "operation": "apiInfo",
+      "source_surface_id": "c4f9c09a76990d8309e9535ef6a16ae5854f481f19ded8f99c6000a8593d0124",
+      "owner_symbol": "::GX::MagneticsAPIv1::apiInfo",
+      "source": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 9,
+        "end_line": 11,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3",
+        "body_sha256": "a95521420a00a3ffafcc07acbe6e6695243e948911c9695d904db5283fbb373e",
+        "signature": ""
+      },
+      "body_sha256": "a95521420a00a3ffafcc07acbe6e6695243e948911c9695d904db5283fbb373e",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original math.magnetics owner reads its fixed installed descriptor/version and capabilities without caller-selected paths or numerical execution. The api_info adapter calls that literal original owner and preserves every field, original capability order and provider-version lexeme, typing only the declared API version. Shared registry describe metadata is a distinct contract, not a substitute for this source result. No GUI, Document mutation, callback or new scientific implementation is involved.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 51,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3"
+      },
+      "guarded_public_alternative": {
+        "api_id": "MAGNETICS_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.magnetics",
+        "operation": "api_info",
+        "binding_source": {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "invoke",
+          "function_sha256": "4ccd5945f1101f509b14359fc058b0804f62955c0eaa50d248c8232dbf3e66fa"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.magnetics/module.ini",
+          "sha256": "3bdbd75bf5c0f88c274a26aa4e76bbc6e06d7ce38b93864ce5a20777ca4c1561"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/operations_v1.tsv",
+          "sha256": "7db6aebe128854560a86903109e1c67aafd7172d7b9eda823b4ff7d20ec81c82"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "_owner_profile",
+          "function_sha256": "d00afbbf50966a22093d4dfd46d7e6a5aa159fddbbabb054d8769ae3956a71cd"
+        }
+      ],
+      "complete_logical_result_profile": true
+    },
+    {
+      "api_id": "MAGNETICS_API_v1",
+      "api_version": 1,
+      "provider_id": "math.magnetics",
+      "operation": "call",
+      "source_surface_id": "f403db09df545c3d6a2ce2a97596df4facae796721f178f9c56444ad3fe6fafc",
+      "owner_symbol": "::GX::MagneticsAPIv1::call",
+      "source": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 39,
+        "end_line": 45,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3",
+        "body_sha256": "7b143ead9a971867e0f12204a8213e5df51159f91c48927930da89588eafcdf8",
+        "signature": "family action a b c {options {kind struct fields {}}}"
+      },
+      "body_sha256": "7b143ead9a971867e0f12204a8213e5df51159f91c48927930da89588eafcdf8",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original public call accepts family,action,a,b,c and optional typed options, checks the concatenated ID against its own source list and invokes unchanged ScientificTransportv1 and the original fixed module kernel. The new call profile forwards the exact signature; omitted options reach the original Tcl default. It uses the original resultTypes and unchanged existing result codec, preserving complete current result fields, binary64 real/complex components, shapes and unit strings in the original bounded transport profile. Existing per-family/action routes remain compatible qualified specializations; Signal bulk execution remains its separate original route. No new estimator, arbitrary Tcl prefix, scientific whitelist, local-only restriction or native-buffer/uint64 extension is introduced. Typed result representation is not a promise of raw Tcl lexical/state-interface equivalence.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 53,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3"
+      },
+      "guarded_public_alternative": {
+        "api_id": "MAGNETICS_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.magnetics",
+        "operation": "call",
+        "binding_source": {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "invoke",
+          "function_sha256": "4ccd5945f1101f509b14359fc058b0804f62955c0eaa50d248c8232dbf3e66fa"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.magnetics/module.ini",
+          "sha256": "3bdbd75bf5c0f88c274a26aa4e76bbc6e06d7ce38b93864ce5a20777ca4c1561"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/operations_v1.tsv",
+          "sha256": "7db6aebe128854560a86903109e1c67aafd7172d7b9eda823b4ff7d20ec81c82"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "_owner_profile",
+          "function_sha256": "d00afbbf50966a22093d4dfd46d7e6a5aa159fddbbabb054d8769ae3956a71cd"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 44,
+          "end_line": 70,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "_adapt",
+          "function_sha256": "dffd46c085640b0be0c889b1e2c012343185a2fec87299b06e8d28e2dcd59549"
+        },
+        {
+          "path": "core/tcl/scientific_provider_transport_v1.tcl",
+          "line": 201,
+          "end_line": 234,
+          "sha256": "8684319af068aa8e50a3b5feaafa2fb9b104881604519671cb37c58ca66beadf",
+          "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+          "signature": "moduleId function family action a b c options",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/scientific_provider_transport_v1.tcl",
+            "line": 197,
+            "end_line": 224,
+            "sha256": "8684319af068aa8e50a3b5feaafa2fb9b104881604519671cb37c58ca66beadf",
+            "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+            "signature": "moduleId function family action a b c options",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/scientific_provider_transport_v1.tcl",
+              "line": 196,
+              "end_line": 214,
+              "sha256": "0237dc1cbb0cc97644d19b0acbbe22b2f2f324ca17661239f4b535ecd2fb890a",
+              "body_sha256": "f9d0112526d0f08899a35cea0a286a5d9c5db03775aebb3bb0c812a91bfc1ea3",
+              "signature": "moduleId function family action a b c options"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "complete_logical_result_profile": true,
+      "numerical_scope": "Original bounded binary64 ScientificTransportv1 profile; existing family/bulk typed-buffer contracts remain separate and unchanged"
+    },
+    {
+      "api_id": "MAGNETICS_API_v1",
+      "api_version": 1,
+      "provider_id": "math.magnetics",
+      "operation": "listOperations",
+      "source_surface_id": "af211631ac495af1967eb76ba18d94f9bdb960149e104b0a3f44f4bc5fc13513",
+      "owner_symbol": "::GX::MagneticsAPIv1::listOperations",
+      "source": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 12,
+        "end_line": 17,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3",
+        "body_sha256": "934df412dba2f770fbf958d965d23555d64e30269702708c963546f173dbaa66",
+        "signature": ""
+      },
+      "body_sha256": "934df412dba2f770fbf958d965d23555d64e30269702708c963546f173dbaa66",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner reads its fixed module operations TSV and preserves order and exact membership. list_operations calls it literally; it does not return or regenerate Script Bridge registration keys. Signal original membership appends only statistical_contract, while operation_schema, validate_operation and new adapter profiles remain separate registered names. Unknown arguments refuse; installed path/descriptor authority stays with the original module. No calculation or host GUI lifetime is required.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 55,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3"
+      },
+      "guarded_public_alternative": {
+        "api_id": "MAGNETICS_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.magnetics",
+        "operation": "list_operations",
+        "binding_source": {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "invoke",
+          "function_sha256": "4ccd5945f1101f509b14359fc058b0804f62955c0eaa50d248c8232dbf3e66fa"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.magnetics/module.ini",
+          "sha256": "3bdbd75bf5c0f88c274a26aa4e76bbc6e06d7ce38b93864ce5a20777ca4c1561"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/operations_v1.tsv",
+          "sha256": "7db6aebe128854560a86903109e1c67aafd7172d7b9eda823b4ff7d20ec81c82"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "_owner_profile",
+          "function_sha256": "d00afbbf50966a22093d4dfd46d7e6a5aa159fddbbabb054d8769ae3956a71cd"
+        }
+      ],
+      "complete_logical_result_profile": true
+    },
+    {
+      "api_id": "MAGNETICS_API_v1",
+      "api_version": 1,
+      "provider_id": "math.magnetics",
+      "operation": "operationMetadata",
+      "source_surface_id": "19eb89a3d8382fc93303e4db08660c21b81b05f5c6f0d7c4a106407699adacda",
+      "owner_symbol": "::GX::MagneticsAPIv1::operationMetadata",
+      "source": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 18,
+        "end_line": 23,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3",
+        "body_sha256": "939032257c0428f958ee0dc6356f3a6b6807476597310dcdbcb763583dd2f67c",
+        "signature": "id"
+      },
+      "body_sha256": "939032257c0428f958ee0dc6356f3a6b6807476597310dcdbcb763583dd2f67c",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The original owner admits an actual operation ID against its fixed TSV, merges its original family/help metadata, and for Signal includes the original complete operationSchema result. operation_metadata preserves every original field, ordered argument descriptors/result fields, exact unit/default/bound lexemes and keyed full Signal schema including ui_field and final_scientific_checks. Unknown IDs retain the original owner error. This is installed data discovery, with no provider-command execution, caller file path or scientific algorithm copy.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.magnetics/api/math_magnetics_api_v1.tcl",
+        "line": 57,
+        "sha256": "b182a61e28a517825da805ad734ee192219d5bcde823c21fddea3ed15b6b54f3"
+      },
+      "guarded_public_alternative": {
+        "api_id": "MAGNETICS_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.magnetics",
+        "operation": "operation_metadata",
+        "binding_source": {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 107,
+          "end_line": 120,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "invoke",
+          "function_sha256": "4ccd5945f1101f509b14359fc058b0804f62955c0eaa50d248c8232dbf3e66fa"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.magnetics/module.ini",
+          "sha256": "3bdbd75bf5c0f88c274a26aa4e76bbc6e06d7ce38b93864ce5a20777ca4c1561"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/operations_v1.tsv",
+          "sha256": "7db6aebe128854560a86903109e1c67aafd7172d7b9eda823b4ff7d20ec81c82"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/script_bridge_binding.py",
+          "line": 88,
+          "end_line": 105,
+          "sha256": "3e08270f92c45a558ab7700ec22e8c0d6abdf159b1d81d464feee3b677ba09a0",
+          "symbol": "_owner_profile",
+          "function_sha256": "d00afbbf50966a22093d4dfd46d7e6a5aa159fddbbabb054d8769ae3956a71cd"
+        },
+        {
+          "path": "plugins/modules/math.magnetics/api/family_contracts_v1.tsv",
+          "sha256": "566ef23096b6d8eb0d2ae8466462a1bbdb44058fc63c5eaa944a00304a8219ab"
+        }
+      ],
+      "complete_logical_result_profile": true
+    }
+  ],
+  "scope": "Exact Scientific18 source identities only; no family-wide exemption",
+  "independent_C_signoff": false
+}

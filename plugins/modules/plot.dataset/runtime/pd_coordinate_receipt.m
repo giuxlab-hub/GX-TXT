@@ -12,7 +12,13 @@ function pd_coordinate_receipt(outdir,M,enabled)
     if(!isfield(M,field)),continue;endif
     P=M.(field);metas={};
     if(strcmp(field,'plot3d'))
-      for key={'x_meta','y_meta','z_meta','color_meta','family_meta'},metas{end+1}=P.(key{1});endfor
+      if(isfield(P,'series_axes'))
+        for k=1:numel(P.series_axes)
+          a=P.series_axes(k);metas=[metas {a.x_meta,a.y_meta,a.z_meta}];
+        endfor
+      else
+        for key={'x_meta','y_meta','z_meta','color_meta','family_meta'},metas{end+1}=P.(key{1});endfor
+      endif
     else
       for k=1:numel(P.series),metas=[metas {P.series(k).x_meta,P.series(k).meta}];endfor
     endif

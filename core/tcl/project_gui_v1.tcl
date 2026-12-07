@@ -90,22 +90,45 @@ proc ::GX::projectOrganizationGuiCut {{node {}}} {
     if {$node eq {}} {set node [lindex [$tree selection] 0]}
     if {[catch {set capture [projectOrganizationCapture $node]} err]} {projectOrganizationGuiStatus $err;return 0}
     set ::GX::ui(projectOrganizationClipboard) $capture
-    projectOrganizationGuiStatus "Move ‘[$tree item $node -text]’: select a destination and Paste, or drag to it."
+    set destination [expr {[dict get $capture kind] eq {project} ? {a Project group} : {a Project or Session group}}]
+    projectOrganizationGuiStatus "Move ‘[$tree item $node -text]’: select $destination and choose Paste."
     return 1
+}
+proc ::GX::projectOrganizationGuiTargetValid {capture target} {
+    if {[dict get $capture kind] eq {project}} {
+        return [expr {$target eq {pn:} || ([string match pn:* $target] &&
+            [dict exists [projectNamespaceList] [string range $target 3 end]])}]
+    }
+    if {![dict exists $::GX::ui(projectOrganizationRows) $target]} {return 0}
+    set kind [dict get $::GX::ui(projectOrganizationRows) $target kind]
+    return [expr {$kind in {project session_namespace}}]
 }
 proc ::GX::projectOrganizationGuiPaste {{target {}}} {
     if {![info exists ::GX::ui(projectOrganizationClipboard)]} {projectOrganizationGuiStatus {Cut a Project or Experiment first.};return 0}
     set tree .top.nb.projects.body.left.tree
     if {$target eq {}} {set target [lindex [$tree selection] 0]}
     set capture $::GX::ui(projectOrganizationClipboard)
+    if {![projectOrganizationGuiTargetValid $capture $target]} {
+        set destination [expr {[dict get $capture kind] eq {project} ? {a row with Kind “Project group”} : {a Project or Session group}}]
+        projectOrganizationGuiStatus "Choose $destination as the destination. The source is still cut."
+        return 0
+    }
     # Consume before commit; a duplicate release/paste cannot repeat a mutation.
     unset ::GX::ui(projectOrganizationClipboard)
-    if {[catch {projectOrganizationMove $capture $target} err]} {projectLoadRegistry;projectOrganizationGuiRefresh;projectOrganizationGuiStatus "Move refused: $err";return 0}
+    if {[catch {projectOrganizationMove $capture $target} err]} {
+        set ::GX::ui(projectOrganizationClipboard) $capture
+        projectOrganizationGuiRefresh
+        projectOrganizationGuiStatus "Move refused: $err"
+        return 0
+    }
     projectGuiRefresh
     set source [dict get $capture node]
     if {[$tree exists $source]} {$tree selection set $source;$tree focus $source;$tree see $source}
     projectOrganizationGuiStatus {Organization updated. Session directories and scientific data are preserved.}
     return 1
+}
+proc ::GX::projectOrganizationGuiMoveProject {node target} {
+    if {[projectOrganizationGuiCut $node]} {projectOrganizationGuiPaste $target}
 }
 proc ::GX::projectOrganizationGuiPress {x y} {
     set tree .top.nb.projects.body.left.tree;set node [$tree identify row $x $y]
@@ -117,15 +140,13 @@ proc ::GX::projectOrganizationGuiMotion {x y} {
     set tree .top.nb.projects.body.left.tree
     lassign $::GX::ui(projectOrganizationPress) px py source
     if {!$::GX::ui(projectOrganizationDragging)} {
-        if {abs($x-$px)+abs($y-$py)<8} return
+        if {$source eq {} || abs($x-$px)+abs($y-$py)<8} return
         if {![projectOrganizationGuiCut $source]} return
         set ::GX::ui(projectOrganizationDragging) 1
     }
-    set target [$tree identify row $x $y];set valid 0
+    set target [expr {$x >= 0 && $x < [winfo width $tree] ? [$tree identify row $x $y] : {}}]
     if {$target ne {} && [dict exists $::GX::ui(projectOrganizationRows) $target]} {
-        set kind [dict get $::GX::ui(projectOrganizationRows) $target kind]
-        set sourceKind [dict get $::GX::ui(projectOrganizationClipboard) kind]
-        set valid [expr {($sourceKind eq {project} && $kind eq {project_namespace}) || ($sourceKind eq {experiment} && $kind in {project session_namespace})}]
+        set valid [projectOrganizationGuiTargetValid $::GX::ui(projectOrganizationClipboard) $target]
         if {[info exists ::GX::ui(projectOrganizationTarget)] && $::GX::ui(projectOrganizationTarget) ne $target} {catch {$tree item $::GX::ui(projectOrganizationTarget) -tags {}}}
         $tree item $target -tags [expr {$valid ? {drop_valid} : {drop_invalid}}]
         if {![info exists ::GX::ui(projectOrganizationTarget)] || $::GX::ui(projectOrganizationTarget) ne $target} {
@@ -142,9 +163,17 @@ proc ::GX::projectOrganizationGuiMotion {x y} {
 }
 proc ::GX::projectOrganizationGuiExpand {node} {set t .top.nb.projects.body.left.tree;if {[winfo exists $t] && [$t exists $node]} {$t item $node -open 1}}
 proc ::GX::projectOrganizationGuiRelease {x y} {
-    if {![info exists ::GX::ui(projectOrganizationDragging)] || !$::GX::ui(projectOrganizationDragging)} return
-    set tree .top.nb.projects.body.left.tree;set target [$tree identify row $x $y]
+    if {![info exists ::GX::ui(projectOrganizationDragging)] || !$::GX::ui(projectOrganizationDragging)} {
+        unset -nocomplain ::GX::ui(projectOrganizationPress)
+        return
+    }
+    set tree .top.nb.projects.body.left.tree
+    set target [expr {$x >= 0 && $x < [winfo width $tree] ? [$tree identify row $x $y] : {}}]
     projectOrganizationGuiCancel 0
+    if {$target eq {}} {
+        projectOrganizationGuiStatus {Choose a destination row and Paste. The source is still cut.}
+        return
+    }
     projectOrganizationGuiPaste $target
 }
 proc ::GX::projectOrganizationGuiCancel {{clipboard 1}} {
@@ -220,12 +249,46 @@ proc ::GX::projectOrganizationGuiBuild {} {
     bind $tree <<TreeviewClose>> ::GX::projectOrganizationGuiRemember
     $tree configure -yscrollcommand [list ::GX::projectOrganizationGuiScrolled $f.sy]
     menu $f.context -tearoff 0
-    foreach {label command} {Cut ::GX::projectOrganizationGuiCut {Paste here} ::GX::projectOrganizationGuiPaste Open ::GX::projectOrganizationGuiOpen Cancel ::GX::projectOrganizationGuiCancel} {$f.context add command -label $label -command $command}
-    bind $tree <Button-3> [list ::GX::uiMenuPopup $f.context %X %Y]
-    $f.context add command -label {Identity / breadcrumb} -command ::GX::projectOrganizationGuiIdentity
+    menu $f.context.projectGroups -tearoff 0
+    bind $tree <Button-3> [list ::GX::projectOrganizationGuiContext $tree $f.context %x %y %X %Y]
     bind $f.organizationStatus <Configure> [list ::GX::projectOrganizationGuiStatusWidth %w]
     after idle [list ::GX::projectOrganizationGuiRestore $remembered]
 }
+proc ::GX::projectOrganizationGuiContext {tree menu x y screenX screenY} {
+    # Bind Session commands to the row under the pointer, including after filtering.
+    set node [$tree identify row $x $y]
+    if {$node eq {}} return
+    $tree selection set $node
+    $tree focus $node
+    $menu delete 0 end
+    foreach {label command} [list Cut [list ::GX::projectOrganizationGuiCut $node] {Paste here} [list ::GX::projectOrganizationGuiPaste $node] Open ::GX::projectOrganizationGuiOpen Cancel ::GX::projectOrganizationGuiCancel] {
+        $menu add command -label $label -command $command
+    }
+    $menu add command -label {Identity / breadcrumb} -command ::GX::projectOrganizationGuiIdentity
+    if {[dict exists $::GX::ui(projectOrganizationRows) $node]} {
+        set row [dict get $::GX::ui(projectOrganizationRows) $node]
+        set kind [dict get $row kind]
+        if {$kind eq {project} && $node ne [projectDefaultId]} {
+            # Use explicit group IDs so Projects and groups can share a name.
+            set groups $menu.projectGroups
+            $groups delete 0 end
+            set destinations [list [list {Ungrouped Projects} pn:]]
+            dict for {id name} [projectNamespaceList] {lappend destinations [list $name pn:$id]}
+            foreach destination [lsort -dictionary -index 0 $destinations] {
+                lassign $destination name target
+                $groups add command -label $name -command [list ::GX::projectOrganizationGuiMoveProject $node $target]
+            }
+            $menu add cascade -label {Move to Project Group} -menu $groups
+        } elseif {$kind eq {experiment}} {
+            set eid [dict get $row id]
+            $menu add separator
+            $menu add command -label {Update Session from ZIP…} -command [list ::GX::projectGuiRowAction $eid update]
+            $menu add command -label {Delete Session…} -command [list ::GX::projectGuiRowAction $eid delete]
+        }
+    }
+    uiMenuPopup $menu $screenX $screenY
+}
+
 proc ::GX::projectOrganizationGuiStateValidate {value} {
     if {[catch {dict size $value}] || [lsort [dict keys $value]] ne [lsort {selected opened y query}] || [llength [dict get $value opened]]>10000 || [string length [dict get $value query]]>500} {error {Invalid Project navigator preferences.}}
     set y [dict get $value y];if {![string is double -strict $y] || $y<0 || $y>1} {error {Invalid Project scroll preference.}}
@@ -270,7 +333,7 @@ proc ::GX::projectOrganizationGuiSelection {} {
     set row [dict get $::GX::ui(projectOrganizationRows) $node];set path {};set p $node
     while {$p ne {}} {set item [dict get $::GX::ui(projectOrganizationRows) $p];set path [linsert $path 0 [dict get $item name]];set p [dict get $item parent]}
     if {[dict get $row kind] in {project_namespace session_namespace}} {set ::GX::ui(projectOrganizationName) [dict get $row name]}
-    projectOrganizationGuiStatus [join $path { › }]
+    if {![info exists ::GX::ui(projectOrganizationClipboard)]} {projectOrganizationGuiStatus [join $path { › }]}
     if {[dict get $row kind] eq {experiment}} {
         set ::GX::projectGuiExperiment [dict get $row id]
         projectGuiOrganizationSummary [dict get $row id]

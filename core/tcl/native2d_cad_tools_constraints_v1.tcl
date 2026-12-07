@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: native2d_cad_tools_constraints_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared advanced relationship/dimension GUI controllers. Native2D C owns all
 # references, inference, solving and projected primitives; consumers own science.

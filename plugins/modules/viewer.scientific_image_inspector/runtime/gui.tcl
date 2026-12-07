@@ -532,19 +532,33 @@ proc ::GX::SII::checkSession {} {
 }
 proc ::GX::SII::loadSource {} {
     variable ui
-    if {[info exists ui(pending)] && $ui(pending)} {set ui(status) {Accept or discard pending adjustment first.};return}
-    if {$ui(sourceId) eq ""} return
-    if {[historyAttached]} {
-        set requested $ui(sourceId)
-        set ui(sourceId) [dict get $ui(info) id]
-        try {historySaveExplicit;historyDetach 0} finally {set ui(sourceId) $requested}
-    }
-    if {[catch {
+    set requested $ui(sourceId)
+    set attached [historyAttached]
+    # The Tk selection changes before this callback. Keep the active identity
+    # paired with its image until the requested source has passed inspection.
+    if {$attached} {set ui(sourceId) [dict get $ui(info) id]}
+    if {$ui(pending)} {set ui(status) {Accept or discard pending adjustment first.};return}
+    if {$requested eq "" || ($attached && $requested eq $ui(sourceId))} return
+    set composing [expr {$attached && [hasFigureComposition]}]
+    if {$attached && [historyReadOnly]} return
+    try {
         checkSession
-        set ui(info) [inspect $ui(sourceId)]
+        set next [inspect $requested]
+        if {$attached} {
+            if {$composing} {
+                if {![::GX::scientificHistoryViewerPrepareEdit $ui(window)]} return
+                if {$ui(figurePreviewActive)} {set ui(figureAnnotations) $ui(annotations)}
+            } else {
+                historySaveExplicit
+                historyDetach 0
+            }
+        }
+        set ui(info) $next
+        set ui(sourceId) $requested
+        set ui(figurePreviewActive) 0
         discardPreview
         unset -nocomplain ui(restoreSnapshot)
-        set ui(steps) {}; set ui(roi) {}; set ui(scope) all; set ui(documentId) ""
+        set ui(steps) {}; set ui(roi) {}; set ui(scope) all
         set ui(roiLabel) {ROI: none (whole image)}
         lodReset
         foreach k {preview-original preview-processed scaled-original scaled-processed photo-original photo-processed processedInfo} {unset -nocomplain ui($k)}
@@ -553,14 +567,14 @@ proc ::GX::SII::loadSource {} {
         set ui(workingFile) $ui(originalFile)
         set ui(workingInfo) $ui(info)
         set ui(processedFile) $ui(originalFile)
-        # Source changes create a fresh draft; persisted Workspaces open explicitly
-        # by Workspace ID. Never auto-select another editing history by Dataset.
-        set ui(panels) {};set ui(annotations) {}
+        set ui(annotations) {};set ui(imageAnnotations) {}
         set ui(annotationActiveId) {};set ui(selectedAnnotationIds) {}
         set ui(selectionMode) object;set ui(editDomain) image
-        set ui(imageAnnotations) {};set ui(figureAnnotations) {}
-        set ui(workspaceName) "";set ui(workspaceDraft) 1
-        set ui(sidebarTabs) [sidebarConfiguredTabs];set ui(sidebarTemporary) {};sidebarRefresh
+        if {!$composing} {
+            set ui(panels) {};set ui(figureAnnotations) {}
+            set ui(documentId) "";set ui(workspaceName) "";set ui(workspaceDraft) 1
+            set ui(sidebarTabs) [sidebarConfiguredTabs];set ui(sidebarTemporary) {};sidebarRefresh
+        }
         if {[llength [info commands ::GX::sessionWorkspaceViewerTitlesRefresh]]} {
             ::GX::sessionWorkspaceViewerTitlesRefresh
         }
@@ -569,13 +583,19 @@ proc ::GX::SII::loadSource {} {
         refreshSteps
         refreshPanels;refreshAnnotations
         annotationMode 0
-        historyStripReset
+        if {$composing} {
+            # Image Undo belongs to the working raster. Full source-qualified
+            # checkpoints and the independent Figure channel remain attached.
+            set ui(historyUpdating) 1
+            try {historyResetDomain image} finally {set ui(historyUpdating) 0}
+            historyObserve
+        } else {historyStripReset}
         if {[dict get $ui(info) pixel_count] > 25000000} {
             set ui(status) {Large source detected. Metadata loaded without raster decode. Click Generate preview to decode on demand.}
         } else {
             renderImages
         }
-    } err]} {guiError $err}
+    } on error {err options} {guiError $err}
 }
 proc ::GX::SII::formatReport {info} {
     set lines [list {Scientific Image Inspector — Technical image report} "Generated: [clock format [clock seconds] -gmt 1 -format {%Y-%m-%dT%H:%M:%SZ}]" "Source Dataset: [dict get $info id]" "Source SHA-256: [dict get $info sha256]" "Format: [dict get $info format] (ImageMagick: [get $info im_bytes {unavailable}])" "MIME: [get $info media_type {unavailable}]" "Original bytes: [dict get $info size_bytes]" "Dimensions: [dict get $info width] × [dict get $info height]" "Pixels: [dict get $info pixel_count]" "Aspect ratio: [format %.8g [expr {double([dict get $info width])/[dict get $info height]}]]" "Channel layout: [get $info channels unavailable]" "Bit depth: [get $info depth unavailable]" "Colorspace: [get $info colorspace unavailable]" "Type: [get $info type unavailable]" "Orientation: [get $info orientation unavailable]" "Frame/page count: [get $info frame_count unavailable]" "Density: [get $info resolution_x unavailable] × [get $info resolution_y unavailable] [get $info density_units unavailable]" "ImageMagick: [get $info engine unavailable]" {} {Source metadata (GX-TXT Metadata API):}]
@@ -696,6 +716,7 @@ proc ::GX::SII::pendingUiRefresh {} {
     # Disable only actionable controls. Their internal values remain unchanged;
     # this is not a separate model or preferences authority.
     pendingSetChildren $w.layout.inspector.tabs $locked
+    annotationCoordinatesSync
     if {$locked} {
         set ui(status) {ADJUSTMENT PREVIEW — only zoom, pan, compare, Accept or Discard are available.}
     }
@@ -1055,11 +1076,8 @@ proc ::GX::SII::channelPreview {} {
     if {[catch {
         set chosen $ui(channel)
         if {$chosen eq "All"} {set chosen RGB}
-        set args {}
-        if {$chosen eq "Gray"} {set args {-colorspace Gray}}
-        if {$chosen ni {Gray RGB}} {set args [list -channel $chosen -separate]}
         set file [guiTemp .png]
-        run [list [magickPath] {*}[limits] [frame0 [analysisFile]] {*}$args             -thumbnail {1000x800>} -depth 8 PNG:$file] 35000
+        channelPreviewFile [analysisFile] $file $ui(channel)
         set w $ui(window).channelInspection
         catch {destroy $w}
         toplevel $w
@@ -1272,6 +1290,7 @@ proc ::GX::SII::workspaceOpen {context} {
     }
     # Preflight all external references before replacing the visible project.
     set steps [validateSteps [get $payload steps {}]]
+    figureVerifyPanels [get $payload panels {}]
     if {[historyAttached]} {historySaveExplicit}
     historyDetach 0
     set ui(historyLoading) 1

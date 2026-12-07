@@ -1,0 +1,28 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_cad_projection_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadProjectionAttach",
+      "owner_symbol": "::GX::native2DCadProjectionAttach",
+      "source": {
+        "path": "core/tcl/native2d_cad_projection_v1.tcl",
+        "line": 6,
+        "end_line": 9,
+        "sha256": "bad0baceea0e48d6b101743c01cb750fc0913bfd37b756204f7d5b4fbaff608d",
+        "body_sha256": "7359b4348def98cafee3885d3e2c4d903ef707372950f24e7edc4539fd5d56fc",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "7359b4348def98cafee3885d3e2c4d903ef707372950f24e7edc4539fd5d56fc",
+      "decision": "HOST_ONLY",
+      "reason": "Constructs the actual projection Adapter over a live CAD Canvas host and managed Native3D mapping object, detaches its existing sprite presenter, installs mapper/callback/controller options and changes host rendering mode. The constructor/cleanup manipulate the current Canvas and borrow camera/scene generation and widget leases. Pure numerical frame/projection queries and saved derived layers remain available through their existing owners.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    }
+  ]
+}

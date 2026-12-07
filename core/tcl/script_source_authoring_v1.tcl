@@ -44,7 +44,11 @@ proc ::GX::_scriptAuthoringCall {root request} {
         }
         lappend fields "[viewerDevelopmentJsonString $key]:$encoded"
     }
-    return [exec {*}[scriptProjectCommand authoring $root] << "\{[join $fields ,]\}"]
+    set payload "\{[join $fields ,]\}"
+    if {[dict get $request operation] in {read validate}} {
+        return [_scriptProjectRead authoring [list $root] $payload]
+    }
+    return [exec {*}[scriptProjectCommand authoring $root] << $payload]
 }
 proc ::GX::_scriptAuthoringRead {metadata {session {}}} {
     set pointer [_scriptAuthoringPointer $metadata]

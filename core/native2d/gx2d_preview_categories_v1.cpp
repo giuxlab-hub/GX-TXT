@@ -6,6 +6,7 @@
 #include <tcl.h>
 #include <cstdint>
 #include <limits>
+#include <list>
 #include <map>
 #include <memory>
 #include <stdexcept>
@@ -60,18 +61,24 @@ Tcl_WideInt integer(Tcl_Interp *ip, Tcl_Obj *value) {
         throw std::runtime_error(Tcl_GetStringResult(ip));
     return out;
 }
+struct CategoryCheck {
+    bool admitted;
+    std::list<std::string>::iterator lastUse;
+};
 struct Column {
     std::string id, dtype;
     std::vector<std::string> order;
     std::unordered_set<std::string> retained;
-    std::unordered_map<std::string, bool> checked;
-    std::size_t cacheBytes = 0;
+    std::unordered_map<std::string, CategoryCheck> checked;
+    std::list<std::string> recent;
     bool truncated = false;
 };
 struct Collector {
     std::vector<Column> columns;
     Tcl_WideInt valueBudget, retainedBytes;
     std::size_t cacheBytes = 0;
+    std::size_t maxCacheBytes = 8*1024*1024;
+    std::size_t maxCacheKeys = 4096;
     bool busy = false;
 };
 struct State {
@@ -86,11 +93,25 @@ struct Busy {
     ~Busy() { c.busy = false; }
     Collector &c;
 };
+std::size_t cacheCost(const std::string &key) {
+    // Includes both key copies and the map/list bookkeeping. Cache budgets
+    // are allocation estimates and do not affect retained scientific values.
+    return 2*key.size() + sizeof(CategoryCheck) + 2*sizeof(std::string) + 4*sizeof(void *);
+}
+std::size_t cacheLimit(Tcl_Interp *ip, Tcl_Obj *arg) {
+    const auto value=integer(ip,arg);
+    if(value<0 || static_cast<uint64_t>(value)>std::numeric_limits<std::size_t>::max())
+        throw std::runtime_error("Invalid category validation cache limit");
+    return static_cast<std::size_t>(value);
+}
 bool valid(Tcl_Interp *ip, Collector &collector, Column &column,
            Tcl_Obj *value, const std::string &lexical) {
     if (column.dtype == "string") return true;
     const auto found = column.checked.find(lexical);
-    if (found != column.checked.end()) return found->second;
+    if (found != column.checked.end()) {
+        column.recent.splice(column.recent.begin(),column.recent,found->second.lastUse);
+        return found->second.admitted;
+    }
     Object command(Tcl_NewStringObj("::GX::graphSeriesCanonicalMember", -1));
     Object dtype(text(column.dtype));
     Tcl_Obj *arguments[] = {command.get(), dtype.get(), value};
@@ -98,18 +119,31 @@ bool valid(Tcl_Interp *ip, Collector &collector, Column &column,
     // Equivalent to the old catch: admission only; the owner's canonicalized
     // return value must NEVER replace the original lexical category key.
     Tcl_ResetResult(ip);
-    // Ephemeral cache: <=128 candidate keys per column, <=512KiB key bytes
-    // across the collector, and no key longer than the retained-value bound.
-    // Evicted/uncached candidates may call the owner again; this is not a claim
-    // of one validation per source value over an unbounded dataset.
     if (lexical.size() <= 1024) {
-        if (column.checked.size() >= 128) {
-            collector.cacheBytes -= column.cacheBytes;
-            column.checked.clear(); column.cacheBytes = 0;
-        }
-        if (collector.cacheBytes + lexical.size() <= 524288) {
-            column.checked.emplace(lexical, admitted);
-            column.cacheBytes += lexical.size(); collector.cacheBytes += lexical.size();
+        const auto cost=cacheCost(lexical);
+        if (!collector.maxCacheBytes || cost<=collector.maxCacheBytes) {
+            // Evict old keys a few at a time. A new category never makes the
+            // entire working set cold, even at a tight per-column budget.
+            const auto full=[&] {
+                return (collector.maxCacheKeys && column.checked.size()>=collector.maxCacheKeys) ||
+                       (collector.maxCacheBytes && cost>collector.maxCacheBytes-collector.cacheBytes);
+            };
+            while (!column.recent.empty() && full()) {
+                const auto& expired=column.recent.back();
+                collector.cacheBytes-=cacheCost(expired);
+                column.checked.erase(expired);
+                column.recent.pop_back();
+            }
+            if (!full() && cost<=std::numeric_limits<std::size_t>::max()-collector.cacheBytes) {
+                column.recent.push_front(lexical);
+                try {
+                    column.checked.emplace(lexical,CategoryCheck{admitted,column.recent.begin()});
+                } catch (...) {
+                    column.recent.pop_front();
+                    throw;
+                }
+                collector.cacheBytes+=cost;
+            }
         }
     }
     return admitted;
@@ -173,15 +207,20 @@ int command(ClientData data, Tcl_Interp *ip, int argc, Tcl_Obj *const argv[]) {
         const auto operation = key(argv[1]);
         if (operation == "api_info" && argc == 2) {
             Object result(Tcl_NewDictObj()); put(ip, result.get(), "abi_version", Tcl_NewIntObj(1));
+            put(ip, result.get(), "cache_limits", Tcl_NewBooleanObj(1));
             put(ip, result.get(), "validator", Tcl_NewStringObj("graphSeriesCanonicalMember", -1));
             put(ip, result.get(), "active_collectors", Tcl_NewWideIntObj(static_cast<Tcl_WideInt>(state.instances.size())));
             Tcl_SetObjResult(ip, result.get()); return TCL_OK;
         }
-        if (operation == "begin" && argc == 5) {
+        if (operation == "begin" && (argc == 5 || argc == 7)) {
             const auto specifications = list(ip, argv[2]);
             if (specifications.size() > 32) throw std::runtime_error("Categorical schema exceeds the existing 32-variable discovery bound");
             auto collector = std::make_shared<Collector>();
             collector->valueBudget = integer(ip, argv[3]); collector->retainedBytes = integer(ip, argv[4]);
+            if (argc == 7) {
+                collector->maxCacheBytes = cacheLimit(ip,argv[5]);
+                collector->maxCacheKeys = cacheLimit(ip,argv[6]);
+            }
             if (collector->retainedBytes < 0 || collector->retainedBytes > 2097152)
                 throw std::runtime_error("Categorical initial byte accounting is outside the owning discovery budget");
             for (auto *specification : specifications) {

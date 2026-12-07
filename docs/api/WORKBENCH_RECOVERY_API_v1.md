@@ -1,8 +1,9 @@
 # Workbench Recovery API v1
 
 CORE host API `WORKBENCH_RECOVERY_API_v1`, provider `workbench_recovery`.
-Recovery lifecycle, filesystem journal access and modal choices are host-only;
-extension scripts consume scientific geometry APIs and return owned results.
+Raw legacy journal mutation/restoration and modal choices retain their original
+host lifecycle authority. The shared worker projection below exposes bounded
+read-only inspection and explicitly native-Workspace-only status/flush facets.
 
 `workbenchRecoveryBegin document_id` opens the recovery lifecycle.
 `workbenchRecoveryCheckpoint document_id ?receipt?` records a committed semantic
@@ -48,3 +49,40 @@ The shared Session Save hook marks existing valid Workbench journals clean.
 Workbench controllers checkpoint semantic geometry/Undo/Redo boundaries rather
 than pointer-movement events. Journals are recovery aids and do not replace the
 normal Session save workflow.
+
+
+## Shared bounded Script Bridge facets
+
+Provider `workbench_recovery` exposes `api_info()`, `inspect(expected)` and
+`native_lifecycle(expected, action)` for both Python and Octave. `expected` is
+exactly `{id, generation, revision}`, held from the current Document/Workspace
+owner. Admission checks the current Session and generation/revision before and
+after the original owner. These checks are observation guards, not a new
+transaction or journal CAS.
+
+`inspect` returns original factual scalar status/owner/revision/SHA fields and
+receipt count. Raw snapshot payloads, receipt contents and filesystem diagnostic
+text are not transported; corrupt status indicates diagnostics are available
+from the host. Inspection does not write the journal or scientific Document.
+
+`native_lifecycle` accepts only `begin`, `checkpoint`, `mark_saved`, `close` and
+only an actual native Workspace. Begin/checkpoint read original Store recovery
+status; mark_saved/close call original Store flush and then status. It calls the
+original native branch owners directly, so a replacement cannot dispatch into
+a legacy journal write. Flush durability is distinct from a user Session Save,
+legacy journal clean state or a GUI close. No native data/history engine changed.
+
+Raw legacy begin/checkpoint/mark_saved/close still select or advance saved/latest
+recovery snapshots and retention roots. Forget deletes recovery evidence without
+a held journal-generation contract; Resolve restores legacy payload through the
+original Document Update and host recovery lifetime. These raw operations are
+not registered as worker aliases. Native Workspace explicitly refuses obsolete
+Tcl snapshot restoration and uses its original committed Store/History owners.
+`api_info` declares these availability distinctions; safe native facets do not
+claim full raw/retired lifecycle equivalence.
+
+Author evidence covers actual dual-client metadata/status/flush/inspection and
+strict stale/foreign/argument refusals, including an actual native revision
+advance and unchanged legacy journals. Raw host restoration/disposal, provider
+actions, GUI/native SDK event lifetimes and final independent approval are not
+claimed by this focused campaign.

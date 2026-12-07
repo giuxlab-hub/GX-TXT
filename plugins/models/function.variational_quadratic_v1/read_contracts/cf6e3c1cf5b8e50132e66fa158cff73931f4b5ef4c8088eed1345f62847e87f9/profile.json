@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.ast-function-profile.v1",
+  "profile_id": "gxtxt.variational-quadratic.source.v1",
+  "version": "1.0.0",
+  "provider_id": "function.variational_quadratic_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "expression_ast",
+  "semantic_rule_id": "gxtxt.rule.variational-quadratic.v1",
+  "rule_source_sha256": "291f3ef13dbbc5757ea462bada1fbe3000486c0c60888c5f2944d5dbd7c4574a",
+  "backend_manifest": {
+    "path": "plugins/models/function.variational_quadratic_v1/backend.json",
+    "sha256": "a80ddd486e81c0f227dd31fca5929fc737c495f6912f06efd6448a16bfd5b404"
+  }
+}

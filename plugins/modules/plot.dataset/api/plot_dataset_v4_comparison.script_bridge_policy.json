@@ -1,0 +1,52 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_comparison.tcl",
+  "purpose": "Operation-specific source evidence; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "comparisonModel",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::comparisonModel",
+      "owner_signature": "ownerBinding comparisonRecord {options {}}",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_comparison.tcl",
+        "line": 18,
+        "end_line": 76,
+        "sha256": "0a27353fd6f956632fc0cef7e4c6bab69208952059319b217eb8f9a417d31bdc",
+        "body_sha256": "a6010013652dd3c9ff598e58e326fc4ae7010eaf51331179fb5c750ffd653ea6"
+      },
+      "decision": "HOST_ONLY",
+      "reason": "Exact raw comparisonModel requires the actual live Curve Workbench comparison owner: binding.window/incarnation/Session token, Document generation, enabled explicit pair/definition, retained st comparisonRecord/residual, current measurement/coordinate signature and live resource owners. Original comparisonDisplayValidate resolves and compares those actual process-local states before reading the numerical receipt; caller-crafted binding/record/arrays cannot substitute. The live committed Workbench receipt is distinct from independent canonical comparison services and pure numerical helpers, which are not excluded by this constraint.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_comparison.tcl",
+          "line": 5,
+          "end_line": 16,
+          "symbol": "::GX::PlotDatasetAPIv4::_comparisonValidate",
+          "sha256": "0a27353fd6f956632fc0cef7e4c6bab69208952059319b217eb8f9a417d31bdc",
+          "body_sha256": "51e2522219eb4fa82015ab64a2cbe6e6aa54724870fe20d6328a3a6f56cbef6f"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+          "line": 34,
+          "end_line": 66,
+          "symbol": "::GX::CurveWorkbench::comparisonDisplayValidate",
+          "sha256": "13a1cc1f414d9880e16f75de7ad390845fb5fdc8f918481658c7f5f8dbb599d5",
+          "body_sha256": "c8e0b6be041c9e865cf02b465fd3625ff9d0dbc2e3fabb7c9d471ff672e029a2"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_comparison_v4.tcl",
+          "line": 23,
+          "end_line": 33,
+          "symbol": "::GX::CurveWorkbench::comparisonDisplaySource",
+          "sha256": "13a1cc1f414d9880e16f75de7ad390845fb5fdc8f918481658c7f5f8dbb599d5",
+          "body_sha256": "b918ae0b70f7f0bcb16ea42e192d1137c55491858c559481ce27dacb1acf4095"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Source-only operation-specific raw live-owner constraint; no runtime or independent PASS claimed."
+    }
+  ]
+}

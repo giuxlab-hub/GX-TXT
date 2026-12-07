@@ -5,6 +5,8 @@ function [groups,stats]=pd_prepare_3d_gridded_stream(info,opts,plot_type)
   cols={info.x_variable_id,info.y_variable_id,info.z_variable_id};
   if(!isempty(info.color)),cols{end+1}=info.color_variable_id;endif
   if(!isempty(info.family)),cols{end+1}=info.family_variable_id;endif
+  % Keep semantic roles independent while avoiding repeated Stream columns.
+  cols=unique([cols cellfun(@(f) f.filter_variable_id,info.row_filters,'UniformOutput',false)],'stable');
   raw_keys={};raw_counts=[];raw_x={};raw_y={};
   raw_map=containers.Map('KeyType','char','ValueType','int32');
   valid=0;dropped=0;family_numeric=!isempty(info.family);
@@ -13,15 +15,21 @@ function [groups,stats]=pd_prepare_3d_gridded_stream(info,opts,plot_type)
   endif
   st=gxtxt_table_stream_open_dataset(info.session,info.dataset_id,cols,opts.chunk_rows);
   total=st.range_count;
+  % Small ungrouped grids retain their numeric columns during the axis scan.
+  % Large or grouped inputs continue through the bounded two-pass stream.
+  retain_chunks=isempty(info.family)&&total>=0&&total<=65536;
+  chunks={};
   unwind_protect
     gxtxt_progress_stage('grid_scan',sprintf('Scanning %s grid axes',plot_type),'determinate',total);
     while(true)
       [st,ch]=gxtxt_table_stream_next(st);
       if(ch.nrows>0)
-        x=gxtxt_table_chunk_numeric(ch,info.x_variable_id);y=gxtxt_table_chunk_numeric(ch,info.y_variable_id);z=gxtxt_table_chunk_numeric(ch,info.z_variable_id);
-        if(!isempty(info.color)),c=gxtxt_table_chunk_numeric(ch,info.color_variable_id);else c=[];endif
-        good=isfinite(x)&isfinite(y)&isfinite(z);if(!isempty(c)),good=good&isfinite(c);endif
+        [x,y,z,c]=grid_columns(ch,info);
+        good=pd_3d_row_mask(info,ch)&isfinite(x)&isfinite(y)&isfinite(z);if(!isempty(c)),good=good&isfinite(c);endif
         if(isempty(info.family))
+          if(retain_chunks)
+            chunks{end+1}=struct('x',x,'y',y,'z',z,'c',c,'good',good,'offset',ch.offset,'nrows',ch.nrows,'eof',ch.eof);
+          endif
           n=sum(good);dropped+=ch.nrows-n;valid+=n;raw_counts(1)+=n;
           raw_x{1}=unique([raw_x{1};x(good)]);raw_y{1}=unique([raw_y{1};y(good)]);
           if(numel(raw_x{1})>100000||numel(raw_y{1})>100000)
@@ -100,16 +108,26 @@ function [groups,stats]=pd_prepare_3d_gridded_stream(info,opts,plot_type)
     groups(g)=struct('key',keys{g},'x',xgrid(:)','y',ygrid(:)','z',Z,'c',C,'source_row_indices',nan(size(Z)));
   endfor
 
-  st=gxtxt_table_stream_open_dataset(info.session,info.dataset_id,cols,opts.chunk_rows);
-  total=st.range_count;
+  if(!retain_chunks)
+    st=gxtxt_table_stream_open_dataset(info.session,info.dataset_id,cols,opts.chunk_rows);
+  endif
+  range_start=st.range_start;total=st.range_count;
+  chunk_index=0;
   unwind_protect
     gxtxt_progress_stage('grid_load',sprintf('Loading bounded %s display grid',plot_type),'determinate',total);
     while(true)
-      [st,ch]=gxtxt_table_stream_next(st);
+      if(retain_chunks)
+        chunk_index+=1;
+        ch=chunks{chunk_index};
+        x=ch.x;y=ch.y;z=ch.z;c=ch.c;good=ch.good;
+      else
+        [st,ch]=gxtxt_table_stream_next(st);
+        if(ch.nrows>0)
+          [x,y,z,c]=grid_columns(ch,info);
+          good=pd_3d_row_mask(info,ch)&isfinite(x)&isfinite(y)&isfinite(z);if(!isempty(c)),good=good&isfinite(c);endif
+        endif
+      endif
       if(ch.nrows>0)
-        x=gxtxt_table_chunk_numeric(ch,info.x_variable_id);y=gxtxt_table_chunk_numeric(ch,info.y_variable_id);z=gxtxt_table_chunk_numeric(ch,info.z_variable_id);
-        if(!isempty(info.color)),c=gxtxt_table_chunk_numeric(ch,info.color_variable_id);else c=[];endif
-        good=isfinite(x)&isfinite(y)&isfinite(z);if(!isempty(c)),good=good&isfinite(c);endif
         if(isempty(info.family))
           gids=double(good);
         else
@@ -148,11 +166,11 @@ function [groups,stats]=pd_prepare_3d_gridded_stream(info,opts,plot_type)
           endif
         endfor
       endif
-      gxtxt_progress_update(ch.offset-st.range_start+ch.nrows,total,'grid_load','Loading bounded XYZ display grid');
-      if(ch.eof),break;endif
+      gxtxt_progress_update(ch.offset-range_start+ch.nrows,total,'grid_load','Loading bounded XYZ display grid');
+      if(ch.eof||(retain_chunks&&chunk_index==numel(chunks))),break;endif
     endwhile
   unwind_protect_cleanup
-    st=gxtxt_table_stream_close(st);
+    if(!retain_chunks),st=gxtxt_table_stream_close(st);endif
   end_unwind_protect
   for g=1:ng
     if(!all(seen{g}(:))),error('plot.dataset: %s family %s has missing X/Y grid coordinates',plot_type,keys{g});endif
@@ -161,9 +179,11 @@ function [groups,stats]=pd_prepare_3d_gridded_stream(info,opts,plot_type)
     'requested_reduction',opts.reduction_mode,'effective_reduction',effective);
 endfunction
 
-function ok=grid_valid_row(x,y,z,c,i)
-  ok=isfinite(x(i))&&isfinite(y(i))&&isfinite(z(i));
-  if(ok&&!isempty(c)),ok=isfinite(c(i));endif
+function [x,y,z,c]=grid_columns(ch,info)
+  x=gxtxt_table_chunk_numeric(ch,info.x_variable_id);
+  y=gxtxt_table_chunk_numeric(ch,info.y_variable_id);
+  z=gxtxt_table_chunk_numeric(ch,info.z_variable_id);
+  c=[];if(!isempty(info.color)),c=gxtxt_table_chunk_numeric(ch,info.color_variable_id);endif
 endfunction
 function stride=grid_display_stride(opts,n,ng)
   mode=lower(strtrim(opts.reduction_mode));if(strcmp(mode,'none')),stride=1;return;endif

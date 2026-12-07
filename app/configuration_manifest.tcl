@@ -236,8 +236,14 @@ proc ::GX::iniEscape {s} {
     return [string map [list "\\" "\\\\" "\n" "\\n" "\r" "\\r"] $s]
 }
 
-proc ::GX::iniUnescape {s} {
+proc ::GX::iniUnescape {s {key {}} {originalLine {}}} {
+    # Whitespace at the end of a scientific label or a RAW field name is data.
+    if {[string is space -strict [string index $originalLine end]] &&
+        [regexp {^(var[0-9]+_)?(display_label|original_header)$} $key]} {
+        set s [string range $originalLine [expr {1 + [string first = $originalLine]}] end]
+    }
     # Minimal, deterministic unescape for our manifests.
+    if {[string first "\\" $s]<0 && [string first "\u0001" $s]<0} {return $s}
     set placeholder "\u0001"
     set s [string map [list "\\\\" $placeholder "\\n" "\n" "\\r" "\r"] $s]
     return [string map [list $placeholder "\\"] $s]
@@ -404,24 +410,40 @@ proc ::GX::writeManifest {path} {
     close $fd
 }
 
-proc ::GX::parseIni {path} {
+# Shared INI line semantics for streamed files and exact-byte metadata caches.
+proc ::GX::_parseIniLine {line sectionName dictionaryName {strict 0}} {
+    upvar 1 $sectionName section $dictionaryName d
+    set originalLine $line
+    set line [string trim $line]
+    set first [string index $line 0]
+    if {$first in {{} {;} #}} {return}
+    # The INI grammar uses literal brackets and the first equals sign.
+    # Preserve the original line for labels that retain trailing whitespace.
+    if {$first eq {[} && [string index $line end] eq {]} && [string length $line]>2} {
+        set section [string range $line 1 end-1]
+        return
+    }
+    set separator [string first = $line]
+    if {$separator>0 && (!$strict || $first ne {[})} {
+        set key [string trim [string range $line 0 $separator-1]]
+        set value [string range $line $separator+1 end]
+        dict set d "$section.$key" [iniUnescape $value $key $originalLine]
+        return
+    }
+    if {$strict} {
+        return -code error -errorcode {GX INI MALFORMED} {Expected an INI section header or a key/value pair.}
+    }
+}
+proc ::GX::parseIni {path {strict 0}} {
+    # The auxiliary acquisition worker loads a single manifest snapshot.
+    # Other callers and strict parsing still use the current on-disk input.
+    if {!$strict && [info exists ::GX::AcquisitionManaged::manifestSnapshot] &&
+        $path eq [lindex $::GX::AcquisitionManaged::manifestSnapshot 0]} {
+        return [lindex $::GX::AcquisitionManaged::manifestSnapshot 1]
+    }
     set fd [open $path r]
     fconfigure $fd -encoding utf-8
-    set section ""
-    set d [dict create]
-    while {[gets $fd line] >= 0} {
-        set line [string trim $line]
-        if {$line eq "" || [string match ";*" $line] || [string match "#*" $line]} continue
-        if {[regexp {^\[(.+)\]$} $line -> sec]} {
-            set section $sec
-            continue
-        }
-        if {[regexp {^([^=]+)=(.*)$} $line -> k v]} {
-            set k [string trim $k]
-            set v [::GX::iniUnescape $v]
-            dict set d "$section.$k" $v
-        }
-    }
-    close $fd
+    set section "";set d [dict create]
+    try {while {[gets $fd line] >= 0} {_parseIniLine $line section d $strict}} finally {close $fd}
     return $d
 }

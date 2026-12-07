@@ -1,3 +1,4 @@
+# Script Bridge operation policy: ui_field_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared declarative value and widget authority. Scientific alpha is never
 # inferred from presentation opacity; callers declare the field's semantics.
@@ -13,7 +14,11 @@ namespace eval ::GX::UiField {
     variable controlsStacked {}
 }
 proc ::GX::uiFieldApiInfo {} {
-    return [dict create api_id UI_FIELD_API_v1 api_version 1 types {string integer double number boolean choice color path file command} color_format #RRGGBB alpha_format {rgb #RRGGBB alpha 0..1} host_operations {uiFieldComponentEnabled uiFieldChoicesSet uiFieldDialogCreate uiFieldDialogPresent uiFieldDialogClose uiFieldFocusWhenMapped uiFieldViewerSection uiFieldFormCreate uiFieldFormSectionEnabled uiFieldViewerShellCreate uiFieldSelectorWithinViewer uiFieldSelectorPost uiFieldSelectorClose uiMenuPopup uiMenuWorkarea uiMenuRowAttach uiMenuRowAppend uiFieldControlsAppend uiFieldInspectionColumnsFit uiFieldInspectionColumnsSchedule uiFieldIconApply uiFieldMenuIconApply uiFieldComponentCapabilities uiFieldComponentDescriptor uiFieldComponentCreate uiFieldComponentRead uiFieldComponentTableWidget uiFieldComponentTableRead uiFieldComponentTableCopy uiFieldComponentItemsSet uiFieldComponentLayout uiFieldTabOverflowAttach uiFieldScrollableCreate uiFieldScrollAreaAttach uiFieldViewerRegionsSet uiFieldDatasetChoices}]
+    set info [dict create api_id UI_FIELD_API_v1 api_version 1 types {string integer double number boolean choice color path file command} color_format #RRGGBB alpha_format {rgb #RRGGBB alpha 0..1} host_operations {uiFieldComponentEnabled uiFieldChoicesSet uiFieldDialogCreate uiFieldDialogPresent uiFieldDialogClose uiFieldFocusWhenMapped uiFieldViewerSection uiFieldFormCreate uiFieldFormField uiFieldFormValue uiFieldFormNote uiFieldFormSectionEnabled uiFieldViewerShellCreate uiFieldSelectorWithinViewer uiFieldSelectorPost uiFieldSelectorClose uiMenuPopup uiMenuWorkarea uiMenuRowAttach uiMenuRowAppend uiFieldControlsAppend uiFieldInspectionColumnsFit uiFieldInspectionColumnsSchedule uiFieldIconApply uiFieldMenuIconApply uiFieldComponentCapabilities uiFieldComponentDescriptor uiFieldComponentCreate uiFieldComponentRead uiFieldComponentTableWidget uiFieldComponentTableRead uiFieldComponentTableCopy uiFieldComponentItemsSet uiFieldComponentLayout uiFieldTabOverflowAttach uiFieldScrollableCreate uiFieldScrollAreaAttach uiFieldViewerRegionsSet uiFieldDatasetChoices}]
+    dict set info host_operation_contracts uiFieldFormNote [dict create command ::GX::uiFieldFormNote arguments {window text} parameters {window {type {owned form window} description {Actual current uiFieldFormCreate window and owner lifetime.}} text {type string description {Read-only explanatory prose; no scientific values or callbacks.}}} result {type {Tk label path} description {Appended wrapping note inside the original contained-scroll form. No declared input or Apply argument is added.}} context {Trusted owning GUI host only. Requires a live original form; no Script Bridge operation or scientific mutation is granted.}]
+    dict set info host_operation_contracts uiFieldFormField [dict create command ::GX::uiFieldFormField arguments {window key} parameters {window {type {owned form window} description {Live original form.}} key {type {declared field name} description {Exact existing declared key.}}} result {type dictionary description {Original widget handle and field descriptor, for narrow GUI adapters.}} context {Trusted owning GUI host only; no callback or scientific/Script authority.}]
+    dict set info host_operation_contracts uiFieldFormValue [dict create command ::GX::uiFieldFormValue arguments {window key args} parameters {window {type {owned form window} description {Live original form.}} key {type {declared field name} description {Exact existing declared key.}} args {type {optional value} description {Zero arguments reads; one normalizes and updates pending UI value only.}}} result {type {declared field value} description {Current pending form value. No Apply or callback is invoked.}} context {Trusted owning GUI host only; original typed normalization, no scientific/Script authority.}]
+    return $info
 }
 
 # Viewer-bounded choice projection. The combobox remains the value/variable
@@ -141,9 +146,19 @@ proc ::GX::uiFieldColor {value {withAlpha 0}} {
     if {$withAlpha} {return [dict create rgb $value alpha [format %.17g $opacity]]}
     return $value
 }
+# Optional declared byte bound belongs to UIField, equally for all callers.
+# No property means the original unbounded string/choice semantics remain.
+proc ::GX::_uiFieldTextByteBound {descriptor value} {
+    if {![dict exists $descriptor max_utf8_bytes]} {return $value}
+    set maximum [dict get $descriptor max_utf8_bytes]
+    if {![string is entier -strict $maximum] || $maximum<0 || [string tolower [datasetPublicationV2DictDefault $descriptor type string]] ni {string choice}} {error {max_utf8_bytes requires a nonnegative integer on a string or choice field}}
+    if {[string length [encoding convertto utf-8 $value]]>$maximum} {error {Value exceeds declared max_utf8_bytes}}
+    return $value
+}
 proc ::GX::uiFieldNormalize {descriptor value} {
     set type [string tolower [datasetPublicationV2DictDefault $descriptor type string]]
     if {$type ni [dict get [uiFieldApiInfo] types]} {error "Unsupported UI field type '$type'"}
+    _uiFieldTextByteBound $descriptor {}
     set required [datasetPublicationV2DictDefault $descriptor required 0]
     set inherit [datasetPublicationV2DictDefault $descriptor allow_inherit 0]
     if {[string trim $value] eq ""} {
@@ -182,7 +197,7 @@ proc ::GX::uiFieldNormalize {descriptor value} {
         if {[dict exists $descriptor min] && $value < [dict get $descriptor min]} {error "Value must be at least [dict get $descriptor min]"}
         if {[dict exists $descriptor max] && $value > [dict get $descriptor max]} {error "Value must be at most [dict get $descriptor max]"}
     }
-    return $value
+    return [_uiFieldTextByteBound $descriptor $value]
 }
 proc ::GX::uiFieldColorComponents {value} {
     if {![catch {dict size $value}] && [dict exists $value rgb]} {return [uiFieldColor $value 1]}
@@ -219,16 +234,27 @@ proc ::GX::uiFieldCreate {widget descriptor variableName {changed ""}} {
     if {![catch {uiFieldNormalize $descriptor $value} normalized]} {set initial $normalized}
     dict set widgets $widget [dict create descriptor $descriptor variable $variableName changed $changed committed $initial]
     set errors($widget) ""
-    switch -- $type {
-        boolean {ttk::checkbutton $widget.entry -variable $variableName -command [list ::GX::uiFieldCommit $widget]}
-        choice {
-            ttk::combobox $widget.entry -textvariable $variableName -state readonly -width 24 -values [datasetPublicationV2DictDefault $descriptor values {}]
-            bind $widget.entry <<ComboboxSelected>> [list ::GX::uiFieldCommit $widget]
-        }
-        default {
-            ttk::entry $widget.entry -textvariable $variableName -width 24
-            bind $widget.entry <Return> [list ::GX::uiFieldCommit $widget]
-            bind $widget.entry <FocusOut> [list ::GX::uiFieldCommit $widget]
+    if {[dict exists $descriptor multiline_rows]} {
+        text $widget.entry -height [dict get $descriptor multiline_rows] -width 36 -wrap word -undo 1
+        $widget.entry insert 1.0 $value
+        $widget.entry edit modified 0
+        set watcher [list ::GX::_uiFieldMultilineReflect $widget]
+        dict set widgets $widget multiline_trace $watcher
+        trace add variable $variableName write $watcher
+        bind $widget.entry <<Modified>> [list ::GX::_uiFieldMultilineChanged $widget]
+        bind $widget.entry <FocusOut> [list ::GX::uiFieldCommit $widget]
+    } else {
+        switch -- $type {
+            boolean {ttk::checkbutton $widget.entry -variable $variableName -command [list ::GX::uiFieldCommit $widget]}
+            choice {
+                ttk::combobox $widget.entry -textvariable $variableName -state readonly -width 24 -values [datasetPublicationV2DictDefault $descriptor values {}]
+                bind $widget.entry <<ComboboxSelected>> [list ::GX::uiFieldCommit $widget]
+            }
+            default {
+                ttk::entry $widget.entry -textvariable $variableName -width 24
+                bind $widget.entry <Return> [list ::GX::uiFieldCommit $widget]
+                bind $widget.entry <FocusOut> [list ::GX::uiFieldCommit $widget]
+            }
         }
     }
     grid $widget.entry -row 0 -column 0 -sticky ew
@@ -277,6 +303,23 @@ proc ::GX::uiFieldCreate {widget descriptor variableName {changed ""}} {
         }
     }
     return $widget
+}
+proc ::GX::_uiFieldMultilineReflect {widget name index operation} {
+    if {![winfo exists $widget.entry]} return
+    upvar #0 [dict get $::GX::UiField::widgets $widget variable] value
+    if {[$widget.entry get 1.0 end-1c] eq $value} return
+    set state [$widget.entry cget -state]
+    $widget.entry configure -state normal
+    $widget.entry replace 1.0 end $value
+    $widget.entry edit reset
+    $widget.entry edit modified 0
+    $widget.entry configure -state $state
+}
+proc ::GX::_uiFieldMultilineChanged {widget} {
+    if {![winfo exists $widget.entry] || ![$widget.entry edit modified]} return
+    upvar #0 [dict get $::GX::UiField::widgets $widget variable] value
+    set value [$widget.entry get 1.0 end-1c]
+    $widget.entry edit modified 0
 }
 proc ::GX::_uiFieldCompactLayout {widget actual width} {
     variable ::GX::UiField::widgets
@@ -353,6 +396,9 @@ proc ::GX::uiFieldDestroy {widget actual} {
             bind $viewport <Configure> [join $keep \n]
         }
     }
+    if {[dict exists $widgets $widget multiline_trace]} {
+        trace remove variable [dict get $widgets $widget variable] write [dict get $widgets $widget multiline_trace]
+    }
     dict unset widgets $widget
     unset -nocomplain ::GX::UiField::errors($widget) ::GX::UiField::alpha($widget) ::GX::UiField::rgb($widget)
 }
@@ -361,7 +407,8 @@ proc ::GX::uiFieldCommit {widget} {
     if {![dict exists $widgets $widget]} return
     set state [dict get $widgets $widget]
     upvar #0 [dict get $state variable] value
-    set candidate $value
+    set multiline [dict exists $state multiline_trace]
+    set candidate [expr {$multiline ? [$widget.entry get 1.0 end-1c] : $value}]
     if {[dict get $state descriptor type] eq "color"} {
         set candidate $::GX::UiField::rgb($widget)
         if {$candidate ne "" && [datasetPublicationV2DictDefault [dict get $state descriptor] alpha 0]} {
@@ -371,11 +418,13 @@ proc ::GX::uiFieldCommit {widget} {
     if {[catch {uiFieldNormalize [dict get $state descriptor] $candidate} canonical]} {
         set errors($widget) $canonical
         if {[datasetPublicationV2DictDefault [dict get $state descriptor] compact 0]} {grid $widget.error}
-        $widget.entry state invalid
+        if {!$multiline} {$widget.entry state invalid}
         return 0
     }
     if {[datasetPublicationV2DictDefault [dict get $state descriptor] compact 0]} {grid remove $widget.error}
-    set value $canonical;set errors($widget) "";$widget.entry state !invalid
+    set value $canonical
+    set errors($widget) ""
+    if {!$multiline} {$widget.entry state !invalid}
     if {[dict get $state descriptor type] eq "color"} {uiFieldRefreshColor $widget}
     dict set widgets $widget committed $canonical
     if {$canonical ne [dict get $state committed] && [dict get $state changed] ne ""} {uplevel #0 [list {*}[dict get $state changed] $value]}
@@ -387,13 +436,31 @@ proc ::GX::uiFieldComponentEnabled {widget type enabled} {
     if {$type in {field choice toggle dataset_selector}} {
         set controls [list $widget.entry $widget.reset $widget.inherit $widget.clear]
     } else {set controls [list $widget]}
-    foreach control $controls {if {[winfo exists $control]} {$control state [expr {$enabled?{!disabled}:{disabled}}]}}
+    foreach control $controls {
+        if {![winfo exists $control]} continue
+        if {[winfo class $control] eq {Text}} {
+            $control configure -state [expr {$enabled ? {normal} : {disabled}}]
+        } else {
+            $control state [expr {$enabled ? {!disabled} : {disabled}}]
+        }
+    }
     return $enabled
 }
-proc ::GX::uiFieldChoicesSet {widget choices} {
+proc ::GX::uiFieldChoicesSet {widget choices {presentation {}}} {
     variable ::GX::UiField::widgets
     if {![dict exists $widgets $widget] || [dict get $widgets $widget descriptor type] ne {choice}} {error {Select an existing typed choice field}}
     if {[llength $choices]>4096 || [string bytelength $choices]>1048576 || [string first \x00 $choices]>=0} {error {Choice projection exceeds bounded UI Field contract}}
+    dict for {key setting} $presentation {
+        switch -- $key {
+            default {if {$setting ni $choices} {error {The choice default must be an available option}}}
+            label {if {[string length $setting]>4096 || [regexp {[\x00\r\n]} $setting]} {error {The choice label must fit on a single line}}}
+            default {error "Unknown choice presentation field '$key'"}
+        }
+    }
+    dict for {key setting} $presentation {dict set widgets $widget descriptor $key $setting}
+    if {[dict exists $presentation label] && [winfo exists $widget.caption]} {
+        $widget.caption configure -text [dict get $presentation label]
+    }
     dict set widgets $widget descriptor values $choices
     $widget.entry configure -values $choices
     upvar #0 [dict get $widgets $widget variable] value
@@ -519,6 +586,32 @@ proc ::GX::uiFieldFormCreate {window title fields initial apply {parent ""} {sec
     if {$sections ne {}} {after idle [list ::GX::uiFieldFormSectionLayout $window]}
     return $window
 }
+proc ::GX::uiFieldFormNote {window text} {
+    variable ::GX::UiField::forms
+    if {![dict exists $forms $window] || ![winfo exists $window.viewport.content]} {error {Explanatory notes require a live owned field form}}
+    set content $window.viewport.content
+    set row [lindex [grid size $content] 1]
+    set label $content.labelNote$row
+    ttk::label $label -text $text -width 1 -wraplength [expr {max(100,[winfo width $window.viewport]-26)}] -justify left
+    grid $label -row $row -column 0 -sticky ew -padx 5 -pady 8
+    return $label
+}
+proc ::GX::uiFieldFormField {window key} {
+    variable ::GX::UiField::forms
+    if {![dict exists $forms $window fields $key] || ![winfo exists $window]} {error {Choose a declared field in a live owned form}}
+    return [dict create widget [dict get $forms $window widgets $key] descriptor [dict get $forms $window fields $key]]
+}
+proc ::GX::uiFieldFormValue {window key args} {
+    variable ::GX::UiField::formValues
+    set field [uiFieldFormField $window $key]
+    if {[llength $args]>1} {error {Expected an optional declared field value}}
+    if {[llength $args]} {
+        set value [uiFieldNormalize [dict get $field descriptor] [lindex $args 0]]
+        set formValues($window,$key) $value
+        if {[dict get $field descriptor type] eq {color}} {uiFieldRefreshColor [dict get $field widget]}
+    }
+    return $formValues($window,$key)
+}
 proc ::GX::uiFieldFormLayout {window width} {
     if {![winfo exists $window.viewport]} return
     $window.viewport itemconfigure content -width $width
@@ -634,7 +727,7 @@ rename ::GX::standardConfigWidget ::GX::standardConfigWidget_before_ui_field
 proc ::GX::standardConfigWidget {parent id key row} {
     variable moduleCfg
     set type [string tolower [moduleConfigField $id $key type string]]
-    if {$type ni {color double number}} {tailcall ::GX::standardConfigWidget_before_ui_field $parent $id $key $row}
+    if {$type ni {color double number} && !($id eq {plot.dataset} && $key eq {target_points} && $type eq {integer})} {tailcall ::GX::standardConfigWidget_before_ui_field $parent $id $key $row}
     set descriptor [dict create type $type label [moduleConfigField $id $key label $key] default [moduleConfigField $id $key default ""]]
     foreach option {required min max alpha allow_inherit} {
         set value [moduleConfigField $id $key $option ""]
@@ -653,6 +746,8 @@ proc ::GX::writeStandardRuntimeConfig {id} {
     dict for {widget state} $widgets {
         # Match the complete module prefix; keys never contain comma/parenthesis.
         if {[string first "::GX::moduleCfg($id," [dict get $state variable]] != 0} continue
+        set key [string range [dict get $state variable] [string length "::GX::moduleCfg($id,"] end-1]
+        if {![moduleConfigFieldActive $id $key]} continue
         if {![uiFieldCommit $widget]} {error "$id: $::GX::UiField::errors($widget)"}
     }
     tailcall ::GX::writeStandardRuntimeConfig_before_ui_field $id
@@ -866,8 +961,15 @@ source [file join [file dirname [info script]] ui_text_editing_v1.tcl]
 proc ::GX::uiFieldFormSectionLayout {window} {
     set notebook $window.viewport.content.sections
     if {![winfo exists $notebook]} return
-    set tab [$notebook select];if {$tab eq {}} return
+    set tab [$notebook select];if {$tab eq {} || ![winfo exists $tab]} return
+    set windowId [winfo id $window];set notebookId [winfo id $notebook];set tabId [winfo id $tab]
     update idletasks
+    # Idle lifecycle delivery may close or replace the entire form while this
+    # callback yields. Never resize a retired widget or its reused pathname.
+    foreach widget [list $window $notebook $tab] expected [list $windowId $notebookId $tabId] {
+        if {![winfo exists $widget] || [winfo id $widget] ne $expected} return
+    }
+    if {[$notebook select] ne $tab || ![winfo exists $window.actions] || ![winfo exists $window.status] || ![winfo exists $window.viewport]} return
     $notebook configure -height [winfo reqheight $tab]
     lassign [uiMenuWorkarea $window [winfo rootx $window] [winfo rooty $window]] left top areaWidth areaHeight
     set chrome [expr {[font metrics TkDefaultFont -linespace]+54+[winfo reqheight $window.actions]+[winfo reqheight $window.status]}]

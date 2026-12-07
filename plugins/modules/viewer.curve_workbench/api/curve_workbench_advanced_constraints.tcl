@@ -2,10 +2,6 @@
 # Scientific/logical adapter only. Shared CORE owns advanced relationship input,
 # native proposals, editing widgets, annotation interaction and presentation.
 proc ::GX::CurveWorkbench::_advancedRelationships {w} {
-    variable st
-    # Restored relationships may render during window construction, before the
-    # command-install pass sets this existing local selection preference.
-    if {![info exists st($w,selectionTarget)]} {set st($w,selectionTarget) local}
     return [[_cadCanvas $w] advanced]
 }
 proc ::GX::CurveWorkbench::_advancedConstraintAdmit {w event} {

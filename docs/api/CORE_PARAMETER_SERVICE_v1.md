@@ -86,13 +86,43 @@ module, establishes its automatic parameter context and dispatches
 Workbench's Parameters action uses this same infrastructure as Session Workspaces
 Actions. No second provider registry was introduced.
 
-Python/Octave Script Bridge API `CORE_PARAMETER_SERVICE_v1` exposes only
-`session_list`, `session_evaluate(expression)`, `workspace_list(workspace_id)`,
-`workspace_evaluate(workspace_id,expression)`. It returns values/records, never
-administrative handles. Registration, ownership, mutation, subscriptions, Workspace
-UI dispatch and native scene mutation adapters remain host/module-only. Unknown
-operations fail. Genuine Python and Octave execution is covered in the release
-report.
+Python/Octave Script Bridge API `CORE_PARAMETER_SERVICE_v1` uses the original CORE/C parameter owner through these scoped operations.
+
+| Operation | Arguments |
+| --- | --- |
+| `session_definitions` | `` |
+| `session_list` | `` |
+| `session_evaluate` | `expression` |
+| `workspace_list` | `workspace_id` |
+| `workspace_evaluate` | `workspace_id, expression` |
+| `context` | `?workspace_id?` |
+| `context_info` | `context` |
+| `definitions` | `context` |
+| `list` | `context` |
+| `evaluate` | `context, expression` |
+| `read_view` | `context, definitions, ?session_definitions?` |
+| `read_view_close` | `context` |
+| `bindings_set` | `context, bindings, ?expected?` |
+
+Opaque original-owner token admitted only by the creating execution; no module capability or caller-chosen namespace. Empty workspace_id uses runtime module own module scope.
+Original module/workspace/namespace fields, no private capability/key/Session field.
+Exact module/Workspace/readView definitions, explicit float min/max and boolean editable, no numeric evaluation substituted for definitions.
+
+Original C evaluator with module/Workspace or selected History definitions and selected Session parent.
+True after original C full-view validation and original owner overlay installation. Failure leaves prior overlay unchanged. Omitted session_definitions uses the original empty Session overlay, like an explicit empty map.
+True after original owner removes this context overlay; canonical current values visible again.
+
+Current native Workspace receipt after original parameterBindingsSet. An explicit expected requires held id/generation/revision, finite exact uint64 revision (float only <=2^53), matching owned canonical Workspace, no History readView. The same expected is checked before/after validation and used for final native CAS; no-op stale receipts also refuse. A minimal receipt without sha256 is valid and no longer causes a post-commit notification error.
+
+`parameterBindingsSet token bindings ?expected?` preserves existing two-argument callers by capturing the pre-validation receipt. A supplied held receipt remains unchanged through before/after validation and the original native CAS; writes and no-ops both refuse a stale receipt. Full metadata is captured separately only for owner notifications.
+
+Original C4096 definitions/formula characters; no arbitrary Tcl code, namespace, path, callback or capability argument. Generation protects source incarnation; original Session/module/Workspace checks run per request.
+
+The full original Set/Delete transaction _parameterWrite invokes matching live consumer prepare prefixes, returned Tcl rollback commands and deferred History commands. Host creates a new isolated Tcl interpreter; the current Bridge request/callback protocol does not enlist the submitting desktop’s parameter listener/rollback transaction. A direct property update would not preserve this full contract. This is a specific full-interface consumer-lifetime constraint, not an exclusion merely for Session/module/Workspace CAS writes or fixed trusted callback use. Closed future value-write semantics need an explicit owner decision; do not infer that every logical parameter mutation is ineligible.
+
+Subscribe/Unsubscribe retain their exact original trusted Tcl listener/rollback lifecycle. Private module issuer registration and raw Native2D scene mutation remain with their original owners. This registration adds no new registry, parameter store, formula engine or general callback/path grant.
+
+Author Python59/Octave59, deterministic original native Notes winner before/after through both public clients, and ten direct original-owner checks; no independent approval.
 
 ## Compatibility audit
 
@@ -114,3 +144,15 @@ and listing see that state; writes reject until `parameterReadViewClose context`
 The live shared Session definitions are not replaced. Session lifecycle invalidates
 these overlays. Curve Workbench uses them while browsing Scientific Recipe states
 and closes them before returning to latest or accepting an explicit restart.
+
+The Script Bridge `context()` omission selects the same module scope as an
+explicit empty workspace string, with the original internally issued capability
+and execution-owned token. `bindings_set(context, bindings)` delegates directly
+to the original two-argument owner: it captures the native receipt before C
+expression evaluation, checks that same receipt before and after evaluation
+including no-op, and forwards it unchanged to the final native CAS. This atomic
+call-time default differs from an explicitly supplied earlier review receipt;
+it never captures a replacement receipt after evaluation. The explicit held
+receipt route and its strict types remain unchanged. History read views and
+foreign/stale contexts still refuse writes. No new setter, callback, namespace,
+capability, formula engine or persistence route is introduced.

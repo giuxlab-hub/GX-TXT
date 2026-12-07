@@ -1,0 +1,451 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/dataset_group_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupGet",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetGroupGet",
+      "reason": "The existing shared Script Bridge registration dataset_group/get dispatches to ::GX::datasetGroupGet through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 87,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 87,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "0fc0feab97c99574424399d7a5088516a877cac7c1f4bbba75219be7c7ed79bb",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_GROUP_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_group",
+        "operation": "get",
+        "arguments": [
+          {
+            "name": "group_id",
+            "kind": "Group ID",
+            "required": true
+          }
+        ],
+        "result_contract": "Group descriptor and integrity issues",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_group.py",
+          "line": 99,
+          "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_GROUP_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_group",
+          "operation": "get",
+          "arguments": [
+            {
+              "name": "group_id",
+              "kind": "Group ID",
+              "required": true
+            }
+          ],
+          "result_contract": "Group descriptor and integrity issues",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_group.py",
+            "line": 99,
+            "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetGroupList",
+      "reason": "The existing shared Script Bridge registration dataset_group/list dispatches to ::GX::datasetGroupList through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 82,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 82,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "155df630a7477a233c2be307faf9a64c70df685036e18579c4d2a35806efc37a",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_GROUP_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_group",
+        "operation": "list",
+        "arguments": [],
+        "result_contract": "Group descriptor list",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_group.py",
+          "line": 101,
+          "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_GROUP_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_group",
+          "operation": "list",
+          "arguments": [],
+          "result_contract": "Group descriptor list",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_group.py",
+            "line": 101,
+            "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupProducerCreateV1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetGroupProducerCreateV1",
+      "reason": "The existing shared Script Bridge registration dataset_group/create dispatches to ::GX::datasetGroupProducerCreateV1 through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 255,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 255,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "4ad90a521052437c4dbf4339049fae2fbaa232f205e84233754a038fd6273980",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_GROUP_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_group",
+        "operation": "create",
+        "arguments": [
+          {
+            "name": "definition",
+            "kind": "Group declaration",
+            "required": true
+          },
+          {
+            "name": "review",
+            "kind": "producer review",
+            "required": true
+          }
+        ],
+        "result_contract": "canonical Dataset Group descriptor",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_group.py",
+          "line": 95,
+          "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_GROUP_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_group",
+          "operation": "create",
+          "arguments": [
+            {
+              "name": "definition",
+              "kind": "Group declaration",
+              "required": true
+            },
+            {
+              "name": "review",
+              "kind": "producer review",
+              "required": true
+            }
+          ],
+          "result_contract": "canonical Dataset Group descriptor",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_group.py",
+            "line": 95,
+            "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupProducerReviewV1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetGroupProducerReviewV1",
+      "reason": "The existing shared Script Bridge registration dataset_group/review dispatches to ::GX::datasetGroupProducerReviewV1 through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 231,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 231,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "19970492688e2fba21caf030fe5e3e8fa44cd9167706834c31479b030d889e5b",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_GROUP_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_group",
+        "operation": "review",
+        "arguments": [
+          {
+            "name": "dataset_ids",
+            "kind": "Dataset ID list",
+            "required": true
+          }
+        ],
+        "result_contract": "producer review with opaque full revision strings",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_group.py",
+          "line": 89,
+          "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_GROUP_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_group",
+          "operation": "review",
+          "arguments": [
+            {
+              "name": "dataset_ids",
+              "kind": "Dataset ID list",
+              "required": true
+            }
+          ],
+          "result_contract": "producer review with opaque full revision strings",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_group.py",
+            "line": 89,
+            "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupCreate",
+      "reason": "datasetGroupCreate creates a Group over existing canonical Dataset identities without a producer-owned output receipt. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupCreate",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 125,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 125,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "de9c23c5957609d1c3bd9249521bf5b450a845a444d409c200046e58855965c6",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupHostReviewV1",
+      "reason": "datasetGroupHostReviewV1 reviews arbitrary existing Dataset members for a subsequent explicit user-confirmed host Group. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupHostReviewV1",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 268,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 268,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "4fdad091434fec98551420869078d1919b84dd8d6e0213214ad836e0adf0347c",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupHostCreateV1",
+      "reason": "datasetGroupHostCreateV1 creates the reviewed host Group over independently owned source Datasets. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupHostCreateV1",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 280,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 280,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "f77f51f3ed6240817d7f36f110a3a9c9ebc26df2d8488420110b76a2f646730d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupMove",
+      "reason": "datasetGroupMove changes the namespace of every Group member and journals their canonical placement sidecars. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupMove",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 292,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 292,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "ec3fca3dd47749381c57703dce5972dd71489dddf352c9045ce85df5abf2ad52",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupDetach",
+      "reason": "datasetGroupDetach removes an existing Dataset membership and may change the Group primary identity. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupDetach",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 342,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 342,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "f6023bb0c96401e9eb6d67a0c5a9589391c526e224708f13a000cafe19be5613",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupUngroup",
+      "reason": "datasetGroupUngroup removes the existing Group organization while retaining its Dataset payloads. Its exact first guard _datasetGroupRequireAdmin refuses any active DatasetPrivate Module context; expected revisions detect stale state but do not grant user/admin organization authority. Script-owned reviewed output grouping remains available through the existing dataset_group/review and create producer adapters, which do not confer these host mutation rights.",
+      "owner_symbol": "::GX::datasetGroupUngroup",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 365,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 365,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "f5e5c6887b99c5f472a4b231576ef2baaaaea32191d91605f95dd7852b88021a",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "DATASET_GROUP_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "datasetGroupForDataset",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::datasetGroupForDataset",
+      "source": {
+        "path": "core/tcl/dataset_group_api_v1.tcl",
+        "line": 117,
+        "sha256": "bd3ecfcfa12c1bc5bb8a41fc1e4933bb893ac433a4d172796d76cee0150f4c07",
+        "previous_citation": {
+          "path": "core/tcl/dataset_group_api_v1.tcl",
+          "line": 117,
+          "sha256": "ea7f98f4d8dfb72618c9305e4babc1e4313b47716990686144ea56ae73e0e01a"
+        }
+      },
+      "body_sha256": "166010fa10200726cacbdabdc24e564d39adcdf8a9a7d1bb68abf0b326ea7db0",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "The existing Dataset Group provider now exposes for_dataset(dataset_id), fixing Session to the actual execution Session and invoking this original owner inside its existing Dataset authority transaction. The original validated bounded Group store supplies Group ID or empty string, preserved explicitly as text. It neither creates membership nor checks the richer integrity status returned by Group Get. The raw explicit-Session signature is broader and is not callable by supplying a Session/path/module/callback to this typed adapter.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_GROUP_API_v1",
+        "api_version": 1,
+        "provider_id": "dataset_group",
+        "operation": "for_dataset",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "Dataset ID string",
+            "required": true
+          }
+        ],
+        "result_contract": "Original Group ID text or empty string; no richer Group integrity claim",
+        "binding_source": {
+          "path": "core/script_bindings/dataset_group.py",
+          "line": 96,
+          "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Current execution Session supplied internally; caller cannot select another Session. String lookup retains the original owner empty-on-no-membership behavior."
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "DATASET_GROUP_API_v1",
+          "api_version": 1,
+          "provider_id": "dataset_group",
+          "operation": "for_dataset",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "Dataset ID string",
+              "required": true
+            }
+          ],
+          "result_contract": "Original Group ID text or empty string; no richer Group integrity claim",
+          "binding_source": {
+            "path": "core/script_bindings/dataset_group.py",
+            "line": 96,
+            "sha256": "1a26eee388a4694f4adc4a527fb84052b03de650c65be0d890c3d4f8a3ee1f6d"
+          },
+          "full_raw_equivalence": false,
+          "scope": "Current execution Session supplied internally; caller cannot select another Session. String lookup retains the original owner empty-on-no-membership behavior."
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "runtime_evidence_scope": "Actual before/after Python and Octave canonical Group fixture; exact receipts sealed in safe/group_spectrum2/implementation/HANDOFF.json."
+    }
+  ]
+}

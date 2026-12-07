@@ -10,6 +10,7 @@ import argparse
 import ast
 import base64
 import hashlib
+import itertools
 import json
 import math
 import re
@@ -169,7 +170,10 @@ def cart(frac, vectors):
 
 
 def expanded_atoms(model, repeats=1):
-    if repeats not in (1,2,3): raise ValueError("Supercell is limited to 1, 2 or 3")
+    if isinstance(repeats, int):
+        if repeats not in (1, 2, 3):
+            raise ValueError("Supercell is limited to 1, 2 or 3")
+        repeats = (repeats,) * 3
     unique = {}
     for site in model["sites"]:
         for op_index, op in enumerate(model["operators"]):
@@ -182,9 +186,9 @@ def expanded_atoms(model, repeats=1):
                                "occupancy": site["occupancy"], "fractional": frac,
                                "operator": op_index+1}
     atoms = []
-    for i in range(repeats):
-        for j in range(repeats):
-            for k in range(repeats):
+    for i in range(repeats[0]):
+        for j in range(repeats[1]):
+            for k in range(repeats[2]):
                 for site in unique.values():
                     full = [site["fractional"][0]+i, site["fractional"][1]+j,
                             site["fractional"][2]+k]
@@ -260,14 +264,38 @@ def write_poly(path, points, lines=None, scalars=None, strings=None):
 
 
 def bond_pairs(atoms):
+    # A bin spans the largest possible cutoff, so testing its neighbors
+    # preserves the bond criterion without comparing distant repeated cells.
+    if not atoms:
+        return []
+    radii = [RADII.get(atom["element"], .9) for atom in atoms]
+    width = 2.4 * max(radii)
+    bins = {}
+    positions = [atom["cartesian"] for atom in atoms]
+    cells = [tuple(math.floor(coordinate / width) for coordinate in point) for point in positions]
+    for index, cell in enumerate(cells):
+        bins.setdefault(cell, []).append(index)
+    offsets = tuple(itertools.product((-1, 0, 1), repeat=3))
     pairs = []
-    for i,a in enumerate(atoms):
-        for j in range(i+1,len(atoms)):
-            b = atoms[j]
-            r = RADII.get(a["element"],.9)+RADII.get(b["element"],.9)
-            d2 = sum((x-y)**2 for x,y in zip(a["cartesian"],b["cartesian"]))
-            if .16 < d2 < (1.2*r)**2: pairs.append((i,j))
+    for i, (x, y, z) in enumerate(cells):
+        matches = []
+        for dx, dy, dz in offsets:
+            for j in bins.get((x + dx, y + dy, z + dz), ()):
+                if j <= i:
+                    continue
+                cutoff = 1.2 * (radii[i] + radii[j])
+                distance2 = sum((a - b) ** 2 for a, b in zip(positions[i], positions[j]))
+                if .16 < distance2 < cutoff ** 2:
+                    matches.append(j)
+        pairs.extend((i, j) for j in sorted(matches))
     return pairs
+
+
+def cell_edges(vectors, repeats):
+    scaled = [[x * repeats for x in vector] for vector in vectors]
+    corners = [cart((i, j, k), scaled) for i in (0, 1) for j in (0, 1) for k in (0, 1)]
+    edges = [(i, j) for i in range(8) for j in range(i + 1, 8) if (i ^ j) in (1, 2, 4)]
+    return scaled, corners, edges
 
 
 def write_structure(out, atoms, vectors=None, repeats=1):
@@ -281,9 +309,12 @@ def write_structure(out, atoms, vectors=None, repeats=1):
     pairs=bond_pairs(atoms)
     if pairs: write_poly(out/"bonds.vtp",points,lines=pairs)
     if vectors:
-        v=[[x*repeats for x in vec] for vec in vectors]
-        corners=[cart((i,j,k),v) for i in (0,1) for j in (0,1) for k in (0,1)]
-        edges=[(i,j) for i in range(8) for j in range(i+1,8) if (i^j) in (1,2,4)]
+        if isinstance(repeats, int):
+            v, corners, edges = cell_edges(vectors, repeats)
+        else:
+            corners = [point for edge in lattice_grid(vectors, repeats) for point in edge]
+            edges = [(i, i + 1) for i in range(0, len(corners), 2)]
+            v = [[x * count for x in vector] for vector, count in zip(vectors, repeats)]
         write_poly(out/"cell.vtp",corners,lines=edges)
         axis_points=[[0,0,0],v[0],v[1],v[2]]
         write_poly(out/"axes.vtp",axis_points,lines=[(0,1),(0,2),(0,3)])
@@ -324,15 +355,22 @@ def write_density(out, cube, axis="z", fraction=.5, contour=None):
             "slice_location_A": origin[idx]}
 
 
+def cif_summary(model, expanded_count):
+    return {"kind": "cif", "source_sha256": model["source_sha256"], "source_id": model["source_id"],
+            "formula": model["formula"], "space_group": model["space_group"],
+            "space_group_number": model["space_group_number"], "site_count": len(model["sites"]),
+            "expanded_count": expanded_count, "operator_count": len(model["operators"]),
+            "cell": model["cell"], "citation": model["citation"], "doi": model["doi"]}
+
+
 def summarize(path):
     if Path(path).suffix.lower() == ".cif":
         m=parse_cif(path);a=expanded_atoms(m)
-        return {"kind":"cif","source_sha256":m["source_sha256"],"source_id":m["source_id"],
-                "formula":m["formula"],"space_group":m["space_group"],
-                "space_group_number":m["space_group_number"],"site_count":len(m["sites"]),
-                "expanded_count":len(a),"operator_count":len(m["operators"]),
-                "cell":m["cell"],"citation":m["citation"],"doi":m["doi"]}
-    m=parse_cube(path)
+        return cif_summary(m, len(a))
+    return cube_summary(parse_cube(path))
+
+
+def cube_summary(m):
     return {"kind":"cube","source_sha256":m["source_sha256"],"atom_count":len(m["atoms"]),
             "dimensions":m["counts"],"range":m["range"],"field_unit":m["field_unit"],
             "description":m["description"],"generator":m["generator"]}
@@ -376,30 +414,182 @@ def render(path,out,repeats=1,axis="z",fraction=.5,contour=None):
     return result
 
 
+def lattice_grid(vectors, cells):
+    """Draw each grid line once, including internal unit-cell boundaries."""
+    for axis in range(3):
+        u, v = [index for index in range(3) if index != axis]
+        for i, j in itertools.product(range(cells[u] + 1), range(cells[v] + 1)):
+            start = [0, 0, 0]
+            start[u], start[v] = i, j
+            end = start.copy()
+            end[axis] = cells[axis]
+            yield cart(start, vectors), cart(end, vectors)
+
+
+def render_library_cif(path, output, cells=(1, 1, 1), triangle_budget=None):
+    """Create a disposable native view of the unit cell or a repeated lattice."""
+    import vtk
+
+    if any(count < 1 for count in cells):
+        raise ValueError("The lattice needs at least one cell along every axis")
+    model = parse_cif(path)
+    atoms = expanded_atoms(model)
+    cell_count = math.prod(cells)
+    site_count = cell_count * len(atoms)
+    a, b, c = (count + 1 for count in cells)
+    line_count = a * b + a * c + b * c
+    theta, phi, sides = 12, 8, 8
+    if triangle_budget is not None:
+        # Reduce glyph resolution before refusing a view beyond the configured
+        # Native3D surface budget. Never remove cells or atom sites.
+        if site_count * 2 * theta * (phi - 2) + line_count * 2 * sides > triangle_budget:
+            theta, phi, sides = 8, 6, 6
+        if site_count * 2 * theta * (phi - 2) + line_count * 2 * sides > triangle_budget:
+            raise ValueError("This lattice exceeds the configured Native3D display budget. Reduce its repetitions.")
+    sites = vtk.vtkPoints()
+    # Native3D direct RGB fields use normalized floating-point components.
+    colors = vtk.vtkFloatArray()
+    colors.SetName("site_color")
+    colors.SetNumberOfComponents(3)
+    palette = vtk.vtkPeriodicTable()
+    appearance = [(atom["cartesian"], tuple(palette.GetDefaultRGBTuple(palette.GetAtomicNumber(atom["element"]))))
+                  for atom in atoms]
+    for cell_index in itertools.product(*(range(count) for count in cells)):
+        offset = cart(cell_index, model["vectors"])
+        for position, color in appearance:
+            sites.InsertNextPoint(*(value + shift for value, shift in zip(position, offset)))
+            colors.InsertNextTuple3(*color)
+    site_data = vtk.vtkPolyData()
+    site_data.SetPoints(sites)
+    site_data.GetPointData().SetScalars(colors)
+    sphere = vtk.vtkSphereSource()
+    sphere.SetRadius(0.30)
+    sphere.SetThetaResolution(theta)
+    sphere.SetPhiResolution(phi)
+    glyphs = vtk.vtkGlyph3D()
+    glyphs.SetInputData(site_data)
+    glyphs.SetSourceConnection(sphere.GetOutputPort())
+    glyphs.ScalingOff()
+    glyphs.SetColorModeToColorByScalar()
+
+    points = vtk.vtkPoints()
+    lines = vtk.vtkCellArray()
+    cell_colors = vtk.vtkFloatArray()
+    cell_colors.SetName("site_color")
+    cell_colors.SetNumberOfComponents(3)
+    for start, end in lattice_grid(model["vectors"], cells):
+        lines.InsertNextCell(2)
+        for point in (start, end):
+            lines.InsertCellPoint(points.InsertNextPoint(*point))
+            cell_colors.InsertNextTuple3(0.66, 0.74, 0.84)
+    cell = vtk.vtkPolyData()
+    cell.SetPoints(points)
+    cell.SetLines(lines)
+    cell.GetPointData().SetScalars(cell_colors)
+    tube = vtk.vtkTubeFilter()
+    tube.SetInputData(cell)
+    # Treat cell edges as display guides. Keep them legible when the whole
+    # repeated grid is fitted to a smaller viewport.
+    tube.SetRadius(0.035 * min(2.5, math.sqrt(max(cells))))
+    tube.SetNumberOfSides(sides)
+    mesh = vtk.vtkAppendPolyData()
+    mesh.AddInputConnection(glyphs.GetOutputPort())
+    mesh.AddInputConnection(tube.GetOutputPort())
+    writer = vtk.vtkXMLPolyDataWriter()
+    writer.SetFileName(str(output))
+    writer.SetInputConnection(mesh.GetOutputPort())
+    writer.SetDataModeToBinary()
+    if not writer.Write():
+        raise RuntimeError("VTK failed to write the crystal display geometry")
+    if triangle_budget is not None:
+        return {**cif_summary(model, len(atoms)), "display_count": site_count,
+                "cell_counts": cells, "grid_line_count": line_count}
+    return {**cif_summary(model, len(atoms)), "atoms": atoms}
+
+
+def prepare_workspace(path, field, out, cells, axis, fraction, contour, triangle_budget):
+    """Prepare separate geometry and density layers for the embedded native scene."""
+    out.mkdir(parents=True, exist_ok=True)
+    structure = out / "structure"
+    is_cif = path.suffix.lower() == ".cif"
+    if is_cif:
+        model = parse_cif(path)
+        # Reject huge displays before building site records and the bond search.
+        base_atoms = expanded_atoms(model)
+        count = len(base_atoms) * math.prod(cells)
+        if count * 96 > triangle_budget:
+            raise ValueError("This lattice exceeds the configured Native3D display budget. Reduce its repetitions.")
+        atoms = base_atoms if cells == (1, 1, 1) else expanded_atoms(model, cells)
+        write_structure(structure, atoms, model["vectors"], cells)
+        result = {**cif_summary(model, len(base_atoms)), "cell_counts": cells}
+    else:
+        model = parse_cube(path)
+        atoms = model["atoms"]
+        write_structure(structure, atoms)
+        result = cube_summary(model)
+    if field is not None:
+        density = model if path == field and not is_cif else parse_cube(field)
+        directory = out / "field"
+        directory.mkdir()
+        result.update(write_density(directory, density, axis, fraction, contour))
+        result.update(density_source_sha256=density["source_sha256"],
+                      density_range=density["range"], density_unit=density["field_unit"])
+    result.update(display_count=len(atoms), atoms=atoms)
+    return result
+
+
+def emit_tcl(result, stream):
+    def encoded(value):
+        if isinstance(value, (list, dict)):
+            value = json.dumps(value, ensure_ascii=False)
+        return base64.b64encode(str(value).encode("utf-8")).decode("ascii")
+
+    print("GXCRYSTAL1", file=stream)
+    for key, value in result.items():
+        if key != "atoms":
+            print("M\t" + encoded(key) + "\t" + encoded(value), file=stream)
+    for index, atom in enumerate(result.get("atoms", [])):
+        for key in ("label", "element", "occupancy", "fractional", "cartesian", "operator", "cell_index"):
+            print(f"A\t{index}\t" + encoded(key) + "\t" + encoded(atom.get(key, "")), file=stream)
+    print("OK", file=stream)
+
+
 def main():
-    p=argparse.ArgumentParser();p.add_argument("action",choices=("inspect","render","sample"))
+    p=argparse.ArgumentParser();p.add_argument("action",choices=("inspect","render","sample","render-library-cif","prepare-workspace"))
     p.add_argument("source",type=Path);p.add_argument("--out",type=Path)
     p.add_argument("--supercell",type=int,default=1);p.add_argument("--slice-axis",default="z")
     p.add_argument("--slice-fraction",type=float,default=.5);p.add_argument("--contour",type=float)
     p.add_argument("--xyz",type=float,nargs=3)
+    p.add_argument("--cells", type=int, nargs=3)
+    p.add_argument("--triangle-budget", type=int)
+    p.add_argument("--field", type=Path)
     p.add_argument("--tcl",action="store_true")
     args=p.parse_args()
+    if args.action == "prepare-workspace":
+        if args.out is None or args.cells is None or args.triangle_budget is None or min(args.cells) < 1:
+            p.error("Workspace preparation requires an output directory, positive cell counts and a display budget")
+        result = prepare_workspace(args.source, args.field, args.out, tuple(args.cells), args.slice_axis,
+                                   args.slice_fraction, args.contour, args.triangle_budget)
+        with (args.out / "sites.tcldata").open("w", encoding="utf-8") as stream:
+            emit_tcl(result, stream)
+        print("ok 1")
+        return
     if args.action=="inspect": result=summarize(args.source)
     elif args.action=="sample":
         if args.xyz is None: p.error("sample requires --xyz x y z")
         result=sample_cube(args.source,args.xyz)
+    elif args.action=="render-library-cif":
+        if args.out is None: p.error("render-library-cif requires --out")
+        if (args.cells is None) != (args.triangle_budget is None):
+            p.error("Lattice rendering requires both --cells and --triangle-budget")
+        result=render_library_cif(args.source, args.out, args.cells or (1, 1, 1), args.triangle_budget)
     else: result=render(args.source,args.out,args.supercell,args.slice_axis,args.slice_fraction,args.contour)
-    if args.tcl:
-        def encoded(value):
-            if isinstance(value,(list,dict)): value=json.dumps(value,ensure_ascii=False)
-            return base64.b64encode(str(value).encode("utf-8")).decode("ascii")
-        print("GXCRYSTAL1")
-        atoms=result.pop("atoms",[])
-        for key,value in result.items(): print("M\t"+encoded(key)+"\t"+encoded(value))
-        for index,atom in enumerate(atoms):
-            for key in ("label","element","occupancy","fractional","cartesian","operator","cell_index"):
-                print("A\t"+str(index)+"\t"+encoded(key)+"\t"+encoded(atom.get(key,"")))
-        print("OK")
+    if args.tcl and args.cells is not None:
+        # Script Job's terminal envelope carries only the display receipt.
+        print(f"ok 1 sites {result['display_count']} sha256 {result['source_sha256']}")
+    elif args.tcl:
+        import sys
+        emit_tcl(result, sys.stdout)
     else:
         print(json.dumps(result,ensure_ascii=False))
 

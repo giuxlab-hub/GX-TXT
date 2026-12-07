@@ -1,0 +1,77 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_development_preview_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerDevelopmentPreviewMount",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Requires the actual managed Preview GUI host/context, allocates its Resource owner, admits/starts the compiled worker, exchanges events using vwait and mounts the Document Editor widget. These native process, callback and widget lifetimes belong to that host.",
+      "owner_symbol": "::GX::viewerDevelopmentPreviewMount",
+      "owner_signature": "module root host context",
+      "source": {
+        "path": "core/tcl/viewer_development_preview_v1.tcl",
+        "line": 32,
+        "end_line": 85,
+        "sha256": "443c0a627d932e5f137eee40e5def4c94287e7e95b8279e06590bfcfbd5f5b48",
+        "body_sha256": "7bc174e25c6f909878d2be01904237577f513a4cc49133263e0fdc158d7385e5"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_preview_v1.tcl",
+          "line": 32,
+          "end_line": 85,
+          "sha256": "443c0a627d932e5f137eee40e5def4c94287e7e95b8279e06590bfcfbd5f5b48",
+          "body_sha256": "7bc174e25c6f909878d2be01904237577f513a4cc49133263e0fdc158d7385e5",
+          "symbol": "::GX::viewerDevelopmentPreviewMount"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerDevelopmentPreviewDispose",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Consumes the host PreviewCpp mounts record, disposes its Document Editor, cancels the local worker request and releases its Resource allocation. The raw host handle must be cleaned up by the process owning those leases and callbacks.",
+      "owner_symbol": "::GX::viewerDevelopmentPreviewDispose",
+      "owner_signature": "host",
+      "source": {
+        "path": "core/tcl/viewer_development_preview_v1.tcl",
+        "line": 99,
+        "end_line": 107,
+        "sha256": "443c0a627d932e5f137eee40e5def4c94287e7e95b8279e06590bfcfbd5f5b48",
+        "body_sha256": "60b7a47bb507e7ab6ed3710980b36a01289d8612327f01659cd2907491afd04b"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_preview_v1.tcl",
+          "line": 99,
+          "end_line": 107,
+          "sha256": "443c0a627d932e5f137eee40e5def4c94287e7e95b8279e06590bfcfbd5f5b48",
+          "body_sha256": "60b7a47bb507e7ab6ed3710980b36a01289d8612327f01659cd2907491afd04b",
+          "symbol": "::GX::viewerDevelopmentPreviewDispose"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2092 @@
+{
+  "architectural_change": "Generic CORE source-import provenance wording; no application identity and no algorithm/precision/tolerance changes.",
+  "binary": {
+    "mode": "0o775",
+    "sha256": "e5d7bd4600912a3e8488b3ad9296ec89bfc66378ed6f3e3123948d5f0f6a5a61",
+    "size": 96704
+  },
+  "build_definition_project_version": "1.0.0 (unchanged existing CMake project)",
+  "build_type": "Release",
+  "compiler": "x86_64-linux-gnu-g++-14 (Debian 14.2.0-19) 14.2.0",
+  "created_UTC": "2026-11-07T19:49:49.072889+00:00",
+  "executable_version": "1.1.0",
+  "flags": "-isystem /usr/include/json-c -isystem /usr/include/libpng16 -isystem /usr/include/webp -O3 -DNDEBUG -std=c++17 -Wall -Wextra -Wpedantic -Werror -fno-ident -ffile-prefix-map=${SOURCE_DIR}=core/quantitative_raster_native -o CMakeFiles/gxtxt_quantitative_extract.dir/extract.cpp.o -c ${SOURCE_DIR}/extract.cpp",
+  "focused_author_control": {
+    "independent_scientific_acceptance": false,
+    "old_new_facts_exact_except_provenance_and_timings": true,
+    "source_sha256": "26df2ca141f7cfba5d049595f18013dda2c9f8ac407e601f1902777d90203a8e",
+    "stored_words_sha256": "4ea6c11deb895303b792d89e4f5dd0707fc752b05bfea4d0a1363e1ca71b12ed"
+  },
+  "header_before_after_exact": true,
+  "header_input_count": 371,
+  "header_inputs": {
+    "/usr/include/alloca.h": {
+      "mode": "0o644",
+      "sha256": "8655ed58a5aedda99207d636aba00cbbf9842cfed6722593876a083700b4d138",
+      "size": 1203
+    },
+    "/usr/include/asm-generic/bitsperlong.h": {
+      "mode": "0o644",
+      "sha256": "3a8e58cc67210c5a2b3bf24c84a96328e974dfe94206c74e5478d3142c991cf7",
+      "size": 1092
+    },
+    "/usr/include/asm-generic/errno-base.h": {
+      "mode": "0o644",
+      "sha256": "2c148e92b8318deeb767fabd60822113e575ee664ff09a1873aed8f7a495793c",
+      "size": 1612
+    },
+    "/usr/include/asm-generic/errno.h": {
+      "mode": "0o644",
+      "sha256": "fb7b5a504015f3a9074c641e7371b250d867d751d90e4a22a8ac17fced3d50af",
+      "size": 5648
+    },
+    "/usr/include/asm-generic/int-ll64.h": {
+      "mode": "0o644",
+      "sha256": "eb8b891e775ebb50af0353fdcbc625854fd98780399b3a57a404d36af6c29749",
+      "size": 864
+    },
+    "/usr/include/asm-generic/posix_types.h": {
+      "mode": "0o644",
+      "sha256": "8d273280f282bf9e810f00ad9905977161dec3f103ef789892ceec8c453e1398",
+      "size": 2376
+    },
+    "/usr/include/asm-generic/types.h": {
+      "mode": "0o644",
+      "sha256": "09b4477d655ddd2c5657e83a0761700d6706f012c7365f310a6b0a6696936a10",
+      "size": 233
+    },
+    "/usr/include/c++/14/algorithm": {
+      "mode": "0o644",
+      "sha256": "1a09bb56534284cb95b64f6acb2784d060b7e61bc18cbbee1caaf50ecd4fcade",
+      "size": 3385
+    },
+    "/usr/include/c++/14/array": {
+      "mode": "0o644",
+      "sha256": "4a002c7679a0141e4ac7aaaae14f29da53431d95cc9676936f250254b9e09e55",
+      "size": 15765
+    },
+    "/usr/include/c++/14/backward/auto_ptr.h": {
+      "mode": "0o644",
+      "sha256": "56fb65b0938a74f0cb3809a9d02a637ba0c9efcd2c9af6f2b459124ebf1a5854",
+      "size": 11020
+    },
+    "/usr/include/c++/14/backward/binders.h": {
+      "mode": "0o644",
+      "sha256": "a5577c02530f5881e1331ef1bd73d69c957e2fbb5d72437530eed4ab2f81a2da",
+      "size": 7307
+    },
+    "/usr/include/c++/14/bit": {
+      "mode": "0o644",
+      "sha256": "6cc90e4f1095d4ef8f682c1bf81f55a967373b56c5304db3de10052fe8d080de",
+      "size": 14341
+    },
+    "/usr/include/c++/14/bits/algorithmfwd.h": {
+      "mode": "0o644",
+      "sha256": "d38df45eb9bb18272b636b9e0cdaa405fadb7a40bd214c5d8b5dca96b15f4de9",
+      "size": 24629
+    },
+    "/usr/include/c++/14/bits/align.h": {
+      "mode": "0o644",
+      "sha256": "df891c395107df4b96b652182a34553fc3e33e2afc92cc5d0900d337a86969ad",
+      "size": 3705
+    },
+    "/usr/include/c++/14/bits/alloc_traits.h": {
+      "mode": "0o644",
+      "sha256": "313d72a5ec0402527b4402ad3b4a8f6c3933319146a80c3e8fe0815a4a55082d",
+      "size": 32155
+    },
+    "/usr/include/c++/14/bits/allocated_ptr.h": {
+      "mode": "0o644",
+      "sha256": "88e0524c0acf10e0d6da68ebeff7f2bd84ac26066c8162d2b686acada60f7ceb",
+      "size": 3329
+    },
+    "/usr/include/c++/14/bits/allocator.h": {
+      "mode": "0o644",
+      "sha256": "a7c201885fc96082e7291394ec41a6e838b9b8219dfd034651b1c1459e5d5a97",
+      "size": 8815
+    },
+    "/usr/include/c++/14/bits/atomic_base.h": {
+      "mode": "0o644",
+      "sha256": "4b463b0091a69fc82c8bdcb8870ac3208966a6e437adcb3aaf88b44d71041661",
+      "size": 62364
+    },
+    "/usr/include/c++/14/bits/atomic_lockfree_defines.h": {
+      "mode": "0o644",
+      "sha256": "321a48077e846d101216fbff89fbe8b908cc69a48c5441d97d268d4a11bf2f91",
+      "size": 2353
+    },
+    "/usr/include/c++/14/bits/basic_string.h": {
+      "mode": "0o644",
+      "sha256": "fb7a2a9b21e9e53f8439645010db05ed3270d32e7c93d4aa7d60a997f4f4554a",
+      "size": 165457
+    },
+    "/usr/include/c++/14/bits/basic_string.tcc": {
+      "mode": "0o644",
+      "sha256": "7c8e15840577ec46af320cb89ee5898efdb08301ce05d3739f414797c31c417f",
+      "size": 31440
+    },
+    "/usr/include/c++/14/bits/char_traits.h": {
+      "mode": "0o644",
+      "sha256": "f0733d7c2ee61f02362608efc9a8a254c8d8cec26b3321e4edf0df39afd6ab1e",
+      "size": 29228
+    },
+    "/usr/include/c++/14/bits/charconv.h": {
+      "mode": "0o644",
+      "sha256": "5c8eb62633506ab4f9b4d21e157b914a5a9048dedb1cbf3de8282ad85f4077b1",
+      "size": 3662
+    },
+    "/usr/include/c++/14/bits/chrono.h": {
+      "mode": "0o644",
+      "sha256": "d1b8eac94ce3138aeab4f2e4cfe7e38f18d3b04cb045ab7f0bdfd3ff67cd7090",
+      "size": 48224
+    },
+    "/usr/include/c++/14/bits/concept_check.h": {
+      "mode": "0o644",
+      "sha256": "1521f15b06dfe8f9644d809e9ae4ac5287bfde853cdb452958d64d97320f746f",
+      "size": 3403
+    },
+    "/usr/include/c++/14/bits/cpp_type_traits.h": {
+      "mode": "0o644",
+      "sha256": "3affd0d64f9a3a50565f05fc743c8e075e4ea59462c3b3db1c089323452cad06",
+      "size": 14894
+    },
+    "/usr/include/c++/14/bits/cxxabi_forced.h": {
+      "mode": "0o644",
+      "sha256": "4384ee1a2aa74ea6965cce0cefe7b14a11bedc846af79f7f120b35070e7fef81",
+      "size": 1811
+    },
+    "/usr/include/c++/14/bits/cxxabi_init_exception.h": {
+      "mode": "0o644",
+      "sha256": "e85d5fb4543ea09f3cf9c7ab6f9c2d7f92cd97fdf0e93b55d65728791ceedff9",
+      "size": 2227
+    },
+    "/usr/include/c++/14/bits/enable_special_members.h": {
+      "mode": "0o644",
+      "sha256": "c62404772b28e1676e04e9f148543e82f2b886bf8cdd99bc2fdfc6ed0a89f023",
+      "size": 12452
+    },
+    "/usr/include/c++/14/bits/erase_if.h": {
+      "mode": "0o644",
+      "sha256": "8bba127bf548b2977cfdca4cb300a2d98f45623ce5fcac51c52e62a64045895d",
+      "size": 2130
+    },
+    "/usr/include/c++/14/bits/exception.h": {
+      "mode": "0o644",
+      "sha256": "58815b0f379a37954ea1cb7831c719d25eeb28c3c443746a6d9020c461871728",
+      "size": 2467
+    },
+    "/usr/include/c++/14/bits/exception_defines.h": {
+      "mode": "0o644",
+      "sha256": "7b63d08bfbb52ba3bc83d85a5df40f2e4af917e7cf35c8f5fc05865fd310a1f2",
+      "size": 1645
+    },
+    "/usr/include/c++/14/bits/exception_ptr.h": {
+      "mode": "0o644",
+      "sha256": "c962967c939ef564709ea2e520aba7bb3e6ff9c75858103726d987ccab7070aa",
+      "size": 8215
+    },
+    "/usr/include/c++/14/bits/functexcept.h": {
+      "mode": "0o644",
+      "sha256": "67b574b32ae99b7e4736d976e45fcdc16d7cd1a078afa999a724395dd258f6c5",
+      "size": 4270
+    },
+    "/usr/include/c++/14/bits/functional_hash.h": {
+      "mode": "0o644",
+      "sha256": "b11e54c10a345f85c7b2b8c3b9c7e45b9e1321cb91c4dae238b327fc70c6a708",
+      "size": 9005
+    },
+    "/usr/include/c++/14/bits/hash_bytes.h": {
+      "mode": "0o644",
+      "sha256": "6a7fde7d1de6b516248501b82bb0187919ec2d52e9c4997e958198ad914ffd3b",
+      "size": 2146
+    },
+    "/usr/include/c++/14/bits/hashtable.h": {
+      "mode": "0o644",
+      "sha256": "36ebd1852067779a58d9b5b4c21b52116f5300d13d9d173f0ed9b290a5da72f3",
+      "size": 90269
+    },
+    "/usr/include/c++/14/bits/hashtable_policy.h": {
+      "mode": "0o644",
+      "sha256": "a3c11e5be5fdc952cc19befacc87c7110445b4b2a9264bb051535cdad6fd8728",
+      "size": 66283
+    },
+    "/usr/include/c++/14/bits/invoke.h": {
+      "mode": "0o644",
+      "sha256": "e3f32bb2dbad76ff71d8f4d3405264e287484b362dc84782154174530f54ce97",
+      "size": 6226
+    },
+    "/usr/include/c++/14/bits/localefwd.h": {
+      "mode": "0o644",
+      "sha256": "ff9c3209216e63439edf581a0bd92b8dc8867c0478363c4d0d592675e255f15b",
+      "size": 5943
+    },
+    "/usr/include/c++/14/bits/memory_resource.h": {
+      "mode": "0o644",
+      "sha256": "47c01bb1d4f151aa832507a76604f8ca9bd25d1d60ce3a35f24235b76521d6fc",
+      "size": 16181
+    },
+    "/usr/include/c++/14/bits/memoryfwd.h": {
+      "mode": "0o644",
+      "sha256": "e9d0651caa4149f1300905d1fd0ca3d9ebc5bbdc8b754780a8ee37ecd38e3c6f",
+      "size": 2560
+    },
+    "/usr/include/c++/14/bits/move.h": {
+      "mode": "0o644",
+      "sha256": "c4da61c8ee45d76b73cc7d778c758086d68d170097d47ea13f468cf8003b2071",
+      "size": 7801
+    },
+    "/usr/include/c++/14/bits/nested_exception.h": {
+      "mode": "0o644",
+      "sha256": "1b84981fd76fac57b681aae2e3c1a20a0bdd45cb7699f74a41b74c820b6ce6fd",
+      "size": 7695
+    },
+    "/usr/include/c++/14/bits/new_allocator.h": {
+      "mode": "0o644",
+      "sha256": "5b56b898afc31c9722c77752994576533f1b7149abb689544ab413be2c2f6b94",
+      "size": 7488
+    },
+    "/usr/include/c++/14/bits/node_handle.h": {
+      "mode": "0o644",
+      "sha256": "64b2bee5b8105718cd811bd1ea2c37a7f1f1117e2fe7b5f6f7c50ff6ffbf66bd",
+      "size": 11371
+    },
+    "/usr/include/c++/14/bits/ostream_insert.h": {
+      "mode": "0o644",
+      "sha256": "a11983eca5d325c4975a5d9667b8882eb49678bbbef82174e42e2d475549b194",
+      "size": 4080
+    },
+    "/usr/include/c++/14/bits/parse_numbers.h": {
+      "mode": "0o644",
+      "sha256": "eadb6d8d46fc8be3df3985a6d8444926a64e66e16e898f590d5012e91af663e4",
+      "size": 7986
+    },
+    "/usr/include/c++/14/bits/postypes.h": {
+      "mode": "0o644",
+      "sha256": "f03a7fd6159d99170168e3d046e384c89dbc2b0f90636a0e6d4c5f99447d0027",
+      "size": 7511
+    },
+    "/usr/include/c++/14/bits/predefined_ops.h": {
+      "mode": "0o644",
+      "sha256": "25478342b5d993b09ebfcc1ee1e372e7391ea160e9222e704cd0b1835558d404",
+      "size": 10177
+    },
+    "/usr/include/c++/14/bits/ptr_traits.h": {
+      "mode": "0o644",
+      "sha256": "dee11a657a744b120c7ccbe0889e5caec6d6c1c87f8c419b30d87e371d9ee090",
+      "size": 8242
+    },
+    "/usr/include/c++/14/bits/range_access.h": {
+      "mode": "0o644",
+      "sha256": "fd927e4d7751761d34461b311aa022716a340514d26632f41082620e8f5e3419",
+      "size": 11940
+    },
+    "/usr/include/c++/14/bits/refwrap.h": {
+      "mode": "0o644",
+      "sha256": "9d141384351b85744fe4a02e8d758a80303d75e1f4c8074827e0233d127690c6",
+      "size": 15411
+    },
+    "/usr/include/c++/14/bits/requires_hosted.h": {
+      "mode": "0o644",
+      "sha256": "e3a41079a079eb22fe7e9b45271ab5e8e2a051b3fff4cd4e971ecdc2ab874fe2",
+      "size": 1388
+    },
+    "/usr/include/c++/14/bits/shared_ptr.h": {
+      "mode": "0o644",
+      "sha256": "091e1ef962208f7e658947118a9f9ed22a10ade7dbf5ea372d1a9236fdb4b0bf",
+      "size": 39183
+    },
+    "/usr/include/c++/14/bits/shared_ptr_atomic.h": {
+      "mode": "0o644",
+      "sha256": "289237b8cc44df63b01e4bd43472c5ef3a4be724df44521f3c70260d17ebe508",
+      "size": 24697
+    },
+    "/usr/include/c++/14/bits/shared_ptr_base.h": {
+      "mode": "0o644",
+      "sha256": "17895f579b5f9e5f4837ce2a23a20b00ab6cfe27ffc24bab024853ba0a900c88",
+      "size": 67157
+    },
+    "/usr/include/c++/14/bits/specfun.h": {
+      "mode": "0o644",
+      "sha256": "d1ff7fdf196c64abdeb87d9952e80eb3e7462b77dfb869fc1d822c63d3b900dd",
+      "size": 47192
+    },
+    "/usr/include/c++/14/bits/std_abs.h": {
+      "mode": "0o644",
+      "sha256": "cb17b8a5c00364934dde697b2d21bee5bc5e9747f202f96b1bad4b425bee8161",
+      "size": 4746
+    },
+    "/usr/include/c++/14/bits/std_function.h": {
+      "mode": "0o644",
+      "sha256": "df9c9c953bf757d5f8d2ec2451d5444c5c7e0ab77f7773219ef9fe035d93fe06",
+      "size": 23914
+    },
+    "/usr/include/c++/14/bits/stl_algo.h": {
+      "mode": "0o644",
+      "sha256": "0598c5b12d038b2e5b1c7d5e7b4982f8e8689a42d01af75cd919a76557a2dfcf",
+      "size": 215506
+    },
+    "/usr/include/c++/14/bits/stl_algobase.h": {
+      "mode": "0o644",
+      "sha256": "7402c40849f5942d07ef33bab26187bc2c2144fd33b528b54e0cfa9131734e43",
+      "size": 81529
+    },
+    "/usr/include/c++/14/bits/stl_bvector.h": {
+      "mode": "0o644",
+      "sha256": "d17336c83d5b5f17fcfab5712e091446995ccfb65351bd0798baccdd41e00b8d",
+      "size": 42677
+    },
+    "/usr/include/c++/14/bits/stl_construct.h": {
+      "mode": "0o644",
+      "sha256": "3ac6458415b6e1e6621eddc0f117e5556ec8205e8683b279a23187ba7e736e49",
+      "size": 8815
+    },
+    "/usr/include/c++/14/bits/stl_function.h": {
+      "mode": "0o644",
+      "sha256": "2c4a38263d14bc937969003835beeafcf72c26b11d5e8233658bd425c4e3cae6",
+      "size": 45260
+    },
+    "/usr/include/c++/14/bits/stl_heap.h": {
+      "mode": "0o644",
+      "sha256": "f18f83b2feddf54c7ea289625628b34a2f6d758b697240b3b5d9abaeee6700ce",
+      "size": 20874
+    },
+    "/usr/include/c++/14/bits/stl_iterator.h": {
+      "mode": "0o644",
+      "sha256": "3b1dac75dd54c065b88e38db444c6d729ff21d2dc17a43a2f5b1f35c5e96ecb7",
+      "size": 95930
+    },
+    "/usr/include/c++/14/bits/stl_iterator_base_funcs.h": {
+      "mode": "0o644",
+      "sha256": "60157d6c530f0021175adeaa0c199716eb3c547f3b5480c325cfb1e5fc727cce",
+      "size": 8955
+    },
+    "/usr/include/c++/14/bits/stl_iterator_base_types.h": {
+      "mode": "0o644",
+      "sha256": "54297bb3d97c8220ba59c52a7d9355b357cbafb32432bd813c342bcb08f1e0e3",
+      "size": 9711
+    },
+    "/usr/include/c++/14/bits/stl_multiset.h": {
+      "mode": "0o644",
+      "sha256": "88c8a66a52f65a2784734c25aeaa8335fbf9ea197331f3aa974d5a799d521f20",
+      "size": 37757
+    },
+    "/usr/include/c++/14/bits/stl_pair.h": {
+      "mode": "0o644",
+      "sha256": "ff3dea0c8721408bd1330028bd0017417557b13ed92db670318c3a5b3354d6d3",
+      "size": 44466
+    },
+    "/usr/include/c++/14/bits/stl_raw_storage_iter.h": {
+      "mode": "0o644",
+      "sha256": "349a4b4d1fe06eea4ddfe2541c7ca6455e13eff9647102cc4041399f30b0218a",
+      "size": 4007
+    },
+    "/usr/include/c++/14/bits/stl_relops.h": {
+      "mode": "0o644",
+      "sha256": "95ab652fc7291dce1acc6a2147fbf225c4f50ac7f0c26d8aeed57deef26fb737",
+      "size": 4582
+    },
+    "/usr/include/c++/14/bits/stl_set.h": {
+      "mode": "0o644",
+      "sha256": "6b91f1db77dab12953eb94fbac9ec85f4d54565fae45ad2644dc7c147999e656",
+      "size": 38018
+    },
+    "/usr/include/c++/14/bits/stl_tempbuf.h": {
+      "mode": "0o644",
+      "sha256": "f92e0ecf86e4cae8a707e483f4fc8bf5ddf5ea9fbc52bf407080392ca79edc7c",
+      "size": 10419
+    },
+    "/usr/include/c++/14/bits/stl_tree.h": {
+      "mode": "0o644",
+      "sha256": "7206244e48f755effac3488ade65d28f6ffbe95fdb641fe23ee208d231f211dd",
+      "size": 73749
+    },
+    "/usr/include/c++/14/bits/stl_uninitialized.h": {
+      "mode": "0o644",
+      "sha256": "2c9d0b5774b047d852631a9941e005f9b62054f7da4e85d1da2081ee41998486",
+      "size": 36501
+    },
+    "/usr/include/c++/14/bits/stl_vector.h": {
+      "mode": "0o644",
+      "sha256": "466fdab9756343b1fca4c36cb5105db50654fbf9f32166ce0cde5e369901fe26",
+      "size": 70812
+    },
+    "/usr/include/c++/14/bits/string_view.tcc": {
+      "mode": "0o644",
+      "sha256": "4d5f2c41664d015576831d6e7baad34d6c9192c52cff510a02e9d503e065a38d",
+      "size": 7167
+    },
+    "/usr/include/c++/14/bits/stringfwd.h": {
+      "mode": "0o644",
+      "sha256": "2924df219693e1a8dd1848e10080c68ec8161136ce09516d5f3db665f3b594d4",
+      "size": 2620
+    },
+    "/usr/include/c++/14/bits/uniform_int_dist.h": {
+      "mode": "0o644",
+      "sha256": "6b691ad8aca851dbe9fc5c722d3601a624ca916e4d8132afece20fb90b0553bd",
+      "size": 13307
+    },
+    "/usr/include/c++/14/bits/unique_ptr.h": {
+      "mode": "0o644",
+      "sha256": "a2751cd61c82f18388b274d47d93d20e98e792a83491f083c597db0d3d9e13f1",
+      "size": 36820
+    },
+    "/usr/include/c++/14/bits/unordered_map.h": {
+      "mode": "0o644",
+      "sha256": "eadef65c9c713cb2ea88d701ee4257f84d3efa5e9dd26362300dd1ab0c29fe17",
+      "size": 77262
+    },
+    "/usr/include/c++/14/bits/uses_allocator.h": {
+      "mode": "0o644",
+      "sha256": "5a12d04cf62dd45d311c9703ca3875b24bf139dff1f1b808f31580d6f0d5aba2",
+      "size": 7079
+    },
+    "/usr/include/c++/14/bits/uses_allocator_args.h": {
+      "mode": "0o644",
+      "sha256": "4c6525b6f7ae452d7e8abc50736242fb2219e8d5ecb9e926b385a59de0bf4505",
+      "size": 8721
+    },
+    "/usr/include/c++/14/bits/utility.h": {
+      "mode": "0o644",
+      "sha256": "bd9cf887825f7f0d157c2379665e81eaa0c4720c5ac542e89966a70663ddcf23",
+      "size": 8752
+    },
+    "/usr/include/c++/14/bits/vector.tcc": {
+      "mode": "0o644",
+      "sha256": "472c4e351929f9593d7489a23fcabbacfd14933bceefc228527bfc39cdfa3dc8",
+      "size": 38014
+    },
+    "/usr/include/c++/14/bits/version.h": {
+      "mode": "0o644",
+      "sha256": "0866776b207300941ff360263c1647000890df91f3a8da3fa80cba1397f82a28",
+      "size": 80935
+    },
+    "/usr/include/c++/14/cctype": {
+      "mode": "0o644",
+      "sha256": "9523242a6afb141453629e29399b9a81efe8d9a86f28c68e5b8ebf11c40c531e",
+      "size": 2401
+    },
+    "/usr/include/c++/14/cerrno": {
+      "mode": "0o644",
+      "sha256": "7c96e3714e756b5c0403ca8a352e5a0df39ab6f5017cae0f00db8976d87f2abb",
+      "size": 1770
+    },
+    "/usr/include/c++/14/chrono": {
+      "mode": "0o644",
+      "sha256": "a70b71869157fe17ee90b18ce6d18fb221c593bee722558633090731d06b7533",
+      "size": 96713
+    },
+    "/usr/include/c++/14/climits": {
+      "mode": "0o644",
+      "sha256": "8cd51f6f37e1fb5dc453c3ac76c9d82cd79933011d2824d8f8ffb60d6f73cb83",
+      "size": 1913
+    },
+    "/usr/include/c++/14/clocale": {
+      "mode": "0o644",
+      "sha256": "dd923cf5496c8575f854d503e10bdaebd456b782d8dc0aaadeddc2cfdbc0501d",
+      "size": 1905
+    },
+    "/usr/include/c++/14/cmath": {
+      "mode": "0o644",
+      "sha256": "1bf35972749b33c2d062d95aa17b1bb0c8d4268f0a28071de7df1fa410615fa1",
+      "size": 97121
+    },
+    "/usr/include/c++/14/compare": {
+      "mode": "0o644",
+      "sha256": "d111d109064c5dc9d1051e0833a2cfbf5e01aa0e64a65924e43fd38cf0a22202",
+      "size": 38139
+    },
+    "/usr/include/c++/14/concepts": {
+      "mode": "0o644",
+      "sha256": "fc331a5f13ca301f71202be80e3b6a36db3ead7a420e1214c42f8ca14d82347f",
+      "size": 13024
+    },
+    "/usr/include/c++/14/csetjmp": {
+      "mode": "0o644",
+      "sha256": "1782639d04ced5549f4189df7670572e841c1d8a3a3f9ab2b4e14268adfd15f2",
+      "size": 1949
+    },
+    "/usr/include/c++/14/csignal": {
+      "mode": "0o644",
+      "sha256": "8f0631733bf271b01f6c1a244bedf7fde642263a724cf43a75883355202141ec",
+      "size": 1855
+    },
+    "/usr/include/c++/14/cstddef": {
+      "mode": "0o644",
+      "sha256": "5bab063802439c257d607c2e427b3740f6cf212c07ca2c257182535d138f01f9",
+      "size": 6696
+    },
+    "/usr/include/c++/14/cstdint": {
+      "mode": "0o644",
+      "sha256": "132a07733242bd2a89079029fc16c786a64da490cee70c73febfa2d00b831186",
+      "size": 3841
+    },
+    "/usr/include/c++/14/cstdio": {
+      "mode": "0o644",
+      "sha256": "112c306d227dd47e4c5a1397c91290e5c7dc8c659d68da210941dc009db12d14",
+      "size": 4439
+    },
+    "/usr/include/c++/14/cstdlib": {
+      "mode": "0o644",
+      "sha256": "b35f145f8ab87ae44987d7f26bb755f0f79c859452e8c8753d321cf3e2bf20b7",
+      "size": 6918
+    },
+    "/usr/include/c++/14/cstring": {
+      "mode": "0o644",
+      "sha256": "8d3ed04b4df6bc5b9110c52bd25e83eb1285c17ea3228609fc937c414dd2b4f3",
+      "size": 3251
+    },
+    "/usr/include/c++/14/ctime": {
+      "mode": "0o644",
+      "sha256": "c6485fa4e47d44cf1f5ceb64156cb1ec370190a70e0f22c70961977bb603a925",
+      "size": 2298
+    },
+    "/usr/include/c++/14/cwchar": {
+      "mode": "0o644",
+      "sha256": "18fa385e496c969c8d46ccacedf0ee7ba92c15a067a73190ebf12a0ba930f11c",
+      "size": 6542
+    },
+    "/usr/include/c++/14/debug/assertions.h": {
+      "mode": "0o644",
+      "sha256": "97e5c8a9401b6736efe231bd8044fa3e28ecf3f1f735f80728f8dd4ad0ebe22f",
+      "size": 2367
+    },
+    "/usr/include/c++/14/debug/debug.h": {
+      "mode": "0o644",
+      "sha256": "254137a19dd5794b36fa5f4c28c5f26ed72c455b596c91ef2ebc864f7949e0c1",
+      "size": 6184
+    },
+    "/usr/include/c++/14/exception": {
+      "mode": "0o644",
+      "sha256": "6d3df8e388329602940bbfb27371fcccd7a691cc1c16bde94fd2ccf358a288e5",
+      "size": 5437
+    },
+    "/usr/include/c++/14/ext/aligned_buffer.h": {
+      "mode": "0o644",
+      "sha256": "f6f018026bb853f7e0c9ed8f5a5f57e7e397bb10012e07092564834fa2a25478",
+      "size": 4086
+    },
+    "/usr/include/c++/14/ext/alloc_traits.h": {
+      "mode": "0o644",
+      "sha256": "5ddb91c43a84c9daf24c9dcacaa9067e316f01ec2cb0dac626bd032cbcc05ba1",
+      "size": 6695
+    },
+    "/usr/include/c++/14/ext/atomicity.h": {
+      "mode": "0o644",
+      "sha256": "4043613e093710d823eceb4af88613609484471ea091b016559861647441aafa",
+      "size": 3784
+    },
+    "/usr/include/c++/14/ext/concurrence.h": {
+      "mode": "0o644",
+      "sha256": "49c6143a7f7c750f270e239f1c2dc039a727fbbd3a9f5dc4c1a69e5d262965a1",
+      "size": 7552
+    },
+    "/usr/include/c++/14/ext/numeric_traits.h": {
+      "mode": "0o644",
+      "sha256": "c7f980283e4faca756afa6bfaa9f696b4279e730f49cde0b1880a39ee0d0444a",
+      "size": 8227
+    },
+    "/usr/include/c++/14/ext/string_conversions.h": {
+      "mode": "0o644",
+      "sha256": "6b1a0fe6d5aadaa3ee1e540f40d4a6f3584d20411126a58b37c4097199e79401",
+      "size": 3672
+    },
+    "/usr/include/c++/14/ext/type_traits.h": {
+      "mode": "0o644",
+      "sha256": "99ad765980f1d7165b0b49ce8f30e52e4defeb83eb0e9be4601a2e7672bd524c",
+      "size": 7231
+    },
+    "/usr/include/c++/14/functional": {
+      "mode": "0o644",
+      "sha256": "07804e6ee81135bfd42fad6103a928f1d0dcdf9f2c17b493fcc318f89fd4749e",
+      "size": 48445
+    },
+    "/usr/include/c++/14/initializer_list": {
+      "mode": "0o644",
+      "sha256": "e99e57ada509647a0dad224d1406c45c3b1e3335d5fecdc501c356e5cb74b400",
+      "size": 3001
+    },
+    "/usr/include/c++/14/iosfwd": {
+      "mode": "0o644",
+      "sha256": "ceb4ccee611847dae4248142fa296a78ecdac8071331fb120ab92d1920f0f5d0",
+      "size": 8406
+    },
+    "/usr/include/c++/14/limits": {
+      "mode": "0o644",
+      "sha256": "2c17570a59dd8ef0de3aec9a8f7e8c4fbdf369546a45a7382b73a4d3ebc12ef6",
+      "size": 83976
+    },
+    "/usr/include/c++/14/memory": {
+      "mode": "0o644",
+      "sha256": "2d2b385e524be530ad1dd76acc843b80f65aaa98907c4168dfe5a1e493c2da09",
+      "size": 5387
+    },
+    "/usr/include/c++/14/new": {
+      "mode": "0o644",
+      "sha256": "322cbd903ef1ebe6521d318f450d9e2f302add0f28d4a8484aed616b2f58f985",
+      "size": 8686
+    },
+    "/usr/include/c++/14/pstl/execution_defs.h": {
+      "mode": "0o644",
+      "sha256": "b8d0da1e1738e8a8e2f77993e031529e973536b54875d03ed1dd6f1186bd1bc9",
+      "size": 2456
+    },
+    "/usr/include/c++/14/pstl/glue_algorithm_defs.h": {
+      "mode": "0o644",
+      "sha256": "05c261ea18b13fce6614145253c45b289c9060945e562ab12c6f22bd08b50d31",
+      "size": 32283
+    },
+    "/usr/include/c++/14/pstl/glue_memory_defs.h": {
+      "mode": "0o644",
+      "sha256": "31264720b1b859db15c2f829218ff9052cf61f2ca536ee59092d8ef05fe7e4f5",
+      "size": 3865
+    },
+    "/usr/include/c++/14/pstl/pstl_config.h": {
+      "mode": "0o644",
+      "sha256": "bb345f04a06da82729897739105e8b69a01fcfaf58c608db36f2fd310a36ccd5",
+      "size": 7937
+    },
+    "/usr/include/c++/14/ratio": {
+      "mode": "0o644",
+      "sha256": "d106771d987bdc38b526662fe809a73885e171092af00a63d004b71025bdbaad",
+      "size": 22795
+    },
+    "/usr/include/c++/14/set": {
+      "mode": "0o644",
+      "sha256": "e29f11e2a00159922f3c14d6594b94f52be3dcb3852303a19a13499c3ec0351a",
+      "size": 4258
+    },
+    "/usr/include/c++/14/stdexcept": {
+      "mode": "0o644",
+      "sha256": "c7d2ad262dafd3d35f801a27f3a4a41cd5ffde7d1b7d86661b69786a40324456",
+      "size": 9878
+    },
+    "/usr/include/c++/14/stdlib.h": {
+      "mode": "0o644",
+      "sha256": "8d3481df7a7acb9a834cf03ce2012b1b947191a383cc9f232547e8e18e6a36b9",
+      "size": 2305
+    },
+    "/usr/include/c++/14/string": {
+      "mode": "0o644",
+      "sha256": "3a9882f53493027a5729c225d7f83ca3ded240283d236627b22f362960713dc8",
+      "size": 4331
+    },
+    "/usr/include/c++/14/string_view": {
+      "mode": "0o644",
+      "sha256": "d0ed4f626474136b6fd66ef071623e38999cb9682fa0523ec8061343da0cafe6",
+      "size": 28180
+    },
+    "/usr/include/c++/14/tr1/bessel_function.tcc": {
+      "mode": "0o644",
+      "sha256": "40c0b367051a07499509ee5392fc99ed87d4dcd6f220e748ec253b73e78f5288",
+      "size": 22937
+    },
+    "/usr/include/c++/14/tr1/beta_function.tcc": {
+      "mode": "0o644",
+      "sha256": "101ba4334e53d2b6fe84c1ef85991659581fbcf3364d9907b6c5f5c77bdb2514",
+      "size": 5995
+    },
+    "/usr/include/c++/14/tr1/ell_integral.tcc": {
+      "mode": "0o644",
+      "sha256": "00557e2a59b56dcd656ddfe64a39ed3eb2b0c6a44442208c92542da8b25a07a1",
+      "size": 27133
+    },
+    "/usr/include/c++/14/tr1/exp_integral.tcc": {
+      "mode": "0o644",
+      "sha256": "2e79160df80c29d82da78e107c491842c811354dc41094f96b835a3c35032205",
+      "size": 16013
+    },
+    "/usr/include/c++/14/tr1/gamma.tcc": {
+      "mode": "0o644",
+      "sha256": "e041ff46b7a3bc9dfcf9f0f71b15e5fa52abe114790316c2d63aa70699712df5",
+      "size": 14682
+    },
+    "/usr/include/c++/14/tr1/hypergeometric.tcc": {
+      "mode": "0o644",
+      "sha256": "1233898cbe80bcaccefd5b9a363a658bb032bf2f8e12f1065c038830f978a3bf",
+      "size": 28066
+    },
+    "/usr/include/c++/14/tr1/legendre_function.tcc": {
+      "mode": "0o644",
+      "sha256": "9ed178f9c8256f37d3c96d6117e8e679b8bbff11537c760bfa3b7563c35aa7f0",
+      "size": 10661
+    },
+    "/usr/include/c++/14/tr1/modified_bessel_func.tcc": {
+      "mode": "0o644",
+      "sha256": "9b2d73560ffcf24bd82bdc9577403db94eb5d047686917d700ba135e4c772bbc",
+      "size": 16260
+    },
+    "/usr/include/c++/14/tr1/poly_hermite.tcc": {
+      "mode": "0o644",
+      "sha256": "df80e6c0d6362b77c5f9df6f2c56b3b6528f62b9802c0ea0e9320c5f75c54eb1",
+      "size": 3925
+    },
+    "/usr/include/c++/14/tr1/poly_laguerre.tcc": {
+      "mode": "0o644",
+      "sha256": "3dd174ec3d58d900916e9336a3e22ad3d56f44f3a3dd645d4797e9ce605ceb3e",
+      "size": 11676
+    },
+    "/usr/include/c++/14/tr1/riemann_zeta.tcc": {
+      "mode": "0o644",
+      "sha256": "16821b451b60741ae6eb4bf82cde785c608b864f0e4d4546f6e286c948298e45",
+      "size": 14067
+    },
+    "/usr/include/c++/14/tr1/special_function_util.h": {
+      "mode": "0o644",
+      "sha256": "40bf289d195fb68711b87f97defac33c21b3107d592802aeb027d8271cbe40e2",
+      "size": 5055
+    },
+    "/usr/include/c++/14/tuple": {
+      "mode": "0o644",
+      "sha256": "17de4c399f9971f190a4ffd3994bb474d7b88e8560444ef9109f1c6a9f6c9241",
+      "size": 102098
+    },
+    "/usr/include/c++/14/type_traits": {
+      "mode": "0o644",
+      "sha256": "311bc9e855d08be04a8bf339c9b1c5fad78139fb9c3ec1c123e4a077bfa7ca91",
+      "size": 121007
+    },
+    "/usr/include/c++/14/typeinfo": {
+      "mode": "0o644",
+      "sha256": "be08338fc1be6f3c0c1540a28dc96e00eadf63bc46dbce7eef69296346b93174",
+      "size": 8290
+    },
+    "/usr/include/c++/14/unordered_map": {
+      "mode": "0o644",
+      "sha256": "096a3c5cb702cce87e699a06b55be06c879f182bf2112a1bea5221e0d2a6f500",
+      "size": 3780
+    },
+    "/usr/include/c++/14/utility": {
+      "mode": "0o644",
+      "sha256": "2af2bc1ac27532916274b6f51c3420aaf78bf6284cd2441311e931c8a35240f8",
+      "size": 7561
+    },
+    "/usr/include/c++/14/vector": {
+      "mode": "0o644",
+      "sha256": "03cf064a98aa54b3da572fbaae2df6c974d0d0eec3aecff08f1c650b3b4d362f",
+      "size": 5095
+    },
+    "/usr/include/ctype.h": {
+      "mode": "0o644",
+      "sha256": "21c99631e2d75b93e87bca3f26cfe24586895bf9505717f680a1751b1605b05e",
+      "size": 10969
+    },
+    "/usr/include/endian.h": {
+      "mode": "0o644",
+      "sha256": "537adf5fc94e17547d825a375723b666e89ff1f0a3c29fb7a78e223d22e0e210",
+      "size": 2299
+    },
+    "/usr/include/errno.h": {
+      "mode": "0o644",
+      "sha256": "2b170be13aeb5a0ec9443803cea7fc4ce31ceae6708e0405b1afdae9300ac278",
+      "size": 1679
+    },
+    "/usr/include/fcntl.h": {
+      "mode": "0o644",
+      "sha256": "6ec7f899b9cbb06442afef4934fae7906fa8a53d2387de774770525d1fbfcb49",
+      "size": 11417
+    },
+    "/usr/include/features-time64.h": {
+      "mode": "0o644",
+      "sha256": "89036fa88ac19881ddfb07d4e65beb620a083d770cbf1c925f148c9ea1ce5a63",
+      "size": 1532
+    },
+    "/usr/include/features.h": {
+      "mode": "0o644",
+      "sha256": "20c5358da5ab2353b26bda1b36e66400290fbd2b16d30a6a21dc16f4f22ab280",
+      "size": 19214
+    },
+    "/usr/include/inttypes.h": {
+      "mode": "0o644",
+      "sha256": "551dfff797d3f445de7045e134e5e7b057320febea176f9e5e0fb33ece1b8d69",
+      "size": 11309
+    },
+    "/usr/include/json-c/arraylist.h": {
+      "mode": "0o644",
+      "sha256": "87fca0c05be03dd60a9615b0ea5807f8d646cf0081bdd20fecd5c814d3f1cd4e",
+      "size": 2592
+    },
+    "/usr/include/json-c/debug.h": {
+      "mode": "0o644",
+      "sha256": "41e878c2f47ad099074dacbb62fd49148decdddae63ddec7922643e32baea1db",
+      "size": 2703
+    },
+    "/usr/include/json-c/json.h": {
+      "mode": "0o644",
+      "sha256": "05408079f9d62dbec3c4ebc2c05babdc0f70cf130fdbda39c95337805a358f25",
+      "size": 834
+    },
+    "/usr/include/json-c/json_c_version.h": {
+      "mode": "0o644",
+      "sha256": "67e161a37d0534c78dfd720eb2d31235461881565221574223d92abfc6ef049b",
+      "size": 1368
+    },
+    "/usr/include/json-c/json_config.h": {
+      "mode": "0o644",
+      "sha256": "fefd78485ec4eca046bb436941b0ba32c72c3d5422c0393c2dfea6bc6eaa8cc4",
+      "size": 183
+    },
+    "/usr/include/json-c/json_inttypes.h": {
+      "mode": "0o644",
+      "sha256": "68a1588426bcd8d53031c78c55fde6c8d31ef5f2bdefddd1514b04a8f2ac6510",
+      "size": 675
+    },
+    "/usr/include/json-c/json_object.h": {
+      "mode": "0o644",
+      "sha256": "ef19d8e438d229740cae99394dce31b86b3df2057c5037addb24fceb0baf9cab",
+      "size": 44635
+    },
+    "/usr/include/json-c/json_object_iterator.h": {
+      "mode": "0o644",
+      "sha256": "5e708aa326cd6dd86b6e0817acf57d3084512028c8990c49ed6824b9d3c773d3",
+      "size": 8394
+    },
+    "/usr/include/json-c/json_patch.h": {
+      "mode": "0o644",
+      "sha256": "fb92cc4b674801a4381e5e623b3964e9f9f794f229da4612cafca632e8701176",
+      "size": 2455
+    },
+    "/usr/include/json-c/json_pointer.h": {
+      "mode": "0o644",
+      "sha256": "189db377d7422c3b348cebf68657523604b771f5a22d7be54e75b521cf95057b",
+      "size": 4532
+    },
+    "/usr/include/json-c/json_tokener.h": {
+      "mode": "0o644",
+      "sha256": "fc230c56b09cb275b9c5e175c1268452066d0c8fbf89c5a2146d8171a2ed25c8",
+      "size": 10613
+    },
+    "/usr/include/json-c/json_types.h": {
+      "mode": "0o644",
+      "sha256": "fc4f78e373ca0e6e349d3b2ce0d162088e63704b3db3b50f80766a81bfecf2d1",
+      "size": 1666
+    },
+    "/usr/include/json-c/json_util.h": {
+      "mode": "0o644",
+      "sha256": "a2da94a510583a7e9bae8892ee239615cc26efcf3c41654cefb4e589e63df351",
+      "size": 3920
+    },
+    "/usr/include/json-c/linkhash.h": {
+      "mode": "0o644",
+      "sha256": "78189fe2ca202e6b68dfe0a96f4f78ba351fbb30c75ccb02c96206b7575007bf",
+      "size": 12380
+    },
+    "/usr/include/json-c/printbuf.h": {
+      "mode": "0o644",
+      "sha256": "ce5fbc9f02e27566700fe9f3c40c852f2abaf58088cda1d75139802c536e8a0f",
+      "size": 4353
+    },
+    "/usr/include/libpng16/png.h": {
+      "mode": "0o644",
+      "sha256": "1e4637b4e4a91ed2a3f61e89940fda71ca414fe81bea96c1c1cc15a9b01e53a4",
+      "size": 148124
+    },
+    "/usr/include/libpng16/pngconf.h": {
+      "mode": "0o644",
+      "sha256": "8f62c57b72f65b35b5b6051dd8d8379173bb20e0a040a6d2837ef92ccdea19d8",
+      "size": 22673
+    },
+    "/usr/include/libpng16/pnglibconf.h": {
+      "mode": "0o644",
+      "sha256": "516e7bc557335af393616fc5dc1e4a8af4c9cf1cbb6a0a90c34898f80f976841",
+      "size": 8081
+    },
+    "/usr/include/limits.h": {
+      "mode": "0o644",
+      "sha256": "59dccd0e0f84037a0be75a01efe840b7b1ebe8502cdfb49742697c49290ce18f",
+      "size": 5706
+    },
+    "/usr/include/linux/close_range.h": {
+      "mode": "0o644",
+      "sha256": "54f02dee64fba028529c5265273d23a96629f3217d6abc31574ef7cce5a63f70",
+      "size": 377
+    },
+    "/usr/include/linux/errno.h": {
+      "mode": "0o644",
+      "sha256": "a47fb2f49bce0546a1e88805cec954338abb1b2ac87de042166e8e3a74b23261",
+      "size": 23
+    },
+    "/usr/include/linux/falloc.h": {
+      "mode": "0o644",
+      "sha256": "8a8d8ddea75349dea5aa214a0beaa8acdf45e0004e3670d758bd37c5fc06f8eb",
+      "size": 3643
+    },
+    "/usr/include/linux/limits.h": {
+      "mode": "0o644",
+      "sha256": "567dbb4893d20bb986996f0a8b8f774b02ca6cb7df8e4b642895eade7e7ffcd9",
+      "size": 937
+    },
+    "/usr/include/linux/posix_types.h": {
+      "mode": "0o644",
+      "sha256": "bc68636a383418f235d3457e4b21cf27cefc7c7f3edea4c1f6706f1018db196f",
+      "size": 1098
+    },
+    "/usr/include/linux/sched/types.h": {
+      "mode": "0o644",
+      "sha256": "560858184f6052b4b8b6cb4c079e66e06f55049b23e6f08a36d977eef880d851",
+      "size": 4558
+    },
+    "/usr/include/linux/stat.h": {
+      "mode": "0o644",
+      "sha256": "ede923fe967c5bf5b5e81239236f1c326e50fb573ce58f55ab12f311fa3840bb",
+      "size": 7540
+    },
+    "/usr/include/linux/stddef.h": {
+      "mode": "0o644",
+      "sha256": "d9d06920429953d634a7a1870c26c08fba34cc526403c9e63dee1e37091c646c",
+      "size": 2108
+    },
+    "/usr/include/linux/types.h": {
+      "mode": "0o644",
+      "sha256": "4152b3c5d095f5cf0adf5cc13ee0670e737eb7c4efef5fa08e9d1eb87e68ed78",
+      "size": 1829
+    },
+    "/usr/include/locale.h": {
+      "mode": "0o644",
+      "sha256": "54aaf5745fb69ed99930781bbeb42b925e9a5523b912834e6987da0c7d88a5a4",
+      "size": 7675
+    },
+    "/usr/include/math.h": {
+      "mode": "0o644",
+      "sha256": "a048a56f2b20ed5a192616b64b7a01508437eaaf9c04e83f69d60527f5416c7d",
+      "size": 49289
+    },
+    "/usr/include/openssl/asn1.h": {
+      "mode": "0o644",
+      "sha256": "4fa5c0b192a3eb73927fbec13c8a399831afd09bf4c0b5f551f025c7c8044a02",
+      "size": 57739
+    },
+    "/usr/include/openssl/asn1err.h": {
+      "mode": "0o644",
+      "sha256": "9d60638b3d0c52170d390fe566c0b96a6381590590cc3dd71339eb85140fe1d6",
+      "size": 5169
+    },
+    "/usr/include/openssl/bio.h": {
+      "mode": "0o644",
+      "sha256": "c2aa5855e8b17a316d5ec8222db127816c601ce5f19ef239788ad4cc24a1ea53",
+      "size": 41407
+    },
+    "/usr/include/openssl/bioerr.h": {
+      "mode": "0o644",
+      "sha256": "fe1bf57251e4eaab30d2a6aa2048ee93deb1f0f15ef6634f61093b4d405586c6",
+      "size": 2355
+    },
+    "/usr/include/openssl/bn.h": {
+      "mode": "0o644",
+      "sha256": "113a732a94b0221fdcda3e0b0f24b7d389072b2920291c23c0849c7bc5030b3f",
+      "size": 22309
+    },
+    "/usr/include/openssl/bnerr.h": {
+      "mode": "0o644",
+      "sha256": "beeb78746fbcc2c09e1f833f4c2ea72e845e757390aad7dc8699f7787b580204",
+      "size": 1329
+    },
+    "/usr/include/openssl/core.h": {
+      "mode": "0o644",
+      "sha256": "4d4e63e2e01d06530515adbbe3c93601c5f0f5e1a96754d34d3470bccfcbdbc3",
+      "size": 7820
+    },
+    "/usr/include/openssl/core_dispatch.h": {
+      "mode": "0o644",
+      "sha256": "877d786bd366e80baa763d2c6c0b94e1d91c92cb0b6fa26d4004e6b0c3e6dd81",
+      "size": 46932
+    },
+    "/usr/include/openssl/crypto.h": {
+      "mode": "0o644",
+      "sha256": "345267a63492320c5c23550bf10b6b94744c6250bcbb17a87954e324c7a51faf",
+      "size": 23122
+    },
+    "/usr/include/openssl/cryptoerr.h": {
+      "mode": "0o644",
+      "sha256": "c457c0591449551657a69ff9727784a79cc1afd899ac733c682c1a41fefdaa19",
+      "size": 1986
+    },
+    "/usr/include/openssl/cryptoerr_legacy.h": {
+      "mode": "0o644",
+      "sha256": "985664cb71a62441b2822028340bb4ad5e3f98d6c74ba4c1bc7c997e188b97d3",
+      "size": 48019
+    },
+    "/usr/include/openssl/e_os2.h": {
+      "mode": "0o644",
+      "sha256": "d7300e16ec04f764e8fd45ae5288c37ab5af09dd1ea204d17c54c0155c69921c",
+      "size": 8445
+    },
+    "/usr/include/openssl/evp.h": {
+      "mode": "0o644",
+      "sha256": "41b42c68adfd98b9d8a80fb2d78bbdaf1094f43dd02be045c7d8605edf36a706",
+      "size": 94953
+    },
+    "/usr/include/openssl/evperr.h": {
+      "mode": "0o644",
+      "sha256": "ee0a462f1985667434a2b8a91d5df67ce2ee74e4ad9246f660dece5fafcf4474",
+      "size": 5528
+    },
+    "/usr/include/openssl/indicator.h": {
+      "mode": "0o644",
+      "sha256": "4be987d4fe4a4b39feac27c2ee85000e1b6ca7188d8ca9f75689a8205c2b4563",
+      "size": 818
+    },
+    "/usr/include/openssl/macros.h": {
+      "mode": "0o644",
+      "sha256": "dc27bc9e94abbb9e49bbcb604da5c061a65145586ac388c3fb4fc311daaccf96",
+      "size": 10751
+    },
+    "/usr/include/openssl/obj_mac.h": {
+      "mode": "0o644",
+      "sha256": "d51cb3f619888a0485ba46ad886f76ac605ce78a3cfbc080460947ab2dbb3a02",
+      "size": 289525
+    },
+    "/usr/include/openssl/objects.h": {
+      "mode": "0o644",
+      "sha256": "b6227db488aa39ed20a29e67d48fe8fefb2f649a1afcc3149cba22ac26510057",
+      "size": 7567
+    },
+    "/usr/include/openssl/objectserr.h": {
+      "mode": "0o644",
+      "sha256": "fc14e6c9e71fb550363394f912cb72e6078dd11e300bdddfdd17ec118c88dc4b",
+      "size": 686
+    },
+    "/usr/include/openssl/opensslv.h": {
+      "mode": "0o644",
+      "sha256": "ed1941ebfedb66f741ab7c352e3619e7b87e0a8488fa7d15a453c871b4b1f436",
+      "size": 3450
+    },
+    "/usr/include/openssl/params.h": {
+      "mode": "0o644",
+      "sha256": "b76d73449d8d44d14a7da9918caf3d1feee85b384e2d62ace73a8a1126152702",
+      "size": 7060
+    },
+    "/usr/include/openssl/safestack.h": {
+      "mode": "0o644",
+      "sha256": "0468b87ce8ea20069f621cc4dfc25fe6788408d5f46ce3baec738c89b64c2591",
+      "size": 29157
+    },
+    "/usr/include/openssl/stack.h": {
+      "mode": "0o644",
+      "sha256": "c81fbb17b5476dca609b96eb11372d1d246a49096838c2cf7e81ad6b25f69316",
+      "size": 3122
+    },
+    "/usr/include/openssl/symhacks.h": {
+      "mode": "0o644",
+      "sha256": "2b54552189bfbf4204c28c6a421b21702a3cd3dba37570dbcdadb7ee648f155b",
+      "size": 1102
+    },
+    "/usr/include/openssl/types.h": {
+      "mode": "0o644",
+      "sha256": "de5422d2e621df11c17ab18473ea4f2368ecc64b1e45311c4890cc62b31f81c5",
+      "size": 7354
+    },
+    "/usr/include/pthread.h": {
+      "mode": "0o644",
+      "sha256": "512a6c8b07a201b4e8b5b8644744c3f4c1a9e3c76c58708cf9a958f29d124d52",
+      "size": 48422
+    },
+    "/usr/include/sched.h": {
+      "mode": "0o644",
+      "sha256": "e7f62b1566aa210bf65da19d44c1b0a516fdb1089d0d79995f7ce26898560209",
+      "size": 5043
+    },
+    "/usr/include/setjmp.h": {
+      "mode": "0o644",
+      "sha256": "faf5d75f63557d63e0407547aa69dbf2a0a510cd5aeb1a41d12532b2e7855645",
+      "size": 3190
+    },
+    "/usr/include/signal.h": {
+      "mode": "0o644",
+      "sha256": "ab20e3d313b445b427e1766041496331cff40b51afb08ce4ef2a1ed8d16a844a",
+      "size": 13045
+    },
+    "/usr/include/stdc-predef.h": {
+      "mode": "0o644",
+      "sha256": "82975831ea2d1f95b60225f37ddd6130225f0c3de2318674cb178fea661ad87b",
+      "size": 2462
+    },
+    "/usr/include/stdint.h": {
+      "mode": "0o644",
+      "sha256": "38751c3803361248b73bba3d8b48aa7015ccb94c2c31f247f587b157c4ee344a",
+      "size": 8155
+    },
+    "/usr/include/stdio.h": {
+      "mode": "0o644",
+      "sha256": "e5094b40bd7ab3bea3a4e80a4071069882c2e9a4488ff2b1b03174352a0db0b1",
+      "size": 34172
+    },
+    "/usr/include/stdlib.h": {
+      "mode": "0o644",
+      "sha256": "999cb2acafbb64984f99ee410a42dfd79815de184a0312d7c136e31795a952d2",
+      "size": 41039
+    },
+    "/usr/include/string.h": {
+      "mode": "0o644",
+      "sha256": "2829e08094d8e97155e863a0aa5ea37cf09d4ffcd6ce86e572571276c2e21a8a",
+      "size": 19969
+    },
+    "/usr/include/strings.h": {
+      "mode": "0o644",
+      "sha256": "c337c6ee3a39d2465795897080331e7bc7c385d91bbbbbb5c7dfb0094dcdf804",
+      "size": 4753
+    },
+    "/usr/include/time.h": {
+      "mode": "0o644",
+      "sha256": "502077dfa1b92bb9d166d69ab07ba536afbc5188ff0ed4e55308845e7ef9752a",
+      "size": 15115
+    },
+    "/usr/include/unistd.h": {
+      "mode": "0o644",
+      "sha256": "aee91ddee895a880d42e86506a7da85f8766690003f3c66eb1895d13de10d1ba",
+      "size": 45053
+    },
+    "/usr/include/wchar.h": {
+      "mode": "0o644",
+      "sha256": "3416c50573ce0f8180fbb605294edbef0fa948138b6c488ad46e0c7e0be6aa84",
+      "size": 39102
+    },
+    "/usr/include/x86_64-linux-gnu/bits/atomic_wide_counter.h": {
+      "mode": "0o644",
+      "sha256": "05531d0ae2a64ce741fe96a6c992190ef77eff1dc72e9e8f9bd0ff3b6bd7ff57",
+      "size": 1283
+    },
+    "/usr/include/x86_64-linux-gnu/bits/byteswap.h": {
+      "mode": "0o644",
+      "sha256": "07044d37a88f3a088ecf65df86a5d4a2c03e2966747b680ae8e0a01753cf97a1",
+      "size": 2450
+    },
+    "/usr/include/x86_64-linux-gnu/bits/confname.h": {
+      "mode": "0o644",
+      "sha256": "6ce8f12a1e5f43905079b49528ab4a0b26cf6bdac64cee572e7e3be9b9d6d0e1",
+      "size": 23828
+    },
+    "/usr/include/x86_64-linux-gnu/bits/cpu-set.h": {
+      "mode": "0o644",
+      "sha256": "df8b69ed158512eec73529d91f4e3e5b9d2633a7606a38b521993b87064e54b0",
+      "size": 4516
+    },
+    "/usr/include/x86_64-linux-gnu/bits/endian.h": {
+      "mode": "0o644",
+      "sha256": "f559fd70d8a24202805d1d8a3546e28c427f6ce7808296002687cb6c636fd21f",
+      "size": 1905
+    },
+    "/usr/include/x86_64-linux-gnu/bits/endianness.h": {
+      "mode": "0o644",
+      "sha256": "659a7060004eda113671a38852c4d1e9cb97a35932bcd1d8540f98c09c180747",
+      "size": 273
+    },
+    "/usr/include/x86_64-linux-gnu/bits/environments.h": {
+      "mode": "0o644",
+      "sha256": "443741b2af4b0669bb9dae4ad09f5c713e7dc2ebb02eb32c48c4f6fdf2d1f436",
+      "size": 3791
+    },
+    "/usr/include/x86_64-linux-gnu/bits/errno.h": {
+      "mode": "0o644",
+      "sha256": "d6875c7a15ed169ab16e706bf2af52bd8d48ea067f02adbdb34e8bb9198fb014",
+      "size": 1426
+    },
+    "/usr/include/x86_64-linux-gnu/bits/fcntl-linux.h": {
+      "mode": "0o644",
+      "sha256": "baf689c717312a204955009a86614c818c5d3355a6a181722e5e085d80dbc0c2",
+      "size": 14632
+    },
+    "/usr/include/x86_64-linux-gnu/bits/fcntl.h": {
+      "mode": "0o644",
+      "sha256": "252bf5adc70ddfc09e059adac0acd4dea7694d3714ad47208c9f51ece0a4e43d",
+      "size": 2246
+    },
+    "/usr/include/x86_64-linux-gnu/bits/floatn-common.h": {
+      "mode": "0o644",
+      "sha256": "a8a1a20b3e3c9811b348f9f7c4a3825d0eae6b27615991d1ca50dd1338e32a00",
+      "size": 10325
+    },
+    "/usr/include/x86_64-linux-gnu/bits/floatn.h": {
+      "mode": "0o644",
+      "sha256": "959a6fafb663ca665daa89066124c126291603e14d727d8a1d59823e9fd92451",
+      "size": 4929
+    },
+    "/usr/include/x86_64-linux-gnu/bits/flt-eval-method.h": {
+      "mode": "0o644",
+      "sha256": "23a5215104041d3bf0aec17ced13d17beaaa7f48346dd48022ef4b6f47f912bf",
+      "size": 1215
+    },
+    "/usr/include/x86_64-linux-gnu/bits/fp-fast.h": {
+      "mode": "0o644",
+      "sha256": "face0a968a557c3fe56fafa0d45043d763d92314fa03621bb86c0ea48c8b8814",
+      "size": 1216
+    },
+    "/usr/include/x86_64-linux-gnu/bits/fp-logb.h": {
+      "mode": "0o644",
+      "sha256": "4c9d15c0730ae3b77c8f5efb12561bb3efa43eda4d8043683f241584b65d9083",
+      "size": 1012
+    },
+    "/usr/include/x86_64-linux-gnu/bits/getopt_core.h": {
+      "mode": "0o644",
+      "sha256": "8ad97c20671f0ca03f8bb35412a5b69699ca4c641744bd66cac4943e30088df5",
+      "size": 3667
+    },
+    "/usr/include/x86_64-linux-gnu/bits/getopt_posix.h": {
+      "mode": "0o644",
+      "sha256": "73f792a9876b4505701e8f5cb569b76d8a6fcef873c5659fb0c58674499b65e4",
+      "size": 1810
+    },
+    "/usr/include/x86_64-linux-gnu/bits/iscanonical.h": {
+      "mode": "0o644",
+      "sha256": "c4ee163df9b633572c3133c2f9025957634e0c8927e2348836e3f3bca9bf57ce",
+      "size": 2479
+    },
+    "/usr/include/x86_64-linux-gnu/bits/libc-header-start.h": {
+      "mode": "0o644",
+      "sha256": "06256b79e2535489e5dce8c21854d3b0bd72d5479a3d013170f09261defc0a4f",
+      "size": 4286
+    },
+    "/usr/include/x86_64-linux-gnu/bits/libm-simd-decl-stubs.h": {
+      "mode": "0o644",
+      "sha256": "26cbdf8bdae4735c1f5dcdd124b8d48253cf3ed69837c381f532c7d76977ea37",
+      "size": 10089
+    },
+    "/usr/include/x86_64-linux-gnu/bits/local_lim.h": {
+      "mode": "0o644",
+      "sha256": "b38fad51045d65239da3868ea94c4f31850901ec1f7e56349452fca45f70717e",
+      "size": 3175
+    },
+    "/usr/include/x86_64-linux-gnu/bits/locale.h": {
+      "mode": "0o644",
+      "sha256": "9706602e00fd81bd6f825b331b846b381fad21b420b6d8b753f569612995b005",
+      "size": 1368
+    },
+    "/usr/include/x86_64-linux-gnu/bits/long-double.h": {
+      "mode": "0o644",
+      "sha256": "30f74e9207fbbbe7fafb7b5e3e54124997abc44549506c514f2adae054ee3d56",
+      "size": 970
+    },
+    "/usr/include/x86_64-linux-gnu/bits/math-vector.h": {
+      "mode": "0o644",
+      "sha256": "daa745b265e601145966f0e2e0f31ec632b45acf95db7c7d9954747f4b0282b4",
+      "size": 5402
+    },
+    "/usr/include/x86_64-linux-gnu/bits/mathcalls-helper-functions.h": {
+      "mode": "0o644",
+      "sha256": "6010275c8748fc750862c4b99475171250dcfb2b6d4cdb6a04a2ba7263d04425",
+      "size": 1863
+    },
+    "/usr/include/x86_64-linux-gnu/bits/mathcalls-macros.h": {
+      "mode": "0o644",
+      "sha256": "9d82c07d16ca739b615328f1c4cdec17d4062ca2a6c44b27d77ed5b94f4c2a83",
+      "size": 2216
+    },
+    "/usr/include/x86_64-linux-gnu/bits/mathcalls-narrow.h": {
+      "mode": "0o644",
+      "sha256": "e749091910b32f884918141a373b805f2facace8cdfbe93cab5e0e38168472c5",
+      "size": 1515
+    },
+    "/usr/include/x86_64-linux-gnu/bits/mathcalls.h": {
+      "mode": "0o644",
+      "sha256": "ed098a1872adcc16ae513aaea668207b684cb415e559d43f768c1f76fcda6ab0",
+      "size": 15484
+    },
+    "/usr/include/x86_64-linux-gnu/bits/posix1_lim.h": {
+      "mode": "0o644",
+      "sha256": "ea4252c4bb02abfad2e734c657d9f323e98f406b35be6377f43c7eb78699b8d6",
+      "size": 5198
+    },
+    "/usr/include/x86_64-linux-gnu/bits/posix2_lim.h": {
+      "mode": "0o644",
+      "sha256": "53647564016cc8ecba361bd9cb7c706b9755ef604213ece31a1307ebc4cd08d1",
+      "size": 2867
+    },
+    "/usr/include/x86_64-linux-gnu/bits/posix_opt.h": {
+      "mode": "0o644",
+      "sha256": "578156ff9f7525a65a01c40ff99e143612ef626acaa329b13721473387642bbb",
+      "size": 5913
+    },
+    "/usr/include/x86_64-linux-gnu/bits/pthread_stack_min-dynamic.h": {
+      "mode": "0o644",
+      "sha256": "aa07727cdcd5a7d9e2159e03b2db63f0e9ab75efd5332b565b5c8623ab9b714f",
+      "size": 1214
+    },
+    "/usr/include/x86_64-linux-gnu/bits/pthreadtypes-arch.h": {
+      "mode": "0o644",
+      "sha256": "c838de98779156e73b927940c1db8d3e385624980d2c4ca37c352ad69955074b",
+      "size": 1838
+    },
+    "/usr/include/x86_64-linux-gnu/bits/pthreadtypes.h": {
+      "mode": "0o644",
+      "sha256": "acad99a6a3ef489327e806c8d29b25797ca2126cd5489233837e5c9c01516cd1",
+      "size": 3072
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sched.h": {
+      "mode": "0o644",
+      "sha256": "2fb6537fb0cbaf6712115cb6241c043e2ccdaf80dddacdbeced8ade2d90a2dea",
+      "size": 5952
+    },
+    "/usr/include/x86_64-linux-gnu/bits/select.h": {
+      "mode": "0o644",
+      "sha256": "576acd13d6fba6206bdf24b1f9b6567e46da81bcf20fb2f5529434c59cfb9c3e",
+      "size": 1505
+    },
+    "/usr/include/x86_64-linux-gnu/bits/setjmp.h": {
+      "mode": "0o644",
+      "sha256": "2c953ac477ba1060a84f7fbad27dffd2f4fe5e8b5847b382ec19bff1270ef5ef",
+      "size": 1287
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigaction.h": {
+      "mode": "0o644",
+      "sha256": "d7d31baca03d2da11199313903b127204bb40450d37e8a2062bfe9c4aa65d5d2",
+      "size": 2935
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigcontext.h": {
+      "mode": "0o644",
+      "sha256": "9822b478837f159e309dd8012b3ecde2a1486370dbfa4ead29caf6c893a2715e",
+      "size": 4266
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigevent-consts.h": {
+      "mode": "0o644",
+      "sha256": "c2827b165464f28b688fd7ed823bcc4735907267378243b52eef8d937b6259d5",
+      "size": 1471
+    },
+    "/usr/include/x86_64-linux-gnu/bits/siginfo-arch.h": {
+      "mode": "0o644",
+      "sha256": "0839bdc7af291182ff9822a7b6419659fb26a49af5e4264857a71af4ccb12213",
+      "size": 729
+    },
+    "/usr/include/x86_64-linux-gnu/bits/siginfo-consts-arch.h": {
+      "mode": "0o644",
+      "sha256": "56e019330b859cc4e28af30854df4d29be120ec4bff74849301bb3c40c9f19ca",
+      "size": 204
+    },
+    "/usr/include/x86_64-linux-gnu/bits/siginfo-consts.h": {
+      "mode": "0o644",
+      "sha256": "65690c00d7656e17e101524c3067ae66be7e9276c3fd6cd164b2fa1a251ca29a",
+      "size": 7117
+    },
+    "/usr/include/x86_64-linux-gnu/bits/signal_ext.h": {
+      "mode": "0o644",
+      "sha256": "3533828933fd3e55b95e70a09b30f0fb3e423993e7dfded548d1e14d344c2412",
+      "size": 1285
+    },
+    "/usr/include/x86_64-linux-gnu/bits/signum-arch.h": {
+      "mode": "0o644",
+      "sha256": "3399513a53bddef01aef249ac6f34394651a2afeed59fb1bc9544f5eb93eca8a",
+      "size": 2580
+    },
+    "/usr/include/x86_64-linux-gnu/bits/signum-generic.h": {
+      "mode": "0o644",
+      "sha256": "89c3c172493baf2b2fba4fe8608cbd5747d286d76a44216f9b17e083ccc873a1",
+      "size": 3313
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigstack.h": {
+      "mode": "0o644",
+      "sha256": "05d7e4a19254ab3b437e8f6c1308081572df7e34c92b00cc6f570125e9b4379e",
+      "size": 1168
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigstksz.h": {
+      "mode": "0o644",
+      "sha256": "bd347f5c6b28e26d04be2f7b43e99b3abba186c80b42478f48aa1050c6adc9d4",
+      "size": 1283
+    },
+    "/usr/include/x86_64-linux-gnu/bits/sigthread.h": {
+      "mode": "0o644",
+      "sha256": "88e1a50a3258bc3aa83b2d132d0706f828cec14c8998903948aa43344241e704",
+      "size": 1692
+    },
+    "/usr/include/x86_64-linux-gnu/bits/ss_flags.h": {
+      "mode": "0o644",
+      "sha256": "c5857b7363e8e57be526deb08c7c86c0861dc9a941eaaa7ec58637180b1e3bc0",
+      "size": 1188
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stat.h": {
+      "mode": "0o644",
+      "sha256": "b9bad094f74412615c3c9f05397e44f44874c23666a6e30b8aabaafcd7610f33",
+      "size": 2231
+    },
+    "/usr/include/x86_64-linux-gnu/bits/statx-generic.h": {
+      "mode": "0o644",
+      "sha256": "1664f3954ca743064169c3240d9d156c2f3db0203c6240d09f1878e917d2a026",
+      "size": 2367
+    },
+    "/usr/include/x86_64-linux-gnu/bits/statx.h": {
+      "mode": "0o644",
+      "sha256": "66cdf33bd15822857fff1970535f02fd6732e3436d88e598b7a1d5ebf6726802",
+      "size": 1400
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdint-intn.h": {
+      "mode": "0o644",
+      "sha256": "88f639a4e588077b6edfad36b3bb045f0cc052b5f9d194f8e706ee27cd846f67",
+      "size": 1037
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdint-least.h": {
+      "mode": "0o644",
+      "sha256": "f2f6cc431ef00e9182f7367cd06fb1130740c41a1f4dd1c61f146a1e761a4474",
+      "size": 1305
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdint-uintn.h": {
+      "mode": "0o644",
+      "sha256": "8ce3858074e8073db1eed4d25d69b3c14d41e826fa2351c5fc5246bb546161f8",
+      "size": 1049
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdio.h": {
+      "mode": "0o644",
+      "sha256": "182891bcd563185c52e7c01f4fdbd885f943f70682dd758ceab319eeaf917c08",
+      "size": 5599
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdio_lim.h": {
+      "mode": "0o644",
+      "sha256": "436ad57abe906d460631967c822c0622dc100da1e1bd3e0fa8879b6f7f2c6654",
+      "size": 1059
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdlib-bsearch.h": {
+      "mode": "0o644",
+      "sha256": "231afa57a5d88ab4ede48d5d0808f7343986405ee89f85505dd06e1d31971a88",
+      "size": 1516
+    },
+    "/usr/include/x86_64-linux-gnu/bits/stdlib-float.h": {
+      "mode": "0o644",
+      "sha256": "fdd6c94e471e2aa2e03bae449f993392a6593044490fc82601b77d7116381201",
+      "size": 1115
+    },
+    "/usr/include/x86_64-linux-gnu/bits/struct_mutex.h": {
+      "mode": "0o644",
+      "sha256": "700e77ca8b5d27b19649358abe229e64b238cb4ce79474fc1194d7831dc3a34f",
+      "size": 1816
+    },
+    "/usr/include/x86_64-linux-gnu/bits/struct_rwlock.h": {
+      "mode": "0o644",
+      "sha256": "7d1b998c8def8d264af5114e869bcb37c484daa23ec8ac54a2110dbdd9c05a95",
+      "size": 2027
+    },
+    "/usr/include/x86_64-linux-gnu/bits/struct_stat.h": {
+      "mode": "0o644",
+      "sha256": "c2fc9fb4ff5a18c254ab08219b019aff42190b0136e2ea626b4b3c6af8275c77",
+      "size": 6210
+    },
+    "/usr/include/x86_64-linux-gnu/bits/thread-shared-types.h": {
+      "mode": "0o644",
+      "sha256": "f16fd912b0b1e8a222af4acb11dbbc9c68ba485c381a0dcf49be60b38e581c37",
+      "size": 3962
+    },
+    "/usr/include/x86_64-linux-gnu/bits/time.h": {
+      "mode": "0o644",
+      "sha256": "9b34f004f183bea846379580cb3d2f19588d96b4c7faafb3ebb7c9ffd9bafd59",
+      "size": 3331
+    },
+    "/usr/include/x86_64-linux-gnu/bits/time64.h": {
+      "mode": "0o644",
+      "sha256": "b0c5f25ce84037dda2c42408543a4616e129d70d6ebf10bd3ecc8b756466582a",
+      "size": 1340
+    },
+    "/usr/include/x86_64-linux-gnu/bits/timesize.h": {
+      "mode": "0o644",
+      "sha256": "d949eed9646ca5916b338e1f02ffaf31a4c62907738805aba4ffa329a365f8f2",
+      "size": 1109
+    },
+    "/usr/include/x86_64-linux-gnu/bits/timex.h": {
+      "mode": "0o644",
+      "sha256": "feb7e3f78aadcf5aa89233175df74e74366b0a7e79bf70f29edd24b45e817a4b",
+      "size": 6203
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types.h": {
+      "mode": "0o644",
+      "sha256": "74d92766725404961cc2908de587aeaf24a5a8ef49a0103c5d3fb9f9fe9dead0",
+      "size": 8806
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/FILE.h": {
+      "mode": "0o644",
+      "sha256": "37515f78be386f2edad4746f2947c928f480728c56d9a94e25302ebbdaef3c96",
+      "size": 180
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__FILE.h": {
+      "mode": "0o644",
+      "sha256": "26c909942e8a6bc82725e9c402f393aed9e32d94190257ddf71e1b5f819b4e5e",
+      "size": 110
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__fpos64_t.h": {
+      "mode": "0o644",
+      "sha256": "8afae3abf006beb39fd9d4d4bae38745cdf08a91e6217ddf25833c8d4b04751b",
+      "size": 410
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__fpos_t.h": {
+      "mode": "0o644",
+      "sha256": "603e58ab31ed75b7e0ab09a2ca94e99955f7fbc63310466321ce27c906227eb4",
+      "size": 381
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__locale_t.h": {
+      "mode": "0o644",
+      "sha256": "d2513e510029ea0f2fc3868e9f1c990173b2df593d40bb8957b63c8035a1eb35",
+      "size": 1661
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__mbstate_t.h": {
+      "mode": "0o644",
+      "sha256": "c561df72d5b987ccbd022059fdb1bcb6899c3e94b403997a0576ef3e1afb0f94",
+      "size": 564
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__sigset_t.h": {
+      "mode": "0o644",
+      "sha256": "05291a7d38bb1d0da1ed01c09fe85fa2b1f4d5bc708e06bb930efec672db08d5",
+      "size": 206
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/__sigval_t.h": {
+      "mode": "0o644",
+      "sha256": "0be9303ad86bd2360e5dfba93fd1af1dcc27ef5d700a104de91bbc9b37daeee1",
+      "size": 1148
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/clock_t.h": {
+      "mode": "0o644",
+      "sha256": "81e60e8a8d99b28bc723c14b156d7f7fc8ff663d98a857a3f5aea90431f577e3",
+      "size": 143
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/clockid_t.h": {
+      "mode": "0o644",
+      "sha256": "dcd64d184855b245e5c7acf21910a0aaca590f1faf094e400da5d30551d11eb0",
+      "size": 174
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/cookie_io_functions_t.h": {
+      "mode": "0o644",
+      "sha256": "f3a731752c167e53c1786b20e5460ec3696e1a35521f883d5ca84da85d983d9f",
+      "size": 2725
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/error_t.h": {
+      "mode": "0o644",
+      "sha256": "221c2f8eea5726f2ce51c8f7207c417584b2f49601793a13ca5d1f2200ab60b9",
+      "size": 894
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/locale_t.h": {
+      "mode": "0o644",
+      "sha256": "aee0f473e9900ae9c3f9845cfabce44fb4d60ddf2706a30f802ea89bc6411d4c",
+      "size": 983
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/mbstate_t.h": {
+      "mode": "0o644",
+      "sha256": "c0608830973c4e1a71219e477b470b7ed77b211dc870410776ec13a1b7bb759a",
+      "size": 135
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/sig_atomic_t.h": {
+      "mode": "0o644",
+      "sha256": "8c44b91c2eb6e509905e1becec6b98f8ac006709bfa5d85d86e34a46eb9013cc",
+      "size": 272
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/sigevent_t.h": {
+      "mode": "0o644",
+      "sha256": "7125083b8096dd146e6498a61f38bf3bc7215c1c9237e92469550bb355545bab",
+      "size": 1204
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/siginfo_t.h": {
+      "mode": "0o644",
+      "sha256": "88b1392b88af3a08d908866f4e9c5650c5cddb0c8e021b0a3f8293cef6616feb",
+      "size": 3892
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/sigset_t.h": {
+      "mode": "0o644",
+      "sha256": "3db5ded9d98a694e8c7196a06690b2e816ec6bb82689940d281f6504533f37e1",
+      "size": 195
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/sigval_t.h": {
+      "mode": "0o644",
+      "sha256": "7d94a894bed0b9490967e8dbcd53725c0f2af9559e58d4b19bd14d3707974ee3",
+      "size": 599
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/stack_t.h": {
+      "mode": "0o644",
+      "sha256": "29fc81e78247a26bf10cea29c1d77af66031d65e578ccc7bce4515a10dc2f957",
+      "size": 1062
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_FILE.h": {
+      "mode": "0o644",
+      "sha256": "5b1e0312496e150398e71409ffd203e00cdff92365772ffa6aa4a198c3b8ea53",
+      "size": 4239
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct___jmp_buf_tag.h": {
+      "mode": "0o644",
+      "sha256": "05e69f8d10ee12c3ad50204ff9e55926d9b57d3a24634c04b2c718547573f735",
+      "size": 1467
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_iovec.h": {
+      "mode": "0o644",
+      "sha256": "d18c1892d58c3a8f342ea51e8e3aa6d93d25cdf0b05973bce04249fd7e1df2ad",
+      "size": 1066
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_itimerspec.h": {
+      "mode": "0o644",
+      "sha256": "d6299fbc46fc57e7d14635cd5cf69125710ed021ab7305586c84644a03a39f8e",
+      "size": 288
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_sched_param.h": {
+      "mode": "0o644",
+      "sha256": "f302ecf26419064eacddd110ed6fd8758c2e390d7958af69ceae3177f616e1b4",
+      "size": 1073
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_sigstack.h": {
+      "mode": "0o644",
+      "sha256": "bc494ea691e3dd70d6c24b82e3af65b69ea2413bd286e3e8a5778bacb06521f5",
+      "size": 1073
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_statx.h": {
+      "mode": "0o644",
+      "sha256": "313707c0b4111afa15c42ee50d25e469fcaf8bd03d2127194a7a3d80e10977de",
+      "size": 1897
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_statx_timestamp.h": {
+      "mode": "0o644",
+      "sha256": "ce76cd831ca2d8b454ba289f3013089a9212e6fe470b023a5c1c2f9b70fd0322",
+      "size": 1202
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_timespec.h": {
+      "mode": "0o644",
+      "sha256": "798e773d0c7f3796033c043910db2b093d1e43116c4b3d2cf3be85f8c4304cf1",
+      "size": 877
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_timeval.h": {
+      "mode": "0o644",
+      "sha256": "6585bf0dcd3d5a780d6246da841031f9b314ceb7400a3210f34815f5da93b1fa",
+      "size": 416
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/struct_tm.h": {
+      "mode": "0o644",
+      "sha256": "e7bdda3f42eb0633850ed150fef0a0cf6193cbba8fa740e7505925424a595566",
+      "size": 760
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/time_t.h": {
+      "mode": "0o644",
+      "sha256": "d1cc45e24a80009117f61ee4ae9cae5d12f69f38d691e0a933f989f7a1d27bb0",
+      "size": 208
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/timer_t.h": {
+      "mode": "0o644",
+      "sha256": "d96a2452da0d933941273d11d1048ea525f033306892835b0a7a0999b13853aa",
+      "size": 159
+    },
+    "/usr/include/x86_64-linux-gnu/bits/types/wint_t.h": {
+      "mode": "0o644",
+      "sha256": "7321a39e4baa04e5d730bfe4e52d00ce82f2ae62dbd8292a4a6a3073b6ae3593",
+      "size": 796
+    },
+    "/usr/include/x86_64-linux-gnu/bits/typesizes.h": {
+      "mode": "0o644",
+      "sha256": "49656ffcee2a7091ae16f8ad737c63c1d3e06ecdb84c3fa1c6f65b0b6784262a",
+      "size": 3737
+    },
+    "/usr/include/x86_64-linux-gnu/bits/uintn-identity.h": {
+      "mode": "0o644",
+      "sha256": "f2854176fc9476ed0d2f52241b4911861bdc41a133f4bd2a3e9fd1073278086f",
+      "size": 1542
+    },
+    "/usr/include/x86_64-linux-gnu/bits/uio_lim.h": {
+      "mode": "0o644",
+      "sha256": "f3f33ea936a58c89d0a45601ec3ad6d75bf0442599500bd3506ece333fa6b0e1",
+      "size": 1385
+    },
+    "/usr/include/x86_64-linux-gnu/bits/unistd_ext.h": {
+      "mode": "0o644",
+      "sha256": "bd6de799b64036885d60171cd13b9dbb760451090176855ab2fe19499e5092e6",
+      "size": 2035
+    },
+    "/usr/include/x86_64-linux-gnu/bits/waitflags.h": {
+      "mode": "0o644",
+      "sha256": "fe55139021b16f8d4a2b00309ce9818b679626ba2d685a63ea527414d852d7b3",
+      "size": 1697
+    },
+    "/usr/include/x86_64-linux-gnu/bits/waitstatus.h": {
+      "mode": "0o644",
+      "sha256": "af2b2a279b806c772f9dafe54473029d42a06d3c9547a76718745a29565fdbbb",
+      "size": 2287
+    },
+    "/usr/include/x86_64-linux-gnu/bits/wchar.h": {
+      "mode": "0o644",
+      "sha256": "169453a3eb0c5e504b513fb3bad0bda7780bb84c7139c501e3deeb75ac731f35",
+      "size": 1906
+    },
+    "/usr/include/x86_64-linux-gnu/bits/wordsize.h": {
+      "mode": "0o644",
+      "sha256": "948177c0fc84c4746588f62252029880ec4c6f88b743ba55d952f980303ebfbb",
+      "size": 398
+    },
+    "/usr/include/x86_64-linux-gnu/bits/xopen_lim.h": {
+      "mode": "0o644",
+      "sha256": "189ecbb0ca3df67cd58ee5160845c074af56c9ccc28467048576c492b2fac559",
+      "size": 3858
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/atomic_word.h": {
+      "mode": "0o644",
+      "sha256": "56a9e7dac64f83412825649a4024e4f9e7c298f443913f894f930400222615e8",
+      "size": 1518
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/c++allocator.h": {
+      "mode": "0o644",
+      "sha256": "61be0086b7d7f76026dc7d951e072cae202a722597f4995d2fa8f111b58dc7ed",
+      "size": 2081
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/c++config.h": {
+      "mode": "0o644",
+      "sha256": "50be3fba464b7bb3aaa5b20df677f2ceddf13065de8fb62ad16391466e36bce5",
+      "size": 57779
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/c++locale.h": {
+      "mode": "0o644",
+      "sha256": "f9912c4e4fb277360df473e1680748db07c28ea79e1537af2365a6b3beed8a7b",
+      "size": 3558
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/cpu_defines.h": {
+      "mode": "0o644",
+      "sha256": "048c6257a6d3dbff2470a296b06afbf031e4eb7e3eec47014e011518e4facfd9",
+      "size": 1333
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/gthr-default.h": {
+      "mode": "0o644",
+      "sha256": "ecbeb8f39fa6354e2bcb758ec5a04bb55fa33b8ab164f51b2037c5a5fadab948",
+      "size": 25558
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/gthr.h": {
+      "mode": "0o644",
+      "sha256": "14f7a7f640ac8f0f16ae6997060024b8e65fcf2dac3a20ab654ebb5bc137eb5f",
+      "size": 5924
+    },
+    "/usr/include/x86_64-linux-gnu/c++/14/bits/os_defines.h": {
+      "mode": "0o644",
+      "sha256": "733f578676f6b7689cb4113c8c38deda7cd7e8890b5d5b22ab2168bbf0a0a264",
+      "size": 3694
+    },
+    "/usr/include/x86_64-linux-gnu/gnu/stubs-64.h": {
+      "mode": "0o644",
+      "sha256": "0b6ab3e2ed3ba79b30fe6ba81a68fc41f57965b8d56662763633431b703c9289",
+      "size": 481
+    },
+    "/usr/include/x86_64-linux-gnu/gnu/stubs.h": {
+      "mode": "0o644",
+      "sha256": "ef444295a0a9e8f5c40918399a00cc91ba0bd79774110cdf6e652baa6cfadb2e",
+      "size": 384
+    },
+    "/usr/include/x86_64-linux-gnu/openssl/configuration.h": {
+      "mode": "0o644",
+      "sha256": "77a77ad46a82d8a44b9da69d561036ec7ad01a599e9a08e403cc2835c7fd8c83",
+      "size": 4299
+    },
+    "/usr/include/x86_64-linux-gnu/openssl/opensslconf.h": {
+      "mode": "0o644",
+      "sha256": "7f4b522c049d0bd0d651e6f6ebe71d6df0c37231a94e32524da3f4642ebda3be",
+      "size": 510
+    },
+    "/usr/include/x86_64-linux-gnu/sys/cdefs.h": {
+      "mode": "0o644",
+      "sha256": "69a3c3625bac01b58ab781d02c7800592b5082c4ea962a456260dcf288216f68",
+      "size": 34638
+    },
+    "/usr/include/x86_64-linux-gnu/sys/select.h": {
+      "mode": "0o644",
+      "sha256": "0e36149f12e27b0d38e28e25dd392c4a3c75c06a3cf85c3d906bc9fef4a45e4b",
+      "size": 5049
+    },
+    "/usr/include/x86_64-linux-gnu/sys/single_threaded.h": {
+      "mode": "0o644",
+      "sha256": "419395b8d6c0c129f165d51c525781919d7894ce72444b9c2aa519f7191bff62",
+      "size": 1182
+    },
+    "/usr/include/x86_64-linux-gnu/sys/stat.h": {
+      "mode": "0o644",
+      "sha256": "b6c1b2671782f771d8b377f507e34852e10d3df824bd1b1fa90454132331b372",
+      "size": 13793
+    },
+    "/usr/include/x86_64-linux-gnu/sys/types.h": {
+      "mode": "0o644",
+      "sha256": "3134ee1a8359f7d4d69e40db42b70f94c10f1e9e40b9925454bccbf7608d5ced",
+      "size": 5713
+    },
+    "/usr/include/x86_64-linux-gnu/sys/ucontext.h": {
+      "mode": "0o644",
+      "sha256": "1a901fa6c81a730a5c30b9986f64ac048d4fc831dbe9af6a78ba342fdca8577f",
+      "size": 5842
+    },
+    "/usr/include/x86_64-linux-gnu/tiff.h": {
+      "mode": "0o644",
+      "sha256": "ec0904a51c9392cb6a63dc5e9d563e5adb8af64517264176f370b96b6deb5200",
+      "size": 59865
+    },
+    "/usr/include/x86_64-linux-gnu/tiffconf.h": {
+      "mode": "0o644",
+      "sha256": "1fd9b70a49e30446d0228d5796ef5a9d6de6950343b8bb7b7dbb3c7978b357b2",
+      "size": 3974
+    },
+    "/usr/include/x86_64-linux-gnu/tiffio.h": {
+      "mode": "0o644",
+      "sha256": "70119b9db897a364821a108ff0adc09f26c20ad9b6d9e943eb376ee3edb6166f",
+      "size": 28556
+    },
+    "/usr/include/x86_64-linux-gnu/tiffvers.h": {
+      "mode": "0o644",
+      "sha256": "5c6b08dc11a17f4488aecca0ced446f815f374dcd7ef364f637171f7256003ee",
+      "size": 1415
+    },
+    "/usr/include/zconf.h": {
+      "mode": "0o644",
+      "sha256": "44e543ff4514c7a9a01d648019c2c9a81d1105cbfa3c77f1faf6cd86eafa8abd",
+      "size": 16464
+    },
+    "/usr/include/zlib.h": {
+      "mode": "0o644",
+      "sha256": "8a5579af72ea4f427ff00a4150f0ccb3fc5c1e4379f726e101133b1ab9fc600c",
+      "size": 96829
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/include/limits.h": {
+      "mode": "0o644",
+      "sha256": "bc572350077d8caa24f82d5439119aa2dc184e72cc4ea325b4cd0137db51580f",
+      "size": 6507
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/include/stdarg.h": {
+      "mode": "0o644",
+      "sha256": "7ead4a2428691baf94bec3fd2db8984dbb1c5f597edf0f9bc3068fb43dad22f7",
+      "size": 4303
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/include/stddef.h": {
+      "mode": "0o644",
+      "sha256": "c93f57f1538121cdbc27b59a47f1ed82b078d40e404b46481c83bafadd5deada",
+      "size": 13735
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/include/stdint.h": {
+      "mode": "0o644",
+      "sha256": "86a7914ab7d6a18465a6fb9a7b54f945cad604fdbf3ca0d10e4e0254e0037911",
+      "size": 328
+    },
+    "/usr/lib/gcc/x86_64-linux-gnu/14/include/syslimits.h": {
+      "mode": "0o644",
+      "sha256": "22dd0ab81baadd5a8d455b445855f341d419c7b0267beca235de00b7ec78e529",
+      "size": 330
+    },
+    "/usr/lib/linux/uapi/x86/asm/bitsperlong.h": {
+      "mode": "0o644",
+      "sha256": "8ef5efeb3f25ae47ce03ba892f5caf77631b1257715fc12de72c21e61db17e43",
+      "size": 321
+    },
+    "/usr/lib/linux/uapi/x86/asm/errno.h": {
+      "mode": "0o644",
+      "sha256": "4ee384515a4325315992e61dd957f0fa91f3858fe7c079de59f56edded51de86",
+      "size": 31
+    },
+    "/usr/lib/linux/uapi/x86/asm/posix_types.h": {
+      "mode": "0o644",
+      "sha256": "983090c7e5e7eaff27114ec216889a8ad26e40ad8fbb78b8ae6c09391dc61543",
+      "size": 224
+    },
+    "/usr/lib/linux/uapi/x86/asm/posix_types_64.h": {
+      "mode": "0o644",
+      "sha256": "5cdabc01dac0a3e9731ac16353210a615ca44e85b6ec9eafd2e79206e0b26c76",
+      "size": 609
+    },
+    "/usr/lib/linux/uapi/x86/asm/types.h": {
+      "mode": "0o644",
+      "sha256": "b6bdcd528bce555b2ecb58e8a1624e3e13e09312c31318023c4e86b957e2b01f",
+      "size": 31
+    },
+    "core/quantitative_raster_native/extract.cpp": {
+      "mode": "0o664",
+      "sha256": "64fe5dec14bbe921f0d3d3d0dfd52bf5e0dd95018afdb6a8dddd1640fb0e2a5e",
+      "size": 40715
+    }
+  },
+  "header_manifest_sha256": "443adab04350bb37d1c4bc6d4954f481cbf2a1d87d8be64fccc65d214f488f39",
+  "language": "C++17",
+  "link_command": "/usr/bin/x86_64-linux-gnu-g++-14 -O3 -DNDEBUG -Wl,--build-id=none -Wl,--dependency-file=CMakeFiles/gxtxt_quantitative_extract.dir/link.d CMakeFiles/gxtxt_quantitative_extract.dir/extract.cpp.o -o bin/gxtxt_quantitative_extract  /usr/lib/x86_64-linux-gnu/libjson-c.so /usr/lib/x86_64-linux-gnu/libssl.so /usr/lib/x86_64-linux-gnu/libcrypto.so /usr/lib/x86_64-linux-gnu/libpng16.so /usr/lib/x86_64-linux-gnu/libtiff.so /usr/lib/x86_64-linux-gnu/libz.so",
+  "linked_libraries": {
+    "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": {
+      "mode": "0o755",
+      "path": "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2",
+      "sha256": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0",
+      "size": 225672
+    },
+    "/usr/lib/x86_64-linux-gnu/libLerc.so.4": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libLerc.so.4",
+      "sha256": "b04bc6a13a8cda1d3f60b7e8b9b69e38f8a998b3364705168510285c29719bee",
+      "size": 579608
+    },
+    "/usr/lib/x86_64-linux-gnu/libc.so.6": {
+      "mode": "0o755",
+      "path": "/usr/lib/x86_64-linux-gnu/libc.so.6",
+      "sha256": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+      "size": 1995216
+    },
+    "/usr/lib/x86_64-linux-gnu/libcrypto.so.3": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libcrypto.so.3",
+      "sha256": "cb0b7ad91caee5f3b1448198b1a60b4d202baf916e779e9dbab7f232155991eb",
+      "size": 6517312
+    },
+    "/usr/lib/x86_64-linux-gnu/libdeflate.so.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libdeflate.so.0",
+      "sha256": "1f21f19cb8406b030cdf01b598ff399e084618e53164b56c813d8c2cd6e88aca",
+      "size": 87944
+    },
+    "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1",
+      "sha256": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "size": 182856
+    },
+    "/usr/lib/x86_64-linux-gnu/libjbig.so.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libjbig.so.0",
+      "sha256": "7a4ff4cd3d0012f610f9eaed154ce593c5a26aaf08993456dbb3f4ac2d23cc6c",
+      "size": 66240
+    },
+    "/usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libjpeg.so.62.3.0",
+      "sha256": "0928fd49fa79e10f72eb3276f1cf603d928201a628cd78e0118a2e9c01fd2dac",
+      "size": 616512
+    },
+    "/usr/lib/x86_64-linux-gnu/libjson-c.so.5.4.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libjson-c.so.5.4.0",
+      "sha256": "e89c0b57f2cb3b2b6aea9231fe8cec777ba4a553a790fc2cb68673c34fde5149",
+      "size": 76024
+    },
+    "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/liblzma.so.5.8.1",
+      "sha256": "01e05a4b5268805a10a2414a8904fb1fb45c60626dce53b5ea19c1d491049b99",
+      "size": 198832
+    },
+    "/usr/lib/x86_64-linux-gnu/libm.so.6": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libm.so.6",
+      "sha256": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "size": 977112
+    },
+    "/usr/lib/x86_64-linux-gnu/libpng16.so.16.48.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libpng16.so.16.48.0",
+      "sha256": "56485ea502d222fa8b0d99f899470c1bacdca815a958d83c1b349d4e8f605255",
+      "size": 231416
+    },
+    "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.1.1": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libsharpyuv.so.0.1.1",
+      "sha256": "36969fea33a1afb64c381f053a8870b486c41cba93e9cc4779a42687c1b391ca",
+      "size": 26656
+    },
+    "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33",
+      "sha256": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "size": 2497768
+    },
+    "/usr/lib/x86_64-linux-gnu/libtiff.so.6.1.0": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libtiff.so.6.1.0",
+      "sha256": "7f2309b13404f98171b54c07f75ad7c54673cec26ecaa874ac5273feda916c6f",
+      "size": 604168
+    },
+    "/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.10": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libwebp.so.7.1.10",
+      "sha256": "5f547b804f9c8f70aa2d64a70d49eb406ec4e295fa0772ebcadfba719f8c8668",
+      "size": 527000
+    },
+    "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libz.so.1.3.1",
+      "sha256": "85590dd58edf5445e18bc7193e5ebc01ac5841f1ae187e97705a662e90c6421e",
+      "size": 125376
+    },
+    "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/libzstd.so.1.5.7",
+      "sha256": "27f07c9a49c2c956bcfb64cd4712976586a66facbf15fc7f09bc37413b5f2b21",
+      "size": 825336
+    }
+  },
+  "packages": {
+    "json-c": "0.18",
+    "libpng": "1.6.48",
+    "libtiff-4": "4.7.0",
+    "openssl": "3.5.6",
+    "zlib": "1.3.1"
+  },
+  "pkg_config_inputs": {
+    "json-c": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/json-c.pc",
+      "sha256": "4c93efbe71444f998bf60299457aaebf1d535bc3db417902780879b3fdae1959",
+      "size": 256
+    },
+    "libpng": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/libpng16.pc",
+      "sha256": "d0ab5ee617785e479d7b5895e731d8aafebd6be65648e20f150bed42288c0043",
+      "size": 259
+    },
+    "libtiff-4": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/libtiff-4.pc",
+      "sha256": "d0b17877493b774710cd6e15aae2b0e5cb332aa94382f4d85aeceb42c6548317",
+      "size": 396
+    },
+    "openssl": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/openssl.pc",
+      "sha256": "22fb5f3503790d2656bfbaeef745faf0f337b1154fc65ed28389e612e35af639",
+      "size": 238
+    },
+    "zlib": {
+      "mode": "0o644",
+      "path": "/usr/lib/x86_64-linux-gnu/pkgconfig/zlib.pc",
+      "sha256": "4bd54096d6c5f7f370956ab5df18b250f226d0ee6200bbeb86087e15887f8fb7",
+      "size": 264
+    }
+  },
+  "public_api_and_budget": "Unchanged; managed admission/result/sourcefacts integration and reviewed profile contract remain separate.",
+  "runtime_compilation": false,
+  "schema": "gxtxt.quantitative_raster.native_build.v1",
+  "scope": "Original source decoding/extraction and additive integer-word Float32 representation facts; no Numeric algorithms or precision acceptance",
+  "source_files": {
+    "CMakeLists.txt": {
+      "mode": "0o664",
+      "sha256": "83446381931ef1be79f1f8a3d37a9a67460b91f4348f6e2ac7ba52b8e6c557fd",
+      "size": 1071
+    },
+    "extract.cpp": {
+      "mode": "0o664",
+      "sha256": "64fe5dec14bbe921f0d3d3d0dfd52bf5e0dd95018afdb6a8dddd1640fb0e2a5e",
+      "size": 40715
+    }
+  },
+  "toolchain": {
+    "as": {
+      "mode": "0o755",
+      "path": "/usr/bin/x86_64-linux-gnu-as",
+      "sha256": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+      "size": 795184
+    },
+    "cc1plus": {
+      "mode": "0o755",
+      "path": "/usr/libexec/gcc/x86_64-linux-gnu/14/cc1plus",
+      "sha256": "3064a74d411cc6a72fa3d8d2ce47d72925a42807d89d60618d8467b0eb10c948",
+      "size": 36389344
+    },
+    "cmake": {
+      "mode": "0o755",
+      "path": "/usr/bin/cmake",
+      "sha256": "9a2692f4d712265eb29c90c3366bfc40df400ea586b0477edabbcf3bae745dc1",
+      "size": 13275056
+    },
+    "collect2": {
+      "mode": "0o755",
+      "path": "/usr/libexec/gcc/x86_64-linux-gnu/14/collect2",
+      "sha256": "ea31a4cebd9df1b6428c463428d461ccecfe66c897936409d5b2cde0b3af9e27",
+      "size": 422136
+    },
+    "compiler": {
+      "mode": "0o755",
+      "path": "/usr/bin/x86_64-linux-gnu-g++-14",
+      "sha256": "6b3696e4dcb85e1c949c732a02befa50e3983ecf94ce7e8e58d9d503b954b79d",
+      "size": 1166360
+    },
+    "ld": {
+      "mode": "0o755",
+      "path": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "size": 1861256
+    },
+    "make": {
+      "mode": "0o755",
+      "path": "/usr/bin/make",
+      "sha256": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+      "size": 278448
+    }
+  },
+  "version_output": "gxtxt_quantitative_extract 1.1.0; libpng 1.6.48; LIBTIFF, Version 4.7.0; OpenSSL 3.5.6 7 Apr 2026; json-c 0.18"
+}

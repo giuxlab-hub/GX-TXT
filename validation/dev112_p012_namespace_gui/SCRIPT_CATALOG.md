@@ -1,0 +1,5 @@
+# P012 Namespace ZIP GUI author checks
+
+`xvfb-run -a tclsh validation/dev112_p012_namespace_gui/widgets.tcl FRAMEWORK` tests the real Tk review widgets and collision decisions with synthetic supplied review data and stubbed transfer owners. P012 namespace_gui01 source; no Session, archive, installation or network access. This is a presentation check, not end-to-end transfer or independent acceptance.
+
+`xvfb-run -a -s '-screen 0 1280x900x24' python3 -B validation/dev112_p012_namespace_gui/integrated.py FRAMEWORK NEW_OUTPUT` creates a new private HOME/XDG/Session/Job/Resource and authenticates the owner-authorized unit06 ZIP inputs by SHA before invoking real Dataset Actions and native asynchronous Namespace owners. It drives the actual Tk UI and captures screenshots and results under NEW_OUTPUT, tests empty Namespace save/reopen, review and collision behavior. No installed framework or original Session changes. Requires manifest-verified managed runtime modes restored from exact ff15af8 source in the isolated worktree; author evidence only.

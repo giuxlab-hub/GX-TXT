@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_raster_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Canonical raster binding within the existing Viewer GUI / Native2D owners.
 proc ::GX::viewerGuiDesignRasterToolBindings {design} {
     set definitions {};set result {}
@@ -34,6 +36,11 @@ proc ::GX::viewerGuiDesignRasterBind {window component selector} {
     set dataset $::GX::ViewerGui::values($window,$selector)
     if {$dataset eq {}} {return [dict create status awaiting_selection content_kind raster]}
     return [_viewerGuiRasterBindDataset $window $component $dataset]
+}
+proc ::GX::viewerGuiRasterSourceCurrent {source} {
+    nativeWorkspaceEncode {named raster_source} $source
+    _viewerGuiRasterSourceCheck $source
+    return $source
 }
 proc ::GX::_viewerGuiRasterSourceCheck {source} {
     set dataset [dict get $source dataset_id]

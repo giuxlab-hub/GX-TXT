@@ -39,7 +39,8 @@
   "provenance": {
     "template": "genuine_builder_script_library_v1",
     "scientific_source": null,
-    "genuine_design_sha256": "caad4f78c91722d310bf7dbb7bc22dc5fb8664e705d0c3efe458896c4db28468"
+    "genuine_design_sha256": "996bb0972a96e76cc4dcb81fc44d7360ef32404b0b56cf7f84645fc1fd287d9b",
+    "repair_scope": "P006 SLIB01\u201312 finiteSort/Refresh + originalcatalogbrand admittednormally"
   },
   "schema": "gxtxt.viewer_development_project.v1",
   "source": "handlers.cpp",
@@ -54,5 +55,5 @@
     "expected_counter": 0,
     "expected_values": {}
   },
-  "version": "1.0.4"
+  "version": "1.0.5"
 }

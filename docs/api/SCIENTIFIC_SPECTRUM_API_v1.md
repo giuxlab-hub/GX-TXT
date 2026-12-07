@@ -54,9 +54,8 @@ set s [::GX::SpectrumAPIv1::create [dict create \
 set axis [::GX::SpectrumAPIv1::axisInfo $s]
 ```
 
-No Session/Tk is required for these value operations. The owner declares no
-maximum sample count, streaming API or independent precision/coverage guarantee;
-values are materialized lists and hashes. Errors identify missing fields,
+No Session/Tk is required for these value operations. The materialized value methods declare no maximum sample count or independent
+precision/coverage guarantee; their values are materialized lists and hashes. Errors identify missing fields,
 malformed dict/list, nonfinite values, sample mismatch, duplicate/nonmonotonic
 X, wrong contract or derived-field mismatch. There is no result-wrapper schema
 for failure beyond the actual Tcl error.
@@ -68,3 +67,34 @@ Session publication are separate
 [Spectrum Import](SCIENTIFIC_SPECTRUM_IMPORT_API_v1.md) and
 [Spectrum Session](SCIENTIFIC_SPECTRUM_SESSION_API_v1.md) contracts. Numerical
 normalization/hash validation is not independent scientific validation.
+
+## Trusted bounded page validation
+
+`validatePages(fields, count, reader)` is a distinct original owner contract.
+Count is an exact integer from2 through536870912. Each requested page has at most
+4096 pairs; the trusted Tcl command prefix `reader` receives offset/count and
+must return exactly `x` and `y` with the requested lengths. CORE applies the same
+finite/strict-monotonic/hash routines as `create` and returns sample_count,
+spectrum_hash, x_ordering and endpoint bounds. Temporary hash files are cleaned
+up on success or failure. No samples, IDs or scientific labels are invented.
+
+The reader is executed with `uplevel #0` in the owning Tcl interpreter. This raw
+callback is not a Script Bridge argument or source/file/channel grant. Prepared
+Acquisition uses the fixed internal page reader only after its original admitted
+module/output/Session, safe staging path, dtype/schema/unit/coordinate and pre/post
+SHA checks. Those held channels are not transferable caller-created receipts.
+
+Existing `SCIENTIFIC_REFERENCE_LIBRARY_API_v1/managed_read_spectrum` is a distinct
+guarded data counterpart: stable managed Library/spectrum IDs and original
+content policy, followed by this owner's materialized `validate/create`. It is not
+a generic callback alias and does not return the raw page-validation receipt. A
+future fixed canonical Dataset reader requires its own source/revision/schema/
+lifetime review and would retain this same scientific owner. This raw-prefix
+boundary does not exclude pure `apiInfo/create/validate/axisInfo` value contracts.
+
+
+## Script Bridge contract metadata
+
+The existing `SCIENTIFIC_SPECTRUM_API_v1` version1 CORE owner exposes only the added `api_info()` metadata operation through this adapter. It takes no arguments and returns the full original declared contract with explicit text/list/integer/logical shapes. Feature and operation names are inert data; their presence does not grant execution or establish configured tool availability. The original scientific, Session, publication and trusted-reader owners keep their existing contracts.
+
+The original api_name, api_version and spectrum.scientific contract are preserved. Spectrum metadata also retains host_validation_operations and page_samples_max when returned by that owner; naming validatePages does not transport or execute its trusted reader callback. No samples, units or scientific dtype are transformed by this getter.

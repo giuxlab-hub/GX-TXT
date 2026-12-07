@@ -1,0 +1,245 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/comparison_plot_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "comparisonPlotSourceDataset",
+      "reason": "The original canonical Dataset pin admits explicit Dataset/X/Y identities, exact current row bounds, schema, scientific meaning, units, coordinate/namespace/source fingerprints and Session origin. The closed route captures that original pin privately, checks actual source/revision/coordinate/Session stamps before and after, and returns an invocation-owned source handle plus observational summary. Caller source dictionaries/arrays, callbacks and filesystem paths are not authority. Original int64/uint64 binary64 precision refusal remains in the original reader before preparation.",
+      "owner_symbol": "::GX::comparisonPlotSourceDataset",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/comparison_plot_api_v1.tcl",
+        "line": 82,
+        "sha256": "76fad75f7bc40f9f7973882db44b44614e86cb775083626dd56799e03afde4d1"
+      },
+      "body_sha256": "a44b7658eed6ecb2b45dae80fb63e2cfca1f9291aae6056d5e277e7d468047fd",
+      "guarded_public_alternative": {
+        "api_id": "COMPARISON_PLOT_API_v1",
+        "api_version": 1,
+        "provider_id": "comparison_plot",
+        "operation": "source_dataset",
+        "binding_source": {
+          "path": "core/script_bindings/comparison_plot.py",
+          "line": 129,
+          "sha256": "102fa9b3ab610111a712f988cf0245cf7da355c1fb6dcfe7a044a326d1c58071"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/comparison5/baseline01/RESULT.json",
+          "sha256": "159e9ca8a09b61de42025f0b32153005e67b227f259c592078a0073d870556ec",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/comparison5/repaired02/RESULT.json",
+          "sha256": "d66fa88fd5fd1ae7b5bbf9aad0c1ebc0377b577d5f0ea5956fe8ec87f7de73e8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "runtime_qualification": "Original actual Dataset/Numeric/Spec Python31/Octave31 campaign remains immutable. Separate actual MAIN3324 normal installed managed-Library campaign passes12/client for source_library, validate, prepare and spec using unchanged original R16 synthetic technical fixture through the original Manager/IR provider/Numeric owners:16 points, cm^-1/1 units and original payload/semantic/version/PlotSpec pins. Actual package corruption refuses and exact restoration/cold verification recover. No mixed canonical/Library, original no-Session, GUI, native SDK event or independent acceptance is claimed.",
+      "owner_comment_continuity": "Tested entire owner retained byte-identical after one leading reference comment; no procedure/body rehash.",
+      "historical_dataset_campaign_qualification": "Actual Python31/Octave31 in one immutable MAIN source snapshot; original Dataset/Numeric/Spec positive and refusal campaign. Installed managed-Library positive, Library-only no-Session and native SDK event/GUI lifetimes were not exercised. No independent approval."
+    },
+    {
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "comparisonPlotSourceLibrary",
+      "reason": "The fixed original Library owner admits only an actual installed managed read-only Library/Entry with declared bounded scientific spectrum/physical meanings and payload identity; the original manager validates the Library ID and selects its installed provider. The closed route captures that exact original pin behind an invocation-owned handle and later invokes original current-pin checks and original paged reader. It accepts no provider, payload, path, credential or arbitrary request. This shared projection requires a current Session; the original raw Library-only no-Session contract remains separate. The separate normal installed-Library12-check/client campaign now exercises this same existing route through the original Manager and IR provider with unchanged declared scientific metadata. Its technical synthetic fixture origin and current-Session-only scope are explicit; independent acceptance remains pending.",
+      "owner_symbol": "::GX::comparisonPlotSourceLibrary",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/comparison_plot_api_v1.tcl",
+        "line": 102,
+        "sha256": "76fad75f7bc40f9f7973882db44b44614e86cb775083626dd56799e03afde4d1"
+      },
+      "body_sha256": "f56d63be11728e8b2c722926f927fe679ae3f785f5d48da7c467e747f003af22",
+      "guarded_public_alternative": {
+        "api_id": "COMPARISON_PLOT_API_v1",
+        "api_version": 1,
+        "provider_id": "comparison_plot",
+        "operation": "source_library",
+        "binding_source": {
+          "path": "core/script_bindings/comparison_plot.py",
+          "line": 129,
+          "sha256": "102fa9b3ab610111a712f988cf0245cf7da355c1fb6dcfe7a044a326d1c58071"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/comparison5/baseline01/RESULT.json",
+          "sha256": "159e9ca8a09b61de42025f0b32153005e67b227f259c592078a0073d870556ec",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/comparison5/repaired02/RESULT.json",
+          "sha256": "d66fa88fd5fd1ae7b5bbf9aad0c1ebc0377b577d5f0ea5956fe8ec87f7de73e8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "authoring/comparison_library/PROOF_HANDOFF.json",
+          "sha256": "afb90864b8341a3b0e2fcf9022c21f78c76de30759e3781e68b71fbc46221df8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "Actual normal installed original Manager/IR provider/Numeric Library source, one-source overlay/prepare/spec with current Session; 12 checks/client, corruption refusal/restoration/cold identity; original synthetic technical fixture origin explicit."
+        }
+      ],
+      "runtime_qualification": "Original actual Dataset/Numeric/Spec Python31/Octave31 campaign remains immutable. Separate actual MAIN3324 normal installed managed-Library campaign passes12/client for source_library, validate, prepare and spec using unchanged original R16 synthetic technical fixture through the original Manager/IR provider/Numeric owners:16 points, cm^-1/1 units and original payload/semantic/version/PlotSpec pins. Actual package corruption refuses and exact restoration/cold verification recover. No mixed canonical/Library, original no-Session, GUI, native SDK event or independent acceptance is claimed.",
+      "owner_comment_continuity": "Tested entire owner retained byte-identical after one leading reference comment; no procedure/body rehash.",
+      "historical_dataset_campaign_qualification": "Actual Python31/Octave31 in one immutable MAIN source snapshot; original Dataset/Numeric/Spec positive and refusal campaign. Installed managed-Library positive, Library-only no-Session and native SDK event/GUI lifetimes were not exercised. No independent approval."
+    },
+    {
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "comparisonPlotValidate",
+      "reason": "The original callback-free configuration validator checks the actual current captured sources, duplicate/source count, physical quantity/representation/time meaning, unit conversions/arithmetic, finite offsets/floor and exact supported interpolation/domain. The closed projection substitutes only same-execution original source captures into a fixed schema, accepts declared options only and repeats source/Session checks after the owner. It supplies no GUI/native event receiver or arbitrary prepared model, and creates no Dataset or persistent state.",
+      "owner_symbol": "::GX::comparisonPlotValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/comparison_plot_api_v1.tcl",
+        "line": 121,
+        "sha256": "76fad75f7bc40f9f7973882db44b44614e86cb775083626dd56799e03afde4d1"
+      },
+      "body_sha256": "642b51f679917f3641e4f59bf6b7a9cfb7ea300ec60c90180b890e6e2422371d",
+      "guarded_public_alternative": {
+        "api_id": "COMPARISON_PLOT_API_v1",
+        "api_version": 1,
+        "provider_id": "comparison_plot",
+        "operation": "validate",
+        "binding_source": {
+          "path": "core/script_bindings/comparison_plot.py",
+          "line": 129,
+          "sha256": "102fa9b3ab610111a712f988cf0245cf7da355c1fb6dcfe7a044a326d1c58071"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/comparison5/baseline01/RESULT.json",
+          "sha256": "159e9ca8a09b61de42025f0b32153005e67b227f259c592078a0073d870556ec",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/comparison5/repaired02/RESULT.json",
+          "sha256": "d66fa88fd5fd1ae7b5bbf9aad0c1ebc0377b577d5f0ea5956fe8ec87f7de73e8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "authoring/comparison_library/PROOF_HANDOFF.json",
+          "sha256": "afb90864b8341a3b0e2fcf9022c21f78c76de30759e3781e68b71fbc46221df8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "Actual normal installed original Manager/IR provider/Numeric Library source, one-source overlay/prepare/spec with current Session; 12 checks/client, corruption refusal/restoration/cold identity; original synthetic technical fixture origin explicit."
+        }
+      ],
+      "runtime_qualification": "Original actual Dataset/Numeric/Spec Python31/Octave31 campaign remains immutable. Separate actual MAIN3324 normal installed managed-Library campaign passes12/client for source_library, validate, prepare and spec using unchanged original R16 synthetic technical fixture through the original Manager/IR provider/Numeric owners:16 points, cm^-1/1 units and original payload/semantic/version/PlotSpec pins. Actual package corruption refuses and exact restoration/cold verification recover. No mixed canonical/Library, original no-Session, GUI, native SDK event or independent acceptance is claimed.",
+      "owner_comment_continuity": "Tested entire owner retained byte-identical after one leading reference comment; no procedure/body rehash.",
+      "historical_dataset_campaign_qualification": "Actual Python31/Octave31 in one immutable MAIN source snapshot; original Dataset/Numeric/Spec positive and refusal campaign. Installed managed-Library positive, Library-only no-Session and native SDK event/GUI lifetimes were not exercised. No independent approval."
+    },
+    {
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "comparisonPlotPrepare",
+      "reason": "The original prepare owner reads exact canonical/managed sources, delegates coordinate/unit conversion and every overlay/stacked/top-bottom/difference/ratio calculation to existing Coordinate/Unit/Numeric owners, then repeats source/lifetime validation. The adapter merely transports its original derived display points as float64 NumericArrays and exact receipt/source/unit labels, bounded to65536 total source samples without truncation. Missing samples/gaps and first-source order are preserved; derived presentation has no authoritative canonical row identity. Original wide integer precision refusal is retained, not replaced by an adapter conversion or new scientific algorithm.",
+      "owner_symbol": "::GX::comparisonPlotPrepare",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/comparison_plot_api_v1.tcl",
+        "line": 255,
+        "sha256": "76fad75f7bc40f9f7973882db44b44614e86cb775083626dd56799e03afde4d1"
+      },
+      "body_sha256": "bac7c014130abdd5905f48c497bf8442a6022bb57d4af1f374af127487bf040e",
+      "guarded_public_alternative": {
+        "api_id": "COMPARISON_PLOT_API_v1",
+        "api_version": 1,
+        "provider_id": "comparison_plot",
+        "operation": "prepare",
+        "binding_source": {
+          "path": "core/script_bindings/comparison_plot.py",
+          "line": 129,
+          "sha256": "102fa9b3ab610111a712f988cf0245cf7da355c1fb6dcfe7a044a326d1c58071"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/comparison5/baseline01/RESULT.json",
+          "sha256": "159e9ca8a09b61de42025f0b32153005e67b227f259c592078a0073d870556ec",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/comparison5/repaired02/RESULT.json",
+          "sha256": "d66fa88fd5fd1ae7b5bbf9aad0c1ebc0377b577d5f0ea5956fe8ec87f7de73e8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "authoring/comparison_library/PROOF_HANDOFF.json",
+          "sha256": "afb90864b8341a3b0e2fcf9022c21f78c76de30759e3781e68b71fbc46221df8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "Actual normal installed original Manager/IR provider/Numeric Library source, one-source overlay/prepare/spec with current Session; 12 checks/client, corruption refusal/restoration/cold identity; original synthetic technical fixture origin explicit."
+        }
+      ],
+      "runtime_qualification": "Original actual Dataset/Numeric/Spec Python31/Octave31 campaign remains immutable. Separate actual MAIN3324 normal installed managed-Library campaign passes12/client for source_library, validate, prepare and spec using unchanged original R16 synthetic technical fixture through the original Manager/IR provider/Numeric owners:16 points, cm^-1/1 units and original payload/semantic/version/PlotSpec pins. Actual package corruption refuses and exact restoration/cold verification recover. No mixed canonical/Library, original no-Session, GUI, native SDK event or independent acceptance is claimed.",
+      "owner_comment_continuity": "Tested entire owner retained byte-identical after one leading reference comment; no procedure/body rehash.",
+      "historical_dataset_campaign_qualification": "Actual Python31/Octave31 in one immutable MAIN source snapshot; original Dataset/Numeric/Spec positive and refusal campaign. Installed managed-Library positive, Library-only no-Session and native SDK event/GUI lifetimes were not exercised. No independent approval."
+    },
+    {
+      "api_id": "COMPARISON_PLOT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "comparisonPlotSpec",
+      "reason": "The original owner validates captured current sources and constructs the complete ordinary persistent PlotSpec using existing Plot/Graph presentation defaults and original logical scientific source pins. The closed route accepts only declared configuration options and current execution captures, repeats source/Session checks, and transports that original spec as ordinary data. It does not render, publish, write Workspace/Graph state, supply a native SDK event owner or grant authority by returning a receipt. Existing raw Plot/native capability and persistence admission remain distinct contracts.",
+      "owner_symbol": "::GX::comparisonPlotSpec",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/comparison_plot_api_v1.tcl",
+        "line": 352,
+        "sha256": "76fad75f7bc40f9f7973882db44b44614e86cb775083626dd56799e03afde4d1"
+      },
+      "body_sha256": "92f347ef57efea1240f9b6057685cc346d924663ce7f602730a404491a87b880",
+      "guarded_public_alternative": {
+        "api_id": "COMPARISON_PLOT_API_v1",
+        "api_version": 1,
+        "provider_id": "comparison_plot",
+        "operation": "spec",
+        "binding_source": {
+          "path": "core/script_bindings/comparison_plot.py",
+          "line": 129,
+          "sha256": "102fa9b3ab610111a712f988cf0245cf7da355c1fb6dcfe7a044a326d1c58071"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "evidence/comparison5/baseline01/RESULT.json",
+          "sha256": "159e9ca8a09b61de42025f0b32153005e67b227f259c592078a0073d870556ec",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/comparison5/repaired02/RESULT.json",
+          "sha256": "d66fa88fd5fd1ae7b5bbf9aad0c1ebc0377b577d5f0ea5956fe8ec87f7de73e8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "authoring/comparison_library/PROOF_HANDOFF.json",
+          "sha256": "afb90864b8341a3b0e2fcf9022c21f78c76de30759e3781e68b71fbc46221df8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE",
+          "scope": "Actual normal installed original Manager/IR provider/Numeric Library source, one-source overlay/prepare/spec with current Session; 12 checks/client, corruption refusal/restoration/cold identity; original synthetic technical fixture origin explicit."
+        }
+      ],
+      "runtime_qualification": "Original actual Dataset/Numeric/Spec Python31/Octave31 campaign remains immutable. Separate actual MAIN3324 normal installed managed-Library campaign passes12/client for source_library, validate, prepare and spec using unchanged original R16 synthetic technical fixture through the original Manager/IR provider/Numeric owners:16 points, cm^-1/1 units and original payload/semantic/version/PlotSpec pins. Actual package corruption refuses and exact restoration/cold verification recover. No mixed canonical/Library, original no-Session, GUI, native SDK event or independent acceptance is claimed.",
+      "owner_comment_continuity": "Tested entire owner retained byte-identical after one leading reference comment; no procedure/body rehash.",
+      "historical_dataset_campaign_qualification": "Actual Python31/Octave31 in one immutable MAIN source snapshot; original Dataset/Numeric/Spec positive and refusal campaign. Installed managed-Library positive, Library-only no-Session and native SDK event/GUI lifetimes were not exercised. No independent approval."
+    }
+  ]
+}

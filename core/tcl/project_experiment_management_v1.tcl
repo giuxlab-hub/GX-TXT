@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: project_experiment_management_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive organization/provenance, using existing Project, Manifest, Portable and Lifecycle authorities.
 source [file join $::GX::scriptDir core tcl session_creation_transaction_v1.tcl]
@@ -15,18 +16,24 @@ proc ::GX::_sessionCreationSavedState {} {
     if {$::GX::currentSession ne {}} {set manifest [sessionExperimentSnapshot]}
     return [dict create session $::GX::currentSession cfg [array get ::GX::cfg] module_cfg [array get ::GX::moduleCfg] manifest $manifest]
 }
-proc ::GX::_sessionCreationOpen {record} {
+proc ::GX::_openCreatedSessionTarget {target} {
     variable sessionCreationOpenTarget
     set existed [info exists sessionCreationOpenTarget]
     if {$existed} {set previous $sessionCreationOpenTarget}
-    set target [file normalize [dict get $record target]]
+    set target [file normalize $target]
     set sessionCreationOpenTarget $target
     try {set opened [openSessionPath $target]} finally {
         if {$existed} {set sessionCreationOpenTarget $previous} else {unset -nocomplain sessionCreationOpenTarget}
     }
     if {$opened eq {} || $::GX::currentSession eq {} ||
-        [file normalize $opened] ne $target || [file normalize $::GX::currentSession] ne $target ||
-        [dict get [_sessionCreationInspect $record] state] ne {promoted}} {
+        [file normalize $opened] ne $target || [file normalize $::GX::currentSession] ne $target} {
+        error "Session output is preserved but final activation was not verified: $target"
+    }
+    return $target
+}
+proc ::GX::_sessionCreationOpen {record} {
+    set target [_openCreatedSessionTarget [dict get $record target]]
+    if {[dict get [_sessionCreationInspect $record] state] ne {promoted}} {
         error "Session output is preserved but final activation was not verified: $target"
     }
     return $target
@@ -76,32 +83,132 @@ proc ::GX::_sessionCreationFailure {message options record saved root} {
     if {[catch {_sessionCreationRestore $saved $root} issue]} {append message "\nPrevious Session restoration failed: $issue"}
     return -options $options $message
 }
-namespace eval ::GX {variable projectTransactionDepth 0}
+namespace eval ::GX {variable projectTransactionDepth 0;variable projectTransactionDiagnostic {}}
 proc ::GX::_projectJournal {} {return [file join [file dirname [projectRegistryPath]] project_transaction.json]}
 proc ::GX::_projectTransactionHost {action args} {
     set python [auto_execok python3];if {$python eq {}} {set python [auto_execok python]}
     if {$python eq {}} {error {Project transaction recovery requires Python.}}
     return [exec {*}$python -B [file join $::GX::scriptDir core python project_transactions.py] $action [_projectJournal] [pid] {*}$args]
 }
-proc ::GX::_projectAtomic {paths script {moves {}}} {
+proc ::GX::_projectManifestSessions {paths} {
+    set sessions {}
+    foreach path $paths {
+        set path [file normalize $path]
+        if {[file tail $path] ne {manifest.ini} || [file tail [file dirname $path]] ne {metadata}} continue
+        set session [file dirname [file dirname $path]]
+        if {![file isdirectory $session] || [_sessionCreationPending $session]} continue
+        lappend sessions $session
+    }
+    return [lsort -unique $sessions]
+}
+proc ::GX::_projectDatasetLeaseOpen {sessions {manifestJournal {}}} {
+    set acquire {}
+    foreach session $sessions {
+        if {[info commands ::GX::datasetAuthorityActive] eq {}} {error {Dataset authority is not ready for Session persistence}}
+        if {![datasetAuthorityActive $session]} {lappend acquire $session}
+    }
+    if {$acquire eq {}} {return {}}
+    set python [runtimeToolRequired python]
+    set command [list | $python -u [file join $::GX::scriptDir core python project_transactions.py] --dataset-lease]
+    # Ordinary single-Session persistence may contend with the Catalog's
+    # shared projection immediately after a Dataset commit. Drain that reader
+    # using the original kernel lease. Preserve the nonblocking policy for
+    # multi-participant operations or another locally held Dataset authority.
+    if {[llength $sessions]==1 && [llength $acquire]==1 && ![datasetAuthorityActive]} {
+        if {[llength [info commands ::GX::ScientificRead::guardSynchronous]]} {
+            ::GX::ScientificRead::guardSynchronous [lindex $acquire 0]
+        }
+        lappend command --drain-readers
+    }
+    if {$manifestJournal ne {}} {
+        set command [list | $python -u [file join $::GX::scriptDir core python project_transactions.py] \
+            --project-manifest-lease $manifestJournal]
+    }
+    set channel [open [list {*}$command {*}$acquire] r+]
+    fconfigure $channel -encoding utf-8 -translation lf -buffering line
+    set ready {}
+    if {[gets $channel ready]<0 || $ready ne {OK}} {
+        set closeFailed [catch {close $channel} closeReason]
+        if {$ready eq {RECOVERY_REQUIRED}} {error {Session organization recovery is pending. Reopen the Session in its original operational profile before saving.}}
+        if {[string first "ERROR\t" $ready]==0} {error [encoding convertfrom utf-8 [binary decode base64 [lindex [split $ready \t] 1]]]}
+        if {!$closeFailed && $ready eq {READ_DRAIN_TIMEOUT}} {
+            return -code error -errorcode {GX DATASET READ_DRAIN_TIMEOUT} {Session persistence could not obtain the Dataset authority within its reader-drain safety deadline. Retry persistence after the active operation finishes.}
+        }
+        if {!$closeFailed && $ready eq {UNAVAILABLE}} {
+            return -code error -errorcode {GX DATASET BUSY} {Another Dataset operation is active. Retry Session persistence after it finishes.}
+        }
+        if {$closeFailed} {error "Session persistence could not acquire the Dataset lease: $closeReason"}
+        error {Session persistence received an invalid response from the Dataset lease helper.}
+    }
+    return $channel
+}
+proc ::GX::_projectDatasetLeaseClose {channel} {
+    if {$channel eq {}} return
+    catch {puts $channel QUIT;flush $channel;gets $channel}
+    if {[catch {close $channel} message]} {
+        set ::GX::projectTransactionDiagnostic [dict create phase lease_cleanup message $message]
+    }
+}
+# Implicit acquisition saves can use the same helper for the Dataset lease
+# and the existing Project begin/commit actions. The command scope is fixed to
+# the leased Session Manifest and its original Project registry.
+proc ::GX::_projectManifestLeaseRequest {lease action {bytes {}}} {
+    puts $lease $action
+    if {$action eq {replace}} {puts $lease [binary encode base64 -maxlen 0 $bytes]}
+    flush $lease
+    if {[gets $lease reply]>=0 && [regexp {^(OK|ERROR)\t([A-Za-z0-9+/=]+)$} $reply -> status encoded]} {
+        set message [encoding convertfrom utf-8 [binary decode base64 $encoded]]
+        if {$status eq {OK}} {return $message}
+        error "Project transaction error: $message"
+    }
+    error {The Session Manifest transaction helper did not return a confirmed result.}
+}
+proc ::GX::_projectAtomic {paths script {moves {}} {reuseManifestHelper 0}} {
     variable projectTransactionDepth
     if {$projectTransactionDepth} {return [uplevel 1 $script]}
     set saved {};foreach a {projectCatalog projectMembership projectOrganization cfg} {dict set saved $a [array get ::GX::$a]}
     set arguments [lsort -unique [concat [list [projectRegistryPath]] $paths]]
+    set sessions [_projectManifestSessions $paths]
+    foreach {source target} $moves {
+        if {[file isdirectory $source] && [file isfile [file join $source metadata manifest.ini]] && ![_sessionCreationPending $source]} {
+            lappend sessions [file normalize $source]
+        }
+    }
+    set sessions [lsort -unique $sessions]
+    set journal {}
+    if {$reuseManifestHelper && $moves eq {} && [llength $paths]==1 && [llength $sessions]==1 &&
+        ![datasetAuthorityActive]} {set journal [_projectJournal]}
+    set lease [_projectDatasetLeaseOpen $sessions $journal]
+    if {$journal eq {}} {
+        set request ::GX::_projectTransactionHost
+        foreach session $sessions {lappend arguments --dataset-gate $session}
+    } else {
+        set request [list ::GX::_projectManifestLeaseRequest $lease]
+        set arguments {}
+    }
     if {$moves ne {}} {lappend arguments --move {*}$moves}
-    _projectTransactionHost begin {*}$arguments
-    incr projectTransactionDepth
+    set ::GX::projectTransactionDiagnostic {}
     try {
-        set result [uplevel 1 $script]
-        _projectTransactionHost commit
-        return $result
-    } on error {message options} {
-        set rollback [catch {_projectTransactionHost rollback} problem]
-        dict for {a values} $saved {array unset ::GX::$a *;array set ::GX::$a $values}
-        catch {projectRefreshExperimentUi};catch {updateSessionUi}
-        if {$rollback} {append message "\nRollback requires recovery: $problem"}
-        return -options $options $message
-    } finally {incr projectTransactionDepth -1}
+        {*}$request begin {*}$arguments
+        incr projectTransactionDepth
+        try {
+            set result [uplevel 1 $script]
+            set committed [{*}$request commit]
+            if {$committed ne {committed}} {set ::GX::projectTransactionDiagnostic [dict create phase committed_cleanup message $committed]}
+            return $result
+        } on error {message options} {
+            set durable [expr {![catch {_projectTransactionHost outcome} outcome] && $outcome eq {committed}}]
+            set rollback [catch {_projectTransactionHost rollback} problem]
+            if {$durable && [info exists result]} {
+                set ::GX::projectTransactionDiagnostic [dict create phase committed_cleanup message $message cleanup $problem]
+                return $result
+            }
+            dict for {a values} $saved {array unset ::GX::$a *;array set ::GX::$a $values}
+            catch {projectRefreshExperimentUi};catch {updateSessionUi}
+            if {$rollback} {append message "\nRollback requires recovery: $problem"}
+            return -options $options $message
+        } finally {incr projectTransactionDepth -1}
+    } finally {_projectDatasetLeaseClose $lease}
 }
 proc ::GX::_projectIniWrite {path data} {
     set out {};set last {}
@@ -162,7 +269,7 @@ proc ::GX::projectEnsureDefault {} {
     }
     return $id
 }
-proc ::GX::projectExperimentResolve {eid} {
+proc ::GX::_projectExperimentLink {eid} {
     projectEnsureRegistryLoaded
     set path [projectMembershipField $eid session_path {}]
     if {$path eq {} || ![file isdirectory $path]} {error "Experiment '$eid' has a missing recorded Session: $path"}
@@ -170,7 +277,49 @@ proc ::GX::projectExperimentResolve {eid} {
     if {![file isdirectory [file join $path channels]]} {error {Recorded path is not a GX-TXT Session.}}
     set data [parseIni [file join $path metadata manifest.ini]]
     if {[datasetPublicationV2DictDefault $data project_link.experiment_id {}] ne $eid} {error {Recorded Experiment identity disagrees with the Session Manifest.}}
-    if {[datasetPublicationV2DictDefault $data project_link.project_id {}] ne [projectMembershipField $eid project_id {}]} {error {Recorded Project membership disagrees with the Session Manifest.}}
+    return [dict create experiment_id $eid session $path project [projectMembershipField $eid project_id {}] \
+        manifest_project [datasetPublicationV2DictDefault $data project_link.project_id {}]]
+}
+proc ::GX::_projectLinkMismatch {eid} {
+    return -code error -errorcode [list GX PROJECT LINK_MISMATCH $eid] \
+        {The Session Manifest and Projects tab list different Projects for this Experiment.}
+}
+proc ::GX::projectExperimentResolve {eid} {
+    set link [_projectExperimentLink $eid]
+    if {[dict get $link manifest_project] ne [dict get $link project]} {_projectLinkMismatch $eid}
+    return [dict get $link session]
+}
+
+# Repair requires the recorded Session path and a matching stable Experiment ID.
+proc ::GX::_projectExperimentLinkRepairPlan {eid} {
+    set link [_projectExperimentLink $eid]
+    set project [dict get $link project]
+    if {![projectExists $project]} {error {The Project recorded in this profile is unavailable. Use the profile that owns the Project.}}
+    if {[dict get $link manifest_project] eq $project} {error {The link already matches. Retry the original action.}}
+    return [dict merge $link [dict create project_name [projectField $project name]]]
+}
+proc ::GX::_projectExperimentLinkRepair {plan} {
+    set eid [dict get $plan experiment_id]
+    set path [dict get [_projectExperimentLinkRepairPlan $eid] session]
+    set manifest [file join $path metadata manifest.ini]
+    set project [dict get $plan project]
+    _projectAtomic [list $manifest] {
+        projectLoadRegistry
+        if {[_projectExperimentLinkRepairPlan $eid] ne $plan} {
+            error {The Session or its Project changed. Review the repair again.}
+        }
+        set data [parseIni $manifest]
+        dict set data project_link.api_version 1
+        dict set data project_link.project_id $project
+        dict set data experiment.project [dict get $plan project_name]
+        _projectIniWrite $manifest $data
+    }
+    if {$::GX::currentSession eq $path} {
+        set ::GX::cfg(experiment_project_id) $project
+        set ::GX::cfg(experiment_project) [dict get $plan project_name]
+        projectRefreshExperimentUi
+        updateSessionUi
+    }
     return $path
 }
 proc ::GX::projectExperimentReassign {eid projectId {expectedProject {}}} {
@@ -212,9 +361,22 @@ proc ::GX::projectExperimentRename {eid name} {
 # All writes use the existing journal, lock and registry. Group membership is
 # registry-authoritative; only cross-Project moves update the Session link.
 proc ::GX::projectOrganizationApiInfo {} {
+    # Lists/catalog/capture are inert registry projections and are shared
+    # Script Bridge operations. These exact mutations require host organization
+    # authority across Projects/Sessions, absent from a Session-bound script.
+    set hostOnly [dict create \
+        projectNamespaceCreate {Creates an installation-wide Project namespace, outside the runtime Session; the script context has no global organization-write grant.} \
+        projectNamespaceRename {Renames an installation-wide namespace shared by unrelated Projects; a Session script has no global namespace-write grant.} \
+        projectNamespaceDelete {Deletes a global namespace and reassigns every registered Project using it; the current script cannot authorize those other Projects.} \
+        projectNamespaceAssign {Changes organization of an arbitrary registered Project, which need not own the current Session; no target-Project write authority is transported.} \
+        projectSessionNamespaceCreate {Mutates the selected Project registry independently of the current Session; scripts have no target-Project organization-write receipt.} \
+        projectSessionNamespaceRename {Renames a namespace shared by other Sessions in a selected Project; Session execution does not grant their organization rights.} \
+        projectSessionNamespaceDelete {Deletes a namespace and changes membership of all affected Experiments, including unopened Sessions; current-Session authority is insufficient.} \
+        projectSessionNamespaceAssign {Rewrites Project membership and a selected Experiment's manifest, potentially outside the runtime Session; an expected generation is a stale-state guard, not permission.} \
+        projectOrganizationMove {Dispatches a global Project or cross-Session Experiment move from a drag capture; its generation/target strings do not grant host organization-write authority.}]
     return [dict create api_id PROJECT_API_v1 api_version 1 schema gxtxt.project_organization.v1 \
         operations {projectNamespaceList projectNamespaceCreate projectNamespaceRename projectNamespaceDelete projectNamespaceAssign projectSessionNamespaceList projectSessionNamespaceCreate projectSessionNamespaceRename projectSessionNamespaceDelete projectSessionNamespaceAssign projectOrganizationCatalog projectOrganizationCapture projectOrganizationMove} \
-        identity stable generation_guard required_for_drag physical_relocation 0 owner PROJECT_EXPERIMENT_MANAGEMENT_API_v1]
+        identity stable generation_guard required_for_drag physical_relocation 0 owner PROJECT_EXPERIMENT_MANAGEMENT_API_v1 script_host_only $hostOnly]
 }
 proc ::GX::projectOrganizationGeneration {} {projectEnsureRegistryLoaded;return $::GX::projectOrganization(generation)}
 proc ::GX::projectNamespaceList {} {projectEnsureRegistryLoaded;return $::GX::projectOrganization(namespaces)}
@@ -272,13 +434,32 @@ proc ::GX::_projectOrganizationNamespaceWrite {kind parent id operation name exp
         set id
     }]
 }
-proc ::GX::projectNamespaceCreate {name {expected {}}} {return [_projectOrganizationNamespaceWrite project {} {} create $name $expected]}
-proc ::GX::projectNamespaceRename {id name {expected {}}} {return [_projectOrganizationNamespaceWrite project {} $id rename $name $expected]}
-proc ::GX::projectNamespaceDelete {id {expected {}}} {return [_projectOrganizationNamespaceWrite project {} $id delete {} $expected]}
-proc ::GX::projectSessionNamespaceCreate {parent name {expected {}}} {return [_projectOrganizationNamespaceWrite session $parent {} create $name $expected]}
-proc ::GX::projectSessionNamespaceRename {parent id name {expected {}}} {return [_projectOrganizationNamespaceWrite session $parent $id rename $name $expected]}
-proc ::GX::projectSessionNamespaceDelete {parent id {expected {}}} {return [_projectOrganizationNamespaceWrite session $parent $id delete {} $expected]}
+proc ::GX::projectNamespaceCreate {name {expected {}}} {
+    # Host-only: creation writes global organization, not current-Session data.
+    return [_projectOrganizationNamespaceWrite project {} {} create $name $expected]
+}
+proc ::GX::projectNamespaceRename {id name {expected {}}} {
+    # Host-only: a global namespace may be shared by unrelated Projects.
+    return [_projectOrganizationNamespaceWrite project {} $id rename $name $expected]
+}
+proc ::GX::projectNamespaceDelete {id {expected {}}} {
+    # Host-only: deletion changes all Projects assigned to this global namespace.
+    return [_projectOrganizationNamespaceWrite project {} $id delete {} $expected]
+}
+proc ::GX::projectSessionNamespaceCreate {parent name {expected {}}} {
+    # Host-only: parent Project organization is outside a script's Session grant.
+    return [_projectOrganizationNamespaceWrite session $parent {} create $name $expected]
+}
+proc ::GX::projectSessionNamespaceRename {parent id name {expected {}}} {
+    # Host-only: other Sessions share this target Project's namespace identity.
+    return [_projectOrganizationNamespaceWrite session $parent $id rename $name $expected]
+}
+proc ::GX::projectSessionNamespaceDelete {parent id {expected {}}} {
+    # Host-only: deletion reassigns every affected Experiment, including unopened Sessions.
+    return [_projectOrganizationNamespaceWrite session $parent $id delete {} $expected]
+}
 proc ::GX::projectNamespaceAssign {project namespace {expected {}}} {
+    # Host-only: an arbitrary Project target has no Session-script write receipt.
     return [_projectOrganizationTransaction $expected {
         if {![projectExists $project]} {error {Unknown Project.}}
         if {$project eq [projectDefaultId]} {error {Default / Unassigned cannot be grouped.}}
@@ -288,6 +469,8 @@ proc ::GX::projectNamespaceAssign {project namespace {expected {}}} {
     }]
 }
 proc ::GX::projectSessionNamespaceAssign {eid destination namespace {expectedProject {}} {expectedGeneration {}}} {
+    # Host-only: this can rewrite another Session's manifest and global membership.
+    # Expected IDs/generation reject stale state; they do not grant target rights.
     # Capture the preimage path before acquiring the original transaction lock;
     # refuse a concurrently replaced identity rather than journal another path.
     set session [projectExperimentResolve $eid]
@@ -317,6 +500,8 @@ proc ::GX::projectOrganizationCapture {node} {
     return $capture
 }
 proc ::GX::projectOrganizationMove {capture target} {
+    # Host-only: a captured drag describes global/cross-Session organization;
+    # inert capture and target values do not authorize changing those owners.
     if {[dict get $capture schema] ne {gxtxt.project_organization_drag.v1}} {error {Invalid organization drag.}}
     if {[dict get $capture kind] eq {project}} {
         if {![string match pn:* $target]} {error {Drop a Project onto a Project namespace.}}
@@ -405,33 +590,7 @@ proc ::GX::_projectEncounterSession {session} {
         }
         return {}
     }
-    set identity [_projectAtomic [list $manifest] {
-        # Every encounter, including reopen/restoration, uses fresh registry
-        # state while holding the existing short writer transaction.
-        projectLoadRegistry
-        set data [parseIni $manifest]
-        set project [datasetPublicationV2DictDefault $data project_link.project_id {}]
-        set eid [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
-        if {$project ne {} && ![projectExists $project]} {set prior $project;set project {}} else {set prior {}}
-        if {$eid eq {}} {set eid [experimentGenerateId]}
-        set recorded [projectMembershipField $eid session_path {}]
-        if {$recorded ne {} && [file normalize $recorded] ne [file normalize $session] && [file exists $recorded]} {
-            error {Experiment ID collision: use Portable Import to create an independent organizational identity.}
-        }
-        if {$project eq {}} {set project [projectEnsureDefault]}
-        set updated $data
-        dict set updated project_link.api_version 1
-        dict set updated project_link.project_id $project
-        dict set updated project_link.experiment_id $eid
-        if {[datasetPublicationV2DictDefault $updated project_link.legacy_project {}] eq {}} {
-            dict set updated project_link.legacy_project [datasetPublicationV2DictDefault $data experiment.project {}]
-        }
-        if {$prior ne {}} {dict set updated project_link.previous_project_id $prior}
-        if {$updated ne $data} {_projectIniWrite $manifest $updated}
-        set name [datasetPublicationV2DictDefault $updated experiment.name [file tail $session]]
-        projectAssociateExperiment $project $eid $session $name
-        dict create eid $eid project $project name $name legacy [datasetPublicationV2DictDefault $updated project_link.legacy_project {}]
-    }]
+    set identity [_projectAtomic [list $manifest] {_projectEncounterLink $session $manifest}]
     if {$::GX::currentSession eq $session} {
         set ::GX::cfg(experiment_id) [dict get $identity eid]
         set ::GX::cfg(experiment_project_id) [dict get $identity project]
@@ -443,24 +602,114 @@ proc ::GX::_projectEncounterSession {session} {
     return [dict get $identity eid]
 }
 
+proc ::GX::_projectEncounterLink {session manifest} {
+    # Every encounter, including reopen/restoration, uses fresh registry
+    # state while holding the existing short writer transaction.
+    projectLoadRegistry
+    set data [parseIni $manifest]
+    set project [datasetPublicationV2DictDefault $data project_link.project_id {}]
+    set eid [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
+    set recorded [projectMembershipField $eid session_path {}]
+    if {$recorded ne {} && [file normalize $recorded] ne [file normalize $session] && [file exists $recorded]} {
+        error {Experiment ID collision: use Portable Import to create an independent organizational identity.}
+    }
+    set registered [projectMembershipField $eid project_id {}]
+    if {$registered ne {} && $registered ne $project} {_projectLinkMismatch $eid}
+    # Opening under a different profile preserves a named Project link.
+    if {$project ne {} && ![projectExists $project] && $project ne [projectDefaultId]} {
+        return [dict create eid $eid project $project \
+            name [datasetPublicationV2DictDefault $data experiment.name [file tail $session]] \
+            legacy [datasetPublicationV2DictDefault $data project_link.legacy_project {}]]
+    }
+    if {$eid eq {}} {set eid [experimentGenerateId]}
+    if {$project eq {} || $project eq [projectDefaultId]} {set project [projectEnsureDefault]}
+    set updated $data
+    dict set updated project_link.api_version 1
+    dict set updated project_link.project_id $project
+    dict set updated project_link.experiment_id $eid
+    if {![dict exists $data project_link.legacy_project]} {
+        dict set updated project_link.legacy_project [datasetPublicationV2DictDefault $data experiment.project {}]
+    }
+    if {$updated ne $data} {_projectIniWrite $manifest $updated}
+    set name [datasetPublicationV2DictDefault $updated experiment.name [file tail $session]]
+    projectAssociateExperiment $project $eid $session $name
+    dict create eid $eid project $project name $name legacy [datasetPublicationV2DictDefault $updated project_link.legacy_project {}]
+}
+
 # The synchronization callback is used inside legacy opening. Propagate through
 # our outer controller below so errors are never silently swallowed by that chain.
 proc ::GX::projectSynchronizeCurrentExperiment {} {projectRefreshExperimentUi}
+namespace eval ::GX::ProjectSessionLease {variable channel {};variable path {}}
+proc ::GX::_projectSessionLeaseAcquire {path} {
+    set command [list [runtimeToolRequired python] -B [_sessionPortableHelper] hold-session $path]
+    set channel [open [list | {*}$command 2>@1] r+]
+    if {[gets $channel ready]<0 || $ready ne {OK}} {
+        catch {close $channel}
+        error "The Session lifecycle owner could not be admitted: $ready"
+    }
+    return $channel
+}
+proc ::GX::_projectSessionLeaseRelease {} {
+    variable ::GX::ProjectSessionLease::channel
+    variable ::GX::ProjectSessionLease::path
+    if {$channel ne {}} {
+        set prior $channel;set channel {};set path {}
+        catch {puts $prior X;flush $prior}
+        catch {close $prior}
+    }
+}
+proc ::GX::_projectSessionLeaseChanged {name index operation} {
+    if {$::GX::ProjectSessionLease::path ne {} &&
+        (![info exists ::GX::currentSession] || $::GX::currentSession ne $::GX::ProjectSessionLease::path)} {
+        _projectSessionLeaseRelease
+    }
+}
 rename ::GX::openSessionPath ::GX::openSessionPath_before_projects083
 proc ::GX::openSessionPath {path} {
     set path [file normalize $path]
-    # Refuse cross-linked identities before replacing the active Session.
-    set manifest [file join $path metadata manifest.ini]
-    if {[file isfile $manifest]} {
-        set data [parseIni $manifest]
-        set eid [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
-        set recorded [projectMembershipField $eid session_path {}]
-        if {$eid ne {} && $recorded ne {} && [file normalize $recorded] ne $path && [file exists $recorded]} {error {Experiment ID collision: independent copies must use Portable Import.}}
+    if {![file isdirectory $path]} {return [openSessionPath_before_projects083 $path]}
+    set lease [_projectSessionLeaseAcquire $path]
+    try {
+        # Refuse cross-linked identities before replacing the active Session.
+        set manifest [file join $path metadata manifest.ini]
+        if {[file isfile $manifest]} {
+            set data [parseIni $manifest]
+            set eid [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
+            set recorded [projectMembershipField $eid session_path {}]
+            if {$eid ne {} && $recorded ne {} && [file normalize $recorded] ne $path && [file exists $recorded]} {
+                error {Experiment ID collision: independent copies must use Portable Import.}
+            }
+            set project [projectMembershipField $eid project_id {}]
+            if {$eid ne {} && $project ne {} &&
+                $project ne [datasetPublicationV2DictDefault $data project_link.project_id {}]} {_projectLinkMismatch $eid}
+        }
+        set result [openSessionPath_before_projects083 $path]
+        if {$::GX::currentSession eq $path} {
+            if {$lease ne {}} {
+                _projectSessionLeaseRelease
+                set ::GX::ProjectSessionLease::channel $lease
+                set ::GX::ProjectSessionLease::path $path
+                set lease {}
+            }
+            _projectEncounterSession $path
+        }
+        return $result
+    } finally {
+        if {$lease ne {} && [info exists ::GX::currentSession] && $::GX::currentSession eq $path} {
+            # The underlying owner can discover a late read failure after
+            # setting the new Session. Keep that live path protected as well.
+            _projectSessionLeaseRelease
+            set ::GX::ProjectSessionLease::channel $lease
+            set ::GX::ProjectSessionLease::path $path
+            set lease {}
+        }
+        if {$lease ne {}} {
+            catch {puts $lease X;flush $lease}
+            catch {close $lease}
+        }
     }
-    set result [openSessionPath_before_projects083 $path]
-    if {$::GX::currentSession eq $path} {_projectEncounterSession $path}
-    return $result
 }
+trace add variable ::GX::currentSession {write unset} ::GX::_projectSessionLeaseChanged
 rename ::GX::defaults ::GX::defaults_before_projects083
 proc ::GX::defaults {} {defaults_before_projects083;set ::GX::cfg(session_origin) {};projectEnsureDefault}
 rename ::GX::manifestStringV2 ::GX::manifestStringV2_before_projects083
@@ -497,21 +746,212 @@ proc ::GX::makeSession {} {
 }
 
 # Current Manifest persistence keeps membership in the same recoverable transaction.
+proc ::GX::_projectReusableAssociation {session experimentId recorded persisted} {
+    expr {$recorded ne {} && $recorded eq $persisted &&
+        [projectMembershipField $experimentId experiment_id {}] eq $experimentId &&
+        [projectMembershipField $experimentId session_path {}] eq $session &&
+        [projectMembershipField $experimentId experiment_name {}] eq $::GX::cfg(experiment_name) &&
+        [projectMembershipField $experimentId associated_at {}] ne {}}
+}
+proc ::GX::_projectPersistManifestAssociation {session path {reuseAssociation 0}} {
+    projectLoadRegistry
+    set experimentId [projectEnsureCurrentExperimentId]
+    set stored [expr {[file isfile $path] ? [parseIni $path] : {}}]
+    _projectValidateManifestAssociation $stored $experimentId $session
+    set recorded [projectMembershipField $experimentId project_id {}]
+    set persisted [datasetPublicationV2DictDefault $stored project_link.project_id {}]
+    if {$recorded ne {} && $persisted ne $recorded && [dict exists $stored project_link.experiment_id]} {
+        _projectLinkMismatch $experimentId
+    }
+    if {$recorded eq {} && $persisted ne {} && ![projectExists $persisted] && $persisted ne [projectDefaultId]} {
+        # Save scientific configuration while preserving the original Project.
+        set ::GX::cfg(experiment_project_id) $persisted
+        set ::GX::cfg(experiment_project) [datasetPublicationV2DictDefault $stored experiment.project {}]
+        return $experimentId
+    }
+    if {$recorded ne {} && $persisted ne {}} {
+        if {![projectExists $recorded]} {error {The Project recorded in this profile is unavailable.}}
+        # Project moves have a dedicated writer. A configuration Save retains
+        # a move already committed by a peer, including its current display name.
+        set ::GX::cfg(experiment_project_id) $recorded
+        set ::GX::cfg(experiment_project) [projectField $recorded name]
+    } else {
+        set known [expr {$recorded ne {} ? $recorded : $persisted}]
+        if {$known ne {} && $known ne [projectCurrentId]} {
+            error {The recorded Project membership has changed. Reopen the Session before saving.}
+        }
+        if {[projectCurrentId] eq {}} {set ::GX::cfg(experiment_project_id) [projectEnsureDefault]}
+    }
+    # The original Project journal now owns both paths. A Manifest edit can
+    # keep the exact Project entry when its saved association still agrees.
+    if {$reuseAssociation && [_projectReusableAssociation $session $experimentId $recorded $persisted]} {
+        return $experimentId
+    }
+    return [projectAssociateExperiment [projectCurrentId] $experimentId $session $::GX::cfg(experiment_name)]
+}
+proc ::GX::_projectAcquisitionManifestString {path sourceIni} {
+    # Use the same scoped input as the managed Acquisition loader. The
+    # serializers may ask for origin and compatibility sections separately.
+    # Release the scoped input after serialization. The callers retain
+    # their existing lock and byte checks before accepting any save.
+    set path [file normalize $path]
+    set saved [info exists ::GX::AcquisitionManaged::manifestSnapshot]
+    if {$saved} {set prior $::GX::AcquisitionManaged::manifestSnapshot}
+    set ::GX::AcquisitionManaged::manifestSnapshot [list $path $sourceIni]
+    try {
+        return [manifestString]
+    } finally {
+        if {$saved} {
+            set ::GX::AcquisitionManaged::manifestSnapshot $prior
+        } else {
+            unset -nocomplain ::GX::AcquisitionManaged::manifestSnapshot
+        }
+    }
+}
+
+proc ::GX::_projectReplaceAcquisitionManifest {session path} {
+    variable cfg
+    variable projectTransactionDepth
+    if {![info exists cfg(experiment_id)]} {return 0}
+    set id $cfg(experiment_id)
+    set project [projectCurrentId]
+    if {$projectTransactionDepth || [datasetAuthorityActive] || $id eq {} || $project eq {} ||
+        ![_projectReusableAssociation $session $id $project $project]} {return 0}
+    set saved [array get cfg]
+    set committed 0
+    set lease [_projectDatasetLeaseOpen [list $session] [_projectJournal]]
+    set ::GX::projectTransactionDiagnostic {}
+    try {
+        if {[_projectManifestLeaseRequest $lease prepare-replace] ne {ready}} {return 0}
+        _plotVariantRequireManifestSave
+        projectLoadRegistry
+        set stored [parseIni $path]
+        _projectValidateManifestAssociation $stored $id $session
+        set recorded [projectMembershipField $id project_id {}]
+        set persisted [datasetPublicationV2DictDefault $stored project_link.project_id {}]
+        if {[datasetPublicationV2DictDefault $stored project_link.experiment_id {}] ne $id ||
+            ![_projectReusableAssociation $session $id $recorded $persisted] ||
+            ![projectExists $recorded]} {return 0}
+        set cfg(experiment_project_id) $recorded
+        set cfg(experiment_project) [projectField $recorded name]
+        _datasetNamespacePrepareManifestWrite $path
+        set bytes [encoding convertto utf-8 [_projectAcquisitionManifestString $path $stored]]
+        if {[_projectManifestLeaseRequest $lease replace $bytes] ne {committed}} {
+            error {The Session Manifest replacement was not confirmed.}
+        }
+        set committed 1
+        set snapshot [_plotVariantWrittenManifestSnapshot $path]
+    } on error {message options} {
+        if {!$committed} {array unset cfg *;array set cfg $saved}
+        return -options $options $message
+    } finally {_projectDatasetLeaseClose $lease}
+    _plotVariantRememberWrittenManifest $snapshot
+    return 1
+}
+# An implicit save after acquisition need not drain Catalog readers or open a
+# Project undo journal when it can prove that neither resource needs updating.
+proc ::GX::_projectAcquisitionManifestCurrent {session path} {
+    variable cfg
+    variable plotVariantManifestSnapshot
+    variable projectTransactionDepth
+    variable scriptDir
+    set journal [_projectJournal]
+    set registry [projectRegistryPath]
+    set project [projectCurrentId]
+    set experiment [expr {[info exists cfg(experiment_id)] ? $cfg(experiment_id) : {}}]
+    if {$projectTransactionDepth || [datasetAuthorityActive] || $project eq {} ||
+        $experiment eq {} || [file exists $journal]} {return 0}
+    set channel {}
+    try {
+        # Reject edited configurations before starting even a read helper.
+        # The public writer has already reconciled its Graph snapshot.
+        set stamp [_plotVariantManifestStamp $path]
+        if {$stamp eq {} ||
+            [datasetPublicationV2DictDefault $plotVariantManifestSnapshot stamp {}] ne $stamp} {return 0}
+        # These fields already come from the checked Manifest snapshot. A
+        # mismatch proves the full serialization could not elide the write.
+        # Matching fields still require the usual byte and Project checks.
+        set savedFields [datasetPublicationV2DictDefault $plotVariantManifestSnapshot acquisition_fields {}]
+        foreach {key desired} [list acquisition.module_id $cfg(acquisition_module) \
+            acquisition.input_csv $cfg(input_csv) experiment.name $cfg(experiment_name) \
+            generic_csv_batch.enabled $::GX::genericCsvBatchEnabled generic_csv_batch.count $::GX::genericCsvBatchCount] {
+            if {[dict exists $savedFields $key] && [dict get $savedFields $key] ne $desired} {return 0}
+        }
+        set stored [parseIni $path]
+        set bytes [encoding convertto utf-8 [_projectAcquisitionManifestString $path $stored]]
+        if {[resourceLifecycleReadBytes $path] ne $bytes || [_plotVariantManifestStamp $path] ne $stamp} {return 0}
+        set command [list | [runtimeToolRequired python] -u \
+            [file join $scriptDir core python dataset_authority.py] $session --shared-read]
+        set channel [open $command r+]
+        fconfigure $channel -encoding utf-8 -translation lf -buffering line
+        if {[gets $channel ready]<0 || $ready ne {OK}} {return 0}
+        if {[_plotVariantManifestStamp $path] ne $stamp || [file exists $journal]} {return 0}
+
+        set projectStamp [_plotVariantManifestStamp $registry]
+        if {$projectStamp eq {}} {return 0}
+        set saved [parseIni $registry 1]
+        set member experiment.$experiment
+        foreach {field expected} [list experiment_id $experiment project_id $project \
+            session_path $session experiment_name $cfg(experiment_name)] {
+            if {![dict exists $saved $member.$field] || [dict get $saved $member.$field] ne $expected} {return 0}
+        }
+        if {[datasetPublicationV2DictDefault $saved $member.associated_at {}] eq {} ||
+            [datasetPublicationV2DictDefault $saved project.$project.id {}] ne $project ||
+            [datasetPublicationV2DictDefault $saved project.$project.name {}] ne $cfg(experiment_project)} {return 0}
+
+        # Confirm both persisted resources while the same read fence is held.
+        # A writer or any recovery requirement retains the original save path.
+        if {[resourceLifecycleReadBytes $path] ne $bytes ||
+            [_plotVariantManifestStamp $path] ne $stamp ||
+            [_plotVariantManifestStamp $registry] ne $projectStamp ||
+            [file exists $journal]} {return 0}
+        _datasetAuthorityChannelRequest $channel CONFIRM_READ {}
+        _datasetNamespacePrepareManifestWrite $path
+        return 1
+    } on error {message options} {
+        return 0
+    } finally {
+        if {$channel ne {}} {
+            catch {puts $channel QUIT;flush $channel}
+            catch {close $channel}
+        }
+    }
+}
 rename ::GX::writeManifest ::GX::writeManifest_before_projects083
-proc ::GX::writeManifest {path} {
+proc ::GX::writeManifest {path {elideUnchanged 0}} {
+    return [_projectWriteManifest $path 0 $elideUnchanged]
+}
+proc ::GX::_projectWriteConfiguration {path} {
+    return [_projectWriteManifest $path 1]
+}
+proc ::GX::_projectWriteManifest {path saveNotebook {elideUnchanged 0}} {
     if {$::GX::currentSession ne {} && [_sessionCreationPending $::GX::currentSession]} {
         resourceLifecycleWriteBytes $path [encoding convertto utf-8 [manifestString]]
+        _plotVariantRememberWrittenManifest [_plotVariantWrittenManifestSnapshot $path]
         return {}
     }
     if {$::GX::currentSession ne {} && [file normalize $path] eq [file join $::GX::currentSession metadata manifest.ini]} {
-        return [_projectAtomic [list $path] {
-            projectLoadRegistry
-            if {[projectCurrentId] eq {}} {set ::GX::cfg(experiment_project_id) [projectEnsureDefault]}
-            projectAssociateExperiment [projectCurrentId] [projectEnsureCurrentExperimentId] $::GX::currentSession $::GX::cfg(experiment_name)
+        _plotVariantRequireManifestSave
+        set protected [list $path]
+        if {$saveNotebook} {lappend protected {*}[_experimentConfigurationNotePaths $::GX::currentSession]}
+        if {$elideUnchanged && !$saveNotebook &&
+            [_projectAcquisitionManifestCurrent [file normalize $::GX::currentSession] $path]} {return {}}
+        set reuseManifestHelper [expr {$elideUnchanged && !$saveNotebook}]
+        if {$reuseManifestHelper && [_projectReplaceAcquisitionManifest [file normalize $::GX::currentSession] $path]} {
+            return {}
+        }
+        _projectAtomic $protected {
+            _plotVariantRequireManifestSave
+            _datasetNamespacePrepareManifestWrite $path
+            _projectPersistManifestAssociation $::GX::currentSession $path $reuseManifestHelper
+            if {$saveNotebook} {set notebook [_experimentPersistConfigurationNotes $::GX::currentSession]}
             set state [manifestString]
             resourceLifecycleWriteBytes $path [encoding convertto utf-8 $state]
-            set written {}
-        }]
+            set snapshot [_plotVariantWrittenManifestSnapshot $path]
+        } {} $reuseManifestHelper
+        if {$saveNotebook} {set ::GX::experimentNotebookBase [list $::GX::currentSession $notebook]}
+        _plotVariantRememberWrittenManifest $snapshot
+        return {}
     }
     set state [manifestString]
     resourceLifecycleWriteBytes $path [encoding convertto utf-8 $state]
@@ -520,10 +960,17 @@ proc ::GX::writeManifest {path} {
 rename ::GX::sessionPersistenceCommit ::GX::sessionPersistenceCommit_before_projects083
 proc ::GX::sessionPersistenceCommit {} {
     set session [_sessionInspectionRequire];set path [file join $session metadata manifest.ini]
-    return [_projectAtomic [list $path] {
-        projectAssociateExperiment [projectCurrentId] [projectEnsureCurrentExperimentId] $session $::GX::cfg(experiment_name)
-        sessionPersistenceCommit_before_projects083
+    _plotVariantRequireManifestSave
+    set result [_projectAtomic [list $path] {
+        _plotVariantRequireManifestSave
+        _datasetNamespacePrepareManifestWrite $path
+        _projectPersistManifestAssociation $session $path
+        set receipt [sessionPersistenceCommit_before_projects083]
+        set snapshot [_plotVariantWrittenManifestSnapshot $path]
+        set receipt
     }]
+    _plotVariantRememberWrittenManifest $snapshot
+    return $result
 }
 proc ::GX::projectExportExperiment {eid archive} {return [sessionPortableExport [projectExperimentResolve $eid] $archive]}
 proc ::GX::projectImportExperiment {projectId archive destination} {
@@ -565,6 +1012,55 @@ proc ::GX::projectImportExperiment {projectId archive destination} {
 }
 rename ::GX::sessionPortableImport ::GX::sessionPortableImport_before_projects083
 proc ::GX::sessionPortableImport {archive destination} {return [projectImportExperiment [projectEnsureDefault] $archive $destination]}
+proc ::GX::projectExperimentUpdateFromZip {eid archive} {
+    if {$::GX::projectTransactionDepth} {error {Finish the active Project transaction before updating a Session.}}
+    set destination [projectExperimentResolve $eid]
+    if {$::GX::currentSession eq $destination} {error {Close the current Session before updating it from a Portable archive.}}
+    set archive [file normalize $archive]
+    set project [projectMembershipField $eid project_id]
+    set parent [file dirname $destination]
+    set serial "[pid]-[clock clicks]"
+    set stage [file join $parent .gxtxt-update-stage-$serial]
+    set recoveryRoot [file join $parent .gxtxt-updated-sessions]
+    set recovery [file join $recoveryRoot "[file tail $destination]-$serial"]
+    set owner 0;set cleanup 1
+    try {
+        set staged [sessionPortableStageImport $archive $destination $stage 1]
+        set diagnostics [dict get $staged diagnostics]
+        foreach key {missing_plugins version_differences external_dependencies} {
+            if {[llength [dict get $diagnostics $key]]} {
+                error "Session update has unresolved or different dependencies: [dict get $diagnostics $key]"
+            }
+        }
+        file mkdir $recoveryRoot
+        _projectTransactionHost begin-update $destination $stage $recovery
+        set owner 1
+        projectLoadRegistry
+        if {[projectExperimentResolve $eid] ne $destination || [projectMembershipField $eid project_id] ne $project} {
+            error {Project membership changed while staging the Session update.}
+        }
+        set command [list [runtimeToolRequired python] -B [_sessionPortableHelper] update $archive \
+            [dict get $staged archive_sha256] [_projectJournal] [pid] $destination [installationIdentityCurrent] $eid $project [scriptJobRoot]]
+        set result [_sessionPortableParseOutput [exec {*}$command 2>@1]]
+        set owner 0
+        catch {projectGuiRefresh}
+        return $result
+    } on error {message options} {
+        if {$owner && [catch {_projectTransactionHost rollback} recoveryError]} {
+            set cleanup 0
+            append message "\nPreserved staging for recovery: $stage\n$recoveryError"
+        }
+        if {[dict exists $options -errorcode] && [lindex [dict get $options -errorcode] 0] eq {CHILDSTATUS} &&
+            [lindex [dict get $options -errorcode] 2] == 3} {
+            dict set options -errorcode {GX SESSION LINEAGE REFUSED}
+        }
+        return -options $options $message
+    } finally {
+        if {$cleanup && [file isdirectory $stage] && [file type $stage] eq {directory}} {
+            file delete -force -- $stage
+        }
+    }
+}
 proc ::GX::projectExperimentDelete {eid} {
     set session [projectExperimentResolve $eid]
     return [resourceLifecycleDeleteSession $session]
@@ -623,6 +1119,12 @@ proc ::GX::projectUpdate {id fields} {
     return [_projectAtomic [list [file join [projectStoragePath $id] project.ini]] {projectUpdate_before_projects083 $id $fields}]
 }
 rename ::GX::projectAssociateExperiment ::GX::projectAssociateExperiment_before_projects083
+proc ::GX::_projectValidateManifestAssociation {data experimentId sessionPath} {
+    set savedId [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
+    if {$savedId ne {} && $savedId ne $experimentId} {error {Experiment identity disagrees with Session Manifest.}}
+    set prior [projectMembershipField $experimentId session_path {}]
+    if {$prior ne {} && [file normalize $prior] ne [file normalize $sessionPath] && [file exists $prior]} {error {Experiment ID collision.}}
+}
 proc ::GX::projectAssociateExperiment {projectId experimentId sessionPath experimentName} {
     if {[_sessionCreationPending $sessionPath]} {return $experimentId}
     if {![projectExists $projectId]} {error "Unknown Project '$projectId'."}
@@ -630,11 +1132,9 @@ proc ::GX::projectAssociateExperiment {projectId experimentId sessionPath experi
     set manifest [file join $sessionPath metadata manifest.ini]
     if {![file isfile $manifest]} {error {Persist a valid Session Manifest before associating its Experiment.}}
     return [_projectAtomic [list $manifest] {
+        projectLoadRegistry
         set data [parseIni $manifest]
-        set savedId [datasetPublicationV2DictDefault $data project_link.experiment_id {}]
-        if {$savedId ne {} && $savedId ne $experimentId} {error {Experiment identity disagrees with Session Manifest.}}
-        set prior [projectMembershipField $experimentId session_path {}]
-        if {$prior ne {} && [file normalize $prior] ne [file normalize $sessionPath] && [file exists $prior]} {error {Experiment ID collision.}}
+        _projectValidateManifestAssociation $data $experimentId $sessionPath
         if {[datasetPublicationV2DictDefault $data project_link.project_id {}] eq {} && ![dict exists $data project_link.legacy_project]} {dict set data project_link.legacy_project [datasetPublicationV2DictDefault $data experiment.project {}]}
         dict set data project_link.api_version 1;dict set data project_link.experiment_id $experimentId;dict set data project_link.project_id $projectId
         _projectIniWrite $manifest $data
@@ -642,11 +1142,13 @@ proc ::GX::projectAssociateExperiment {projectId experimentId sessionPath experi
     }]
 }
 rename ::GX::projectSessionsRoot ::GX::projectSessionsRoot_before_projects083
-proc ::GX::projectSessionsRoot {id} {
+proc ::GX::projectSessionsRoot {id {prepare 1}} {
     if {$id eq [projectDefaultId] && [info exists ::GX::cfg(output_root)] && [string trim $::GX::cfg(output_root)] ne {}} {
-        set root [file normalize $::GX::cfg(output_root)];file mkdir $root;return $root
+        set root [file normalize $::GX::cfg(output_root)]
+        if {$prepare} {file mkdir $root}
+        return $root
     }
-    return [projectSessionsRoot_before_projects083 $id]
+    return [projectSessionsRoot_before_projects083 $id $prepare]
 }
 rename ::GX::createNewSession ::GX::createNewSession_before_projects083
 proc ::GX::createNewSession {name {projectId {}} {copyDocumentation 1}} {

@@ -1,0 +1,26 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/ui_field_controls_layout_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiFieldControlsAppend",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates a child widget against its parent, changes host trailing-control registry and relayouts live children. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiFieldControlsAppend",
+      "source": {
+        "path": "core/tcl/ui_field_controls_layout_v1.tcl",
+        "line": 88,
+        "sha256": "81e7dea163a403aae810c4e588917cac2dfe7361b0d9236637ac34ee66489249"
+      },
+      "body_sha256": "e83eeba6779d27e91d9599cb932e3c8783413a3f28af12c86878d9712a4e6a62",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_viewport_curve_source.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Curve Source + existing Native2D Viewport composition. No new data store,
 # plotting model, scientific selection engine, renderer or worker is introduced.
@@ -18,8 +19,8 @@ proc ::GX::native2DViewportCurveCreate {parent session request {options {}}} {
         dict set hosts $canvas curve [dict create token $token scene $scene descriptor $descriptor options $options status loading job {} object {} pending {} pan {} closing 0 metrics {display_requests 1 paints 0 navigation 0 last_paint_us 0 last_input_to_frame_us 0 coalesced_navigation 0}]
         bind $canvas <Configure> +[list ::GX::_native2DViewportCurveSchedule $canvas]
         bind $canvas <Button-1> [list ::GX::native2DViewportCurveHit $canvas %x %y 1]
-        bind $canvas <Button-4> [list ::GX::native2DViewportCurveNavigate $canvas zoom 1.2 %x %y]
-        bind $canvas <Button-5> [list ::GX::native2DViewportCurveNavigate $canvas zoom [expr {1/1.2}] %x %y]
+        bind $canvas <Button-4> [list ::GX::native2DViewportCurveNavigate $canvas zoom [expr {1/1.2}] %x %y]
+        bind $canvas <Button-5> [list ::GX::native2DViewportCurveNavigate $canvas zoom 1.2 %x %y]
         bind $canvas <MouseWheel> [list ::GX::_native2DViewportCurveWheel $canvas %D %x %y]
         bind $canvas <ButtonPress-2> [list ::GX::native2DViewportCurveNavigate $canvas pan_begin %x %y]
         bind $canvas <B2-Motion> [list ::GX::native2DViewportCurveNavigate $canvas pan %x %y]
@@ -93,7 +94,7 @@ proc ::GX::_native2DViewportCurveDraw {canvas} {
     ::GX::Native2D::core view $scene $view
     set axes [dict get [dict get $record descriptor] variables];set labels {}
     foreach axis {x y} spec $axes {
-        set label [datasetPublicationV2DictDefault $spec display_label [dict get $spec variable_id]]
+        set label [_datasetVariableDisplayName $spec]
         if {[dict get $spec unit] ne {}} {append label " ([dict get $spec unit])"}
         dict set labels ${axis}_label $label
     }
@@ -106,7 +107,7 @@ proc ::GX::_native2DViewportCurveDraw {canvas} {
         dict unset hosts $canvas curve input_started_us;dict unset hosts $canvas curve pending_navigation
     }
 }
-proc ::GX::_native2DViewportCurveWheel {canvas delta x y} {native2DViewportCurveNavigate $canvas zoom [expr {pow(1.2,$delta/120.)}] $x $y}
+proc ::GX::_native2DViewportCurveWheel {canvas delta x y} {native2DViewportCurveNavigate $canvas zoom [expr {pow(1.2,-$delta/120.)}] $x $y}
 proc ::GX::native2DViewportCurveNavigate {canvas action args} {
     variable ::GX::ViewportHost::hosts
     set record [_native2DViewportCurveRequire $canvas]

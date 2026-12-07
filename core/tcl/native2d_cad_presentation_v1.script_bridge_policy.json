@@ -1,0 +1,468 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_cad_presentation_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DCadPalette",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DCadPalette executes the source path ::GX::native2DCadPalette -> ttk::notebook. The final ttk::notebook command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DCadPalette",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 225,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd"
+      },
+      "body_sha256": "6e11af401f87d220fb45b10f23588208a6237e4a12d810c4281a85494d10b0fa",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 225,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "symbol": "::GX::native2DCadPalette",
+          "calls": "ttk::notebook"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DCadCanvasControls",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DCadCanvasControls executes the source path ::GX::native2DCadCanvasControls -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DCadCanvasControls",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 242,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd"
+      },
+      "body_sha256": "f10f2c35d877c4677089ae2469f648237f6535caff7921444f1ee1d0babefc58",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 242,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "symbol": "::GX::native2DCadCanvasControls",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadActions",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::native2DCadActions",
+      "reason": "The existing shared Script Bridge registration native2d/actions dispatches to ::GX::native2DCadActions through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 6,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd"
+      },
+      "body_sha256": "711e3194c589ed367d66e741018b7890c6064ee4000e7949ac1709a1bf42b06d",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d",
+        "operation": "actions",
+        "arguments": [],
+        "result_contract": "action ID to inert label/icon/group/default metadata",
+        "binding_source": {
+          "path": "core/script_bindings/native2d_cad.py",
+          "line": 1,
+          "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583",
+          "historical_prior_source_anchor": {
+            "path": "core/script_bindings/native2d_cad.py",
+            "line": 1,
+            "sha256": "7489e8c3fb0644a17c7ba065455a202618742aa0d634b20541a9443b520ab33e"
+          },
+          "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "NATIVE2D_API_v1",
+          "api_version": 1,
+          "provider_id": "native2d",
+          "operation": "actions",
+          "arguments": [],
+          "result_contract": "action ID to inert label/icon/group/default metadata",
+          "binding_source": {
+            "path": "core/script_bindings/native2d_cad.py",
+            "line": 1,
+            "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_cad.py",
+              "line": 1,
+              "sha256": "7489e8c3fb0644a17c7ba065455a202618742aa0d634b20541a9443b520ab33e"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadActionInvoke",
+      "reason": "Dispatches against an existing process-local CAD controller and its host presentation context, including live Canvas/History actions and authoritative local selection state. A detached worker cannot prove ownership of that controller or its host callbacks by transporting its Tcl command name; managed geometry/scientific operations retain their separate typed owner routes.",
+      "owner_symbol": "::GX::native2DCadActionInvoke",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 104,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd"
+      },
+      "body_sha256": "a8511f5659eaac7cdf661b25d0a1df06232e8d4aa32a35a0322f384b1f0d0967",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_action_catalog",
+      "owner_symbol": "::GX::native2DCadActions",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 6,
+        "end_line": 26,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "0f3f38cca4c35d7a439808b852b8b54ade5ef6fa776c9ca1dcd7a7be0c478dde",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "0f3f38cca4c35d7a439808b852b8b54ade5ef6fa776c9ca1dcd7a7be0c478dde",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This is an advertised CAD facade spelling, not a standalone implemented native C subcommand. Its fixed underlying native2DCadActions owner returns the inert action-ID/label/icon/group/default catalogue and is already registered as NATIVE2D_API_v1/native2d/actions. No controller, selection, widget, callback or scientific edit is required; actual before and after both-client calls confirm the existing route rather than adding a duplicate registry.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d",
+        "operation": "actions",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_cad.py",
+            "line": 8,
+            "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583",
+            "match": "'actions'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_cad.py",
+              "line": 8,
+              "sha256": "7489e8c3fb0644a17c7ba065455a202618742aa0d634b20541a9443b520ab33e",
+              "match": "'actions'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+            "line": 6,
+            "end_line": 26,
+            "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+            "body_sha256": "0f3f38cca4c35d7a439808b852b8b54ade5ef6fa776c9ca1dcd7a7be0c478dde",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "source_alias": {
+        "kind": "DECLARED_HOST_FACADE_SPELLING; no standalone native command definition asserted",
+        "evidence": [
+          {
+            "path": "core/tcl/native2d_cad_v1.tcl",
+            "line": 9,
+            "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+            "match": "dict set info sketch_operations"
+          },
+          {
+            "path": "core/python/gxtxt_viewer_development.py",
+            "line": 440,
+            "sha256": "c370482add6ddc5330b26ce4f9c8940d914d25a99439a35d7e11d356ee2200e3",
+            "match": "for op in ('cad_sketch_create'"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cad_action_invoke",
+      "owner_symbol": "::GX::native2DCadActionInvoke",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 104,
+        "end_line": 168,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "44930e2e4903f542641c665083e5ca56238687febfad64d5e2262a1b2a46b64a",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "44930e2e4903f542641c665083e5ca56238687febfad64d5e2262a1b2a46b64a",
+      "decision": "HOST_ONLY",
+      "reason": "This facade delegates to native2DCadActionInvoke on an actual managed Sketch. After independent live selection/admission validation it unconditionally focuses the current host Canvas, then changes interactive tools or runs modal native CAD/History actions and refreshes its presentation. Its disabled-input rejection is inert but does not provide the full live action service. Data-only catalogue/predicates and canonical numerical geometry remain separately callable; no new scientific action algorithm is reproduced.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "source_alias": {
+        "kind": "DECLARED_HOST_FACADE_SPELLING; no standalone native command definition asserted",
+        "evidence": [
+          {
+            "path": "core/tcl/native2d_cad_v1.tcl",
+            "line": 9,
+            "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+            "match": "dict set info sketch_operations"
+          },
+          {
+            "path": "core/python/gxtxt_viewer_development.py",
+            "line": 440,
+            "sha256": "c370482add6ddc5330b26ce4f9c8940d914d25a99439a35d7e11d356ee2200e3",
+            "match": "for op in ('cad_sketch_create'"
+          }
+        ]
+      },
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 114,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "match": "focus [$host canvas]"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadActionState",
+      "owner_symbol": "::GX::native2DCadActionState",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 98,
+        "end_line": 102,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "859bafd260e200a2f7d12f6784112992d6884ff3b7ab859f2406a51e65f1d51f",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "859bafd260e200a2f7d12f6784112992d6884ff3b7ab859f2406a51e65f1d51f",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Delegates one fixed action-ID lookup to the same class-checked, read-only existing action-state owner and converts enabled/checked to booleans. Unknown action IDs refuse. An arbitrary name such as exec is never invoked as a Tcl receiver; its unmanaged branch is the original disabled-state catalogue. Actual both-client tests cover valid disabled predicates and unknown-ID refusal, not a fabricated live GUI receiver.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "cad_action_state",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 57,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'cad_action_state'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 57,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'cad_action_state'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+            "line": 98,
+            "end_line": 102,
+            "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+            "body_sha256": "859bafd260e200a2f7d12f6784112992d6884ff3b7ab859f2406a51e65f1d51f",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_branch_coverage": "Actual disabled/unmanaged receiver branch and unknown-ID/type/extra refusals; managed-live GUI receiver branch source-reviewed only."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadActionStates",
+      "owner_symbol": "::GX::native2DCadActionStates",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 42,
+        "end_line": 53,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "daa5be3c1006f961a3586deeb750c2ebcd19181589758a47b107ab6bdb95c4ef",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "daa5be3c1006f961a3586deeb750c2ebcd19181589758a47b107ab6bdb95c4ef",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns copied inert action predicates, including the no-live-receiver branch that returns the complete disabled catalogue. The typed adapter first checks the exact managed Sketch OO class; unknown names use a fixed empty receiver instead of evaluating arbitrary Tcl command names. A managed receiver uses its existing guarded read-only native selection/construction/History state. No action invocation or widget mutation is granted. Actual public tests exercise the disabled-state branch; managed-live GUI state has source review only and is not claimed runtime-covered.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "cad_action_states",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 56,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'cad_action_states'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 56,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'cad_action_states'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+            "line": 42,
+            "end_line": 53,
+            "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+            "body_sha256": "daa5be3c1006f961a3586deeb750c2ebcd19181589758a47b107ab6bdb95c4ef",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "runtime_branch_coverage": "Actual disabled/unmanaged receiver branch and unknown-ID/type/extra refusals; managed-live GUI receiver branch source-reviewed only.",
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 54,
+          "end_line": 97,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "body_sha256": "b704c3da936f0e8a39c4d4cc8ff0506b8fbd92acad4d5679a7d21ff487f594cd",
+          "definition_kind": "proc"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadMenu",
+      "owner_symbol": "::GX::native2DCadMenu",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 186,
+        "end_line": 188,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "3ede5249725631b2d3c3d1afb0971c1d4e2fe6a81496a7f0d7c168b426a221f3",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "3ede5249725631b2d3c3d1afb0971c1d4e2fe6a81496a7f0d7c168b426a221f3",
+      "decision": "HOST_ONLY",
+      "reason": "Builds/updates real Tk menu widgets, attaches the current Sketch to the ViewerCommands window/shortcut lifetime and creates action command/predicate bindings under that window. The full menu service needs its actual widget/managed Sketch owner. Its pure action catalogue and read-only predicates are independently exposed; no menu or callback prefix is accepted by those bindings.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 189,
+          "end_line": 216,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "body_sha256": "60a988947e45eaf4aaaf3c05575f8b6814c367b68984601dd853f06bfcdee61f",
+          "definition_kind": "proc"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadPresentationRefresh",
+      "owner_symbol": "::GX::native2DCadPresentationRefresh",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 265,
+        "end_line": 267,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "ff8397690f963355d172dab341aa47524fa0dc61d50ba1212485639c93536253",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "ff8397690f963355d172dab341aa47524fa0dc61d50ba1212485639c93536253",
+      "decision": "HOST_ONLY",
+      "reason": "The full source refreshes registered current Viewer menu windows for a specific Sketch and optionally uplevel-invokes a trusted Tcl callback prefix in that same scope. With no mounted windows and an empty callback it is an inert no-op; that branch is not evidence that arbitrary callback/window ownership can be granted. This exclusion is the raw menu/callback presentation interface, not its catalogue/predicate data or canonical native science.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+          "line": 268,
+          "end_line": 276,
+          "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+          "body_sha256": "10e81ecc3810dacc9b32cd1442cc0fe5a56546679690f58f96bb302940f925f5",
+          "definition_kind": "proc"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchIsManaged",
+      "owner_symbol": "::GX::nativeCadSketchIsManaged",
+      "source": {
+        "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+        "line": 278,
+        "end_line": 280,
+        "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+        "body_sha256": "9022e4c83f7db75c331abce0ba7afd0cba0c6a7e900e9c43a619be58dbe6e562",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "9022e4c83f7db75c331abce0ba7afd0cba0c6a7e900e9c43a619be58dbe6e562",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "This exact operation is only an OO type predicate: info object isa object/typeof against the existing NativeCadSketch::Component class. It neither invokes the supplied name as a command nor runs its constructor/guard/widget/solver. The adapter accepts bounded identity text and returns the actual boolean predicate; no raw object methods or native addresses are exposed. Both clients execute the real predicate on an unmanaged name and reject invalid/extra arguments.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "cad_sketch_is_managed",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 55,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'cad_sketch_is_managed'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 55,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'cad_sketch_is_managed'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_cad_presentation_v1.tcl",
+            "line": 278,
+            "end_line": 280,
+            "sha256": "1d18f8c7f1a87f9edcbaba9ffa3e681b1d62e82b41acbc107ca08814a0e9f6dd",
+            "body_sha256": "9022e4c83f7db75c331abce0ba7afd0cba0c6a7e900e9c43a619be58dbe6e562",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false
+    }
+  ]
+}

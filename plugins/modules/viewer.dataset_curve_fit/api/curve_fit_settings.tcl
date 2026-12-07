@@ -20,6 +20,7 @@ proc ::GX::DatasetCurveFit::_commandWidgets {} {
     return {samples.load {Open built-in sample} samples.publish {Publish built-in sample…} filter.load {Add Dataset curve} filter.cancel {Cancel operation} filter.add {Add filter} filter.remove {Remove filter} workspace.actions.show {Show sources} workspace.actions.hide {Hide sources} workspace.actions.style {Style sources…} workspace.actions.remove {Remove sources} workspace.actions.reload {Reload active source} workspace.actions.reverse {Reverse whole to new source} workspace.actions.span {Reverse span to new source} settings.parametric {Parametric settings…} settings.polar {Radial settings…} workspace.actions.preview {Fit selected sources} workspace.actions.accept {Accept selected previews} actions.clear {Clear point selection} selection.remove {Remove last rectangle} actions.publish {Publish Preview Dataset…} actions.export {Export accepted CSV…} accepted.visibility {Show / hide accepted fit} accepted.delete {Delete accepted fit} accepted.publish {Publish accepted Dataset…} selection.zoomin {Zoom in} selection.zoomout {Zoom out} selection.reset {Fit view} presentation.settings {View settings…} residualPager.previous {Previous residual page} residualPager.next {Next residual page} residualPager.first {First residual page} residualPager.last {Last residual page}}
 }
 set ::GX::DatasetCurveFit::commandCatalog [dict create preview [dict create label {Preview fit} default F5] accept [dict create label {Accept fit} default F6] undo [dict create label Undo default Ctrl+z] redo [dict create label Redo default Ctrl+Shift+z] save [dict create label {Save Workspace} default Ctrl+s] previous [dict create label {Previous History step} default {}] next [dict create label {Next History step} default {}] latest [dict create label {Return to latest} default {}] branch [dict create label {Restart here…} default {}]]
+dict set ::GX::DatasetCurveFit::commandCatalog recompute_preview [dict create label {Recompute Preview} default {}]
 dict for {widget label} [::GX::DatasetCurveFit::_commandWidgets] {dict set ::GX::DatasetCurveFit::commandCatalog [string map {. _} $widget] [dict create label $label default {}]}
 foreach {id label} {translation {Input translation / shift positive…} configuration {Panels / Configuration…} panels_reset {Restore default panel layout} timeline {Show History timeline} strip {Show Description / History strip} workspace_new {New Workspace…} workspace_open {Open Workspace…} workspace_duplicate {Save as / Duplicate…} workspace_rename {Rename Workspace…} workspace_manager {Session Workspaces…} workspace_close {Close Workspace} workspace_delete {Delete Workspace…} workspace_clear_history {Clear History…} selection_replace {Rectangle Replace mode} selection_add {Rectangle Add mode} selection_subtract {Rectangle Subtract mode} source_activate {Activate selected source}} {dict set ::GX::DatasetCurveFit::commandCatalog $id [dict create label $label default {}]}
 dict set ::GX::DatasetCurveFit::commandCatalog history_details [dict create label {Description / History details…} default {}]
@@ -56,6 +57,7 @@ dict set ::GX::DatasetCurveFit::commandCatalog template_save [dict create label 
 dict set ::GX::DatasetCurveFit::commandCatalog template_apply [dict create label {Apply fit template…} default {}]
 dict set ::GX::DatasetCurveFit::commandCatalog retained_query [dict create label {Query selected model and derivatives…} default {}]
 dict set ::GX::DatasetCurveFit::commandCatalog model_export [dict create label {Export selected model (Python, Octave, LaTeX)…} default {}]
+dict set ::GX::DatasetCurveFit::commandCatalog function_publish [dict create label {Publish accepted fit as Function Dataset…} default {}]
 dict set ::GX::DatasetCurveFit::commandCatalog registered_settings [dict create label {Registered Python/Octave model…} default {}]
 dict set ::GX::DatasetCurveFit::commandCatalog registered_declare [dict create label {Declare Script Library model…} default {}]
 dict set ::GX::DatasetCurveFit::commandCatalog registered_cancel [dict create label {Cancel registered model Job} default {}]
@@ -134,8 +136,7 @@ proc ::GX::DatasetCurveFit::_invalidateSettings {w} {
     # otherwise reopening or restoring History could re-enable a stale Preview.
     _disposePreview $w
     set state($w,preview) {};set state($w,previewAccepted) 0;set state($w,previewFitId) {}
-    set state($w,report) {}
-    if {[winfo exists $w.right.residuals.table]} {$w.right.residuals.table delete [$w.right.residuals.table children {}]}
+    _diagnosticRefresh $w
     if {[winfo exists $w.actions.accept]} {$w.actions.accept configure -state disabled;$w.actions.publish configure -state disabled}
     if {[winfo exists $w.right.plot.canvas]} {redraw $w}
 }
@@ -149,7 +150,7 @@ proc ::GX::DatasetCurveFit::_uiBoundSetting {w field} {
     # Recover the displayed checkpoint through CORE before asking to branch;
     # cancellation must leave both scientific state and the form unchanged.
     if {[dict exists $::GX::ScientificHistory::viewers $w]} {
-        set payload [::GX::scientificHistoryViewerState $w]
+        set payload [_historyUnproject [::GX::scientificHistoryViewerState $w]]
         set restored 0
         foreach entry [dict get $payload workspace_sources] {
             if {[dict get $entry id] ne [dict get $payload active_source]} continue

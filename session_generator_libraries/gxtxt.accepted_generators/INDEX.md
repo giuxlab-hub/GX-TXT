@@ -1,11 +1,13 @@
 # Public Session Generators
 
-This public subset contains 28 accepted generators. The five complete IR teaching generators are supplied in the owner-only private workkit.
+This public subset contains 30 accepted generators. The five complete IR teaching generators are supplied in the owner-only private workkit.
 
 - [cepstrum_analysis](generators/cepstrum_analysis/generator.ini)
 - [cross_spectral_transfer](generators/cross_spectral_transfer/generator.ini)
+- [dataset_schema_repair_practice](generators/dataset_schema_repair_practice/generator.ini)
 - [descriptive_statistics_student_lab](generators/descriptive_statistics_student_lab/generator.ini)
 - [document_extraction_teacher](generators/document_extraction_teacher/generator.ini)
+- [electrochemical_reaction_lab](generators/electrochemical_reaction_lab/generator.ini)
 - [envelope_spectrum](generators/envelope_spectrum/generator.ini)
 - [fractional_octave_psd](generators/fractional_octave_psd/generator.ini)
 - [grouped_statistics_student_lab](generators/grouped_statistics_student_lab/generator.ini)

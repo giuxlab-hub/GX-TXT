@@ -28,6 +28,17 @@ _COMMANDS = dict(zip(_ARGS, [
 ]))
 _ARGS['resource_copy_tree'] = ['id', 'graph']
 _COMMANDS['resource_copy_tree'] = 'managedResourceCopyTree'
+_OWNER_OPERATIONS = {
+    'resource_owner_generation': ('nativeWorkspaceResourceOwnerGeneration', ['id'], 1),
+    'retired_owner_generation': ('nativeWorkspaceRetiredOwnerGeneration', ['id'], 1),
+    'lineage': ('nativeWorkspaceLineage', ['id'], 1),
+    'retained_references': ('nativeWorkspaceRetainedReferences', ['exclude', 'only'], 0),
+    'save_properties': ('nativeWorkspaceSetProperties', ['expected', 'properties', 'asynchronous'], 2),
+    'capsule_inspect_resource': ('nativeWorkspaceCapsuleInspectResource', ['resource'], 1),
+}
+for _name, (_command, _arguments, _minimum) in _OWNER_OPERATIONS.items():
+    _ARGS[_name] = _arguments
+    _COMMANDS[_name] = _command
 REGISTRATION = {
     'api_id': 'NATIVE_WORKSPACE_API_v1', 'api_version': 1,
     'provider_kind': 'core', 'provider_id': 'native_workspace',
@@ -38,6 +49,16 @@ REGISTRATION = {
         'result_convention': 'generation/revision receipt; asynchronous acceptance is distinct from durability'}
         for name, args in _ARGS.items()},
 }
+for _name, (_, _arguments, _minimum) in _OWNER_OPERATIONS.items():
+    REGISTRATION['operations'][_name]['arguments'] = [
+        {'name': field, 'kind': 'explicit public value', 'required': index < _minimum}
+        for index, field in enumerate(_arguments)]
+REGISTRATION['operations']['retained_references']['result_contract'] = (
+    'Original current-Session Store retention roots and named archives, preserving its durability barrier and both optional Workspace filters')
+REGISTRATION['operations']['capsule_inspect_resource']['result_contract'] = (
+    'Original native capsule graph from an exact current managed Resource; no caller file path, import or resource authority granted')
+REGISTRATION['operations']['save_properties']['result_contract'] = (
+    'Original held id/generation/revision properties-only CAS receipt; state is retained, asynchronous acceptance differs from durability')
 
 
 def _invalid(message):
@@ -99,9 +120,27 @@ def metadata(host, raw):
 
 
 def invoke(host, operation, args):
-    if operation not in _ARGS or len(args) != len(_ARGS[operation]):
+    minimum = _OWNER_OPERATIONS[operation][2] if operation in _OWNER_OPERATIONS else len(_ARGS.get(operation, []))
+    if operation not in _ARGS or not minimum <= len(args) <= len(_ARGS[operation]):
         _invalid('Invalid native Workspace operation/arguments')
+    args = list(args)
+    if operation == 'retained_references':
+        args += [''] * (2-len(args))
+        if any(not isinstance(value, str) for value in args):
+            _invalid('Retention filters require Workspace identity strings')
+    elif operation == 'save_properties' and len(args) == 2:
+        args.append(False)
     values = dict(zip(_ARGS[operation], args))
+    if operation in {'resource_owner_generation', 'retired_owner_generation', 'lineage'} and not isinstance(values['id'], str):
+        _invalid('Workspace identity must be text')
+    if operation == 'capsule_inspect_resource':
+        reference = values['resource']
+        if not isinstance(reference, dict) or not reference.get('owner_generation') or not isinstance(reference.get('metadata'), dict):
+            _invalid('Capsule inspection requires its exact managed Resource generation and metadata')
+    if operation == 'save_properties':
+        expected = values['expected']
+        if not isinstance(expected, dict) or not {'id', 'generation', 'revision'} <= set(expected):
+            _invalid('Properties Save requires held id/generation/revision')
     if operation in {'create', 'save'}:
         state = to_tcl(values['state'])
         provider = values.get('provider')
@@ -121,6 +160,8 @@ def invoke(host, operation, args):
     raw = host.call('::GX::'+_COMMANDS[operation], *converted)
     if operation == 'query':
         return [metadata(host, item) for item in host.as_list(raw)]
-    if operation in {'properties', 'history_list', 'history_get', 'resource_copy_tree'}:
+    if operation in {'properties', 'history_list', 'history_get', 'resource_copy_tree', 'lineage', 'retained_references', 'capsule_inspect_resource'}:
         return from_tcl(host, raw)
+    if operation in {'resource_owner_generation', 'retired_owner_generation'}:
+        return str(host.tcl.call('format', '%s', raw))
     return metadata(host, raw)

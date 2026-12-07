@@ -2,7 +2,7 @@
 # Read-only semantic registry projection; preference writes use Configuration CAS.
 namespace eval ::GX::ConfigurationContracts {variable selected {};variable choices;variable status {};variable rendered}
 proc ::GX::configurationContractsBuild {parent} {
-    ttk::label $parent.intro -text {Dataset contracts describe scientific meaning. Choose independent Open and embedded Preview presentations below.} -wraplength 620
+    ttk::label $parent.intro -text {Dataset contracts describe scientific meaning. Registered means a semantic declaration, not a launch test. Open and embedded Preview use independent provider availability and retain CORE fallback. Configuration → Viewers instead chooses generic media-class handlers.} -wraplength 620
     pack $parent.intro -fill x -padx 8 -pady 8
     ttk::panedwindow $parent.split -orient vertical
     ttk::frame $parent.split.list
@@ -77,7 +77,7 @@ proc ::GX::configurationContractsRefresh {parent} {
     foreach contract [configurationContractsIds] {
         set row [contractRegistryDescribe $contract]
         set owners [join [dict get $row owners] {, }]
-        if {$owners eq {} && [dict get $row status] eq {missing_provider}} {set owners {Not installed}}
+        if {$owners eq {} && [dict get $row status] eq {missing_provider}} {set owners {No declaration}}
         $tree insert {} end -id $contract -text $contract -values [list [dict get $row status] $owners]
     }
     if {[llength $selected] && [$tree exists [lindex $selected 0]]} {$tree selection set $selected
@@ -96,7 +96,24 @@ proc ::GX::configurationContractsSelect {parent} {
     foreach child [winfo children $detail] {destroy $child}
     set info [contractRegistryDescribe $selected]
     set description "$selected — [dict get $info status]\n[dict get $info description]\nParents: [join [dict get $info parents] {, }]"
-    if {[dict get $info status] eq {missing_provider}} {append description "\nNo Contract provider is installed. Existing data and saved choices are preserved. Reinstall the provider to restore semantic resolution."}
+    if {[dict get $info status] eq {missing_provider}} {append description "\nNo installed module declares the scientific meaning of this identifier."}
+    foreach {role label} {producers Producers consumers Consumers} {
+        set modules [dict get $info $role]
+        if {[llength $modules]} {append description "\n$label: [join $modules {, }]"}
+    }
+    if {[dict get $info status] eq {missing_provider}} {
+        if {[llength [dict get $info consumers]] || [llength [dict get $info producers]]} {
+            append description "\nModule input or output declarations can name raw acquisition inputs, media types or Dataset contracts."
+        } else {
+            append description "\nThis identifier is retained by the current Session or a saved visualizer preference."
+        }
+    }
+    foreach provider [datasetPreviewProviders] {
+        if {![dict get $provider descriptor_valid] || ![contractSatisfiesAny $selected [dict get $provider dataset_contracts]]} continue
+        set state [dict get $provider reason]
+        if {[dict get $provider available]} {set state {enabled; compatibility checked on the selected Dataset}}
+        append description "\nDataset Preview component: [dict get $provider name] — $state"
+    }
     foreach declaration [dict get $info declarations] {append description "\nSemantic owner: [dict get $declaration owner] · Module version: [dict get $declaration module_version] · Contract version: [dict get $declaration version]"}
     foreach target {open preview} {append description "\nRecommended $target: [expr {[llength [dict get $info recommendations $target]] ? [join [dict get $info recommendations $target] {, }] : {None declared}}]"}
     ttk::label $detail.identity -text $description -wraplength 620 -justify left

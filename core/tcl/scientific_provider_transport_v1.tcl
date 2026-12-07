@@ -51,6 +51,21 @@ proc ::GX::ScientificTransportv1::_float64HexArray {values {policy finite}} {
     set parts {};foreach value $values {lappend parts [_escape [_float64Hex $value $policy]]}
     return \[[join $parts ,]\]
 }
+proc ::GX::ScientificTransportv1::_cellShape {shape count {limit 1000000}} {
+    if {[llength $shape]<2||[llength $shape]>16} {_error {Cell shape requires 2..16 dimensions}}
+    set product 1;set nonzero 1
+    foreach d $shape {
+        if {![string is entier -strict $d]||$d<0} {_error {Cell shape requires nonnegative integer dimensions}}
+        set product [expr {$product*$d}]
+        if {$d!=0} {set nonzero [expr {$nonzero*$d}]}
+    }
+    if {$product!=$count||$count>$limit} {_error {Cell shape/item count mismatch or limit}}
+    if {$count==0} {
+        foreach d $shape {if {$d>$limit} {_error {Empty cell shape exceeds dimension/index limit}}}
+        if {$nonzero>$limit} {_error {Empty cell shape exceeds dimension/index limit}}
+    }
+    return $shape
+}
 proc ::GX::ScientificTransportv1::_json {node} {
     if {[catch {dict get $node kind} kind]} {_error "typed node requires kind"}
     switch -- $kind {
@@ -78,7 +93,11 @@ proc ::GX::ScientificTransportv1::_json {node} {
             if {$step <= 0} {_error "uniform grid step must be positive"}
             return "{\"kind\":\"uniform\",\"number_encoding\":\"float64_hex_be\",\"start\":[_escape [_float64Hex $start]],\"step\":[_escape [_float64Hex $step]],\"count\":$count}"
         }
-        cell {return "{\"kind\":\"cell\",\"items\":[_jsonArray [dict get $node items] 0]}"}
+        cell {
+            set items [dict get $node items];set dimensions {}
+            if {[dict exists $node shape]} {set dimensions ",\"shape\":[_jsonArray [_cellShape [dict get $node shape] [llength $items] 65536] 1]"}
+            return "{\"kind\":\"cell\",\"items\":[_jsonArray $items 0]$dimensions}"
+        }
         struct {
             set parts {};dict for {key value} [dict get $node fields] {
                 if {![regexp {^[A-Za-z][A-Za-z0-9_]*$} $key]} {_error "struct field name is invalid: $key"}
@@ -144,7 +163,9 @@ proc ::GX::ScientificTransportv1::_writeResultNode {section node depth countName
         cell {
             set items [dict get $node items];set size [llength $items]
             if {$size>65536} {_error {Bounded cell exceeds limits}}
-            append content "type=cell\ncount=$size\n\n";set i 0
+            append content "type=cell\ncount=$size\n"
+            if {[dict exists $node shape]} {append content "dimensions=[join [_cellShape [dict get $node shape] $size 65536] {;}]\n"}
+            append content "\n";set i 0
             foreach item $items {append content [_writeResultNode $section.item[incr i] $item [expr {$depth+1}] count]}
         }
         array {
@@ -162,7 +183,7 @@ proc ::GX::ScientificTransportv1::_writeResultNode {section node depth countName
             # A declared 1-by-N row is a matrix, e.g. one additional
             # multistart initial vector. Collapsing it to a column loses shape.
             if {$size==1} {append content "type=number\nvalue=[lindex $values 0]\n\n"} elseif {$cols==1||$size==0} {
-                append content "type=vector\nvalue=[join $values {;}]\n\n"
+                append content "type=vector\ndimensions=$rows;$cols\nvalue=[join $values {;}]\n\n"
             } else {
                 set rowMajor {};for {set r 0} {$r<$rows} {incr r} {for {set c 0} {$c<$cols} {incr c} {lappend rowMajor [lindex $values [expr {$r+$rows*$c}]]}}
                 append content "type=matrix\nrows=$rows\ncols=$cols\nvalue=[join $rowMajor {;}]\n\n"
@@ -172,7 +193,11 @@ proc ::GX::ScientificTransportv1::_writeResultNode {section node depth countName
     }
     return $content
 }
+source [file join [file dirname [info script]] finite_polynomial_numeric_guard_v1.tcl]
 proc ::GX::ScientificTransportv1::call {moduleId function family action a b c options} {
+    set guarded [expr {$moduleId eq {math.numeric} && [info exists ::GX::NumericAPIv1::retainedGuard] &&
+        [dict exists $::GX::NumericAPIv1::retainedGuard finite_polynomial]}]
+    if {$guarded} {::GX::NumericAPIv1::_finitePolynomialConsume $moduleId $function $family $action $a $options}
     set descriptor [::GX::moduleField $moduleId descriptor ""]
     if {$descriptor eq "" || ![file isfile $descriptor]} {_error "scientific provider $moduleId is unavailable"}
     set moduleDir [file dirname $descriptor]
@@ -184,6 +209,12 @@ proc ::GX::ScientificTransportv1::call {moduleId function family action a b c op
     set json "{\"family\":[_escape $family],\"action\":[_escape $action],\"a\":[_json $a],\"b\":[_json $b],\"c\":[_json $c],\"options\":[_json $options]}"
     set requestChannel [file tempfile requestPath];fconfigure $requestChannel -encoding utf-8 -translation lf;puts -nonewline $requestChannel $json;close $requestChannel
     set responseChannel [file tempfile responsePath];close $responseChannel;file delete -force $responsePath
+    if {$guarded} {
+        try {
+            ::GX::NumericAPIv1::_finitePolynomialDispatch $worker $function $moduleDir $requestPath $responsePath
+            return [readResult $responsePath]
+        } finally {file delete -force -- $requestPath $responsePath}
+    }
     set failed [catch {exec $octave --quiet --no-gui $worker $function $moduleDir $requestPath $responsePath 2>@1} workerOutput]
     set parsed [catch {set result [readResult $responsePath]} parseError parseOptions]
     file delete -force $requestPath $responsePath
@@ -199,24 +230,57 @@ proc ::GX::ScientificTransportv1::readResult {path} {
         set message [::GX::descriptorValue $d error message "scientific operation failed"]
         return -code error -errorcode [list GXTXT SCIENTIFIC $id] $message
     }
-    set result [dict create];set types [dict create]
+    set result [dict create];set types [dict create];set cellShapes [dict create]
     foreach field [::GX::splitList [::GX::descriptorValue $d result fields ""]] {
         set section "result.$field";set kind [::GX::descriptorValue $d $section type string]
-        _resultNodeTypes $d $section $field 0 types
+        _resultNodeTypes $d $section $field 0 types cellShapes
         dict set result $field [_parseNode $d $section 0]
     }
-    return [dict create values $result types $types]
+    return [dict create values $result types $types cell_shapes $cellShapes array_shapes [_resultArrayShapes $d $types]]
 }
-proc ::GX::ScientificTransportv1::_resultNodeTypes {descriptor section path depth typesName} {
+proc ::GX::ScientificTransportv1::_arrayShape {shape count} {
+    if {[llength $shape]<2||[llength $shape]>16} {_error {Vector dimensions require 2..16 dimensions}}
+    set product 1;set nonzero 1
+    foreach d $shape {
+        if {![string is entier -strict $d]||$d<0} {_error {Vector dimensions require nonnegative integers}}
+        set product [expr {$product*$d}];if {$d!=0} {set nonzero [expr {$nonzero*$d}]}
+    }
+    if {$product!=$count} {_error {Vector dimensions and value count differ}}
+    if {$count==0} {
+        foreach d $shape {if {$d>1000000} {_error {Empty vector dimensions exceed bounded metadata limits}}}
+        if {$nonzero>1000000} {_error {Empty vector dimensions exceed bounded metadata limits}}
+    }
+    return $shape
+}
+proc ::GX::ScientificTransportv1::_resultArrayShapes {descriptor types} {
+    set shapes [dict create]
+    dict for {path kind} $types {
+        if {$kind ni {vector complex_vector}} continue
+        set section result.$path
+        if {![dict exists $descriptor $section.dimensions]} continue
+        set key [expr {$kind eq {complex_vector}?{real}:{value}}]
+        set raw [::GX::descriptorValue $descriptor $section $key {}]
+        set count [expr {$raw eq {}?0:[llength [split $raw {;}]]}]
+        if {$kind eq {complex_vector}} {
+            set rawImaginary [::GX::descriptorValue $descriptor $section imaginary {}]
+            if {[expr {$rawImaginary eq {}?0:[llength [split $rawImaginary {;}]]}]!=$count} {_error {Complex vector dimensions and imaginary value count differ}}
+        }
+        dict set shapes $path [_arrayShape [split [dict get $descriptor $section.dimensions] {;}] $count]
+    }
+    return $shapes
+}
+proc ::GX::ScientificTransportv1::_resultNodeTypes {descriptor section path depth typesName shapesName} {
     upvar 1 $typesName types
+    upvar 1 $shapesName cellShapes
     if {$depth>16||[dict size $types]>1000000} {_error "result type nesting exceeds bounded transport limits"}
     set kind [::GX::descriptorValue $descriptor $section type string];dict set types $path $kind
     if {$kind eq "struct"} {
-        foreach name [::GX::splitList [::GX::descriptorValue $descriptor $section fields ""]] {_resultNodeTypes $descriptor "$section.$name" "$path.$name" [expr {$depth+1}] types}
+        foreach name [::GX::splitList [::GX::descriptorValue $descriptor $section fields ""]] {_resultNodeTypes $descriptor "$section.$name" "$path.$name" [expr {$depth+1}] types cellShapes}
     } elseif {$kind eq "cell"} {
         set count [::GX::descriptorValue $descriptor $section count -1]
         if {![string is integer -strict $count]||$count<0||$count>1000000} {_error "invalid cell result count"}
-        for {set i 1} {$i<=$count} {incr i} {_resultNodeTypes $descriptor "$section.item$i" "$path.item$i" [expr {$depth+1}] types}
+        if {[dict exists $descriptor $section.dimensions]} {dict set cellShapes $path [_cellShape [split [dict get $descriptor $section.dimensions] {;}] $count 1000000]}
+        for {set i 1} {$i<=$count} {incr i} {_resultNodeTypes $descriptor "$section.item$i" "$path.item$i" [expr {$depth+1}] types cellShapes}
     }
 }
 proc ::GX::ScientificTransportv1::_parseRows {raw nr nc} {

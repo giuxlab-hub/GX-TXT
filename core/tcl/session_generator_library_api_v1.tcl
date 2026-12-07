@@ -578,6 +578,18 @@ proc ::GX::sessionGeneratorDerivedTemplatePath {relative} {
     return 0
 }
 
+# The Dataset authority creates the generated Session's own private journal.
+proc ::GX::_sessionGeneratorCheckTemplateJournal {path} {
+    if {[file type $path] ne "directory"} {error "Invalid Dataset transaction directory in Session template."}
+    foreach entry [glob -nocomplain -directory $path * .*] {
+        set name [file tail $entry]
+        if {$name in {. ..}} continue
+        if {$name ne "authority.lock" || [file type $entry] ne "file" || [file size $entry] != 0} {
+            error "Session template contains Dataset transaction state. Recover the source Session before generating a copy."
+        }
+    }
+}
+
 proc ::GX::sessionGeneratorCopyTemplate {source target {prefix ""}} {
     pluginValidateTree $source
     foreach p [lsort -dictionary [glob -nocomplain -directory $source * .*]] {
@@ -587,6 +599,10 @@ proc ::GX::sessionGeneratorCopyTemplate {source target {prefix ""}} {
         if {[sessionGeneratorDerivedTemplatePath $rel]} continue
         set out [file join $target {*}[split $rel /]]
         if {[file type $p] eq "link"} { error "Session templates may not contain symbolic links: $rel" }
+        if {$rel eq "metadata/.dataset_transactions"} {
+            _sessionGeneratorCheckTemplateJournal $p
+            continue
+        }
         if {[file isdirectory $p]} {
             file mkdir $out
             sessionGeneratorCopyTemplate $p $target $rel
@@ -702,6 +718,11 @@ proc ::GX::sessionGeneratorGenerate {libraryId generatorId sessionRoot sessionNa
     set requested [string trim $sessionName]
     if {$requested eq ""} {error {Enter a session name.}}
     set safe [sanitize $requested]
+    set type [dict get $generatorInfo generator_type]
+    if {$type in {template hybrid}} {
+        set journal [file join [dict get $generatorInfo template_path] metadata .dataset_transactions]
+        if {[file exists $journal]} {_sessionGeneratorCheckTemplateJournal $journal}
+    }
     set saved [_sessionCreationSavedState]
     set documentation {}
     if {$copyDocumentation && $currentSession ne ""} {set documentation [_experimentDocumentsSnapshot]}
@@ -716,7 +737,6 @@ proc ::GX::sessionGeneratorGenerate {libraryId generatorId sessionRoot sessionNa
         set staging [file normalize [makeSession]]
         set record [_sessionCreationClaim $record $staging]
         set cfg(output_root) $root
-        set type [dict get $generatorInfo generator_type]
         if {$type in {template hybrid}} {sessionGeneratorCopyTemplate [dict get $generatorInfo template_path] $staging}
         if {$type in {python hybrid}} {
             set initialManifest [file join $staging metadata manifest.ini]
@@ -871,7 +891,7 @@ Select a generator in this category to read its description and generate a Sessi
                     set text [sessionGeneratorInfoText $lib $gen]
                     set sessionGeneratorGui($w,selected_library) $libraryId
                     set sessionGeneratorGui($w,selected_generator) $identity
-                    $w.generator.actions.generate state !disabled
+                    if {$sessionGeneratorGui($w,destination_ready)} {$w.generator.actions.generate state !disabled}
                     if {![info exists sessionGeneratorGui($w,preserve_name_for)] &&
                         [string trim $ui(newSessionName)] eq "" && [dict get $gen suggested_session_name] ne ""} {
                         set ui(newSessionName) [dict get $gen suggested_session_name]
@@ -906,15 +926,17 @@ proc ::GX::sessionGeneratorBrowserGenerate {w} {
     }
     set libraryId $sessionGeneratorGui($w,selected_library)
     set generatorId $sessionGeneratorGui($w,selected_generator)
-    set projectId [expr {[info exists ui(newSessionProjectIds)] && [dict exists $ui(newSessionProjectIds) $ui(newSessionProject)] ? [dict get $ui(newSessionProjectIds) $ui(newSessionProject)] : ""}]
-    set root [expr {$projectId ne "" ? [projectSessionsRoot $projectId] : $cfg(output_root)}]
     set copyDocumentation [expr {[info exists ui(newSessionCopyDocumentation)] ? $ui(newSessionCopyDocumentation) : 0}]
     if {[catch {
+        set projectId [dict get $ui(newSessionProjectIds) $ui(newSessionProject)]
         if {$copyDocumentation && [info exists ui(newSessionDocumentationSource)] && $ui(newSessionDocumentationSource) ne $::GX::currentSession} {
             error {The source Session changed. Reopen New Session to choose its documentation.}
         }
+        set globalRoot $cfg(output_root)
+        set root [newSessionDestination $projectId 1]
         set session [sessionGeneratorGenerate $libraryId $generatorId $root $ui(newSessionName) $copyDocumentation]
         if {$projectId ne ""} {
+            set cfg(output_root) $globalRoot
             set cfg(experiment_project_id) $projectId
             set cfg(experiment_project) [projectField $projectId name]
             set cfg(experiment_project_legacy) ""
@@ -1293,15 +1315,32 @@ proc ::GX::sessionGeneratorBuildManager {w} {
     grid $a -row 0 -column 0 -sticky new
 }
 
+proc ::GX::_sessionGeneratorDialogDestination {w} {
+    variable ui
+    variable sessionGeneratorGui
+    # Preview the same destination creation will use, without preparing it.
+    set ready [expr {![catch {
+        set projectId [dict get $ui(newSessionProjectIds) $ui(newSessionProject)]
+        set root [newSessionDestination $projectId]
+        if {[file exists $root] && ![file isdirectory $root]} {
+            error "Session root is not a directory: $root"
+        }
+        set root
+    } text]}]
+    $w.root configure -text $text
+    set sessionGeneratorGui($w,destination_ready) $ready
+    $w.buttons.create state [expr {$ready ? {!disabled} : {disabled}}]
+    set canGenerate [expr {$ready && [info exists sessionGeneratorGui($w,selected_generator)]}]
+    $w.generator.actions.generate state [expr {$canGenerate ? {!disabled} : {disabled}}]
+}
+
 # One existing composition serves both the ordinary modal menu and host-only
 # installed selection. The caller owns focus/grab/wait after construction.
 proc ::GX::_sessionGeneratorDialogCreate {{preferredProjectId ""} {installedOnly 0} {replaceExisting 1}} {
-    variable cfg
     variable ui
     variable sessionGeneratorGui
     set w .gxNewSession
     if {!$replaceExisting && [winfo exists $w]} {error {The New Session dialog already exists.}}
-    set root [file normalize $cfg(output_root)]
     set ui(newSessionName) ""
     set ui(newSessionDocumentationSource) $::GX::currentSession
     set ui(newSessionCopyDocumentation) [expr {$::GX::currentSession ne "" && [file isdirectory $::GX::currentSession]}]
@@ -1315,11 +1354,11 @@ proc ::GX::_sessionGeneratorDialogCreate {{preferredProjectId ""} {installedOnly
     wm transient $w .
     grid columnconfigure $w 1 -weight 1
     ttk::label $w.rootLabel -text "Session root:"
-    uiFieldComponentCreate $w.root label [dict create text $root wraplength 800] {} {}
+    uiFieldComponentCreate $w.root label {text {} wraplength 800} {} {}
     ttk::label $w.nameLabel -text "Session name:"
     ttk::entry $w.name -textvariable ::GX::ui(newSessionName) -width 36
     ttk::label $w.projectLabel -text "Location:"
-    uiFieldComponentCreate $w.project combobox [dict create choices $projectChoices width 30] ::GX::ui(newSessionProject) {}
+    uiFieldComponentCreate $w.project combobox [dict create choices $projectChoices width 30] ::GX::ui(newSessionProject) [list ::GX::_sessionGeneratorDialogDestination $w]
     ttk::frame $w.buttons
     ttk::checkbutton $w.copyDocumentation -text {Copy previous Experiment documentation} -variable ::GX::ui(newSessionCopyDocumentation)
     if {!$ui(newSessionCopyDocumentation)} {$w.copyDocumentation state disabled}
@@ -1366,7 +1405,8 @@ proc ::GX::_sessionGeneratorDialogCreate {{preferredProjectId ""} {installedOnly
     set sessionGeneratorGui($w,browser_visible) 0
     set sessionGeneratorGui($w,manager_visible) 0
 
-    bind $w.name <Return> [list ::GX::newSessionDialogCommit $w]
+    _sessionGeneratorDialogDestination $w
+    bind $w.name <Return> [list $w.buttons.create invoke]
     bind $w <Escape> [list destroy $w]
     return $w
 }
@@ -1374,11 +1414,6 @@ proc ::GX::_sessionGeneratorDialogCreate {{preferredProjectId ""} {installedOnly
 # Preserve the ordinary menu's initial values, default library initialization,
 # focus, local grab and modal wait. Opening the browser remains optional.
 proc ::GX::newSessionDialog {{preferredProjectId ""}} {
-    variable cfg
-    if {[string trim $cfg(output_root)] eq ""} {
-        tk_messageBox -icon info -title "New Session" -message "Set Session root or load a Workspace profile before creating a session."
-        return
-    }
     set w [_sessionGeneratorDialogCreate $preferredProjectId]
     sessionGeneratorFitDialog $w
     focus $w.name

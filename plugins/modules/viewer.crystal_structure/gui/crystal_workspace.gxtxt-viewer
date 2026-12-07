@@ -1,0 +1,29 @@
+schema gxtxt.viewer_design.v1
+title {Crystal Chemistry}
+module_id viewer.crystal_structure
+provider_id crystal_structure
+version 1.0.0
+geometry 1240x800
+requirements {VIEWER_GUI_HOST_API_v1 1 NATIVE_3D_GUI_HOST_API_v2 2 UI_FIELD_API_v1 1 CONFIGURATION_API_v1 1 DOCUMENTATION_BROWSER_API_v1 1}
+components {
+    {id sources type panel parent canvas properties {} layout {manager pack side top fill both expand 1}}
+    {id structure_3d type native3d parent canvas properties {width 900 height 690 axes_world 0 navigation_cube_visible 1 compact_chrome 1 direct_presentation 1} layout {manager pack side top fill both expand 1}}
+    {id source_menu type menu parent menubar properties {label File actions {open_file open_session - import_file import_selected}} layout {}}
+    {id mode_menu type menu parent menubar properties {label View actions {open_structure back_to_sources - lattice_repetitions - fit_structure isometric_view front_view top_view}} layout {}}
+    {id help_menu type help parent footer properties {} layout {}}
+}
+handlers {
+    open_file {arguments {window action} effect presentation label {Open Local CIF / CUBE…} default Ctrl+o}
+    open_session {arguments {window action} effect presentation label {Open Session Dataset…}}
+    import_file {arguments {window action} effect mutating label {Import File into Session…}}
+    import_selected {arguments {window action} effect mutating label {Import Selected Source into Session}}
+    open_structure {arguments {window action} effect presentation label {Open/Update 3D Structure}}
+    back_to_sources {arguments {window action} effect presentation label {Back to Sources}}
+    lattice_repetitions {arguments {window action} effect presentation label {Lattice Repetitions…}}
+    fit_structure {arguments {window action} effect presentation label {Fit Structure}}
+    isometric_view {arguments {window action} effect presentation label {Isometric View}}
+    front_view {arguments {window action} effect presentation label {Front View}}
+    top_view {arguments {window action} effect presentation label {Top View}}
+}
+
+origin {kind author_source}

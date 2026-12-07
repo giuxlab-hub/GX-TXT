@@ -1,0 +1,16 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "electrochemical_reaction": {
+      "title": "Electrochemical Reaction Workflow",
+      "category": "Chemistry & Structures",
+      "license": "GPL-3.0-only",
+      "source_format": "svg",
+      "sha256": "7ae882a4dd31e2d93d52ec053cfb36cdf683b125c4296e153e4bec1c99f22f26",
+      "png_sha256": "4e6398a284f37f769f9e5e3f95f52b199c6a37f9e80c88c5f08a70abd437c0a8",
+      "width": "72",
+      "height": "72",
+      "alpha": "1"
+    }
+  }
+}

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 namespace eval ::GX::CurveDigitizer {
-    variable version 2.0.25
+    variable version 2.0.28
     variable moduleId viewer.curve_digitizer
     variable providerId curve_digitizer
     variable processChannel ""
@@ -15,6 +15,8 @@ namespace eval ::GX::CurveDigitizer {
     variable diagnosticShown 0
     variable pollTimer ""
     variable startupTimer ""
+    variable startupPhase {}
+    variable startupRequestId {}
     variable hostLogPath ""
     variable pythonLogPath ""
     variable imageStages [dict create]
@@ -40,20 +42,45 @@ proc ::GX::CurveDigitizer::_send {channel requestId status payload} {
 proc ::GX::CurveDigitizer::_requireSession {} {
     return [::GX::sessionInspectionCurrentSession]
 }
-proc ::GX::CurveDigitizer::_imageDatasetIds {} {
-    set session [_requireSession]
-    set out {}
-    foreach id [::GX::sessionInspectionDatasetIds $session] {
-        set record [::GX::sessionInspectionDataset $id $session]
-        set contract [string trim [expr {[dict exists $record contract] ? [dict get $record contract] : [dict get $record kind]}]]
-        set media [string tolower [string trim [expr {[dict exists $record media_type] ? [dict get $record media_type] : ""}]]]
-        if {$contract eq "image.raster" || [string match "image/*" $media]} { lappend out $id }
+# Request-scoped public Results projection; no registry parser or persistent cache.
+proc ::GX::CurveDigitizer::_imageDatasetRecords {session {expectedRevision {}}} {
+    set token [::GX::interactiveDocumentSessionToken]
+    if {$expectedRevision eq {}} {set expectedRevision [::GX::datasetCatalogRevision $session]}
+    set offset 0;set total {};set seen {};set images {};set limit 500
+    while {1} {
+        set page [::GX::sessionInspectionResults $session $offset $limit]
+        if {[dict get $page api_id] ne {SESSION_INSPECTION_API_v1} || [dict get $page projection] ne {user_results} || [dict get $page session] ne $session || [dict get $page offset]!=$offset || [dict get $page limit]!=$limit} {error {Unexpected public Results projection identity}}
+        set count [dict get $page total];set rows [dict get $page records];set more [dict get $page has_next]
+        if {![string is entier -strict $count] || $count<0 || [llength $rows]>$limit || $more ni {0 1}} {error {Invalid public Results pagination}}
+        if {$total eq {}} {set total $count} elseif {$total!=$count} {error {Results changed during Image Dataset enumeration; refresh the catalog}}
+        foreach item $rows {
+            set identity [dict get $item id]
+            if {![string match {dataset:*} $identity]} continue
+            set id [dict get $item dataset_id]
+            if {$identity ne "dataset:$id" || [dict exists $seen $id]} {error {Duplicate or inconsistent public Dataset identity}}
+            dict set seen $id 1
+            set record [dict get $item summary]
+            set contract [string trim [expr {[dict exists $record contract] ? [dict get $record contract] : [dict get $record kind]}]]
+            set media [string tolower [string trim [expr {[dict exists $record media_type] ? [dict get $record media_type] : {}}]]]
+            if {$contract eq {image.raster} || [string match {image/*} $media]} {dict set images $id $record}
+        }
+        if {!$more} {
+            if {$offset+[llength $rows]!=$total} {error {Incomplete public Results page sequence}}
+            break
+        }
+        if {[llength $rows]!=$limit || $offset+$limit>=$total} {error {Public Results pagination did not advance}}
+        incr offset $limit
     }
-    return [lsort -dictionary $out]
+    if {$token ne [::GX::interactiveDocumentSessionToken] || $session ne [_requireSession] || $expectedRevision!=[::GX::datasetCatalogRevision $session]} {error {Session or Dataset catalog changed during Image Dataset enumeration}}
+    set ordered {};foreach id [lsort -dictionary [dict keys $images]] {dict set ordered $id [dict get $images $id]}
+    return $ordered
 }
-proc ::GX::CurveDigitizer::_sourceInfo {datasetId} {
+proc ::GX::CurveDigitizer::_imageDatasetIds {} {
+    return [dict keys [_imageDatasetRecords [_requireSession]]]
+}
+proc ::GX::CurveDigitizer::_sourceInfo {datasetId {record {}}} {
     set session [_requireSession]
-    set record [::GX::sessionInspectionDataset $datasetId $session]
+    if {$record eq {}} {set record [::GX::sessionInspectionDataset $datasetId $session]}
     set contract [expr {[dict exists $record contract] ? [dict get $record contract] : [dict get $record kind]}]
     set media [string tolower [expr {[dict exists $record media_type] ? [dict get $record media_type] : ""}]]
     if {$contract ne "image.raster" && ![string match "image/*" $media]} { error "Dataset '$datasetId' is not a compatible Image Dataset." }
@@ -125,12 +152,12 @@ proc ::GX::CurveDigitizer::_bootstrap {} {
     foreach unit [::GX::unitRegistryList] { lappend lines [_record UNIT $unit] }
     foreach role [::GX::semanticRegistryList] { lappend lines [_record ROLE $role] }
     foreach setting [split [_settingsRows] "\n"] { if {$setting ne ""} {lappend lines $setting} }
-    foreach id [_imageDatasetIds] {
+    dict for {id record} [_imageDatasetRecords $session] {
         _log "Bootstrap: checking Image Dataset $id"
-        set info [_sourceInfo $id]
+        set info [_sourceInfo $id $record]
         lappend lines [_record DATASET $id [dict get $info contract] [dict get $info format] [dict get $info media_type] [dict get $info sha256]]
     }
-    foreach item [::GX::nativeWorkspaceQuery curve_digitizer] {
+    foreach item [::GX::_nativeWorkspaceQueryIfPresent curve_digitizer {}] {
         lappend lines [_record DOCUMENT_INFO [dict get $item id] [dict get $item name] [dict get $item updated_at] [dict get $item generation] [dict get $item revision]]
     }
     return [join $lines "\n"]
@@ -138,27 +165,33 @@ proc ::GX::CurveDigitizer::_bootstrap {} {
 # Dataset Catalog/Namespace read-only projection. The registry, revision,
 # Session token and namespace list belong to CORE; this viewer keeps no second
 # authority and never changes the current namespace or Dataset membership.
-proc ::GX::CurveDigitizer::_catalogState {} {
-    set session [_requireSession]
-    set snapshot [::GX::datasetCatalogSnapshot $session]
-    return [_record STATE [::GX::interactiveDocumentSessionToken] \
+proc ::GX::CurveDigitizer::_catalogState {{snapshot {}}} {
+    if {$snapshot eq {}} {set snapshot [::GX::datasetCatalogSnapshot [_requireSession]]}
+    set result [_record STATE [::GX::interactiveDocumentSessionToken] \
         [dict get $snapshot session_token] [dict get $snapshot revision] \
         [dict get $snapshot current_namespace]]
+    if {[dict exists $snapshot projection_status]} {
+        append result "\n" [_record PROJECTION [dict get $snapshot projection_status]]
+    }
+    return $result
 }
 proc ::GX::CurveDigitizer::_catalogPayload {} {
     set session [_requireSession]
     set snapshot [::GX::datasetCatalogSnapshot $session]
-    set lines [list [_record STATE [::GX::interactiveDocumentSessionToken] \
-        [dict get $snapshot session_token] [dict get $snapshot revision] \
-        [dict get $snapshot current_namespace]]]
+    set header [_catalogState $snapshot]
+    if {[dict exists $snapshot projection_status] && [dict get $snapshot projection_status] ne {ready}} {
+        return $header
+    }
+    set lines [list $header]
     foreach ns [::GX::datasetNamespaceList $session] {
         lappend lines [_record NAMESPACE $ns]
     }
-    # The Catalog snapshot supplies the canonical namespace and fingerprint;
-    # Session Inspection is only used to enforce the image-specific contract.
+    # Preserve Catalog namespace/fingerprint and exact committed image predicate.
+    set imageRecords [_imageDatasetRecords $session [dict get $snapshot revision]]
     foreach item [dict get $snapshot datasets] {
         set id [dict get $item dataset_id]
-        set record [::GX::sessionInspectionDataset $id $session]
+        if {![dict exists $imageRecords $id]} continue
+        set record [dict get $imageRecords $id]
         set contract [expr {[dict exists $record contract] ? [dict get $record contract] : [dict get $record kind]}]
         set media [string tolower [expr {[dict exists $record media_type] ? [dict get $record media_type] : ""}]]
         if {$contract ne "image.raster" && ![string match "image/*" $media]} continue
@@ -744,7 +777,7 @@ proc ::GX::CurveDigitizer::_publish {args} {
         dict set metadata curve_digitizer.curve_column.sigma_y sigma_y
         dict set metadata curve_digitizer.curve_column.covariance_xy covariance_xy
     }
-    set definition [dict create dataset_id $datasetId contract $contract storage csv replace_owned 1 producer_version 2.0.25 source "Curve Digitalizer: $configName" provenance $provenance notes $displayName source_dataset_ids [list $sourceDataset] structured_metadata $metadata]
+    set definition [dict create dataset_id $datasetId contract $contract storage csv replace_owned 1 producer_version 2.0.28 source "Curve Digitalizer: $configName" provenance $provenance notes $displayName source_dataset_ids [list $sourceDataset] structured_metadata $metadata]
     set plan [::GX::datasetPublicationV2Prepare $session viewer.curve_digitizer $definition]
     set writer ""
     if {[catch {
@@ -1125,7 +1158,7 @@ proc ::GX::CurveDigitizer::_imagePublish {sessionToken documentId sourceDataset 
         set result [::GX::datasetFilePublicationPublish $session viewer.curve_digitizer [dict create \
             dataset_id [_cleanSingleLine $datasetId {Image Dataset ID}] contract image.raster \
             format png source_file $stage storage_kind binary media_type image/png \
-            producer_version 2.0.25 source_dataset_ids [list $sourceDataset] \
+            producer_version 2.0.28 source_dataset_ids [list $sourceDataset] \
             provenance "Curve Digitalizer non-geometric ImageMagick enhancement of $sourceDataset; configuration $documentId" \
             notes "Processed image: $display" structured_metadata $fields]]
         set receipt "[dict get $result dataset_id]\t[dict get $result sha256]"
@@ -1236,7 +1269,18 @@ proc ::GX::CurveDigitizer::_handleRequest {channel line} {
     foreach encoded [lrange $fields 3 end] { lappend args [_b64d $encoded] }
     set payload ""
     switch -- $command {
-        BOOTSTRAP { set payload [_bootstrap] }
+        BOOTSTRAP {
+            variable processChannel
+            variable startupPhase
+            variable startupRequestId
+            if {$channel eq $processChannel && $startupPhase eq "launching"} {
+                set startupRequestId $requestId
+                set startupPhase catalog
+                # The child uses the normal read RPC bound while the catalog is pending.
+                _watchStartup $channel 120000
+            }
+            set payload [_bootstrap]
+        }
         SESSION_TOKEN { set payload [_record SESSION [::GX::interactiveDocumentSessionToken]] }
         CONFIG_READ {
             if {[llength $args] != 0} {error "CONFIG_READ accepts no arguments."}
@@ -1369,6 +1413,8 @@ proc ::GX::CurveDigitizer::_drain {channel} {
     variable processReady
     variable processExitReported
     variable startupTimer
+    variable startupPhase
+    variable startupRequestId
     # Bound the work per event. Read to the current buffer boundary, rather
     # than relying on one new OS pipe notification for every queued line.
     for {set i 0} {$i < 16} {incr i} {
@@ -1391,7 +1437,15 @@ proc ::GX::CurveDigitizer::_drain {channel} {
         if {[lindex $fields 0] eq "EVT"} {
             set event [lindex $fields 1]
             switch -- $event {
+                BUILDING {
+                    if {$startupPhase eq "catalog" && !$processExitReported &&
+                        [llength $fields] == 3 && [lindex $fields 2] eq $startupRequestId} {
+                        set startupPhase building
+                        _watchStartup $channel 60000
+                    }
+                }
                 READY {
+                    set startupPhase ready
                     set processReady 1
                     if {$startupTimer ne ""} { after cancel $startupTimer; set startupTimer "" }
                     _log "GUI READY: widgets created and window mapped."
@@ -1415,6 +1469,23 @@ proc ::GX::CurveDigitizer::_drain {channel} {
         }
     }
 }
+# During synchronous catalog construction, a child can report its exit and close
+# its pipe before the host gets a chance to read that final frame.
+proc ::GX::CurveDigitizer::_startupExitAfterBrokenPipe {channel options} {
+    variable startupPhase
+    variable processExitReported
+    if {$startupPhase ne "catalog" || [lrange [dict get $options -errorcode] 0 1] ne {POSIX EPIPE}} {
+        return 0
+    }
+    if {[catch {gets $channel line} length] || $length < 0} { return 0 }
+    switch -exact -- [string trimright $line "\r"] {
+        "EVT\tCLOSED" { _log "GUI closed normally while the startup response was pending." }
+        "EVT\tFAILED" { _log "GUI reported initialization failure while the startup response was pending; see Python log." }
+        default { return 0 }
+    }
+    set processExitReported 1
+    return 1
+}
 proc ::GX::CurveDigitizer::_readable {channel} {
     variable processChannel
     variable processReadBusy
@@ -1422,6 +1493,10 @@ proc ::GX::CurveDigitizer::_readable {channel} {
     set processReadBusy 1
     try {
         if {[catch {_drain $channel} failure options]} {
+            if {[_startupExitAfterBrokenPipe $channel $options]} {
+                _disconnect $channel
+                return
+            }
             # Uncaught fileevent errors remove the handler. Never leave Python
             # silently waiting for a reply on an abandoned connection.
             _log "Transport failure: [dict get $options -errorinfo]"
@@ -1440,13 +1515,25 @@ proc ::GX::CurveDigitizer::_pollChannel {channel} {
         set pollTimer [after 100 [list ::GX::CurveDigitizer::_pollChannel $channel]]
     }
 }
+proc ::GX::CurveDigitizer::_watchStartup {channel milliseconds} {
+    variable startupTimer
+    if {$startupTimer ne ""} { after cancel $startupTimer }
+    set startupTimer [after $milliseconds [list ::GX::CurveDigitizer::_startupCheck $channel]]
+}
 proc ::GX::CurveDigitizer::_startupCheck {channel} {
     variable processChannel
     variable processReady
+    variable processExitReported
     variable startupTimer
+    variable startupPhase
+    if {$channel ne $processChannel} { return }
     set startupTimer ""
-    if {$channel eq $processChannel && !$processReady} {
-        _showFailure "Curve Digitalizer started, but its window did not become ready within 60 seconds. Inspect the startup logs; process creation alone does not confirm a working viewer."
+    if {!$processReady && !$processExitReported} {
+        if {$startupPhase eq "catalog"} {
+            _showFailure "Curve Digitalizer did not acknowledge the Session catalog within the 120-second request limit. Inspect the startup logs."
+        } else {
+            _showFailure "Curve Digitalizer started, but its window did not become ready within 60 seconds. Inspect the startup logs; process creation alone does not confirm a working viewer."
+        }
     }
 }
 proc ::GX::CurveDigitizer::_pythonExecutable {} {
@@ -1495,8 +1582,13 @@ proc ::GX::CurveDigitizer::_launch {{workspaceId {}}} {
     file mkdir $logDir
     set hostLogPath [file join $logDir curve_digitizer_host.log]
     set pythonLogPath [file join $logDir curve_digitizer_python.log]
+    variable startupPhase
+    variable startupRequestId
+    variable version
     set diagnosticShown 0; set processReady 0; set processExitReported 0
-    _log "--- Curve Digitalizer 2.0.25; Tcl [info patchlevel]; platform=$::tcl_platform(platform) ---"
+    set startupPhase launching
+    set startupRequestId {}
+    _log "--- Curve Digitalizer $version; Tcl [info patchlevel]; platform=$::tcl_platform(platform) ---"
     set python [_pythonExecutable]
     _log "Python command: $python"
     _pythonDependenciesCheck $python
@@ -1526,7 +1618,7 @@ proc ::GX::CurveDigitizer::_launch {{workspaceId {}}} {
     # Nonblocking timer fallback also drains buffered data when OS pipe-event
     # delivery is delayed. It never runs a second reader concurrently.
     set pollTimer [after 100 [list ::GX::CurveDigitizer::_pollChannel $channel]]
-    set startupTimer [after 60000 [list ::GX::CurveDigitizer::_startupCheck $channel]]
+    _watchStartup $channel 60000
     return [dict create status opened pid $processPid]
 }
 proc ::GX::CurveDigitizer::viewerDispatch {action scene} {

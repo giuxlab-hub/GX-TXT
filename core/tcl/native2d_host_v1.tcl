@@ -214,6 +214,7 @@ proc ::GX::native2DCanvasGrid {scene canvas {tag construction_grid} {minimumSpac
     set background [uiFieldColorComposite $background #FFFFFF]
     # Native batch performs the same density selection on gx2d's actual lines,
     # returning only visible flat records. Snap/authored grid state is untouched.
+    ::GX::native2DApplyGridResources $scene
     set lines [::GX::Native2D::core render_grid_presentation $scene $minimumSpacing]
     set styles {}
     foreach line $lines {

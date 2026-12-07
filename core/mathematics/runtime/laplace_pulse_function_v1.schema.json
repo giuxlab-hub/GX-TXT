@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:laplace-pulse-function:v1",
+  "title": "Formal unilateral Laplace Function of a finite rectangular pulse",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema", "identity", "provider", "definition", "symbols", "constants",
+    "parameters", "domains", "scientific_status", "evaluation_policy", "convergence",
+    "unit_context", "inference", "scientific_assumptions", "provenance", "metadata",
+    "notation", "presentation"
+  ],
+  "properties": {
+    "schema": {"const": "gxtxt.mathematical.function.laplace-pulse.v1"},
+    "identity": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/identity"},
+    "provider": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/provider"},
+    "definition": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/definition"},
+    "symbols": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/symbols"},
+    "constants": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/constants"},
+    "parameters": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/parameters"},
+    "domains": {"$ref": "urn:gxtxt:mathematics:laplace-pulse-domains:v1"},
+    "scientific_status": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/scientific_status"},
+    "evaluation_policy": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/evaluation_policy"},
+    "convergence": {"$ref": "#/$defs/complex_convergence"},
+    "unit_context": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/unit_context"},
+    "inference": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/inference"},
+    "scientific_assumptions": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/scientific_assumptions"},
+    "provenance": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/provenance"},
+    "metadata": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/metadata"},
+    "notation": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/notation"},
+    "presentation": {"$ref": "urn:gxtxt:p012:proposal:c02-object:v4#/properties/presentation"}
+  },
+  "$defs": {
+    "complex_convergence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["claims"],
+      "properties": {
+        "claims": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["claim_id", "scope", "claim"],
+            "properties": {
+              "claim_id": {"const": "pulse.absolute-convergence"},
+              "scope": {"$ref": "urn:gxtxt:p012:proposal:convergence-associations:v1#/$defs/Scope"},
+              "claim": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["classification", "spatial_mode", "term_mode", "domain", "assumptions", "evidence", "error_assessment", "origin"],
+                "properties": {
+                  "classification": {"const": "proven"},
+                  "spatial_mode": {"const": "pointwise"},
+                  "term_mode": {"const": "absolute"},
+                  "domain": {"$ref": "urn:gxtxt:mathematics:laplace-pulse-domains:v1#/$defs/complex_plane"},
+                  "assumptions": {"$ref": "urn:gxtxt:p012:convergence:v1#/properties/assumptions"},
+                  "evidence": {"allOf": [{"$ref": "urn:gxtxt:p012:convergence:v1#/properties/evidence"}, {"minItems": 1}]},
+                  "error_assessment": {"$ref": "urn:gxtxt:p012:convergence:v1#/properties/error_assessment"},
+                  "origin": {"$ref": "urn:gxtxt:p012:convergence:v1#/properties/origin"}
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

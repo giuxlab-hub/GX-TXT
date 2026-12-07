@@ -1,0 +1,409 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_parameter_dataset_v1.tcl",
+  "source_context_commit": "f513e8e2749b2a82f37ab42c3830d1e391a8d6ca",
+  "documentation_only": true,
+  "owner_source_sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+  "operations": [
+    {
+      "api_id": "SCRIPT_PARAMETER_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "save",
+      "owner_symbol": "::GX::scriptParameterDatasetSave",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The registered route is bound only to the owner-prepared current registered Script reference, frozen source SHA/revision/language and actual original Analysis Module in the execution Session. It rejects foreign active DatasetPrivate Module context and caller reference/Session/review/schema/producer/callback/options. The existing owner normalizes Registry-declared parameter values and creates an ordinary CREATE-only canonical typed Dataset through its original language Analysis producer, namespace, writer, metadata and permanent marker. Internally supplied complete original Registry expected fields take the existing source-authoring lock, check before preparation and immediately before finalize, abort the original writer on failure and release only the owned lock. Legacy noexpected/reviewed host signatures remain unchanged. Public result omits raw path/provider diagnostics/absolute-Session Dataset revision; no post-finalize wrapper Registry refusal or cross-owner atomicity is claimed.",
+      "source": {
+        "path": "core/tcl/script_parameter_dataset_v1.tcl",
+        "line": 39,
+        "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059"
+      },
+      "body_sha256": "6704b29290279015eb25a35596cd8f7cd2414252c77dc53449b5f04fbf15f21f",
+      "function_sha256": "b59e7721701af840a2e184954bd36edffc1c7f50083531178b076ba66d0f615b",
+      "signature": "session reference supplied datasetId {label {}} {reviewed {}} {invocationSchema {}}",
+      "original_task_source": {
+        "path": "core/tcl/script_parameter_dataset_v1.tcl",
+        "line": 38,
+        "sha256": "5f694d05e597c0d49df729a4d74cace8492899bac47a4d932b262cb294761869",
+        "pinned_git_commit": "f513e8e2749b2a82f37ab42c3830d1e391a8d6ca",
+        "reference_purpose": "HISTORICAL_TASK_OWNER_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "original_task_body_sha256": "6a95654fc72d3e07f1857d1de4928846324c2a7f248408bc62fc48bf6de33c82",
+      "source_preimage_commit": "f513e8e2749b2a82f37ab42c3830d1e391a8d6ca",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_PARAMETER_DATASET_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "save",
+        "arguments": [
+          "request.dataset_id",
+          "request.parameters",
+          "optional request.label"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 67,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "snapshot_guard_source": {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 34,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "def _held(host):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_signature_boundary": "Raw host caller reference/Session/review/manual schema remain distinct. Public invocation derives these from actual prepared source context. Raw absolute-Session revision is kept internal; public result uses canonical ID/SHA and original Script SHA/revision.",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 42,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "    set expected [_scriptRegistryExpectedFields $reviewed]"
+        },
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 63,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "            set lock [_scriptRegistryLock [_scriptAuthoringLockPath $metadata $session]]"
+        },
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 84,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "        if {$expected ne {}} {_scriptRegistryExpectedCheck $current $expected}"
+        },
+        {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+          "line": 174,
+          "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current supporting private-module context statement only; no new permission",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 146,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "c606466e15e95d23c273eca0b48b8d2d2f98755ea12de47c875d6dc32c755033",
+            "line": 163,
+            "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current supporting private-module context statement only; no new permission",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 146,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 163,
+              "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current supporting private-module context statement only; no new permission",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 146,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 163,
+                "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current supporting private-module context statement only; no new permission",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 146,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 163,
+                  "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current supporting private-module context statement only; no new permission",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 146,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 49,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "        if host.module_id != _text(host, host.call('::GX::scriptAnalysisModule', language)):"
+        },
+        {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 51,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "        active = host.call('set', '::GX::DatasetPrivate::activeContext')"
+        }
+      ],
+      "runtime_evidence": {
+        "baseline02": {
+          "path": "safe/script_parameter_presets2/baseline02/RESULT.json",
+          "sha256": "c8c3e400301d7227741dee55d6fd41473e9a04056c1f686aac842d34e90ca02d",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "repaired02": {
+          "path": "safe/script_parameter_presets2/repaired02/RESULT.json",
+          "sha256": "fb7cbeffd0bdcdecb90a985518641e5835568df123330d619b572300290a5310",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "guards02": {
+          "path": "safe/script_parameter_presets2/guards02/RESULT.json",
+          "sha256": "afb8a517e1d7936a87f973cef23547aa08bfd0dac21da5b7eb5ad2d6b00fabe8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "active01": {
+          "path": "safe/script_parameter_presets2/active01/RESULT.json",
+          "sha256": "7e2390cdfaaac44ee2c5924e6b2ad9a04ce837f1119a6166d63bd752e950ce02",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "legacy02": {
+          "path": "safe/script_parameter_presets2/legacy02/RESULT.json",
+          "sha256": "f7f241df26fa0ea2eff178dde40e032538b55c0dfa92d429fc2ba68484e6b404",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "dtype01": {
+          "path": "safe/script_parameter_presets2/dtype01/RESULT.json",
+          "sha256": "0ff30263a425a29795286289a6eef6724ac7ebce0fb25d3dd6a8678e34158637",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      },
+      "qualification": "Author actual supervised/public/source-interleaving evidence only; independent/final installed approval remains pending."
+    },
+    {
+      "api_id": "SCRIPT_PARAMETER_DATASET_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "load",
+      "owner_symbol": "::GX::scriptParameterDatasetLoad",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The fixed current-Script route invokes the original callback-free current-Session canonical preset validator: contract, payload SHA, source/reference/revision/Registry and effective schema, exact Variables/dtypes/rank/one-row marker and final Dataset revision/SHA. Original full Registry record/root identity is held at call entry and rechecked after reading; no historical launch-root attestation is invented. Result types follow original owner schema (exact signed integers, finite numbers, bool and inert text including path/file/command), not Tcl cache guesses. Manual preset declarations remain validated data, not a grant to change this Job, invoke callbacks or select another Script. Only Dataset ID is caller-selected; raw Session revision/path and descriptor extras are omitted. Canonical data/Registry owners remain authoritative.",
+      "source": {
+        "path": "core/tcl/script_parameter_dataset_v1.tcl",
+        "line": 94,
+        "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059"
+      },
+      "body_sha256": "8e93328a816d4ad0f74e5bda31049978435807c527cabaa3edbbf53a10822ac5",
+      "function_sha256": "9db65360ff4e1569d9c340e40714cbd7f00c95e594099cb464b9b487cbe3cf79",
+      "signature": "session reference datasetId",
+      "original_task_source": {
+        "path": "core/tcl/script_parameter_dataset_v1.tcl",
+        "line": 81,
+        "sha256": "5f694d05e597c0d49df729a4d74cace8492899bac47a4d932b262cb294761869",
+        "pinned_git_commit": "f513e8e2749b2a82f37ab42c3830d1e391a8d6ca",
+        "reference_purpose": "HISTORICAL_TASK_OWNER_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "original_task_body_sha256": "8e93328a816d4ad0f74e5bda31049978435807c527cabaa3edbbf53a10822ac5",
+      "source_preimage_commit": "f513e8e2749b2a82f37ab42c3830d1e391a8d6ca",
+      "guarded_public_alternative": {
+        "api_id": "SCRIPT_PARAMETER_DATASET_API_v1",
+        "api_version": 1,
+        "provider_id": "script_execution",
+        "operation": "load",
+        "arguments": [
+          "request.dataset_id"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 67,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "def invoke(host, operation, args):"
+        },
+        "snapshot_guard_source": {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 34,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "def _held(host):"
+        },
+        "full_raw_contract_equivalence": false
+      },
+      "raw_signature_boundary": "Raw host caller reference/Session/review/manual schema remain distinct. Public invocation derives these from actual prepared source context. Raw absolute-Session revision is kept internal; public result uses canonical ID/SHA and original Script SHA/revision.",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 42,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "    set expected [_scriptRegistryExpectedFields $reviewed]"
+        },
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 63,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "            set lock [_scriptRegistryLock [_scriptAuthoringLockPath $metadata $session]]"
+        },
+        {
+          "path": "core/tcl/script_parameter_dataset_v1.tcl",
+          "line": 84,
+          "sha256": "a2531cab5edc864fd673a02ceb0efe6cdcea9fd8fd79a2803b552405026f5059",
+          "source_text": "        if {$expected ne {}} {_scriptRegistryExpectedCheck $current $expected}"
+        },
+        {
+          "path": "core/tcl/dataset_publication_api_v2.tcl",
+          "sha256": "01f1425a323a43c8edd8145deca92af52761feecc9f73de99d03de940d51375b",
+          "line": 174,
+          "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+          "source_version": "CURRENT_SOURCE",
+          "qualification": "Exact current supporting private-module context statement only; no new permission",
+          "historical_source_proposal": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "line": 146,
+            "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+            "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+            "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+            "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+          },
+          "previous_citation": {
+            "path": "core/tcl/dataset_publication_api_v2.tcl",
+            "sha256": "c606466e15e95d23c273eca0b48b8d2d2f98755ea12de47c875d6dc32c755033",
+            "line": 163,
+            "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+            "source_version": "CURRENT_SOURCE",
+            "qualification": "Exact current supporting private-module context statement only; no new permission",
+            "historical_source_proposal": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "line": 146,
+              "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+              "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+              "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+              "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+            },
+            "previous_citation": {
+              "path": "core/tcl/dataset_publication_api_v2.tcl",
+              "sha256": "b15f20e1c54c8dc5406c4a2bb20f1c969a516e96f8d8abd1ef92722c470480f4",
+              "line": 163,
+              "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+              "source_version": "CURRENT_SOURCE",
+              "qualification": "Exact current supporting private-module context statement only; no new permission",
+              "historical_source_proposal": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "line": 146,
+                "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+              },
+              "previous_citation": {
+                "path": "core/tcl/dataset_publication_api_v2.tcl",
+                "sha256": "ba3533a42c1f08df096a1fa8b53fa0624984864d3e1b560f3abe93f051d564e9",
+                "line": 163,
+                "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                "source_version": "CURRENT_SOURCE",
+                "qualification": "Exact current supporting private-module context statement only; no new permission",
+                "historical_source_proposal": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "line": 146,
+                  "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                  "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                  "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                  "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                },
+                "previous_citation": {
+                  "path": "core/tcl/dataset_publication_api_v2.tcl",
+                  "sha256": "6f04d662377d15f3211fa61e41dad1c48d6dcb46a2c48d1f021cd0063206c218",
+                  "line": 163,
+                  "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                  "source_version": "CURRENT_SOURCE",
+                  "qualification": "Exact current supporting private-module context statement only; no new permission",
+                  "historical_source_proposal": {
+                    "path": "core/tcl/dataset_publication_api_v2.tcl",
+                    "line": 146,
+                    "sha256": "b4e377acf4d0aa93a2472b1f79b80de4fee4b775e3052c846d4dbbf2c0812d2c",
+                    "source_text": "    if {$::GX::DatasetPrivate::activeContext ne {}} {set moduleId [dict get $::GX::DatasetPrivate::activeContext module_id]}",
+                    "source_context_commit": "646301818b08bb6b657e916255b9f178c28a8761",
+                    "proposed_postimage_state": "UNAPPLIED_SCOPED_PUBLICATION_DEFAULT_POSTIMAGE"
+                  }
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 49,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "        if host.module_id != _text(host, host.call('::GX::scriptAnalysisModule', language)):"
+        },
+        {
+          "path": "core/script_bindings/script_parameter_dataset.py",
+          "line": 51,
+          "sha256": "d9c65d09dfab779e3d27b4579acea7948b6e46d8cec5309627f606be3b7ba31a",
+          "source_text": "        active = host.call('set', '::GX::DatasetPrivate::activeContext')"
+        }
+      ],
+      "runtime_evidence": {
+        "baseline02": {
+          "path": "safe/script_parameter_presets2/baseline02/RESULT.json",
+          "sha256": "c8c3e400301d7227741dee55d6fd41473e9a04056c1f686aac842d34e90ca02d",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "repaired02": {
+          "path": "safe/script_parameter_presets2/repaired02/RESULT.json",
+          "sha256": "fb7cbeffd0bdcdecb90a985518641e5835568df123330d619b572300290a5310",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "guards02": {
+          "path": "safe/script_parameter_presets2/guards02/RESULT.json",
+          "sha256": "afb8a517e1d7936a87f973cef23547aa08bfd0dac21da5b7eb5ad2d6b00fabe8",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "active01": {
+          "path": "safe/script_parameter_presets2/active01/RESULT.json",
+          "sha256": "7e2390cdfaaac44ee2c5924e6b2ad9a04ce837f1119a6166d63bd752e950ce02",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "legacy02": {
+          "path": "safe/script_parameter_presets2/legacy02/RESULT.json",
+          "sha256": "f7f241df26fa0ea2eff178dde40e032538b55c0dfa92d429fc2ba68484e6b404",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        "dtype01": {
+          "path": "safe/script_parameter_presets2/dtype01/RESULT.json",
+          "sha256": "0ff30263a425a29795286289a6eef6724ac7ebce0fb25d3dd6a8678e34158637",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      },
+      "qualification": "Author actual supervised/public/source-interleaving evidence only; independent/final installed approval remains pending."
+    }
+  ],
+  "source_mutations": "Only conditional original Save guard/lock reuse, additive ApiInfo exposure distinction and single comment reference; Load/schema/dtype bodies unchanged.",
+  "independent_approval": false
+}

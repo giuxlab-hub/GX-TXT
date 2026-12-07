@@ -103,6 +103,17 @@ and `load_mesh` accept a `resource` reference; STEP millimetres are explicitly n
 the declared working unit before restoring recorded placement. Reset then
 returns original local geometry rather than a transformed serialization.
 
+The Python, Octave and generic C++ Script Bridge expose these same three
+operations as `load_mesh(scene, request)`, `load_step(scene, request)` and
+`restore_step(scene, request)`. The scene must have been opened by the current
+script execution. Each request contains the original owned Document `resource`
+reference; the existing CORE owner validates its identity, format, units and
+scene revision, stages its bytes privately, and removes the staging files on
+success or failure. An input filesystem path is never used in place of that
+Resource. The returned geometry receipt and object ownership use the same codec
+as the existing geometry operations. These bindings add no native algorithm,
+implicit Dataset publication or unrestricted host dispatcher.
+
 `restore_step` rehydrates one previously saved canonical B-Rep object, including
 disconnected solid islands. It collects all STEP part occurrences with their
 placements into one immutable native compound, without Boolean fusion or new

@@ -1,0 +1,175 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/curve_source_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "CURVE_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "validate_point_mask",
+      "reason": "The full mask descriptor is ordinary data: API identity/base selection, bounded XY add/subtract regions and exact uint64 manual source-row overrides. The fixed typed route calls the original validator without source/scene/widget/callback input, preserving its exact numeric/boolean/bounds validation; it does not apply a selection or compute a scientific transform.",
+      "owner_symbol": "::GX::curveSourcePointMaskValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/curve_source_api_v1.tcl",
+        "line": 360,
+        "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 317,
+          "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "ee6f1febec13b89ee8d132a11b62e5d84c3f8fb9c34e87c37ea61f71a3c28cfa",
+      "guarded_public_alternative": {
+        "api_id": "CURVE_SOURCE_API_v1",
+        "api_version": 1,
+        "provider_id": "curve_source",
+        "operation": "validate_point_mask",
+        "binding_source": {
+          "path": "core/script_bindings/curve_source.py",
+          "line": 45,
+          "end_line": 126,
+          "symbol": "_existing",
+          "sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+          "body_sha256": "25ee9816f150e54a8119376c10ea1cd7980b712441a8507b996b84c607a77435"
+        },
+        "full_raw_equivalence": false
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "runtime_evidence": [
+        {
+          "path": "safe/profile_diagnostics7/ROOT_ROUTE2_PROOF.json",
+          "sha256": "8d06c59511396a83ca6174f1df778e8393a585164ed98739270789cf6921ef59",
+          "qualification": "Actual baseline absence and repaired public Python/Octave; exact uint64 row, malformed/raw/callback refusals and pathless canonical Dataset identity; this binding pin exact."
+        }
+      ],
+      "owner_comment_continuity": "Actual tested owner bytes retained exactly; Curve owning file gains only one explicit policy-reference comment after proof. Procedure bodies and every original algorithm byte remain identical.",
+      "binding_successor_review": {
+        "prior_tested_binding_sha256": "80c5013f38fdf07b9da698a087acc638b3b2a29468a4df96ac03efcbc60aaf71",
+        "current_binding_sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+        "original_dispatcher_body_AST_unchanged": true,
+        "original_ARGS_and_registration_AST_unchanged": true,
+        "original_runtime_receipts_retained": true,
+        "new_actual_mask_route_check_both_clients": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/callback05/RESULT.json"
+      }
+    },
+    {
+      "api_id": "CURVE_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "display_batch",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw canonical grouped batch also accepts a preview-provider selection and executable progress callback. This closed projection fixes the current execution Session and original CORE native grouped reader, accepts only canonical Dataset/Variable/filter/order IDs and bounded grouping controls (64 series/32768 display points), and excludes caller provider/progress/code/path. The original owner supplies exact lexical groups, uint64 row IDs, units, ordering/continuity and diagnostics; numeric XY points are explicitly derived float64 nonscientific display. Canonical revision/identity, every relevant Namespace, Session/origin and declared continuity are checked before/after; actual owner schema interleaving refuses. No caller scientific arrays, overlay or publication authority.",
+      "owner_symbol": "::GX::curveSourceDisplayBatch",
+      "source": {
+        "path": "core/tcl/curve_source_api_v1.tcl",
+        "line": 560,
+        "end_line": 705,
+        "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+        "body_sha256": "1815b6238da198a1a2e0348cf9816b578ae37c3a7b2a8ae1cb7932d0a53280b4",
+        "symbol": "::GX::curveSourceDisplayBatch",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 517,
+          "end_line": 661,
+          "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3",
+          "body_sha256": "321d829cd7c28474553661e43fb0e587b4596dde1621b607dd281a64c8c8f17c",
+          "symbol": "::GX::curveSourceDisplayBatch"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 35,
+          "end_line": 38,
+          "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+          "body_sha256": "89df4a81ff3fa0c076015b358b22624790e50fda299f38049696ef8f96e9ac1c",
+          "symbol": "::GX::_curveSourceBatchContext",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/curve_source_api_v1.tcl",
+            "line": 35,
+            "end_line": 38,
+            "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3",
+            "body_sha256": "e4da79c8d4dbe43720f54a7823c5e514e094c23140074d385f8a7419af2255a5",
+            "symbol": "::GX::_curveSourceBatchContext"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/table_stream_api_v3.tcl",
+          "line": 64,
+          "end_line": 66,
+          "sha256": "636efef5f939fc17457b1c882eb930cda571c70e0baf5ebe7ba3d50ff14546a6",
+          "body_sha256": "3d9fb2aa19892a2e16e1a989559e200ac279538a90d35bfd450fb653f28ff234",
+          "symbol": "::GX::tableStreamOpenDataset",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/table_stream_api_v3.tcl",
+            "line": 64,
+            "end_line": 164,
+            "sha256": "f204ce1de8e40c0773688cbf5960de77adb7c8c56004af8ab5b73529f50947be",
+            "body_sha256": "8ec118a2b10fccb9ae99be1ab1dc73dcfdbdfeea69c8030b9e35473dbc25770b",
+            "symbol": "::GX::tableStreamOpenDataset",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/table_stream_api_v3.tcl",
+              "line": 64,
+              "end_line": 164,
+              "sha256": "b3bdccef4473a38244a5d08e0b796ea75a035bea0532b6abd591331528fea894",
+              "body_sha256": "ef5f51ec6aa096c4232cefd5f73d709f6665033b9e46f6230d3f5cfec7158677",
+              "symbol": "::GX::tableStreamOpenDataset"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "CURVE_SOURCE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "curve_source",
+        "operation": "display_batch",
+        "arguments": [
+          "request",
+          "options"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/curve_source.py",
+          "line": 229,
+          "end_line": 261,
+          "symbol": "_batch",
+          "sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+          "body_sha256": "71d85dc7399f6f327727e5b386176aa36ca204ceea4e9ab5587988a5e9393067"
+        },
+        "full_raw_equivalence": false
+      },
+      "runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/repaired03/RESULT.json",
+        "receipt_sha256": "532b4fd4359362543822e293d79aede8e928974b3d63df6331b22974f7ea7149",
+        "callback_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/callback05/RESULT.json",
+        "callback_receipt_sha256": "0b78157155d8e74381244ff756375a39de547572d2e665ded105fb2105d6377a",
+        "tested_binding_sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+        "tests_per_client": 41,
+        "private_trace_sha256": "e5a0c73e20c6e39411166fd8ae220b9437bc8658c50c7fbda33071d0b11a4b7c",
+        "private_server_patch_sha256": "d13e53bbcf956344ef6d813000ab63e85ed5c00436bf03c79edada19c6aa248a",
+        "qualification": "Author actual Python/Octave original numerical/native/Resource owners and real mutation/callback refusals; independent review pending; owning cache comment added after runtime with exact bodies preserved."
+      },
+      "qualification": "Proposed source annotation pending independent controller confirmation; no full raw/cross-execution/scientific authority equivalence."
+    }
+  ]
+}

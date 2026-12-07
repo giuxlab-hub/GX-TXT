@@ -1,0 +1,34 @@
+{
+  "schema": "gxtxt.native2d.build_receipt.v1",
+  "scope": "DEV112-P003 native facade/mixed compositor, additive ABI",
+  "native_source_commits": [
+    "e820eed373cc76ba1bdaa0f0e0bd07e9cc1678a4",
+    "5258d6be44451d50a09c0afc0adf06bc1e7a90b8",
+    "1beaf0cd768df4d44c278b44f55ffb371d63467e",
+    "5ac4bcadacb6040e8023137ac7fda5932661ebd9",
+    "ed45dac45cba54f0e4fbc8903436f8a1067aa5f5",
+    "dd5eb5a4548bfe485578369ea3a0a7b7628508d1"
+  ],
+  "binary_sha256": "aaf33b6a89aba6aaab0b4db2fb2ffcbaf9994332f19e322e23bf2b3a930721c0",
+  "binary_size": 1696784,
+  "source_sha256": {
+    "core/native2d/gx2d_canvas_v1.cpp": "46716b7e10622271adb8c5378bca7b7612fbb689dfb0e3039f4f3bd07112b517",
+    "core/native2d/gx2d_canvas_v1.h": "b7e2fa0340c5e97e4d9d16533ad4f3a348eacc1bb8f367f76b56800936eb56cf",
+    "core/native2d/gx2d_sprite_scene_v1.cpp": "1b60ccce324f2ecb8b973a53e2630524b77bca40dfd3220ec1a81176d9b3beb3",
+    "core/native2d/gx2d_sprite_scene_v1.h": "54304403bcd16008debff7840bdbf07911ca2e7be392b46bfc1c5bbf280701c2",
+    "core/native2d/gx2d_presentation_visit_v1.h": "93c6317712789161b8804fd92965bfbb712840948e16f58f42f714ff5a40165c",
+    "core/native2d/gx2d_presentation_visit_v1.inc": "3f5ef9403bbb1634d7fe6d1350a19da06b4d32f6739ebee364ece84b73a2de0a",
+    "core/native2d/gx2d_tcl.c": "10f16cf4330188e4b08a2a0d4093125693766411620192e6225af111d5581206",
+    "core/native2d/CMakeLists.txt": "fd10871f308fb8f6dbd9830ca4a7bb66d0c1715ea25e46f1cd5c5d0ca1a35318"
+  },
+  "build_type": "Release",
+  "target": "gx2dtcl",
+  "language": "C99/C++17",
+  "private_header_package": {
+    "name": "libcairo2-dev",
+    "version": "1.18.4-1+b1",
+    "sha256": "50bb7f5dbe565caf754dc65c5b9de3d63b2458b4388544ea30b328eae5290d8d",
+    "installed": false
+  },
+  "validation": "unchanged native contracts12/gold; exact warmed/fresh and baseline/candidate pixels59+59, hit probes3304, author assertions70; independent public performance/GUI/cold separate"
+}

@@ -240,18 +240,10 @@ proc ::GX::loadManifestV2 {path} {
     loadManifestV2_before_graph_resources $path
     set parsed [parseIni $path]
     set ::GX::cfg(dataset_namespace_current) [datasetNamespaceNormalize [datasetPublicationV2DictDefault $parsed dataset_organization.current_namespace base]]
-    set ::GX::cfg(dataset_namespace_created) {}
-    set count [datasetPublicationV2DictDefault $parsed dataset_organization.namespace_count 0]
-    if {![string is integer -strict $count]||$count<0||$count>10000} {error {Invalid Dataset namespace count in Session Manifest}}
-    for {set i 1} {$i<=$count} {incr i} {
-        set key dataset_namespace.$i.name
-        if {![dict exists $parsed $key]} {error "Missing $key in Session Manifest"}
-        lappend ::GX::cfg(dataset_namespace_created) [datasetNamespaceNormalize [dict get $parsed $key]]
-    }
-    set ::GX::cfg(dataset_namespace_created) [lsort -dictionary -unique $::GX::cfg(dataset_namespace_created)]
-    set ::GX::cfg(dataset_namespace_shared_inputs) {}
-    for {set i 1} {$i<=$count} {incr i} {
-        if {[dict exists $parsed dataset_namespace.$i.shared_input_producers]} {dict set ::GX::cfg(dataset_namespace_shared_inputs) [datasetNamespaceNormalize [dict get $parsed dataset_namespace.$i.name]] [splitList [dict get $parsed dataset_namespace.$i.shared_input_producers]]}
+    set entries [_datasetNamespaceManifestEntries $parsed]
+    _datasetNamespaceUseEntries $entries
+    if {$::GX::currentSession ne {} && [file normalize $path] eq [file join $::GX::currentSession metadata manifest.ini]} {
+        set ::GX::cfg(dataset_namespace_manifest_base) [list [file normalize $path] $entries]
     }
     foreach {section type} {graph_notes note graph_metadata metadata} {
         set count [descriptorValue $parsed $section count 0]

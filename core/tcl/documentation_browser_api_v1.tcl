@@ -1,5 +1,7 @@
 # GX-TXT Documentation Browser API v1.
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Exact Script Bridge operation decisions: see documentation_browser_api_v1.script_bridge_policy.json.
+# Resolve and ModuleTutorials are SCRIPT_SAFE data owners; their typed bindings remain pending exclusive registry-owner integration.
 # Plugin descriptors own their manuals. This index is rebuilt from the live
 # catalog so plugin install, update and removal cannot leave stale documents.
 namespace eval ::GX {
@@ -103,6 +105,41 @@ proc ::GX::documentationBrowserPackagesRefresh {} {
         if {$kind eq {manual}} {dict set entry id module:$module:html_manual;dict set documentationBrowserEntries module:$module:html_manual $entry}
     }
 }
+# Independently installed Guides extend this same live documentation index.
+proc ::GX::documentationBrowserGuidesRefresh {} {
+    set ordered {}
+    foreach guide [pluginGuideList] {
+        if {[dict get $guide integrity] ne {verified}} {
+            dict set ::GX::documentationBrowserPackageIssues [dict get $guide id] [dict get $guide reason]
+            continue
+        }
+        lappend ordered [list [dict get $guide guide_id] [dict get $guide part_order] $guide]
+    }
+    set ordered [lsort -dictionary -index 0 [lsort -integer -index 1 $ordered]]
+    foreach record $ordered {
+        set guide [lindex $record 2]
+        set id content:[dict get $guide id]
+        set owner [dict get $guide component_id]
+        if {$owner eq {}} {set owner framework}
+        documentationBrowserAdd $id {Installed HTML Guides} "[dict get $guide guide_title] — [dict get $guide title]" html_guide [dict get $guide path] $owner [dict get $guide edition]
+        set entry [dict merge [dict get $::GX::documentationBrowserEntries $id] $guide]
+        dict set entry id $id
+        dict set entry part_title [dict get $guide title]
+        dict set entry title "[dict get $guide guide_title] — [dict get $guide title]"
+        dict set entry guide_package [dict get $guide id]
+        dict set entry format html
+        dict set ::GX::documentationBrowserEntries $id $entry
+    }
+}
+proc ::GX::documentationBrowserGuideParts {{component {}}} {
+    set parts {}
+    foreach id $::GX::documentationBrowserOrder {
+        set entry [dict get $::GX::documentationBrowserEntries $id]
+        if {[dict exists $entry guide_package] && [dict get $entry component_id] eq $component} {lappend parts $entry}
+    }
+    return $parts
+}
+
 proc ::GX::documentationBrowserResolve {id} {
     variable documentationBrowserEntries
     if {![dict exists $documentationBrowserEntries $id]} {error "Unknown documentation ID '$id'."}
@@ -110,7 +147,12 @@ proc ::GX::documentationBrowserResolve {id} {
     set path [dict get $entry path]
     if {$path eq {}} {error {This documentation entry has no renderable source file.}}
     if {[dict exists $entry asset_root]} {
-        if {[moduleField [dict get $entry owner] descriptor {}] eq {}} {error {Documentation package owner module is no longer installed.}}
+        if {[dict exists $entry guide_package]} {
+            set id [dict get $entry guide_package]
+            if {![pluginRegistryIsManaged $id] || [pluginInstalledField $id type] ne {guide}} {error {Guide package is no longer installed}}
+            set current [pluginGuideRead [pluginTargetPath guide $id]]
+            if {[dict get $current manifest_sha256] ne [dict get $entry manifest_sha256]} {error {Guide package changed; refresh the documentation index}}
+        } elseif {[moduleField [dict get $entry owner] descriptor {}] eq {}} {error {Documentation package owner module is no longer installed.}}
         set root [dict get $entry asset_root]
         set relative [string range $path [expr {[string length $root]+1}] end]
         set path [documentationBrowserContainedFile $root $relative]
@@ -135,7 +177,7 @@ proc ::GX::documentationBrowserResolve {id} {
 proc ::GX::documentationBrowserModuleTutorials {module} {
     set rows {}
     foreach entry [documentationBrowserList] {
-        if {[dict get $entry owner] eq $module && [dict get $entry type] eq {tutorial}} {lappend rows $entry}
+        if {[dict get $entry owner] eq $module && [dict get $entry type] in {tutorial html_guide}} {lappend rows $entry}
     }
     return $rows
 }
@@ -148,7 +190,8 @@ proc ::GX::documentationBrowserRefresh {} {
     set documentationBrowserEntries [dict create]
     set documentationBrowserOrder {}
     foreach {id title} {
-        getting_started {Getting started} sessions Sessions datasets Datasets
+        getting_started {Getting started} sessions Sessions projects Projects
+        storage_profiles {Storage Profiles} script_module_builder {Script Module Builder} datasets Datasets
         acquisition {Acquisition / Import} analysis {Analysis modules} viewers Viewers
         instrumentation Instrumentation plotting Plotting scripting Scripting
         tutorials {Tutorials / DEMOs}
@@ -160,7 +203,7 @@ proc ::GX::documentationBrowserRefresh {} {
         [file join $scriptDir LICENSE] framework $::GX::version
     documentationBrowserAdd core:third_party {License and About} {Scientific reference licenses} notice \
         [file join $scriptDir docs api REFERENCE_DATABASE_LICENSES.md] framework $::GX::version
-    documentationBrowserAdd core:about {License and About} {About GX-TXT} about "" framework $::GX::version
+    documentationBrowserAdd core:about {License and About} {About GX-TXT} about "" framework [frameworkDisplayVersion]
     foreach path [lsort -dictionary [glob -nocomplain -directory [file join $scriptDir docs api] *.md]] {
         set name [file rootname [file tail $path]]
         documentationBrowserAdd "api:$name" {API references} $name api $path framework $::GX::version
@@ -214,6 +257,7 @@ proc ::GX::documentationBrowserRefresh {} {
         }
     }
     documentationBrowserPackagesRefresh
+    documentationBrowserGuidesRefresh
     return $documentationBrowserOrder
 }
 
@@ -241,7 +285,7 @@ proc ::GX::documentationBrowserRead {id} {
     set entry [dict get $documentationBrowserEntries $id]
     if {[dict exists $entry entry_sha256]} {set entry [documentationBrowserResolve $id]}
     if {[dict get $entry type] eq "about"} {
-        return "# About GX-TXT\n\nVersion: $::GX::version\n\nGX-TXT is a Session-centered scientific acquisition, analysis and visualization framework.\n\nLicense: GPL-3.0-or-later. See the License page for the full text.\n\nProject: giux-lab.it\n"
+        return "# About GX-TXT\n\nVersion: [frameworkDisplayVersion]\n\nGX-TXT is a Session-centered scientific acquisition, analysis and visualization framework.\n\nLicense: GPL-3.0-or-later. See the License page for the full text.\n\nProject: giux-lab.it\n"
     }
     set path [dict get $entry path]
     if {[file size $path] > 2097152} { error "Documentation file exceeds the 2 MiB browser limit." }

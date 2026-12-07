@@ -44,7 +44,7 @@ success; no getter dispatches work. Complete inventory identities are never
 truncated to fit. Absolute host paths are redacted from worker diagnostics.
 
 `view` contains selected `{reference revision sha256 draft_token}`, inventory
-`{offset limit total records}`, draft `{scope language dirty}`, current selected
+`{offset limit total sort records}`, draft `{scope language dirty}`, current selected
 row/relative source identity, `selection_valid` and a conflict message. Source
 bodies, widgets, capabilities and transient root authority are absent. Restored
 local drafts require explicit current-owner review before canonical Save; matching
@@ -71,6 +71,18 @@ or portable resources and never substituted for canonical write authority.
 Cold restoration without it requires explicit ordinary reload/review before
 reading uncaptured files. History browsing remains read-only. A refused source
 selection restores the roster highlight to the actual displayed source.
+
+The additive `sorted_inventory_v1` feature accepts optional `list.sort` with
+exactly `name_asc`, `name_desc`, `reference_asc` or `reference_desc`. Omission
+uses `reference_asc`, the original Registry `scope:id` order. CORE filters the
+actual canonical metadata, sorts all matches, then applies bounded paging.
+Name comparison is case-insensitive Unicode; equal names retain ascending exact
+reference order even for descending names. No caller comparator or field name is
+accepted. `view.inventory.sort` reports the normalized order. A newer model may
+declare optional `sort_order` choice role; old component maps remain valid.
+Workspace filters with the original three fields remain readable and default to
+`reference_asc`; new snapshots also preserve the finite `sort` field. Sorting is
+presentation only and never updates the Registry or admits restored write scope.
 
 The additive `restored_owner_review_v1` feature provides an explicit current-owner
 review without replacing a restored draft. Optional `select.review_owner` is a

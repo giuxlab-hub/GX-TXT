@@ -578,10 +578,13 @@ proc ::GX::currentGraphPath_before_graph_workflow {} {
 proc ::GX::currentGraphPath {} { ::GX::currentGraphPath_before_graph_workflow }
 
 proc ::GX::validatePlotSettings {} {
-    variable cfg
+    validatePlotSettingsArray ::GX::cfg
+}
+proc ::GX::validatePlotSettingsArray {settings} {
+    upvar #0 $settings cfg
     foreach key {plot_width_px plot_height_px} {
-        if {![string is double -strict $cfg($key)] || $cfg($key) <= 0} {
-            error "$key must be > 0."
+        if {![string is double -strict $cfg($key)] || [catch {expr {$cfg($key)>0 && $cfg($key)<Inf}} finitePositive] || !$finitePositive} {
+            error "$key must be finite and > 0."
         }
     }
     if {![string is integer -strict $cfg(analysis_png_dpi)] || $cfg(analysis_png_dpi) < 72 || $cfg(analysis_png_dpi) > 1200} {
@@ -603,17 +606,17 @@ proc ::GX::validatePlotSettings {} {
         error "Grid color must be blank or #RRGGBB."
     }
     foreach key {plot_font_size plot_legend_font_size} {
-        if {![string is double -strict $cfg($key)] || $cfg($key) <= 0} {
-            error "$key must be > 0 in the selected font unit."
+        if {![string is double -strict $cfg($key)] || [catch {expr {$cfg($key)>0 && $cfg($key)<Inf}} finitePositive] || !$finitePositive} {
+            error "$key must be finite and > 0 in the selected font unit."
         }
     }
     foreach key {plot_axis_label_font_size plot_title_font_size} {
-        if {$cfg($key) ne "" && (![string is double -strict $cfg($key)] || $cfg($key) <= 0)} {
-            error "$key must be blank (inherit) or > 0 in the selected font unit."
+        if {$cfg($key) ne "" && (![string is double -strict $cfg($key)] || [catch {expr {$cfg($key)>0 && $cfg($key)<Inf}} finitePositive] || !$finitePositive)} {
+            error "$key must be blank (inherit) or finite and > 0 in the selected font unit."
         }
     }
-    if {![string is double -strict $cfg(plot_line_width)] || $cfg(plot_line_width) <= 0} {
-        error "Line width must be > 0."
+    if {![string is double -strict $cfg(plot_line_width)] || [catch {expr {$cfg(plot_line_width)>0 && $cfg(plot_line_width)<Inf}} finitePositive] || !$finitePositive} {
+        error "Line width must be finite and > 0."
     }
 }
 
@@ -635,8 +638,48 @@ proc ::GX::invalidateGraphPreviewForPaths {paths} {
     }
 }
 
+# Base graphs of a legacy module share one runtime file. A variant or a
+# Native Graph has its own render command and can fail independently.
+proc ::GX::preparePlotRerenderBatch {paths allConfigured targetsVar failuresVar} {
+    upvar 1 $targetsVar targets $failuresVar failures
+    set groups {}
+    foreach path $paths {
+        set path [file normalize $path]
+        if {[catch {
+            set owner [graphRendererOwnerForPath $path]
+            set relative [datasetPublicationSessionRelativePath $path]
+            set variant [plotVariantInfoForPath $path]
+        } reason]} {
+            lappend failures "$path — $reason"
+            continue
+        }
+        if {$owner eq "PLOT_DATASET_API_v4" || [llength $variant]} {
+            set group [list graph $path]
+        } else {
+            set group [list module [lindex [file split $relative] 1]]
+        }
+        dict set groups $group $path $relative
+    }
+    set queue {}
+    dict for {group members} $groups {
+        set target [join [dict values $members] {, }]
+        if {[catch {buildRerenderQueue [dict keys $members] $allConfigured} stages]} {
+            lappend failures "$target — $stages"
+            continue
+        }
+        foreach stage $stages {
+            dict set targets [lindex $stage 3] $target
+            lappend queue $stage
+        }
+    }
+    return $queue
+}
+
 proc ::GX::startRerenderPaths_before_clones {paths {allConfigured 0}} {
     variable currentSession
+    variable analysisPipe
+    variable ui
+    if {$analysisPipe ne ""} return
     if {[catch {validatePlotSettings} verr]} {
         tk_messageBox -icon error -title "GX-TXT - Graphics parameters" -message "Invalid graphics setting:
 $verr
@@ -654,7 +697,17 @@ You do not need to save the configuration before rerendering: values currently s
             catch {file delete -force $prev}
         }
     }
-    if {[catch {set q [buildRerenderQueue $paths $allConfigured]} err]} {
+    unset -nocomplain ui(plotRerenderBatch)
+    if {[llength $paths] > 1} {
+        set failures {}
+        set targets {}
+        set q [preparePlotRerenderBatch $paths $allConfigured targets failures]
+        if {![llength $q]} {
+            tk_messageBox -icon error -title "GX-TXT - Rerender plots" -message [join $failures "\n"]
+            return
+        }
+        set ui(plotRerenderBatch) [dict create session [interactiveDocumentSessionToken] targets $targets failures $failures]
+    } elseif {[catch {set q [buildRerenderQueue $paths $allConfigured]} err]} {
         tk_messageBox -icon error -title "GX-TXT - Rerender plots" -message $err
         return
     }

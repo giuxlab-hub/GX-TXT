@@ -1,3 +1,4 @@
+# Script Bridge inert owner routes: gxtxt_python_environment.script_bridge_policy.json (parser and configured runtime owner unchanged).
 """Observational local runtime inventory and inert AST import analysis/editing."""
 # SPDX-License-Identifier: GPL-3.0-or-later
 from __future__ import annotations
@@ -17,6 +18,18 @@ def tcl(value):
     return str(value)
 def identity():
     return dict(executable=str(Path(sys.executable).resolve()),version=sys.version.split()[0],prefix=sys.prefix,base_prefix=sys.base_prefix,virtual_environment=sys.prefix!=sys.base_prefix,search_paths=[str(Path(p or os.getcwd()).resolve()) for p in sys.path],scanned_at=datetime.datetime.now(datetime.timezone.utc).isoformat())
+
+def _platform_qualification(module, result):
+    # Qualify only known CPython Windows stdlib modules, never guess that a
+    # third-party dependency is optional or that an AST branch will not execute.
+    windows_stdlib = {'winreg', 'winsound', 'msvcrt', 'nt', '_winapi', '_overlapped', '_msi', 'msilib'}
+    if (result['status'] == 'MISSING' and sys.platform != 'win32'
+            and module in windows_stdlib and module in getattr(sys, 'stdlib_module_names', ())):
+        result['platform_applicability'] = 'windows_only'
+        result['reason'] = (f'Windows-only standard-library module; inapplicable to the environment inventory on {sys.platform}. '
+                            'An unguarded import here would still fail; conditional branches are not evaluated.')
+    return result
+
 def resolve(module,paths=None):
     """Walk specs without importing any parent package or executing its loader."""
     if not module or module.startswith('.'):return dict(status='UNKNOWN',origin='',reason='Relative import requires a package context')
@@ -30,7 +43,7 @@ def resolve(module,paths=None):
             else:
                 spec=importlib.machinery.FrozenImporter.find_spec(name) if index==0 else None
                 if spec is None:spec=importlib.machinery.PathFinder.find_spec(name,paths)
-            if spec is None:return dict(status='MISSING',origin='',reason='No static module spec in the effective execution search path')
+            if spec is None:return _platform_qualification(module,dict(status='MISSING',origin='',reason='No static module spec in the effective execution search path'))
             if index<len(parts)-1:
                 if spec.submodule_search_locations is None:return dict(status='MISSING',origin=str(spec.origin or ''),reason='Parent is not a package')
                 paths=list(spec.submodule_search_locations)

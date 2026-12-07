@@ -16,6 +16,10 @@ of its Session groups. The highlighted destination and inline message identify
 the actual drop target. Hover expands a target; holding at an edge scrolls the
 list. Invalid or stale moves are refused without changing membership.
 
+If another window moves the open Session to a different Project, saving your
+configuration keeps that move. If two existing Session folders claim the same
+Experiment identity, Save asks you to resolve the conflict before it can proceed. The four Experiment notebook pages and the Manifest are saved together when you choose **Save configuration**.
+
 For the keyboard alternative, select a Project or Session and press Ctrl+X,
 search/select the destination, then press Ctrl+V. Escape cancels. Cut, Paste
 and Cancel are also available in the toolbar and context menu. Moving to a
@@ -34,6 +38,14 @@ exports one explicitly selected scientific Session losslessly. Both reuse Sessio
 Tools transport. Missing modules/references are reported; existing destinations are
 never overwritten. Duplicate Experiment in Session → Session is a separate operation:
 it retains safe preparation and private profiles, but starts without scientific data.
+
+### Update a Session from a collaborator’s ZIP
+
+Use **Update Session from ZIP…** when a collaborator returns work from a Portable ZIP you exported. First close the local Session and allow its running Jobs to finish. In Projects/Sessions, select the original Session, choose the update action, select the returned ZIP and confirm.
+
+GX-TXT checks the common export, local scientific contents, incoming files and required modules. A successful update keeps the local Session path, Experiment identity and Project membership. The confirmation shows where GX-TXT retained the complete previous Session. Each return can be applied once. If local scientific data changed after export or an older ZIP has no common export record, choose **Import** to keep both Sessions separately.
+
+If an update is interrupted, reopen the original Project profile so it can finish recovery. A window that tries to open or save the affected Session will ask you to recover it first. If recovery reports ambiguous versions, retain the journal and both directories shown in the diagnostic for review.
 
 Info opens in the same right canvas without switching the open Session. Overview shows
 counts and metadata; Datasets shows contracts/formats and guarded availability; Modules

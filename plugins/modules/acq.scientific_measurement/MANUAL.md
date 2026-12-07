@@ -75,11 +75,17 @@ refusal. This check does not alter the CORE parser or source numeric values.
 ## Normal review and import
 
 Create or open the intended real Session, then select this module on Acquisition.
-The primary top-row Acquisition menu offers Importer options, Importer Builder,
-Contracts, Refresh importers and current importer Help/About. File-profile options
-start collapsed; show them to choose the actual saved format profile and review
-its declarations, then hide them with the same menu. Source/configuration values
-are retained. Legacy instrument configuration keeps its normal visible default.
+The **Importer tools** dropdown above the Acquisition importers browser offers
+Importer Builder, Contracts, Help for current importer and About current importer.
+**Refresh importers** is visible beside that dropdown. Use the **Importer options**
+expand/collapse control beside the importer configuration to review the actual
+saved format profile and its declarations. File-profile options start collapsed;
+show or hide them with this control. Source/configuration values and the preferred
+visibility are retained when changing importers. Importers requiring persistent
+configuration keep that panel visible and show **Importer options (required)**.
+Builder, Contracts, Refresh and option changes are unavailable during import;
+Help/About retain their selected-importer context. The controls support native
+keyboard focus and menu navigation.
 
 Add file / Add files places original sources in Pending imports. Review Preview
 and Variables before Import. A profile with one declared output contract receives

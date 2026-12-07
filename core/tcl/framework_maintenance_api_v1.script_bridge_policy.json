@@ -1,0 +1,199 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/framework_maintenance_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "status",
+      "reason": "Returns absolute framework_root and configuration_path and cross-owner desktop diagnostics via trusted local owner calls. These installation/user paths and host aggregate state are outside the current Script Job metadata context; ordinary Module/Session scientific grants do not admit this full host diagnostic projection.",
+      "owner_symbol": "::GX::frameworkMaintenanceStatus",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 26,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "12ed563ced5079f01d468b384b9f0473a20fcb374ff85458eddf6195c5a6ba5d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cache_preview",
+      "reason": "Scans framework-wide Resource Management ownership and stores an expiring cleanup preview while retaining the caller Tcl completion prefix. Worker values cannot confer the host-wide cache ownership or trusted callback lifetime needed by this exact interface.",
+      "owner_symbol": "::GX::frameworkMaintenanceCachePreview",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 225,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "a5c13ca1bc6d8a2ea0c4d9a3bc5ea1bda5d5e8c5707f9353de9fa287219a8fa7",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "cache_cleanup",
+      "reason": "Consumes a process-local preview token and deletes framework-wide managed cache resources only after host lease/ownership revalidation, then invokes the trusted Tcl callback. A current Session script does not own other host requests or their cache deletion authority.",
+      "owner_symbol": "::GX::frameworkMaintenanceCacheCleanup",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 237,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "460c970f81bbe1a02caf1e85291a56ec95e7d91f93ee4e08187788175447cbb7",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configuration_inventory",
+      "reason": "Returns factory/user/override/effective values across the process-wide registered configuration schema, including other Modules and user filesystem settings. Secret redaction does not turn arbitrary cross-Module defaults into current-Job read authority; this exact unfiltered projection remains desktop configuration administration.",
+      "owner_symbol": "::GX::frameworkMaintenanceConfigurationInventory",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 43,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "3a826670159bb8c1d36dbbd9cb769a12270b579f88f9f4d3a33ffb070db8321d",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configuration_export",
+      "reason": "Serializes user/Session settings and writes a caller-selected external pathname with exclusive creation. The pathname, global configuration scope and host output publication authority are not conveyed by ordinary Script Bridge values.",
+      "owner_symbol": "::GX::frameworkMaintenanceConfigurationExport",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 77,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "280a2743d084a93311372115737beb64c6dbdf54f9048d9a9a247ba036b1f27c",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configuration_plan",
+      "reason": "May read a selected host JSON import pathname and creates an expiring host change plan against user defaults/Session overrides. This full interface is unfiltered desktop configuration/import authority rather than a worker-owned immutable parameter dictionary.",
+      "owner_symbol": "::GX::frameworkMaintenanceConfigurationPlan",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 91,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "6065e1643beb567a5ec179a3fb5a46966148a581f31b4ad4405e1cd7e290b6d7",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configuration_apply",
+      "reason": "Consumes an expiring host configuration preview, commits user defaults or Session overrides and runs existing registered validators/bindings. A string plan token is not a transferable grant to mutate those desktop owners.",
+      "owner_symbol": "::GX::frameworkMaintenanceConfigurationApply",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 124,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "69819d9ebea7c479811d82f532868ae7598c97ea2856f5a12233230d4216f1a3",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "modules_plan",
+      "reason": "Snapshots installed Module enablement/run selection after requiring all host operations idle, and creates an expiring host administration plan. Worker execution neither owns global Module selection nor may assert that other desktop operations are idle.",
+      "owner_symbol": "::GX::frameworkMaintenanceModulesPlan",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 162,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "dfe0e586f56d21f20253868617e1545785ff385aab6f3a1db3826ed9e8161d71",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "modules_apply",
+      "reason": "Consumes the host-reviewed Module preview, changes desktop enablement/run selection and refreshes live UI after revalidating its exact host/Session snapshot. Scripts may read modules_inventory but do not acquire global enablement mutation authority.",
+      "owner_symbol": "::GX::frameworkMaintenanceModulesApply",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 199,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "acb1cd47df2e0b7e145c83fd4b8d392a873ce36f0809b61cd4446853367976ea",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "modules_inventory",
+      "owner_symbol": "::GX::frameworkMaintenanceModulesInventory",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The exact no-argument owner enumerates the current installed Module order and reads original Module operational class/state/flags, version and dependency records. It does not apply enablement, create a maintenance plan or change configuration. The already registered modules_inventory route calls this exact owner, preserving ordered records and converting only declared Boolean flags and dependency lists to typed data. Its fixed provider and no-argument schema admit no caller path, Session, token or callback; cross-Session administration remains a distinct owner contract.",
+      "source": {
+        "path": "core/tcl/framework_maintenance_api_v1.tcl",
+        "line": 143,
+        "sha256": "0793b9ab37b341af6f379c2f15e51fb896f9497fb71863e8eecfba79523d3eb4"
+      },
+      "body_sha256": "ddbef39d95f7a6e89228796bc4ea278ecf5cba7b88b93c4501b902cc5d54179e",
+      "guarded_public_alternative": {
+        "api_id": "FRAMEWORK_MAINTENANCE_API_v1",
+        "api_version": 1,
+        "provider_id": "framework_maintenance",
+        "operation": "modules_inventory",
+        "binding_source": {
+          "path": "core/script_bindings/installed_metadata.py",
+          "line": 20,
+          "sha256": "ac133c9725f8ab9db813372c54bc3425a3a2cb5b9cd25d1ddd72e2f39a2c7ff8"
+        },
+        "full_raw_equivalence": false
+      },
+      "runtime_evidence": [
+        {
+          "path": "evidence/maintenance_metadata2/baseline01_octave03/RESULT.json",
+          "sha256": "ce9d5dd0235b29996af0be3150dec66d5146519ac50df5a151b2eb9a44730052",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        },
+        {
+          "path": "evidence/maintenance_metadata2/repaired01_octave04/RESULT.json",
+          "sha256": "4809e264eae23f5e54bc12ec1df130f313e03fe911348c1ebf07a7db3815a1ff",
+          "reference_purpose": "EXTERNAL_AUTHOR_RUNTIME_EVIDENCE_NOT_PRODUCT_SOURCE"
+        }
+      ],
+      "qualification": "Author actual immutable MAIN4de7 source: Python11/Octave9 repaired metadata checks, original owner result equality, strict host-action/noarg refusals and unchanged private configuration. Original Tcl code unchanged; independent review pending."
+    }
+  ]
+}

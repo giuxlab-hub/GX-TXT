@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_components_v1.script_bridge_policy.json
 # Reusable Numeric model cards; this viewer owns only controls and input bindings.
 # SPDX-License-Identifier: GPL-3.0-or-later
 proc ::GX::DatasetCurveFit::componentCatalog {} {

@@ -1,0 +1,25 @@
+{
+  "author_tcl": false,
+  "binary_sha256": "a06e5e20b5970ba95ac4cadde440cbed8f3448da9d59ed0e6a9e45013dae03e6",
+  "design_sha256": "a12566eca5a870125f8365ad502aabefcf22b8274de4985200cac19011966f46",
+  "manual_assets": {},
+  "manual_sha256": "a2ed0bbaf73a03cb7d1fa542f1d7750de7dc0468ea0e01d4825123741d421cda",
+  "module_id": "viewer.heatsink_workbench",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "project_digest_sha256": "6814b9b20484b86d994c0232b2f349734cbf4b1cd532aefd65b26a841de4479e",
+  "promotion": "official Plugin Manager only",
+  "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
+  "schema": "gxtxt.restricted_viewer_candidate.v1",
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+  "source_manifest": [
+    {
+      "bytes": 1112,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "654d93cdd7027b78a76f898378fb245cf33b4b9a8c061cf2746764e43bb9ea32"
+    }
+  ],
+  "source_sha256": "654d93cdd7027b78a76f898378fb245cf33b4b9a8c061cf2746764e43bb9ea32",
+  "source_tree_sha256": "993f5bc2ed4e78d8e95b462aeff70d969d79bb13df0437ea55a0bd0e26682460",
+  "version": "1.0.2"
+}

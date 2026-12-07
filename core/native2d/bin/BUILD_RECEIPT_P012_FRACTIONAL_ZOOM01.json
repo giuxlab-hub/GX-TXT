@@ -1,0 +1,17 @@
+{
+  "base_commit": "948dd3fb896232d950d3529157b975c2e07e47f3",
+  "old_native_sha256": "a21aaba7bfa8b6224977fc60d191fd92155403f97627156fd1dece604f565653",
+  "new_native_sha256": "1d3b6f7370f2f944e414708aff8faf13b519d4d065335c6627b0e0cf6e8636dd",
+  "source": "core/native2d/gx2d_surface.cpp",
+  "source_sha256": "24e404b5a0b5be47e0d523955bf5a711a610cf5de3b7fbfe31e8a57ffef81972",
+  "math_identity_owner_sha256": "49399383dc302260d6298482df4fea5c4dd93a4238739d3934508123901c9883",
+  "build_options": [
+    "-DCMAKE_BUILD_TYPE=Release",
+    "-DBUILD_TESTING=OFF",
+    "-DGXTXT_CAIRO_INCLUDE=/srv/gxtxt/agents/scratch/DEV112-P012-MAIN/development/native_dependencies01/prefix/usr/include/cairo"
+  ],
+  "cmake_target": "gx2dtcl",
+  "export_count": 411,
+  "export_name_sha256": "19c6e25b954b0f18df6ccf89704d905f5144ce1ffa3aea9271b333518fea9f4a",
+  "build_log_sha256": "cdfebab77380baac7970832565b4d47c9636e7cb64703bb2f561e9d8fa7884fe"
+}

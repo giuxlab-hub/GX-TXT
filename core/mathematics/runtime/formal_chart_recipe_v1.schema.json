@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:formal-chart-recipe:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["regime", "family"],
+  "properties": {
+    "regime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "value_id"],
+      "properties": {
+        "kind": {"const": "enum_member"},
+        "value_id": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"}
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["quantity", "unit", "value"],
+      "properties": {
+        "quantity": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"},
+        "unit": {"type": "string", "minLength": 1, "maxLength": 32},
+        "value": {"type": "integer", "minimum": -9007199254740991, "maximum": 9007199254740991}
+      }
+    }
+  }
+}

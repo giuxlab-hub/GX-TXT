@@ -26,8 +26,27 @@ function P=gxtxt_publication_v2_open(session,module_id,dataset_id,contract,optio
    end_unwind_protect
   endif
   args=[args,{metadata_path,'resources_v2'}];
+  guarded=isfield(options,'expected_source_revisions');
+  if(guarded)
+   pins=options.expected_source_revisions;
+   if(!iscell(pins)||columns(pins)!=2||rows(pins)!=numel(source_dataset_ids)||isempty(source_dataset_ids))
+    error('GXTXT:Publication','Expected one source revision for each declared source Dataset');
+   endif
+   records=cell(rows(pins),1);
+   for j=1:rows(pins)
+    if(!strcmp(pins{j,1},source_dataset_ids{j})||!ischar(pins{j,2})||isempty(pins{j,2}))
+     error('GXTXT:Publication','Expected source revision does not match its declared Dataset');
+    endif
+    records{j}=sprintf('%s\t%s\n',gxtxt_publication_v2_encode(source_dataset_ids{j}),gxtxt_publication_v2_encode(pins{j,2}));
+   endfor
+   args{end+1}='source_revisions_v1';
+  endif
   [in,out,pid]=popen2('tclsh',args);
   try
+   if(guarded)
+    for j=1:numel(records),fputs(in,records{j});endfor
+    fflush(in);
+   endif
    parts=gxtxt_table_stream_v3_parts(gxtxt_publication_v2_readline(out,pid));if(strcmp(parts{1},'ERROR')),error('GXTXT:Publication','%s',gxtxt_table_stream_v3_decode(parts{2}));endif
    if(numel(parts)!=6||!strcmp(parts{1},'READY')),error('GXTXT:Publication','Invalid bridge response');endif
   catch err

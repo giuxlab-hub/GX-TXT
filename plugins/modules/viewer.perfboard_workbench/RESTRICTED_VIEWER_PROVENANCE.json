@@ -1,0 +1,25 @@
+{
+  "author_tcl": false,
+  "binary_sha256": "f9d68f6de84dd258816beac487dad7e36cdf89ceae5da407dd30fca49a9cc983",
+  "design_sha256": "871e716bd8b4681baeb932686156199a7e7eead14adfd77b79af5f9c024e5a17",
+  "manual_assets": {},
+  "manual_sha256": "cfdeea01895ac77c7c3b41895f64961254a59f544e0a42d3569ad7c2a94d7fd8",
+  "module_id": "viewer.perfboard_workbench",
+  "policy_sha256": "7c67137c0744eeae58023cd6e30e514ff0c20bb30159ed52a23f8fabf84cd7d2",
+  "project_digest_sha256": "56b736d5ade946fe80a25ca1aa847c5ca901088f4db9d69c45f4271f21e88bfd",
+  "promotion": "official Plugin Manager only",
+  "runtime": "VIEWER_DEVELOPMENT_API_v1 separate process",
+  "schema": "gxtxt.restricted_viewer_candidate.v1",
+  "sdk_sha256": "d942423e3ef11bd7176051ec4fe82f09a661425b67ccb9ce15539fe38615a8de",
+  "source_manifest": [
+    {
+      "bytes": 2648,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "1803122aefc18ce0e2b18dba88761c27695705b1125046701b328902d2967ce9"
+    }
+  ],
+  "source_sha256": "1803122aefc18ce0e2b18dba88761c27695705b1125046701b328902d2967ce9",
+  "source_tree_sha256": "ec1aecb7ec288a53c81bdb4354cd6caa859d7bf9967b048674355f7460eea397",
+  "version": "1.0.29"
+}

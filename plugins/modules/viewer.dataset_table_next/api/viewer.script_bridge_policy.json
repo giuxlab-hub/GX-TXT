@@ -1,0 +1,127 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_table_next/api/viewer.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_table_next",
+      "provider_version": "1.0.2",
+      "operation": "dispatch",
+      "decision": "HOST_ONLY",
+      "reason": "This exact provider facade passes a host-resolved scene open_context into the installed Viewer window owner. Every classified facade body was checked for its literal call to the same existing shared owner. InstalledBindings reads the installed design and exposes host callback command prefixes; InstalledOpen verifies the normal Plugin Manager package and native binary then creates a Tk toplevel via _viewerDevelopmentOpenWindow. These host lifecycle/callback contracts are not portable worker data grants; general scientific Script Bridge eligibility remains separate.",
+      "owner_symbol": "::GX::Restricted_viewer_dataset_table_next::dispatch",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_table_next/api/viewer.tcl",
+        "line": 7,
+        "sha256": "6aefcb5200e1901b973474bb992c629673a0a80ebca1bcb0a6b142122a28c976"
+      },
+      "body_sha256": "1cdd385d7c96e9df0ccaa25143d57386e7ea5df99a9008544c715e28b3dbba67",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_table_next",
+      "provider_version": "1.0.2",
+      "operation": "handlers",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "This exact zero-argument installed facade delegates to the original viewerDevelopmentInstalledBindings with its literal module/provider and source-derived root. The owner reads and validates that installed design and returns every action with the scalar command text ::GX::viewerDevelopmentInvoke; it does not execute that text. The additive existing CORE handler_values operation admits only the normally registered module/provider, derives its original descriptor root, calls that same fixed owner and returns the complete action-to-field dictionary as exact Tcl UTF8 scalar text. The old handlers/providers operations and presence results are unchanged. The returned names/text acquire no command invocation, callback, window/controller/native-worker lifetime, arbitrary path, method dispatch or scientific authority. Required installed metadata activation and existing domain validators remain original owner behavior.",
+      "owner_symbol": "::GX::Restricted_viewer_dataset_table_next::handlers",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_table_next/api/viewer.tcl",
+        "line": 6,
+        "sha256": "6aefcb5200e1901b973474bb992c629673a0a80ebca1bcb0a6b142122a28c976"
+      },
+      "body_sha256": "3925feee49f7268d220e49e00588f9457ceb2dffe33995a32bb4d95fd7176bac",
+      "guarded_public_alternative": {
+        "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "restricted_viewer_metadata",
+        "operation": "handler_values",
+        "arguments_identity": {
+          "module_id": "viewer.dataset_table_next",
+          "provider_id": "dataset_table"
+        },
+        "source": {
+          "path": "core/script_bindings/restricted_viewer_metadata.py",
+          "line": 63,
+          "sha256": "e2cea0af96d5b0e311c6c3920ad7d0cb907780a7565c5f337c9cfe66a4f29209"
+        }
+      },
+      "source_review": "Original Tcl facade/shared owner/provider bodies and installed design source remain byte-identical at immutable d7afa. Removing only new registration/helper/exact-operation branch recovers the entire old Python module AST and every old descriptor initializer. Current design validator admits lowercase ASCII identifier action keys; exact actual21 key spelling/order and every scalar field were compared in both languages without key normalization.",
+      "runtime_qualification": "Author actual public Python+Octave full21 original-facade and cold-Host equality with explicit private nonexecution trace; controller semantic/Cap/library97/C-W06 decision remains independent. No invocation or unrestricted future/full-host-context grant.",
+      "raw_contract_equivalence": "COMPLETE_RETURN_VALUE_AT_NORMAL_REGISTERED_FIXED_OWNER; not arbitrary mutated host root/context, future owner field types or future action-key domains",
+      "prior_presence_projection": {
+        "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "restricted_viewer_metadata",
+        "operation": "handlers",
+        "arguments_identity": {
+          "module_id": "viewer.dataset_table_next",
+          "provider_id": "dataset_table"
+        },
+        "source": {
+          "path": "core/script_bindings/restricted_viewer_metadata.py",
+          "line": 42,
+          "sha256": "e2cea0af96d5b0e311c6c3920ad7d0cb907780a7565c5f337c9cfe66a4f29209"
+        },
+        "result_scope": "Unchanged old presence-only projection; not the full raw return value."
+      },
+      "raw_any_context_equivalence": false,
+      "runtime_evidence": {
+        "baseline": "safe/handler_values21/baseline02/RESULT.json",
+        "baseline_sha256": "8e822a264055b580bb0da8c5a84f61dcae29c8028b0e33de6da459f7946a5a79",
+        "baseline_source_scope": "HISTORICAL pre-change original binding atd7afa; no source/receipt rehash to current implementation",
+        "repaired": "safe/handler_values21/repaired01/RESULT.json",
+        "repaired_sha256": "b07a253203a7b5f4096fbd0837db07de3e603a7203f72395976e05c60370d1c4",
+        "guard_arming_control": "safe/handler_values21/guard_control01/RESULT.json",
+        "guard_arming_control_sha256": "62c7ad49554f1ec34975527558a139a632bfd5fb927e89952d1eb2a945089fab",
+        "scope": "All21 actual installed zero-arg original facades paired with public Python+Octave fixed-pair calls, exact dictionary/action/field order and scalar command text; cold equality, old projection/provider regression, invalid arguments/unknown and non-restricted/foreign provider refusals; all four measured invocation counters remain zero. Separate bounded positive arming enters original command, is trace-denied atcounter1, resets0 and leaves metadata counter0/body unchanged."
+      }
+    },
+    {
+      "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_table_next",
+      "provider_version": "1.0.2",
+      "operation": "texOpen",
+      "decision": "HOST_ONLY",
+      "reason": "This exact provider facade passes a canonical TeX Document context into the installed Viewer window owner. Every classified facade body was checked for its literal call to the same existing shared owner. InstalledBindings reads the installed design and exposes host callback command prefixes; InstalledOpen verifies the normal Plugin Manager package and native binary then creates a Tk toplevel via _viewerDevelopmentOpenWindow. These host lifecycle/callback contracts are not portable worker data grants; general scientific Script Bridge eligibility remains separate.",
+      "owner_symbol": "::GX::Restricted_viewer_dataset_table_next::texOpen",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_table_next/api/viewer.tcl",
+        "line": 9,
+        "sha256": "6aefcb5200e1901b973474bb992c629673a0a80ebca1bcb0a6b142122a28c976"
+      },
+      "body_sha256": "a8973c08fb5a4a04f4c0e77e048d1360fb44c2b9b2b88b9acddcef0de9512cce",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "RESTRICTED_VIEWER_CLIENT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_table_next",
+      "provider_version": "1.0.2",
+      "operation": "workspaceOpen",
+      "decision": "HOST_ONLY",
+      "reason": "This exact provider facade passes its host Workspace-open context into the installed Viewer window owner. Every classified facade body was checked for its literal call to the same existing shared owner. InstalledBindings reads the installed design and exposes host callback command prefixes; InstalledOpen verifies the normal Plugin Manager package and native binary then creates a Tk toplevel via _viewerDevelopmentOpenWindow. These host lifecycle/callback contracts are not portable worker data grants; general scientific Script Bridge eligibility remains separate.",
+      "owner_symbol": "::GX::Restricted_viewer_dataset_table_next::workspaceOpen",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_table_next/api/viewer.tcl",
+        "line": 8,
+        "sha256": "6aefcb5200e1901b973474bb992c629673a0a80ebca1bcb0a6b142122a28c976"
+      },
+      "body_sha256": "fefe6873e539a1be849749bb9ab029a11d8a5c0007ea89a4050ff4c61f108c73",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

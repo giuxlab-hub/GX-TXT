@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: curve_source_api_v1.script_bridge_policy.json; existing owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Backend-neutral Dataset curve identity, exact access and bounded display.
 namespace eval ::GX::CurveSource {variable serial 0;variable records;array set records {}}
@@ -33,11 +34,54 @@ proc ::GX::curveSourceValidateSnapshot {session descriptor} {
 }
 proc ::GX::_curveSourceBatchContext {session id {metadata @read}} {
     if {$metadata eq "@read"} {set metadata [datasetMetadataRead $session $id]}
-    return [dict create session_origin [sessionOriginRead $session] continuity_policy [datasetPublicationV2DictDefault $metadata curve_source.continuity_policy {}] continuity_variable_id [datasetPublicationV2DictDefault $metadata curve_source.continuity_variable_id {}]]
+    set lock [_datasetLockRead $session $id]
+    set origin [expr {$lock eq {} ? [sessionOriginRead $session] : [dict get $lock session_origin]}]
+    return [dict create session_origin $origin continuity_policy [datasetPublicationV2DictDefault $metadata curve_source.continuity_policy {}] continuity_variable_id [datasetPublicationV2DictDefault $metadata curve_source.continuity_variable_id {}]]
 }
-proc ::GX::_curveSourceIdentity {session dataset} {
-    set scientific {}
+proc ::GX::_curveSourceEffectiveVariables {dataset {variableIds {}}} {
+    set requested {}
+    foreach id $variableIds {dict set requested $id 1}
+    set infer [llength [info commands ::GX::semanticRegistryInfer]]
+    set effective {}
+    set index 0
     foreach variable [datasetVariableSchemaV3 $dataset] {
+        incr index
+        if {$requested ne {} && ![dict exists $requested [dict get $variable variable_id]]} continue
+        if {$infer} {set variable [dict merge $variable [_datasetSchemaSemanticFields $dataset $index]]}
+        lappend effective $variable
+    }
+    return $effective
+}
+
+# Table Stream continues to own the handle, storage types, row projection and
+# scientific data. Only Curve-owned streams receive the effective role fields.
+proc ::GX::_curveSourceOpenDatasetStream {session dataset variableIds chunkRows options} {
+    set stream [tableStreamOpenDataset $session $dataset $variableIds $chunkRows $options]
+    try {
+        set roles {}
+        foreach variable [_curveSourceEffectiveVariables $dataset $variableIds] {
+            dict set roles [dict get $variable variable_id] $variable
+        }
+        _tableStreamApplySemanticFields $stream $roles
+    } on error {message errorOptions} {
+        tableStreamClose $stream
+        return -options $errorOptions $message
+    }
+    return $stream
+}
+
+proc ::GX::_curveSourceSelectedVariables {dataset x y} {
+    set selected {}
+    foreach variable [_curveSourceEffectiveVariables $dataset [list $x $y]] {
+        dict set selected [dict get $variable variable_id] $variable
+    }
+    return [list [dict get $selected $x] [dict get $selected $y]]
+}
+
+proc ::GX::_curveSourceIdentity {session dataset} {
+    if {[set lock [_datasetLockRead $session $dataset]] ne {}} {return [dict get $lock curve_identity]}
+    set scientific {}
+    foreach variable [_curveSourceEffectiveVariables $dataset] {
         set variable [dict remove $variable display_label description semantic_reason]
         set canonical {}
         foreach key [lsort [dict keys $variable]] {lappend canonical $key [dict get $variable $key]}
@@ -55,7 +99,11 @@ proc ::GX::_curveSourceRequire {token} {
     }
     return $record
 }
-proc ::GX::curveSourceOpen {session request {progress {}}} {
+# Native synchronous hosts may request immediate bounded display preparation.
+# The same admitted preflight stream is consumed before returning the token;
+# ordinary, unknown-size, transformed and cooperative sources keep their path.
+proc ::GX::curveSourceOpen {session request {progress {}} {reuseDisplayStream 0}} {
+    if {![string is boolean -strict $reuseDisplayStream]} {error {Invalid Curve Source display preparation preference}}
     variable ::GX::CurveSource::serial;variable ::GX::CurveSource::records
     set session [file normalize $session]
     set ::GX::currentSession $session;loadDatasetRegistry $session
@@ -115,10 +163,11 @@ proc ::GX::curveSourceOpen {session request {progress {}}} {
         set variables [list [dict get $request x_variable_id] [dict get $request y_variable_id]]
         if {[lindex $variables 0] eq [lindex $variables 1]} {error "Curve Source X/Y Variable IDs must be distinct"}
         set openChunkRows [expr {$progress eq {}?65536:4096}]
-        if {$view eq ""} {set stream [tableStreamOpenDataset $session $dataset $variables $openChunkRows [dict merge $options [dict create numeric_transport auto]]]} else {set stream [datasetTransformOpenViewStream $view $variables $openChunkRows $options]}
+        if {$view eq ""} {set stream [_curveSourceOpenDatasetStream $session $dataset $variables $openChunkRows [dict merge $options [dict create numeric_transport auto]]]} else {set stream [datasetTransformOpenViewStream $view $variables $openChunkRows $options]}
         set metadata [tableStreamMetadata $stream]
         foreach spec [dict get $metadata variables] {if {[dict get $spec dtype] eq "string"} {error "Curve Source X/Y variables must be numeric"}}
         set total [dict get $metadata row_count]
+        set knownTotal $total
         if {$total<0} {
             # Unknown provider counts need one bounded counting pass. Numeric
             # values never accumulate in Tcl; the display pass opens afresh.
@@ -135,11 +184,25 @@ proc ::GX::curveSourceOpen {session request {progress {}}} {
         if {$count<0} {set count [expr {$total-$start}]}
         if {$count<1} {error "Curve Source range needs at least one row"}
         dict set request count $count
-        tableStreamClose $stream;set stream ""
+        set reuse [expr {$reuseDisplayStream && $progress eq {} && $view eq {} && $knownTotal>=0 &&
+            $count>1}]
+        if {!$reuse} {tableStreamClose $stream;set stream ""}
         set sourceId "curve-source:[datasetStorageSha256Text $session [list $identities [dict remove $request display_budget]]]"
         set token "curve-source#[pid]-[incr serial]"
         set records($token) [dict create session $session session_token [interactiveDocumentSessionToken] request $request identities $identities source_id $sourceId view $view manifest $manifest lineage_variable $lineage metadata $metadata row_count $count streams {} display {}]
-        set view "";return $token
+        set view ""
+        if {$reuse} {
+            dict lappend records($token) streams $stream
+            set initialStream $stream
+            set stream ""
+            try {
+                _curveSourceDisplay $token $initialStream
+            } on error {message options} {
+                catch {curveSourceClose $token}
+                return -options $options $message
+            }
+        }
+        return $token
     } finally {
         if {$stream ne ""} {tableStreamClose $stream}
         if {$view ne ""} {datasetTransformCloseView $view}
@@ -150,7 +213,10 @@ proc ::GX::curveSourceDescribe {token} {
     set kind [expr {[dict get $record view] eq "" ? "dataset" : "transform_view"}]
     set identityKind [expr {$kind eq "dataset"||[dict get $record lineage_variable] ne "" ? "dataset_row" : "transform_view_row"}]
     set variables [dict get [dict get $record metadata] variables]
-    if {$kind eq "dataset"} {set variables [list [datasetVariableV3ById [dict get $request dataset_id] [dict get $request x_variable_id]] [datasetVariableV3ById [dict get $request dataset_id] [dict get $request y_variable_id]]]}
+    if {$kind eq "dataset"} {
+        set variables [_curveSourceSelectedVariables [dict get $request dataset_id] \
+            [dict get $request x_variable_id] [dict get $request y_variable_id]]
+    }
     return [dict create api_id CURVE_SOURCE_API_v1 api_version 1 source_id [dict get $record source_id] source_kind $kind row_identity_kind $identityKind request $request row_count [dict get $record row_count] variables $variables source_identities [dict get $record identities] display_budget [dict get $request display_budget] display_is_scientific_data 0]
 }
 proc ::GX::curveSourceOpenStream {token {variableIds {}} {chunkRows 65536} {options {}}} {
@@ -168,7 +234,7 @@ proc ::GX::curveSourceOpenStream {token {variableIds {}} {chunkRows 65536} {opti
     if {$variableIds eq {}} {set variableIds [list [dict get $request x_variable_id] [dict get $request y_variable_id]]}
     if {[dict get $record view] eq ""} {
         dict set range numeric_transport [datasetPublicationV2DictDefault $options numeric_transport auto]
-        set stream [tableStreamOpenDataset [dict get $record session] [dict get $request dataset_id] $variableIds $chunkRows $range]
+        set stream [_curveSourceOpenDatasetStream [dict get $record session] [dict get $request dataset_id] $variableIds $chunkRows $range]
     } else {set stream [datasetTransformOpenViewStream [dict get $record view] $variableIds $chunkRows $range]}
     dict lappend records($token) streams $stream;return $stream
 }
@@ -227,6 +293,11 @@ proc ::GX::_curveSourceNativeColumn {column} {
     return [dict create values [dict get $column values] dtype [dict get $column dtype]]
 }
 proc ::GX::curveSourceDisplay {token} {
+    return [_curveSourceDisplay $token]
+}
+# initialStream is only supplied by curveSourceOpen's immediate host path.
+# It is already owned by this token and closes in the ordinary display path.
+proc ::GX::_curveSourceDisplay {token {initialStream {}}} {
     variable ::GX::CurveSource::records
     set record [_curveSourceRequire $token]
     if {[dict get $record display] ne {}} {return [dict get $record display]}
@@ -250,12 +321,12 @@ proc ::GX::curveSourceDisplay {token} {
         } finally {curveSourceCloseStream $token $stream}
     }
     native2DEnsure
-    set request [dict get $record request];set scene [::GX::Native2D::core scene];set stream ""
+    set request [dict get $record request];set scene [::GX::Native2D::core scene];set stream $initialStream
     try {
         set ids [list [dict get $request x_variable_id] [dict get $request y_variable_id]]
         set lineage [dict get $record lineage_variable]
         if {$lineage ne ""} {lappend ids $lineage}
-        set stream [curveSourceOpenStream $token $ids]
+        if {$stream eq ""} {set stream [curveSourceOpenStream $token $ids]}
         ::GX::Native2D::core sample_begin $scene [dict get $record row_count] [dict get $request display_budget] [dict get $request start]
         set position 0
         while {1} {
@@ -622,12 +693,13 @@ proc ::GX::curveSourceDisplayBatch {session request {options {}} {progress {}}} 
         if {[dict exists $nativeDiagnostics backend]} {dict set diagnostics native_provider $nativeDiagnostics}
         dict set diagnostics canonical_streams 1
         set output {}
+        if {[llength $nativeSeries]} {set selectedVariables [_curveSourceSelectedVariables $id $x $y]}
         foreach item $nativeSeries {
             set selectedFilters $filters
             foreach vid $groupIds value [dict get $item group_key] {lappend selectedFilters [dict create filter_variable_id $vid predicate exact_equal value $value]}
             set selectedRequest [dict replace $request filters $selectedFilters count [dict get $item row_count] display_budget [dict get $item display_budget]]
             set sourceId "curve-source:[datasetStorageSha256Text $session [list [list $identity] [dict remove $selectedRequest display_budget] $batchContext]]"
-            set descriptor [dict create api_id CURVE_SOURCE_API_v1 api_version 1 source_id $sourceId source_kind dataset_batch row_identity_kind dataset_row batch_context $batchContext request $selectedRequest row_count [dict get $item row_count] variables [list [datasetVariableV3ById $id $x] [datasetVariableV3ById $id $y]] source_identities [list $identity] display_budget [dict get $item display_budget] display_is_scientific_data 0]
+            set descriptor [dict create api_id CURVE_SOURCE_API_v1 api_version 1 source_id $sourceId source_kind dataset_batch row_identity_kind dataset_row batch_context $batchContext request $selectedRequest row_count [dict get $item row_count] variables $selectedVariables source_identities [list $identity] display_budget [dict get $item display_budget] display_is_scientific_data 0]
             set display [dict merge [dict remove $item group_key display_budget] [dict create source_id $sourceId reduced [expr {[dict get $item display_rows]<[dict get $item finite_rows]}] display_is_scientific_data 0 diagnostics $diagnostics]]
             if {$policy ne {}} {dict set display continuity_policy $policy}
             lappend output [dict create group_key [dict get $item group_key] filters $selectedFilters source_descriptor $descriptor display $display]

@@ -1,0 +1,28 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "documentation_only": true,
+  "owner_source": "core/tcl/scientific_recipe_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "scientific_recipe",
+      "operation": "rebase",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificRecipeRebase",
+      "owner_signature": "record current context",
+      "source": {
+        "path": "core/tcl/scientific_recipe_api_v1.tcl",
+        "sha256": "4df7d41ac89736d7df3117a323a8f56ecd1926024106a193feb47c8418e774dd"
+      },
+      "raw_contract_scope": "Original whole supplied values, weak predicates/context checks, defaults and complete native result; original owner callback registration/activation where required. No stronger validator or new owner.",
+      "typed_projection_scope": "Whole opaque TclValue or existing normal public typed arguments. Rebase retains encoded String path and adds raw record path; no live Document or callback is fabricated.",
+      "guarded_public_alternative": {
+        "binding_source": "core/script_bindings/public_core_services.py",
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Whole Tcl values within shared transport resources; no recovered high-level type claim."
+      },
+      "documentation_ref": "docs/api/P006_SUPPLIED_VALUE_BINDINGS.md"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "ELECTROMAGNETICS_STUDIO_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.electromagnetics",
+      "operation": "open",
+      "provider_version": "0.2.1",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the actual electromagnetic Studio window, loads its selected Workspace model and reconnects its live job/controls. The window/state/token and callback lifetimes must remain with that GUI host.",
+      "owner_symbol": "::GX::ElectromagneticsStudio::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+        "line": 77,
+        "end_line": 83,
+        "sha256": "7a4301b8c558ae81c8d8d9b566dd901e6f1407f1cb26aa66db031ab87daf39dc",
+        "body_sha256": "868c6eaea112b63dcbdc987e352b37597399239d7839cd3b55a05df5d7f693ee"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+          "line": 35,
+          "end_line": 39,
+          "sha256": "7a4301b8c558ae81c8d8d9b566dd901e6f1407f1cb26aa66db031ab87daf39dc",
+          "body_sha256": "306a7c9361f1aaed6d84090bd945f2d570bf815017d1f29946d8be9188823a7c",
+          "symbol": "::GX::ElectromagneticsStudio::_collect"
+        },
+        {
+          "path": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+          "line": 264,
+          "end_line": 391,
+          "sha256": "7a4301b8c558ae81c8d8d9b566dd901e6f1407f1cb26aa66db031ab87daf39dc",
+          "body_sha256": "eca5db5c71264ee8280bf3d6cfc90e92f3cba3182a3d8c96c009424ff971ccaa",
+          "symbol": "::GX::ElectromagneticsStudio::_make"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "ELECTROMAGNETICS_STUDIO_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.electromagnetics",
+      "operation": "viewerDispatch",
+      "provider_version": "0.2.1",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host Viewer open/rerender actions into the electromagnetic Studio window owner. It uses the current desktop form and Session lifetime rather than an inert electromagnetic model calculation.",
+      "owner_symbol": "::GX::ElectromagneticsStudio::viewerDispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+        "line": 392,
+        "end_line": 398,
+        "sha256": "7a4301b8c558ae81c8d8d9b566dd901e6f1407f1cb26aa66db031ab87daf39dc",
+        "body_sha256": "75e27016adaa97b1562fcc52eb990c1df8af535a9be5f68f86c8e04abf5399a9"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.electromagnetics/api/electromagnetics_studio_api_v1.tcl",
+          "line": 77,
+          "end_line": 83,
+          "sha256": "7a4301b8c558ae81c8d8d9b566dd901e6f1407f1cb26aa66db031ab87daf39dc",
+          "body_sha256": "868c6eaea112b63dcbdc987e352b37597399239d7839cd3b55a05df5d7f693ee",
+          "symbol": "::GX::ElectromagneticsStudio::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

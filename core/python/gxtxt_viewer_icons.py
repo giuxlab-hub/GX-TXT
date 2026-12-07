@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Bounded project-owned icon admission for the existing Viewer design owner."""
+from io import BytesIO
 import base64, hashlib, json, os, re, resource, struct, subprocess, sys, zlib
 from pathlib import Path
 import xml.etree.ElementTree as ET
@@ -127,7 +128,10 @@ def raster(source,fmt,size=None,tool='/usr/bin/magick'):
                 for key in defaults:node.attrib.pop(key,None)
         explicit_paint(root,{'stroke-opacity':'1'})
         source=ET.tostring(root,encoding='utf-8')
-    command=[tool,'-limit','memory','32MiB','-limit','map','32MiB','-background','none',fmt+':-']
+    # Select the decoder this safe-subset paint normalization targets. SVG's
+    # automatic delegate selection may require an unbundled rsvg-convert.
+    decoder='msvg' if fmt=='svg' else fmt
+    command=[tool,'-limit','memory','32MiB','-limit','map','32MiB','-background','none',decoder+':-']
     if size is not None:
         if type(size)is not int or not 8<=size<=192:raise ValueError('Icon display size exceeds supported DPI bound')
         command+=['-resize',str(size)+'x'+str(size)]
@@ -192,6 +196,43 @@ def stock_batch(identifiers, sizes, tool):
         result[identifier]={'asset':asset,'photos':photos}
     return result
 
+def catalog_photos(size, tool):
+    # The catalog has already resolved its bundled assets. Pass bounded PNG
+    # bytes, so this display-only helper cannot open paths from its input.
+    count_limit = 64
+    encoded_limit = 4*((LIMIT+2)//3)
+    input_limit = count_limit*(encoded_limit+1)
+    raw = sys.stdin.read(input_limit+1)
+    if len(raw)>input_limit or not 8<=size<=192:
+        raise ValueError('Catalog thumbnail batch exceeds its display bounds')
+    items = raw.splitlines()
+    if not 1<=len(items)<=count_limit or any(len(item)>encoded_limit for item in items):
+        raise ValueError('Invalid catalog thumbnail batch')
+    try:
+        from PIL import Image, ImageOps
+    except ImportError:
+        Image = None
+    photos = {}
+    for index, item in enumerate(items):
+        try:
+            pixels = base64.b64decode(item, validate=True)
+            png(pixels)
+            if Image is None:
+                resized = raster(pixels, 'png', size, tool)
+            else:
+                with Image.open(BytesIO(pixels), formats=['PNG']) as source:
+                    rgba = source.convert('RGBA')
+                    thumb = ImageOps.contain(rgba, (size, size), Image.Resampling.LANCZOS)
+                    target = BytesIO()
+                    thumb.save(target, format='PNG')
+                    resized = target.getvalue()
+                png(resized)
+            photos[str(index)] = base64.b64encode(resized).decode('ascii')
+        except (ValueError, OSError, subprocess.TimeoutExpired):
+            # Leave individual failures to the original single-icon path.
+            continue
+    return photos
+
 if __name__=='__main__':
     try:
         if sys.argv[1]=='catalog':
@@ -206,6 +247,9 @@ if __name__=='__main__':
             if len(sys.argv)!=6:raise ValueError('Inline SVG requires title, category, license and managed raster tool')
             data=sys.stdin.buffer.read(LIMIT+1)
             result=admit_bytes(data,'svg',sys.argv[2],sys.argv[3],sys.argv[4],sys.argv[5])
+        elif sys.argv[1]=='photo_png_batch':
+            if len(sys.argv)!=4:raise ValueError('PNG batch requires size and managed raster tool')
+            result = catalog_photos(int(sys.argv[2]), sys.argv[3])
         elif sys.argv[1]=='photo_png':
             # Distributed catalog resources already have their provider/package
             # provenance. Reuse the same decoder/resizer without reimporting
@@ -213,7 +257,13 @@ if __name__=='__main__':
             if len(sys.argv)!=4:raise ValueError('PNG display requires size and managed raster tool')
             raw=sys.stdin.read(4*((LIMIT+2)//3)+2).strip()
             pixels=base64.b64decode(raw,validate=True);png(pixels)
-            result={'png':base64.b64encode(raster(pixels,'png',int(sys.argv[2]),sys.argv[3])).decode()}
+            try:
+                resized = raster(pixels, 'png', int(sys.argv[2]), sys.argv[3])
+            except subprocess.TimeoutExpired:
+                print(tcl_result({'ok':False,'code':'catalog_icon_resize_timeout',
+                                  'error':'Catalog thumbnail resize exceeded its deadline'}))
+                sys.exit(0)
+            result = {'png':base64.b64encode(resized).decode()}
         elif sys.argv[1] in {'validate','photo'}:
             raw=sys.stdin.read(1048577)
             if len(raw)>1048576:raise ValueError('Icon resource exceeds bound')

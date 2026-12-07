@@ -1,55 +1,21 @@
-# GX-TXT scientific workspace
+# GX-TXT DEV112-P012
 
-The distribution identity is in `VERSION.txt`. Acceptance evidence, current limits and release handoffs are under `docs/reports/`.
+GX-TXT organizes scientific work in Projects and Sessions. Within a Session, import the original measurements, describe each Variable, inspect the Dataset and publish a result through its scientific owner. Save the Workspace to resume editing. Publish a Dataset to reuse a table or Function in another analysis, or publish a Graph to retain the chosen presentation.
 
-GX-TXT organizes Projects, Experiments and Sessions around canonical scientific Datasets, explicit analysis recipes, native graphical views and persistent Workspaces.
+## Working with mathematical Functions
 
-**Official software page and guides:** [Italiano — GX-TXT on Giux-Lab](https://giux-lab.it/software/gx-txt/) · [English — GX-TXT documentation](https://giux-lab.it/en/programs/gx-txt/).
-**Documentation collections:** [Main window](https://giux-lab.it/en/programs/gx-txt/main-window/), [Analysis modules](https://giux-lab.it/en/programs/gx-txt/analysis-modules/), [Viewers](https://giux-lab.it/en/programs/gx-txt/viewers/), [Python and GNU Octave](https://giux-lab.it/en/programs/gx-txt/scripting-octave-python/), [Viewer development](https://giux-lab.it/en/programs/gx-txt/viewer-development/), [Topic guides](https://giux-lab.it/en/programs/gx-txt/topic-guides/).
+A Function Dataset can store a formula, its parameters, units, domain and provenance without storing a table of samples. Open the Dataset in **Mathematics Explorer** to inspect its definition. In **Algebra**, choose the operands and an operation offered by their provider. **Apply** produces a calculation result. **Copy whole formula LaTeX** copies the selected formula with its qualifications. **Publish result…** saves it as a new Function Dataset.
 
-Start the Debian desktop application from this directory:
+For a first calculation, open the illustrated **Inspect a stored mathematical function** chapter in Mathematics Explorer Help. Its Python and GNU Octave examples use two saved polynomials. Adding them gives `4x + 2` on the closed interval [−1, 2]. Evaluating the published Function at −1, 0 and 2 gives −2, 2 and 10. The starter is `examples/mathematics_algebra/create_operands.py` in the extracted framework.
 
-```sh
-wish gxtxt_pipeline.tcl
-```
+To publish a scientific Graph, the Help chapters **Fourier partial sums from a measured curve** and **Study a saved voltage surface** walk through a measured time series and a two-coordinate Function. The Fourier Graph links the original observations to their reconstruction. The voltage example publishes a sampled Dataset and a native 3D Graph that can be reopened from the Session tree.
 
-Use Acquisition to import source data, Dataset to inspect Variables and metadata, and the grouped Viewers catalog to open scientific tools. Configuration → Modules separates scientific services from optional Viewer presentation. Dataset Preview prepares standard native representations asynchronously and keeps disposable results under the Session's Preview Cache page. Explicit Render preserves chosen axes, filters, grouping and calibration; controls alone retain the previous successful frame.
+## Working with Datasets and plots
 
-Projects provide logical Project namespaces and per-Project Session groups,
-with hierarchical search, drag-and-drop and keyboard Cut/Paste. Organization keeps
-scientific Session directories and Dataset identity in place.
+In Scientific Worksheet, select a rectangular table and choose **Publish Dataset** from the Data menu or the grid context menu. **Publish Plot** opens the chart workflow. In the Dataset Browser, inspect the Variables tab to edit labels and physical units. Labels can contain spaces, punctuation and Unicode. Use the stable Variable ID for programmatic references. See the Dataset and Session guides in the extracted framework under `docs/help/`.
 
-The existing Print / PDF tab assembles a reviewed multi-page PDF from canonical
-tables, Graphs, original images/PDF/text and declared metadata representations.
-Its page canvas and thumbnails render that same PDF. CUPS discovery/options are
-asynchronous; Save PDF stays usable while a printer query is pending or fails.
-See the [Print Studio guide](docs/api/PRINT_DOCUMENT_API_v1.md).
+In Curve Viewer, changing the horizontal display unit from seconds to hours converts the retained viewport and tick spacing. A separately edited limit stays in the newly selected display unit. Save the Workspace to retain the view for further editing. Publish the Graph to retain the plotted range and unit label. The active-development **3D CAD Workbench** has its own modeling guide under `plugins/modules/viewer.scientific_3d_workbench/MANUAL.md`.
 
-Open **Viewers → Viewer Interface Builder** for its native Designer and Preview.
-Edit public CORE components, import a declared Viewer, compare real interfaces,
-record/replay finite GUI tests and generate installable Viewer packages while
-preserving independent handwritten handlers. See the
-[Builder manual](plugins/modules/viewer.interface_builder/MANUAL.md) and
-[design/laboratory API](docs/api/VIEWER_GUI_DESIGN_v1.md).
+## Package contents
 
-Builder compiles new or changed C++ source and retains its compiled artifact.
-Installable Viewers distribute that binary; installed startup and ordinary
-interface events execute it without a development compiler. Local tool selection
-takes effect before the next Canvas action. See the
-[development lifecycle](docs/api/VIEWER_DEVELOPMENT_API_v1.md).
-
-The scientific tools include the graphical
-[Circuit Workbench](plugins/modules/viewer.circuit_workbench/MANUAL.md),
-[3D CAD Workbench](plugins/modules/viewer.scientific_3d_workbench/MANUAL.md),
-and [Electromagnetics Studio](plugins/modules/viewer.electromagnetics_studio/MANUAL.md).
-Circuit and Electromagnetics appear under Simulation & Modeling. The CAD successor
-retains the original scientific document owner and the deprecated legacy Viewer.
-Electromagnetics supports linear static planar 2D electric and magnetic models
-using the managed Gmsh/GetDP providers. Its illustrated scientific guide and the
-CAD illustrated guide are separate downloads, outside the framework archive.
-
-Configuration → Execution registers authenticated compute nodes and chooses local, automatic or explicit-node execution. Remote scientific Jobs use the same public execution API and node-local Supervisor. Remote canonical Dataset handles support bounded typed consultation; a complete local import is explicit.
-
-Start with the [scientific workflow guide](docs/guides/SCIENTIFIC_STUDIO_WORKFLOWS.md), [Dataset Preview API](docs/api/DATASET_PREVIEW_API_v1.md), [Replicate manual](plugins/modules/viewer.replicate_curve_analysis/MANUAL.md), [Worksheet manual](plugins/modules/viewer.scientific_worksheet/MANUAL.md), and [compute-node operation](docs/api/SCIENTIFIC_EXECUTION_API_v1.md). Viewers expose rendered Help through their Help menu and F1.
-
-Public contracts are documented under `docs/api/`; CORE ownership is recorded in `docs/architecture/AUTHORITY_CATALOG.yaml`. Read `SCRIPT_CATALOG.md` before running validation or deployment scripts. Validation recipes require fresh isolated output directories and identify their own version scope and side effects. `VERSION.txt` identifies the installed distribution; release reports and exact acceptance limitations live under `docs/reports/`. Chronological distribution notes are preserved in `DISTRIBUTION_RELEASE_HISTORY.md` and `CHANGELOG.md`.
+The source archive and file inventory belong together. Open the copies of `API_CONTRACTS.md` and `CHANGELOG.md` at the root of the extracted framework to follow their source-relative links. The reversible source patch includes the exact accepted P011-bis preimages. Use the build identity, file checksums and accompanying independent acceptance receipt to identify the delivered build. See [installation and recovery](INSTALLAZIONE.md), [public API contracts](API_CONTRACTS.md), [scientific ownership](CORE_REUSE_AND_GAP_AUDIT.md), [changes](CHANGELOG.md) and [owner handoff](OWNER_HANDOFF.md).

@@ -1,0 +1,62 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/ast_function_inspection_v1.py",
+  "source_sha256": "9316a00a819b3183537b811ca3cc7da45359683634f03bd043da2aa74253cf0a",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_ast_function_inspection_inspection",
+      "owner_symbol": "inspection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "Private typed Function presentation only. Source, original read custody, native font context, widget and callback owners are not transferable Script capabilities; this helper grants no scientific or publication authority.",
+      "source": {
+        "path": "core/mathematics/ast_function_inspection_v1.py",
+        "sha256": "9316a00a819b3183537b811ca3cc7da45359683634f03bd043da2aa74253cf0a",
+        "owner_symbol": "inspection",
+        "source_version": "CURRENT_SOURCE",
+        "line": 16,
+        "end_line": 211,
+        "body_sha256": "ae347a0658a05bc3a464d34ea56e788bcce2b25cfeb77cd36623e5d898e2a3ed",
+        "definition_sha256": "c49d7f820ada34bf8a841ee747b5727b2a46633a2b02a60c88ff58eb4c5c3948",
+        "function_sha256": "c49d7f820ada34bf8a841ee747b5727b2a46633a2b02a60c88ff58eb4c5c3948",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8",
+        "previous_citation": {
+          "path": "core/mathematics/ast_function_inspection_v1.py",
+          "sha256": "b8c3d7091c5d22236c52d332e88f24be16f24e2cad811838315458261bd2c17c",
+          "owner_symbol": "inspection",
+          "source_version": "CURRENT_SOURCE",
+          "line": 16,
+          "end_line": 208,
+          "body_sha256": "e4f5aab30c609d93fb4829e17b9099adda1a196482a7d815e4bab34a75a5990f",
+          "definition_sha256": "53317fe1d959d2a1700596aadc091e0185ed10e61191613a66bae324c5b9f536",
+          "function_sha256": "53317fe1d959d2a1700596aadc091e0185ed10e61191613a66bae324c5b9f536",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "definition_sha256_convention": "python_ast_function_source_utf8",
+          "previous_citation": {
+            "path": "core/mathematics/ast_function_inspection_v1.py",
+            "sha256": "232f9ea3c9335522916afbda3a145bd3a201ab132849169448a1a119e573bf83",
+            "owner_symbol": "inspection",
+            "source_version": "CURRENT_SOURCE",
+            "line": 14,
+            "end_line": 174,
+            "body_sha256": "4cba587e9dc787940d1ef6561dcbe8fc62bb0757c8d67503f988744527d17f4f",
+            "definition_sha256": "7d49b7060840fab46671b11a393960c432126c47c6cdbd1cbbe1cf23590f7007",
+            "function_sha256": "7d49b7060840fab46671b11a393960c432126c47c6cdbd1cbbe1cf23590f7007",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "definition_sha256_convention": "python_ast_function_source_utf8"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "functional_qualification": "Private source classification only; actual current-profile native and GUI acceptance remain required."
+    }
+  ]
+}

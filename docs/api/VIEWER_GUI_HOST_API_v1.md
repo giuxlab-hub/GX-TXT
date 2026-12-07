@@ -1,5 +1,9 @@
 # Viewer GUI Integration Manifest v1
 
+DEV112-P003 adds finite typed `Host::canvas_command` for declared
+`native2d source_kind canvas` components. See the [Canvas contract](NATIVE2D_MULTILAYER_CANVAS_v1.md)
+for explicit grants, schemas, multiple instances and output precision.
+
 Editable Markdown components display their current canonical Dataset identity,
 document saved/modified state and applicable Save Existing/Publish New choice
 in a shared, noninteractive status label. Draft typing and presentation commands
@@ -185,8 +189,9 @@ disposal cancels owned requests; old Session/generation replies cannot update a
 new window. Declarations/build success do not establish installed GUI acceptance
 or later Library progression steps.
 
-This public **host-only** Tcl API composes
-existing GUI authorities. It has no Script Bridge widget API, second registry,
+The live composition operations in this public Tcl API compose
+existing GUI authorities. Closed inert Script Bridge model/validation facets
+are available separately through the shared registry. It has no Script Bridge widget API, second registry,
 scientific state, renderer, command model, execution scheduler or Workspace format.
 Discover with `::GX::viewerGuiHostApiInfo` and require through the existing
 Workbench Extension API's public API resolver. The first complete consumer is
@@ -1279,3 +1284,134 @@ Reverse X, properties, legend, display-series style, PNG copy/export and existin
 Graph variant Save/Load. These use the same finite comparison command admission;
 no additional SDK opcode, arbitrary path or sample access is granted. See the
 versioned presentation fields and stale-dialog rules in COMPARISON_PLOT_API_v1.
+
+## Integrated document extraction form (DEV112)
+
+A declared `section` with `documents_owner extraction` and `documents_components`
+role map mounts the existing Tk canvas, editable text review and editable table
+preview within a C++ Viewer. All source/settings/actions/tabs are authored in the
+actual Interface Builder. Required role IDs are dataset, page, dpi, zoom,
+languages, psm, scope, method, ocr_engine, table_engine, expected_columns, header,
+table_index, output_text, output_image, output_table, output_pdf, status,
+source_info, preview, text and table. Preview/text/table roles name sections;
+inputs use existing Field/entry/combobox components. Validation requires the
+explicit OCR Layout, Table Extractor and Dataset Publication service versions.
+
+Optional `text_provenance` and `table_provenance` roles name label/status/log
+components. They show each retained review's original Dataset, page, DPI and SHA;
+switching source preserves the review and blocks mismatched publication. Reopen
+the original source/settings to recover publication, or explicitly run extraction
+to replace the draft. Optional `action_OPERATION` roles name existing action
+components, or declared handler IDs present in a native menu/context-menu, for
+the finite operations below. Menu-only bindings retain pending/no-source command
+availability without creating a hidden button. These use the ordinary Configuration
+command enabled/checked services; Region/Pan reflect the authoritative pointer
+mode. Sections remain collapsible through normal component visibility without
+recreating the live preview. Escape on the focused preview cancels a live region
+gesture (restoring its previous selection), or requests owned Job cancellation.
+
+`gx::Host::documents_command(form, operation)` is additive to SDK ABI v1 (opcode
+50; existing Comparison48 and Analysis49 remain unchanged). Operations are
+refresh_sources, open_source, render, previous, next, zoom_in, zoom_out, fit,
+fit_width, apply_zoom, roi, pan, clear_roi, select_page, ocr, table, publish_text,
+publish_image, publish_page, publish_table, searchable_pdf, copy_text and cancel.
+No paths, scripts, tool names or arbitrary service operations come from authored
+code. The trusted Host admits canonical PDF/image Dataset identity and guards
+Session/source SHA before processing and before accepting a result. Processing
+uses the existing Script Job auxiliary asynchronous request owner, process group
+cancellation and Resource Management lifetime. There is no Viewer-to-Viewer or
+CORE-to-Viewer dependency. PDF rendering/OCR and table reconstruction belong to
+OCR_LAYOUT_API_v1 and TABLE_EXTRACTOR_API_v1. Public Dataset APIs publish outputs.
+
+The typed `document_extraction` Workspace domain stores source identity,
+page/DPI/zoom, normalized ROI, edited text/table and processing provenance.
+Existing Workspace/History codecs own persistence. Rendered pixels are temporary
+and regenerated on reopen. Editable text is limited to4MiB of encoded UTF-8 at
+the authoritative synchronization boundary, before state, Save or publication
+can commit. Invalid edits remain visible for correction and preserve the previous
+accepted review; no truncation occurs. The existing serialized review state is
+limited to8MiB
+and a display image to24million pixels. Explicit errors preserve source data;
+normal closure cancels the owned pending request and releases its resources.
+Table display labels and structured provenance are declared before canonical
+Dataset publication Finalize; the existing authority transaction commits or
+rolls back payload, registry, schema and metadata together.
+The review grid reuses the existing UI Field font-row owner for readable rows
+and editors. F2 or Enter edits the selected row's current cell; Tab/Shift+Tab
+commits and advances between cells, while Escape cancels without committing.
+Return restores grid focus and row selection; ordinary focus-out commits
+without taking focus back from the destination control.
+
+For an owning document-extraction window, the native minimum client size is
+680 by 520 pixels at a 17-pixel font linespace. Larger startup fonts/DPI scale
+this minimum using the largest Default, Text or Heading font linespace, so a
+forced compact resize cannot hide the review editors. Expanded options raise
+the minimum using native Tk requested heights for the visible fixed controls,
+with at least 100 pixels or four font lines reserved for the native Canvas,
+text editor or table grid, in addition to section captions and scrollbars. Collapsing the
+options lowers the allowed minimum; it does not force the window to shrink.
+Existing widgets, image, ROI and scientific state remain intact. Native window
+and review-section geometry events use the existing Viewer geometry-settlement
+timer to update this presentation bound after Tk layout settles; no additional
+scheduler or layout owner is introduced. The existing UI Field window fitter bounds the
+minimum to the display. Embedded Builder surfaces and
+unrelated Viewers retain their existing window policy. Very small displays may
+still require a lower supported font/DPI setting; the minimum is not a guarantee
+that every font setting fits every physical display.
+
+
+### Inert manifest validation projection
+
+The existing `VIEWER_GUI_HOST_API_v1` provider `viewer_gui_host` exposes
+`manifest_validate(manifest)`. It requires empty `handlers` and accepts only
+`schema`, `viewer_id`, `provider_id`, `window`, `title`, `geometry`,
+`inspector_width`, `toolbar_mode`, and Boolean `help`. The original owner checks
+the installed Viewer/provider, schema and field values. A window name here is
+inert text; validation does not create a window or grant a receiver/command
+owner. Successful validation returns the same typed dictionary.
+
+Callback/guard/mount/canvas/Workspace/History/catalog/menu/action fields are
+outside this closed projection. The broader original raw validator and actual
+GUI composition retain their separate contracts and admission. The narrowed
+empty-handler route does not claim full raw manifest equivalence.
+
+
+The Script Bridge `api_info` operation takes no arguments and returns the complete
+original discovery dictionary. Nested metadata remains dictionaries, command and
+field names remain ordered text arrays, versions/limits are integers, and flags
+are logical values. Listed commands and source-relative documentation names are
+data; reading metadata executes none of those actions and grants no GUI, process,
+publication, callback or native receiver authority. The CAD metadata getter keeps
+the original installed native adapter activation/capability checks and errors.
+
+## Fixed icon discovery through Script Bridge
+
+`icon_catalog()` uses the existing `viewer_gui_host` provider and original zeroargument CORE owner. It returns the complete fixed distributed catalog: schema and authority text, integer count, and an icon-ID dictionary retaining all original metadata. Width/height are integers; fixed asset paths and provenance remain inert text. Catalog discovery grants no caller-path reader, import, rendering or callback operation. Original catalog/source bounds, validation and errors remain authoritative.
+
+A design-mode (`demo`) Canvas has no live native engine. Restoring an existing Canvas Workspace still validates its full document owner, receipt, snapshot and History, then retains the inert domain for the original installed Runtime Test handoff. Only runtime mounts and applies that native state; design mode receives no source, job or native-client authority.
+
+## P006 supplied-value Script Bridge additions
+
+The existing family/provider now exposes the additional original-owner value operations. See [P006_COMPONENT_DESIGN_BINDINGS.md](P006_COMPONENT_DESIGN_BINDINGS.md) for complete arguments, representation, defaults, errors and authority boundaries. These declarations do not grant callbacks, rendering, replay or publication.
+
+## Restricted Viewer retained model commands
+
+A Native3D component may declare a `model_provider` module ID and
+`model_actions` containing finite logical action names. A restricted C++
+Viewer can emit an admitted action with
+`Host::workbench_command(component, action)` using the existing
+`VIEWER_GUI_HOST_API_v1.workbench_command` capability. The original
+Workbench3D section commands continue to use their existing dedicated grants.
+
+The installed service must declare `VIEWER_RETAINED_MODEL_API_v1` and an
+explicit `[viewer_retained_model]` allowlist of viewers and actions. CORE
+checks the current Viewer and Session, the declared viewport, the active
+provider and both action declarations before it dispatches the logical action.
+Native selection events enter the service as the host-owned `pick` action.
+The compiled caller cannot emit a synthetic `pick` or choose a runtime
+command, filesystem path, or other Viewer's viewport. The trusted service
+adapts its canonical model and managed geometry to Native3D; it does not
+grant a general-purpose script dispatch operation.
+
+Use the Native3D component property `lighting_ambient` for uniform fill
+light between zero and one in scientific views that need it.

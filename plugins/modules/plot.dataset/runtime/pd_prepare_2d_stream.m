@@ -15,27 +15,29 @@ function S=pd_prepare_2d_stream(session,dataset_id,xid,yid,aux_ids,requested,tar
     error('plot.dataset: dataset-native 2-D preparation requires session, dataset_id, x_variable_id and y_variable_id');
   endif
 
-  % Metadata-only open. For implicit coordinates this does not materialize X.
-  probe=gxtxt_table_stream_open_dataset(session,dataset_id,ids,chunk_rows,struct());
-  schema=probe.schema;row_count=probe.row_count;provider=probe.storage_provider;plan=range_plan(probe,xid,x_window);
-  window_bounds=source_window_bounds(schema,xid,x_window);
-  probe=gxtxt_table_stream_close(probe);
-
-  options=struct('start',plan.start,'count',plan.count,'require_direct',false);
-  st=gxtxt_table_stream_open_dataset(session,dataset_id,ids,chunk_rows,options);
-  planned_rows=st.range_count;if(planned_rows<0),planned_rows=max(0,row_count-st.range_start);endif
-  effective=lower(strtrim(requested));if(!any(strcmp(effective,{'auto','none','stride','minmax'}))),effective='auto';endif
-  if(strcmp(effective,'auto')),if(planned_rows>threshold),effective='minmax';else effective='none';endif;endif
-  target=max(2,round(target));stride=max(1,ceil(max(1,planned_rows)/target));
-  bucket_count=max(1,floor(max(2,target-2)/2));bucket_rows=max(1,ceil(max(1,planned_rows)/bucket_count));
-
-  xout=[];yout=[];seqout=[];aout=cell(1,numel(aux_ids)+numel(optional_ids));for j=1:numel(aout),aout{j}=[];endfor
-  uncertainty_state=[];
-  x_payload_numeric=false;x_payload_seen=false;
-  valid_rows=0;dropped_rows=0;filter_dropped_rows=0;window_filtered_rows=0;seen=0;bindex=-1;bmin=[];bmax=[];first_valid=[];last_valid=[];diag=struct();
-  total=max(1,planned_rows);stage=['load_' stage_tag];
-  gxtxt_progress_stage(stage,sprintf('Loading %s from Dataset %s (%s reduction)',yid,dataset_id,effective),'determinate',total);
+  % Reuse the initial stream unless an implicit X range changes its projection.
+  st=gxtxt_table_stream_open_dataset(session,dataset_id,ids,chunk_rows);
   unwind_protect
+    schema=st.schema;row_count=st.row_count;provider=st.storage_provider;
+    plan=range_plan(st,xid,x_window);
+    window_bounds=source_window_bounds(schema,xid,x_window);
+    if(plan.applied&&(plan.start!=st.range_start||plan.count!=st.range_count))
+      st=gxtxt_table_stream_close(st);
+      options=struct('start',plan.start,'count',plan.count,'require_direct',false);
+      st=gxtxt_table_stream_open_dataset(session,dataset_id,ids,chunk_rows,options);
+    endif
+    planned_rows=st.range_count;if(planned_rows<0),planned_rows=max(0,row_count-st.range_start);endif
+    effective=lower(strtrim(requested));if(!any(strcmp(effective,{'auto','none','stride','minmax'}))),effective='auto';endif
+    if(strcmp(effective,'auto')),if(planned_rows>threshold),effective='minmax';else effective='none';endif;endif
+    target=max(2,round(target));stride=max(1,ceil(max(1,planned_rows)/target));
+    bucket_count=max(1,floor(max(2,target-2)/2));bucket_rows=max(1,ceil(max(1,planned_rows)/bucket_count));
+
+    xout=[];yout=[];seqout=[];aout=cell(1,numel(aux_ids)+numel(optional_ids));for j=1:numel(aout),aout{j}=[];endfor
+    uncertainty_state=[];
+    x_payload_numeric=false;x_payload_seen=false;
+    valid_rows=0;dropped_rows=0;filter_dropped_rows=0;window_filtered_rows=0;seen=0;bindex=-1;bmin=[];bmax=[];first_valid=[];last_valid=[];diag=struct();
+    total=max(1,planned_rows);stage=['load_' stage_tag];
+    gxtxt_progress_stage(stage,sprintf('Loading %s from Dataset %s (%s reduction)',yid,dataset_id,effective),'determinate',total);
     while(true)
       [st,ch]=gxtxt_table_stream_next(st);
       if(ch.nrows>0)

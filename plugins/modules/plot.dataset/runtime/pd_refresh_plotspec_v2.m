@@ -5,7 +5,7 @@ function P=pd_refresh_plotspec_v2(P,cfg,graph)
 % SPDX-License-Identifier: GPL-3.0-or-later
   V=pd_plotspec_v2(cfg,graph);P.plotspec_v2=V;
   for k=1:numel(P.series),P.series(k).presentation=struct();endfor
-  if(!V.enabled),return;endif
+  if(!V.enabled),P=core_family_presentation(P,cfg,graph);return;endif
   if(!strcmp(P.mode,'graph_series')),error('plot.dataset: PlotSpec v2 requires Graph Series mode');endif
   for k=1:numel(P.series)
     S=P.series(k);
@@ -23,6 +23,39 @@ function P=pd_refresh_plotspec_v2(P,cfg,graph)
         error('plot.dataset: uncertainty preparation changed for series %s; recalculate before rerendering (the saved cache is preserved)',S.series_id);
       endif
       P.series(k).presentation=Q;break;
+    endfor
+  endfor
+  P=core_family_presentation(P,cfg,graph);
+endfunction
+function P=core_family_presentation(P,cfg,graph)
+  if(!isfield(P,'mode')||!strcmp(P.mode,'graph_series')),return;endif
+  G=pd_graph_series_defs(cfg,graph);
+  for k=1:numel(P.series)
+    for j=1:numel(G)
+      if(!strcmp(P.series(k).series_id,G(j).series_id)),continue;endif
+      if(isempty(G(j).family_variable_id)&&isempty(G(j).style_color)&&isempty(G(j).style_line_style)),break;endif
+      pres=P.series(k).presentation;
+      % Refresh discards the preparation presentation. Reapply the original
+      % CORE category fallback while retaining explicit provider styles.
+      for field={'color','line_style'}
+        name=field{1};value=G(j).(['style_' name]);
+        if(!isempty(value))
+          if(!isfield(pres,'style')),pres.style=struct();endif
+          if(!isfield(pres.style,name)||isempty(pres.style.(name))),pres.style.(name)=value;endif
+        endif
+      endfor
+      if(!isempty(G(j).family_variable_id))
+        P.series(k).label=G(j).label;
+        % A concrete CORE family member already owns its exact filter and
+        % label. Drawing it as a second family would replace that label.
+        for q=1:numel(G(j).row_filters)
+          filter=G(j).row_filters{q};
+          if(strcmp(filter.filter_variable_id,G(j).family_variable_id)&&strcmp(filter.predicate,'exact_equal'))
+            pres.family_variable_id='';break;
+          endif
+        endfor
+      endif
+      P.series(k).presentation=pres;break;
     endfor
   endfor
 endfunction

@@ -1,3 +1,5 @@
+/* Script Bridge native precision facade policy: gxtxt_numeric_reductions_v1.script_bridge_policy.json
+ * Exact native-state and typed scientific owner contracts; documentation only. */
 /* Public native binding of NUMERIC_API_v1: bounded streaming residual facts.
  * SPDX-License-Identifier: GPL-3.0-or-later
  * Header-only C99/C++ API; no allocation, platform handles or scientific policy.

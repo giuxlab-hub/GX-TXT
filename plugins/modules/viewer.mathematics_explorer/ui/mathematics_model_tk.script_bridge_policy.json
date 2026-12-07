@@ -1,0 +1,10 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.mathematics_explorer/ui/mathematics_model_tk.tcl",
+  "source_sha256": "e351039c5206b675c7134a4a9451c5cbb6075598d83030eab2b4ed0065d46d44",
+  "purpose": "Trusted host-only GUI callbacks/lifetimes; no Script Bridge operations added.",
+  "operations": [],
+  "private_helpers": "All _mUi* and _ui* callbacks remain trusted host implementation, not generic public invocations",
+  "runtime_qualification": "Independent exact-candidate GUI evidence is separate; no runtime PASS asserted by this source policy.",
+  "retained_baseline": "docs/reports/P009_MATHEMATICS_SOURCE_POLICIES"
+}

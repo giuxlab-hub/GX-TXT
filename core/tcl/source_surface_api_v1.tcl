@@ -1,3 +1,4 @@
+# Script Bridge operation policy: source_surface_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # One source view/edit adapter. Tk owns Unicode input and Undo; C++ owns lexing.
 namespace eval ::GX::SourceSurface {variable state;variable serial 0;variable pending {};variable configurationSubscription {};variable categories {comment string escape keyword definition builtin number constant bridge decorator tag attribute identifier}}
@@ -282,6 +283,13 @@ proc ::GX::sourceSurfaceConfigure {widget options} {
     foreach category $::GX::SourceSurface::categories {$p.text tag configure source_$category -foreground [dict get $palette $category]}
     $p.text tag configure source_current -background [dict get $palette current_line]
     $p.text tag configure search_hit -background [dict get $palette search]
+    # Capture styling alongside the palette. Appearance Preview temporarily
+    # supplies draft Configuration; the native model completes asynchronously.
+    set language [dict get $state($p,options) language]
+    if {$language in {matlab matlab-octave}} {set language octave}
+    if {$language eq {cpp}} {set language c}
+    if {[catch {configurationGet source.highlight.$language} enabled]} {set enabled 1}
+    set state($p,highlightEnabled) $enabled
     _sourceSurfaceGutter $p
     sourceSurfaceRefresh $p
 }
@@ -352,11 +360,7 @@ proc ::GX::_sourceSurfacePrepared {p revision response} {
     if {[info exists state($p,breakpointWait)]} {unset state($p,breakpointWait);lappend messages {Source structure is ready. Set the breakpoint on the intended executable line.}}
     set state($p,status) [string trim [join $messages { }]]
     foreach category $::GX::SourceSurface::categories {$p.text tag remove source_$category 1.0 end}
-    set language [dict get $state($p,options) language]
-    if {$language in {matlab matlab-octave}} {set language octave}
-    if {$language eq {cpp}} {set language c}
-    if {[catch {configurationGet source.highlight.$language} enabled]} {set enabled 1}
-    if {$enabled} {after idle [list ::GX::_sourceSurfaceTags $p $revision 0]}
+    if {$state($p,highlightEnabled)} {after idle [list ::GX::_sourceSurfaceTags $p $revision 0]}
     _sourceSurfaceGutter $p
 }
 proc ::GX::_sourceSurfaceTags {p revision offset} {
@@ -572,6 +576,8 @@ proc ::GX::sourceSurfaceAppearanceBuild {parent} {
     ttk::frame $p.schemeActions
     foreach {action label} {save {Save scheme} load {Load scheme} delete {Delete scheme}} {ttk::button $p.schemeActions.$action -text $label -command [list ::GX::sourceSurfaceScheme $action];pack $p.schemeActions.$action -side left -padx 2}
     grid $p.scheme -row $row -column 0 -sticky ew;grid $p.schemeActions -row $row -column 1 -columnspan 2 -sticky w;incr row
+    ttk::label $p.schemeNotice -text {Save/Delete scheme updates saved schemes immediately. Load changes the preview draft; Save user defaults applies that draft.} -wraplength 760 -justify left
+    grid $p.schemeNotice -row $row -column 0 -columnspan 3 -sticky ew;incr row
     set a [sourceSurfaceCreate $p.python {mode read_only language python}]
     set b [sourceSurfaceCreate $p.octave {mode read_only language octave}]
     $a configure -height 9 -width 44;$b configure -height 9 -width 44
@@ -634,7 +640,8 @@ proc ::GX::sourceSurfaceScheme {operation} {
     configurationSet source.schemes $schemes;configurationSave {source.schemes}
     set chooser .top.nb.configuration.sections.appearance.source.scheme
     if {[winfo exists $chooser]} {$chooser configure -values [dict keys $schemes]}
-    set ::GX::configurationUi(sourcePreviewStatus) "Source scheme $operation completed: $name"
+    set verb [expr {$operation eq {save} ? {Saved} : {Deleted}}]
+    set ::GX::configurationUi(sourcePreviewStatus) "$verb source scheme immediately: $name"
 }
 
 proc ::GX::_sourceSurfaceFindResult {p pattern direction status {index {}} {end {}}} {

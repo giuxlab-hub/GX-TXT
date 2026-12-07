@@ -1,0 +1,86 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_suggestions_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "sourceSuggestions",
+      "source_surface_id": "f062056e60d1a595c85f6ec7770ea55cf068c960a079e63dc644adabce4718a5",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::sourceSuggestions",
+      "reason": "Original owner validates loaded source, scope and exact existing point selection, uses retained Curve Source numeric-input owner or native sample rows and original Numeric/Statistics characterization, then checks unchanged source/selection. It is distinct from dataset_suggestions which admits a Dataset request rather than a live source selection.",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_suggestions_v1.tcl",
+        "line": 59,
+        "sha256": "f9af10bc00c5480f30dac9f81b1df7b16668f04baaf101e16715b5064ded4c36"
+      },
+      "original_definition_sha256": "1166a53e9019bf4e1143fe39ef2e0fc2e346c229231e8fba4705ec505e22efe9",
+      "raw_signature": "key {scope all} {options {}} {references {}}",
+      "body_sha256": "b3c77be520f391dac84bfb0c3a245b0b613ec34e5480da4f65e75e5543de588f",
+      "request_contract": {
+        "raw_signature": "key {scope all} {options {}} {references {}}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "kind": "original source point scope all or selected",
+            "required": false,
+            "default": "all"
+          },
+          {
+            "name": "options",
+            "kind": "complete original owner-validated option dictionary",
+            "required": false,
+            "default": {}
+          },
+          {
+            "name": "references",
+            "kind": "ordered original retained result reference dictionaries",
+            "required": false,
+            "default": []
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Complete original source advice with unchanged selection/source guards",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner validates loaded source, scope and exact existing point selection, uses retained Curve Source numeric-input owner or native sample rows and original Numeric/Statistics characterization, then checks unchanged source/selection. It is distinct from dataset_suggestions which admits a Dataset request rather than a live source selection.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "sourceSuggestions",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "line": 115,
+          "sha256": "489756c494b541dfe34dd84da0bd285e1677bc7eefe3dffd5825507f18a0ce89"
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false
+    }
+  ],
+  "additional_lifetime_facets": [
+    "new",
+    "close",
+    "workspaceSources",
+    "activateSource"
+  ],
+  "scope": "Author source-specific Fitter16 implementation; original functions unchanged; independent C/W06/final acceptance not claimed."
+}

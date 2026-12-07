@@ -4,6 +4,10 @@ from gxtxt_script_bridge_server import BridgeError, NumericArray
 import importlib.util
 from pathlib import Path
 
+_scientific43_spec = importlib.util.spec_from_file_location('gxtxt_fitter_scientific43', Path(__file__).with_name('scientific43_bridge.py'))
+_scientific43 = importlib.util.module_from_spec(_scientific43_spec)
+_scientific43_spec.loader.exec_module(_scientific43)
+
 _OPS = {
     'surface_create': ('surfaceCreate', ['workspace_name']),
     'surface_preview': ('surfacePreviewSummary', ['workspace_id', 'source', 'recipe', 'options']),
@@ -72,7 +76,9 @@ REGISTRATION = {
     'documentation_ref': 'docs/api/DATASET_CURVE_FIT_API_v1.md',
     'capabilities': ['retained_profile_likelihood', 'guarded_rational_fitting', 'physical_surface_fitting', 'retained_surface_queries', 'sampled_surface_publication', 'public_native3d_render', 'model_documentation_cards', 'exact_preprocessing_rows', 'scientific_report', 'retained_model_queries', 'manual_parameter_view', 'safe_formula_recipes', 'implicit_equation_recipes', 'joint_complex_responses', 'residual_sequence', 'global_family_workflow', 'independent_family_fits', 'nested_f_tests', 'accepted_parameter_datasets', 'named_fit_acceptance', 'linked_retained_residuals', 'retained_parameter_bootstrap', 'retained_linear_influence', 'independent_model_export', 'named_fit_templates', 'fit_recipe_replay', 'durable_fit_results', 'validated_statistics', 'dataset_publication'],
     'operations': {name: {'name': name, 'summary': 'Public Fitter ' + name,
-        'arguments': [{'name': arg, 'kind': 'public value', 'required': arg != 'accepted_name'} for arg in args],
+        'arguments': [{'name': arg, 'kind': 'public value',
+                       'required': not (arg == 'accepted_name' and name in ('recipe_run', 'registered_accept'))}
+                      for arg in args],
         'argument_convention': ', '.join(args),
         'result_contract': ('Read-only gxtxt.fitter_model_card.v1 records; no scientific state change' if name == 'model_cards' else 'Inert recipe, durable result reference or validated result metadata')}
         for name, (_, args) in _OPS.items()},
@@ -88,7 +94,54 @@ def _template(host, raw):
     return result
 
 
+
+REGISTRATION['operations']['sampleCatalog'] = {
+    'name': 'sampleCatalog', 'summary': 'Exact original seven-field sample label catalog',
+    'arguments': [], 'argument_convention': 'no arguments',
+    'result_contract': 'All original ordered sample ID to Unicode label fields; no sample computation',
+}
+
+
+def _sample_catalog(host, args):
+    if args:
+        raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'sampleCatalog takes no arguments')
+    host.call('::GX::modulePublicApiActivate', 'viewer.dataset_curve_fit', 'DATASET_CURVE_FIT_API_v1')
+    raw = host.call('::GX::DatasetCurveFit::sampleCatalog')
+    return {str(key): str(host.tcl.call('format', '%s', value)) for key, value in host.as_dict(raw).items()}
+
+
+def _coefficient_basis(host, raw):
+    """Transport captured coordinates without evaluating or converting a fit."""
+    result = host.as_dict(raw)
+    result['version'] = int(result['version'])
+    if result['status'] != 'value':
+        return result
+    for field in ('independent_scale', 'response_scale'):
+        result[field] = float(result[field])
+    for field in ('top_level_parameter_order', 'covariance_parameter_order'):
+        result[field] = [str(value) for value in host.as_list(result[field])]
+    parameters = []
+    for value in host.as_list(result['parameters']):
+        parameter = host.as_dict(value)
+        parameter['power'] = int(parameter['power'])
+        parameters.append(parameter)
+    result['parameters'] = parameters
+    mapping = host.as_dict(result['coordinate_transform'])
+    mapping['version'] = int(mapping['version'])
+    mapping['inverse_applied'] = bool(int(mapping['inverse_applied']))
+    for name in ('u', 'v'):
+        axis = host.as_dict(mapping[name])
+        for field in ('delta', 'margin'):
+            axis[field] = float(axis[field])
+        mapping[name] = axis
+    result['coordinate_transform'] = mapping
+    return result
+
+
 def invoke(host, operation, args):
+    if operation == 'sampleCatalog': return _sample_catalog(host, args)
+    if operation in _scientific43.OPERATIONS:
+        return _scientific43.invoke(host, operation, args)
     if operation not in _OPS or (len(args) != len(_OPS[operation][1]) and not (operation in ('recipe_run', 'registered_accept') and len(args) == len(_OPS[operation][1]) - 1)):
         raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'Invalid Fitter operation arguments')
     host.call('::GX::modulePublicApiActivate', 'viewer.dataset_curve_fit', 'DATASET_CURVE_FIT_API_v1')
@@ -114,7 +167,13 @@ def invoke(host, operation, args):
             raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'Surface coordinates require an N-by-2 array')
         args = list(args)
         args[1] = np.asarray(coordinates.values).reshape(coordinates.shape, order='F').tolist()
-    raw = host.call('::GX::DatasetCurveFit::' + _OPS[operation][0], *args)
+    if operation in ('result_reference', 'result_info', 'result_report', 'result_export', 'recipe_capture'):
+        # Fixed original read owners only; frontend values cannot select a Tcl
+        # command. CORE retains the live GUI writer and opens a committed reader.
+        raw = host.call('::GX::_nativeWorkspaceWithCommittedRead',
+                        '::GX::DatasetCurveFit::' + _OPS[operation][0], *args)
+    else:
+        raw = host.call('::GX::DatasetCurveFit::' + _OPS[operation][0], *args)
     if operation.startswith('surface_'):
         return _surface(host, operation, raw)
     if operation == 'dataset_suggestions':
@@ -282,6 +341,18 @@ def invoke(host, operation, args):
         for key in ('explicit_preview_required', 'explicit_accept_required'):
             result['review'][key] = bool(int(result['review'][key]))
     if operation == 'result_info':
+        if 'registered_project' in result:
+            project = host.as_dict(result['registered_project'])
+            project['file_count'] = int(project['file_count'])
+            files = []
+            for raw_file in host.as_list(project['files']):
+                entry = host.as_dict(raw_file)
+                entry['size_bytes'] = int(entry['size_bytes'])
+                files.append(entry)
+            project['files'] = files
+            result['registered_project'] = project
+        if 'coefficient_basis' in result:
+            result['coefficient_basis'] = _coefficient_basis(host, result['coefficient_basis'])
         result['preprocessing'] = _preprocessing(host,result['preprocessing'])
         domain = host.as_dict(result['output_domain'])
         for field in ('schema','status','reason','reference_basis','boundary_policy','intrinsic_policy','coordinate_space','query_unit'):
@@ -313,6 +384,13 @@ def invoke(host, operation, args):
             resources[name] = value
         result['resources'] = resources
     return result
+
+
+REGISTRATION['operations'].update(_scientific43.OPERATIONS)
+
+
+def cleanup(host):
+    _scientific43.cleanup(host)
 
 
 def _surface(host, operation, raw):

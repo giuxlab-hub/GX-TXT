@@ -2,25 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Two tool surfaces, one authoritative working image and one shared recipe.
 # Presets are data, not separate hidden ImageMagick pipelines.
-proc ::GX::SII::basicPresetCatalog {} {
-    return [list \
-        [list {Photo | Balance tonal range} {Automatically span the available tones; use for flat photographs.} {{auto_level {}}}] \
-        [list {Photo | Gentle contrast} {Add moderate midtone contrast without automatic histogram stretching.} {{sigmoidal {contrast 4 midpoint 50}}}] \
-        [list {Photo | Sharpen details} {Enhance fine boundaries; may amplify noise and compression artifacts.} {{unsharp {radius 0 sigma 1 gain 0.8 threshold 0.04}}}] \
-        [list {Photo | Soften grain} {Slight Gaussian smoothing; fine texture is intentionally reduced.} {{gaussian_blur {radius 0 sigma 0.8}}}] \
-        [list {Color | More saturated} {Increase saturation by 20 percent; not appropriate for quantitative color measurements.} {{modulate {brightness 100 saturation 120 hue 100}}}] \
-        [list {Color | Less saturated} {Reduce saturation by 25 percent without converting to grayscale.} {{modulate {brightness 100 saturation 75 hue 100}}}] \
-        [list {Color | Convert to grayscale} {Convert to grayscale. This is a display conversion, not a measured intensity calibration.} {{colorspace {space Gray}}}] \
-        [list {Scan | Remove small specks} {Use ImageMagick despeckling on scanning artifacts; tiny legitimate marks may disappear.} {{despeckle {}}}] \
-        [list {Scan | Dark text on white} {Create a high-contrast black-and-white scan. Continuous tone information will be lost.} {{colorspace {space Gray}} {threshold {threshold 60}}}] \
-        [list {Scan | Clarify faint writing} {Extend the tonal range and apply a moderate unsharp filter.} {{auto_level {}} {unsharp {radius 0 sigma 0.8 gain 0.5 threshold 0.05}}}] \
-        [list {Microscopy | Gentle sharpening} {Light edge enhancement for visual preparation, never calibrated feature measurement.} {{unsharp {radius 0 sigma 0.7 gain 0.35 threshold 0.06}}}] \
-        [list {Microscopy | Show edges} {Edge-detection visualization; output is not an unaltered micrograph.} {{edge {radius 1}}}] \
-        [list {Diagram | Increase contrast} {Strengthen midtone separation for line art and diagrams.} {{sigmoidal {contrast 7 midpoint 50}}}] \
-        [list {Diagram | Invert colors} {Swap light and dark foreground/background using the negative operation.} {{negate {}}}] \
-        [list {Diagram | Sharpen strokes} {Accent printed lines and symbols; may cause edge halos.} {{unsharp {radius 0 sigma 0.85 gain 1 threshold 0.05}}}] \
-    ]
-}
+if {![llength [info commands ::GX::SII::basicPresetCatalog]]} {source [file join [file dirname [info script]] presets_v1.tcl]}
 proc ::GX::SII::presetSelectionChanged {} {
     variable ui
     set selected $ui(basicPreset)
@@ -140,12 +122,7 @@ proc ::GX::SII::applyPreset {definitions} {
 }
 proc ::GX::SII::applyQuick {} {
     variable ui
-    set b [round $ui(quick-brightness)];set c [round $ui(quick-contrast)]
-    set g [format %.3f $ui(quick-gamma)];set r [format %.2f $ui(quick-degrees)]
-    set ops {}
-    if {$b!=0 || $c!=0} {lappend ops [list brightness_contrast [dict create brightness $b contrast $c]]}
-    if {$g!=1} {lappend ops [list gamma [dict create gamma $g]]}
-    if {$r!=0} {lappend ops [list rotate [dict create degrees $r]]}
+    set ops [quickAdjustmentOperations [dict create brightness $ui(quick-brightness) contrast $ui(quick-contrast) gamma $ui(quick-gamma) degrees $ui(quick-degrees)]]
     if {[llength $ops]} {applyPreset $ops}
 }
 proc ::GX::SII::cropQuick {} {
@@ -209,14 +186,28 @@ proc ::GX::SII::refreshPanels {} {
         $w insert end "$i. [dict get $p source_id] ([llength [dict get $p steps]] edits)"
     }
 }
+proc ::GX::SII::currentPanel {} {
+    variable ui
+    checkSession
+    if {$ui(pending) || [historyReadOnly]} {error {Finish the current preview or History inspection before editing a panel}}
+    set source [sourceInfo $ui(sourceId)]
+    if {[dict get $source id] ne [dict get $ui(info) id] ||
+        [dict get $source sha256] ne [dict get $ui(info) sha256]} {
+        error {The working image differs from the current Dataset revision}
+    }
+    set panel [dict create source_id $ui(sourceId) source_sha [dict get $source sha256] steps [validateSteps $ui(steps)]]
+    set layers [expr {$ui(figurePreviewActive) ? $ui(imageAnnotations) : $ui(annotations)}]
+    if {[llength $layers]} {dict set panel annotations $layers}
+    return $panel
+}
 proc ::GX::SII::addCurrentPanel {} {
     variable ui
     if {$ui(sourceId) eq ""} {guiError {Open an image first.};return}
     if {[catch {
         if {[llength $ui(panels)]>=12} {error {Maximum 12 panels}}
-        set info [sourceInfo $ui(sourceId)]
+        set panel [currentPanel]
         recordFigureEdit
-        lappend ui(panels) [dict create source_id $ui(sourceId) source_sha [dict get $info sha256] steps [validateSteps $ui(steps)]]
+        lappend ui(panels) $panel
         refreshPanels;saveState
     } err]} {guiError $err}
 }
@@ -226,9 +217,13 @@ proc ::GX::SII::updateCurrentPanel {} {
     set chosen [$lb curselection]
     if {![llength $chosen]} {guiError {Select a figure panel to update.};return}
     if {[catch {
-        set source [sourceInfo $ui(sourceId)]
+        set panel [currentPanel]
+        set selected [lindex $chosen 0]
+        if {[dict get [lindex $ui(panels) $selected] source_id] ne $ui(sourceId)} {
+            error {Select the panel's source Dataset before updating its image settings}
+        }
         recordFigureEdit
-        lset ui(panels) [lindex $chosen 0] [dict create source_id $ui(sourceId) source_sha [dict get $source sha256] steps [validateSteps $ui(steps)]]
+        lset ui(panels) $selected $panel
         refreshPanels;saveState
     } err]} {guiError $err}
 }
@@ -270,7 +265,6 @@ proc ::GX::SII::buildAnnotationsTab {f} {
     foreach {key value} {annotation-text {} annotation-color #FFCC00 annotation-size 46 annotation-stroke 4} {
         set ui($key) $value
     }
-    foreach name {x1 x2 y1 y2} {set ui(annotation-$name) 0}
     ttk::label $f.h -text {Annotations} -font TkHeadingFont
     ttk::label $f.tip -text {Use the canvas context menu (right-click) to add text, arrows and shapes. Select an object for Native2D transform/pivot tools. Pan has its own toolbar icon.} -wraplength 315
     ttk::checkbutton $f.active -text {Edit annotations} -variable ::GX::SII::ui(annotating) -command ::GX::SII::annotationModeChanged
@@ -289,11 +283,17 @@ proc ::GX::SII::buildAnnotationsTab {f} {
     foreach {name title} {x1 X1 y1 Y1 x2 X2 y2 Y2} {
         ttk::label $f.position.${name}l -text $title
         ttk::entry $f.position.$name -textvariable ::GX::SII::ui(annotation-$name) -width 7
+        foreach event {<Return> <KP_Enter>} {
+            bind $f.position.$name $event {::GX::SII::updateAnnotation coordinates; break}
+        }
     }
     grid $f.position.x1l -row 0 -column 0;grid $f.position.x1 -row 0 -column 1
     grid $f.position.y1l -row 0 -column 2;grid $f.position.y1 -row 0 -column 3
     grid $f.position.x2l -row 1 -column 0;grid $f.position.x2 -row 1 -column 1
     grid $f.position.y2l -row 1 -column 2;grid $f.position.y2 -row 1 -column 3
+    ttk::button $f.position.apply -text {Apply coordinates} -command {::GX::SII::updateAnnotation coordinates}
+    grid $f.position.apply -row 2 -column 0 -columnspan 4 -sticky ew -pady 3
+    annotationCoordinatesSync
 }
 # Annotation layers are retained as editable logical objects. Only the
 # presentation is rendered into Native2D/Tk, never into source raster pixels.
@@ -337,6 +337,25 @@ proc ::GX::SII::annotationCurrentIndex {} {
     }
     return -1
 }
+# The fields describe one logical overlay in top-left working-image pixels.
+proc ::GX::SII::annotationCoordinatesSync {} {
+    variable ui
+    set panel $ui(window).layout.inspector.tabs.annotations.position
+    if {![winfo exists $panel.apply]} return
+    set object {}
+    set index [annotationCurrentIndex]
+    if {$index >= 0 && [llength $ui(selectedAnnotationIds)] == 1} {
+        set object [lindex $ui(annotations) $index]
+    }
+    set editable [expr {$object ne {} && !$ui(pending) && !$ui(historyBrowsing)}]
+    foreach key {x1 y1 x2 y2} {
+        set value [get $object $key {}]
+        if {[string is integer -strict $value]} {set value [expr {$value + 0}]}
+        set ui(annotation-$key) $value
+        $panel.$key state [expr {$editable && [dict exists $object $key] ? "!disabled" : "disabled"}]
+    }
+    $panel.apply state [expr {$editable ? "!disabled" : "disabled"}]
+}
 proc ::GX::SII::annotationSelectIndex {index} {
     variable ui
     set list $ui(window).layout.inspector.tabs.annotations.list
@@ -344,7 +363,7 @@ proc ::GX::SII::annotationSelectIndex {index} {
         set a [lindex $ui(annotations) $index]
         set ui(annotationActiveId) [dict get $a id]
         set ui(selectedAnnotationIds) [list $ui(annotationActiveId)]
-        foreach key {text color size stroke x1 y1 x2 y2} {
+        foreach key {text color size stroke} {
             if {[dict exists $a $key]} {set ui(annotation-$key) [dict get $a $key]}
         }
     } else {
@@ -358,6 +377,7 @@ proc ::GX::SII::annotationSelectIndex {index} {
             $list see $index
         }
     }
+    annotationCoordinatesSync
     nativeDrawAnnotations
 }
 proc ::GX::SII::refreshAnnotations {} {
@@ -375,6 +395,7 @@ proc ::GX::SII::refreshAnnotations {} {
     }
     set index [annotationCurrentIndex]
     if {$index>=0} {$w selection set $index}
+    annotationCoordinatesSync
     nativeDrawAnnotations
 }
 proc ::GX::SII::selectAnnotation {} {
@@ -382,37 +403,62 @@ proc ::GX::SII::selectAnnotation {} {
     set list $ui(window).layout.inspector.tabs.annotations.list
     set choice [$list curselection]
     if {[llength $choice] != 1} return
-    set index [lindex $choice 0]
-    set ui(annotationActiveId) [get [lindex $ui(annotations) $index] id {}]
-    set ui(selectedAnnotationIds) [list $ui(annotationActiveId)]
-    if {$index<0} return
-    set a [lindex $ui(annotations) $index]
-    foreach key {text color size stroke x1 y1 x2 y2} {
-        if {[dict exists $a $key]} {set ui(annotation-$key) [dict get $a $key]}
-    }
-    nativeDrawAnnotations
+    annotationSelectIndex [lindex $choice 0]
 }
-proc ::GX::SII::updateAnnotation {} {
+proc ::GX::SII::updateAnnotation {{section text}} {
     variable ui
     if {[annotationLocked]} return
     set index [annotationCurrentIndex]
-    if {$index<0} return
-    if {[catch {
-        set a [lindex $ui(annotations) $index]
-        dict set a color $ui(annotation-color)
-        dict set a stroke $ui(annotation-stroke)
-        foreach key {x1 y1} {dict set a $key $ui(annotation-$key)}
-        if {[dict get $a kind] ne "text"} {
-            foreach key {x2 y2} {dict set a $key $ui(annotation-$key)}
+    if {$index < 0 || [llength $ui(selectedAnnotationIds)] != 1} return
+    set original [lindex $ui(annotations) $index]
+    if {$section eq "coordinates"} {
+        set fields [expr {[dict get $original kind] eq "text" ? {x1 y1} : {x1 y1 x2 y2}}]
+    } else {
+        if {[dict get $original kind] ne "text"} return
+        set fields {text size}
+    }
+    try {
+        set candidate $original
+        foreach key $fields {
+            set value $ui(annotation-$key)
+            if {$section eq "coordinates"} {
+                # Tk entries contain decimal pixel numbers, even with leading zeroes.
+                if {![regexp {^[+]?0*([1-9][0-9]*|0)$} [string trim $value] -> value]} {
+                    error "$key must be a nonnegative decimal integer in image pixels"
+                }
+                set old [dict get $original $key]
+                if {[string is integer -strict $old] && $value == $old} {set value $old}
+            }
+            dict set candidate $key $value
         }
-        if {[dict get $a kind] eq "text"} {dict set a text $ui(annotation-text);dict set a size $ui(annotation-size)}
-        set id [dict get $a id]
-        set a [validateAnnotation $a [dict get $ui(workingInfo) width] [dict get $ui(workingInfo) height]]
-        dict set a id $id
+        set checked [validateAnnotation $candidate [dict get $ui(workingInfo) width] [dict get $ui(workingInfo) height]]
+        # Apply only the fields owned by this editor. Retain all other metadata.
+        set edited $original
+        foreach key $fields {dict set edited $key [dict get $checked $key]}
+        if {$edited eq $original} {annotationCoordinatesSync; return}
+
+        if {[historyAttached]} {
+            set target [list $ui(sourceId) $ui(documentId) $ui(figurePreviewActive) $ui(selectedAnnotationIds)]
+            foreach context [list $ui(window) $ui(history-figure)] {
+                if {![::GX::scientificHistoryViewerPrepareEdit $context]} {
+                    annotationCoordinatesSync
+                    set ui(status) {Annotation edit cancelled.}
+                    return
+                }
+            }
+            # A History confirmation runs a nested Tk event loop.
+            if {$target ne [list $ui(sourceId) $ui(documentId) $ui(figurePreviewActive) $ui(selectedAnnotationIds)] ||
+                [annotationCurrentIndex] != $index || [lindex $ui(annotations) $index] ne $original} {
+                error {The selected annotation changed. Select it again before editing.}
+            }
+        }
+        checkSession
+        if {[annotationLocked]} {annotationCoordinatesSync; return}
         recordFigureEdit
-        lset ui(annotations) $index $a
-        refreshAnnotations;annotationSelectIndex $index;saveState
-    } err]} {guiError $err}
+        lset ui(annotations) $index $edited
+        refreshAnnotations
+        saveState
+    } on error {err options} {guiError $err}
 }
 proc ::GX::SII::removeAnnotation {} {
     variable ui

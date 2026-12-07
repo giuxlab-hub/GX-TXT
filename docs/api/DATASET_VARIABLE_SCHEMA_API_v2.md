@@ -19,7 +19,37 @@ Public Tcl API:
 
 `datasetVariableSchema` returns ordered dictionaries for all source variables. `canonical_position` is derived: it is the 1-based physical column in the current canonical CSV for enabled variables, and empty for excluded variables.
 
-Read-only provenance: `source_raw`, `source_sha256`, source acquisition metadata, `source_column`, `source_channel`, `original_header`, and `variable_id`. Editable schema: `enabled`, `canonical`, `unit`, `semantic_role`, instrument associations, `value_kind`, `value_format`, `decimal_separator`, `time_reference`, and `time_origin`.
+Generic CSV and the Variables editor accept scientific canonical names such as
+`NH4+`, `NH4+ ppm`, `NH4+/ppm`, `t/h`, `t hour` and `mmol/h`.
+Interior spaces, Unicode, charge signs and slashes are preserved in the
+canonical CSV header. Names must be unique for enabled columns. Commas and
+semicolons delimit column names in historical Registry summaries. Use a display
+label for these characters, and use a single-line canonical name without
+control characters or surrounding whitespace. The importer proposes a unique
+alias when a RAW header is empty, repeated or contains a reserved character.
+The immutable Variable ID remains available for scripts and saved Graphs.
+A display label is editable independently and may repeat.
+When the Dataset Viewer or Curve viewport has no display label, it shows the
+original source header when available. This fallback is presentation text and
+does not create an API alias.
+
+In Generic CSV, set **Header rows** to the number of logical records through
+the desired header. For example, choose 2 when the first record is a preamble
+and the second contains the variable names. Choose 0 for a file that starts
+with measurements. In **Variables**, use **Display label** for the name readers
+should see. A quoted multiline header keeps its original line breaks in RAW
+metadata. The importer proposes a single-line display label for it. Changing the display label alone preserves
+the canonical CSV header and existing scientific references.
+
+When the header setting changes, check **Original header** and the sample rows
+in **Preview**. The importer regenerates its proposed names from that header.
+It keeps hand-edited labels and aliases for the same physical columns when the
+file, delimiter and column count still match. If automatic delimiter detection
+cannot distinguish two interpretations, choose the delimiter explicitly. Reassigning
+**CSV col** updates the original header, proposed label, alias and inferred unit
+from the newly selected physical column. Explicit overrides remain editable.
+
+Read-only provenance: `source_raw`, `source_sha256`, source acquisition metadata, `source_column`, `source_channel`, `original_header`, and `variable_id`. Editable schema: `enabled`, `canonical`, `display_label`, `unit`, `semantic_role`, instrument associations, `value_kind`, `value_format`, `decimal_separator`, `time_reference`, and `time_origin`.
 
 `value_kind=number|text|elapsed_time`. For elapsed time, `value_format=hms` accepts `HH:MM:SS[.fraction]` or `HH:MM:SS[,fraction]`; hours may exceed 23. At the public numeric boundary, every supported HMS elapsed-time value is normalized to **seconds**, regardless of whether the compatible source declaration is `unit=s`, `min`, or `h`. The source unit remains schema metadata and does not rescale the normalized elapsed-time number. Consumers that need another temporal representation use [Elapsed Time Requested-Unit API v1](ELAPSED_TIME_REQUESTED_UNIT_API_v1.md), which converts explicitly from canonical seconds without mutating this schema. `time_reference=elapsed` means duration from the dataset's own origin. `time_origin` is an optional declared origin for future cross-dataset alignment. `time_reference=absolute` and a declared origin are metadata only in v2; this API does not align, resample, join, or change scientific algorithms. See [Elapsed Time Contract v1](ELAPSED_TIME_CONTRACT_v1.md).
 

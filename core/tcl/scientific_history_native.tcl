@@ -1,3 +1,4 @@
+# Script Bridge operation policy: scientific_history_native.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # CORE owns active History and hook scheduling. Tcl objects never cross threads.
 namespace eval ::GX::HistoryService {variable barriers {};variable requests {};variable serial 0;variable failures {}}
@@ -147,6 +148,14 @@ proc ::GX::_historyIdentity {owner document {channel {}}} {
     if {$channel ne {}} {lappend identity channel $channel}
     return $identity
 }
+proc ::GX::_historyCheckJournalPath {root path} {
+    # Refuse symlink ownership transitions before the native O_NOFOLLOW/open lock.
+    set current $root
+    foreach part [file split [string range $path [expr {[string length $root]+1}] end]] {
+        set current [file join $current $part]
+        if {![catch {file lstat $current state}] && $state(type) eq {link}} {error {History symlinks are forbidden}}
+    }
+}
 proc ::GX::_historyOpen {window owner record document {options {}}} {
     _historyNativeRequire
     set root [_interactiveDocumentRequireSession]
@@ -154,6 +163,7 @@ proc ::GX::_historyOpen {window owner record document {options {}}} {
     set auxiliary [datasetPublicationV2DictDefault $options auxiliary {}]
     if {$channel ne {} && ![regexp {^[A-Za-z][A-Za-z0-9_]{0,63}$} $channel]} {error {Invalid CORE History channel}}
     set identity [_historyIdentity $owner $document $channel]
+    set sessionToken [interactiveDocumentSessionToken]
     set directory [file join $root metadata history]
     if {$document eq {}} {
         set path [file join $directory drafts "[pid]-[clock microseconds]-[incr ::GX::HistoryService::serial].gxh"]
@@ -164,33 +174,52 @@ proc ::GX::_historyOpen {window owner record document {options {}}} {
             set choice [_historyRecoveryChoice $window $options {Recover unsaved History} {A verified unsaved History draft remains in this Session. Yes: recover the latest draft. No: archive the draft and start this new Workspace. Cancel: leave it unchanged.}]
             if {$choice eq {cancel}} {error {Unsaved History recovery cancelled}}
             set previous [file join $directory drafts [dict get $draft id]]
+            set reviewedIdentity [_historyIdentity $owner {} $channel]
+            lappend reviewedIdentity draft [file tail $previous]
+            set reviewed [list $owner [dict get $draft record] $previous $reviewedIdentity [dict get $draft auxiliary] [dict get $draft revision]]
+            if {[interactiveDocumentSessionToken] ne $sessionToken || [_interactiveDocumentRequireSession] ne $root || [lrange $identity 0 end-2] ne [lrange $reviewedIdentity 0 end-2]} {error {Session changed during History draft review}}
+            _historyCheckJournalPath $root $previous
             if {$choice eq {yes}} {
-                set path $previous;set record [dict get $draft record]
-                set auxiliary [dict get $draft auxiliary]
-                set identity [_historyIdentity $owner {} $channel];lappend identity draft [file tail $path]
-            } else {_historyRetirePath $previous discarded}
+                set handle [historyNative open_reviewed {*}$reviewed]
+                return [list $handle $previous [dict create selected_journal 1]]
+            }
+            historyNative retire_reviewed {*}$reviewed
         }
     } else {set path [file join $directory "$document[expr {$channel eq {} ? {} : ".$channel"}].gxh"]}
-    # Refuse symlink ownership transitions before the native O_NOFOLLOW/open lock.
-    set current $root
-    foreach part [file split [string range $path [expr {[string length $root]+1}] end]] {
-        set current [file join $current $part]
-        if {![catch {file lstat $current state}] && $state(type) eq {link}} {error {History symlinks are forbidden}}
-    }
+    _historyCheckJournalPath $root $path
     file mkdir [file dirname $path]
     if {[file exists $path] || [file exists "$path.checkpoint"]} {
         set recovered [historyNative recover $path $identity]
         if {![dict exists $options capture_aux] && ![dict exists $options auxiliary]} {set auxiliary [dict get $recovered auxiliary]}
         if {[dict get $recovered record] ne $record || [dict get $recovered auxiliary] ne $auxiliary} {
+            set held [interactiveDocumentMetadata $document]
             set choice [_historyRecoveryChoice $window $options {Recover History} {A verified native History journal contains state different from the saved Document. Yes: recover the journal. No: retain the saved Document and archive the journal. Cancel: leave both unchanged.}]
             if {$choice eq {cancel}} {error {History recovery cancelled; saved Document and journal preserved}}
-            if {$choice eq {yes}} {set record [dict get $recovered record];set auxiliary [dict get $recovered auxiliary]} else {
-                set suffix ".retired-[clock microseconds]"
-                foreach candidate [list $path "$path.checkpoint"] {if {[file exists $candidate]} {file rename -- $candidate "$candidate$suffix"}}
+            if {[interactiveDocumentSessionToken] ne $sessionToken || [_historyIdentity $owner $document $channel] ne $identity} {
+                error {Session or Workspace changed during History recovery review}
             }
+            set current [interactiveDocumentMetadata $document]
+            foreach field {generation revision} {
+                if {[dict get $held $field] ne [dict get $current $field]} {error {Workspace changed during History recovery review}}
+            }
+            _historyCheckJournalPath $root $path
+            set revision [dict get $recovered revision]
+            set reviewed [list $owner [dict get $recovered record] $path $identity [dict get $recovered auxiliary] $revision]
+            if {$choice eq {yes}} {
+                return [list [historyNative open_reviewed {*}$reviewed] $path [dict create selected_journal 1]]
+            }
+            set handle [historyNative archive_reviewed {*}$reviewed]
+            try {
+                historyNative replace $handle $record $auxiliary $revision
+                historyNative flush $handle 30000
+            } on error {message options} {
+                catch {historyNative close $handle}
+                return -options $options $message
+            }
+            return [list $handle $path [dict create selected_journal 0]]
         }
     }
-    return [list [historyNative open $owner $record $path $identity $auxiliary] $path]
+    return [list [historyNative open $owner $record $path $identity $auxiliary] $path [dict create selected_journal 0]]
 }
 proc ::GX::_historyAccepted {window receipt {semantic {}}} {
     if {[dict exists $::GX::ScientificHistory::viewers $window accepted_revision] && [dict get $::GX::ScientificHistory::viewers $window accepted_revision]==[dict get $receipt revision]} {return $receipt}
@@ -253,6 +282,11 @@ proc ::GX::scientificHistoryViewerRecordOperation {window description {snapshot 
     if {[dict exists $adapter hook_pending]} {error {A History preparation hook is still pending}}
     if {$snapshot eq {@gxtxt.history.capture}} {set snapshot [uplevel #0 [dict get $adapter callbacks capture]]}
     set before [historyNative state [dict get $adapter handle]]
+    if {[dict exists $adapter callbacks snapshot_equal]} {
+        set equal [uplevel #0 [list {*}[dict get $adapter callbacks snapshot_equal] $before $snapshot]]
+        if {![string is boolean -strict $equal]} {error {History snapshot comparison must return a boolean}}
+        if {$equal} {set snapshot $before}
+    }
     try {set receipt [historyNative append [dict get $adapter handle] $snapshot $description]} on error {message options} {
         dict set ::GX::ScientificHistory::viewers $window restoring 1
         try {_historyRestore $window $before rollback} finally {dict set ::GX::ScientificHistory::viewers $window restoring 0}
@@ -419,10 +453,17 @@ proc ::GX::_historyResourceReferences {} {
 }
 proc ::GX::_historyWorkspaceSave {context} {
     set window [dict get $context parent]
+    set callbacks [dict get $context callbacks]
+    # This is an explicit host Save (or confirmed Save before leaving). Shared
+    # current-state reads flush History without entering this authority boundary.
+    if {[dict exists $callbacks before_save]} {uplevel #0 [dict get $callbacks before_save]}
     if {[dict exists $::GX::ScientificHistory::viewers $window]} {scientificHistoryViewerFlush $window}
     set result [uplevel #0 [dict get $context callbacks save]]
     if {[dict exists $::GX::ScientificHistory::viewers $window]} {
-        set document [_workspaceHostCurrent $context]
+        set callbacks [dict get $context callbacks]
+        if {[dict exists $callbacks history_document]} {
+            set document [uplevel #0 [dict get $callbacks history_document]]
+        } else {set document [_workspaceHostCurrent $context]}
         if {$document ne {}} {scientificHistoryViewerBindDocument $window $document}
         scientificHistoryViewerFlush $window
     }
@@ -432,30 +473,44 @@ proc ::GX::_historyRetirePath {path reason} {
     set suffix ".$reason-[clock microseconds]"
     foreach candidate [list $path "$path.checkpoint"] {if {[file exists $candidate]} {file rename -- $candidate "$candidate$suffix"}}
 }
+# An interruption after checkpoint publication may leave the active hard link
+# to the archived journal. Its matching inode identifies the completed archive.
+proc ::GX::_historyDraftRetired {path} {
+    if {![file exists $path]} {return 1}
+    file lstat $path active
+    foreach saved [glob -nocomplain -directory [file dirname $path] "[file tail $path].discarded-*"] {
+        set suffix [string range $saved [string length $path] end]
+        if {![file isfile "$path.checkpoint$suffix"]} continue
+        file lstat $saved archived
+        if {$archived(type) eq "file" && $active(dev)==$archived(dev) && $active(ino)==$archived(ino)} {return 1}
+    }
+    return 0
+}
 proc ::GX::scientificHistoryDrafts {owner {channel {}}} {
     _historyNativeRequire
     set directory [file join [_interactiveDocumentRequireSession] metadata history drafts]
     set result {};set paths {}
-    foreach path [glob -nocomplain -directory $directory *.gxh *.gxh.checkpoint] {
+    foreach path [lsort [glob -nocomplain -directory $directory *.gxh *.gxh.checkpoint]] {
         if {[string match *.checkpoint $path]} {set path [string range $path 0 end-11]}
         if {$path in $paths} continue
         lappend paths $path
         set identity [_historyIdentity $owner {} $channel];lappend identity draft [file tail $path]
+        _historyCheckJournalPath [lindex $identity 0] $path
+        if {![file exists "$path.checkpoint"] && [_historyDraftRetired $path]} continue
         if {[catch {set recovered [historyNative recover $path $identity]} message]} {
+            if {![file exists "$path.checkpoint"] && [_historyDraftRetired $path]} continue
             if {![string match {*owner*} $message] && ![string match {*active writer*} $message] && ![string match {*identity*} $message]} {
                 dict set ::GX::HistoryService::failures [file tail $path] $message
                 return -code error -errorcode {GX HISTORY DRAFT_CORRUPT} "Unsaved History draft [file tail $path] cannot be verified: $message"
             }
             continue
         }
-        lappend result [dict create id [file tail $path] modified [file mtime "$path.checkpoint"] record [dict get $recovered record] auxiliary [dict get $recovered auxiliary] revision [dict get $recovered revision]]
-        if {[llength $result]>32} {
-            set ranked [lsort -decreasing -integer -index 1 [lmap item $result {list [dict get $item id] [dict get $item modified] $item}]]
-            set result [lmap row [lrange $ranked 0 31] {lindex $row 2}]
-        }
+        set changed [dict get $recovered modified_ns]
+        set item [dict create id [file tail $path] modified [expr {$changed / 1000000000}] record [dict get $recovered record] auxiliary [dict get $recovered auxiliary] revision [dict get $recovered revision]]
+        lappend result [list $changed $item]
+        if {[llength $result]>32} {set result [lrange [lsort -decreasing -integer -index 0 $result] 0 31]}
     }
-    set sorted [lsort -decreasing -integer -index 1 [lmap item $result {list [dict get $item id] [dict get $item modified] $item}]]
-    return [lmap row $sorted {lindex $row 2}]
+    return [lmap row [lsort -decreasing -integer -index 0 $result] {lindex $row 1}]
 }
 proc ::GX::scientificHistoryFailureRecord {key} {
     set failure [dict get $::GX::HistoryService::failures $key]

@@ -312,6 +312,8 @@ The logical project stores a human-readable `name`, a stable annotation ID and r
 
 The optional **Annotations** sidebar provides an object list and editing fields. It can be hidden permanently for that Workspace through **Visible sidebar sections...**. Exact numerical coordinates are hidden by default; enable them in **Viewer settings → Annotations** or the registered GX-TXT module configuration control if you need precise pixel entry.
 
+Select one object, edit its coordinates and choose **Apply coordinates** or press **Enter** in a coordinate field. The fields use whole pixels measured from the top-left of the working image, before the object's rotation. Text has one anchor (X1, Y1). Lines and arrows have two endpoints, and rectangles and ellipses use opposite corners. Moving focus between fields lets you finish entering the coordinates before applying them together. Selecting another object loads its stored coordinates. A successful edit can be undone through Figure History.
+
 **Current style-dialog behavior:** the general **Edit style...** dialog uses a hexadecimal `#RRGGBB` color entry and line width in image pixels. The on-image **text** toolbar already offers the framework color swatch. The general style dialog has no recent-colors swatch list.
 
 ## 11. Figure Studio: multi-panel compositions
@@ -321,8 +323,8 @@ Figure Studio is a separate layout context in the same Workspace. It can build a
 ### Assemble panels
 
 1. Select the source image, accept any desired image corrections, and open the **Figures** sidebar (**Image → Figure Studio** will reveal it if hidden).
-2. Click **Add current**. Its source Dataset ID, source SHA and approved processing steps become a panel record.
-3. Optionally select another Source Dataset and repeat. Select a panel in the list to use **Update selected** (replace its stored current-image state) or **Remove selected**.
+2. Click **Add current**. Its Dataset ID, source SHA, approved processing steps and image annotations become a panel record. Image annotations use that panel’s processed pixel coordinates. Annotations drawn in the composed view use figure coordinates.
+3. Optionally select another Source Dataset and repeat. Choose the matching source and select its panel to use **Update selected**. **Remove selected** removes only the selected panel.
 4. Set **Width** and **Height** of the complete figure in **pixels**, plus outer **Margin** and inter-panel **Gutter**.
 5. Choose layout **grid**, **horizontal** or **vertical**. The layout arranges/resizes panels while preserving proportions rather than deliberately stretching images.
 6. Choose **Preview composed figure**. The working canvas now represents the *figure composition*, not the independently editable source image.

@@ -238,3 +238,61 @@ remain compatible with legacy identity contexts; changed settings require rerend
 A failed render never installs a new successful-render receipt. XYZ preview export
 adds `coordinate_policies` and `calibration_applied=false` to its existing captured
 presentation descriptor; canonical scientific identities and geometry are retained.
+
+
+## Historical scene camera compatibility (P009)
+
+The retained GNUplot source hardcopy uses orthographic projection. Its original
+Axes dialog identifies this toolkit boundary; the same saved projection setting
+does control the existing interactive Native3D consultation. Perspective there
+remains supported. Other Octave toolkits retain their original best-effort
+projection contract. This does not change a historical Graph's renderer owner.
+
+The original line-width parameter reaches the existing Mesh and Contour3 graphics
+handles as well as Line3. Marker size applies to Scatter3; filled surfaces retain
+their original edge-free presentation. The original parameter labels identify
+these supported kinds. These presentation settings never alter canonical values.
+Invalid nonfinite, nonpositive or nonnumeric sizes and noninteger contour counts
+are refused through the existing CORE numeric admission before a Variant draft,
+public configuration change or PlotSpec is committed. The existing blank/inherit
+defaults remain supported. The retained Octave runtime also refuses invalid
+values instead of silently substituting a successful default rendering.
+Historical case-insensitive `INHERIT` and blank numeric defaults retain their
+original meaning and stored text. An unavailable mathematical colormap produces
+an owned error; it cannot silently retain another palette and report success.
+Available maps still come from the original Octave colormap facility.
+
+A fresh historical XYZ representation starts with the existing Viewer's spatial
+defaults and native bounds fit. A previously active v4 normalized camera or clip
+box cannot place this raw-coordinate geometry off screen. Existing representation
+Sync/reopen retains its own saved spatial state. Native parallel scale maps to the
+existing Viewer `orthographic_height` as twice the parallel scale; restore applies
+the inverse conversion. Camera events carry round-trip double precision. These
+repairs preserve the legacy frontend, scientific source and existing public API.
+
+Configuration-title edits for an existing 2D Variant now update its canonical
+PlotSpec title through the original specification owner before the config value
+is committed. The normal Title and labels dialog and public title/config setters
+therefore agree with historical Octave rendering. Explicit multi-panel axis labels
+remain more specific than graph-wide label fallbacks in the v4 effective-spec
+projection; a panel-local override can still replace that panel's label.
+Scientific Dataset, series and panel identities are preserved.
+
+## Historical 2D line opacity and panel metadata
+
+For historical v3 Octave 2D output, partial line opacity uses the existing
+GNUplot Cairo exporter. The adapter changes only native style color commands
+to GNUplot ARGB; scientific inline binary records, coordinates, axes and layout
+remain owned by the original Octave/GNUplot path. PNG, SVG and PDF exports use
+actual source-over compositing, including overlapping curves. Opacity zero is
+transparent; one retains the existing opaque export path. Hidden lines do not
+participate. The transport restores line colors/markers and scientific arrays,
+removes private temporary files, and publishes the target only after successful
+completion. A selected toolkit without a native RGBA line facility is refused
+explicitly for partial line opacity. Current v4 Native2D opacity already used
+Cairo and retains that implementation.
+
+Legacy multi-panel metadata identifies the scientific primary panel first and
+excludes native and custom legend axes. Original source/display units remain
+available to axis controls. Region Selection API v1 continues to report its
+existing multi-panel topology restriction explicitly.

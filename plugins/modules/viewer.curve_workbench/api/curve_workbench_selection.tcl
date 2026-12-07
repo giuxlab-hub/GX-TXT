@@ -83,7 +83,10 @@ proc ::GX::CurveWorkbench::_pointerDownSelection {w x y state} {
     if {$st($w,canvasTool) ne "select"||$st($w,cadTool) ne "none"||$st($w,tool) ne "select"||$st($w,constraintTool) ne {}||$st($w,imageCalibration) ne {}||$st($w,zoomBox) ne {}||$st($w,joinPending) ne {}} {return 0}
     if {[winfo exists $w.inline]} {return 1}
     if {[info exists st($w,selectionShape)] && $st($w,selectionShape) in {polygon window}} {
-        set host [_cadCanvas $w];$host tool [dict get {window rectangle polygon polygon} $st($w,selectionShape)]
+        set host [_cadCanvas $w]
+        set tool [dict get {window rectangle polygon polygon} $st($w,selectionShape)]
+        # Explicit tool selection cancels pending gestures; pointer-down continues the active tool.
+        if {[$host tool] ne $tool} {$host tool $tool}
         return [$host event down $x $y $state]
     }
     # Existing tangent and relationship interaction keeps its established
@@ -134,8 +137,6 @@ proc ::GX::CurveWorkbench::_sketchIdle {w {message {}}} {
 }
 proc ::GX::CurveWorkbench::_installSelectionCommands {w} {
     variable st
-    # Interaction preference is local to this Workbench, not Workspace geometry.
-    set st($w,selectionTarget) local
     if {$st($w,canvasTool) eq "select"} {set st($w,toolLabel) [_selectionPrompt $w click]}
     
     $w.toolbar.view.menu add separator
@@ -226,6 +227,34 @@ proc ::GX::CurveWorkbench::_semanticPointIndices {w logical {start 0} {count -1}
         }
     }
     return [lsort -integer [dict keys $indices]]
+}
+proc ::GX::CurveWorkbench::_selectXMembers {w id lo hi} {
+    variable st
+    set record [_record $w $id];set native [dict get $record native]
+    set members {}
+    if {[dict exists $record sketch_definition]} {
+        foreach handle [[_cadController $w] control inspect $native] {
+            set x [lindex [dict get $handle point] 0]
+            if {$x >= $lo && $x <= $hi} {
+                lappend members [dict create kind control id $native index [dict get $handle index]]
+            }
+        }
+    } else {
+        set scene $st($w,scene);set count [_pointCount $record]
+        for {set first 0} {$first < $count} {incr first 4096} {
+            set index $first
+            foreach point [::GX::Native2D::core points_page $scene $native $first [expr {min(4096,$count-$first)}]] {
+                set x [lindex $point 0]
+                if {$x >= $lo && $x <= $hi} {
+                    if {[llength $members] == 65536} {error {The X interval exceeds the Native selection limit of 65,536 points. Narrow the interval.}}
+                    lappend members [dict create kind point id $native index $index]
+                }
+                incr index
+            }
+        }
+    }
+    _semanticApply $w $members
+    _pointSyncCancel $w
 }
 proc ::GX::CurveWorkbench::_pointTableSelected {w} {
     variable st

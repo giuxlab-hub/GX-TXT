@@ -1,0 +1,415 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/source_note_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "describe",
+      "owner_symbol": "::GX::sourceNoteRequest",
+      "task_id": "MAIN-EXPOSURE-1960",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Exact request dispatch describe aliases sourceNoteRead; full caller-selectable local authoring reference contract remains distinct from existing canonical Dataset association/source reads.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 162,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "bd27b19f57982e7703a96b6645a51c71a30c55c0b22d9b162985a51233f51835",
+      "function_sha256": "83203f1ab734ebc13f37064e02d1554bd6ceacf7298c5c6a0e503a9411da5034",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "read",
+      "owner_symbol": "::GX::sourceNoteRequest",
+      "task_id": "MAIN-EXPOSURE-1961",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Exact request dispatch read aliases sourceNoteRead; same raw global authoring reference authority as sourceNoteRead, not admission to arbitrary other Registry source via a canonical Dataset.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 162,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "bd27b19f57982e7703a96b6645a51c71a30c55c0b22d9b162985a51233f51835",
+      "function_sha256": "83203f1ab734ebc13f37064e02d1554bd6ceacf7298c5c6a0e503a9411da5034",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "snapshot",
+      "owner_symbol": "::GX::sourceNoteRequest",
+      "task_id": "MAIN-EXPOSURE-1962",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Exact request dispatch snapshot invokes sourceNoteSnapshot with the same original editor capability and local authoring mutation contract.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 162,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "bd27b19f57982e7703a96b6645a51c71a30c55c0b22d9b162985a51233f51835",
+      "function_sha256": "83203f1ab734ebc13f37064e02d1554bd6ceacf7298c5c6a0e503a9411da5034",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteRead",
+      "owner_symbol": "::GX::sourceNoteRead",
+      "task_id": "MAIN-EXPOSURE-1963",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Accepts actual Document capability and caller-selectable fixed source owner/reference. _sourceNoteOwner read_local resolves global Script Registry or development Project source and unpublished local attachment draft. It is not limited to the execution Job frozen source or an already admitted canonical Dataset association. Existing source_note/source requires canonical Dataset association and exact revision pins instead.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 59,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "af1e26737d3c0eb61dc0a31bf3c9d64e9b91ca0dd10eeb56ac2d8a4230b45668",
+      "function_sha256": "c6369afbb623b17c893296beac1b2515052a359641982cb652a9e8370a9c3494",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteWrite",
+      "owner_symbol": "::GX::sourceNoteWrite",
+      "task_id": "MAIN-EXPOSURE-1964",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Actual source editor module capability is checked by _sourceNoteActor; save requires current Session token and exact owner/authoring/source SHA pins, may ensure original authoring identity, materialize source assets, mutate canonical Dataset and original local attachment. An ordinary worker cannot impersonate that editor authority.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 91,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "6e7ffc96e3a209b43f2590db8eb32084d3a69180f4f26fba140ae0a91af7ee2f",
+      "function_sha256": "21ca262dff981d1baf49d6f723f93e79a8806704d19c246b783a21f485590794",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteSnapshot",
+      "owner_symbol": "::GX::sourceNoteSnapshot",
+      "task_id": "MAIN-EXPOSURE-1965",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Writes reviewed canonical note/managed assets back into original local Registry/Project attachment through original authoring owner with exact editor/Session/owner/authoring/source and canonical note revision/SHA checks. It changes authoring stores outside the worker execution Session.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 143,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "68c93020c2707ed41bc99ad239154756079d99b76f37caed19181f1a5a9293e3",
+      "function_sha256": "7670dd534e52c57a51811d888fc585f69e00f9c19ecebfaddcb0adf1c9ed20b4",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteAssetRead",
+      "owner_symbol": "::GX::sourceNoteAssetRead",
+      "task_id": "MAIN-EXPOSURE-1966",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Requires actual editor capability plus caller-selectable original authoring reference and pinned authoring/owner/asset revisions. Bounded bytes originate from local authoring attachment source owner, not the admitted execution Session managed Resource store.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 171,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "525bd48caf27a4a9c77314013d2cbfb4c8212de133896ca92d5b458cb8738157",
+      "function_sha256": "b53a74ee53c01b89d27811e8cfe7c38f68bc5bac5cb0de33f279d43a9999e636",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteAssociation",
+      "owner_symbol": "::GX::sourceNoteAssociation",
+      "task_id": "MAIN-EXPOSURE-1967",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing adapter admits only a canonical Dataset ID in current execution Session. It invokes this exact existing source association/consultation owner, which checks association shape and source identity/revision before returning bounded associated source or explicit unavailable/revised state. It does not admit a caller-selected editor capability or arbitrary original source reference.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 223,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "8f9ae4a44d6a02032054ad9e0c73468f578120778a9382239ae5120b308d3a0b",
+      "function_sha256": "0756a0bd1298153c7de580cefe7826f5079402a777b8960a22a6c3082ff21108",
+      "raw_contract_boundary": "Canonical Dataset association/source read is not equality with raw sourceNoteRead/Write/Snapshot/AssetRead or editor-open operations. Retained repaired25 is historical unassociated-only evidence. Declared private-bootstrap/read-only-trace associated01 separately witnesses original SESSION Registry python_script owner creation/CAS and both read clients current+revised source. Ordinary01 uses original unmodified server/launchers, no trace/bootstrap, and both clients current association/source plus ONLY Markdown preview_tabs versus held original fullfields/code/SHA/ordered tabs on restored genuine note. No Script authoring/editor capability, other source-owner branch, full UI/native runtime or atomic currentness equivalence.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave canonical unassociated Dataset metadata reads, source-identity preservation and raw/extra-argument refusals; associated-source branches not newly tested",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        },
+        {
+          "path": "authoring/priority_source_note_ini/mainf85/associated01/RESULT.json",
+          "sha256": "0c660f3ac0a7fb960d757fedb381b8deb8dde42478c503f316043bfaf2f60887",
+          "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+          "qualification": "DECLARED PRIVATE SERVER-BOOTSTRAP/READ-ONLY EXECUTION-TRACE WITNESS, not an untouched-server control. Original owner bodies/dispatch/functions retained; exact original/private server SHA pins are in RESULT.private_readonly_trace. Actual original-owner SESSION Registry Python source +original issuer/SourceNoteRead\u2192Write CAS; Python/Octave association/source and ONLY Markdown preview_tabs full same-context raw/typed current+revised equality. Host setup is not a Script write grant; no GUI/SDK/nativePreview/atomic-currentness or other source-owner proof.",
+          "tested_scope_path": "authoring/priority_source_note_ini/mainf85/associated01/EXACT_TESTED_SCOPE_AND_SOURCE_PINS.json",
+          "tested_scope_sha256": "8598fc43304f098de3581e77196f50198940cc7e2ae3dee120939ac7a8dbb87a",
+          "ordinary_public_path_supplement": {
+            "path": "authoring/priority_source_note_ini/mainf85/ordinary01/RESULT.json",
+            "sha256": "daf00e30b95138a272423c467a2385097eed054120f6b33edc6926a45524b471",
+            "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+            "qualification": "ORDINARY UNMODIFIED SERVER/LAUNCHER CONTROL, no trace/bootstrap overlay. Exactly association/source/only preview.markdown_document three public calls per Python/Octave client match every held original field/code/SHA/ordered tab on genuine restored canonical python_script note; cold canonical/source preservation. No other producer/module/UI/editor/nativePreview/Scriptwrite/atomiccurrentness grant."
+          },
+          "instrumented_owner_receipt_remains_separate": true
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "SOURCE_NOTE_API_v1",
+        "api_version": 1,
+        "provider_id": "source_note",
+        "operation": "association",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "source association and availability; never creates an attachment",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 34,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379",
+          "match": "\"association\""
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false,
+        "previous_binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 28,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SOURCE_NOTE_API_v1",
+          "api_version": 1,
+          "provider_id": "source_note",
+          "operation": "association",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "source association and availability; never creates an attachment",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 34,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379",
+            "match": "\"association\""
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false,
+          "previous_binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 28,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ]
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteSource",
+      "owner_symbol": "::GX::sourceNoteSource",
+      "task_id": "MAIN-EXPOSURE-1968",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing adapter admits only a canonical Dataset ID in current execution Session. It invokes this exact existing source association/consultation owner, which checks association shape and source identity/revision before returning bounded associated source or explicit unavailable/revised state. It does not admit a caller-selected editor capability or arbitrary original source reference.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 194,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "7bbc2a7a08efe0e7f1b5857a3a0b0a6e8a45170d06621a510102f253e7ac61a2",
+      "function_sha256": "3b8c79d7aef8c28928336e1badb32c3aa0224f130bd19ad1f697d7798de92598",
+      "raw_contract_boundary": "Canonical Dataset association/source read is not equality with raw sourceNoteRead/Write/Snapshot/AssetRead or editor-open operations. Retained repaired25 is historical unassociated-only evidence. Declared private-bootstrap/read-only-trace associated01 separately witnesses original SESSION Registry python_script owner creation/CAS and both read clients current+revised source. Ordinary01 uses original unmodified server/launchers, no trace/bootstrap, and both clients current association/source plus ONLY Markdown preview_tabs versus held original fullfields/code/SHA/ordered tabs on restored genuine note. No Script authoring/editor capability, other source-owner branch, full UI/native runtime or atomic currentness equivalence.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired25/RESULT.json",
+          "sha256": "f55e5b8fa533d1e004b6e40fb71fed93274c6a459e96175b7460405819cc3fdc",
+          "qualification": "Actual Python/Octave canonical unassociated Dataset metadata reads, source-identity preservation and raw/extra-argument refusals; associated-source branches not newly tested",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e13fd9935454a70f9e7a4db630266765ec558013a222b3054f9477f5ae4e1923",
+            "octave_checks.m": "52e8e1605b743974612ae030926e2fb184f3f56252a3c42e9edbad40081d6481"
+          }
+        },
+        {
+          "path": "authoring/priority_source_note_ini/mainf85/associated01/RESULT.json",
+          "sha256": "0c660f3ac0a7fb960d757fedb381b8deb8dde42478c503f316043bfaf2f60887",
+          "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+          "qualification": "DECLARED PRIVATE SERVER-BOOTSTRAP/READ-ONLY EXECUTION-TRACE WITNESS, not an untouched-server control. Original owner bodies/dispatch/functions retained; exact original/private server SHA pins are in RESULT.private_readonly_trace. Actual original-owner SESSION Registry Python source +original issuer/SourceNoteRead\u2192Write CAS; Python/Octave association/source and ONLY Markdown preview_tabs full same-context raw/typed current+revised equality. Host setup is not a Script write grant; no GUI/SDK/nativePreview/atomic-currentness or other source-owner proof.",
+          "tested_scope_path": "authoring/priority_source_note_ini/mainf85/associated01/EXACT_TESTED_SCOPE_AND_SOURCE_PINS.json",
+          "tested_scope_sha256": "8598fc43304f098de3581e77196f50198940cc7e2ae3dee120939ac7a8dbb87a",
+          "ordinary_public_path_supplement": {
+            "path": "authoring/priority_source_note_ini/mainf85/ordinary01/RESULT.json",
+            "sha256": "daf00e30b95138a272423c467a2385097eed054120f6b33edc6926a45524b471",
+            "source_commit": "f85d53be9f8a727a95a1c1090c7a2f0f38780647",
+            "qualification": "ORDINARY UNMODIFIED SERVER/LAUNCHER CONTROL, no trace/bootstrap overlay. Exactly association/source/only preview.markdown_document three public calls per Python/Octave client match every held original field/code/SHA/ordered tab on genuine restored canonical python_script note; cold canonical/source preservation. No other producer/module/UI/editor/nativePreview/Scriptwrite/atomiccurrentness grant."
+          },
+          "instrumented_owner_receipt_remains_separate": true
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "SOURCE_NOTE_API_v1",
+        "api_version": 1,
+        "provider_id": "source_note",
+        "operation": "source",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "bounded source text or explicit unavailable/revised diagnostic",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 35,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379",
+          "match": "\"source\""
+        },
+        "binding_function_sha256": {
+          "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+          "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+          "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+          "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+        },
+        "full_raw_equivalence": false,
+        "previous_binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 29,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SOURCE_NOTE_API_v1",
+          "api_version": 1,
+          "provider_id": "source_note",
+          "operation": "source",
+          "arguments": [
+            {
+              "name": "dataset_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "bounded source text or explicit unavailable/revised diagnostic",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 35,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379",
+            "match": "\"source\""
+          },
+          "binding_function_sha256": {
+            "_document_metadata": "61d4a24c5a24103308b9f5e15fc241bcc05a1f593513fec9b2a8eaa215cecf77",
+            "_document_cache": "15d85d5a07fcf73939cd08eb4a81f2b12b50890e653c1dd939946c90766e5091",
+            "_tex_profile": "f8aacefcbf167930a1b2cb03f91f48749e56b349f54d1be29b8d6e8fc6a0b5bf",
+            "invoke_api": "e7f476cc43c0c7ca5b2ed018afbd63ae7006ad0a1c4a72f19910d41ee60b0e6b"
+          },
+          "full_raw_equivalence": false,
+          "previous_binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 29,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ]
+    },
+    {
+      "api_id": "SOURCE_NOTE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceNoteOpen",
+      "owner_symbol": "::GX::sourceNoteOpen",
+      "task_id": "MAIN-EXPOSURE-1969",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Revalidates Dataset/visualizer selection/revision then dispatches source editor through actual module capability or viewerOpen; owns live GUI editor routing and cannot be exported as inert source read.",
+      "source": {
+        "path": "core/tcl/source_note_api_v1.tcl",
+        "line": 240,
+        "sha256": "c6234f478fdec01bdae4edad0eb09b017c6d64a1ac88c23a4d44c9b0438a01a7"
+      },
+      "body_sha256": "ec350c49abd9c6fb67532767f193247a8407a9340f82eb3921d5592503bfb44a",
+      "function_sha256": "f3253e6ae4253e6dab6530ffd52a7a0544f7005a894c7899f4aea1eb14ae9d44",
+      "raw_contract_boundary": "Exclusion applies only to this exact raw owner contract and its stated context. Related typed scientific/canonical metadata alternatives do not grant raw callback/path/editor/global mutation authority.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null,
+      "related_contract_scope_note": "Existing SOURCE_NOTE_API_v1 association/source retain their canonical Dataset admission and fixed owner/revision checks; not raw source-note aliases"
+    }
+  ]
+}

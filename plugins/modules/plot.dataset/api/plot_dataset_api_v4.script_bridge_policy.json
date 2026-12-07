@@ -1,0 +1,2176 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+  "source_sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetConfigure",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 737,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetConfigure",
+        "body_sha256": "f465530e28a6c0b30b8081bfe43c37c5813ff2b77ef4e57efd5de902b3b67cde",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 633,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetConfigure",
+          "body_sha256": "4b92dd98a31441330f5dfcf109ca46c561dc9c8ff5a1e50254f14c7104fd1f81",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 556,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetConfigure",
+            "body_sha256": "4b92dd98a31441330f5dfcf109ca46c561dc9c8ff5a1e50254f14c7104fd1f81",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 556,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetConfigure",
+              "body_sha256": "f465530e28a6c0b30b8081bfe43c37c5813ff2b77ef4e57efd5de902b3b67cde"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetCreate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 599,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetCreate",
+        "body_sha256": "ef33e8220b9aaed3b85d0f472254131186e03967a7785f6ad8f0ab64024d506c",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 563,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetCreate",
+          "body_sha256": "cf05fc26f833e9621ede2fb2fc7181f817fbb7a99aba5738a395b9f46b528700",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 486,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetCreate",
+            "body_sha256": "cf05fc26f833e9621ede2fb2fc7181f817fbb7a99aba5738a395b9f46b528700",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 486,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetCreate",
+              "body_sha256": "ef33e8220b9aaed3b85d0f472254131186e03967a7785f6ad8f0ab64024d506c"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetDestroy",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDestroy",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 950,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDestroy",
+        "body_sha256": "1d1cfb843690938076bfc5654592651ce1859c4a6a46e4bd0480498e759c647c",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 846,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDestroy",
+          "body_sha256": "bad71043f9ac466b42b13b1c2fc26218b7008d6f3bddcdd73766523d33d13c01",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 769,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDestroy",
+            "body_sha256": "bad71043f9ac466b42b13b1c2fc26218b7008d6f3bddcdd73766523d33d13c01",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 769,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDestroy",
+              "body_sha256": "1d1cfb843690938076bfc5654592651ce1859c4a6a46e4bd0480498e759c647c"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetDraw",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDraw",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 691,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDraw",
+        "body_sha256": "4ff48116a509d7876ca35ac43a7345011314b4529819df912d8699fb871c8e0b",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 624,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDraw",
+          "body_sha256": "e2980c16bed19f8f7b17da783aa501972a4bcdd2ce01123b9e9960966b1bedf4",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 547,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDraw",
+            "body_sha256": "e2980c16bed19f8f7b17da783aa501972a4bcdd2ce01123b9e9960966b1bedf4",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 547,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetDraw",
+              "body_sha256": "4ff48116a509d7876ca35ac43a7345011314b4529819df912d8699fb871c8e0b"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetEdit",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetEdit",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 923,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetEdit",
+        "body_sha256": "02528ba46fe5ce8c4ef8d1f56bb21b64cf71262ebc8020bbb571de029544f419",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 819,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetEdit",
+          "body_sha256": "847dee2b0acbfc8790dd82200a13bc016cb81b263f32fa5cd4b04e7dc938b938",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 742,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetEdit",
+            "body_sha256": "847dee2b0acbfc8790dd82200a13bc016cb81b263f32fa5cd4b04e7dc938b938",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 742,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetEdit",
+              "body_sha256": "02528ba46fe5ce8c4ef8d1f56bb21b64cf71262ebc8020bbb571de029544f419"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetExport",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetExport",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 971,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetExport",
+        "body_sha256": "73721d80e88b319e6783ddf984a1e61ea65c8b446bcaaf7f8098983899fc1af9",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 867,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetExport",
+          "body_sha256": "5efba5a5f87a860805be60aa14e54dc4e49906732e5dcf4d9faaaa106c5f039f",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 790,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetExport",
+            "body_sha256": "5efba5a5f87a860805be60aa14e54dc4e49906732e5dcf4d9faaaa106c5f039f",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 790,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetExport",
+              "body_sha256": "73721d80e88b319e6783ddf984a1e61ea65c8b446bcaaf7f8098983899fc1af9"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetHit",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetHit",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 799,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetHit",
+        "body_sha256": "0683155cfd13c9ede9cab0587979dba92526c9c36ef3af3f4a1879ca31e8eaa7",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 695,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetHit",
+          "body_sha256": "bd6fdc82ad9172a19959c55e0e0ca27d37298f8a512a78065f8691036a6c274a",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 618,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetHit",
+            "body_sha256": "bd6fdc82ad9172a19959c55e0e0ca27d37298f8a512a78065f8691036a6c274a",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 618,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetHit",
+              "body_sha256": "0683155cfd13c9ede9cab0587979dba92526c9c36ef3af3f4a1879ca31e8eaa7"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetReceipt",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetReceipt",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 951,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetReceipt",
+        "body_sha256": "4c22ff08cf33cd4fd0e15c5509bed1068aecdf9db96acde6efe0b712e1d9fb32",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 847,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetReceipt",
+          "body_sha256": "d0ff2e63a62f976d1c087df6ec799c6c38d266e1bc266d95c84accd06b82d85b",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 770,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetReceipt",
+            "body_sha256": "d0ff2e63a62f976d1c087df6ec799c6c38d266e1bc266d95c84accd06b82d85b",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 770,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetReceipt",
+              "body_sha256": "4c22ff08cf33cd4fd0e15c5509bed1068aecdf9db96acde6efe0b712e1d9fb32"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetView",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetView",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 924,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetView",
+        "body_sha256": "40c3c8c91a4e03b6fac6ac389a15acd7f02f75fb6c1797012a1b32169fa756eb",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 820,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetView",
+          "body_sha256": "5e41f4de1557d8e773ffc8226c72d0b51dacd4107de56bfd46c9cfb8080183dc",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 743,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetView",
+            "body_sha256": "5e41f4de1557d8e773ffc8226c72d0b51dacd4107de56bfd46c9cfb8080183dc",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 743,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetView",
+              "body_sha256": "40c3c8c91a4e03b6fac6ac389a15acd7f02f75fb6c1797012a1b32169fa756eb"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetVisibility",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetVisibility",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 1248,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetVisibility",
+        "body_sha256": "e312e3cd41018d284f927914d2116559523c230e1640e3c955a3b2b8f8160d25",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 1097,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetVisibility",
+          "body_sha256": "525100372a8685d142cd3d3201c4b0f9460f8eda5eff9016bb5e273bd585a65e",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 1013,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetVisibility",
+            "body_sha256": "525100372a8685d142cd3d3201c4b0f9460f8eda5eff9016bb5e273bd585a65e",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 1013,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetVisibility",
+              "body_sha256": "e312e3cd41018d284f927914d2116559523c230e1640e3c955a3b2b8f8160d25"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": null,
+      "operation": "widgetComparisonReceipt",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetComparisonReceipt",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 579,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetComparisonReceipt",
+        "body_sha256": "de3fedd706ac4f4f5b640aaae60802ccd4e39baa4334fc3b2a21374384434832",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 543,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetComparisonReceipt",
+          "body_sha256": "525894618c944718bd2b6c5277b514827cb0ff53464cd1e3025889ee329e49d7",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 466,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetComparisonReceipt",
+            "body_sha256": "525894618c944718bd2b6c5277b514827cb0ff53464cd1e3025889ee329e49d7",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 466,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetComparisonReceipt",
+              "body_sha256": "de3fedd706ac4f4f5b640aaae60802ccd4e39baa4334fc3b2a21374384434832"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": null,
+      "operation": "widgetChrome",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetChrome",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 902,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetChrome",
+        "body_sha256": "172448c5d666e3b3d36f7a6a330ced30237bc592a2a7ef8d418ffe8e6a36eb94",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 798,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetChrome",
+          "body_sha256": "6d3240a0d415bea8292a1857b96e93c9e3a8a1036cc52ca877e8f90abc04505a",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 721,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetChrome",
+            "body_sha256": "6d3240a0d415bea8292a1857b96e93c9e3a8a1036cc52ca877e8f90abc04505a",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 721,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetChrome",
+              "body_sha256": "172448c5d666e3b3d36f7a6a330ced30237bc592a2a7ef8d418ffe8e6a36eb94"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "nativeBackendInfo",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::nativeBackendInfo",
+      "owner_signature": "",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "native_backend_info",
+        "arguments": [],
+        "result_contract": "Retained existing native_backend_info reads fixed actual installed native Plot metadata with typed availability/API/ABI/version/capabilities. Actual before/after both clients confirm availability; sealed missing-at-census flags are historical, no new scientific operation granted.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 56,
+          "end_line": 75,
+          "symbol": "_original",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "af6b6a70f8971233fcbf3adfa78d0a86fad6dccf4561b91cd12a45e400159865",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 55,
+            "end_line": 74,
+            "symbol": "_original",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "af6b6a70f8971233fcbf3adfa78d0a86fad6dccf4561b91cd12a45e400159865",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 55,
+              "end_line": 74,
+              "symbol": "_original",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "c879ebc5501604ffff2c4122230872ed62926414027b4fd1525deecd8f4cb660",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 50,
+                "end_line": 69,
+                "symbol": "_original",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "69b797514145a72b4af9b775a9457b9500351895f9c45e9652c39a45ee639f82",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "native_backend_info",
+          "arguments": [],
+          "result_contract": "Retained existing native_backend_info reads fixed actual installed native Plot metadata with typed availability/API/ABI/version/capabilities. Actual before/after both clients confirm availability; sealed missing-at-census flags are historical, no new scientific operation granted.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 56,
+            "end_line": 75,
+            "symbol": "_original",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "af6b6a70f8971233fcbf3adfa78d0a86fad6dccf4561b91cd12a45e400159865",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 55,
+              "end_line": 74,
+              "symbol": "_original",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "af6b6a70f8971233fcbf3adfa78d0a86fad6dccf4561b91cd12a45e400159865",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 55,
+                "end_line": 74,
+                "symbol": "_original",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "c879ebc5501604ffff2c4122230872ed62926414027b4fd1525deecd8f4cb660",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 50,
+                  "end_line": 69,
+                  "symbol": "_original",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "69b797514145a72b4af9b775a9457b9500351895f9c45e9652c39a45ee639f82",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "072faa6e419f309593fc516c8467b57176242450415f031d2ca4c5c9e7c84971",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 70,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::nativeBackendInfo",
+        "body_sha256": "d517abdd1436add9e46df9736b9365e08b3276d680287d49aac1547d1f539fb8",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 64,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::nativeBackendInfo",
+          "body_sha256": "c21c352cee6ff9721fa9c253443d0bfdf841abf9a44e98b7ea6dd1855923b2c6",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 64,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::nativeBackendInfo",
+            "body_sha256": "c21c352cee6ff9721fa9c253443d0bfdf841abf9a44e98b7ea6dd1855923b2c6",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 64,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::nativeBackendInfo",
+              "body_sha256": "d517abdd1436add9e46df9736b9365e08b3276d680287d49aac1547d1f539fb8"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "widgetValidateSources",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetValidateSources",
+      "owner_signature": "spec {context {}}",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 1200,
+          "end_line": 1243,
+          "body_sha256": "7462a6bf5fe4a05531d2e90cfe03ad28eda31395aa3f2ced8e577c39e3f6984e",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 1048,
+            "end_line": 1092,
+            "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 964,
+              "end_line": 1008,
+              "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 964,
+                "end_line": 1008,
+                "body_sha256": "2dbe5f2d028f7da571c13b974701b53ca60394d066e8b8b914663dec80d5b96c",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "validate_sources",
+        "arguments": [
+          {
+            "name": "spec",
+            "kind": "canonical PlotSpec; no prepared context",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw name includes widget but actual body only prepares model from canonical spec and checks source descriptors. Closed adapter accepts one schema-validated PlotSpec and no context, forbids caller prepared_model bypass/arrays/extensions, invokes unchanged owner, and returns typed valid/source_count; no widget registry or Tk lifetime is used.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 335,
+          "end_line": 351,
+          "symbol": "_canonical",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 334,
+            "end_line": 350,
+            "symbol": "_canonical",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 329,
+                "end_line": 345,
+                "symbol": "_canonical",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "validate_sources",
+          "arguments": [
+            {
+              "name": "spec",
+              "kind": "canonical PlotSpec; no prepared context",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw name includes widget but actual body only prepares model from canonical spec and checks source descriptors. Closed adapter accepts one schema-validated PlotSpec and no context, forbids caller prepared_model bypass/arrays/extensions, invokes unchanged owner, and returns typed valid/source_count; no widget registry or Tk lifetime is used.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 335,
+            "end_line": 351,
+            "symbol": "_canonical",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 334,
+                "end_line": 350,
+                "symbol": "_canonical",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 329,
+                  "end_line": 345,
+                  "symbol": "_canonical",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "072faa6e419f309593fc516c8467b57176242450415f031d2ca4c5c9e7c84971",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 572,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetValidateSources",
+        "body_sha256": "83fb1bb22c2fc0d29620a2494216bd9f8c70342f907b7fd361ea369330361995",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 536,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetValidateSources",
+          "body_sha256": "c887de5661fc370d10bd549b3e96a36d5c9436e815e73b540c055f25e6352497",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 459,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetValidateSources",
+            "body_sha256": "c887de5661fc370d10bd549b3e96a36d5c9436e815e73b540c055f25e6352497",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 459,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetValidateSources",
+              "body_sha256": "83fb1bb22c2fc0d29620a2494216bd9f8c70342f907b7fd361ea369330361995"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "renderModel",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::renderModel",
+      "owner_signature": "model destination {width 1000} {height 720}",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 1200,
+          "end_line": 1243,
+          "body_sha256": "7462a6bf5fe4a05531d2e90cfe03ad28eda31395aa3f2ced8e577c39e3f6984e",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 1048,
+            "end_line": 1092,
+            "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 964,
+              "end_line": 1008,
+              "body_sha256": "e63e1f64f2bdb118aaa6e17c9e97bd30820f6f0f6d8e4deb4be32effa3c936b9",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 964,
+                "end_line": 1008,
+                "body_sha256": "2dbe5f2d028f7da571c13b974701b53ca60394d066e8b8b914663dec80d5b96c",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "e929ad7a5af518c323104f7ed6a9c991b30a72fda66327c1e0bcf600fbcd0979",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "render_model",
+        "arguments": [
+          {
+            "name": "model",
+            "kind": "execution-owned immutable scientific model",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "optional bounded width/height",
+            "required": false
+          }
+        ],
+        "result_contract": "Raw trusted model and destination contract is narrowed to immutable model handle created from actual owned Curve Sources in this execution. Adapter rechecks source/revision/coordinate/Session before and after original native render, returns bounded16MiB original PNG bytes and typed axes, and destroys trusted temporary files through finally cleanup; native owner destroys renderer token. Forged/stale/foreign handles, caller model/path/callback and unbounded dimensions refuse.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 335,
+          "end_line": 351,
+          "symbol": "_canonical",
+          "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+          "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+          "source_version": "CURRENT_SOURCE",
+          "hash_convention": "python_ast_function_source_utf8",
+          "body_sha256_convention": "python_ast_body_lines_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 334,
+            "end_line": 350,
+            "symbol": "_canonical",
+            "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 329,
+                "end_line": 345,
+                "symbol": "_canonical",
+                "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                "source_version": "CURRENT_SOURCE"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+          },
+          "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "render_model",
+          "arguments": [
+            {
+              "name": "model",
+              "kind": "execution-owned immutable scientific model",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "optional bounded width/height",
+              "required": false
+            }
+          ],
+          "result_contract": "Raw trusted model and destination contract is narrowed to immutable model handle created from actual owned Curve Sources in this execution. Adapter rechecks source/revision/coordinate/Session before and after original native render, returns bounded16MiB original PNG bytes and typed axes, and destroys trusted temporary files through finally cleanup; native owner destroys renderer token. Forged/stale/foreign handles, caller model/path/callback and unbounded dimensions refuse.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 335,
+            "end_line": 351,
+            "symbol": "_canonical",
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+            "source_version": "CURRENT_SOURCE",
+            "hash_convention": "python_ast_function_source_utf8",
+            "body_sha256_convention": "python_ast_body_lines_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 334,
+              "end_line": 350,
+              "symbol": "_canonical",
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+              "source_version": "CURRENT_SOURCE",
+              "hash_convention": "python_ast_function_source_utf8",
+              "body_sha256_convention": "python_ast_body_lines_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 334,
+                "end_line": 350,
+                "symbol": "_canonical",
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "body_sha256": "f009ebe0c1331a29e4d230aa71f2f943260d649aecc58f0204542a2fa5dc2d0e",
+                "source_version": "CURRENT_SOURCE",
+                "hash_convention": "python_ast_function_source_utf8",
+                "body_sha256_convention": "python_ast_body_lines_utf8",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 329,
+                  "end_line": 345,
+                  "symbol": "_canonical",
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac",
+                  "source_version": "CURRENT_SOURCE"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "072faa6e419f309593fc516c8467b57176242450415f031d2ca4c5c9e7c84971",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      },
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 972,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::renderModel",
+        "body_sha256": "0695c61146b817b3c5acd6ad5a0e546ec0191b6ae0b52a269127bb0f7628897e",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 868,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::renderModel",
+          "body_sha256": "2b10e08edc978df3045b8fb75f77969339410b9bc690f2f485224fd16f3c21a5",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 791,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::renderModel",
+            "body_sha256": "2b10e08edc978df3045b8fb75f77969339410b9bc690f2f485224fd16f3c21a5",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 791,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::renderModel",
+              "body_sha256": "0695c61146b817b3c5acd6ad5a0e546ec0191b6ae0b52a269127bb0f7628897e"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "newSpec",
+      "source_surface_id": "4b8b3bc4253ba0b4f2c34e4a1d713b6540aae19766a7c23fe6d2473f1e014914",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::newSpec",
+      "raw_signature": "args",
+      "generated_declaration": {
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 85,
+          "end_line": 87,
+          "anchor_sha256": "638b65c0456a0945afb9efeb0ff2caaaeaa6aa9485ee3d121bc0b0e69fe92ecf",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 79,
+            "end_line": 81,
+            "anchor_sha256": "638b65c0456a0945afb9efeb0ff2caaaeaa6aa9485ee3d121bc0b0e69fe92ecf",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 79,
+              "end_line": 81,
+              "anchor_sha256": "638b65c0456a0945afb9efeb0ff2caaaeaa6aa9485ee3d121bc0b0e69fe92ecf",
+              "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 79,
+                "end_line": 81,
+                "anchor_sha256": "638b65c0456a0945afb9efeb0ff2caaaeaa6aa9485ee3d121bc0b0e69fe92ecf",
+                "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        },
+        "statement_sha256": "638b65c0456a0945afb9efeb0ff2caaaeaa6aa9485ee3d121bc0b0e69fe92ecf",
+        "declaration": "foreach name {newSpec reconcilePersistentPlots setSeriesPresentation multiPanelEnabled setMultiPanel panelIds panelInfo addPanel movePanel setPanelTitle setPanelAxis sharedXAxisGet sharedXAxisSet setSeriesPanel plotRefForArtifact panelIdsForArtifact removeSpec} {\n    proc ::GX::PlotDatasetAPIv4::$name {args} [format {_ready;tailcall ::GX::PlotDatasetAPIv2::%s {*}$args} $name]\n}\n",
+        "bindings": {
+          "name": "newSpec"
+        },
+        "iteration": 0,
+        "expansion": "Literal original foreach/format expanded statically; product generator/body unchanged."
+      },
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_id": "plot.dataset",
+        "operation": "newSpec",
+        "arguments": [
+          {
+            "name": "option_value_pairs",
+            "kind": "zero or more original flat text option/value arguments",
+            "required": false
+          }
+        ],
+        "argument_convention": "Original flat option/value text arguments; no arguments uses all original defaults",
+        "result_contract": "Original newSpec fields through existing _plot_spec and unchanged owner defaults/options/errors; native Octave NUL requires the shared String codec at both endpoints",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+          "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+          "match": "# Exact original option/default value facade;",
+          "source_version": "CURRENT_SOURCE",
+          "line": 161,
+          "end_line": 161,
+          "anchor_sha256": "ebf9068215e37ab599c01451db192d52cca721b32e02e87d5c084aac2b8deea2",
+          "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+          "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope.",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+            "match": "# Exact original option/default value facade;",
+            "source_version": "CURRENT_SOURCE",
+            "line": 161,
+            "end_line": 161,
+            "anchor_sha256": "ebf9068215e37ab599c01451db192d52cca721b32e02e87d5c084aac2b8deea2",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "sha256": "2467b20683ad641008f0344c34d603a3138fe0300bcb2ddc572e0cd002cf2564",
+              "match": "# Exact original option/default value facade;",
+              "source_version": "CURRENT_SOURCE",
+              "line": 151,
+              "end_line": 151,
+              "anchor_sha256": "ebf9068215e37ab599c01451db192d52cca721b32e02e87d5c084aac2b8deea2",
+              "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          }
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def invoke_api(",
+            "line": 172,
+            "end_line": 172,
+            "anchor_sha256": "1c4db5ad03318adfdd29633d1f51a22b1042eaebe5d4d0dcb0de8116e21360d8",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def invoke_api(",
+              "line": 172,
+              "end_line": 172,
+              "anchor_sha256": "1c4db5ad03318adfdd29633d1f51a22b1042eaebe5d4d0dcb0de8116e21360d8",
+              "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "sha256": "2467b20683ad641008f0344c34d603a3138fe0300bcb2ddc572e0cd002cf2564",
+                "match": "def invoke_api(",
+                "line": 162,
+                "end_line": 162,
+                "anchor_sha256": "1c4db5ad03318adfdd29633d1f51a22b1042eaebe5d4d0dcb0de8116e21360d8",
+                "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def invoke(host, operation, args):",
+            "line": 243,
+            "end_line": 243,
+            "anchor_sha256": "86c9e256e3193cc3799b337e3d32eac7058baa59580e0567fd1c966b0eba02c9",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def invoke(host, operation, args):",
+              "line": 239,
+              "end_line": 239,
+              "anchor_sha256": "86c9e256e3193cc3799b337e3d32eac7058baa59580e0567fd1c966b0eba02c9",
+              "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "sha256": "2467b20683ad641008f0344c34d603a3138fe0300bcb2ddc572e0cd002cf2564",
+                "match": "def invoke(host, operation, args):",
+                "line": 226,
+                "end_line": 226,
+                "anchor_sha256": "86c9e256e3193cc3799b337e3d32eac7058baa59580e0567fd1c966b0eba02c9",
+                "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+            "sha256": "2ab9ffe0cc951043bb2ea942f8815a51a7b9ba546498def3a5b819ea12380a03",
+            "match": "def _plot_spec(",
+            "line": 21,
+            "end_line": 21,
+            "anchor_sha256": "074841569b9f727d0ecde32086261f7a7441c83ff6f7eb6885d06aef15c71151",
+            "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+              "sha256": "c9813c7edcb420f7470fc073f60366e0d504e89ffb6e149947d01b675951d9a8",
+              "match": "def _plot_spec(",
+              "line": 21,
+              "end_line": 21,
+              "anchor_sha256": "074841569b9f727d0ecde32086261f7a7441c83ff6f7eb6885d06aef15c71151",
+              "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding.py",
+                "sha256": "2467b20683ad641008f0344c34d603a3138fe0300bcb2ddc572e0cd002cf2564",
+                "match": "def _plot_spec(",
+                "line": 11,
+                "end_line": 11,
+                "anchor_sha256": "074841569b9f727d0ecde32086261f7a7441c83ff6f7eb6885d06aef15c71151",
+                "anchor_convention": "unique_exact_utf8_substring_including_any_terminal_lf; inclusive_end_line",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 100,
+            "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+            "source_version": "CURRENT_SOURCE",
+            "retained_policy": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/plot.dataset/api/plot_dataset_api_v4.script_bridge_policy.json",
+            "current_function_coverage": false,
+            "qualification": "Original rationale citation retained; a unique current semantic anchor was not established. This record is not current source, binding or runtime coverage.",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+              "source_version": "CURRENT_SOURCE",
+              "retained_policy": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/plot.dataset/api/plot_dataset_api_v4.script_bridge_policy.json",
+              "current_function_coverage": false,
+              "qualification": "Original rationale citation retained; a unique current semantic anchor was not established. This record is not current source, binding or runtime coverage.",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+                "line": 94,
+                "sha256": "edc63882345c23ea3c2900d198320bef6189c15a0b541f59b4651feb7cd751c0",
+                "source_version": "HISTORICAL_SOURCE_CITATION",
+                "retained_policy": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/plot.dataset/api/plot_dataset_api_v4.script_bridge_policy.json",
+                "current_function_coverage": false,
+                "qualification": "Original rationale citation retained; a unique current semantic anchor was not established. This record is not current source, binding or runtime coverage."
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 8,
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "match": "REGISTRATION = deepcopy(_stable.V3_REGISTRATION)",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 8,
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "match": "REGISTRATION = deepcopy(_stable.V3_REGISTRATION)",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 8,
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "match": "REGISTRATION = deepcopy(_stable.V3_REGISTRATION)",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 8,
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "match": "REGISTRATION = deepcopy(_stable.V3_REGISTRATION)"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 16,
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "match": "class _NativeHost:",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 15,
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "match": "class _NativeHost:",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 15,
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "match": "class _NativeHost:",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 15,
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "match": "class _NativeHost:"
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 56,
+            "sha256": "b884f3d9a2380c9e744e74b94b41f2cb78208e54af4d665d11751d36ee38bec3",
+            "match": "def _original(",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+              "line": 55,
+              "sha256": "2fa73e8a11d6b8e648a374d3d42eff87274be61de98dabffd7677622c50f9f48",
+              "match": "def _original(",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                "line": 55,
+                "sha256": "44f7dafb8a320ec1cf34091f9b59aec82fb3683f6322f933e2671d1639a3fdf9",
+                "match": "def _original(",
+                "source_version": "CURRENT_SOURCE",
+                "previous_citation": {
+                  "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+                  "line": 50,
+                  "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+                  "match": "def _original("
+                },
+                "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+              },
+              "coverage_qualification": "Current Generator and Plot source attribution. Earlier runtime evidence retains its original scope."
+            },
+            "coverage_qualification": "Current Plot v4 discovery source attribution. Earlier runtime evidence retains its original scope."
+          }
+        ]
+      },
+      "target_owner": {
+        "symbol": "::GX::PlotDatasetAPIv2::newSpec",
+        "arguments": "args",
+        "body": "\n    variable schemaId\n    # auto preserves pre-3.2 consumers: more than one panel implies multi-panel\n    # unless the caller explicitly sets the new toggle.\n    array set o {-graph_id plot.dataset.xy -title auto -panel_id main -multi_panel auto}\n    if {[llength $args] % 2} {_error \"newSpec expects option/value pairs\"}\n    foreach {k v} $args {\n        if {![info exists o($k)]} {_error \"unknown newSpec option '$k'\"}\n        set o($k) $v\n    }\n    set panel [dict create id $o(-panel_id) axes [dict create] series {} annotations {}]\n    set spec [dict create schema $schemaId graph_type cartesian_2d graph_id $o(-graph_id) title $o(-title)         defaults [dict create style [dict create]] panels [list $panel] output [dict create]]\n    if {![string equal -nocase [string trim $o(-multi_panel)] auto]} {\n        dict set spec multi_panel [_bool $o(-multi_panel) multi_panel]\n    }\n    return $spec\n",
+        "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02",
+        "declaration": "proc ::GX::PlotDatasetAPIv2::newSpec {args} {\n    variable schemaId\n    # auto preserves pre-3.2 consumers: more than one panel implies multi-panel\n    # unless the caller explicitly sets the new toggle.\n    array set o {-graph_id plot.dataset.xy -title auto -panel_id main -multi_panel auto}\n    if {[llength $args] % 2} {_error \"newSpec expects option/value pairs\"}\n    foreach {k v} $args {\n        if {![info exists o($k)]} {_error \"unknown newSpec option '$k'\"}\n        set o($k) $v\n    }\n    set panel [dict create id $o(-panel_id) axes [dict create] series {} annotations {}]\n    set spec [dict create schema $schemaId graph_type cartesian_2d graph_id $o(-graph_id) title $o(-title)         defaults [dict create style [dict create]] panels [list $panel] output [dict create]]\n    if {![string equal -nocase [string trim $o(-multi_panel)] auto]} {\n        dict set spec multi_panel [_bool $o(-multi_panel) multi_panel]\n    }\n    return $spec\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+          "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+          "line": 100,
+          "end_line": 116,
+          "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "783d1c9d7697b2824d693a05dfd9e76b5d46c92178152bdf1ee41c538d251dc7",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+            "line": 94,
+            "end_line": 110,
+            "body_sha256": "dded98e4fb880d165b6e72ad14ac72eb52062d00a82d4886eaf6907493d8befd",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "783d1c9d7697b2824d693a05dfd9e76b5d46c92178152bdf1ee41c538d251dc7",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+              "line": 94,
+              "end_line": 110,
+              "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "783d1c9d7697b2824d693a05dfd9e76b5d46c92178152bdf1ee41c538d251dc7",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          }
+        },
+        "generated": false
+      },
+      "bool_owner": {
+        "symbol": "::GX::PlotDatasetAPIv2::_bool",
+        "arguments": "v label",
+        "body": "\n    set q [string tolower [string trim $v]]\n    if {$q in {1 true yes on}} {return 1}\n    if {$q in {0 false no off}} {return 0}\n    _error \"$label must be boolean\"\n",
+        "body_sha256": "71bad30338c5969b9f16c9283543f1467bb4a114d5a0634a85bd7fe1b3599a53",
+        "declaration": "proc ::GX::PlotDatasetAPIv2::_bool {v label} {\n    set q [string tolower [string trim $v]]\n    if {$q in {1 true yes on}} {return 1}\n    if {$q in {0 false no off}} {return 0}\n    _error \"$label must be boolean\"\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+          "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+          "line": 78,
+          "end_line": 83,
+          "body_sha256": "71bad30338c5969b9f16c9283543f1467bb4a114d5a0634a85bd7fe1b3599a53",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "ceb5aa59a7d62a431ac1b57838c47910fd25054d00e5ff7bc3582bbff133f60c",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv2::_bool",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+            "line": 72,
+            "end_line": 77,
+            "body_sha256": "b47b2dc6e6b650ff5e1e56e6e489a85dad210becec1cf50f35f098bbe8e3aaa1",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "ceb5aa59a7d62a431ac1b57838c47910fd25054d00e5ff7bc3582bbff133f60c",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv2::_bool",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+              "line": 72,
+              "end_line": 77,
+              "body_sha256": "71bad30338c5969b9f16c9283543f1467bb4a114d5a0634a85bd7fe1b3599a53",
+              "body_sha256_convention": "tcl_procedure_body_utf8",
+              "function_sha256": "ceb5aa59a7d62a431ac1b57838c47910fd25054d00e5ff7bc3582bbff133f60c",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv2::_bool",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+            }
+          }
+        },
+        "generated": false
+      },
+      "facade_preflight": {
+        "symbol": "::GX::PlotDatasetAPIv4::_ready",
+        "arguments": "",
+        "body": "\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v1\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2\n    ::GX::native2DEnsure\n    if {![llength [info commands ::gx::native2d::plot_v4]]} {error {The installed Native2D library does not provide Plot Dataset API v4}}\n",
+        "body_sha256": "bfcbd0a2bad1ae3e6569179a5d5e62a9ca83f7b45cacf4c541f788317e00ec22",
+        "declaration": "proc ::GX::PlotDatasetAPIv4::_ready {} {\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v1\n    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2\n    ::GX::native2DEnsure\n    if {![llength [info commands ::gx::native2d::plot_v4]]} {error {The installed Native2D library does not provide Plot Dataset API v4}}\n}\n",
+        "source": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+          "line": 9,
+          "end_line": 14,
+          "body_sha256": "bfcbd0a2bad1ae3e6569179a5d5e62a9ca83f7b45cacf4c541f788317e00ec22",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "function_sha256": "7fb3bb3b3e26c8f687d994644506c5a2443ff4a36cc6c14a327ec6b57007bd61",
+          "function_sha256_convention": "complete_tcl_command_utf8",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::_ready",
+          "source_version": "CURRENT_SOURCE",
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+            "line": 9,
+            "end_line": 14,
+            "body_sha256": "06d0bcef899dba9fb1b5e2bcc267f11918eceb350dd82d57df4c0ad35ff921c9",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "function_sha256": "7fb3bb3b3e26c8f687d994644506c5a2443ff4a36cc6c14a327ec6b57007bd61",
+            "function_sha256_convention": "complete_tcl_command_utf8",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::_ready",
+            "source_version": "CURRENT_SOURCE",
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+              "line": 9,
+              "end_line": 14,
+              "body_sha256": "06d0bcef899dba9fb1b5e2bcc267f11918eceb350dd82d57df4c0ad35ff921c9",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "function_sha256": "7fb3bb3b3e26c8f687d994644506c5a2443ff4a36cc6c14a327ec6b57007bd61",
+              "function_sha256_convention": "complete_tcl_command_utf8",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::_ready",
+              "source_version": "CURRENT_SOURCE",
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending.",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+                "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+                "line": 9,
+                "end_line": 14,
+                "body_sha256": "bfcbd0a2bad1ae3e6569179a5d5e62a9ca83f7b45cacf4c541f788317e00ec22",
+                "body_sha256_convention": "tcl_procedure_body_utf8",
+                "function_sha256": "7fb3bb3b3e26c8f687d994644506c5a2443ff4a36cc6c14a327ec6b57007bd61",
+                "function_sha256_convention": "complete_tcl_command_utf8",
+                "owner_symbol": "::GX::PlotDatasetAPIv4::_ready",
+                "source_version": "CURRENT_SOURCE",
+                "coverage_qualification": "Source locator only; no runtime acceptance or additional public authority."
+              }
+            }
+          }
+        },
+        "generated": false
+      },
+      "request_scope": "Zero or more flat TEXT original option/value arguments. Original owner owns finite names, defaults/repeats/order/Boolean/errors. Non-text/Resource/callback values refused. Tcl-looking text is inert; no eval/path/program/source/renderer/Document/native-handle authority.",
+      "result_scope": "Every original schema/graph_type/graph_id/title/defaults.style/panels.id/axes/series/annotations/output and optional integer0/1 multi_panel field via existing _plot_spec. Original text semantics and constructor authority unchanged. Native Octave NUL requires matched shared String codec; exact targeted codec-overlay success is separate from the original base failure and final MAIN composition.",
+      "original_defaults": {
+        "-graph_id": "plot.dataset.xy",
+        "-title": "auto",
+        "-panel_id": "main",
+        "-multi_panel": "auto"
+      },
+      "existing_narrow_projection": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_id": "plot.dataset",
+        "operation": "new_spec",
+        "scope": "Unchanged required graph_id/title; not the original noarg/panel/multi_panel/full option-pair contract."
+      },
+      "authority_and_effects": "Original value construction and version-specific activation/native readiness only; no canonical Session/Graph/Document scientific state mutation, native window, renderer or solver. All actual canonical Session file hashes compared equal. Module/normal Bridge runtime context remains original.",
+      "runtime_qualification": "Historical original-base Python59/Octave59 bounded fixture matrix/legacy regression retained; fixture-loaded Octave NUL was not native-input proof. Actual old-base Tcl/Python NUL succeeds while old Octave truncates (failed witness retained). Exact five-file MAIN6280124 overlay, byte-equal817fe48, passes actual original-owner Python15/Octave15 native-NUL/repeated/Unicode/empty/nonNUL Plot cases and TSV encode/decode2 each. All owner/handler ASTs unchanged; metadata-only successor source pins documented. No broad suite replay, full-value closure, installed Viewer/Supervisor or independent acceptance.",
+      "transport_qualification": "NATIVE_OCTAVE_NUL_TARGETED_OVERLAY_PASS_PENDING_FINAL_COHERENT_MAIN: matched shared String codec required. Actual native title/panel/TSV UTF8 bytes, shapes and encoded wire proved with immutable MAIN628/817 five-file overlay; older failed witness remains valid at its old pins. No helper edit/method exclusion/refusal here. Generic C++48KiB/noNUL/8192nodes/depth64/1MiB and original uncapped-text full-domain gap remain separate OPEN; no CELL-transport or whole-language closure claim.",
+      "independent_approval": false,
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::newSpec",
+        "generated_forwarder": true,
+        "delegate": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+          "line": 100,
+          "sha256": "cbe27a350f8955e8b764d8f7b17740778c7b9de1c82b2f6bd5f420834f48c321",
+          "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+          "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 94,
+            "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+            "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+            "body_sha256": "dded98e4fb880d165b6e72ad14ac72eb52062d00a82d4886eaf6907493d8befd",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+              "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+              "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::newSpec",
+          "generated_forwarder": true,
+          "delegate": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+            "line": 94,
+            "sha256": "c0419993f8f3d522677067a672aa56b0c545b0fb48be95c3ee3bcb524dc2f6aa",
+            "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+            "body_sha256": "dded98e4fb880d165b6e72ad14ac72eb52062d00a82d4886eaf6907493d8befd",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+              "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+              "body_sha256": "dded98e4fb880d165b6e72ad14ac72eb52062d00a82d4886eaf6907493d8befd",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+                "line": 94,
+                "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+                "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+                "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::newSpec",
+            "generated_forwarder": true,
+            "delegate": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+              "line": 94,
+              "sha256": "6922c0bd202c4bc928edc049a3f5c99aea92ca000c00884376b80b447fca2275",
+              "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+              "body_sha256": "dded98e4fb880d165b6e72ad14ac72eb52062d00a82d4886eaf6907493d8befd",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+                "line": 94,
+                "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+                "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+                "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::newSpec",
+              "generated_forwarder": true,
+              "delegate": {
+                "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v2.tcl",
+                "line": 94,
+                "sha256": "fea3748030262fa4408d91e43b54592cece0ad37d16f3910b2d7082ccbf6f836",
+                "owner_symbol": "::GX::PlotDatasetAPIv2::newSpec",
+                "body_sha256": "369ef89c6d7c14b53890dba2463d6ac05dd043b0bd26539246a29608333dda02"
+              }
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "specEquivalent",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::specEquivalent",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 56,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::specEquivalent",
+        "body_sha256": "8014c755276bec2fac1e32f50df8d8cc8c68b6008b1c8729c218e4191f05987c",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 50,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::specEquivalent",
+          "body_sha256": "827ac521379e44a896a01414ead787f88ca0e4f7c6e39f94ffa0f22a4a945c60",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 50,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::specEquivalent",
+            "body_sha256": "827ac521379e44a896a01414ead787f88ca0e4f7c6e39f94ffa0f22a4a945c60",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 50,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::specEquivalent",
+              "body_sha256": "8014c755276bec2fac1e32f50df8d8cc8c68b6008b1c8729c218e4191f05987c"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false,
+      "reason": "Trusted host comparison of two complete validated PlotSpecs via existing schema/JSON codecs. Object key order alone is canonicalized in comparison copies; no persistence, mutation or Script authority."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "widgetLegendGesture",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetLegendGesture",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+        "line": 817,
+        "sha256": "ea98e8cb4469411725f0093a899792b4147c590a64886c3abfc3af9749e7df8e",
+        "owner_symbol": "::GX::PlotDatasetAPIv4::widgetLegendGesture",
+        "body_sha256": "4de2535b350f404670c7bf9bceb1e62a26f9e1dd976cfb7875a53fe5c334ad1f",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 713,
+          "sha256": "3cde068d881b09db4bd36c45977cbebdad3b4bef01ba68322239e57b434ba12a",
+          "owner_symbol": "::GX::PlotDatasetAPIv4::widgetLegendGesture",
+          "body_sha256": "cdb22db75e2f60be0a2e26ece8e7c6ad727896af29da0f4ae6489c7a21a6a547",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+            "line": 636,
+            "sha256": "e84f521a952262891c0e1a622214459659bfdc77d734cd6d68ebc260cb07116f",
+            "owner_symbol": "::GX::PlotDatasetAPIv4::widgetLegendGesture",
+            "body_sha256": "cdb22db75e2f60be0a2e26ece8e7c6ad727896af29da0f4ae6489c7a21a6a547",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+              "line": 636,
+              "sha256": "3a5899797491ae1d78f0ab32fda98e21136eeec9351939121dde361b57f1285a",
+              "owner_symbol": "::GX::PlotDatasetAPIv4::widgetLegendGesture",
+              "body_sha256": "4de2535b350f404670c7bf9bceb1e62a26f9e1dd976cfb7875a53fe5c334ad1f"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false,
+      "reason": "Transient presentation gesture for an existing admitted native widget; original renderer/identity/Session/source guards, no Script grant, no persistence or scientific data modification."
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/plugins/modules/plot.dataset/api/plot_dataset_api_v4.script_bridge_policy.json",
+  "retained_baseline_sha256": "8e7d46f86671c0d95d5d8c92df5043a144ea2fc7e2b569ee56cbe5daed0a11c1",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

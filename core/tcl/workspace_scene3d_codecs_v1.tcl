@@ -3,7 +3,7 @@
 # Semicolon protocol vectors remain lexical text under that public contract.
 ::GX::nativeWorkspaceShapeRegister scene3d {record {
     camera_position text camera_target text camera_up text projection text navigation_cube_visible bool
-    orthographic_height real near_clip real far_clip real clipping_planes text clip_box text scene_mode text
+    orthographic_height real near_clip real far_clip real vertical_fov_degrees real clipping_planes text clip_box text scene_mode text
     background_rgb text background_bottom_rgb text background_gradient bool lighting bool lighting_ambient real lighting_diffuse real lighting_specular real
     lighting_direction text lighting_color text lighting_intensity real lighting_lights text
     axes_world bool axes_local_layer text axes_reference_marker text axes_size_pixels real orientation_indicator_visible bool
@@ -35,7 +35,7 @@ proc ::GX::_nativeWorkspaceOptionalBool3DEncode {value} {if {$value eq {}} {retu
     tick_labels {array {array text}} physical_axis_ranges {array {array real}} axes_grid_visible bool colorbar_visible bool bounds_min text bounds_max text axis_min text axis_max text
     x_label text y_label text z_label text title text legend text scalar_label text scalar_min real scalar_max real palette {array text}
     aspect_policy {record {mode text normalized_box {array real}}}
-    native_style {record {font_size real axis_label_font_size real title_font_size real legend_font_size real legend_x real legend_y real legend_alignment int
+    native_style {record {x_tick_start real x_tick_step real y_tick_start real y_tick_step real z_tick_start real z_tick_step real font_size real axis_label_font_size real title_font_size real legend_font_size real legend_x real legend_y real legend_alignment int legend_placement int legend_external_alignment int legend_margin_px real legend_wrap bool
         legend_background bool legend_border bool legend_background_r real legend_background_g real legend_background_b real legend_border_r real legend_border_g real legend_border_b real
         margin_left real margin_right real margin_top real margin_bottom real xgrid bool ygrid bool zgrid bool grid_r real grid_g real grid_b real}}
 }}

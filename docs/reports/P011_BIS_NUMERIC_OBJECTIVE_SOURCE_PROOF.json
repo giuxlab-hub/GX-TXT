@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.p011bis.numeric_objective_source_delta.v1",
+  "accepted_p011_commit": "2547eab9cf8a49bba1d1854f15c03be43a166933",
+  "native_source": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_ceres_native.cc",
+  "baseline_sha256": "e795b7d9b3a012afb39c6c6e9c5aeb5a4646c798f6808181bbda4fe8a4a4dc40",
+  "current_sha256": "c42d10e59f8707089d0dbf7021979d34110a4cd26ae69f2648a3e9d2a6caaf3d",
+  "after_removing_only_returned_objective_evaluation_and_receipt_fields_sha256": "e795b7d9b3a012afb39c6c6e9c5aeb5a4646c798f6808181bbda4fe8a4a4dc40",
+  "byte_exact_original_equations_and_solver_setup": true,
+  "declared_fit_source": "plugins/modules/math.numeric/api/octave/gxtxt_numeric_declared_fit_v1.m",
+  "declared_after_removing_only_optional_trio_projection_sha256": "29720a8d289f525c29b57655339487f2368be85a67e11c8745063f18ea7292f2",
+  "declared_baseline_sha256": "29720a8d289f525c29b57655339487f2368be85a67e11c8745063f18ea7292f2",
+  "runtime_acceptance": false,
+  "qualification": "Mechanical source invariance only. Fresh multistart ranks corrected returned-state objectives; selection can change. Numerical/typed/public/frozen independent verification is separate."
+}

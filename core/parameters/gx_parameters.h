@@ -1,3 +1,5 @@
+/* Script Bridge source policy: gx_parameters.script_bridge_policy.json
+ * Exact native ownership and guarded typed owner routes; documentation only. */
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #ifndef GX_PARAMETERS_H
 #define GX_PARAMETERS_H

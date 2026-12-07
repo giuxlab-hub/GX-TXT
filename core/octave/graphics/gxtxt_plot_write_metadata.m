@@ -8,14 +8,23 @@ function path = gxtxt_plot_write_metadata(fig,target,raster,raster_device)
   md=fullfile(d,'.gxtxt_plotmeta');if(exist(md,'dir')!=7),mkdir(md);endif
   path=fullfile(md,[n '.ini']);
   axs=[];try axs=findall(fig,'type','axes');catch;end_try_catch
+  legends=[];
+  for ax=axs(:)'
+    try linked=get(ax,'__legend_handle__');if(!isempty(linked)&&all(ishandle(linked))),legends=[legends;linked(:)];endif;catch;end_try_catch
+  endfor
   data=[];overlay=[];
   for k=1:numel(axs)
+    if(any(axs(k)==legends)||isappdata(axs(k),'gxtxt_plot_legend_owner')),continue;endif
     tag='';try tag=lower(strtrim(get(axs(k),'tag')));catch;end_try_catch
     if(!isempty(strfind(tag,'legend'))||!isempty(strfind(tag,'colorbar'))||strcmp(tag,'scribeoverlay')),continue;endif
     if(strcmp(tag,'gxtxt_overlay_yaxis')||!isempty(regexp(tag,'^gxtxt_panel_[0-9]+_overlay_yaxis$','once'))),overlay(end+1)=axs(k);continue;endif
     if(is_helper_axes(axs(k))),continue;endif
     data(end+1)=axs(k);
   endfor
+  % findall returns reverse creation order. Use the original explicit panel
+  % identities so primary and shared-unit readback describe panel1, not the
+  % most recently created panel or a presentation helper.
+  data=ordered_plot_axes(data,false);overlay=ordered_plot_axes(overlay,true);
   % Topology and exported-raster calibration are independent facts. Region
   % Selection API v1 needs both, but diagnostics must not describe a valid 2D
   % plot as multi-panel/3D merely because its raster frame was not calibrated.
@@ -24,8 +33,33 @@ function path = gxtxt_plot_write_metadata(fig,target,raster,raster_device)
   topology_supported=(numel(data)==1 && !primary_axis_is_3d);
   rect=[];image_size=[];calibration_valid=false;
   if(topology_supported && nargin>=3 && !isempty(raster))
-    [rect,image_size]=raster_data_rect(raster,raster_device);
+    hint=[];
+    if(isappdata(data(1),'gxtxt_plot_xy_aspect_mode')&&strcmp(getappdata(data(1),'gxtxt_plot_xy_aspect_mode'),'xy_equal'))
+      % Equal aspect can produce a valid frame narrower than 40% of the canvas.
+      % Use the original Octave plot-box owner only to bound the raster search;
+      % the accepted calibration must still come from actual exported borders.
+      units=get(data(1),'units');
+      unwind_protect
+        set(data(1),'units','normalized');
+        try hint=__actual_axis_position__(data(1));catch;hint=NaN(1,4);end_try_catch
+      unwind_protect_cleanup
+        set(data(1),'units',units);
+      end_unwind_protect
+    endif
+    [rect,image_size]=raster_data_rect(raster,raster_device,hint);
     calibration_valid=!isempty(rect);
+    if(calibration_valid&&isappdata(data(1),'gxtxt_shared_x_selection_extent'))
+      extent=getappdata(data(1),'gxtxt_shared_x_selection_extent');
+      if(numel(extent)!=4||any(!isfinite(extent))||any(extent<0)||extent(3)<=0||extent(4)<=0||extent(1)+extent(3)>1||extent(2)+extent(4)>1)
+        error('GXTXT:PlotMetadata','Invalid shared-X interaction extent');
+      endif
+      % A multi-panel box-off raster has several bottom borders. They cannot
+      % calibrate a quantitative Y axis or the full vertical interaction span.
+      % Preserve the measured scientific X bounds; map only the original panel
+      % union into raster pixels for this explicitly X-only selection surface.
+      rect(2)=round((image_size(2)-1)*(1-extent(2)-extent(4)));
+      rect(4)=round((image_size(2)-1)*(1-extent(2)));
+    endif
   endif
   selection_supported=(topology_supported && calibration_valid);
   fid=fopen(path,'w');if(fid<0),path='';return;endif;c=onCleanup(@() fclose(fid));
@@ -45,6 +79,17 @@ function path = gxtxt_plot_write_metadata(fig,target,raster,raster_device)
   if(!isempty(image_size)),fprintf(fid,'image_width=%d\nimage_height=%d\n',image_size(1),image_size(2));endif
   for k=1:numel(data),write_axis(fid,sprintf('axis.%d',k),data(k),k==1);if(k==1&&!isempty(rect)),fprintf(fid,'pixel_rect=%d;%d;%d;%d\n',rect);endif;endfor
   for k=1:numel(overlay),write_axis(fid,sprintf('overlay_axis.%d',k),overlay(k),false);endfor
+endfunction
+function axes_out=ordered_plot_axes(axes_in,overlay)
+  ranks=(1:numel(axes_in))+1000000;
+  for k=1:numel(axes_in)
+    tag=get_str(axes_in(k),'tag','');
+    if(strcmp(tag,'gxtxt_primary_axis')||strcmp(tag,'gxtxt_overlay_yaxis')),ranks(k)=0;continue;endif
+    if(overlay),token=regexp(tag,'^gxtxt_panel_([0-9]+)_overlay_yaxis$','tokens','once');
+    else token=regexp(tag,'^gxtxt_panel_([0-9]+)$','tokens','once');endif
+    if(!isempty(token)),ranks(k)=str2double(token{1});endif
+  endfor
+  [~,order]=sort(ranks);axes_out=axes_in(order);
 endfunction
 function write_axis(fid,sec,ax,isprimary)
   old='';try old=get(ax,'units');set(ax,'units','normalized');pos=get(ax,'position');catch;pos=[0 0 1 1];end_try_catch
@@ -106,7 +151,7 @@ function tf=is_helper_axes(ax)
   end_try_catch
 endfunction
 
-function [rect,sz]=raster_data_rect(path,raster_device)
+function [rect,sz]=raster_data_rect(path,raster_device,hint)
   % Infer the actual solid data frame from the exported PNG. GNUplot can
   % change that frame without updating the in-memory axes.Position property.
   %
@@ -119,8 +164,18 @@ function [rect,sz]=raster_data_rect(path,raster_device)
   try [rgb,map,alpha]=imread(path);catch;return;end_try_catch
   if(ndims(rgb)==2),rgb=repmat(rgb,[1 1 3]);endif
   if(size(rgb,3)<3),return;endif
-  h=size(rgb,1);w=size(rgb,2);sz=[w h];
+  h=size(rgb,1);w=size(rgb,2);sz=[w h];origin=[0 0];
   if(w<100||h<100),return;endif
+  if(nargin>=3&&!isempty(hint))
+    if(numel(hint)!=4||any(!isfinite(hint))||any(hint(3:4)<=0)||any(hint(1:2)<0)||hint(1)+hint(3)>1||hint(2)+hint(4)>1),return;endif
+    margin=max([8 8],0.08*hint(3:4).*[w h]);
+    left=max(1,floor(hint(1)*w-margin(1)));right=min(w,ceil((hint(1)+hint(3))*w+margin(1)));
+    top=max(1,floor((1-hint(2)-hint(4))*h-margin(2)));bottom=min(h,ceil((1-hint(2))*h+margin(2)));
+    if(right-left<16||bottom-top<16),return;endif
+    rgb=rgb(top:bottom,left:right,:);
+    if(!isempty(alpha)),alpha=alpha(top:bottom,left:right);endif
+    origin=[left-1 top-1];h=size(rgb,1);w=size(rgb,2);
+  endif
   contrast=120;
   % Cairo's antialiased one-pixel border is grey rather than GD's solid dark
   % sample. Keep the same measured matching-frame algorithm; only its known
@@ -173,7 +228,7 @@ function [rect,sz]=raster_data_rect(path,raster_device)
   endif
   if(!isempty(cr)&&rect_area(cr)>rect_area(candidate)),candidate=cr;endif
   if(candidate(3)-candidate(1)<0.4*w||candidate(4)-candidate(2)<0.4*h),return;endif
-  rect=round(candidate)-1;
+  rect=round(candidate)-1+[origin origin];
 endfunction
 
 function line=raster_join_frame_gaps(line,limit,min_run)

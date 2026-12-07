@@ -1,0 +1,16 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "mechanical_component": {
+      "title": "Mechanical Component Editor",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "svg",
+      "sha256": "4afc1fc3883184c6745157e4db39b657ec56327d3470bea1d1fd14899dc86ea3",
+      "png_sha256": "7540c894428caa86d181edc9ff0d3536c03a3ce38ef37c948f4a6409b3f8d808",
+      "width": "72",
+      "height": "72",
+      "alpha": "1"
+    }
+  }
+}

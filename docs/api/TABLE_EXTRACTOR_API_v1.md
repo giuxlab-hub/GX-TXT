@@ -35,11 +35,16 @@ not an extraction test.
 |---|---|---|
 | expected_columns |0; nonnegative integer |0 automatic; otherwise preferred reconstruction column count |
 | split_repeated_headers |1, Tcl boolean use | use repeated textual-header anchors to split tables |
+| minimum_rows / minimum_columns |1 /1; positive reconstruction acceptance thresholds | filter unusable tables; Auto PDF mode retries with OCR when native reconstruction fails these thresholds |
+| native_minimum_columns |1 | optional native-text acceptance threshold; OCR fallback keeps the ordinary minimum_columns threshold |
+| normalize_numeric |0 | inferSchema optionally normalizes minus/dash and surrounding whitespace in numeric data columns |
+| ascii_header_ids |0 | inferSchema uses Unicode NFKD ASCII transliteration before existing ID sanitization, retaining display labels |
+| monthly_title_header |0 | inferSchema recognizes a leading title before a header containing six or more month names, returns title metadata |
 | page |1, positive integer | PDF Dataset page; ignored for raster source |
 | separator | comma; exactly one character | tableToCsv only |
 | first_row_header |1, Tcl boolean use | inferSchema only |
 
-Image/PDF methods forward method, languages, psm, dpi, roi, min_confidence and
+Image/PDF methods forward method, languages, psm, dpi, roi, roi_mode, min_confidence and
 native_min_words to the existing [OCR Layout](OCR_LAYOUT_API_v1.md) owner with
 its exact defaults/ranges. Options must be Tcl dicts; unknown keys are not
 globally rejected by a separate schema. Do not confuse GUI choice limits with
@@ -101,8 +106,7 @@ generally `table.extractor API v1:` or the delegated OCR diagnostic. No universa
 table/sample/byte/time bound, streaming output or asynchronous Job contract is
 declared here; reconstruction/matrices are materialized in memory.
 
-No Python/Octave Script Bridge family or typed C++ `gx::Host` method is registered
-for this API in the retained/current scope, and no generic C++ invoke exists.
+No generic Script Bridge or arbitrary C++ invocation is provided. A complete Interface Builder document form can use `gx::Host::documents_command` under explicit Table Extractor, OCR, GUI Host and publication capability grants. The existing CORE reconstruction remains the sole algorithm; the Host owns canonical source admission and managed asynchronous execution.
 Trusted host consumers use these public commands and
 [Dataset Publication](DATASET_PUBLICATION_API_v2.md)/
 [Variable Schema](DATASET_VARIABLE_SCHEMA_API_v3.md) for explicit canonical output.
@@ -116,3 +120,14 @@ set schema [::GX::TableExtractorAPIv1::inferSchema $table]
 
 This does not prove OCR reconstruction, scientific units, publication or runtime
 acceptance. Actual Viewer adapters reuse this CORE owner where declared.
+
+
+## Script Bridge contract metadata
+
+The existing `TABLE_EXTRACTOR_API_v1` version1 CORE owner exposes only the added `capabilities()` metadata operation through this adapter. It takes no arguments and returns the full original declared contract with explicit text/list/integer/logical shapes. Feature and operation names are inert data; their presence does not grant execution or establish configured tool availability. The original scientific, Session, publication and trusted-reader owners keep their existing contracts.
+
+The result is the original ordered declared feature-string list; no dependency/tool lookup, OCR, table extraction, subprocess or file input occurs in this getter.
+
+## P006 supplied-value Script Bridge additions
+
+The existing family/provider now exposes the additional original-owner value operations. See [P006_SUPPLIED_VALUE_BINDINGS.md](P006_SUPPLIED_VALUE_BINDINGS.md) for complete arguments, representation, defaults, errors and authority boundaries. These declarations do not grant callbacks, rendering, replay or publication.

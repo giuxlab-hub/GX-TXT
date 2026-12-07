@@ -1,0 +1,389 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_canvas_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCanvasCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the declared live Canvas component under semantic dispatch and its existing Viewer/Session lifetime. Ordinary operations use the original Native2D owner; extension invokes the registered typed module-owned contract. Component association, captured grants, request validation, Resource and Document/History guards remain authoritative. No application command, controller, preference or provider identity is embedded in this generic dispatcher.",
+      "owner_symbol": "::GX::viewerGuiDesignCanvasCommand",
+      "owner_signature": "window component operation {request {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 267,
+        "end_line": 285,
+        "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+        "symbol": "::GX::viewerGuiDesignCanvasCommand",
+        "arguments": "window component operation {request {}}",
+        "body_sha256": "ec5ed856d42582682aab238909b48d23dbb7f2c10fdd3e403e3cea811d832a98",
+        "function_sha256": "859d145af278e5160b6c27c23698601ee5049683bc6439e5b45122acfb933e09",
+        "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 267,
+          "end_line": 285,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::viewerGuiDesignCanvasCommand",
+          "arguments": "window component operation {request {}}",
+          "body_sha256": "ec5ed856d42582682aab238909b48d23dbb7f2c10fdd3e403e3cea811d832a98",
+          "function_sha256": "859d145af278e5160b6c27c23698601ee5049683bc6439e5b45122acfb933e09",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        },
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 257,
+          "end_line": 261,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::_viewerCanvasHandle",
+          "arguments": "window component",
+          "body_sha256": "80c2e5232d5c44ac888deeb05a9a3ecc0946fa2d0ded084efb7dcf9c4680bba5",
+          "function_sha256": "7f4e2ad91e7d375c623962903aff53c436fc1015a78bc12b7e9a9edb26b2118d",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        },
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 119,
+          "end_line": 163,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::_viewerGuiExtensionCommand",
+          "arguments": "window component request",
+          "body_sha256": "b18f1399cc3d5d80cec239801469a458761db83b17fa4cbfdb875a1568ac1814",
+          "function_sha256": "8df6f22fffaee18dd80d3567ac02bb44af890281d63d2c805a13dc049fe85b37",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        },
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 28,
+          "end_line": 34,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::_viewerGuiExtensionGrant",
+          "arguments": "window api operations",
+          "body_sha256": "a41f296f730b6502dc23f7e18c6e7663cc8b38bc50a6d065bb3780641652d34c",
+          "function_sha256": "25b995dfb336d049f763eb405518239edee25b1965c11fcdb95ed59eb70d2bde",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "source_context_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCanvasDescribe",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the native canvas handle retained in the guarded Viewer canvas_slots table and queries that host allocation. The exact operation addresses a live GUI canvas, not a canonical standalone Canvas data identity.",
+      "owner_symbol": "::GX::viewerGuiDesignCanvasDescribe",
+      "owner_signature": "window component",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 262,
+        "end_line": 262,
+        "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+        "symbol": "::GX::viewerGuiDesignCanvasDescribe",
+        "arguments": "window component",
+        "body_sha256": "bb69e9443c8b9bcc95b0ffa7ed2300c366a07f5feae707b68e941727dc3237c8",
+        "function_sha256": "f4d15c510cd0b77655d6de7cc086b9857d9839fae20c417130d164d1a32e3a84",
+        "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 262,
+          "end_line": 262,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::viewerGuiDesignCanvasDescribe",
+          "arguments": "window component",
+          "body_sha256": "bb69e9443c8b9bcc95b0ffa7ed2300c366a07f5feae707b68e941727dc3237c8",
+          "function_sha256": "f4d15c510cd0b77655d6de7cc086b9857d9839fae20c417130d164d1a32e3a84",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        },
+        {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 257,
+          "end_line": 261,
+          "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+          "symbol": "::GX::_viewerCanvasHandle",
+          "arguments": "window component",
+          "body_sha256": "80c2e5232d5c44ac888deeb05a9a3ecc0946fa2d0ded084efb7dcf9c4680bba5",
+          "function_sha256": "7f4e2ad91e7d375c623962903aff53c436fc1015a78bc12b7e9a9edb26b2118d",
+          "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      },
+      "source_context_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf"
+    }
+  ],
+  "f525_private_source_facets": [
+    {
+      "owner_symbol": "::GX::_viewerGuiCanvasInitialize",
+      "change_kind": "CHANGED_EXISTING_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_VIEWER_CANVAS_LIFETIME_METADATA_ATTACHMENT_NO_AUTHORITY_GRANT",
+      "reason": "After existing Canvas initialization/presentation restore, schedules only original Source metadata attachment for the actual window. Original handle/Document/Session constructors remain sole owners; no Source action or scientific work is replayed.",
+      "raw_signature": "window {payload {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 11,
+        "end_line": 38,
+        "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+        "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+        "symbol": "::GX::_viewerGuiCanvasInitialize",
+        "arguments": "window {payload {}}",
+        "body_sha256": "1f4ad8b40f179bc7cf55a8fb931bb8d0a4d4c4ea4d5e8cb21b59f2798641c42e",
+        "function_sha256": "ea3f976db75ed908798049515495fb5b48683c83db300ebd3f98dba6d57337f6"
+      },
+      "body_sha256": "1f4ad8b40f179bc7cf55a8fb931bb8d0a4d4c4ea4d5e8cb21b59f2798641c42e",
+      "function_sha256": "ea3f976db75ed908798049515495fb5b48683c83db300ebd3f98dba6d57337f6",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Exact acceptedf525source classification only; same-interpreter ownerstate/GUIcallback is not portablepureDATA. No newScriptSafe/HOSTpublicomission/grant/registry/ABI/DTO/endpoint or GUIruntime/slot/budget/final119Wapproval."
+    },
+    {
+      "owner_symbol": "::GX::_viewerCanvasEvent",
+      "change_kind": "CHANGED_EXISTING_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_VIEWER_CANVAS_EVENT_METADATA_REFRESH_NO_AUTHORITY_GRANT",
+      "reason": "After existing capture/History handling and ready event trace, refreshes original Source controls; only document_changed/history_navigated schedules metadata attachment. This trusted existing event callback transfers no public callback or Source/Job authority.",
+      "raw_signature": "window component event",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 64,
+        "end_line": 73,
+        "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+        "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+        "symbol": "::GX::_viewerCanvasEvent",
+        "arguments": "window component event",
+        "body_sha256": "aa2800ef4c33373a36cabaeffdd43bb1bca376a9ff6974ddf08e9e51dea3e36e",
+        "function_sha256": "e85b02e89fdd9f0b1b90d1a78537eee6056296983f19f41436c5e4432f9ea9a6"
+      },
+      "body_sha256": "aa2800ef4c33373a36cabaeffdd43bb1bca376a9ff6974ddf08e9e51dea3e36e",
+      "function_sha256": "e85b02e89fdd9f0b1b90d1a78537eee6056296983f19f41436c5e4432f9ea9a6",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Exact acceptedf525source classification only; same-interpreter ownerstate/GUIcallback is not portablepureDATA. No newScriptSafe/HOSTpublicomission/grant/registry/ABI/DTO/endpoint or GUIruntime/slot/budget/final119Wapproval."
+    },
+    {
+      "owner_symbol": "::GX::_viewerCanvasRestore",
+      "change_kind": "CHANGED_EXISTING_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_VIEWER_CANVAS_RESTORE_METADATA_ATTACHMENT_NO_AUTHORITY_GRANT",
+      "reason": "After existing original presentation restore and capture, asks the fixed attachment owner for metadata refresh of this current window. Original restore/native/Document guards and the prohibition on readiness-triggered science remain.",
+      "raw_signature": "window domain",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 134,
+        "end_line": 148,
+        "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+        "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+        "symbol": "::GX::_viewerCanvasRestore",
+        "arguments": "window domain",
+        "body_sha256": "a306f99b615da6c2db4494fdc9421ff5e99d3498ae3685d4230e694f65cebfa6",
+        "function_sha256": "ebe8138ac733d28aa31efeae26c1be618667859b2d7d8789b3bb92a78fa917c6"
+      },
+      "body_sha256": "a306f99b615da6c2db4494fdc9421ff5e99d3498ae3685d4230e694f65cebfa6",
+      "function_sha256": "ebe8138ac733d28aa31efeae26c1be618667859b2d7d8789b3bb92a78fa917c6",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Exact acceptedf525source classification only; same-interpreter ownerstate/GUIcallback is not portablepureDATA. No newScriptSafe/HOSTpublicomission/grant/registry/ABI/DTO/endpoint or GUIruntime/slot/budget/final119Wapproval."
+    },
+    {
+      "owner_symbol": "::GX::_viewerCanvasDispose",
+      "change_kind": "CHANGED_EXISTING_PRIVATE_SOURCE_FUNCTION",
+      "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_VIEWER_CANVAS_RETIREMENT_METADATA_TIMER_CLEANUP_NO_AUTHORITY_GRANT",
+      "reason": "Cancels only each owned Canvas attachment timer before the original native2DCanvasDispose and existing slot removal. Fixed callbacks also recheck their tuple/owner; this adds no general cancellation, replacement instance or guaranteed scientific cleanup claim.",
+      "raw_signature": "window",
+      "source": {
+        "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+        "line": 149,
+        "end_line": 156,
+        "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+        "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+        "symbol": "::GX::_viewerCanvasDispose",
+        "arguments": "window",
+        "body_sha256": "841ca2ff29624b361278560aac1005efdedc92772b2db39a1f777fd625382a6c",
+        "function_sha256": "cff3d46aff572af731a1dd985b94c0ead30742fdfeaa7db178db23fb73affcdd"
+      },
+      "body_sha256": "841ca2ff29624b361278560aac1005efdedc92772b2db39a1f777fd625382a6c",
+      "function_sha256": "cff3d46aff572af731a1dd985b94c0ead30742fdfeaa7db178db23fb73affcdd",
+      "hash_convention": "Exact naked Tcl body / full declaration+LF",
+      "public_registration": null,
+      "public_operation_decision": false,
+      "qualification": "Exact acceptedf525source classification only; same-interpreter ownerstate/GUIcallback is not portablepureDATA. No newScriptSafe/HOSTpublicomission/grant/registry/ABI/DTO/endpoint or GUIruntime/slot/budget/final119Wapproval."
+    }
+  ],
+  "f525_source_context_scope": {
+    "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+    "current_whole_source_sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+    "scope": "Only currentreference/bodymirrors andexactprivateSource-lifecycle facets updated; originalb348/historical/runtimefieldsretainown recordedepochs, not currentGUIacceptance.",
+    "real_Source_GUI": "PENDING",
+    "runtime_authorization": false,
+    "all119W": "OPEN"
+  },
+  "p006_inert_design_canvas_restore_private_facet": {
+    "owner_symbol": "::GX::_viewerCanvasRestore",
+    "raw_signature": "window domain",
+    "decision": "HOST_ONLY",
+    "classification_scope": "PRIVATE_SOURCE_FACET_NOT_A_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+    "public_registration": null,
+    "public_operation_decision": false,
+    "source_reference": {
+      "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+      "symbol": "::GX::_viewerCanvasRestore",
+      "sha256": "2980fd1e81488b594376025ac4ca4d23ac2eccd6f1feab2d5fbacaec2b766fde",
+      "line": 355,
+      "end_line": 372,
+      "body_sha256": "0804b28555441d4871e285b46cdbe62a23a6e1e74aab6167ec95940cc7a4d7d3",
+      "function_sha256": "b1fc157645516209972e14c990d9778ae919f3cdcf47f5237757d2cf1c11104d"
+    },
+    "reason": "Original complete restore checks run before mode demo retains the admitted inert domain without requesting an unmounted native handle. Existing registered module restore hooks remain; original runtime mount/Document/Source/Resource/currentness/History validation and engine restore unchanged. No Viewer-specific CORE dispatch, callback, new authority or portable Script operation.",
+    "previous_source_commit": "b32beffd147940fd210e0f397997c475f31be53e",
+    "qualification": "Exact direct original saved-Workspace reproduction failed with no original Document/Source mutation; focused corrected executable/installed RuntimeTest and independent confirmation pending. Historical policy facets retained."
+  },
+  "historical_canvas_policy_before_generic_extension_p006": {
+    "classification": "HISTORICAL_SOURCE_EVIDENCE_NOT_CURRENT_IMPLEMENTATION",
+    "source_policy_preimage_sha256": "48373ef60395733b013314248064829b0fc7b7344e7a010cae01fddbc0db764b",
+    "operations": [
+      {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiDesignCanvasCommand",
+        "provider_version": "0.9.8.10-dev-112",
+        "decision": "HOST_ONLY",
+        "reason": "Resolves the live component canvas handle, validates semantic dispatch and obtains source selectors from the Viewer controls before native2DCanvasCommand. The raw canvas/window lifetime cannot be carried as ordinary worker data.",
+        "owner_symbol": "::GX::viewerGuiDesignCanvasCommand",
+        "owner_signature": "window component operation {request {}}",
+        "source": {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 45,
+          "end_line": 63,
+          "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+          "body_sha256": "7d3756fb389a4fc003a33e9ff8e774e50515947eba278d91ab16f9a6a371faa7",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+          "current_source_semantic_qualification": "Earlier current-source drift adds only finite sii_editor delegation after original semantic/window/component/Canvas resolution. The original SII owner retains its own role/grant/source/Document gates; other operations keep the same request/selector/dispose behavior. This is not a detached handle or generic action grant; the latest Source patch leaves this dispatcher body unchanged."
+        },
+        "source_references": [
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 45,
+            "end_line": 63,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "body_sha256": "7d3756fb389a4fc003a33e9ff8e774e50515947eba278d91ab16f9a6a371faa7",
+            "symbol": "::GX::viewerGuiDesignCanvasCommand",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+            "current_source_semantic_qualification": "Earlier current-source drift adds only finite sii_editor delegation after original semantic/window/component/Canvas resolution. The original SII owner retains its own role/grant/source/Document gates; other operations keep the same request/selector/dispose behavior. This is not a detached handle or generic action grant; the latest Source patch leaves this dispatcher body unchanged."
+          },
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 55,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "source_text": "dict set request dataset_id $::GX::ViewerGui::values($window,$selector)",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+            "current_source_semantic_qualification": "Earlier current-source drift adds only finite sii_editor delegation after original semantic/window/component/Canvas resolution. The original SII owner retains its own role/grant/source/Document gates; other operations keep the same request/selector/dispose behavior. This is not a detached handle or generic action grant; the latest Source patch leaves this dispatcher body unchanged."
+          },
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 59,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "source_text": "if {$operation eq {dispose}} {dict unset ::GX::ViewerGui::instances $window canvas_slots $component}",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8",
+            "current_source_semantic_qualification": "Earlier current-source drift adds only finite sii_editor delegation after original semantic/window/component/Canvas resolution. The original SII owner retains its own role/grant/source/Document gates; other operations keep the same request/selector/dispose behavior. This is not a detached handle or generic action grant; the latest Source patch leaves this dispatcher body unchanged."
+          }
+        ],
+        "guarded_public_alternative": null,
+        "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+        "language_status": {
+          "Python": "HOST_INTERFACE_NOT_REGISTERED",
+          "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+          "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+        }
+      },
+      {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": "viewerGuiDesignCanvasDescribe",
+        "provider_version": "0.9.8.10-dev-112",
+        "decision": "HOST_ONLY",
+        "reason": "Resolves the native canvas handle retained in the guarded Viewer canvas_slots table and queries that host allocation. The exact operation addresses a live GUI canvas, not a canonical standalone Canvas data identity.",
+        "owner_symbol": "::GX::viewerGuiDesignCanvasDescribe",
+        "owner_signature": "window component",
+        "source": {
+          "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+          "line": 44,
+          "end_line": 44,
+          "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+          "body_sha256": "bb69e9443c8b9bcc95b0ffa7ed2300c366a07f5feae707b68e941727dc3237c8",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        },
+        "source_references": [
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 44,
+            "end_line": 44,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "body_sha256": "bb69e9443c8b9bcc95b0ffa7ed2300c366a07f5feae707b68e941727dc3237c8",
+            "symbol": "::GX::viewerGuiDesignCanvasDescribe",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          },
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 41,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "source_text": "if {![dict exists $::GX::ViewerGui::instances $window canvas_slots $component]} {error {Open a Session and Preview or reopen this Canvas component}}",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          },
+          {
+            "path": "core/tcl/viewer_gui_canvas_v1.tcl",
+            "line": 42,
+            "sha256": "a315ce9091253c042bae3a25bc27c5dd7050c535eb98563dd3c964e2a8164501",
+            "source_text": "return [dict get $::GX::ViewerGui::instances $window canvas_slots $component]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE",
+            "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+          }
+        ],
+        "guarded_public_alternative": null,
+        "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+        "language_status": {
+          "Python": "HOST_INTERFACE_NOT_REGISTERED",
+          "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+          "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+        }
+      }
+    ]
+  },
+  "p006_generic_canvas_source_qualification": {
+    "source_commit": "5778c8df1ba2251ddecf1f86f7e210ca1c3e71bf",
+    "scope": "Two existing host operations only; no new HOST_ONLY exclusion or whole API coverage claim.",
+    "typed_extension_owner": "Registered module contract; generic CORE validates identity, declaration, captured grants, typed request and live context.",
+    "preserved": "Existing operation decisions and language_status values unchanged. Historical evidence is not current source qualification."
+  }
+}

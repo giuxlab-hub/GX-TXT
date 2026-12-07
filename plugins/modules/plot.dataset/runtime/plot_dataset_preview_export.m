@@ -1,7 +1,9 @@
 % Public read-only Preview export. Reuse normal scientific rendering authority.
 this_file=mfilename('fullpath');runtime_dir=fileparts(this_file);
 root=fileparts(fileparts(fileparts(fileparts(runtime_dir))));addpath(runtime_dir);
+addpath(fullfile(root,'core','octave'));
 for d={'analysis','graphics','io','units','util','cache'},addpath(fullfile(root,'core','octave',d{1}));endfor
+gxtxt_setup_graphics();
 args=argv();if(!any(numel(args)==[3 4])),error('Usage: preview_export prepared-cache runtime-ini new-directory [source-expectation]');endif
 S=load(args{1});cfg=gxtxt_ini_read(args{2});
 if(!isfield(S,'cache')||!isfield(S.cache.module,'plot3d')),error('Original prepared 3D cache unavailable; render graph first');endif
@@ -30,8 +32,10 @@ if(numel(args)==4)
   if(!isfield(S.cache.module,'info')||!strcmp(S.cache.module.info.dataset_id,gxtxt_ini_get(expected,'source.dataset_id','')))
     error('Prepared geometry belongs to a different canonical Dataset');
   endif
-  for role={'x','y','z'}
-    r=role{1};m=P.([r '_meta']);prefix=['variable.' r '.'];
+  for role={'x','y','z','family','color'}
+    r=role{1};prefix=['variable.' r '.'];
+    if(any(strcmp(r,{'family','color'}))&&isempty(gxtxt_ini_get(expected,[prefix 'variable_id'],''))),continue;endif
+    m=P.([r '_meta']);
     if(!isfield(m,'variable_id')||!strcmp(m.variable_id,gxtxt_ini_get(expected,[prefix 'variable_id'],''))|| ...
        !strcmp(P.([r '_name']),gxtxt_ini_get(expected,[prefix 'name'],''))||!strcmp(m.unit,gxtxt_ini_get(expected,[prefix 'unit'],'')))
       error('Prepared %s geometry has different Variable identity, name or physical unit',r);

@@ -225,6 +225,10 @@ class Catalog:
         for key in ('declaration_ref', 'declaration_sha256', 'provider_version'):
             if key in descriptor:
                 source[key] = descriptor[key]
+        # An implicit CORE binding version belongs to the framework, even
+        # when discovery used an unrelated host provider as its fallback.
+        if descriptor.get('provider_kind') == 'core' and 'provider_version' not in descriptor:
+            source['provider_version'] = bounded_bytes(self.root / 'VERSION.txt', 4096).decode().strip()
         # The registered binding owns its documentation identity independently
         # of a host-provider row (which may not exist for script-only APIs).
         if 'documentation_ref' in descriptor:

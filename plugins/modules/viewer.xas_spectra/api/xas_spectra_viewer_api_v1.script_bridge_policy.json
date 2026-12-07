@@ -1,0 +1,176 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.xas_spectra",
+      "operation": "captureDetachedSnapshot",
+      "provider_version": "1.0.5",
+      "decision": "HOST_ONLY",
+      "reason": "Passes a raw caller destinationDir to the Plot owner to capture an artifact snapshot into host filesystem storage. That arbitrary destination-path authority is not an admitted worker managed Resource output.",
+      "owner_symbol": "::GX::XASViewer::captureDetachedSnapshot",
+      "owner_signature": "artifact destinationDir",
+      "source": {
+        "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+        "line": 373,
+        "end_line": 376,
+        "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91",
+        "body_sha256": "09528980ed9517fc167c8b4f2c76cd92e05ecf3c64db233101ee68f93846e09a"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.xas_spectra",
+      "operation": "openDataset",
+      "provider_version": "1.0.5",
+      "decision": "HOST_ONLY",
+      "reason": "Creates the canonical XAS Plot then renders it and opens its actual Plot editor. The exact editor/desktop launch is host lifecycle authority beyond the separate canonical createPlot operation.",
+      "owner_symbol": "::GX::XASViewer::openDataset",
+      "owner_signature": "datasetId",
+      "source": {
+        "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+        "line": 367,
+        "end_line": 371,
+        "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91",
+        "body_sha256": "1e0ad4ea136a047e5e9d465520b96d0afec89f891688d6a6e99ea3305eb2e72e"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+          "line": 351,
+          "end_line": 365,
+          "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91",
+          "body_sha256": "86c87dea7c81e272478ac99d8ac7289af75af795074a046fd385e17a1c4f5912",
+          "symbol": "::GX::XASViewer::createPlot"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.xas_spectra",
+      "operation": "renderDetachedSnapshot",
+      "provider_version": "1.0.5",
+      "decision": "HOST_ONLY",
+      "reason": "Accepts a raw cloneDir and graph ID and asks the Plot owner to render that filesystem snapshot. Caller-selected host directory access/execution must remain with the admitted snapshot/export owner rather than ordinary worker data admission.",
+      "owner_symbol": "::GX::XASViewer::renderDetachedSnapshot",
+      "owner_signature": "cloneDir graphId",
+      "source": {
+        "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+        "line": 383,
+        "end_line": 386,
+        "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91",
+        "body_sha256": "c61ff56584a503d6b512bf8dd576c39352367af3f42bad211ffcb5880a4e98c0"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.xas_spectra",
+      "operation": "writePointIndex",
+      "provider_version": "1.0.5",
+      "decision": "HOST_ONLY",
+      "reason": "Passes a caller-selected destination path to the Plot owner to write an artifact point index. The raw host filesystem output authority is not a canonical Dataset or managed Resource selector.",
+      "owner_symbol": "::GX::XASViewer::writePointIndex",
+      "owner_signature": "artifact destination",
+      "source": {
+        "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+        "line": 378,
+        "end_line": 381,
+        "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91",
+        "body_sha256": "a0137a5dad9abf3207cfaa0abf678dc59d0209571052a4537b9117b508fee8e1"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.xas_spectra",
+      "operation": "createPlot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::XASViewer::createPlot",
+      "owner_signature": "datasetId",
+      "reason": "The owner verifies XAS eligibility and original canonical coordinate, signal, units and family bindings before creating a Plot-v3 Variant. The typed adapter returns its identity without editor, render or path authority.",
+      "source": {
+        "path": "plugins/modules/viewer.xas_spectra/api/xas_spectra_viewer_api_v1.tcl",
+        "line": 351,
+        "end_line": 365,
+        "sha256": "cba0b45de0191aeafafecefd4330344068380ddee1509fb87667921341afaa91"
+      },
+      "body_sha256": "86c87dea7c81e272478ac99d8ac7289af75af795074a046fd385e17a1c4f5912",
+      "guarded_public_alternative": {
+        "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.xas_spectra",
+        "operation": "createPlot",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical spectrum Dataset ID",
+            "required": true
+          }
+        ],
+        "result_contract": "Persistent Plot identity with original canonical spectral variables, units and family grouping. No GUI, renderer/path or caller scientific arrays.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.xas_spectra/api/script_bridge_binding.py",
+          "line": 12,
+          "end_line": 18,
+          "symbol": "invoke",
+          "sha256": "519f435112bbb1f83fb886a0a4dcba2f99518d948619e24f3787c37e5b47298a",
+          "body_sha256": "2486910208928ff42cbe94a6eeb42bd0b047ed69d88e270b1050069277d5ad72"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "XAS_SPECTRA_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.xas_spectra",
+          "operation": "createPlot",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical spectrum Dataset ID",
+              "required": true
+            }
+          ],
+          "result_contract": "Persistent Plot identity with original canonical spectral variables, units and family grouping. No GUI, renderer/path or caller scientific arrays.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.xas_spectra/api/script_bridge_binding.py",
+            "line": 12,
+            "end_line": 18,
+            "symbol": "invoke",
+            "sha256": "519f435112bbb1f83fb886a0a4dcba2f99518d948619e24f3787c37e5b47298a",
+            "body_sha256": "2486910208928ff42cbe94a6eeb42bd0b047ed69d88e270b1050069277d5ad72"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Canonical XAS source eligibility was added to new plot creation. The typed signature, transport and binding bytes retain their existing authority. Historical author evidence applies to its pinned predecessor.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "e195b4a607676ba128777fbfee1cbb5814aa679cf923782e4c19364cd701d4f7",
+        "tested_owner_body_sha256": "954e963633f330e1fba39c6824b37c9c6e157a1fc10cae1f3ecf7ad3d58d4f6e",
+        "tested_binding_sha256": "519f435112bbb1f83fb886a0a4dcba2f99518d948619e24f3787c37e5b47298a",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Scope of predecessor evidence retained. Candidate requires fresh typed client verification."
+    }
+  ]
+}

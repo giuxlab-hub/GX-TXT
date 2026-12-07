@@ -185,13 +185,31 @@ proc ::GX::workbenchRecoveryPrompt {document {parent .}} {
 }
 rename ::GX::saveCurrentSessionConfig ::GX::saveCurrentSessionConfig_before_workbench_recovery
 proc ::GX::saveCurrentSessionConfig {} {
+    set savingSession $::GX::currentSession
     nativeWorkspaceFlushAll
     if {[llength [info commands scientificHistoryFlushAll]]} {scientificHistoryFlushAll}
     set result [saveCurrentSessionConfig_before_workbench_recovery]
-    if {$::GX::currentSession eq ""||![file isdirectory $::GX::currentSession]} {return $result}
+    if {$result ne "ok" || $::GX::currentSession ne $savingSession || ![file isdirectory $savingSession]} {return $result}
     foreach owner [interactiveDocumentList] {
         set id [dict get $owner id]
         if {[dict get [workbenchRecoveryInspect $id] status] ni {absent corrupt}&&[catch {workbenchRecoveryMarkSaved $id} message options]} {return -options $options "Session saved; recovery journal for $id could not be marked clean: $message"}
     }
     return $result
 }
+
+# Exact per-operation Script Bridge boundaries; no owner procedure changed.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / begin / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# For a legacy scientific Document the original owner creates/reopens the saved/latest journal and marks it unclean. That selects the host recovery lifecycle and retained snapshots; a worker does not hold a host journal lifecycle or conditional journal revision merely by knowing a Document ID. The original native Workspace branch only observes its committed Store status. The shared native_lifecycle begin facet reuses that exact native status owner after held current-Session/generation/revision admission; it never dispatches into legacy journal writes and is not a full raw begin alias.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / checkpoint / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# For a legacy scientific Document the original owner replaces the latest committed semantic snapshot and bounded operation receipts, creating a journal when absent. These snapshots participate in original resource retention and saved/latest recovery choice; there is no held journal CAS or live host lifecycle lease in an ordinary worker call. The native Workspace branch is status-only, and the shared native_lifecycle checkpoint facet exposes that original native status owner without accepting a caller receipt or writing a legacy journal. This safe native facet is not full raw legacy checkpoint equivalence.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / close / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# The original close delegates MarkSaved. For a legacy scientific Document it advances saved/latest to the current semantic payload, clears retained receipts and marks the host recovery lifecycle clean. It must not impersonate a Workbench close or user Save from an unrelated worker. The native Workspace branch only flushes its original Store and returns status; native_lifecycle close offers that explicit native-only branch with held identity checks, without window callbacks, legacy saved-snapshot advancement or journal clearing. It is not a raw legacy close alias.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / forget / HOST_ONLY_JUSTIFIED
+# The original operation deletes only the Session recovery journal after Document-ID/path validation, but does not require an extant matching Document generation or a held journal revision. Deletion can erase the saved/latest recovery evidence and resource-retention roots of a host lifecycle, including obsolete journals beside a native Workspace. Generic worker identity does not supply that disposal authority. The shared inspect facet reports original bounded status; it grants no deletion and is not forget equivalence. Ordinary native History/resource disposal continues through its original explicit owner APIs.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / inspect / REGISTERED_TYPED_ADAPTER
+# The original operation is read-only: it returns absent/clean/unclean/corrupt journal status or the original native Workspace recovery status. The shared inspect facet requires an exact current-Session Document id/generation/revision before and after the original owner, returns only factual scalar status, revision/SHA/owner fields and receipt count, and indicates available corruption diagnostics without transporting filesystem exception text, journal payloads or arbitrary historical receipts. No GUI lifetime is required for this inert observation; narrower result and held-owner admission are not full raw result equivalence.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / mark_saved / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# For a legacy scientific Document the original operation changes saved/latest recovery snapshots, clears receipts and marks clean, preserving a corrupt existing journal rather than pretending it was repaired. An ordinary worker has no user-Save/host recovery-lifecycle admission or conditional journal revision. For a native Workspace it instead calls original nativeWorkspaceFlush and reads original Store status. native_lifecycle mark_saved exposes only that native flush/status composition with held current identity; it cannot advance or clean a legacy journal and is not full raw MarkSaved equivalence.
+# WORKBENCH_RECOVERY_API_v1 / workbench_recovery / resolve / HOST_ONLY_RAW_OWNER_LIFECYCLE
+# The original legacy operation explicitly chooses saved or latest and restores its complete payload through InteractiveDocumentUpdate, advancing the scientific Document without a held-revision transaction or rebuilding the live Workbench native/Undo/selection owner. That resolution belongs to the actual host recovery choice and cannot be replaced by an arbitrary worker restore. The original native Workspace branch explicitly refuses obsolete Tcl snapshots: its committed C++ Store and native History timeline are authoritative. Shared inspect provides observation only; native_lifecycle status/flush is neither resolution nor a retired-snapshot importer.
+# Shared Script Bridge per-operation source contract: workbench_recovery_api_v1.script_bridge_policy.json (literal owner reasons above; no added runtime authority).

@@ -1,3 +1,4 @@
+# Exact Script Bridge projections: script_parameter_dataset_v1.script_bridge_policy.json; original Registry and Publication owners retain authority.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Invocation presets are ordinary typed canonical Datasets. The Script Registry
 # supplies the schema; Publication owns every byte, variable and namespace.
@@ -16,7 +17,7 @@ proc ::GX::scriptParameterDatasetApiInfo {} {
         }
         dict set contracts $name [dict create command $command arguments $arguments parameters $parameters result [dict create type dictionary description $description] context {Reviewed current Session; existing Script Registry and canonical Dataset authorities}]
     }
-    return [dict create api_id SCRIPT_PARAMETER_DATASET_API_v1 api_version 1 authority script_execution host_entrypoint ::GX::scriptParameterDatasetApiInfo operations {save load} host_operation_contracts $contracts script_exposure host_only reason {Invocation review is a trusted host operation; scripts consume ordinary canonical typed Variables and immutable Job context}]
+    return [dict create api_id SCRIPT_PARAMETER_DATASET_API_v1 api_version 1 authority script_execution host_entrypoint ::GX::scriptParameterDatasetApiInfo operations {save load} host_operation_contracts $contracts script_exposure guarded_current_registered_script script_bridge_scope {Only the actual prepared registered Script/source/language/Analysis Module and current Session; no caller reference/review/schema or producer override} reason {Raw host invocation-review signatures remain distinct; closed Script Bridge projections reuse their original Registry and canonical Dataset owners}]
 }
 proc ::GX::scriptParameterDatasetSchema {metadata} {
     set schema {}
@@ -38,6 +39,11 @@ proc ::GX::scriptParameterDatasetDtype {descriptor} {
 proc ::GX::scriptParameterDatasetSave {session reference supplied datasetId {label {}} {reviewed {}} {invocationSchema {}}} {
     if {$session eq {} || $::GX::currentSession eq {} || ![file isdirectory $session] || [file normalize $session] ne [file normalize $::GX::currentSession]} {error {Parameter presets require the reviewed current Session}}
     set metadata [scriptRegistryDescribe $reference $session]
+    set expected [_scriptRegistryExpectedFields $reviewed]
+    if {$expected ne {}} {
+        if {[lsort [dict keys $expected]] ne {expected_owner_context expected_record_sha256 expected_revision expected_sha256}} {error {Preset source guard requires the complete held Script identity}}
+        _scriptRegistryExpectedCheck $metadata $expected
+    }
     if {$reviewed ne {}} {
         foreach key {sha256 revision parameters} {
             if {[dict get $metadata $key] ne [dict get $reviewed $key]} {error {Script changed since preset review; reopen Script Runner}}
@@ -51,8 +57,12 @@ proc ::GX::scriptParameterDatasetSave {session reference supplied datasetId {lab
     set definition [dict create dataset_id $datasetId contract gxtxt.script_parameters.v1 storage csv expected_rows 1 structured_metadata $info source $reference provenance "Script invocation preset; SHA-256 [dict get $metadata sha256]; revision [dict get $metadata revision]" replace_owned 0]
     dict set definition structured_metadata script_parameters.registry_declarations $registrySchema
     dict set definition structured_metadata script_parameters.invocation_declarations $invocationSchema
-    set writer {}
+    set writer {};set lock {}
     try {
+        if {$expected ne {}} {
+            set lock [_scriptRegistryLock [_scriptAuthoringLockPath $metadata $session]]
+            _scriptRegistryExpectedCheck [scriptRegistryDescribe $reference $session] $expected
+        }
         set plan [datasetPublicationV2Prepare $session [scriptAnalysisModule [dict get $metadata language]] $definition]
         set writer [datasetPublicationV2OpenWriter $plan]
         datasetPublicationV2DeclareDimension $writer preset_row 0 {extendible 1}
@@ -71,10 +81,13 @@ proc ::GX::scriptParameterDatasetSave {session reference supplied datasetId {lab
         foreach key {sha256 revision parameters} {
             if {[dict get $current $key] ne [dict get $metadata $key]} {error {Script changed while preparing parameter Dataset}}
         }
+        if {$expected ne {}} {_scriptRegistryExpectedCheck $current $expected}
         set result [datasetPublicationV2Finalize $writer]
     } on error {reason options} {
         if {$writer ne {}} {catch {datasetPublicationV2Abort $writer}}
         return -options $options $reason
+    } finally {
+        if {$lock ne {}} {_scriptRegistryUnlock $lock}
     }
     return [dict merge $result [dict create dataset_id $datasetId revision [datasetRevisionToken $datasetId $session]]]
 }

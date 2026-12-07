@@ -78,3 +78,50 @@ P030 additively exposes producer-scoped review/create and optional atomic batch
 grouping through [Dataset Group Producer API v1](DATASET_GROUP_PRODUCER_API_v1.md).
 These admitted facades serve all legitimate registered producer categories;
 legacy host/admin mutation commands retain their authority restrictions.
+
+## Create a Group in the Dataset Browser
+
+Open a Session, then choose **Dataset actions → Create Dataset Group…** in the
+Dataset Browser. Select 1–64 ungrouped canonical Datasets from one Namespace.
+The dialog suggests an editable **Group ID** and **Display name**. The suggested
+ID avoids existing Group and Dataset identities; it is checked again at review
+and creation, rather than reserved when the dialog opens. Custom IDs are accepted:
+1–256 letters, digits, `.`, `_` or `-`, without surrounding spaces; `.` and `..`
+alone are invalid. An invalid or duplicate Group ID produces an inline **Group
+ID** error and focuses/selects that field without losing the selected members.
+
+**Display name** is a human-readable label, independent of the Group ID. It may
+be blank, following CORE semantics, or contain up to 512 characters without NUL
+or line breaks. **Group contract** is the qualified Group declaration (default
+`scientific.dataset_group`); **Primary Dataset** must be a selected member.
+
+The table's **Role** and **Required** columns are the actual per-member values.
+**Bulk member role** and **Required (bulk value)** are pending edits: changing
+them does not change any row until **Apply to selected** is pressed. That button
+updates only the highlighted rows. It does not change a scientific Dataset.
+
+Choose **Review and create…** to review the exact selected IDs, Namespace,
+primary, contract, roles, Required flags, canonical fingerprints and source
+provenance. **Cancel** in either dialog creates no Group. **Create Group** uses
+`datasetGroupHostCreateV1` with a review validated by the public
+`datasetGroupHostReviewV1`, retaining the original dialog-open Dataset revisions
+and the existing Session,
+payload and transaction guards. Invalid selection, stale Session/revisions,
+existing membership or a conflicting identity is refused without creating a
+Group; the safe draft remains available with an inline explanation.
+
+After creation the Dataset Browser refreshes and shows the Group with its
+original Dataset IDs. The existing Namespace Manager also refreshes its Dataset
+placement. **Inspect Group…** shows the stored identity and current integrity
+status. Normal Session reopen retains the Group. **Detach this member from
+Group…** and **Ungroup (keep Datasets)…** remove membership or the wrapper through
+the existing revision-checked authority; they preserve scientific payloads.
+
+## Script Bridge membership lookup
+
+The existing `DATASET_GROUP_API_v1` provider `dataset_group` exposes
+`for_dataset(dataset_id)`. It calls the same `datasetGroupForDataset` owner with
+the execution Session supplied internally and returns the original Group ID as
+text, or empty text for no membership (including an unknown ID). It does not
+create/repair a Group, select another Session or replace `get` integrity checks.
+The existing `review`, `create`, `get` and `list` contracts remain unchanged.

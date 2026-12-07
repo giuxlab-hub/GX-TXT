@@ -37,6 +37,9 @@ proc ::GX::launchGui_v048 {} {
     # The authoritative session identity remains the normalized full path.
     # The persistent bar shows only its directory name to keep the GUI compact;
     # clicking that name reveals the complete path without changing identity.
+    # OWNER-RESERVED MAIN STATUS BAR.
+    # Do not add menus or alter this bar without explicit owner approval.
+    # Reserved for authoritative Session/Project and Job/attention status.
     ttk::frame .top.sessionbar
     ttk::label .top.sessionbar.lab -text "Session:"
     set ui(sessionPath) "No session open"

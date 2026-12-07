@@ -1,3 +1,34 @@
+# DEV112-P012
+
+- 3D axis and colorbar titles preserve scientific symbols and recognize equivalent unit suffixes. Sync updates outdated titles in a retained 3D representation.
+
+- Validate the native presentation schema before Plot API v4 writes a Graph.
+  Preserve existing PlotSpec, metadata and notes when allocating a Variant after
+  an interrupted creation. A valid legend-free Plot can then render normally.
+
+# 4.4.2 — DEV112-P010
+
+- Compare native export receipts with the current Graph source fingerprint
+  before describing their PDF class. Changed sources remain unavailable in
+  Graph info; existing output files and rendering semantics are preserved.
+
+- Bind native 3D PDF/SVG export receipts to their exact artifacts in the
+  original atomic render bundle. Graph info verifies the saved PDF on demand
+  and distinguishes vector geometry with original annotations from a complete
+  raster frame. Detached export paths retain their original return contract.
+
+- Separate native scientific Graph service and descriptor validation from
+  optional 3D Viewer launcher settings. Preserve original capability checks,
+  Graph/Variant/Scene storage and disabled GUI Open/Rerender admission.
+
+
+Correct colorbar precedence; capture actual last-render settings and coherent
+PNG/manifest/sidecar publication; retain independent scientific Clone evidence.
+Add renderer-owned logical2D series style receipts for compatible presentation
+profiles. Preserve source Dataset/Graph Series/PlotSpec/Variant identities and
+existing rendering backends. Requires the matching P010 CORE render-settings owner.
+No new configuration Script Bridge writer or zoom campaign.
+
 # 4.4.1 — DEV111-P035 candidate
 
 Permit genuine no-Session transient comparison of managed read-only Library

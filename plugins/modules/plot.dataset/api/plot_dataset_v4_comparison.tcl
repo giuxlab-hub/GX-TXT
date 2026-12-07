@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: plot_dataset_v4_comparison.script_bridge_policy.json (source evidence; runtime admission remains with shared registry).
 # Derived numerical comparison display. The existing comparison owner retains
 # geometry, sampling, Numeric/Statistics facts and publication authority.
 proc ::GX::PlotDatasetAPIv4::_comparisonValidate {model} {

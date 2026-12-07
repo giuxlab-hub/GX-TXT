@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native_cad_sketch_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Managed exact planar Sketch. Native2D owns definitions/constraints; the
 # existing Interactive Document and CORE History own durability and navigation.

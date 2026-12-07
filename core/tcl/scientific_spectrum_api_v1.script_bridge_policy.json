@@ -1,0 +1,119 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_spectrum_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "validatePages",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "owner_symbol": "::GX::SpectrumAPIv1::validatePages",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_api_v1.tcl",
+        "line": 120,
+        "sha256": "6fe1337458102dfe7ece6f949b67f47fd78fb18d814f64ac524cf854e24a98e3"
+      },
+      "body_sha256": "cd20f48c525fdcf15525b8a1fa3d12896e3e76435f800532dd649b4882a73dcb",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact fields/count/reader contract executes a supplied Tcl command prefix with uplevel #0 for each bounded page. Reader callbacks run in the owning interpreter and must already hold the admitted source/channel authority; a typed script string/list is not that authority. The owner itself retains finite values, strict monotonic X, exact X/Y page count/schema, sample_count2..536870912, <=4096-sample pages and original numerical hash/temp cleanup. Its actual prepared Acquisition caller supplies only the fixed internal _acquisitionPreparedSpectrumPage bound to admitted channels after original module/output/Session/safe-path/schema/unit/coordinate and SHA checks. This reason excludes only the raw executable reader-prefix interface, not the pure apiInfo/create/validate/axisInfo methods or a future reviewed closed canonical-data projection.",
+      "raw_contract_equivalence": false,
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_REFERENCE_LIBRARY_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_reference_library",
+        "operation": "managed_read_spectrum",
+        "arguments": [
+          "library_id",
+          "spectrum_id"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/scientific_reference_library.py",
+          "line": 25,
+          "sha256": "8e59d625cf40d9602dd966e1c85d5f1d4fc4a06903f5d2fa75041c230b24139a"
+        },
+        "owner_source": {
+          "path": "core/tcl/scientific_reference_library_api_v1.tcl",
+          "line": 247,
+          "sha256": "ef2b360b3eb5f5a0433c7be05f5b47e99421e5be08d27bf1c0625f72adb27594"
+        },
+        "full_raw_equivalence": false,
+        "scope": "Original admitted managed Library content by stable IDs, then original Spectrum validate/create. Returns a materialized scientific Spectrum, not a generic reader-driven validation receipt and not caller-selected source/channel/callback authority."
+      },
+      "trusted_owner_callpath": [
+        {
+          "path": "core/tcl/acquisition_publication_v1.tcl",
+          "line": 10,
+          "sha256": "30399b54dcd21841fb790a3f5d13c37503a5ca3d8bef9a89691b46898b8aef62"
+        },
+        {
+          "path": "core/tcl/acquisition_spectrum_validation_v1.tcl",
+          "line": 19,
+          "sha256": "0c657cf5cb892118ce7675fa5a688d163a912e9b00e5b04d60bee52a25a42553"
+        },
+        {
+          "path": "core/tcl/acquisition_spectrum_validation_v1.tcl",
+          "line": 4,
+          "sha256": "0c657cf5cb892118ce7675fa5a688d163a912e9b00e5b04d60bee52a25a42553"
+        }
+      ],
+      "possible_closed_projection": {
+        "status": "SOURCE_REVIEW_ONLY_NOT_IMPLEMENTED_OR_GRANTED",
+        "scope": "A fixed canonical Dataset/Variable reader would first need actual current Session/source SHA/revision, schema/units/shape/coordinate admission and held lifetime checks, then reuse this same owner with a fixed internal reader. Arbitrary raw reader strings and fabricated prepared receipts do not become safe through this possibility.",
+        "full_raw_equivalence": false
+      },
+      "counterpart_runtime_evidence": {
+        "path": "safe/repaired16/RESULT.json",
+        "sha256": "e7d3ca955d59d6b142bece44e73647c9c0f1d056a6fb543191fbbc9aa0239af3",
+        "purpose": "Retained managed Reference counterpart actual Python/Octave proof only; no raw callback equivalence/current whole transitive helper approval."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SpectrumAPIv1::apiInfo",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_api_v1.tcl",
+        "line": 9,
+        "sha256": "6fe1337458102dfe7ece6f949b67f47fd78fb18d814f64ac524cf854e24a98e3"
+      },
+      "body_sha256": "5e0dda65bb80526c4920e0517537059c72e25457eea9b49f77670135954a0a7a",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact zero-argument owner returns only its original declared feature list or fixed contract metadata. The shared Script Bridge adapter selects this exact original command from its closed five API/operation pairs, takes no caller arguments, preserves every original field and ordered string list, and converts only declared integer/boolean metadata fields. It does not invoke listed methods, consult tool availability, accept a path/callback/Session/command or reimplement scientific logic. Original CORE API/version ownership is unchanged.",
+      "raw_contract_scope": "Complete current original zero-argument result with declared text/list/integer/logical types; no grant to other methods, arbitrary changed owner schemas or all possible host namespace mutations.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/service_contract_metadata.py",
+          "line": 29,
+          "sha256": "c75dfe27dd60ac65baa19d89aa7b9aa1034c41b664d0363938f413edb3ea56a3"
+        }
+      },
+      "full_field_contract": {
+        "api_name": "text SCIENTIFIC_SPECTRUM_API_v1",
+        "api_version": "integer1 from original apiVersion",
+        "contract": "text spectrum.scientific from original contract",
+        "host_validation_operations": "ordered text array [validatePages]",
+        "page_samples_max": "integer4096"
+      },
+      "runtime_qualification": "Author actual public Python/Octave complete original-owner field/type/list equality and strict no-arg/unknown API/operation/free-dispatch refusals. Explicit private positively armed exec/socket traces guard original Host; original functions and return values remain unchanged. Independent semantic/Cap/C-W06 assessment remains separate.",
+      "runtime_evidence": {
+        "baseline": "safe/literal_metadata5/baseline01/RESULT.json",
+        "baseline_sha256": "2c50e689db9902c18f35fdc303655d4472afcd6850850d83467ee4aef0ac2fc5",
+        "baseline_scope": "HISTORICAL original745d API absence and original-owner source; never rehashed to current comment/adapter source",
+        "repaired": "safe/literal_metadata5/repaired01/RESULT.json",
+        "repaired_sha256": "d93867fa7c2eaa8c05e6db437e736372add1453bb9012c8a481373172be12dd8",
+        "instrumentation": "Positive arming control deliberately enters original exec, trace denies before execution atcounter1, then resets0; measured metadata calls leave counter0. Source/client/transport/body pins and actual trace-info retained."
+      }
+    }
+  ]
+}

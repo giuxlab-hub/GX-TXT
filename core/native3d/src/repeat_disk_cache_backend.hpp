@@ -12,9 +12,9 @@ namespace gx3de_backend {
 MeshDiskCacheLoad repeat_disk_cache_load(const char* mesh_root,
     const std::string& namespace_utf8,const std::string& operation_sha256_hex,
     const std::string& source_fingerprint,uint64_t selected,
-    RepeatResult& output,std::string& error);
+    RepeatResult& output,std::string& error,uint64_t max_bytes=0);
 bool repeat_disk_cache_store(const char* mesh_root,
     const std::string& namespace_utf8,const std::string& operation_sha256_hex,
     const std::string& source_fingerprint,const RepeatResult& data,
-    std::string& error);
+    std::string& error,uint64_t max_bytes=0);
 }

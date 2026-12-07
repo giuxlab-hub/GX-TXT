@@ -49,14 +49,25 @@ function analysis_xas_normalize_main(args,framework_root)
     if(isempty(normalized)),error('%s: no spectrum could be normalized',module_id);endif
     if(strcmp(contract,'spectrum.family') && numel(normalized)<2),error('%s: fewer than two family members remain after explicit failures',module_id);endif
     gxtxt_progress_stage('publish','Publishing normalized XAS Dataset','indeterminate');
-    if(strcmp(contract,'spectrum.family'))
-      publish_family(session,module_id,module_version,output_id,source_id,x_unit,parameter_unit,rep,normalized);
-    else
-      publish_single(session,module_id,module_version,output_id,source_id,x_unit,rep,normalized{1});
-    endif
-    diag_id=[output_id '.diagnostics']; publish_diagnostics(session,module_id,module_version,diag_id,source_id,parameter_unit,diagnostics);
-    write_diagnostics_csv(fullfile(outdir,'xas_normalization_diagnostics.csv'),diagnostics);
-    write_report(fullfile(outdir,'xas_normalization_report.txt'),module_id,module_version,source_id,output_id,contract,x_unit,rep,normalized,diagnostics,failures);
+    family=strcmp(contract,'spectrum.family');
+    if(family),label='spectral family';else label='spectrum';endif
+    opts=pub_opts(module_version,source_id,sprintf('XAS %s %s',rep,label));
+    P=[];
+    unwind_protect
+      P=gxtxt_publication_v2_open(session,module_id,output_id,contract,opts);
+      if(family)
+        P=stage_family(P,x_unit,parameter_unit,rep,normalized);
+      else
+        P=stage_single(P,x_unit,rep,normalized{1});
+      endif
+      P=gxtxt_publication_v2_next(P,[output_id '.diagnostics'],'table.generic','Per-spectrum XAS normalization diagnostics.',outdir);
+      P=stage_diagnostics(P,parameter_unit,diagnostics);
+      write_diagnostics_csv(fullfile(P.report_stage,'xas_normalization_diagnostics.csv'),diagnostics);
+      write_report(fullfile(P.report_stage,'xas_normalization_report.txt'),module_id,module_version,source_id,output_id,contract,x_unit,rep,normalized,diagnostics,failures);
+      [P,~]=gxtxt_publication_v2_finalize(P);
+    unwind_protect_cleanup
+      if(isstruct(P) && !P.closed),gxtxt_publication_v2_abort(P);endif
+    end_unwind_protect
     gxtxt_progress_complete('done',sprintf('XAS normalization completed: %d spectrum/spectra published',numel(normalized)));
     fprintf('[%s] version=%s source=%s output=%s normalized=%d failures=%d representation=%s\n',module_id,module_version,source_id,output_id,numel(normalized),numel(failures),rep);
   catch err
@@ -184,51 +195,34 @@ endfunction
 function v=optional_num(s),s=strtrim(s);if(isempty(s)),v=NaN;else v=str2double(s);if(!isfinite(v)),v=NaN;endif,endif;endfunction
 function v=parse_required(s,module_id,label),v=str2double(strtrim(s));if(!isfinite(v)),error('%s: %s must be finite',module_id,label);endif;endfunction
 
-function publish_family(session,module_id,module_version,id,source_id,x_unit,parameter_unit,rep,members)
-  P=struct();opened=false;done=false;
-  try
-    opts=pub_opts(module_version,source_id,sprintf('XAS %s spectral family',rep));
-    P=gxtxt_publication_v2_open(session,module_id,id,'spectrum.family',opts);opened=true;P=gxtxt_publication_v2_declare_dimension(P,'row',0,true);
-    P=gxtxt_publication_v2_declare_variable(P,'member_id',struct('dtype','string','dimension_ids','row','name','Member ID','semantic_role','member_identity'));
-    P=gxtxt_publication_v2_declare_variable(P,'parameter_value',struct('dtype','float64','dimension_ids','row','name','Family parameter','unit',parameter_unit,'semantic_role','parameter'));
-    P=gxtxt_publication_v2_declare_variable(P,'spectral_x',struct('dtype','float64','dimension_ids','row','name','Energy','unit',x_unit,'semantic_role','independent','coordinate_role','coordinate','axis_kind','explicit'));
-    P=gxtxt_publication_v2_declare_variable(P,'spectral_y',struct('dtype','float64','dimension_ids','row','name',sprintf('XAS %s',rep),'unit','1','semantic_role','measured','coordinate_variable_ids','spectral_x'));
-    for i=1:numel(members)
-      R=members{i};n=numel(R.x);items={'member_id',repmat({R.member_id},n,1);'parameter_value',repmat(R.parameter_value,n,1);'spectral_x',R.x(:);'spectral_y',R.output_y(:)};
-      P=gxtxt_publication_v2_append(P,'row',items);
-    endfor
-    [P,~]=gxtxt_publication_v2_diagnostics(P);[P,~]=gxtxt_publication_v2_finalize(P);done=true;opened=false;
-  catch err
-    if(opened&&!done),try P=gxtxt_publication_v2_abort(P);catch;end_try_catch,endif;rethrow(err);
-  end_try_catch
+function P=stage_family(P,x_unit,parameter_unit,rep,members)
+  P=gxtxt_publication_v2_declare_dimension(P,'row',0,true);
+  P=gxtxt_publication_v2_declare_variable(P,'member_id',struct('dtype','string','dimension_ids','row','name','Member ID','semantic_role','member_identity'));
+  P=gxtxt_publication_v2_declare_variable(P,'parameter_value',struct('dtype','float64','dimension_ids','row','name','Family parameter','unit',parameter_unit,'semantic_role','parameter'));
+  P=gxtxt_publication_v2_declare_variable(P,'spectral_x',struct('dtype','float64','dimension_ids','row','name','Energy','unit',x_unit,'semantic_role','independent','coordinate_role','coordinate','axis_kind','explicit'));
+  P=gxtxt_publication_v2_declare_variable(P,'spectral_y',struct('dtype','float64','dimension_ids','row','name',sprintf('XAS %s',rep),'unit','1','semantic_role','measured','coordinate_variable_ids','spectral_x'));
+  for i=1:numel(members)
+    R=members{i};n=numel(R.x);items={'member_id',repmat({R.member_id},n,1);'parameter_value',repmat(R.parameter_value,n,1);'spectral_x',R.x(:);'spectral_y',R.output_y(:)};
+    P=gxtxt_publication_v2_append(P,'row',items);
+  endfor
 endfunction
-function publish_single(session,module_id,module_version,id,source_id,x_unit,rep,R)
-  P=struct();opened=false;done=false;
-  try
-    opts=pub_opts(module_version,source_id,sprintf('XAS %s spectrum',rep));P=gxtxt_publication_v2_open(session,module_id,id,'spectrum.scientific',opts);opened=true;P=gxtxt_publication_v2_declare_dimension(P,'sample',0,true);
-    P=gxtxt_publication_v2_declare_variable(P,'spectral_x',struct('dtype','float64','dimension_ids','sample','name','Energy','unit',x_unit,'semantic_role','independent','coordinate_role','coordinate','axis_kind','explicit'));
-    P=gxtxt_publication_v2_declare_variable(P,'spectral_y',struct('dtype','float64','dimension_ids','sample','name',sprintf('XAS %s',rep),'unit','1','semantic_role','measured','coordinate_variable_ids','spectral_x'));
-    P=gxtxt_publication_v2_append(P,'sample',{'spectral_x',R.x(:);'spectral_y',R.output_y(:)});[P,~]=gxtxt_publication_v2_diagnostics(P);[P,~]=gxtxt_publication_v2_finalize(P);done=true;opened=false;
-  catch err
-    if(opened&&!done),try P=gxtxt_publication_v2_abort(P);catch;end_try_catch,endif;rethrow(err);
-  end_try_catch
+function P=stage_single(P,x_unit,rep,R)
+  P=gxtxt_publication_v2_declare_dimension(P,'sample',0,true);
+  P=gxtxt_publication_v2_declare_variable(P,'spectral_x',struct('dtype','float64','dimension_ids','sample','name','Energy','unit',x_unit,'semantic_role','independent','coordinate_role','coordinate','axis_kind','explicit'));
+  P=gxtxt_publication_v2_declare_variable(P,'spectral_y',struct('dtype','float64','dimension_ids','sample','name',sprintf('XAS %s',rep),'unit','1','semantic_role','measured','coordinate_variable_ids','spectral_x'));
+  P=gxtxt_publication_v2_append(P,'sample',{'spectral_x',R.x(:);'spectral_y',R.output_y(:)});
 endfunction
 function opts=pub_opts(version,source_id,note)
   opts=struct('storage','auto','replace_owned',true,'producer_version',version,'source','GX-TXT XAS normalization','provenance',sprintf('analysis.xas.normalize %s via NUMERIC_API_v1',version),'notes',note);
   opts.source_dataset_ids={source_id};opts.source_variable_ids={'spectral_x','spectral_y'};
 endfunction
 
-function publish_diagnostics(session,module_id,module_version,id,source_id,parameter_unit,D)
-  P=struct();opened=false;done=false;
-  try
-    opts=pub_opts(module_version,source_id,'Per-spectrum XAS normalization diagnostics.');P=gxtxt_publication_v2_open(session,module_id,id,'table.generic',opts);opened=true;P=gxtxt_publication_v2_declare_dimension(P,'result',0,true);
-    strs={'member_id','status','message','e0_method'};for i=1:numel(strs),P=gxtxt_publication_v2_declare_variable(P,strs{i},struct('dtype','string','dimension_ids','result','name',strs{i},'semantic_role','label'));endfor
-    nums={'parameter_value','e0_eV','edge_step','pre1_eV','pre2_eV','norm1_eV','norm2_eV','normalization_order','sample_count'};
-    for i=1:numel(nums),u='';if(strcmp(nums{i},'parameter_value')),u=parameter_unit;elseif(strcmp(nums{i},'e0_eV')||!isempty(strfind(nums{i},'_eV'))),u='eV';endif;P=gxtxt_publication_v2_declare_variable(P,nums{i},struct('dtype','float64','dimension_ids','result','name',nums{i},'unit',u,'semantic_role','derived'));endfor
-    items=diag_items(D);P=gxtxt_publication_v2_append(P,'result',items);[P,~]=gxtxt_publication_v2_finalize(P);done=true;opened=false;
-  catch err
-    if(opened&&!done),try P=gxtxt_publication_v2_abort(P);catch;end_try_catch,endif;rethrow(err);
-  end_try_catch
+function P=stage_diagnostics(P,parameter_unit,D)
+  P=gxtxt_publication_v2_declare_dimension(P,'result',0,true);
+  strs={'member_id','status','message','e0_method'};for i=1:numel(strs),P=gxtxt_publication_v2_declare_variable(P,strs{i},struct('dtype','string','dimension_ids','result','name',strs{i},'semantic_role','label'));endfor
+  nums={'parameter_value','e0_eV','edge_step','pre1_eV','pre2_eV','norm1_eV','norm2_eV','normalization_order','sample_count'};
+  for i=1:numel(nums),u='';if(strcmp(nums{i},'parameter_value')),u=parameter_unit;elseif(strcmp(nums{i},'e0_eV')||!isempty(strfind(nums{i},'_eV'))),u='eV';endif;P=gxtxt_publication_v2_declare_variable(P,nums{i},struct('dtype','float64','dimension_ids','result','name',nums{i},'unit',u,'semantic_role','derived'));endfor
+  items=diag_items(D);P=gxtxt_publication_v2_append(P,'result',items);
 endfunction
 function items=diag_items(D)
   items={'member_id',{D.member_id}';'status',{D.status}';'message',{D.message}';'e0_method',{D.e0_method}'; ...
@@ -243,7 +237,9 @@ function write_diagnostics_csv(path,D)
   unwind_protect
     fprintf(f,'member_id,status,e0_eV,edge_step,pre1_eV,pre2_eV,norm1_eV,norm2_eV,normalization_order,sample_count,message\n');
     for i=1:numel(D),fprintf(f,'%s,%s,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,%.17g,"%s"\n',D(i).member_id,D(i).status,D(i).e0_eV,D(i).edge_step,D(i).pre1_eV,D(i).pre2_eV,D(i).norm1_eV,D(i).norm2_eV,D(i).normalization_order,D(i).sample_count,strrep(D(i).message,'"','""'));endfor
-  unwind_protect_cleanup fclose(f);end_unwind_protect
+  unwind_protect_cleanup
+    if(fclose(f)!=0),error('%s: failed to finish writing the staged report',path);endif
+  end_unwind_protect
 endfunction
 function write_report(path,module_id,version,source_id,output_id,contract,x_unit,rep,N,D,failures)
   f=fopen(path,'w');if(f<0),error('%s: cannot write report',module_id);endif
@@ -251,7 +247,9 @@ function write_report(path,module_id,version,source_id,output_id,contract,x_unit
     fprintf(f,'GX-TXT XAS normalization\nModule: %s %s\nSource Dataset: %s\nSource contract: %s\nEnergy unit: %s\nOutput Dataset: %s\nRepresentation: %s\nPublished spectra: %d\nFailed/skipped members: %d\n\n',module_id,version,source_id,contract,x_unit,output_id,rep,numel(N),numel(failures));
     fprintf(f,'E0 is either user-selected or the maximum of a NUMERIC_API derivative after the configured moving-mean smoothing. Pre/post-edge fits use public NUMERIC_API polynomial fitting/evaluation. Normalization arithmetic uses public NUMERIC_API array operations.\n\n');
     for i=1:numel(D),fprintf(f,'%s  %s  E0=%g eV  edge_step=%g  pre=[%g,%g] eV  post=[%g,%g] eV  order=%g  %s\n',D(i).member_id,D(i).status,D(i).e0_eV,D(i).edge_step,D(i).pre1_eV,D(i).pre2_eV,D(i).norm1_eV,D(i).norm2_eV,D(i).normalization_order,D(i).message);endfor
-  unwind_protect_cleanup fclose(f);end_unwind_protect
+  unwind_protect_cleanup
+    if(fclose(f)!=0),error('%s: failed to finish writing the staged report',path);endif
+  end_unwind_protect
 endfunction
 function validate_id(id,module_id),if(isempty(regexp(id,'^[A-Za-z0-9_.-]+$','once'))),error('%s: invalid output Dataset ID',module_id);endif;endfunction
 function v=arg_value(args,key,def),v=def;for i=1:(numel(args)-1),if(strcmp(args{i},key)),v=args{i+1};return;endif;endfor;endfunction

@@ -1,0 +1,340 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+  "operations": [
+    {
+      "api_id": "SIGNAL_API_v1",
+      "api_version": 1,
+      "provider_id": "math.signal",
+      "operation": "operationFormCreate",
+      "source_surface_id": "c2be92d90192f41828a6799cf663be1fc407aca6635cc423cdb45956eb2f30db",
+      "owner_symbol": "::GX::SignalAPIv1::operationFormCreate",
+      "source": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 54,
+        "end_line": 80,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf",
+        "body_sha256": "33226c463e06b98deb310a40fb8029f31ff4e00bd9b56247a55fa573a6039f70",
+        "signature": "parent operation"
+      },
+      "body_sha256": "33226c463e06b98deb310a40fb8029f31ff4e00bd9b56247a55fa573a6039f70",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The raw interface creates an actual ttk parent frame, labels, native UI Field controls and Validate button, binds callbacks/Destroy cleanup and stores forms/formValues/formStatus for that host widget path. A serialized parent name does not grant an execution-owned live Tk parent, event loop or consumer lifecycle. The original method and cleanup remain unchanged and are demonstrated with actual native typing in a private original-host control. No raw Script Bridge form-creation route is registered. Safe operation_schema_full exposes only complete inert schema metadata; it is explicitly not live-widget construction or full raw equivalence. This exclusion is specific to the actual widget/state/callback owner, not a family/name keyword rule.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 132,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf"
+      },
+      "guarded_public_alternative": {
+        "api_id": "SIGNAL_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.signal",
+        "operation": "operation_schema_full",
+        "binding_source": {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 183,
+          "end_line": 247,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "invoke",
+          "function_sha256": "95f9174c60377258fc91dd292490c4b8b0b2f34b57a09c203e79daaea6d8ddd4"
+        },
+        "full_raw_equivalence": false,
+        "scope": "separate complete inert schema metadata; no live widget construction"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.signal/module.ini",
+          "sha256": "f90393cf070112f259db3d25c6e6a17f3dc39e470753e73c8b0933bdced748de"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operations_v1.tsv",
+          "sha256": "e5a2b5e83472521eddf959069f1375563e085c07f2d1135db41a6dbba47aedbc"
+        }
+      ],
+      "raw_parent_worker_route_registered": false,
+      "raw_context_requirement": "Actual original host parent/forms/formValues and Destroy lifecycle; no worker form lease or caller path authority"
+    },
+    {
+      "api_id": "SIGNAL_API_v1",
+      "api_version": 1,
+      "provider_id": "math.signal",
+      "operation": "operationFormRequest",
+      "source_surface_id": "c2deefe663f439de5b2c5b8f0bbadfb038d1121f3a751bf825fd664a2b838d36",
+      "owner_symbol": "::GX::SignalAPIv1::operationFormRequest",
+      "source": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 94,
+        "end_line": 114,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf",
+        "body_sha256": "c83349e11c50b85921826b3663e2a920169a28f0feda33b318e79966cc069050",
+        "signature": "parent"
+      },
+      "body_sha256": "c83349e11c50b85921826b3663e2a920169a28f0feda33b318e79966cc069050",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "This body itself makes no Tk call: it reads forms(parent) and formValues populated by the original operationFormCreate, applies the original schema/required/default/numeric normalization and packs typed operands/options. Its raw parent argument nevertheless names actual host-owned form state and Destroy lifetime; an arbitrary worker parent string is not an owned form lease. The original real-frame/native-input/request/Destroy/stale-parent control proves this exact dependency without fabricated forms state. No raw parent route is registered. Complete operation_schema_full and exact validate_operation_full remain safe independent data facets, not full aliases for reading a live foreign form. This is not a blanket GUI exclusion of declarative packing logic.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 134,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf"
+      },
+      "guarded_public_alternative": {
+        "api_id": "SIGNAL_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.signal",
+        "operation": "validate_operation_full",
+        "binding_source": {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 183,
+          "end_line": 247,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "invoke",
+          "function_sha256": "95f9174c60377258fc91dd292490c4b8b0b2f34b57a09c203e79daaea6d8ddd4"
+        },
+        "full_raw_equivalence": false,
+        "scope": "separate exact schema-first data validation; no live form-state read"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.signal/module.ini",
+          "sha256": "f90393cf070112f259db3d25c6e6a17f3dc39e470753e73c8b0933bdced748de"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operations_v1.tsv",
+          "sha256": "e5a2b5e83472521eddf959069f1375563e085c07f2d1135db41a6dbba47aedbc"
+        }
+      ],
+      "raw_parent_worker_route_registered": false,
+      "raw_context_requirement": "Actual original host parent/forms/formValues and Destroy lifecycle; no worker form lease or caller path authority"
+    },
+    {
+      "api_id": "SIGNAL_API_v1",
+      "api_version": 1,
+      "provider_id": "math.signal",
+      "operation": "operationSchema",
+      "source_surface_id": "63230bf4492df8a9ac2b923729543f2d71e552c9342ba45a6b7683ffb10c53ea",
+      "owner_symbol": "::GX::SignalAPIv1::operationSchema",
+      "source": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 4,
+        "end_line": 29,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf",
+        "body_sha256": "b6dd3d389e32999658b006d046ff0ec193c0d3267c805f77f9c1d9244664a2c0",
+        "signature": "operation"
+      },
+      "body_sha256": "b6dd3d389e32999658b006d046ff0ec193c0d3267c805f77f9c1d9244664a2c0",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "operation_schema_full calls the literal original schema owner and returns every top-level field, original keyed fields, ui_field definitions, optional defaults/expressions, exact bound/unit/required lexemes, declared list/map/scalar constraints, validation_owner and final_scientific_checks. It decodes only original declared metadata kinds and generates no schema/rule. The older operation_schema remains its intentionally narrower list projection without ui_field/final checks and is not full raw equality. Unknown IDs and the original empty metadata-only schema remain original behavior; no widget construction is implied.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 136,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf"
+      },
+      "guarded_public_alternative": {
+        "api_id": "SIGNAL_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.signal",
+        "operation": "operation_schema_full",
+        "binding_source": {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 183,
+          "end_line": 247,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "invoke",
+          "function_sha256": "95f9174c60377258fc91dd292490c4b8b0b2f34b57a09c203e79daaea6d8ddd4"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.signal/module.ini",
+          "sha256": "f90393cf070112f259db3d25c6e6a17f3dc39e470753e73c8b0933bdced748de"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operations_v1.tsv",
+          "sha256": "e5a2b5e83472521eddf959069f1375563e085c07f2d1135db41a6dbba47aedbc"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 160,
+          "end_line": 181,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "_signal_owner_profile",
+          "function_sha256": "43916b69a8207735c31ede6a5368aaed93c7170f615a7c909c05f20dd42e7ae1"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 131,
+          "end_line": 157,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "_owner_schema",
+          "function_sha256": "32bd48c1eab6622b268da4c92897631185549f0dfa3b548ff37ca0b7a764b964"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operation_fields_v1.tsv",
+          "sha256": "486cd3c7a0c62f4d8917b8c69827e978ccc56868a8f246907fa6314fd2f8b29f"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operation_constraints_v1.tsv",
+          "sha256": "2b2f436d6e5e0691ea8f6e326ad2790adc668bcaadd9a83457211a1ff29759e1"
+        }
+      ],
+      "complete_logical_result_profile": true,
+      "qualified_existing_alias": {
+        "operation": "operation_schema",
+        "full_raw_equivalence": false,
+        "difference": "Original list projection omits ui_field/final_scientific_checks; retained unchanged"
+      }
+    },
+    {
+      "api_id": "SIGNAL_API_v1",
+      "api_version": 1,
+      "provider_id": "math.signal",
+      "operation": "validateOperation",
+      "source_surface_id": "2d6b6f09c36b9a78f6863bdf0052ec0adf51fee36e8a78d17d1b1817e4ae5e3a",
+      "owner_symbol": "::GX::SignalAPIv1::validateOperation",
+      "source": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 50,
+        "end_line": 53,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf",
+        "body_sha256": "6887928eafbc8e95bbd1413dfad788844da5ef54d37766014f939c30daa1928d",
+        "signature": "operation a b c {options {kind struct fields {}}}"
+      },
+      "body_sha256": "6887928eafbc8e95bbd1413dfad788844da5ef54d37766014f939c30daa1928d",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "validate_operation_full forwards operation,a,b,c and optional original typed options to the literal original validateOperation. It preserves schema-first admission/default/error order, then unchanged ScientificTransportv1 and gxtxt_signal_v1 contract validation, returning all current valid/field_count facts. It performs no numerical calculation or validator fork. The older validate_operation remains its original required-five-argument bulk-provider contract route and is qualified as distinct from this schema-first/default interface. Original malformed data and unknown-schema errors remain, including defaults reached by actual omission.",
+      "literal_source_reason": {
+        "path": "plugins/modules/math.signal/api/operation_schema_v1.tcl",
+        "line": 138,
+        "sha256": "5ee073e03ecbc70a0e853e3db0ff601961717c0cb01638eaca567df983ca90cf"
+      },
+      "guarded_public_alternative": {
+        "api_id": "SIGNAL_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "math.signal",
+        "operation": "validate_operation_full",
+        "binding_source": {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 183,
+          "end_line": 247,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "invoke",
+          "function_sha256": "95f9174c60377258fc91dd292490c4b8b0b2f34b57a09c203e79daaea6d8ddd4"
+        },
+        "full_raw_equivalence": false,
+        "scope": "complete original logical owner fields/signature within original typed transport; raw Tcl representation remains distinct"
+      },
+      "runtime_evidence": {
+        "baseline": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/baseline02/RESULT.json",
+          "receipt_sha256": "4d06aca8c9067e0c28b785b187c8a3cfe0a8b3d0731703a109742a742cb3c33a"
+        },
+        "repaired": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/after01/RESULT.json",
+          "receipt_sha256": "a74f11c3cba3ab765d416c58ef123a64402b2363af79163e89f73d10bffe0858"
+        },
+        "original_form_control": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/forms01/RESULT.json",
+          "receipt_sha256": "574a3a863147540b7a4479f566e744f0aba4504be6b6840d8560939d746464e8"
+        },
+        "original_counter_field_review": {
+          "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/scientific18_main/counter_review01/RESULT.json",
+          "receipt_sha256": "dec7fb8adf412cc7fd61713ed9602eaa28f534dedcfad72586a3f00dccd4feff"
+        }
+      },
+      "qualification": "AUTHOR_ACTUAL_BASELINE21_EACH_REPAIRED50_EACH_PLUS_ORIGINAL_HOST_FORM_AND_COUNTER_FIELD_PROOF_NOT_INDEPENDENT_C",
+      "independent_C_signoff": false,
+      "source_references": [
+        {
+          "path": "plugins/modules/math.signal/module.ini",
+          "sha256": "f90393cf070112f259db3d25c6e6a17f3dc39e470753e73c8b0933bdced748de"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/operations_v1.tsv",
+          "sha256": "e5a2b5e83472521eddf959069f1375563e085c07f2d1135db41a6dbba47aedbc"
+        },
+        {
+          "path": "plugins/modules/math.signal/api/script_bridge_binding.py",
+          "line": 160,
+          "end_line": 181,
+          "sha256": "01aafb4432079fef2a48d365b4d5c6e50dda643381c4cc7c89019979bf688c3d",
+          "symbol": "_signal_owner_profile",
+          "function_sha256": "43916b69a8207735c31ede6a5368aaed93c7170f615a7c909c05f20dd42e7ae1"
+        }
+      ],
+      "complete_logical_result_profile": true,
+      "qualified_existing_alias": {
+        "operation": "validate_operation",
+        "full_raw_equivalence": false,
+        "difference": "Original required-five-argument bulk provider contract omits original schema-first/default stage; retained unchanged"
+      }
+    }
+  ],
+  "scope": "Exact Scientific18 source identities only; no family-wide exemption",
+  "independent_C_signoff": false
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: table_extractor_api_v1.script_bridge_policy.json (exact inert metadata getter; no algorithm or method-execution grant).
 # GX-TXT Table Extraction Service API v1
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -343,10 +344,12 @@ proc ::GX::TableExtractorAPIv1::extractLayout {layout {options {}}} {
         set groups [list $words]
     }
     set tables {}
+    set minimumColumns [_option $options minimum_columns 1]
+    if {[dict exists $layout method] && [dict get $layout method] eq {pdf_native}} {set minimumColumns [expr {max($minimumColumns,[_option $options native_minimum_columns 1])}]}
     set tableIndex 0
     foreach group $groups {
         set reconstructed [_reconstruct $group $expected]
-        if {[dict get $reconstructed row_count] > 0} {
+        if {[dict get $reconstructed row_count] >= max(1,[_option $options minimum_rows 1]) && [dict get $reconstructed column_count] >= $minimumColumns} {
             lappend tables [dict merge [dict create table_index $tableIndex] $reconstructed]
             incr tableIndex
         }
@@ -360,7 +363,7 @@ proc ::GX::TableExtractorAPIv1::extractLayout {layout {options {}}} {
 
 proc ::GX::TableExtractorAPIv1::_layoutOptions {options} {
     set out [dict create]
-    foreach key {method languages psm dpi roi min_confidence native_min_words} {
+    foreach key {method languages psm dpi roi roi_mode min_confidence native_min_words} {
         if {[dict exists $options $key]} { dict set out $key [dict get $options $key] }
     }
     return $out
@@ -376,7 +379,14 @@ proc ::GX::TableExtractorAPIv1::extractImage {imagePath {options {}}} {
 proc ::GX::TableExtractorAPIv1::extractPdfPage {pdfPath page {options {}}} {
     set options [_dictOptions $options]
     set ocr [_ocr]
-    set layout [${ocr}::extractPdfPage $pdfPath $page [_layoutOptions $options]]
+    set layoutOptions [_layoutOptions $options]
+    set method [_option $options method auto]
+    if {$method eq "auto" && ([_option $options minimum_rows 1]>1 || [_option $options minimum_columns 1]>1)} {
+        dict set layoutOptions method native
+        if {![catch {set result [extractLayout [${ocr}::extractPdfPage $pdfPath $page $layoutOptions] $options]}] && [dict get $result table_count]>0} {return $result}
+        dict set layoutOptions method ocr
+    }
+    set layout [${ocr}::extractPdfPage $pdfPath $page $layoutOptions]
     return [extractLayout $layout $options]
 }
 
@@ -463,11 +473,27 @@ proc ::GX::TableExtractorAPIv1::_sanitizeVariableId {label index} {
     return [string range $value 0 79]
 }
 
+proc ::GX::TableExtractorAPIv1::_asciiHeaderLabels {labels} {
+    set path [::GX::OCRLayoutAPIv1::_tempPrefix]
+    try {
+        set f [open $path w];fconfigure $f -encoding utf-8;puts $f [dict create python_operation normalize_headers labels $labels];close $f
+        return [exec [::GX::runtimeToolRequired python] -B [file join $::GX::scriptDir core python gxtxt_document_extraction_worker.py] $path 2>@stderr]
+    } finally {catch {file delete -force -- $path}}
+}
+
 proc ::GX::TableExtractorAPIv1::inferSchema {table {options {}}} {
     set options [_dictOptions $options]
     set header [_option $options first_row_header 1]
     set matrix [tableToMatrix $table]
     if {![llength $matrix]} { return [dict create columns {} data_rows {}] }
+    set title {}
+    if {$header && [_option $options monthly_title_header 0] && [llength $matrix]>=2} {
+        set months 0
+        foreach cell [lindex $matrix 1] {
+            if {[string tolower [string trim $cell]] in {gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre january february march april may june july august september october november december}} {incr months}
+        }
+        if {$months>=6} {set title [string trim [join [lindex $matrix 0] { }]];set matrix [lrange $matrix 1 end]}
+    }
     set colCount 0
     foreach row $matrix { if {[llength $row] > $colCount} { set colCount [llength $row] } }
     set normalized {}
@@ -483,16 +509,38 @@ proc ::GX::TableExtractorAPIv1::inferSchema {table {options {}}} {
         set labels {}; for {set i 0} {$i < $colCount} {incr i} { lappend labels "Column [expr {$i+1}]" }
         set dataRows $normalized
     }
-    set seen [dict create]; set columns {}
+    set idLabels $labels
+    if {[_option $options ascii_header_ids 0]} {set idLabels [_asciiHeaderLabels $labels]}
+    set seen [dict create]; set used [dict create]; set columns {}
     for {set i 0} {$i < $colCount} {incr i} {
         set label [string trim [lindex $labels $i]]
         if {$label eq ""} { set label "Column [expr {$i+1}]" }
-        set base [_sanitizeVariableId $label $i]
+        set base [_sanitizeVariableId [lindex $idLabels $i] $i]
         set count [expr {[dict exists $seen $base] ? [dict get $seen $base] + 1 : 1}]
         dict set seen $base $count
         set id [expr {$count == 1 ? $base : "${base}_$count"}]
+        # A generated suffix can itself be another literal header's base.
+        # Preserve labels while reserving every emitted Variable ID globally.
+        while {[dict exists $used $id]} {
+            incr count
+            set id "${base}_$count"
+        }
+        dict set seen $base $count
+        dict set used $id 1
         set values {}; foreach row $dataRows { lappend values [lindex $row $i] }
         lappend columns [dict create id $id name $label dtype [_inferDtype $values] unit "" semantic_role ""]
     }
-    return [dict create columns $columns data_rows $dataRows first_row_header [expr {$header ? 1 : 0}]]
+    if {[_option $options normalize_numeric 0]} {
+        set normalizedRows {}
+        foreach row $dataRows {
+            for {set i 0} {$i < [llength $columns]} {incr i} {
+                if {[dict get [lindex $columns $i] dtype] ne "string"} {lset row $i [_normalizeNumeric [lindex $row $i]]}
+            }
+            lappend normalizedRows $row
+        }
+        set dataRows $normalizedRows
+    }
+    set result [dict create columns $columns data_rows $dataRows first_row_header [expr {$header ? 1 : 0}]]
+    if {[_option $options monthly_title_header 0]} {dict set result title $title}
+    return $result
 }

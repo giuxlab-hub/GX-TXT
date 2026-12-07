@@ -269,7 +269,10 @@ proc ::GX::_documentEditorImage {handle operation request} {
     if {$operation ne {insert_image} && $name eq {}} {set name [lindex [$parent.editor.pw.resources.tree selection] 0]}
     if {$operation eq {remove_image}} {
         if {$name eq {} || ![dict exists $assets $name]} {error {Choose an image in Resources}}
-        dict unset assets $name;dict set editors $handle assets $assets
+        dict unset assets $name
+        set owner [_documentEditorRetainAssets [dict get $record options capability] [dict get $record asset_owner] $assets [dict get $record baseline]]
+        dict set editors $handle asset_owner $owner
+        dict set editors $handle assets $assets
         markupSourceChanged [dict get $record source];return
     }
     if {[dict exists $request bytes]} {set bytes [dict get $request bytes]
@@ -301,6 +304,10 @@ proc ::GX::_documentEditorImage {handle operation request} {
     if {$owner eq {}} {
         set owner [datasetDocumentAssetOwnerCreate $cap {operation markdown_image_edit}]
         dict set editors $handle asset_owner $owner
+    }
+    if {$operation eq {replace_image} && [dict get $record baseline] ne {}} {
+        # Pin the saved image before the editable owner drops its active reference.
+        _documentEditorRetainAssets $cap $owner $assets [dict get $record baseline]
     }
     set resource [datasetDocumentAssetWrite $cap $owner $name $metadata $bytes]
     dict set assets $name $resource;dict set editors $handle assets $assets

@@ -1,0 +1,12 @@
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect x="4" y="4" width="184" height="184" rx="33" fill="#edf5f4" stroke="#b9ccc9" stroke-width="4"/>
+  <path d="M32 113L95 140L159 113V127L95 154L32 127Z" fill="#366470" stroke="#173845" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 113L95 87L159 113L95 140Z" fill="#72ae98" stroke="#173845" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M46 111V76M146 111V76M95 133V97" fill="none" stroke="#173845" stroke-width="12" stroke-linecap="round"/>
+  <path d="M46 111V76M146 111V76M95 133V97" fill="none" stroke="#e4b66e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M32 73L95 100L159 73V84L95 111L32 84Z" fill="#2a6e64" stroke="#173845" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M32 73L95 47L159 73L95 100Z" fill="#5eaa8d" stroke="#173845" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M72 70L95 60L121 71L98 81Z" fill="#173845" stroke="#173845" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M58 76L69 81M121 82L134 76M95 89L106 84" fill="none" stroke="#f4d28c" stroke-width="5" stroke-linecap="round"/>
+</svg>

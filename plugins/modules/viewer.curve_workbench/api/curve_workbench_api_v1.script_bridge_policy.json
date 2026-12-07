@@ -1,0 +1,148 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "datasetIds",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::CurveWorkbench::datasetIds",
+      "owner_signature": "",
+      "reason": "Existing source filters canonical schemas for at least two numeric variables, sorted by the unchanged owner.",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+        "line": 20,
+        "end_line": 27,
+        "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d"
+      },
+      "body_sha256": "4f5143cd6639c348b9165d4274ad7f0952661d3f21d276c6d942086c611ebecb",
+      "guarded_public_alternative": {
+        "api_id": "CURVE_WORKBENCH_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.curve_workbench",
+        "operation": "datasetIds",
+        "arguments": [],
+        "result_contract": "Typed canonical schema or a list of {family_value, samples} groups with exact original source-row/point identity and literal order values; empty/arbitrary family values remain values. Unchanged units, filters, family and 65536-row-per-curve bound. No UI/native controller, callback or caller geometry transfer.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.curve_workbench/api/script_bridge_binding.py",
+          "line": 18,
+          "end_line": 32,
+          "symbol": "invoke",
+          "sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+          "body_sha256": "5157bb56e01e6552e0d719d5ccd124e92e0abc500320d6424ff6c64203bf469a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CURVE_WORKBENCH_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.curve_workbench",
+          "operation": "datasetIds",
+          "arguments": [],
+          "result_contract": "Typed canonical schema or a list of {family_value, samples} groups with exact original source-row/point identity and literal order values; empty/arbitrary family values remain values. Unchanged units, filters, family and 65536-row-per-curve bound. No UI/native controller, callback or caller geometry transfer.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.curve_workbench/api/script_bridge_binding.py",
+            "line": 18,
+            "end_line": 32,
+            "symbol": "invoke",
+            "sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+            "body_sha256": "5157bb56e01e6552e0d719d5ccd124e92e0abc500320d6424ff6c64203bf469a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "999acbccf5a74d3573e67e88d2987a429c3802bf15f9e1440bad5f0b388f38bb",
+        "tested_owner_body_sha256": "4f5143cd6639c348b9165d4274ad7f0952661d3f21d276c6d942086c611ebecb",
+        "tested_binding_sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending.",
+      "provider_version": "2.21.23"
+    },
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "variables",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::CurveWorkbench::variables",
+      "owner_signature": "datasetId",
+      "reason": "Existing schema owner preserves enabled/rank-one variable IDs, numeric eligibility and unit labels; labels are typed dictionaries.",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+        "line": 28,
+        "end_line": 44,
+        "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d"
+      },
+      "body_sha256": "acde8b8f849f77af765aa0a45cc10d76fa6e8a87be3c2efd60b0a919a67f4573",
+      "guarded_public_alternative": {
+        "api_id": "CURVE_WORKBENCH_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.curve_workbench",
+        "operation": "variables",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical Dataset/Variable ID or literal filter value",
+            "required": true
+          }
+        ],
+        "result_contract": "Typed canonical schema or a list of {family_value, samples} groups with exact original source-row/point identity and literal order values; empty/arbitrary family values remain values. Unchanged units, filters, family and 65536-row-per-curve bound. No UI/native controller, callback or caller geometry transfer.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.curve_workbench/api/script_bridge_binding.py",
+          "line": 18,
+          "end_line": 32,
+          "symbol": "invoke",
+          "sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+          "body_sha256": "5157bb56e01e6552e0d719d5ccd124e92e0abc500320d6424ff6c64203bf469a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CURVE_WORKBENCH_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.curve_workbench",
+          "operation": "variables",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical Dataset/Variable ID or literal filter value",
+              "required": true
+            }
+          ],
+          "result_contract": "Typed canonical schema or a list of {family_value, samples} groups with exact original source-row/point identity and literal order values; empty/arbitrary family values remain values. Unchanged units, filters, family and 65536-row-per-curve bound. No UI/native controller, callback or caller geometry transfer.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.curve_workbench/api/script_bridge_binding.py",
+            "line": 18,
+            "end_line": 32,
+            "symbol": "invoke",
+            "sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+            "body_sha256": "5157bb56e01e6552e0d719d5ccd124e92e0abc500320d6424ff6c64203bf469a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only the exact declared typed adapter projection is documented. Full raw optional arguments, caller variables/callbacks/paths, raw source/compute or lifecycle receipts are not implicitly admitted; see this operation-specific reason and adapter declaration.",
+      "source_review": "Owning procedure signature/body matched the immutable tested owner before this documentation edit, and all owning procedure bodies/noncomment commands remain byte-identical after policy-reference comments. Binding bytes are exactly the tested adapter.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/canonical_viewer/repaired02/RESULT.json",
+        "receipt_sha256": "3f610d5306d21a5d31efddf689b7220bb04e89d75ca800a367652af66e0548de",
+        "tested_owner_sha256": "999acbccf5a74d3573e67e88d2987a429c3802bf15f9e1440bad5f0b388f38bb",
+        "tested_owner_body_sha256": "acde8b8f849f77af765aa0a45cc10d76fa6e8a87be3c2efd60b0a919a67f4573",
+        "tested_binding_sha256": "2f534deb3091a9d860abbe3a56572c0318ae1c5d6d0c90cabf89df57abb940e7",
+        "qualification": "Author actual Python/Octave tests only; no independent approval"
+      },
+      "runtime_qualification": "Author actual-client receipt covers the explicitly tested adapter. Post-comment source-file bytes were not rerun; exact procedure bodies/commands are unchanged. Coordinator integrity refresh and independent final qualification remain pending.",
+      "provider_version": "2.21.23"
+    }
+  ]
+}

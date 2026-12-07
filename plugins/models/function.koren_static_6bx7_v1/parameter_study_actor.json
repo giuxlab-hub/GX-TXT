@@ -1,0 +1,9 @@
+{
+  "schema": "gxtxt.koren-static.parameter-study-actor.v1",
+  "operation_id": "koren_static_parameter_study",
+  "original_actor_sha256": "0ffb2049b5d88d00c5046bbf025583a9c833f124bb40c63ac0e134d481868e67",
+  "launcher": {
+    "path": "plugins/models/function.koren_static_6bx7_v1/study_koren_parameters_v1.m",
+    "sha256": "351e2d1559075ff209fc56be14392c39f026bf24c3c5fd1953e761d9c2a868f9"
+  }
+}

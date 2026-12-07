@@ -1,3 +1,11 @@
+## DEV112 P012
+
+- 3D Workbench keeps trajectory and field layers when capturing or restoring a camera view. Workspace Save records their source bindings for reopening.
+
+- Workspace checkpoints retain the canonical Dataset binding when importing geometry and deriving a mesh. This also restores geometry export and publication from the saved document.
+
+- Opening 3D Workbench from the Viewers catalog now creates the first Workspace in a fresh Session.
+
 ## 0.3.5 — DEV111-P023-EXP01 (review only)
 
 Reuse shared resident Sketch display bindings and revision-safe quick-open metadata. Saved native curves survive editor close; exact Native2D/P017 ownership remains unchanged. This experimental package is not accepted or authorized for installation.

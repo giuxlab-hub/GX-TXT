@@ -21,6 +21,8 @@ namespace eval ::GX {
     variable annotationPrintOverrideActive 0
 }
 
+source [file join [file dirname [info script]] annotation_canvas_fill_v1.tcl]
+
 proc ::GX::annotationBridgePath {} { variable scriptDir; return [file join $scriptDir services annotations plot_annotation_bridge.py] }
 proc ::GX::annotationRendererPath {} { variable scriptDir; return [file join $scriptDir services annotations plot_annotation_renderer.py] }
 
@@ -373,13 +375,40 @@ proc ::GX::annotationDrawObject {c obj idx ox oy iw ih baseW baseH dpi tagsPrefi
         if {$type in {line arrow}} {
             set cmd [list $c create line $x1 $y1 $x2 $y2 -fill $stroke -width $width -tags $tags]
             if {[llength $dash]} { lappend cmd -dash $dash }
-            if {$type eq "arrow" && [dict get $obj head] ne "none"} { lappend cmd -arrow last }
             lappend ids [uplevel #0 $cmd]
+            if {$type eq "arrow" && [dict get $obj head] ne "none"} {
+                # Match the original export owner's head geometry. Tk's
+                # built-in -arrow always paints a filled head, including open.
+                set angle [expr {atan2($y2-$y1,$x2-$x1)}]
+                set length [expr {max(8.0*$scale,$width*5.0)}]
+                set spread [expr {acos(-1)*28/180.0}]
+                set ax [expr {$x2-$length*cos($angle-$spread)}]
+                set ay [expr {$y2-$length*sin($angle-$spread)}]
+                set bx [expr {$x2-$length*cos($angle+$spread)}]
+                set by [expr {$y2-$length*sin($angle+$spread)}]
+                if {[dict get $obj head] eq {open}} {
+                    lappend ids [$c create line $ax $ay $x2 $y2 $bx $by -fill $stroke -width $width -tags $tags]
+                } else {
+                    lappend ids [$c create polygon $x2 $y2 $ax $ay $bx $by -fill $stroke -outline {} -tags $tags]
+                }
+            }
         } else {
             set fill ""
             if {[dict exists $obj fill] && [string trim [dict get $obj fill]] ne "" && double([dict get $obj fill_opacity]) > 0} { set fill [dict get $obj fill] }
+            set stipple {}
+            if {$fill ne {} && double([dict get $obj fill_opacity])<1} {
+                set raster [annotationFillPhoto $c $type $x1 $y1 $x2 $y2 $ox $oy $iw $ih $fill [dict get $obj fill_opacity]]
+                if {[llength $raster]} {
+                    lassign $raster photo left top
+                    # The photo contributes real per-pixel alpha. It carries no
+                    # object hit tag; the original shape retains exact hits.
+                    $c create image $left $top -anchor nw -image $photo -tags {annLayer annRasterFill}
+                }
+                set stipple @[file join $::GX::scriptDir services annotations transparent_fill.xbm]
+            }
             set cmd [list $c create [expr {$type eq "rectangle" ? "rectangle" : "oval"}] $x1 $y1 $x2 $y2 -outline $stroke -width $width -fill $fill -tags $tags]
             if {[llength $dash]} { lappend cmd -dash $dash }
+            if {$stipple ne {}} {lappend cmd -stipple $stipple}
             lappend ids [uplevel #0 $cmd]
         }
     }
@@ -610,6 +639,14 @@ proc ::GX::annotationLoadProps {} {
 proc ::GX::annotationApplyProps {} {
     variable annObjects; variable annSelected; variable ui; variable annDirty
     if {$annSelected < 0 || $annSelected >= [llength $annObjects]} return
+    set selected [lindex $annObjects $annSelected]
+    if {[dict get $selected type] in {rectangle ellipse}} {
+        set opacity $ui(annProp,fill_opacity)
+        if {![string is double -strict $opacity] || [catch {set opacity [expr {double($opacity)}]}] || $opacity != $opacity || abs($opacity)==Inf || $opacity<0 || $opacity>1} {
+            set ui(annStatus) {Fill opacity must be a finite number from 0 to 1.}
+            return
+        }
+    }
     annotationPushUndo
     set obj [lindex $annObjects $annSelected]
     set type [dict get $obj type]
@@ -651,7 +688,7 @@ proc ::GX::annotationReorderSelected {dir} {
 proc ::GX::annotationSaveEditor {{closeAfter 0}} {
     variable annPlotPath; variable annObjects; variable annDirty; variable ui
     if {$annPlotPath eq ""} return
-    if {[catch {set p [annotationSaveDocument $annPlotPath $annObjects]} err]} { tk_messageBox -icon error -title "Annotations" -message $err; return }
+    if {[catch {set p [annotationSaveDocument $annPlotPath $annObjects]} err]} { tk_messageBox -parent .annedit -icon error -title "Annotations" -message $err; return }
     set annDirty 0; set ui(annStatus) "Saved: $p"
     catch {unset ui(annotationPreviewSig)}; catch {unset ui(annotationPreviewDoc)}; catch {set ui(graphPreviewLoadSig) ""; previewGraph; refreshManifestPreview}
     if {$closeAfter} { destroy .annedit }
@@ -659,11 +696,34 @@ proc ::GX::annotationSaveEditor {{closeAfter 0}} {
 proc ::GX::annotationEditorClose {} {
     variable annDirty
     if {$annDirty} {
-        set r [tk_messageBox -icon question -type yesnocancel -title "Annotations" -message "Save annotation changes before closing?"]
+        set r [tk_messageBox -parent .annedit -icon question -type yesnocancel -title "Annotations" -message "Save annotation changes before closing?"]
         if {$r eq "cancel"} return
         if {$r eq "yes"} { annotationSaveEditor 1; return }
     }
     catch {destroy .annedit}
+}
+
+# The original property widgets keep their public paths under .props while
+# the shared scroll shell owns their geometry. Route their existing toplevel
+# focus/wheel events to that shell without changing control bindings.
+proc ::GX::annotationToolsLayout {tools width controls} {
+    pack forget $tools.note
+    set layout [uiFieldControlsLayout $tools $width $controls]
+    $tools.note configure -wraplength [expr {max(120,$width-16)}]
+    grid $tools.note -row [dict get $layout rows] -column 0 -columnspan [expr {max(1,2*[dict get $layout columns])}] -sticky w -padx 4 -pady 2
+}
+proc ::GX::annotationPropertiesFocus {scroll properties widget} {
+    if {![winfo exists $scroll] || [string match $scroll.* $widget] || ($widget ne $properties && ![string match $properties.* $widget])} return
+    uiFieldScrollSee $scroll.scroll $scroll.scroll.content $widget
+}
+proc ::GX::annotationPropertiesWheel {scroll properties widget delta} {
+    if {![winfo exists $scroll] || [string match $scroll.* $widget] || ($widget ne $properties && ![string match $properties.* $widget])} return
+    if {[winfo class $widget] in {Treeview Listbox Text Canvas}} return
+    $scroll.scroll yview scroll [expr {$delta>0 ? -3 : 3}] units
+}
+proc ::GX::annotationPropertiesPage {scroll properties widget direction} {
+    if {![winfo exists $scroll] || [string match $scroll.* $widget] || ($widget ne $properties && ![string match $properties.* $widget])} return
+    $scroll.scroll yview scroll $direction pages
 }
 
 proc ::GX::annotateCurrentGraph {} {
@@ -688,6 +748,8 @@ proc ::GX::annotateCurrentGraph {} {
     ttk::button $w.tools.del -text "Delete" -command ::GX::annotationDeleteSelected; ttk::button $w.tools.back -text "Send back" -command {::GX::annotationReorderSelected -1}; ttk::button $w.tools.front -text "Bring front" -command {::GX::annotationReorderSelected 1}
     pack $w.tools.undo $w.tools.redo $w.tools.del $w.tools.back $w.tools.front -side left -padx 2
     ttk::label $w.tools.note -text "Base PNG is read-only; Save writes only the JSON annotation layer."; pack $w.tools.note -side right -padx 8
+    set toolControls [lsearch -all -inline -not -exact [winfo children $w.tools] $w.tools.note]
+    bind $w.tools <Configure> [list ::GX::annotationToolsLayout $w.tools %w $toolControls]
     grid $w.tools -row 0 -column 0 -columnspan 2 -sticky ew -padx 5 -pady 5
     ttk::frame $w.view; grid columnconfigure $w.view 0 -weight 1; grid rowconfigure $w.view 0 -weight 1
     canvas $w.view.c -background #d9d9d9 -highlightthickness 0 -xscrollcommand [list $w.view.sx set] -yscrollcommand [list $w.view.sy set]
@@ -701,7 +763,11 @@ proc ::GX::annotateCurrentGraph {} {
     bind $w.view.c <ButtonPress-1> {::GX::annotationEditorPress %W %x %y}
     bind $w.view.c <B1-Motion> {::GX::annotationEditorDrag %W %x %y}
     bind $w.view.c <ButtonRelease-1> {::GX::annotationEditorRelease %W %x %y}
-    ttk::labelframe $w.props -text "Selected object properties"; grid columnconfigure $w.props 1 -weight 1
+    ttk::frame $w.props -relief groove -borderwidth 1
+    set properties [uiFieldScrollableCreate $w.props.viewport 370]
+    grid columnconfigure $properties 1 -weight 1
+    grid columnconfigure $w.props 0 -weight 1
+    grid rowconfigure $w.props 0 -weight 1
     set r 0
     ttk::label $w.props.typeL -text "Type"; ttk::label $w.props.type -textvariable ::GX::ui(annProp,type); grid $w.props.typeL -row $r -column 0 -sticky e -padx 3 -pady 2; grid $w.props.type -row $r -column 1 -sticky w; incr r
     foreach {key label widget values} {
@@ -740,8 +806,28 @@ proc ::GX::annotateCurrentGraph {} {
     grid $w.props.lt -row $r -column 0 -sticky ne -padx 3 -pady 2; grid $w.props.text -row $r -column 1 -sticky ew -padx 3 -pady 2; incr r
     set ui(annTextWidget) $w.props.text
     ttk::button $w.props.apply -text "Apply properties" -command ::GX::annotationApplyProps; grid $w.props.apply -row $r -column 0 -columnspan 2 -pady 6
-    grid $w.props -row 1 -column 1 -sticky ns -padx {2 5} -pady 5
-    ttk::frame $w.bottom; ttk::label $w.bottom.status -textvariable ::GX::ui(annStatus); ttk::button $w.bottom.save -text "Save JSON" -command ::GX::annotationSaveEditor; ttk::button $w.bottom.saveclose -text "Save && close" -command {::GX::annotationSaveEditor 1}; ttk::button $w.bottom.close -text "Close" -command ::GX::annotationEditorClose
+    # Retained widget paths have this physical panel as their clipping parent.
+    # Keep its title in the scroll content too, so partially scrolled fields
+    # cannot paint over a fixed labelframe caption outside the viewport.
+    foreach child [winfo children $w.props] {
+        if {$child ne "$w.props.viewport"} {
+            set row [dict get [grid info $child] -row]
+            grid configure $child -in $properties -row [expr {$row+1}]
+        }
+    }
+    ttk::label $w.props.heading -text "Selected object properties" -font TkHeadingFont
+    grid $w.props.heading -in $properties -row 0 -column 0 -columnspan 2 -sticky w -padx 4 -pady 3
+    grid $w.props.viewport -row 0 -column 0 -sticky nsew
+    grid $w.props -row 1 -column 1 -sticky nsew -padx {2 5} -pady 5
+    set viewport $w.props.viewport.scroll
+    $viewport configure -takefocus 1
+    bind $viewport <Home> [list $viewport yview moveto 0]
+    bind $viewport <End> [list $viewport yview moveto 1]
+    bind $w <FocusIn> +[list ::GX::annotationPropertiesFocus $w.props.viewport $w.props %W]
+    bind $w <MouseWheel> +[list ::GX::annotationPropertiesWheel $w.props.viewport $w.props %W %D]
+    foreach {event direction} {<Button-4> 1 <Button-5> -1} {bind $w $event +[list ::GX::annotationPropertiesWheel $w.props.viewport $w.props %W $direction]}
+    foreach {event direction} {<Prior> -1 <Next> 1} {bind $w $event +[list ::GX::annotationPropertiesPage $w.props.viewport $w.props %W $direction]}
+    ttk::frame $w.bottom; ttk::label $w.bottom.status -textvariable ::GX::ui(annStatus) -width 1; ttk::button $w.bottom.save -text "Save JSON" -command ::GX::annotationSaveEditor; ttk::button $w.bottom.saveclose -text "Save && close" -command {::GX::annotationSaveEditor 1}; ttk::button $w.bottom.close -text "Close" -command ::GX::annotationEditorClose
     pack $w.bottom.status -side left -fill x -expand 1 -padx 5; pack $w.bottom.save $w.bottom.saveclose $w.bottom.close -side left -padx 3
     grid $w.bottom -row 2 -column 0 -columnspan 2 -sticky ew -padx 5 -pady 5
     annotationEditorRender; annotationLoadProps

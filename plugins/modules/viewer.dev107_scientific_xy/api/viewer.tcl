@@ -1,4 +1,6 @@
 # Generated interface connector. Edit handlers.tcl for science.
+# Script Bridge operation policy: viewer.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 if {![llength [info commands ::GX::viewerGuiDesignCompose]]} {error {This Viewer requires the public CORE Viewer design capability.}}
 namespace eval ::GX::Generated_viewer_dev107_scientific_xy {variable root [file dirname [file dirname [info script]]]}

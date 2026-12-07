@@ -47,5 +47,11 @@ actual diagnostic. Choose `error` to reject the whole analysis instead.
 - `xas_normalization_report.txt`;
 - `xas_normalization_diagnostics.csv`.
 
+The two Datasets and both report files commit together. A failed recalculation
+preserves the previously committed outputs. For a successful single spectrum,
+the diagnostics table has one row with status `PASS` and an empty message.
+For a spectrum retained from a failed run in an older Session, rerun with the
+same output ID to publish the complete set under the original producer.
+
 Plotting is intentionally not implemented here. Use `viewer.xas_spectra`, which
 delegates to the public `plot.dataset` service.

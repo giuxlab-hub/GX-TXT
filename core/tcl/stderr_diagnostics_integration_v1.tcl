@@ -3,7 +3,7 @@
 # reader or by opening its Viewer. Existing Job streams retain their owners.
 namespace eval ::GX::StderrDiagnostics {variable bgOriginal {};variable bgInstalled 0;variable applyError {}}
 proc ::GX::stderrDiagnosticsApiInfo {} {
-    return [dict create api_id STDERR_DIAGNOSTICS_API_v1 api_version 1 host_only 1 operations {info status read meta request cancel subscribe unsubscribe export} configuration_owner CONFIGURATION_API_v1 capture_default off]
+    return [dict create api_id STDERR_DIAGNOSTICS_API_v1 api_version 1 script_exposure intentional_subset script_operations {info} host_only_operations {status read meta request cancel subscribe unsubscribe export} operations {info status read meta request cancel subscribe unsubscribe export} configuration_owner CONFIGURATION_API_v1 capture_default off]
 }
 proc ::GX::configurationGuiDiagnosticDirectory {id} {
     set path [tk_chooseDirectory -title {Global STDERR diagnostic directory} -initialdir $::GX::configurationUi($id) -mustexist 0]

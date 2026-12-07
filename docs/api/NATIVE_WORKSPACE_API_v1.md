@@ -1,5 +1,28 @@
 # Native Workspace API v1
 
+P005 adds committed read-only admission to the existing native Store. The
+one-argument C++ `Store(path)` and normal Tcl host `workspaceNative open path`
+retain the exclusive writer behavior. Trusted computational hosts can use
+`Store(path, OpenMode::read_only)` / `workspaceNative open_readonly path` on an
+existing compatible database. This adds no path-bearing Script Bridge operation,
+database format, Workspace owner or writer-lock transfer.
+
+The reader pins one committed SQLite WAL snapshot for metadata and lazy bodies,
+uses the same typed graph/digest checks, and rejects every mutation with
+`READ_ONLY`. It does not create/migrate schema, backfill retention, recover a
+transition or checkpoint. Missing required schema and pending recovery refuse;
+optional derived tables follow the explicit rules in
+`core/workspace/READONLY_MODE.md`. Ordinary Save/flush must finish before a reader
+can observe newer accepted GUI state. A reader must close promptly; SQLite WAL
+coordination is not a guarantee that shared-memory read marks remain unchanged.
+
+The fixed quantitative adapter chooses this restricted context before loading
+its Session and propagates it through the existing scientific Job request owner.
+The public Script Bridge ends such snapshots at request boundaries and before
+long Numeric computation. Default interactive/writable hosts retain their
+existing lifetime. Dataset/Document/Resource identity and source SHA/revision
+checks remain mandatory; read-only admission never silently escalates to a writer.
+
 ## Plot v4 presentation snapshots (P031)
 
 The existing typed `plot_spec` adapter accepts the optional
@@ -146,6 +169,29 @@ the active native History timeline belongs to the coordinated History adapter, w
 validate scientific sources and dirty-state decisions before changing that sole
 active engine. This storage API does not implement another active History engine.
 
+Large Viewer recipes use the explicit gxtxt.viewer_history_graph.v2 typed
+storage profile. It shares repeated immutable subtrees in a backward-only node
+pool and retains every original kind, scalar annotation, field order and managed
+Resource descriptor. The step_count and cursor fields are listing headers; the native
+owner checks them against the expanded complete recipe before archive acceptance.
+Cold archive listing reads these bounded headers without loading the full body.
+Legacy raw gxtxt.scientific_recipe.v1 records keep their original path.
+
+Archive Save, listing and capsule validation resolve this versioned profile before
+the existing owner, recipe, cursor, operation and size checks. Archive Get returns
+the exact typed storage representation and its stored content digest. Consumers
+check its explicit format; nativeWorkspaceScientificDecode on the archive's
+record and the Viewer History decoder recover the complete logical recipe.
+The declared Workspace projection and coordinated Restore intent retain the same
+stored graph. Resource admission, held generation/revision CAS, active P017
+replacement/flush and commit/finish remain with their existing owners.
+
+Expansion preserves the original UTF-8 key limit of 4096 bytes and rejects NUL,
+duplicate keys, forward/cyclic references and unreachable pool nodes. Expanded
+records remain bounded by the original 16 MiB, 262144-node and depth64 limits.
+The complete persisted Workspace/archive still passes the native aggregate and
+persisted-size guards. Sharing that adds overhead keeps the ordinary representation.
+
 The native worker verifies newly retained managed resource descriptors against
 stable native owner generations, actual content hashes and byte sizes, then
 synchronizes their bytes and managed directories before committing the Workspace.
@@ -229,6 +275,25 @@ Every other scalar and ordered collection remains unchanged. The former
 serialized-Tcl tree walker is retired. The Fitter-to-Workbench client explicitly
 encodes its accepted-result shape before adopting resources.
 
+The same shared binding also provides these native owner operations:
+
+| Script operation | Existing owner contract |
+| --- | --- |
+| `resource_owner_generation(id)` | Exact current Store generation, including an admitted scientific-owner fallback; not a new Resource grant. |
+| `retired_owner_generation(id)` | Exact deleted-owner generation; live and missing owners refuse. |
+| `lineage(id)` | Original ancestor id/generation/revision/SHA nodes. |
+| `retained_references(exclude="", only="")` | Original active and named-archive retention roots with both optional filters. The Store's recovery/index checks and accepted-write durability barrier remain in effect. |
+| `save_properties(expected, properties, asynchronous=false)` | Held id/generation/revision CAS changing only properties. Existing state is retained; unchanged properties do not create a revision. Explicit native nodes and Resource admission still apply. |
+| `capsule_inspect_resource(reference)` | Inert native graph inspection from an exact current managed Resource. Owner generation, size and SHA are checked before and after the existing capsule parser; the original 256 MiB capsule bound applies. |
+
+Lineage, retained references and capsule inspection return explicit `{kind,value}`
+nodes, retaining Resource kinds and scalar annotations. Generation queries return
+strings; properties Save returns the original acceptance/durability receipt.
+Neither a raw file path nor a native Store handle is accepted by these routes.
+Capsule inspection does not import a Workspace or authorize its embedded Resources.
+The native Tcl retention command retains its existing zero/one-filter forms and
+additionally forwards the second `only_workspace` filter to the same Store method.
+
 ## Native transport and coordinated Restore
 
 `duplicate(expected, name)` atomically copies all typed graphs, notes, archives
@@ -257,3 +322,31 @@ committed intents to the target record. Session/owner/path/generation guards
 precede recovery. These internal coordinator operations are trusted host APIs;
 they are not exposed as unrestricted Script Bridge commands. No new History
 journal or execution engine is introduced.
+
+
+Computed real readback retains the original binary64 value and annotation when
+Tcl's own generated shortest spelling fails to parse back to its cached double.
+Only an exact match to the original Tcl-generated spelling qualifies; no ULP or
+relative tolerance is admitted. That exceptional typed real retains its cached
+numeric representation rather than being converted into a pure string again.
+Ordinary explicit spellings and all Store/schema/ownership/digest checks remain
+unchanged. Arbitrary text/value contradictions still fail. Existing scientific
+History bytes and estimates are not rewritten to normalize this runtime case.
+
+## Pure typed Value transport for trusted owners
+
+The additive trusted-host functions `nativeWorkspaceValueEncode(typed)` and
+`nativeWorkspaceValueDecode(bytes)` reuse the original native CapsuleBytes Value
+codec. They transport one typed Value, without opening a Store, saving a Document
+or granting resource ownership. Their `GXVAL001` envelope retains ordered fields,
+Resource kind, int64 values and exact binary64 representations, with an integrity
+digest. Decoding still requires the legitimate owner to validate its schema,
+source and Resource authority before use.
+
+`nativeWorkspaceApiInfo.host_value_transport` advertises this optional capability:
+16 MiB logical Value, 64 MiB transport, 262144 nodes and depth 64. Invalid envelope,
+digest, trailing/truncated data and exceeded bounds are refused. The existing
+`GXWSP001` Workspace capsules, Store/History equality and JSON Resource-kind
+refusal are unchanged. These functions add no Script Bridge operations. A caller
+must negotiate the actual capability; a framework patch identifier is not its
+contract. The C++ counterparts are `typed_value_encode` / `typed_value_decode`.

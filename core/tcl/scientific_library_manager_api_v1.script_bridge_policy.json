@@ -1,0 +1,3032 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_library_manager_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "domainRequest",
+      "decision": "HOST_ONLY",
+      "reason": "Full domain dispatcher accepts operation name and JSON with source import, global package install, local_resource raw-file read and stage caller output directory among its branches. Reviewed bounded metadata/search suboperations must be separate from unrestricted host dispatcher.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::domainRequest",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1025,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "724b92910914d80078041792ae4769e7452e0ec9ead54561c81aa9d53693c76a",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "importLibraryRecords",
+      "decision": "HOST_ONLY",
+      "reason": "importLibraryRecords domain import creates/updates immutable global Library packages through manager.install_or_update; explicit new-library installation authority differs from bounded existing-entry mutation. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::importLibraryRecords",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1033,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "2abd414896c874fa4e4d7c058733baba10166611ffc81149540dc6bbd3b4f17c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "bindLibraryCredentialProfile",
+      "decision": "HOST_ONLY",
+      "reason": "bindLibraryCredentialProfile creates an admin credential owner and changes a Library-to-profile credential binding with exact revision inputs. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::bindLibraryCredentialProfile",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1006,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "0a5e3cb56746f07f83f9795c6eea063d7235ac1d3cc3d6bc1a7606f562e859b1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "credentialFinish",
+      "decision": "HOST_ONLY",
+      "reason": "Consumes independently captured prepared/submitted operation exactly once, validates deadline/current owner and may execute Tcl completion prefix. Direct worker exposure of raw context refs/callbacks is not the closed credential result contract.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::credentialFinish",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 869,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "aff8281e1d9a34b9d2c2da9cdc14ee76e14d186701da1e0d166afc1dc3944c20",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "credentialPrepare",
+      "decision": "HOST_ONLY",
+      "reason": "Creates a one-shot process-local protected credential context/generation/deadline and can prepare admin profile mutation. It is a nonsecret lifecycle primitive, not a standalone closed worker grant.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::credentialPrepare",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 747,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "13deba61d6ce42457104de2e6fdb4f57e74e732fe0eab4b3c094ef55b7c2e336",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "credentialProfileAdmin",
+      "decision": "HOST_ONLY",
+      "reason": "credentialProfileAdmin creates an admin credential owner to list/inspect/delete profiles and bindings; full interface includes global trust/profile administration rather than one closed per-library runtime grant. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::credentialProfileAdmin",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1005,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "6b006144f127f38a7eba0a363c15ff5f347fb76504544240d2554d2a24d63225",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "domainRequest",
+      "decision": "HOST_ONLY",
+      "reason": "Full domain dispatcher accepts operation name and JSON with source import, global package install, local_resource raw-file read and stage caller output directory among its branches. Reviewed bounded metadata/search suboperations must be separate from unrestricted host dispatcher.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::domainRequest",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1025,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "724b92910914d80078041792ae4769e7452e0ec9ead54561c81aa9d53693c76a",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "importLibraryRecords",
+      "decision": "HOST_ONLY",
+      "reason": "importLibraryRecords domain import creates/updates immutable global Library packages through manager.install_or_update; explicit new-library installation authority differs from bounded existing-entry mutation. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::importLibraryRecords",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1033,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "2abd414896c874fa4e4d7c058733baba10166611ffc81149540dc6bbd3b4f17c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "importSourceSelection",
+      "decision": "HOST_ONLY",
+      "reason": "importSourceSelection may fetch authenticated remote source/assets and commits selected typed records into destination global Library packages; shared source and persistent-install review must both remain authoritative. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::importSourceSelection",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1034,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "a45c7e3c03c542c6011865599af7b8ce4b9c3baff25500682d81e95f28d6dd5b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "installLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "installLibrary normalizes caller-selected packagePath and installs into global managed Library registry/storage through existing manager install transaction. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::installLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 166,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "f2fe14f7930ee2f922e7366e42ddd934c428aaa484c2b8ff7894f0cf07bfb458",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "libraryRequest",
+      "decision": "HOST_ONLY",
+      "reason": "General host asynchronous dispatcher includes install/update/register/remove and caller Tcl callback prefix; owns Script Job group/UI lifetime and optional credential context. It cannot be exposed as arbitrary worker command/callback/admin dispatch.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::libraryRequest",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 252,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "b04f4299a77f8d80f2bcbb181104f3a34b4b5104b510b0903f2987653ae8a564",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "openLibraryEntry",
+      "decision": "HOST_ONLY",
+      "reason": "Checks actual provider Viewer declarations/current capability and opens a live registered Viewer through ::GX::viewerOpen. openLibraryEntry returns live GUI dispatch result, not a portable content record; worker data clients use read_entry/read_spectrum instead.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::openLibraryEntry",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 176,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "03abb179aec6dd747f94fcaa385c277ba58c22bac5d4a45852c187b6a4f0fd4f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "openLibraryViewer",
+      "decision": "HOST_ONLY",
+      "reason": "Checks actual provider Viewer declarations/current capability and opens a live registered Viewer through ::GX::viewerOpen. openLibraryViewer returns live GUI dispatch result, not a portable content record; worker data clients use read_entry/read_spectrum instead.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::openLibraryViewer",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 230,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "2836fd49c1927f54739e22d070aa9a1133dfc2455ccb36818acc033c817d916c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "registerLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "registerLibrary accepts external/remote provider configuration including host resource/endpoint locations and creates global registry identities; not a scoped existing-entry write. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::registerLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 202,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "1c5942492e86c819e9a5418d521084b6e3346e73e88a343030101d1b018b4340",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "removeLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "removeLibrary retires an installed global managed Library and its actual managed storage/package references. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::removeLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 172,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "5f8281e954f95c7ddf32f2c30c750f7cec583235d9d76bc26baa66bb7106a2de",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unregisterLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "unregisterLibrary writes a global installed Library registration tombstone, outside the current Session and ordinary content-entry mutation grants. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::unregisterLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 207,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "188e4c18d4ca913526dc0594f06ae5a04a8843eec6f5414bf3f7f94da9ddcbbc",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "updateLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "updateLibrary replaces an installed Library version from caller-selected normalized packagePath in the global manager registry. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::updateLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 169,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "a762e295113c2f1dfbf9400664c22f260ec39608b357787a0e1801aa0875a028",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "importSourceSelection",
+      "decision": "HOST_ONLY",
+      "reason": "importSourceSelection may fetch authenticated remote source/assets and commits selected typed records into destination global Library packages; shared source and persistent-install review must both remain authoritative. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::importSourceSelection",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1034,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "a45c7e3c03c542c6011865599af7b8ce4b9c3baff25500682d81e95f28d6dd5b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "registerLibrary",
+      "decision": "HOST_ONLY",
+      "reason": "registerLibrary accepts external/remote provider configuration including host resource/endpoint locations and creates global registry identities; not a scoped existing-entry write. This global administrative/installation authority is separate from shared bounded Library data operations and must be preserved with an exact owning-source reason.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::registerLibrary",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 202,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "1c5942492e86c819e9a5418d521084b6e3346e73e88a343030101d1b018b4340",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "describeScope",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::describeScope",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/describe_scope dispatches to ::GX::ScientificLibraryManagerAPIv1::describeScope through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1028,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "775ddfb6b528e2c9756f930380d61546d0e1393db2951660f0787684d5b078d4",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "describe_scope",
+        "arguments": [
+          {
+            "name": "parameters",
+            "kind": "struct with optional scope stable-ID lists",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "describe_scope",
+          "arguments": [
+            {
+              "name": "parameters",
+              "kind": "struct with optional scope stable-ID lists",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getDomainSchemas",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getDomainSchemas",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/domain_schemas dispatches to ::GX::ScientificLibraryManagerAPIv1::getDomainSchemas through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1029,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "d5343c65e6319794a065aea5dcb087cf2fa98dc2609cff5e1e11d4c05d039e85",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "domain_schemas",
+        "arguments": [],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "domain_schemas",
+          "arguments": [],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "addLibraryEntry",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::addLibraryEntry",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/add_entry dispatches to ::GX::ScientificLibraryManagerAPIv1::addLibraryEntry through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 342,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "c49097270807bc03750f7411d9c5c5373ea8c2cad2484d7626a8eb65e745fe4e",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "add_entry",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entry_json",
+            "kind": "explicit JSON text",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "add_entry",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entry_json",
+              "kind": "explicit JSON text",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "credentialLock",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::credentialLock",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/credential_lock dispatches to ::GX::ScientificLibraryManagerAPIv1::credentialLock through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1004,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "b5e7f5ae41394f41465a8827cda61580ca27abbbb7414d759685a4a378fe2824",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "credential_lock",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed credential status/result_json",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "credential_lock",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed credential status/result_json",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "credentialStatus",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::credentialStatus",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/credential_status dispatches to ::GX::ScientificLibraryManagerAPIv1::credentialStatus through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1002,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "2ec06222dc07baf344825e240a5cc8c6954710c1ad8e3c4bb4ac92ab1808b8d4",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "credential_status",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed credential status/result_json",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "credential_status",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed credential status/result_json",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "describeScope",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::describeScope",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/describe_scope dispatches to ::GX::ScientificLibraryManagerAPIv1::describeScope through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1028,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "775ddfb6b528e2c9756f930380d61546d0e1393db2951660f0787684d5b078d4",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "describe_scope",
+        "arguments": [
+          {
+            "name": "parameters",
+            "kind": "struct with optional scope stable-ID lists",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "describe_scope",
+          "arguments": [
+            {
+              "name": "parameters",
+              "kind": "struct with optional scope stable-ID lists",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "domainApiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::domainApiInfo",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/domain_api_info dispatches to ::GX::ScientificLibraryManagerAPIv1::domainApiInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1039,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "b38931adf03126f278256e3f7d8778cb7135173ea5a44d8bd2e8fae182646ff5",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "domain_api_info",
+        "arguments": [],
+        "result_contract": "public API descriptor with exact operations and policy",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "domain_api_info",
+          "arguments": [],
+          "result_contract": "public API descriptor with exact operations and policy",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "exportLibraryEntry",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::exportLibraryEntry",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/export_entry dispatches to ::GX::ScientificLibraryManagerAPIv1::exportLibraryEntry through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 339,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "e3d0a844a94e4e320df5b2566bb3d66d941e8a0cbcf82092f1acc9067191373d",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "export_entry",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entry_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "format",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "export_entry",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entry_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "format",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getDomainSchemas",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getDomainSchemas",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/domain_schemas dispatches to ::GX::ScientificLibraryManagerAPIv1::getDomainSchemas through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1029,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "d5343c65e6319794a065aea5dcb087cf2fa98dc2609cff5e1e11d4c05d039e85",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "domain_schemas",
+        "arguments": [],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "domain_schemas",
+          "arguments": [],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getLibraryCapabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getLibraryCapabilities",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/library_capabilities dispatches to ::GX::ScientificLibraryManagerAPIv1::getLibraryCapabilities through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 214,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "8f660f136f6328a2a72d95c824f7201a11294801275fa70d2ca3fc2573d91d12",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "library_capabilities",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "library_capabilities",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getLibraryEntryInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getLibraryEntryInfo",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/entry_info dispatches to ::GX::ScientificLibraryManagerAPIv1::getLibraryEntryInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 330,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "9fbb477f84093364f9a8f19feee9db0de5781785dd8cdcc68c57442086d43273",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "entry_info",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entry_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "entry_info",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entry_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getLibraryInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getLibraryInfo",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/library_info dispatches to ::GX::ScientificLibraryManagerAPIv1::getLibraryInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 157,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "56273f183c01125bf939bcd62f0019ea93e7294e1e1c3a1afcfa8a17b82fa2d3",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "library_info",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "library_info",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "getProviderCapabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::getProviderCapabilities",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/provider_capabilities dispatches to ::GX::ScientificLibraryManagerAPIv1::getProviderCapabilities through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 213,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "c8c199a6660981b4b8a6096032750c186e798e4343f5346aa59c9e2b3f1db57d",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "provider_capabilities",
+        "arguments": [
+          {
+            "name": "library_type",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "provider_capabilities",
+          "arguments": [
+            {
+              "name": "library_type",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "libraryCatalogPage",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::libraryCatalogPage",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/catalog_page dispatches to ::GX::ScientificLibraryManagerAPIv1::libraryCatalogPage through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 215,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "7e9407a87f3f1f8f18b48ac57b26691432ae2098dc88450a49b1e8801d2210fc",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "catalog_page",
+        "arguments": [
+          {
+            "name": "options",
+            "kind": "scalar struct",
+            "required": false
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "catalog_page",
+          "arguments": [
+            {
+              "name": "options",
+              "kind": "scalar struct",
+              "required": false
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "libraryEntriesPage",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::libraryEntriesPage",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/entries_page dispatches to ::GX::ScientificLibraryManagerAPIv1::libraryEntriesPage through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 327,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "6045d106b7e2d6d9e5025bad514bdaca7c7362066c2e20d92ada9d8b4eae4a65",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "entries_page",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "paging",
+            "kind": "scalar struct",
+            "required": false
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "entries_page",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "paging",
+              "kind": "scalar struct",
+              "required": false
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "libraryRoot",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::libraryRoot",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/effective_root dispatches to ::GX::ScientificLibraryManagerAPIv1::libraryRoot through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 196,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "e156be6390d0e47844e16bdd0ea52870eb61f1513515782ce230c6e1f5c27e43",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "effective_root",
+        "arguments": [],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "effective_root",
+          "arguments": [],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listInstalledLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listInstalledLibraries",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/list_installed_libraries dispatches to ::GX::ScientificLibraryManagerAPIv1::listInstalledLibraries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 158,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "3a56a94717020462d6d34b19d9e932c7e9934a39632f97ab06f21f96ead61a1c",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "list_installed_libraries",
+        "arguments": [],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "list_installed_libraries",
+          "arguments": [],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listLibraryEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listLibraryEntries",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/legacy_entries dispatches to ::GX::ScientificLibraryManagerAPIv1::listLibraryEntries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 175,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "34c1d113367435db7043939fa732013927b2fa7e0d3ebae768b9eab1e085cb9c",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "legacy_entries",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "legacy_entries",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listLibraryTypes",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listLibraryTypes",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/list_types dispatches to ::GX::ScientificLibraryManagerAPIv1::listLibraryTypes through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 155,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "6ce4b05c0f4fd128cfe95fe625cf8596dd74adc8f83a4c2994432135aeec0085",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "list_types",
+        "arguments": [],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "list_types",
+          "arguments": [],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listRegisteredLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listRegisteredLibraries",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/list_libraries dispatches to ::GX::ScientificLibraryManagerAPIv1::listRegisteredLibraries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 197,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "b349f2e4894744d02873454c2250da2b365ea16aa5cbc6b55aa1aa7e10f1be14",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "list_libraries",
+        "arguments": [],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "list_libraries",
+          "arguments": [],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listSourceConnectors",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listSourceConnectors",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/source_connectors dispatches to ::GX::ScientificLibraryManagerAPIv1::listSourceConnectors through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1030,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "3fa96ee458f35fea4a5a3bac8b2537ac44a66bac4c1f9645f12e3dd8b58b0176",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "source_connectors",
+        "arguments": [],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "source_connectors",
+          "arguments": [],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "queryCompatibleLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::queryCompatibleLibraries",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/compatible_libraries dispatches to ::GX::ScientificLibraryManagerAPIv1::queryCompatibleLibraries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 163,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "8421a7efeab15e01d6abf6b73e77204502b983c3dda5e3bf2753df294de3dcaf",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "compatible_libraries",
+        "arguments": [
+          {
+            "name": "library_type",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "closed public metadata or IDs",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "compatible_libraries",
+          "arguments": [
+            {
+              "name": "library_type",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "closed public metadata or IDs",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "readLibraryEntry",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::readLibraryEntry",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/read_entry dispatches to ::GX::ScientificLibraryManagerAPIv1::readLibraryEntry through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 336,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "d070b46fe282e15ca2b1d2a53d2ef3a5d7ee6065fd1cc6d7f32c68c657f5af14",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "read_entry",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entry_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "read_entry",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entry_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "removeLibraryEntry",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::removeLibraryEntry",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/remove_entry dispatches to ::GX::ScientificLibraryManagerAPIv1::removeLibraryEntry through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 345,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "459ad8361d1748d8acdefd63818f593d0163169202aff81ceef8896f5a37d0a0",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "remove_entry",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "entry_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "remove_entry",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "entry_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "searchLibraryEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::searchLibraryEntries",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/search_entries dispatches to ::GX::ScientificLibraryManagerAPIv1::searchLibraryEntries through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 333,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "849455d04e9be477bc404ac3b4a70520da5f8119d41a9dc63f5ca1c2133cbff4",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "search_entries",
+        "arguments": [
+          {
+            "name": "library_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "query_json",
+            "kind": "explicit JSON text",
+            "required": true
+          },
+          {
+            "name": "paging",
+            "kind": "scalar struct",
+            "required": false
+          }
+        ],
+        "result_contract": "schema/result_json struct",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "search_entries",
+          "arguments": [
+            {
+              "name": "library_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "query_json",
+              "kind": "explicit JSON text",
+              "required": true
+            },
+            {
+              "name": "paging",
+              "kind": "scalar struct",
+              "required": false
+            }
+          ],
+          "result_contract": "schema/result_json struct",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "sourceApiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::sourceApiInfo",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/source_api_info dispatches to ::GX::ScientificLibraryManagerAPIv1::sourceApiInfo through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1042,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "a07ced5ef829d30006813839ffb6c94c4cb3e4844716f7bacf278c9fcd783776",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "source_api_info",
+        "arguments": [],
+        "result_contract": "public API descriptor with exact operations and policy",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "source_api_info",
+          "arguments": [],
+          "result_contract": "public API descriptor with exact operations and policy",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "listSourceConnectors",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::listSourceConnectors",
+      "reason": "The existing shared Script Bridge registration scientific_library_manager/source_connectors dispatches to ::GX::ScientificLibraryManagerAPIv1::listSourceConnectors through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1030,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "3fa96ee458f35fea4a5a3bac8b2537ac44a66bac4c1f9645f12e3dd8b58b0176",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "source_connectors",
+        "arguments": [],
+        "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_library_manager",
+          "operation": "source_connectors",
+          "arguments": [],
+          "result_contract": "schema/result_json from existing owner; no credentials, content reads or provider options",
+          "binding_source": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+            "historical_prior_file_anchor": {
+              "path": "core/script_bindings/scientific_library_manager.py",
+              "line": 1,
+              "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+            },
+            "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "resolveLibraryProvider",
+      "reason": "Read the original installed provider resolution; the adapter preserves closed provider identity and capability metadata while dropping provider module paths/options.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::resolveLibraryProvider",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 156,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "9761ac2d9f87867a244b33d0fc5bce79060bae97e9adc94f23185b47d4f628b3",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "provider_resolve",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired14/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "verifyLibrary",
+      "reason": "Call the original explicit installed-library verification and return its closed public library status. No install/update/remove, credential value, caller source path or destination option is admitted.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::verifyLibrary",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 173,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "120717b1bbb8bdeb7a2e8649c27e84198a0ec23888b3d5ceec96ad10fc6a7832",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "verify_library",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired14/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "openLibrary",
+      "reason": "The original openLibrary performs the fixed Library open helper and returns public information, not a Tk window. The closed adapter uses exact library identity and public metadata; it does not call openLibraryViewer/openLibraryEntry or expose provider options.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::openLibrary",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 174,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "c54e4a31ecf78635d84b3b768c888c2e8b59a2152613aa7b22d5b7b5a1394d2a",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "open_library",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired14/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "readLibrarySpectrum",
+      "reason": "The exact legacy spectrum reader now uses the existing protected content authorization/integrity owner gates before and after the SAME original provider read_spectrum and legacy scientific response encoder. The registered adapter preserves the complete original scientific result and refuses protected/tampered package reads; real IR/NMR whole-result parity is retained. No science, credential method or provider algorithm is replaced.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::readLibrarySpectrum",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 190,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "fbf861144525fbf345abebe5e0b8ffde93be38db06556913bcfa0536a13e2491",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "read_spectrum",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired17/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "searchAcrossLibraries",
+      "reason": "The adapter calls the original domain search over closed scope/query/category/limit keys and fixed existing library/entry IDs. It returns the exact native owner JSON data without interpreting scientific numeric/null values or admitting credentials/provider options/paths.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::searchAcrossLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1031,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "8f596e5011c71925e784277371f11aec3dc3fa89079163ee3b1cf76196e4aeae",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "search_across_libraries",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired08/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "relatedEntries",
+      "reason": "The adapter calls the original relationship query with a closed validated entry identity/scope/limit map and returns owner-serialized relationship data. No entry mutation, arbitrary provider request or caller filesystem identity is admitted.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::relatedEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1032,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "567d3c0226b404ab550593db13d483f9ce0efa822afe1622c86f13c527c30703",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "related_entries",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired08/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "resolveExternalId",
+      "reason": "The adapter calls the original external-ID resolver using bounded literal namespace/external ID plus closed scope/limit keys and returns owner-serialized results. This is fixed domain resolution, not arbitrary remote/provider dispatch or a credential/configuration grant.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::resolveExternalId",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1045,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "68f3c1739fc59833009c2dc09b966e604292f553e14acf390c97ea0c927f87e2",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "resolve_external_id",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 1,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 1,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "safe/repaired08/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "invokeLibraryAction",
+      "reason": "The original helper requires an installed library, a provider-declared enabled extra action and bounded scalar parameter/result dictionaries. It dispatches the actual installed provider library_action implementation; that finite declaration is not itself arbitrary Tcl execution or a mandatory GUI constraint. Each action can have different mutation/content/credential/lifetime semantics, and the current shared registration has no generic extra-action projection. Precise installed-provider action admission/guard review is still required; this row is not a HOST_ONLY exemption or evidence of complete safe exposure.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::invokeLibraryAction",
+      "decision": "PROVIDER_ACTION_ADMISSION_REVIEW_REQUIRED",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 248,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "a91e17ef05d33eb26643e73d676415d739402ebfbd0257fb03b088815f18bf54",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "raw_contract_equivalence": "REGISTERED_CLOSED_OWNER_PROJECTION; unchanged scientific/domain owner data and guards, no full arbitrary provider/configuration/path/diagnostic contract equivalence claim",
+      "review_state": "OPEN_PROVIDER_ACTION_ADMISSION_DEPENDENCY_NOT_A_HOST_EXEMPTION"
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "relatedEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The declared Domain method delegates literally to domainRequest related. The existing related_entries adapter admits an exact library/entry/revision/SHA pin, closed direction/relation/scope and bounded paging, then returns the original local metadata graph assertions and resolved/unresolved status. The graph validates the starting pin through read_pinned; this grants no scientific equivalence or dataset open. Current both-client proof has a valid pinned zero-edge result; nonempty-edge serialization remains unobserved.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::relatedEntries",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1032,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "f59115c694a88a7c50de8bde5763351568858f7c9f6703f077ad60422f43b7a5",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "related_entries",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "authoring/library_domains_sources5/repaired01/RESULT.json",
+        "tested_binding_sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+      },
+      "source_references": [
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 679,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_metadata_call",
+          "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 679,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_metadata_call",
+            "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 738,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_query_parameters",
+          "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 738,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_query_parameters",
+            "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 822,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "_index",
+          "body_sha256": "8d18f3c500d639e9ae1adeb9e09d9d814e1794a79af8b3eca144ab660eb755b8"
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 870,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "related",
+          "body_sha256": "2c368c3eac29e1e445777e14ef7e9072cd54542bde87e6c55f5ce9eff33c4c0f"
+        }
+      ],
+      "raw_contract_equivalence": "CLOSED_ORIGINAL_OWNER_PROJECTION_NOT_FULL_RAW_OPTIONS_OR_DIAGNOSTICS_ALIAS",
+      "qualification": "Author-only source and actual dual-client evidence; independent controller qualification and final MAIN source freeze remain pending.",
+      "runtime_limits": {
+        "remote_credentials_network": "OPEN_NOT_EXECUTED",
+        "nonempty_related_edges": "OPEN_VALID_PIN_ZERO_EDGES_ONLY"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "resolveExternalId",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The declared Domain method delegates literally to domainRequest resolve_external_id. The existing resolve_external_id adapter accepts bounded literal source_id/external_id and closed record/scope/paging fields; the original local managed metadata index performs exact qualified provenance matching and returns owner entry pins. This performs no remote lookup, credential request or fuzzy scientific matching. Cached index lookup uses registry/domain-schema fingerprints; it does not establish fresh hashing of every package byte on each query.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::resolveExternalId",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1045,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "36d902eea2e4ac3a049ef7fb782804e8d4e342890110ae63a4385ca019121e32",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "resolve_external_id",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "authoring/library_domains_sources5/repaired01/RESULT.json",
+        "tested_binding_sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+      },
+      "source_references": [
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 679,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_metadata_call",
+          "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 679,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_metadata_call",
+            "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 738,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_query_parameters",
+          "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 738,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_query_parameters",
+            "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 822,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "_index",
+          "body_sha256": "8d18f3c500d639e9ae1adeb9e09d9d814e1794a79af8b3eca144ab660eb755b8"
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 921,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "resolve_external_id",
+          "body_sha256": "b3b243960c770a570c07d7af5e34da86327b34a3d512e7e8ed52e2cb020b306f"
+        }
+      ],
+      "raw_contract_equivalence": "CLOSED_ORIGINAL_OWNER_PROJECTION_NOT_FULL_RAW_OPTIONS_OR_DIAGNOSTICS_ALIAS",
+      "qualification": "Author-only source and actual dual-client evidence; independent controller qualification and final MAIN source freeze remain pending.",
+      "runtime_limits": {
+        "remote_credentials_network": "OPEN_NOT_EXECUTED",
+        "nonempty_related_edges": "OPEN_VALID_PIN_ZERO_EDGES_ONLY"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "searchAcrossLibraries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The declared Domain method delegates literally to domainRequest search. The existing search_across_libraries adapter accepts bounded literal metadata query, closed record/scope dimensions and paging; the original local managed metadata index applies its prepared substring query and filters before counting. Owner records/pins are preserved while unavailable-library diagnostics are reduced to a stable ID and constant availability reason. This is metadata discovery, with no scientific-array read or fresh package-byte validation claim for a cached index hit.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::searchAcrossLibraries",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 1031,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "1a161c2a0d5d21a1879d176a70e3a6215303a7ca061a0df09dbf78b94af436b2",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_DOMAINS_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "search_across_libraries",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "authoring/library_domains_sources5/repaired01/RESULT.json",
+        "tested_binding_sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+      },
+      "source_references": [
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 679,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_metadata_call",
+          "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 679,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_metadata_call",
+            "body_sha256": "4c9da662064976357baf787dc7f9d0eff21c55aba119f140c6a73e6edaf48bc7"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 738,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_query_parameters",
+          "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 738,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_query_parameters",
+            "body_sha256": "99655bb2a7c57f084b3d3158e663fb56d11a42d1f120e4a5f32da1fdc6490c04"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 822,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "_index",
+          "body_sha256": "8d18f3c500d639e9ae1adeb9e09d9d814e1794a79af8b3eca144ab660eb755b8"
+        },
+        {
+          "path": "core/python/scientific_library_graph.py",
+          "line": 906,
+          "sha256": "f3a24c46098f0ae7936915d5171894bffcaeea3b795fc844fc00ac72d1cc0661",
+          "symbol": "search",
+          "body_sha256": "d3dad6dba7619322961d031dd7818ad32aa75d0dcb24d213ec672d8e150e88ca"
+        }
+      ],
+      "raw_contract_equivalence": "CLOSED_ORIGINAL_OWNER_PROJECTION_NOT_FULL_RAW_OPTIONS_OR_DIAGNOSTICS_ALIAS",
+      "qualification": "Author-only source and actual dual-client evidence; independent controller qualification and final MAIN source freeze remain pending.",
+      "runtime_limits": {
+        "remote_credentials_network": "OPEN_NOT_EXECUTED",
+        "nonempty_related_edges": "OPEN_VALID_PIN_ZERO_EDGES_ONLY"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "readLibraryEntry",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "sourceApiInfo explicitly declares this same Manager owner command. The new SourceConnector read_entry registration reuses the existing fixed ID/entry adapter and original _contentCall read_entry, preserving selected installed-provider capability/policy, managed lock/integrity/registry checks and the original conditional preconfigured remote/credential owner. It returns schema/identity-validated bounded owner result_json, with original scientific values and units, while omitting raw provider_json options. Actual local IR/NMR reads match the original Manager/provider; remote/credential/network execution is unobserved and remains eligible under unchanged original authority.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::readLibraryEntry",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 336,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "7ce19dad2454baf688eca9d95e04a0f39db11fb3222519b28830b91c5d67a9c0",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "read_entry",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "authoring/library_domains_sources5/repaired01/RESULT.json",
+        "tested_binding_sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+      },
+      "source_references": [
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 608,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke",
+          "body_sha256": "eaf5fa8b2ba188ba34353ceef79d123904ac9a1122191a5c7b6661bd2d9b2307",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 608,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke",
+            "body_sha256": "cc4e3b6180bd1c3217c657536bd617f1dbd972ccad1bebc5007e1af03fc0a24f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 397,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_content",
+          "body_sha256": "934963bafc3aff02d92931857cc7d9fd69d55490f2c6102c9c93774779472d35",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 397,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_content",
+            "body_sha256": "934963bafc3aff02d92931857cc7d9fd69d55490f2c6102c9c93774779472d35"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 984,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba",
+          "symbol": "_library_content",
+          "body_sha256": "7b4d3218efc2af35dfe863b7a3b2f50b26ea12a0bb7eedb1acaea6cd27d02f77"
+        },
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1130,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba",
+          "symbol": "_library_content_selected",
+          "body_sha256": "c5ef538b6928768e28514e7b35b1ba9fac8c99800bff0635429753f67c7c26f0"
+        }
+      ],
+      "raw_contract_equivalence": "CLOSED_ORIGINAL_OWNER_PROJECTION_NOT_FULL_RAW_OPTIONS_OR_DIAGNOSTICS_ALIAS",
+      "qualification": "Author-only source and actual dual-client evidence; independent controller qualification and final MAIN source freeze remain pending.",
+      "runtime_limits": {
+        "remote_credentials_network": "OPEN_NOT_EXECUTED",
+        "local_managed_IR_NMR": "ACTUAL_BOTH_CLIENTS"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "searchLibraryEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "sourceApiInfo explicitly declares this same Manager owner command. The new SourceConnector search_entries registration reuses the existing fixed library/query_json adapter and original _contentCall search_entries with only bounded limit/continuation paging. The installed provider retains query interpretation, capability/policy, managed integrity and conditional remote/credential authority. It preserves bounded owner result_json rather than inventing records or scientific meaning; raw provider_json/configuration options are not exposed. Actual local IR/NMR results match the Manager counterpart; remote/credential/network execution is unobserved, without a new local-only permission filter.",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::searchLibraryEntries",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 333,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "3f7f22ca5a6f2ab632ce1839a9007ce795e0e8fae7036eacfc61fb22adfab98b",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "scientific_library_manager",
+        "operation": "search_entries",
+        "source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        "runtime_receipt": "authoring/library_domains_sources5/repaired01/RESULT.json",
+        "tested_binding_sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f"
+      },
+      "source_references": [
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 111,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke_api",
+          "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 111,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke_api",
+            "body_sha256": "81c849bd0b6362a222e5cf06db709edff1d752412fff59f373888b5423868081"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 608,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "invoke",
+          "body_sha256": "eaf5fa8b2ba188ba34353ceef79d123904ac9a1122191a5c7b6661bd2d9b2307",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 608,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "invoke",
+            "body_sha256": "cc4e3b6180bd1c3217c657536bd617f1dbd972ccad1bebc5007e1af03fc0a24f"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 397,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527",
+          "symbol": "_content",
+          "body_sha256": "934963bafc3aff02d92931857cc7d9fd69d55490f2c6102c9c93774779472d35",
+          "historical_prior_file_anchor": {
+            "path": "core/script_bindings/scientific_library_manager.py",
+            "line": 397,
+            "sha256": "b63a359b69b4ce63f911c7c0f74b5178a0e10ced9de5a46840d2324e8009d53f",
+            "symbol": "_content",
+            "body_sha256": "934963bafc3aff02d92931857cc7d9fd69d55490f2c6102c9c93774779472d35"
+          },
+          "scope": "Current exact source anchor. Older owner mappings unchanged; invoke adds only owner_api_info metadata dispatch; no whole-file equivalence or new runtime qualification inferred."
+        },
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 984,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba",
+          "symbol": "_library_content",
+          "body_sha256": "7b4d3218efc2af35dfe863b7a3b2f50b26ea12a0bb7eedb1acaea6cd27d02f77"
+        },
+        {
+          "path": "core/python/scientific_library_manager.py",
+          "line": 1130,
+          "sha256": "f880087fbe5eb09f2a3eb92793f64c0d2d4039c33ec21e6889f3fbf05a5ef8ba",
+          "symbol": "_library_content_selected",
+          "body_sha256": "c5ef538b6928768e28514e7b35b1ba9fac8c99800bff0635429753f67c7c26f0"
+        }
+      ],
+      "raw_contract_equivalence": "CLOSED_ORIGINAL_OWNER_PROJECTION_NOT_FULL_RAW_OPTIONS_OR_DIAGNOSTICS_ALIAS",
+      "qualification": "Author-only source and actual dual-client evidence; independent controller qualification and final MAIN source freeze remain pending.",
+      "runtime_limits": {
+        "remote_credentials_network": "OPEN_NOT_EXECUTED",
+        "local_managed_IR_NMR": "ACTUAL_BOTH_CLIENTS"
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ScientificLibraryManagerAPIv1::apiInfo",
+      "reason": "The complete original literal no-argument descriptor is inert data. Operation names including credential methods grant no invocation. The existing legacy api_info remains a distinct intentional subset. No helper, credential, filesystem or arbitrary dispatcher is invoked.",
+      "source": {
+        "path": "core/tcl/scientific_library_manager_api_v1.tcl",
+        "line": 18,
+        "sha256": "1b814b9711c1883219a4c32d38703620bb7f3f2be592447a4f2579424a17877b"
+      },
+      "body_sha256": "89b2ad5fefa0ee255794e76f18158c5c18180a71b185edcf07e5e86bfb41871d",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_LIBRARY_MANAGER_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_library_manager",
+        "operation": "owner_api_info",
+        "arguments": [],
+        "result_contract": "Exact8ownerfields;2integerversions;3orderedtextlists;noinvocationgrant",
+        "binding_source": {
+          "path": "core/script_bindings/scientific_library_manager.py",
+          "line": 781,
+          "sha256": "662f800e5b259ff576eb7335f0528d98d3c9754f83b80b2d4286ffba62c2d527"
+        }
+      },
+      "runtime_qualification": "Actual paired public client author repaired01 receipt de57d95d73d70c0c807c1bd3be65dfec9766253f7eba12199edce1b0da085365; independent final gate NOT_RUN."
+    }
+  ]
+}

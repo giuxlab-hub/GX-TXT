@@ -1,3 +1,4 @@
+# Script Bridge exact operation scope: interactive_document_tex_v1.script_bridge_policy.json (owner bodies and authority unchanged).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # TeX orchestration only: existing Workspace/Document/Resource/Runtime/Job and
 # File Publication owners retain all storage, execution and commit authority.
@@ -72,8 +73,16 @@ proc ::GX::_interactiveDocumentTeXReferences {document source assets} {
     if {$total>268435456} {error {TeX source/assets exceed the 256 MiB build input budget}}
     return $result
 }
-proc ::GX::interactiveDocumentTeXSave {document source assets {history {}}} {
+proc ::GX::interactiveDocumentTeXSave {document source assets {history {}} {expected {}}} {
     set workspace [interactiveDocumentTeXRead $document];set payload [dict get $workspace payload]
+    if {$expected eq {}} {
+        set expected $workspace
+    } else {
+        foreach key {id generation revision} {
+            if {![dict exists $expected $key] || [dict get $expected $key] ne [dict get $workspace $key]} {error {TeX source Save requires the held current Workspace generation/revision}}
+        }
+        if {[dict exists $expected sha256] && [dict get $expected sha256] ne [dict get $workspace sha256]} {error {TeX source Save requires the held current Workspace SHA-256}}
+    }
     set bytes [encoding convertto utf-8 $source]
     if {[string length $bytes]>16777216} {error {TeX source exceeds 16 MiB}}
     # Every byte is owned by the existing content-addressed Resource writer.
@@ -91,7 +100,7 @@ proc ::GX::interactiveDocumentTeXSave {document source assets {history {}}} {
         scientificHistoryValidate [dict get $workspace module_id] $history
         dict set payload history $history
     }
-    return [sessionWorkspaceUpdate $document $payload $workspace]
+    return [sessionWorkspaceUpdate $document $payload $expected]
 }
 proc ::GX::_interactiveDocumentTeXCopyResource {reference destination} {
     interactiveDocumentResourceInfo $reference
@@ -145,7 +154,8 @@ proc ::GX::interactiveDocumentTeXBuild {document callback {engine pdflatex} {own
         set lifecycle [interactiveDocumentLifecycleSubscribe [list ::GX::_interactiveDocumentTeXLifecycle $document $token [dict get $workspace generation]] {} $document]
         dict set pending $document lifecycle $lifecycle
         set command [list [runtimeToolRequired python] -B [file join $::GX::scriptDir core python gxtxt_tex_build.py]]
-        set job [scriptJobAsync $command $request [list ::GX::_interactiveDocumentTeXBuilt $document] {timeout_ms 300000 max_bytes 4194304 process_group 1 ui_lifetime 1 label {Native TeX article build}}]
+        set options [dict create timeout_ms 300000 max_bytes 4194304 process_group 1 ui_lifetime [expr {$ownerWindow ne {}}] label {Native TeX article build}]
+        set job [scriptJobAsync $command $request [list ::GX::_interactiveDocumentTeXBuilt $document] $options]
         dict set pending $document request $job
         if {$ownerWindow ne {} && ![dict exists $::GX::TeXDocument::owner_bindings $ownerWindow]} {
             bind $ownerWindow <Destroy> +[list ::GX::_interactiveDocumentTeXOwnerClosed $ownerWindow %W]

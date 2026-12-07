@@ -1,4 +1,6 @@
 # GX-TXT Scientific Spectral Library Viewer backend API v1.
+# Script Bridge operation policy: spectral_library_viewer_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SpectralLibraryViewer {
     variable version 1.0.14
@@ -14,6 +16,7 @@ namespace eval ::GX::SpectralLibraryViewer {
     variable spectra {}
     variable viewport {}
     variable fullRange {}
+    variable newWorkspaceName {Spectral Library}
     variable documentId ""
     variable documentReceipt {}
     variable savedPayload {}
@@ -42,8 +45,9 @@ proc ::GX::SpectralLibraryViewer::_restoreState {{requested {}}} {
     if {![_hasSession]} { return }
     set sessionToken [::GX::interactiveDocumentSessionToken]
     if {$requested eq {new}} return
-    set docs [::GX::nativeWorkspaceQuery spectral_library]
-    if {$requested ne {}} {
+    if {$requested eq {}} {
+        set docs [::GX::_nativeWorkspaceQueryIfPresent spectral_library viewer.spectral_library]
+    } else {
         if {![::GX::_nativeWorkspaceExists $requested]} {error {Obsolete Spectral Workspace cannot be restored; create a new native Workspace}}
         set docs [list [::GX::nativeWorkspaceMetadata $requested]]
     }
@@ -60,7 +64,7 @@ proc ::GX::SpectralLibraryViewer::_saveState {} {
     variable documentId; variable sessionToken; variable libraryId; variable entityId
     variable mode; variable reversed; variable selectedIds
     variable sessionDataset; variable rankingDataset; variable viewport
-    variable documentReceipt;variable savedPayload
+    variable documentReceipt;variable savedPayload;variable newWorkspaceName
     if {![_hasSession]} { return }
     if {$sessionToken eq "" || $sessionToken ne [::GX::interactiveDocumentSessionToken]} {
         error "Spectral Viewer Session changed; stale state cannot be saved"
@@ -69,7 +73,7 @@ proc ::GX::SpectralLibraryViewer::_saveState {} {
         selectedIds $selectedIds sessionDataset $sessionDataset \
         rankingDataset $rankingDataset viewport $viewport]
     if {$documentId eq ""} {
-        set result [::GX::sessionWorkspaceCreate spectral_library [::GX::sessionWorkspaceAvailableName {Spectral Library}] $payload 1]
+        set result [::GX::sessionWorkspaceCreate spectral_library [::GX::sessionWorkspaceAvailableName $newWorkspaceName] $payload 1]
         set documentId [dict get $result id]
     } else {
         if {$documentReceipt eq {}} {error {Spectral Workspace receipt is missing; reopen it}}
@@ -139,9 +143,25 @@ proc ::GX::SpectralLibraryViewer::_refreshSearch {} {
     foreach i $positions { $box selection set $i }
     set ::GX::SpectralLibraryViewer::statusText "[llength $ids] spectra in $libraryId"
 }
+# Retire only the displayed reference projection; its persistent Library and
+# Workspace sources remain with their original owners.
+proc ::GX::SpectralLibraryViewer::_clearReferenceSelection {} {
+    variable window; variable selectedIds; variable spectra; variable viewport
+    variable fullRange; variable shownX
+    set selectedIds {}; set spectra {}; set viewport {}; set fullRange {}; set shownX {}
+    set text $window.right.metadata
+    if {[winfo exists $text]} {
+        $text configure -state normal
+        $text delete 1.0 end
+        $text configure -state disabled
+    }
+    if {[winfo exists $window.plot]} {$window.plot delete all}
+}
 proc ::GX::SpectralLibraryViewer::_libraryChanged {} {
     variable window; variable libraryId; variable entityId; variable searchText
     variable selectedIds; variable spectra; variable viewport
+    _clearReferenceSelection
+    $window.left.results delete 0 end
     set entityId ""; set searchText ""
     set entities [expr {$libraryId eq "" ? {} : [::GX::ReferenceLibraryAPIv1::listEntities $libraryId]}]
     $window.left.entity configure -values [linsert $entities 0 ""]
@@ -151,8 +171,7 @@ proc ::GX::SpectralLibraryViewer::_libraryChanged {} {
     _saveState
 }
 proc ::GX::SpectralLibraryViewer::_entityChanged {} {
-    variable selectedIds; variable spectra; variable viewport
-    set selectedIds {}; set spectra {}; set viewport {}
+    _clearReferenceSelection
     _refreshSearch
     _draw
     _saveState
@@ -185,23 +204,33 @@ proc ::GX::SpectralLibraryViewer::_metadataText {spectrum} {
 }
 proc ::GX::SpectralLibraryViewer::_selectReferences {} {
     variable window; variable libraryId; variable selectedIds; variable spectra; variable viewport
-    set selectedIds {}
+    variable statusText
+    set requested {}
     foreach i [$window.left.results curselection] {
-        lappend selectedIds [$window.left.results get $i]
+        lappend requested [$window.left.results get $i]
     }
-    set selectedIds [lrange $selectedIds 0 3]
-    set spectra {}
-    foreach id $selectedIds {
-        lappend spectra [::GX::ReferenceLibraryAPIv1::readSpectrum $libraryId $id]
+    set requested [lrange $requested 0 3]
+    # Clear the old source before any new scientific read can refuse.
+    _clearReferenceSelection
+    set resolved {}
+    if {[catch {
+        foreach id $requested {
+            lappend resolved [::GX::ReferenceLibraryAPIv1::readSpectrum $libraryId $id]
+        }
+    } problem options]} {
+        $window.left.results selection clear 0 end
+        _draw
+        set statusText "Reference unavailable: $problem"
+        return -options $options $problem
     }
-    set viewport {}
+    set selectedIds $requested; set spectra $resolved
     set txt $window.right.metadata
     $txt configure -state normal
-    $txt delete 1.0 end
     if {[llength $spectra]} { $txt insert end [_metadataText [lindex $spectra 0]] }
     $txt configure -state disabled
     _draw
     _saveState
+    return 1
 }
 proc ::GX::SpectralLibraryViewer::_sessionSpectra {} {
     if {[catch {set session [::GX::sessionInspectionCurrentSession]}]} { return {} }
@@ -227,34 +256,79 @@ proc ::GX::SpectralLibraryViewer::_rankingDatasets {} {
 }
 proc ::GX::SpectralLibraryViewer::_sessionSpectrum {} {
     variable sessionDataset
-    if {$sessionDataset eq "" || [catch {set session [::GX::sessionInspectionCurrentSession]}]} { return {} }
-    if {[catch {set handle [::GX::datasetAccessOpen $session $sessionDataset]}]} { return {} }
+    if {$sessionDataset eq ""} {return {}}
+    set session [::GX::sessionInspectionCurrentSession]
+    set record [::GX::sessionInspectionDataset $sessionDataset $session]
+    set metadata [::GX::datasetMetadataRead $session $sessionDataset]
+    set provenance [_dictDefault $record provenance {}]
+    if {[catch {dict size $provenance}]} {set provenance {}}
+    set handle [::GX::datasetAccessOpen $session $sessionDataset]
     try {
-        set meta [::GX::datasetAccessMetadata $handle]
-        set xId ""; set yId ""; set xUnit ""; set yUnit ""; set yName ""
-        foreach variable [dict get $meta variables] {
+        set variables [dict get [::GX::datasetAccessMetadata $handle] variables]
+        set axes {}; set responses {}; set byId {}
+        foreach variable $variables {
+            set role [_dictDefault $variable semantic_role {}]
             set id [dict get $variable variable_id]
-            set role [_dictDefault $variable semantic_role ""]
-            if {$xId eq "" && $role eq "independent"} { set xId $id; set xUnit [_dictDefault $variable unit ""] }
-            if {$yId eq "" && $role in {measured derived}} {
-                set yId $id; set yUnit [_dictDefault $variable unit ""]
-                set yName [string tolower [_dictDefault $variable canonical [_dictDefault $variable name $id]]]
+            dict set byId $id $variable
+            if {$role eq {independent} || [_dictDefault $variable coordinate_role {}] eq {coordinate}} {
+                dict set axes $id $variable
+            } elseif {$role in {measured derived signal dependent}} {
+                dict set responses $id $variable
             }
         }
-        if {$xId eq "" || $yId eq ""} { error "Session spectrum has no independent/response variable pair" }
-        set rows [::GX::datasetAccessReadVariables $handle [list $xId $yId]]
-        if {[string match *processed* $yName] || [string match *.ir.processed $sessionDataset]} {
-            set representation processed_absorption_proxy
-        } elseif {[string match *transmission* $yName]} {
-            set representation transmission_signal
-        } elseif {[string match *absorbance* $yName]} {
-            set representation absorbance
-        } else {
-            set representation unknown
+        set xId [_dictDefault $metadata spectral_x_variable_id {}]
+        set yId [_dictDefault $metadata spectral_y_variable_id {}]
+        if {$xId eq {} && $yId eq {}} {
+            if {[dict size $axes] != 1 || [dict size $responses] != 1} {
+                error {Session spectrum requires one declared independent coordinate and response pair}
+            }
+            set xId [lindex [dict keys $axes] 0]; set yId [lindex [dict keys $responses] 0]
+        } elseif {![dict exists $axes $xId] || ![dict exists $byId $yId] || $xId eq $yId
+                  || $xId ni [_dictDefault [dict get $byId $yId] coordinate_variable_ids {}]} {
+            error {Session spectrum X/Y bindings disagree with its canonical Variables}
         }
+        set x [dict get $byId $xId]; set y [dict get $byId $yId]
+        set coordinates [_dictDefault $y coordinate_variable_ids {}]
+        if {$coordinates ne {} && $xId ni $coordinates} {error {Session response identifies a different coordinate}}
+        set xUnit [_dictDefault $x unit {}]; set yUnit [_dictDefault $y unit {}]
+        set semantics {}
+        # Acquisition stores spectrum.* fields. Prepared arrays and the original
+        # Spectrum Session publisher use unprefixed metadata or provenance.
+        foreach declaration [list $metadata $provenance] {
+            foreach key {x_quantity x_unit y_quantity y_unit y_representation} {
+                foreach field [list $key spectrum.$key] {
+                    if {![dict exists $declaration $field]} continue
+                    set value [string trim [dict get $declaration $field]]
+                    if {$value eq {}} continue
+                    if {[dict exists $semantics $key] && [dict get $semantics $key] ne $value} {
+                        error "Session spectrum has conflicting declarations for $key"
+                    }
+                    dict set semantics $key $value
+                }
+            }
+        }
+        foreach field {x_unit y_unit} actual [list $xUnit $yUnit] {
+            if {[dict exists $semantics $field] && [dict get $semantics $field] ne $actual} {
+                error "Session spectrum $field differs from the declared Variable unit"
+            }
+        }
+        set quantity [_dictDefault $semantics x_quantity {}]
+        set representation [_dictDefault $semantics y_representation unknown]
+        # Historical IR processing declared its coordinate directly in the
+        # output schema. Its intensity_representation provenance describes
+        # the input to processing, rather than the resulting normalized trace.
+        if {[_dictDefault $record source_module {}] eq {analysis.spectroscopy.ir}
+                && $xId eq {wavenumber} && $xUnit eq {cm^-1}
+                && $yId in {processed_intensity experimental_intensity}
+                && [_dictDefault $y semantic_role {}] eq {derived} && $yUnit eq {1}} {
+            if {$quantity ni {{} wavenumber}} {error {IR output coordinate conflicts with its wavenumber declaration}}
+            set quantity wavenumber
+            set representation processed_absorption_proxy
+        }
+        set rows [::GX::datasetAccessReadVariables $handle [list $xId $yId]]
         return [dict create spectrum_id "$sessionDataset:$yId" display_name "Session $sessionDataset" \
             x [dict get $rows $xId values] y [dict get $rows $yId values] \
-            x_unit $xUnit y_unit $yUnit y_representation $representation]
+            x_quantity $quantity x_unit $xUnit y_unit $yUnit y_representation $representation]
     } finally { ::GX::datasetAccessClose $handle }
 }
 proc ::GX::SpectralLibraryViewer::_readRanking {} {
@@ -289,10 +363,24 @@ proc ::GX::SpectralLibraryViewer::_rankingSelected {} {
     set value [$window.right.ranking get [lindex $pick 0]]
     set parts [split $value |]
     if {[llength $parts] < 4} { return }
-    set libraryId [string trim [lindex $parts 2]]
-    set entityId ""
-    $window.left.entity configure -values [linsert [::GX::ReferenceLibraryAPIv1::listEntities $libraryId] 0 ""]
+    set requestedLibrary [string trim [lindex $parts 2]]
     set spectrum [string trim [lindex $parts 3]]
+    if {$requestedLibrary ni [_libraries]} {
+        set ::GX::SpectralLibraryViewer::statusText "Reference library '$requestedLibrary' is unavailable. Use Install library...; the current reference selection is preserved."
+        return 0
+    }
+    if {[catch {
+        set entities [::GX::ReferenceLibraryAPIv1::listEntities $requestedLibrary]
+        if {$spectrum ni [::GX::ReferenceLibraryAPIv1::listSpectra $requestedLibrary]} {
+            error "Reference '$spectrum' is unavailable in '$requestedLibrary'"
+        }
+    } problem]} {
+        set ::GX::SpectralLibraryViewer::statusText $problem
+        return 0
+    }
+    set libraryId $requestedLibrary
+    set entityId ""
+    $window.left.entity configure -values [linsert $entities 0 ""]
     set searchText $spectrum
     set selectedIds [list $spectrum]
     _refreshSearch
@@ -300,35 +388,38 @@ proc ::GX::SpectralLibraryViewer::_rankingSelected {} {
 }
 proc ::GX::SpectralLibraryViewer::_comparisonTraces {} {
     variable spectra; variable mode; variable statusText
+    set sources $spectra
+    set experiment [_sessionSpectrum]
+    if {$experiment ne {}} {lappend sources $experiment}
     set traces {}
-    foreach spectrum $spectra {
+    foreach spectrum $sources {
         lappend traces [dict create label [dict get $spectrum display_name] \
             x [dict get $spectrum x] y [dict get $spectrum y] \
-            x_unit [dict get $spectrum x_unit] y_representation [dict get $spectrum y_representation]]
+            x_quantity [_dictDefault $spectrum x_quantity {}] x_unit [dict get $spectrum x_unit] \
+            y_representation [dict get $spectrum y_representation]]
     }
-    set experiment [_sessionSpectrum]
-    if {$experiment ne ""} {
-        lappend traces [dict create label [dict get $experiment display_name] \
-            x [dict get $experiment x] y [dict get $experiment y] \
-            x_unit [dict get $experiment x_unit] y_representation [dict get $experiment y_representation]]
-    }
-    if {$mode eq "overlay" && [llength $traces] > 1} {
-        set unit [dict get [lindex $traces 0] x_unit]
-        set representation [dict get [lindex $traces 0] y_representation]
-        foreach trace [lrange $traces 1 end] {
-            if {[dict get $trace x_unit] ne $unit || [dict get $trace y_representation] ne $representation} {
-                error "Overlay requires comparable X and intensity semantics; use Top / Bottom for unlike spectra"
-            }
+    if {[llength $traces] < 2} {return $traces}
+    set base [lindex $traces 0]
+    set quantity [dict get $base x_quantity]; set unit [dict get $base x_unit]
+    foreach trace $traces {
+        set otherQuantity [dict get $trace x_quantity]; set otherUnit [dict get $trace x_unit]
+        if {[string tolower [string trim $otherQuantity]] in {{} unknown unspecified} || [string tolower [string trim $otherUnit]] in {{} unknown unspecified}} {
+            error "Shared X requires a declared coordinate quantity and unit for '[dict get $trace label]'"
+        }
+        if {$otherQuantity ne $quantity || $otherUnit ne $unit} {
+            error "Shared X requires matching coordinate quantity and unit: $quantity ($unit) and $otherQuantity ($otherUnit)"
         }
     }
-    if {$mode ni {difference ratio} || [llength $traces] < 2} { return $traces }
-    set base [lindex $traces 0]
-    set other [lindex $traces 1]
-    if {[dict get $base x_unit] ne [dict get $other x_unit] ||
-        [dict get $base y_representation] ne [dict get $other y_representation]} {
-        set statusText "Difference/ratio requires equal coordinate and intensity semantics"
-        return {}
+    if {$mode in {top_bottom stacked}} {return $traces}
+    set representation [dict get $base y_representation]
+    set compared [expr {$mode eq {overlay} ? [lrange $traces 1 end] : [lrange $traces 1 1]}]
+    foreach trace $compared {
+        if {$representation in {{} unknown} || [dict get $trace y_representation] ne $representation} {
+            error "Comparable intensity representations are required for $mode; use Top / Bottom for independent Y scales"
+        }
     }
+    if {$mode ni {difference ratio}} {return $traces}
+    set other [lindex $traces 1]
     set bx [dict get $base x]; set by [dict get $base y]
     set ox [dict get $other x]; set oy [dict get $other y]
     if {[lindex $bx 0] > [lindex $bx end]} { set bx [lreverse $bx]; set by [lreverse $by] }
@@ -347,7 +438,7 @@ proc ::GX::SpectralLibraryViewer::_comparisonTraces {} {
         else { lappend values NaN }
     }
     return [list [dict create label "$mode: [dict get $base label] vs [dict get $other label]" \
-        x $target y $values x_unit [dict get $base x_unit] y_representation $mode]]
+        x $target y $values x_quantity $quantity x_unit $unit y_representation $mode]]
 }
 proc ::GX::SpectralLibraryViewer::_drawTopBottom {canvas traces left right top bottom vmin vmax height} {
     variable reversed; variable sessionDataset; variable statusText
@@ -419,6 +510,7 @@ proc ::GX::SpectralLibraryViewer::_draw {} {
     variable fullRange; variable shownX; variable statusText
     if {![winfo exists $window]} { return }
     set canvas $window.plot
+    set shownX {}; set fullRange {}
     $canvas delete all
     set width [winfo width $canvas]
     set height [winfo height $canvas]
@@ -428,6 +520,8 @@ proc ::GX::SpectralLibraryViewer::_draw {} {
     $canvas create rectangle $left $top $right $bottom -outline #555555 -fill white
     if {[catch {set traces [_comparisonTraces]} problem]} {
         set statusText "Comparison error: $problem"
+        $canvas create text [expr {($left+$right)/2}] [expr {($top+$bottom)/2}] \
+            -width [expr {$right-$left-20}] -text $problem -fill #555555
         return
     }
     if {![llength $traces]} {
@@ -621,6 +715,8 @@ proc ::GX::SpectralLibraryViewer::_open {{context {}}} {
         _openContext $context
         return [dict create status opened window $window]
     }
+    variable newWorkspaceName
+    set newWorkspaceName [_dictDefault $context workspace_name {Spectral Library}]
     set libraryId ""; set entityId ""; set searchText ""; set mode overlay; set reversed 1
     set sessionDataset ""; set rankingDataset ""; set selectedIds {}; set spectra {}; set viewport {}
     set statusText "Ready"

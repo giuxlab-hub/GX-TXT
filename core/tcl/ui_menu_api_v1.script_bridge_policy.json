@@ -1,0 +1,83 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/ui_menu_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiMenuPopup",
+      "decision": "HOST_ONLY",
+      "reason": "This operation invokes a native Menu postcommand, measures/maps its paged projection and calls Tk popup/grab behavior. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiMenuPopup",
+      "source": {
+        "path": "core/tcl/ui_menu_api_v1.tcl",
+        "line": 68,
+        "sha256": "d086be636422cc7a02a82fcdd8a4a523d563f94378b1217fb11832d1b5cd81d9"
+      },
+      "body_sha256": "7f98a0cc5af16549a4494f792448ae4530d49a87b49c2337de463f7b0e80dd43",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiMenuWorkarea",
+      "decision": "HOST_ONLY",
+      "reason": "This operation queries a widget display geometry and may run fixed xrandr/xprop host desktop-monitor queries. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiMenuWorkarea",
+      "source": {
+        "path": "core/tcl/ui_menu_api_v1.tcl",
+        "line": 3,
+        "sha256": "d086be636422cc7a02a82fcdd8a4a523d563f94378b1217fb11832d1b5cd81d9"
+      },
+      "body_sha256": "5e0e8fc5b5578f40246996def8c3888352fabdebbae7b57deb92b01ca25f68ff",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiMenuRowAttach",
+      "decision": "HOST_ONLY",
+      "reason": "This operation validates actual host buttons/menus, creates overflow Menu widgets and installs host Configure/Destroy callbacks. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiMenuRowAttach",
+      "source": {
+        "path": "core/tcl/ui_menu_api_v1.tcl",
+        "line": 102,
+        "sha256": "d086be636422cc7a02a82fcdd8a4a523d563f94378b1217fb11832d1b5cd81d9"
+      },
+      "body_sha256": "3e2bac8cb62e33b8790b929ecdf64314b7372aed70090d867675769ed2a6e871",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "UI_FIELD_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "uiMenuRowAppend",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes host action-row registry and schedules layout of a real child widget. This exact contract uses host GUI widget/display/global-variable/callback lifetime unavailable as an ordinary serialized worker resource. Pure UI value/metadata helpers are classified separately; the UI family label alone is never the reason. MAIN must add an operation-scoped owning-source reason for this adapter.",
+      "owner_symbol": "::GX::uiMenuRowAppend",
+      "source": {
+        "path": "core/tcl/ui_menu_api_v1.tcl",
+        "line": 92,
+        "sha256": "d086be636422cc7a02a82fcdd8a4a523d563f94378b1217fb11832d1b5cd81d9"
+      },
+      "body_sha256": "6c6e3c81871640d6d717f79c6737134ec8fc5f4abfeb5ae7a511f4f635a85390",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.3d_workbench/api/workbench_3d_organization_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "publish",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Publishes the currently selected regular object from the live Workbench model, using its native scene and owner state. The implicit GUI selection/model lifetime is not a canonical explicit geometry publication request for workers.",
+      "owner_symbol": "::GX::Workbench3D::publish",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_organization_v1.tcl",
+        "line": 172,
+        "end_line": 172,
+        "sha256": "8de8a61d9bf32a2800fb92e7e2c558d60b6d470fcab9eb33c44d06e9358a8c4d",
+        "body_sha256": "ad412527baf1e0f85db673503c02b24f12d232024c4033367256faf8e1aad4de"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 425,
+          "end_line": 431,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "444be53a7ed0510c7e787e4edc092cdc9af4a1f2a49f13d80216500ef2230d5e",
+          "symbol": "::GX::Workbench3D::selected"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

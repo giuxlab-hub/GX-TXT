@@ -18,13 +18,33 @@ proc ::GX::NmrAcq::_run {mode path {output ""} {settings {}}} {
         lappend command --phase-deg [dict get $settings phase_deg]
     }
     lappend command --kv
-    set lines [split [string trim [exec {*}$command]] "\n"]
+    set lines [split [exec {*}$command] "\n"]
     set result [dict create]
     foreach line $lines {
-        if {$line eq ""} continue
-        lassign [split $line "\t"] key encoded
-        if {$key eq "" || $encoded eq ""} {error "NMR worker returned a malformed record"}
-        dict set result $key [encoding convertfrom utf-8 [binary decode base64 -strict $encoded]]
+        set fields [split $line "\t"]
+        lassign $fields key encoded
+        if {[llength $fields] != 2 || $key eq "" || [dict exists $result $key]} {
+            error "NMR worker returned a malformed record"
+        }
+        # The worker emits an empty Base64 field for an undeclared annotation.
+        if {$encoded eq "" && $key ni {
+            solvent shift_reference source_phase0_deg source_phase1_deg
+            source_line_broadening_hz source_offset_ppm source_acquisition_date
+            source_pulse_sequence source_averages source_instrument
+        }} {
+            error "NMR worker returned an empty required field '$key'"
+        }
+        set bytes [binary decode base64 -strict $encoded]
+        set value [encoding convertfrom utf-8 $bytes]
+        if {[binary encode base64 $bytes] ne $encoded || [encoding convertto utf-8 $value] ne $bytes} {
+            error "NMR worker returned a malformed record"
+        }
+        dict set result $key $value
+    }
+    set required {format data_type nucleus observed_frequency_mhz sample_count source_sha256 solvent shift_reference}
+    if {$mode eq "convert"} {lappend required processing ppm_min ppm_max output_points output_sha256}
+    foreach key $required {
+        if {![dict exists $result $key]} {error "NMR worker omitted field '$key'"}
     }
     return $result
 }
@@ -70,7 +90,11 @@ proc ::GX::NmrAcq::import {request} {
     set schema [list \
         [dict create variable_id spectral_x canonical spectral_x source_column 1 dtype float64 unit ppm semantic_role independent coordinate_role coordinate axis_kind explicit] \
         [dict create variable_id spectral_y canonical spectral_y source_column 2 dtype float64 unit 1 semantic_role measured coordinate_variable_ids spectral_x]]
-    set note "NMR [dict get $data nucleus] [dict get $data data_type]; [dict get $data observed_frequency_mhz] MHz; solvent [dict get $data solvent]; reference [dict get $data shift_reference]."
+    set note "NMR [dict get $data nucleus] [dict get $data data_type]; [dict get $data observed_frequency_mhz] MHz"
+    foreach {field label} {solvent solvent shift_reference reference} {
+        if {[dict get $data $field] ne ""} {append note "; $label [dict get $data $field]"}
+    }
+    append note .
     set provenance "JCAMP-DX source SHA-256 [dict get $data source_sha256]; [dict get $data processing]"
     if {[dict get $data processing] eq "fid_fft"} {
         append provenance "; zero-fill [dict get $data zero_fill_factor]; line broadening [dict get $data line_broadening_hz] Hz; phase [dict get $data phase_deg] degrees"

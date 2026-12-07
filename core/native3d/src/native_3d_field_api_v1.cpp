@@ -7,6 +7,7 @@
 #include <cstdint>
 #include <limits>
 #include <new>
+#include <numeric>
 #include <utility>
 #include <vector>
 
@@ -17,6 +18,12 @@ V add(V a,V b){return {a.x+b.x,a.y+b.y,a.z+b.z};}
 V mul(V a,double b){return {a.x*b,a.y*b,a.z*b};}
 double norm(V a){return std::sqrt(a.x*a.x+a.y*a.y+a.z*a.z);}
 bool finite(V a){return std::isfinite(a.x)&&std::isfinite(a.y)&&std::isfinite(a.z);}
+bool reserve_workspace(uint64_t& bytes,uint64_t count,size_t item_size){
+    if(count>bytes/item_size||count>uint64_t(std::numeric_limits<ptrdiff_t>::max())/item_size)
+        return false;
+    bytes-=count*item_size;
+    return true;
+}
 struct Grid {
     struct Cell {uint32_t type=0;uint64_t id[8]{};V lo{},hi{};};
     gx3de_scientific_grid_info info{};
@@ -25,6 +32,43 @@ struct Grid {
     bool unstructured=false;
     std::vector<V> points;
     std::vector<Cell> cells;
+    struct CellIndex {
+        struct Node {V lo{},hi{};size_t begin=0,count=0,right=0,first_source=0;};
+        std::vector<Node> nodes;
+        std::vector<size_t> order;
+        static constexpr size_t leaf_size=16;
+
+        size_t build(const std::vector<Cell>& cells,size_t first,size_t end){
+            const size_t node_index=nodes.size();
+            auto lo=cells[order[first]].lo,hi=cells[order[first]].hi;
+            auto earliest=order[first];
+            for(size_t i=first+1;i<end;++i){
+                const auto& cell=cells[order[i]];
+                lo={std::min(lo.x,cell.lo.x),std::min(lo.y,cell.lo.y),std::min(lo.z,cell.lo.z)};
+                hi={std::max(hi.x,cell.hi.x),std::max(hi.y,cell.hi.y),std::max(hi.z,cell.hi.z)};
+                earliest=std::min(earliest,order[i]);
+            }
+            nodes.push_back({lo,hi,first,end-first,0,earliest});
+            if(end-first<=leaf_size||gx3de_field_cancelled())return node_index;
+            const std::array<double,3> extent{hi.x-lo.x,hi.y-lo.y,hi.z-lo.z};
+            const auto axis=std::max_element(extent.begin(),extent.end())-extent.begin();
+            const auto center=[&](size_t i){
+                const auto& cell=cells[i];
+                const std::array<double,3> low{cell.lo.x,cell.lo.y,cell.lo.z};
+                const std::array<double,3> high{cell.hi.x,cell.hi.y,cell.hi.z};
+                return low[axis]*.5+high[axis]*.5;
+            };
+            const size_t middle=first+(end-first)/2;
+            std::nth_element(order.begin()+first,order.begin()+middle,order.begin()+end,
+                [&](size_t a,size_t b){
+                    const double x=center(a),y=center(b);
+                    return x<y||(x==y&&a<b);
+                });
+            build(cells,first,middle);
+            nodes[node_index].right=build(cells,middle,end);
+            return node_index;
+        }
+    } index;
     std::vector<double> vectors,scalars;
     double minmag=0;
     bool inverse(){
@@ -37,57 +81,110 @@ struct Grid {
         inv[6]=(a[3]*a[7]-a[4]*a[6])/d;inv[7]=(a[1]*a[6]-a[0]*a[7])/d;inv[8]=(a[0]*a[4]-a[1]*a[3])/d;
         return true;
     }
-    bool sample(V p,V& velocity,double* scalar=nullptr)const{
-        if(unstructured){
-            auto dot=[](V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;};
-            auto sub=[](V a,V b){return V{a.x-b.x,a.y-b.y,a.z-b.z};};
-            auto cross=[](V a,V b){return V{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};};
-            for(const auto& cell:cells){
-                if(p.x<cell.lo.x-1e-9||p.y<cell.lo.y-1e-9||p.z<cell.lo.z-1e-9||
-                   p.x>cell.hi.x+1e-9||p.y>cell.hi.y+1e-9||p.z>cell.hi.z+1e-9)continue;
-                double w[8]{};const uint32_t vertices=cell.type==GX3DE_SCI_CELL_TETRA?4:8;
-                if(vertices==4){
-                    V a=points[cell.id[0]],b=sub(points[cell.id[1]],a),
-                      c=sub(points[cell.id[2]],a),d=sub(points[cell.id[3]],a),q=sub(p,a);
-                    double det=dot(b,cross(c,d));if(std::abs(det)<1e-20)continue;
-                    w[1]=dot(q,cross(c,d))/det;w[2]=dot(b,cross(q,d))/det;
-                    w[3]=dot(b,cross(c,q))/det;w[0]=1-w[1]-w[2]-w[3];
-                    if(*std::min_element(w,w+4)<-1e-8||*std::max_element(w,w+4)>1+1e-8)continue;
-                }else{
-                    /* Standard VTK hexahedron ordering. Invert the trilinear
-                     * map with bounded Newton steps; reject folded cells. */
-                    static const int sign[8][3]={{-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1},
-                                                  {-1,-1,1},{1,-1,1},{1,1,1},{-1,1,1}};
-                    double uvw[3]={0,0,0};bool converged=false;
-                    for(int iteration=0;iteration<24;++iteration){
-                        V mapped{0,0,0},jac[3]={{0,0,0},{0,0,0},{0,0,0}};
-                        for(int k=0;k<8;++k){
-                            double factors[3]={1+sign[k][0]*uvw[0],1+sign[k][1]*uvw[1],1+sign[k][2]*uvw[2]};
-                            double weight=factors[0]*factors[1]*factors[2]/8;
-                            mapped=add(mapped,mul(points[cell.id[k]],weight));
-                            for(int axis=0;axis<3;++axis){double derivative=sign[k][axis]/8.;
-                                for(int other=0;other<3;++other)if(other!=axis)derivative*=factors[other];
-                                jac[axis]=add(jac[axis],mul(points[cell.id[k]],derivative));}
-                        }
-                        V residual=sub(p,mapped);double det=dot(jac[0],cross(jac[1],jac[2]));
-                        if(det<=1e-20)break;
-                        double delta[3]={dot(residual,cross(jac[1],jac[2]))/det,
-                                         dot(jac[0],cross(residual,jac[2]))/det,
-                                         dot(jac[0],cross(jac[1],residual))/det};
-                        for(int axis=0;axis<3;++axis)uvw[axis]+=delta[axis];
-                        if(norm(residual)<1e-10){converged=true;break;}
-                        if(std::max({std::abs(uvw[0]),std::abs(uvw[1]),std::abs(uvw[2])})>4)break;
-                    }
-                    if(!converged||std::max({std::abs(uvw[0]),std::abs(uvw[1]),std::abs(uvw[2])})>1+1e-8)continue;
-                    for(int k=0;k<8;++k)w[k]=(1+sign[k][0]*uvw[0])*(1+sign[k][1]*uvw[1])*(1+sign[k][2]*uvw[2])/8;
+    static bool contains(V p,V lo,V hi){
+        return !(p.x<lo.x-1e-9||p.y<lo.y-1e-9||p.z<lo.z-1e-9||
+                 p.x>hi.x+1e-9||p.y>hi.y+1e-9||p.z>hi.z+1e-9);
+    }
+
+    void index_cells(uint64_t bytes){
+        if(cells.size()<4*CellIndex::leaf_size)return;
+        const auto half_leaf=CellIndex::leaf_size/2;
+        const auto max_nodes=2*((cells.size()+half_leaf-1)/half_leaf)+1;
+        if(cells.size()>bytes/sizeof(size_t))return;
+        bytes-=cells.size()*sizeof(size_t);
+        if(max_nodes>bytes/sizeof(CellIndex::Node))return;
+        try{
+            CellIndex built;
+            built.order.resize(cells.size());
+            std::iota(built.order.begin(),built.order.end(),size_t(0));
+            built.nodes.reserve(max_nodes);
+            built.build(cells,0,cells.size());
+            if(!gx3de_field_cancelled())index=std::move(built);
+        }catch(const std::bad_alloc&){
+            // Linear lookup still works within the caller's workspace budget.
+        }
+    }
+
+    bool sample_cell(const Cell& cell,V p,V* velocity,double* scalar)const{
+        auto dot=[](V a,V b){return a.x*b.x+a.y*b.y+a.z*b.z;};
+        auto sub=[](V a,V b){return V{a.x-b.x,a.y-b.y,a.z-b.z};};
+        auto cross=[](V a,V b){return V{a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x};};
+        double w[8]{};const uint32_t vertices=cell.type==GX3DE_SCI_CELL_TETRA?4:8;
+        if(vertices==4){
+            V a=points[cell.id[0]],b=sub(points[cell.id[1]],a),
+              c=sub(points[cell.id[2]],a),d=sub(points[cell.id[3]],a),q=sub(p,a);
+            double det=dot(b,cross(c,d));if(std::abs(det)<1e-20)return false;
+            w[1]=dot(q,cross(c,d))/det;w[2]=dot(b,cross(q,d))/det;
+            w[3]=dot(b,cross(c,q))/det;w[0]=1-w[1]-w[2]-w[3];
+            if(*std::min_element(w,w+4)<-1e-8||*std::max_element(w,w+4)>1+1e-8)return false;
+        }else{
+            /* Standard VTK hexahedron ordering. Invert the trilinear
+             * map with bounded Newton steps; reject folded cells. */
+            static const int sign[8][3]={{-1,-1,-1},{1,-1,-1},{1,1,-1},{-1,1,-1},
+                                          {-1,-1,1},{1,-1,1},{1,1,1},{-1,1,1}};
+            double uvw[3]={0,0,0};bool converged=false;
+            for(int iteration=0;iteration<24;++iteration){
+                V mapped{0,0,0},jac[3]={{0,0,0},{0,0,0},{0,0,0}};
+                for(int k=0;k<8;++k){
+                    double factors[3]={1+sign[k][0]*uvw[0],1+sign[k][1]*uvw[1],1+sign[k][2]*uvw[2]};
+                    double weight=factors[0]*factors[1]*factors[2]/8;
+                    mapped=add(mapped,mul(points[cell.id[k]],weight));
+                    for(int axis=0;axis<3;++axis){double derivative=sign[k][axis]/8.;
+                        for(int other=0;other<3;++other)if(other!=axis)derivative*=factors[other];
+                        jac[axis]=add(jac[axis],mul(points[cell.id[k]],derivative));}
                 }
-                velocity={0,0,0};if(scalar)*scalar=0;
-                for(uint32_t k=0;k<vertices;++k){uint64_t id=cell.id[k];
-                    velocity.x+=w[k]*vectors[3*id];velocity.y+=w[k]*vectors[3*id+1];velocity.z+=w[k]*vectors[3*id+2];
-                    if(scalar)*scalar+=w[k]*scalars[id];}
-                return finite(velocity)&&(!scalar||std::isfinite(*scalar));
+                V residual=sub(p,mapped);double det=dot(jac[0],cross(jac[1],jac[2]));
+                if(det<=1e-20)break;
+                double delta[3]={dot(residual,cross(jac[1],jac[2]))/det,
+                                 dot(jac[0],cross(residual,jac[2]))/det,
+                                 dot(jac[0],cross(jac[1],residual))/det};
+                for(int axis=0;axis<3;++axis)uvw[axis]+=delta[axis];
+                if(norm(residual)<1e-10){converged=true;break;}
+                if(std::max({std::abs(uvw[0]),std::abs(uvw[1]),std::abs(uvw[2])})>4)break;
             }
-            return false;
+            if(!converged||std::max({std::abs(uvw[0]),std::abs(uvw[1]),std::abs(uvw[2])})>1+1e-8)return false;
+            for(int k=0;k<8;++k)w[k]=(1+sign[k][0]*uvw[0])*(1+sign[k][1]*uvw[1])*(1+sign[k][2]*uvw[2])/8;
+        }
+        if(velocity)*velocity={0,0,0};if(scalar)*scalar=0;
+        for(uint32_t k=0;k<vertices;++k){uint64_t id=cell.id[k];
+            if(velocity){
+                velocity->x+=w[k]*vectors[3*id];
+                velocity->y+=w[k]*vectors[3*id+1];
+                velocity->z+=w[k]*vectors[3*id+2];
+            }
+            if(scalar)*scalar+=w[k]*scalars[id];}
+        return true;
+    }
+
+    void sample_group(size_t node_id,V p,V* velocity,double* scalar,size_t& earliest)const{
+        const auto& node=index.nodes[node_id];
+        if(node.first_source>=earliest||!contains(p,node.lo,node.hi))return;
+        if(node.right){
+            const auto left=node_id+1,right=node.right;
+            if(index.nodes[left].first_source<=index.nodes[right].first_source){
+                sample_group(left,p,velocity,scalar,earliest);
+                sample_group(right,p,velocity,scalar,earliest);
+            }else{
+                sample_group(right,p,velocity,scalar,earliest);
+                sample_group(left,p,velocity,scalar,earliest);
+            }
+        }else for(size_t i=node.begin;i<node.begin+node.count;++i){
+            const auto source=index.order[i];
+            const auto& cell=cells[source];
+            if(source<earliest&&contains(p,cell.lo,cell.hi)&&sample_cell(cell,p,velocity,scalar))earliest=source;
+        }
+    }
+
+    bool sample(V p,V* velocity,double* scalar=nullptr)const{
+        if(unstructured){
+            size_t earliest=cells.size();
+            if(!index.nodes.empty())sample_group(0,p,velocity,scalar,earliest);
+            else for(size_t i=0;i<cells.size();++i){
+                const auto& cell=cells[i];
+                if(contains(p,cell.lo,cell.hi)&&sample_cell(cell,p,velocity,scalar)){earliest=i;break;}
+            }
+            return earliest!=cells.size()&&(!velocity||finite(*velocity))&&
+                (!scalar||std::isfinite(*scalar));
         }
         V q{p.x-info.origin.x,p.y-info.origin.y,p.z-info.origin.z};
         double xyz[3]={inv[0]*q.x+inv[1]*q.y+inv[2]*q.z,
@@ -101,26 +198,31 @@ struct Grid {
             lo[axis]=std::min(n[axis]-1,uint64_t(std::floor(clamped)));
             if(lo[axis]+1<n[axis])f[axis]=clamped-double(lo[axis]);
         }
-        velocity={0,0,0};if(scalar)*scalar=0;
+        if(velocity)*velocity={0,0,0};if(scalar)*scalar=0;
         for(uint64_t iz=0;iz<(n[2]>1?2u:1u);++iz)
         for(uint64_t iy=0;iy<(n[1]>1?2u:1u);++iy)
         for(uint64_t ix=0;ix<(n[0]>1?2u:1u);++ix){
             const uint64_t x=std::min(lo[0]+ix,n[0]-1),y=std::min(lo[1]+iy,n[1]-1),z=std::min(lo[2]+iz,n[2]-1);
             const uint64_t id=x+n[0]*(y+n[1]*z);
             const double w=(ix?f[0]:1-f[0])*(iy?f[1]:1-f[1])*(iz?f[2]:1-f[2]);
-            velocity.x+=w*vectors[3*id];velocity.y+=w*vectors[3*id+1];velocity.z+=w*vectors[3*id+2];
+            if(velocity){
+                velocity->x+=w*vectors[3*id];
+                velocity->y+=w*vectors[3*id+1];
+                velocity->z+=w*vectors[3*id+2];
+            }
             if(scalar)*scalar+=w*scalars[id];
         }
-        return finite(velocity)&&(!scalar||std::isfinite(*scalar));
+        return (!velocity||finite(*velocity))&&(!scalar||std::isfinite(*scalar));
     }
 };
-enum class Stop {boundary,low,limit,cancelled};
-Stop trace(const Grid& g,V seed,double signed_step,uint64_t max_steps,std::vector<V>& line){
+enum class Stop {boundary,low,limit,cancelled,capacity};
+Stop trace(const Grid& g,V seed,double signed_step,uint64_t max_steps,uint64_t remaining,
+           std::vector<V>& line){
     V p=seed;line.push_back(p);
     for(uint64_t step=0;step<max_steps;++step){
         if(gx3de_field_cancelled())return Stop::cancelled;
         auto velocity=[&](V at,V& direction)->Stop{
-            if(!g.sample(at,direction))return Stop::boundary;
+            if(!g.sample(at,&direction))return Stop::boundary;
             double m=norm(direction);if(m<g.minmag||!std::isfinite(m))return Stop::low;
             direction=mul(direction,1.0/m);return Stop::limit;
         };
@@ -129,7 +231,8 @@ Stop trace(const Grid& g,V seed,double signed_step,uint64_t max_steps,std::vecto
         s=velocity(add(p,mul(k2,signed_step*0.5)),k3);if(s!=Stop::limit)return s;
         s=velocity(add(p,mul(k3,signed_step)),k4);if(s!=Stop::limit)return s;
         V next=add(p,mul(add(add(k1,mul(k2,2)),add(mul(k3,2),k4)),signed_step/6));
-        V check{};if(!g.sample(next,check))return Stop::boundary;
+        V check{};if(!g.sample(next,&check))return Stop::boundary;
+        if(line.size()>=remaining)return Stop::capacity;
         line.push_back(next);p=next;
     }
     return Stop::limit;
@@ -146,11 +249,13 @@ gx3de_result read_path_grid(gx3de_object* field,uint64_t vector_index,int64_t sc
     grid.unstructured=si.kind==GX3DE_SCIENTIFIC_VTU||si.kind==GX3DE_SCIENTIFIC_UNSTRUCTURED_MEMORY;
     if(!grid.unstructured&&si.kind!=GX3DE_SCIENTIFIC_VTI&&si.kind!=GX3DE_SCIENTIFIC_IMAGE_MEMORY)
         return GX3DE_UNSUPPORTED;
-    if(si.point_count>2000000||si.cell_count>2000000)return GX3DE_RANGE;
+    auto available=max_grid_bytes;
+    const auto array_width=(scalar_index>=0?4:3)*sizeof(double);
+    if(!reserve_workspace(available,si.point_count,array_width))return GX3DE_RANGE;
     if(grid.unstructured){
         grid.count=si.point_count;
-        /* Point data, points, and a conservative cell descriptor budget. */
-        if(grid.count*(scalar_index>=0?56ull:48ull)+si.cell_count*128ull>max_grid_bytes)return GX3DE_RANGE;
+        if(!reserve_workspace(available,grid.count,sizeof(V))||
+           !reserve_workspace(available,si.cell_count,sizeof(Grid::Cell)))return GX3DE_RANGE;
         try{
             grid.points.resize(size_t(grid.count));grid.cells.reserve(size_t(si.cell_count));
             for(uint64_t i=0;i<grid.count;++i){if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
@@ -177,7 +282,7 @@ gx3de_result read_path_grid(gx3de_object* field,uint64_t vector_index,int64_t sc
         grid.info.struct_size=sizeof(grid.info);
         if(gx3de_scientific_grid_info_get(field,&grid.info)!=GX3DE_OK)return GX3DE_UNSUPPORTED;
         grid.count=1;for(int i=0;i<3;++i){const int64_t span=int64_t(grid.info.extent[2*i+1])-grid.info.extent[2*i]+1;
-            if(span<1||span>2000000||grid.count>2000000/uint64_t(span))return GX3DE_RANGE;
+            if(span<1||grid.count>si.point_count/uint64_t(span))return GX3DE_RANGE;
             grid.n[i]=uint64_t(span);grid.count*=grid.n[i];}
         if(grid.count!=si.point_count||!grid.inverse())return GX3DE_RANGE;
     }
@@ -187,7 +292,6 @@ gx3de_result read_path_grid(gx3de_object* field,uint64_t vector_index,int64_t sc
     if(scalar_index>=0){ai={};ai.struct_size=sizeof(ai);
         if(gx3de_scientific_array_info_get(field,uint64_t(scalar_index),&ai)!=GX3DE_OK||
            ai.association!=GX3DE_SCI_ASSOC_POINT||ai.components!=1||ai.tuple_count!=grid.count)return GX3DE_INVALID_ARGUMENT;}
-    if(!grid.unstructured&&grid.count*(scalar_index>=0?32ull:24ull)>max_grid_bytes)return GX3DE_RANGE;
     try{grid.vectors.resize(size_t(3*grid.count));if(scalar_index>=0)grid.scalars.resize(size_t(grid.count));
         if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
         uint64_t required=0;auto rc=gx3de_scientific_array_values(field,vector_index,0,grid.count,
@@ -196,6 +300,10 @@ gx3de_result read_path_grid(gx3de_object* field,uint64_t vector_index,int64_t sc
             grid.scalars.data(),grid.scalars.size(),&required);if(rc!=GX3DE_OK)return rc;}
         for(double v:grid.vectors)if(!std::isfinite(v))return GX3DE_INVALID_ARGUMENT;
         for(double v:grid.scalars)if(!std::isfinite(v))return GX3DE_INVALID_ARGUMENT;
+        if(grid.unstructured){
+            grid.index_cells(available);
+            if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
+        }
         return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -225,7 +333,7 @@ bool compatible(const Grid& a,const Grid& b){
 }
 bool sample_time(const Grid& a,const Grid& b,V p,double alpha,V& velocity,double* scalar){
     V va{},vb{};double sa=0,sb=0;
-    if(!a.sample(p,va,scalar?&sa:nullptr)||!b.sample(p,vb,scalar?&sb:nullptr))return false;
+    if(!a.sample(p,&va,scalar?&sa:nullptr)||!b.sample(p,&vb,scalar?&sb:nullptr))return false;
     velocity=add(mul(va,1-alpha),mul(vb,alpha));
     if(scalar)*scalar=sa*(1-alpha)+sb*alpha;
     return finite(velocity)&&(!scalar||std::isfinite(*scalar));
@@ -257,24 +365,24 @@ extern "C" GX3DE_API gx3de_result gx3de_field_lines_create(gx3de_scene* scene,co
     if(!spec->field||spec->seed_kind<GX3DE_FIELD_SEED_POINTS||spec->seed_kind>GX3DE_FIELD_SEED_PLANE||
        spec->direction<GX3DE_FIELD_FORWARD||spec->direction>GX3DE_FIELD_BOTH||
        !std::isfinite(spec->step_size)||spec->step_size<=0||!std::isfinite(spec->min_vector_magnitude)||spec->min_vector_magnitude<=0||
-       !std::isfinite(spec->tube_radius)||spec->tube_radius<0||spec->max_steps_per_direction<1||spec->max_steps_per_direction>100000||
-       spec->max_output_points<2||spec->max_output_points>1000000||
-       spec->max_memory_bytes<1024||spec->max_memory_bytes>512ull*1024*1024)return GX3DE_INVALID_ARGUMENT;
+       !std::isfinite(spec->tube_radius)||spec->tube_radius<0||!spec->max_steps_per_direction||
+       spec->max_output_points<2||spec->max_memory_bytes<1024)return GX3DE_INVALID_ARGUMENT;
     gx3de_scene* owner=nullptr;
     if(gx3de_object_scene_get(spec->field,&owner)!=GX3DE_OK)return GX3DE_INVALID_ARGUMENT;
     if(owner!=scene)return GX3DE_WRONG_OWNER;
     uint64_t seed_count=spec->seed_kind==GX3DE_FIELD_SEED_POINTS?spec->seed_count:
                         spec->seed_kind==GX3DE_FIELD_SEED_LINE?spec->seed_u_count:uint64_t(spec->seed_u_count)*spec->seed_v_count;
-    if(!seed_count||seed_count>10000||(spec->seed_kind==GX3DE_FIELD_SEED_POINTS&&!spec->seed_points)||
+    if(!seed_count||(spec->seed_kind==GX3DE_FIELD_SEED_POINTS&&!spec->seed_points)||
        (spec->seed_kind!=GX3DE_FIELD_SEED_POINTS&&(!finite(spec->seed_origin)||!finite(spec->seed_u)||
        (spec->seed_kind==GX3DE_FIELD_SEED_PLANE&&!finite(spec->seed_v)))))return GX3DE_INVALID_ARGUMENT;
     result.requested_seeds=seed_count;
     const bool has_scalar=spec->scalar_array>=0;
-    const uint64_t output_bytes=spec->max_output_points*128ull+seed_count*256ull;
-    if(output_bytes>=spec->max_memory_bytes)return GX3DE_RANGE;
+    auto grid_workspace=spec->max_memory_bytes;
+    if(!reserve_workspace(grid_workspace,spec->max_output_points,128)||
+       !reserve_workspace(grid_workspace,seed_count,256)||!grid_workspace)return GX3DE_RANGE;
     Grid grid;
     auto read_rc=read_path_grid(spec->field,spec->vector_array,spec->scalar_array,
-                                spec->max_memory_bytes-output_bytes,grid);
+                                grid_workspace,grid);
     if(read_rc!=GX3DE_OK)return read_rc;
     try{
         grid.minmag=spec->min_vector_magnitude;
@@ -287,10 +395,20 @@ extern "C" GX3DE_API gx3de_result gx3de_field_lines_create(gx3de_scene* scene,co
                        spec->seed_kind==GX3DE_FIELD_SEED_PLANE?mul(spec->seed_v,double(i/spec->seed_u_count)):V{0,0,0}));
             if(!finite(seed))return GX3DE_INVALID_ARGUMENT;
             std::vector<V> forward,backward,combined;
-            if(spec->direction!=GX3DE_FIELD_BACKWARD){auto stop=trace(grid,seed,spec->step_size,spec->max_steps_per_direction,forward);
-                if(stop==Stop::cancelled)return GX3DE_UNSUPPORTED;count_stop(result,stop);}
-            if(spec->direction!=GX3DE_FIELD_FORWARD){auto stop=trace(grid,seed,-spec->step_size,spec->max_steps_per_direction,backward);
-                if(stop==Stop::cancelled)return GX3DE_UNSUPPORTED;count_stop(result,stop);}
+            auto remaining=spec->max_output_points-points.size();
+            if(spec->direction!=GX3DE_FIELD_BACKWARD){
+                auto stop=trace(grid,seed,spec->step_size,spec->max_steps_per_direction,remaining,forward);
+                if(stop==Stop::cancelled)return GX3DE_UNSUPPORTED;
+                if(stop==Stop::capacity)return GX3DE_RANGE;
+                count_stop(result,stop);
+                remaining-=forward.size()-1;
+            }
+            if(spec->direction!=GX3DE_FIELD_FORWARD){
+                auto stop=trace(grid,seed,-spec->step_size,spec->max_steps_per_direction,remaining,backward);
+                if(stop==Stop::cancelled)return GX3DE_UNSUPPORTED;
+                if(stop==Stop::capacity)return GX3DE_RANGE;
+                count_stop(result,stop);
+            }
             if(!backward.empty()){
                 for(size_t k=backward.size();k>0;--k)combined.push_back(backward[k-1]);
                 if(!forward.empty())combined.pop_back();
@@ -300,7 +418,7 @@ extern "C" GX3DE_API gx3de_result gx3de_field_lines_create(gx3de_scene* scene,co
             if(combined.size()>spec->max_output_points-points.size())return GX3DE_RANGE;
             std::vector<uint64_t> line;line.reserve(combined.size());
             for(V p:combined){line.push_back(points.size());points.push_back(p);
-                if(has_scalar){V v{};double scalar=0;if(!grid.sample(p,v,&scalar))return GX3DE_DEGENERATE;scalar_values.push_back(scalar);}}
+                if(has_scalar){double scalar=0;if(!grid.sample(p,nullptr,&scalar))return GX3DE_DEGENERATE;scalar_values.push_back(scalar);}}
             ids.push_back(std::move(line));++result.created_lines;
         }
         result.output_points=points.size();*info=result;
@@ -330,10 +448,9 @@ extern "C" GX3DE_API gx3de_result gx3de_field_slice_create(gx3de_scene* scene,co
                                                                gx3de_object** out){
     if(!scene||!spec||!out||spec->struct_size<sizeof(*spec))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;
-    if(!spec->field||spec->u_count<2||spec->v_count<2||spec->u_count>1024||spec->v_count>1024||
-       uint64_t(spec->u_count)*spec->v_count>1000000||!finite(spec->origin)||!finite(spec->u_step)||!finite(spec->v_step)||
+    if(!spec->field||spec->u_count<2||spec->v_count<2||!finite(spec->origin)||!finite(spec->u_step)||!finite(spec->v_step)||
        norm(spec->u_step)<1e-15||norm(spec->v_step)<1e-15||
-       spec->max_memory_bytes<1024||spec->max_memory_bytes>512ull*1024*1024)return GX3DE_INVALID_ARGUMENT;
+       spec->max_memory_bytes<1024)return GX3DE_INVALID_ARGUMENT;
     gx3de_scene* owner=nullptr;
     if(gx3de_object_scene_get(spec->field,&owner)!=GX3DE_OK)return GX3DE_INVALID_ARGUMENT;
     if(owner!=scene)return GX3DE_WRONG_OWNER;
@@ -343,19 +460,29 @@ extern "C" GX3DE_API gx3de_result gx3de_field_slice_create(gx3de_scene* scene,co
     Grid grid;grid.info.struct_size=sizeof(grid.info);
     if(gx3de_scientific_grid_info_get(spec->field,&grid.info)!=GX3DE_OK)return GX3DE_UNSUPPORTED;
     grid.count=1;for(int i=0;i<3;++i){const int64_t span=int64_t(grid.info.extent[2*i+1])-grid.info.extent[2*i]+1;
-        if(span<1||span>2000000||grid.count>2000000/uint64_t(span))return GX3DE_RANGE;
+        if(span<1||grid.count>UINT64_MAX/uint64_t(span))return GX3DE_RANGE;
         grid.n[i]=uint64_t(span);grid.count*=grid.n[i];}
     if(grid.count!=si.point_count||!grid.inverse())return GX3DE_RANGE;
     gx3de_scientific_array_info ai{};ai.struct_size=sizeof(ai);
     if(gx3de_scientific_array_info_get(spec->field,spec->scalar_array,&ai)!=GX3DE_OK||
        ai.association!=GX3DE_SCI_ASSOC_POINT||ai.components!=1||ai.tuple_count!=grid.count)return GX3DE_INVALID_ARGUMENT;
-    uint64_t points_count=uint64_t(spec->u_count)*spec->v_count;
-    uint64_t cells_count=2ull*(spec->u_count-1)*(spec->v_count-1);
-    uint64_t memory=grid.count*32ull+points_count*(sizeof(V)+sizeof(double))+
-                    cells_count*(sizeof(gx3de_scientific_cell_input)+3*sizeof(uint64_t));
-    if(memory>spec->max_memory_bytes)return GX3DE_RANGE;
+    const uint64_t points_count=uint64_t(spec->u_count)*spec->v_count;
+    const uint64_t quads=uint64_t(spec->u_count-1)*(spec->v_count-1);
+    auto remaining=spec->max_memory_bytes;
+    auto reserve_bytes=[&](uint64_t count,size_t size){
+        if(count>SIZE_MAX/size||count>remaining/size)return false;
+        remaining-=count*size;
+        return true;
+    };
+    // A slice interpolates only the selected scalar array. Do not initialize
+    // a synthetic three-component field alongside the input data.
+    if(!reserve_bytes(grid.count,sizeof(double))||
+       !reserve_bytes(points_count,sizeof(V)+sizeof(double))||
+       !reserve_bytes(quads,2*(sizeof(gx3de_scientific_cell_input)+3*sizeof(uint64_t))))
+        return GX3DE_RANGE;
+    const uint64_t cells_count=2*quads;
     try{
-        grid.scalars.resize(size_t(grid.count));grid.vectors.resize(size_t(3*grid.count),0);
+        grid.scalars.resize(size_t(grid.count));
         uint64_t required=0;auto rc=gx3de_scientific_array_values(spec->field,spec->scalar_array,0,grid.count,
             grid.scalars.data(),grid.scalars.size(),&required);if(rc!=GX3DE_OK)return rc;
         for(double value:grid.scalars)if(!std::isfinite(value))return GX3DE_INVALID_ARGUMENT;
@@ -363,7 +490,7 @@ extern "C" GX3DE_API gx3de_result gx3de_field_slice_create(gx3de_scene* scene,co
         for(uint32_t v=0;v<spec->v_count;++v)for(uint32_t u=0;u<spec->u_count;++u){
             if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
             V p=add(spec->origin,add(mul(spec->u_step,double(u)),mul(spec->v_step,double(v))));
-            V unused{};double value=0;if(!grid.sample(p,unused,&value))return GX3DE_RANGE;
+            double value=0;if(!grid.sample(p,nullptr,&value))return GX3DE_RANGE;
             points.push_back(p);values.push_back(value);
         }
         std::vector<std::array<uint64_t,3>> ids;ids.reserve(size_t(cells_count));
@@ -395,18 +522,29 @@ extern "C" GX3DE_API gx3de_result gx3de_field_pathlines_create(gx3de_scene* scen
     const gx3de_field_pathline_spec* spec,gx3de_object** out,gx3de_field_pathline_info* info){
     if(!scene||!spec||!out||!info||spec->struct_size<sizeof(*spec)||info->struct_size<sizeof(*info))return GX3DE_INVALID_ARGUMENT;
     *out=nullptr;gx3de_field_pathline_info result{};result.struct_size=sizeof(result);
-    if(!spec->times||spec->frame_count<2||spec->frame_count>256||(!spec->frames&&!spec->loader)||
-       !spec->seed_points||!spec->seed_count||spec->seed_count>10000||
+    if(!spec->times||spec->frame_count<2||(!spec->frames&&!spec->loader)||
+       !spec->seed_points||!spec->seed_count||
        !std::isfinite(spec->time_step)||spec->time_step<=0||
        !std::isfinite(spec->min_vector_magnitude)||spec->min_vector_magnitude<=0||
        !std::isfinite(spec->tube_radius)||spec->tube_radius<0||
-       spec->max_steps_per_seed<1||spec->max_steps_per_seed>100000||
-       spec->max_output_points<2||spec->max_output_points>1000000||
-       spec->max_memory_bytes<1024||spec->max_memory_bytes>512ull*1024*1024)return GX3DE_INVALID_ARGUMENT;
-    for(uint64_t i=0;i<spec->frame_count;++i)if(!std::isfinite(spec->times[i])||
-        (i&&spec->times[i]<=spec->times[i-1]))return GX3DE_INVALID_ARGUMENT;
+       !spec->max_steps_per_seed||spec->max_output_points<2||
+       spec->max_memory_bytes<1024)return GX3DE_INVALID_ARGUMENT;
+    if(spec->frame_count>uint64_t(std::numeric_limits<ptrdiff_t>::max())/
+                          std::max(sizeof(double),sizeof(gx3de_object*)))return GX3DE_RANGE;
+    auto remaining=spec->max_memory_bytes;
+    if(!reserve_workspace(remaining,spec->max_output_points,128)||
+       !reserve_workspace(remaining,spec->seed_count,256)||!remaining)return GX3DE_RANGE;
+    // Each of the two resident frames can use half of the remaining workspace.
+    const uint64_t grid_workspace=remaining/2;
+    for(uint64_t i=0;i<spec->frame_count;++i){
+        if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
+        if(!std::isfinite(spec->times[i])||(i&&spec->times[i]<=spec->times[i-1]))return GX3DE_INVALID_ARGUMENT;
+    }
     result.requested_seeds=spec->seed_count;
-    for(uint64_t i=0;i<spec->seed_count;++i)if(!finite(spec->seed_points[i]))return GX3DE_INVALID_ARGUMENT;
+    for(uint64_t i=0;i<spec->seed_count;++i){
+        if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
+        if(!finite(spec->seed_points[i]))return GX3DE_INVALID_ARGUMENT;
+    }
     const bool scalar=spec->scalar_array>=0;
     struct Path {std::vector<V> points;std::vector<double> times,scalars;bool active=true;uint64_t steps=0;};
     try{
@@ -414,12 +552,15 @@ extern "C" GX3DE_API gx3de_result gx3de_field_pathlines_create(gx3de_scene* scen
         for(uint64_t i=0;i<spec->seed_count;++i){paths[i].points.push_back(spec->seed_points[i]);
             paths[i].times.push_back(spec->times[0]);}
         uint64_t output_count=spec->seed_count;
+        size_t active=paths.size();
         Grid left,right;gx3de_mat4 field_pose{};bool have_pose=false;
         auto load=[&](uint64_t index,Grid& grid)->gx3de_result{
             if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
             gx3de_object* temporary=nullptr;
             gx3de_object* field=spec->frames?const_cast<gx3de_object*>(spec->frames[index]):nullptr;
-            if(!field){auto rc=spec->loader(scene,index,spec->times[index],spec->loader_user,&temporary);
+            if(!field){
+                if(!spec->loader)return GX3DE_INVALID_ARGUMENT;
+                auto rc=spec->loader(scene,index,spec->times[index],spec->loader_user,&temporary);
                 ++result.loaded_frames;
                 if(rc!=GX3DE_OK){if(temporary)gx3de_object_destroy(temporary);return rc;}
                 if(!temporary)return GX3DE_DEGENERATE;
@@ -433,34 +574,30 @@ extern "C" GX3DE_API gx3de_result gx3de_field_pathlines_create(gx3de_scene* scen
             if(rc==GX3DE_OK){if(!have_pose){field_pose=pose;have_pose=true;}
                 else for(int k=0;k<16;++k)if(std::abs(field_pose.m[k]-pose.m[k])>1e-12){rc=GX3DE_UNSUPPORTED;break;}}
             if(rc==GX3DE_OK)rc=read_path_grid(field,spec->vector_array,spec->scalar_array,
-                spec->max_memory_bytes/2,grid);
+                grid_workspace,grid);
             if(temporary)gx3de_object_destroy(temporary);
             return rc;
         };
         auto rc=load(0,left);if(rc!=GX3DE_OK)return rc;
-        const uint64_t output_bytes=spec->max_output_points*128ull+spec->seed_count*256ull;
-        const uint64_t grid_bytes=left.count*(scalar?32u:24u)+
-            left.points.size()*sizeof(V)+left.cells.size()*sizeof(Grid::Cell);
-        if(grid_bytes>spec->max_memory_bytes/2||output_bytes>spec->max_memory_bytes-2*grid_bytes)return GX3DE_RANGE;
         for(uint64_t frame=0;frame+1<spec->frame_count;++frame){
             if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
             rc=load(frame+1,right);if(rc!=GX3DE_OK)return rc;
             if(!compatible(left,right))return GX3DE_UNSUPPORTED;
             if(frame==0&&scalar)for(auto& path:paths){V velocity{};double value=0;
                 if(!sample_time(left,right,path.points.front(),0,velocity,&value)){
-                    path.active=false;++result.boundary_stops;path.scalars.push_back(0);
+                    path.active=false;--active;++result.boundary_stops;path.scalars.push_back(0);
                 }else path.scalars.push_back(value);}
             const double t0=spec->times[frame],t1=spec->times[frame+1],duration=t1-t0;
             const double desired=std::ceil(duration/spec->time_step);
-            if(!std::isfinite(desired)||desired>1000000)return GX3DE_RANGE;
+            if(!std::isfinite(desired)||desired>=std::ldexp(1.0,64))return GX3DE_RANGE;
             const uint64_t subdivisions=std::max<uint64_t>(1,uint64_t(desired));
             const double dt=duration/double(subdivisions);
-            for(uint64_t step=0;step<subdivisions;++step){
+            for(uint64_t step=0;step<subdivisions&&active;++step){
                 if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
                 const double a=double(step)/subdivisions,mid=double(step+.5)/subdivisions,b=double(step+1)/subdivisions;
                 for(auto& path:paths){if(!path.active)continue;
                     if(gx3de_field_cancelled())return GX3DE_UNSUPPORTED;
-                    if(path.steps>=spec->max_steps_per_seed){++result.step_limit_stops;path.active=false;continue;}
+                    if(path.steps>=spec->max_steps_per_seed){++result.step_limit_stops;path.active=false;--active;continue;}
                     V p=path.points.back(),k1{},k2{},k3{},k4{};
                     auto slope=[&](V at,double alpha,V& k)->Stop{
                         if(!sample_time(left,right,at,alpha,k,nullptr))return Stop::boundary;
@@ -474,7 +611,7 @@ extern "C" GX3DE_API gx3de_result gx3de_field_pathlines_create(gx3de_scene* scen
                     if(stop==Stop::limit){next=add(p,mul(add(add(k1,mul(k2,2)),add(mul(k3,2),k4)),dt/6));
                         V v{};if(!sample_time(left,right,next,b,v,scalar?&sampled_scalar:nullptr))stop=Stop::boundary;}
                     if(stop!=Stop::limit){if(stop==Stop::boundary)++result.boundary_stops;
-                        else ++result.low_magnitude_stops;path.active=false;continue;}
+                        else ++result.low_magnitude_stops;path.active=false;--active;continue;}
                     if(output_count>=spec->max_output_points)return GX3DE_RANGE;
                     path.points.push_back(next);path.times.push_back(t0+dt*(step+1));
                     if(scalar)path.scalars.push_back(sampled_scalar);

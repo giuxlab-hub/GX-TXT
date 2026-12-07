@@ -104,7 +104,7 @@ proc ::GX::_datasetTransformResponsiveRun {session manifestOrPlan options planOn
     set session [file normalize $session];set ::GX::currentSession $session;loadDatasetRegistry $session
     set own [expr {![dict exists $manifestOrPlan plan_id]}]
     if {$own} {set operation [dict get $manifestOrPlan operation]} else {set operation [dict get [_datasetTransformRequire [dict get $manifestOrPlan plan_id]] manifest operation]}
-    if {$operation eq "split_family"} {error "Responsive execution currently supports one output Dataset; use the atomic split-family API for a bundle"}
+    if {$operation in {split_family split_intervals}} {error "Responsive execution currently supports one output Dataset; use the atomic split API for a bundle"}
     set job "transform-execution#[pid]-[incr serial]"
     set executions($job) [dict create options $options lifetime [interactiveDocumentSessionToken] cancelled 0 native_run "" timer "" fault {}]
     set plan "";set transferred 0

@@ -1,0 +1,1709 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.native_3d/include/gx3d.h",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "scope": "Raw exported native ABI ownership; safe typed logical APIs remain separately assessed.",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_cache_open",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_cache_open returns or accepts process-local gx3d_context, gx3d_model pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:314 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_cache_open",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 314,
+        "end_line": 357,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 100,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_cache_open(gx3d_context *context, const char *cache_manifest_utf8, gx3d_model **out_model);"
+        }
+      ],
+      "body_sha256": "8c10abe10012f104cf59b811dd5c25446a0cc0f96c149d2171f6e356292e57ac",
+      "body_line": 315,
+      "definition": "extern \"C\" gx3d_result gx3d_cache_open(gx3d_context* context, const char* cache_manifest_utf8,\n                                         gx3d_model** out_model)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context",
+        "gx3d_model"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "model->state"
+        ],
+        "called_symbols": [
+          "absolute",
+          "contents",
+          "failure",
+          "file_size",
+          "find",
+          "input",
+          "is_regular_file",
+          "parent_path",
+          "stoul",
+          "string",
+          "substr",
+          "to_string",
+          "u8path",
+          "what"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_context_create",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_context_create returns or accepts process-local gx3d_context pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:251 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_context_create",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 251,
+        "end_line": 260,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 88,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_context_create(gx3d_context **out_context);"
+        }
+      ],
+      "body_sha256": "1980d42056cb202bfdf8af2dbd5369dd454d8d5febc540c7a4ac6ebc2541d054",
+      "body_line": 251,
+      "definition": "extern \"C\" gx3d_result gx3d_context_create(gx3d_context** out_context)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "context->worker"
+        ],
+        "called_symbols": [
+          "worker_near_library"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_context_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_context_destroy accepts process-local gx3d_context pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:261 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_context_destroy",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 261,
+        "end_line": 261,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 89,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API void gx3d_context_destroy(gx3d_context *context);"
+        }
+      ],
+      "body_sha256": "4ff622113192254b58db0caf941a1f4850b83416f3eb9bac7c09f0335b0f0888",
+      "body_line": 261,
+      "definition": "extern \"C\" void gx3d_context_destroy(gx3d_context* context)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_import_start",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_import_start returns or accepts process-local gx3d_context, gx3d_job pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:264 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_import_start",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 264,
+        "end_line": 287,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 93,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_import_start(gx3d_context *context, const char *source_utf8,\n    const char *cache_root_utf8, const gx3d_import_options *options, gx3d_job **out_job);"
+        }
+      ],
+      "body_sha256": "184ad95b69f4e5d8178ef2286d94db8577cffa56ac57fb46147b0bdbcd3c8fa9",
+      "body_line": 265,
+      "definition": "extern \"C\" gx3d_result gx3d_import_start(gx3d_context* context, const char* source_utf8,\n    const char* cache_root_utf8, const gx3d_import_options* options, gx3d_job** out_job)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context",
+        "gx3d_job"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3d_import_options",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 45,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "context->worker",
+          "job->cache_root",
+          "job->reader",
+          "job->source",
+          "job->worker",
+          "options->flags",
+          "options->generate_lod_mask",
+          "options->interactive_triangle_budget",
+          "options->memory_budget_bytes",
+          "options->step_angular_deflection_rad",
+          "options->step_linear_deflection",
+          "options->struct_size"
+        ],
+        "called_symbols": [
+          "absolute",
+          "failure",
+          "is_regular_file",
+          "thread",
+          "u8path",
+          "what"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_job_cancel",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_job_cancel accepts process-local gx3d_job pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:289 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_job_cancel",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 289,
+        "end_line": 298,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 95,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_job_cancel(gx3d_job *job);"
+        }
+      ],
+      "body_sha256": "52342482cac1e9cfd49f90c84de4074e0e2f95fdcecfc9679c4fb8d37e5c9ce5",
+      "body_line": 289,
+      "definition": "extern \"C\" gx3d_result gx3d_job_cancel(gx3d_job* job)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_job"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "job->cancelled",
+          "job->process"
+        ],
+        "called_symbols": [
+          "TerminateProcess",
+          "kill",
+          "load"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_job_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_job_destroy accepts process-local gx3d_job pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:307 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_job_destroy",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 307,
+        "end_line": 312,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 98,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API void gx3d_job_destroy(gx3d_job *job);"
+        }
+      ],
+      "body_sha256": "ab88d8c11f6830ff3f184815ec94364f0589d007652d1a16a8d1d33c2784d1c4",
+      "body_line": 307,
+      "definition": "extern \"C\" void gx3d_job_destroy(gx3d_job* job)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_job"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "job->done",
+          "job->reader"
+        ],
+        "called_symbols": [
+          "gx3d_job_cancel",
+          "join",
+          "joinable"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_job_get_model",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_job_get_model returns or accepts process-local gx3d_job, gx3d_model pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:359 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_job_get_model",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 359,
+        "end_line": 367,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 97,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_job_get_model(gx3d_job *job, gx3d_model **out_model);"
+        }
+      ],
+      "body_sha256": "82927c85f5a2b5d842cf903bedd9de2df80e95e6afd8046c321a6fbc307d515a",
+      "body_line": 359,
+      "definition": "extern \"C\" gx3d_result gx3d_job_get_model(gx3d_job* job, gx3d_model** out_model)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_job",
+        "gx3d_model"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "job->cache_root",
+          "job->cancelled",
+          "job->done",
+          "job->key",
+          "job->succeeded"
+        ],
+        "called_symbols": [
+          "c_str",
+          "empty",
+          "gx3d_cache_open",
+          "u8string"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_job_poll",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_job_poll accepts process-local gx3d_job pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:299 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_job_poll",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 299,
+        "end_line": 306,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 96,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_job_poll(gx3d_job *job, gx3d_event *event_out);"
+        }
+      ],
+      "body_sha256": "c8b30f045c7f320308dd7541b5e53ad0d0a9185d41455a15db65bdd7a14eb588",
+      "body_line": 299,
+      "definition": "extern \"C\" gx3d_result gx3d_job_poll(gx3d_job* job, gx3d_event* event_out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_job"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3d_event",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 55,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "event_out->struct_size",
+          "job->events",
+          "job->mutex"
+        ],
+        "called_symbols": [
+          "empty",
+          "front",
+          "guard",
+          "pop"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_last_error_utf8",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_last_error_utf8 returns or accepts process-local gx3d_context pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:262 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_last_error_utf8",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 262,
+        "end_line": 262,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 90,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API const char *gx3d_last_error_utf8(gx3d_context *context);"
+        }
+      ],
+      "body_sha256": "c2fe786113b971cf41650e2bd9a7d22ceb4af3e596d3df089aec16426e4223d6",
+      "body_line": 262,
+      "definition": "extern \"C\" const char* gx3d_last_error_utf8(gx3d_context* context)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "context->error"
+        ],
+        "called_symbols": [
+          "c_str"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_model_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_model_destroy accepts process-local gx3d_model pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:369 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_model_destroy",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 369,
+        "end_line": 369,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 101,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API void gx3d_model_destroy(gx3d_model *model);"
+        }
+      ],
+      "body_sha256": "c07f69017b57b477acc571a36fb330abba3c968f1c4b5ac88f05c1f73108b75a",
+      "body_line": 369,
+      "definition": "extern \"C\" void gx3d_model_destroy(gx3d_model* model)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_model"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_model_get_lod",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_model_get_lod accepts process-local gx3d_model pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:375 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_model_get_lod",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 375,
+        "end_line": 379,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 103,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_model_get_lod(gx3d_model *model, gx3d_lod *lod_out);"
+        }
+      ],
+      "body_sha256": "ef9c7b033667f76eb37d0013381ecc2f749a3af50b4933e4573efeacb21869c8",
+      "body_line": 375,
+      "definition": "extern \"C\" gx3d_result gx3d_model_get_lod(gx3d_model* model, gx3d_lod* lod_out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_model"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "model->state"
+        ],
+        "called_symbols": [
+          "load"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_model_set_lod",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_model_set_lod accepts process-local gx3d_model pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:370 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_model_set_lod",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 370,
+        "end_line": 374,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 102,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_model_set_lod(gx3d_model *model, gx3d_lod lod);"
+        }
+      ],
+      "body_sha256": "c1cd698028ebb406dec13745cfa4107fac316bfe02570fa6613f776362ded053",
+      "body_line": 370,
+      "definition": "extern \"C\" gx3d_result gx3d_model_set_lod(gx3d_model* model, gx3d_lod lod)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_model"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "model->state"
+        ],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_create",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_create returns or accepts process-local gx3d_context, gx3d_model, gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:393 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_create",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 393,
+        "end_line": 411,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 105,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_create(gx3d_context *context, gx3d_model *model, gx3d_view **out_view);"
+        }
+      ],
+      "body_sha256": "61b033f37f131375079c3438587aadbb3691e845479c57f5019b5e7374aa93b1",
+      "body_line": 393,
+      "definition": "extern \"C\" gx3d_result gx3d_view_create(gx3d_context* context, gx3d_model* model, gx3d_view** out_view)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_context",
+        "gx3d_model",
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "model->state",
+          "view->actor",
+          "view->interactor",
+          "view->mapper",
+          "view->model",
+          "view->renderer",
+          "view->style",
+          "view->window"
+        ],
+        "called_symbols": [
+          "AddActor",
+          "AddRenderer",
+          "SetBackground",
+          "SetInteractorStyle",
+          "SetMapper",
+          "SetRenderWindow",
+          "SetSize",
+          "SetWindowName",
+          "failure",
+          "what"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_destroy accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:412 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_destroy",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 412,
+        "end_line": 412,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 106,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API void gx3d_view_destroy(gx3d_view *view);"
+        }
+      ],
+      "body_sha256": "0235aa20c3b2706f30c036a27b9a9cd2f76777a48ae0ef91736635ae2757ff37",
+      "body_line": 412,
+      "definition": "extern \"C\" void gx3d_view_destroy(gx3d_view* view)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [],
+        "called_symbols": []
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_fit",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_fit accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:462 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_fit",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 462,
+        "end_line": 467,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 111,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_fit(gx3d_view *view);"
+        }
+      ],
+      "body_sha256": "6ecbadc4356a7368a03cb9afd5415c9340f76858f0029713fac01d54a9e6dcdd",
+      "body_line": 462,
+      "definition": "extern \"C\" gx3d_result gx3d_view_fit(gx3d_view* view)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "view->renderer",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "Render",
+          "ResetCamera"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_focus",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_focus accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:424 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_focus",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 424,
+        "end_line": 432,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 108,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_focus(gx3d_view *view);"
+        }
+      ],
+      "body_sha256": "edbcf50cbfb1cb2b93c7e32d5b7d9b504ab34270a355ab7c07a075cc78f530d8",
+      "body_line": 424,
+      "definition": "extern \"C\" gx3d_result gx3d_view_focus(gx3d_view* view)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "view->interactor",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "ProcessEvents",
+          "Render",
+          "refresh_view_geometry"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_get_camera",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_get_camera accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:451 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_get_camera",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 451,
+        "end_line": 461,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 110,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_get_camera(gx3d_view *view, gx3d_camera *camera_out);"
+        }
+      ],
+      "body_sha256": "0fd478dc7d5f2fab3c022cbe0d0e87186865bbe405f897320b258498b51a1e96",
+      "body_line": 451,
+      "definition": "extern \"C\" gx3d_result gx3d_view_get_camera(gx3d_view* view, gx3d_camera* camera_out)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3d_camera",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 73,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "active->GetFocalPoint",
+          "active->GetParallelProjection",
+          "active->GetParallelScale",
+          "active->GetPosition",
+          "active->GetViewAngle",
+          "active->GetViewUp",
+          "camera_out->parallel_scale",
+          "camera_out->position",
+          "camera_out->projection",
+          "camera_out->target",
+          "camera_out->up",
+          "camera_out->view_angle_deg",
+          "view->renderer"
+        ],
+        "called_symbols": [
+          "GetActiveCamera",
+          "GetFocalPoint",
+          "GetParallelProjection",
+          "GetParallelScale",
+          "GetPosition",
+          "GetViewAngle",
+          "GetViewUp"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_pick",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_pick accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:505 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_pick",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 505,
+        "end_line": 514,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 115,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_pick(gx3d_view *view, int x_px, int y_px, gx3d_pick_result *out_pick);"
+        }
+      ],
+      "body_sha256": "0cbaec12a951ffbc0b52b4b5a6cd891c02ec2362bfb0174fb7c06d9d49d56807",
+      "body_line": 505,
+      "definition": "extern \"C\" gx3d_result gx3d_view_pick(gx3d_view* view, int x_px, int y_px, gx3d_pick_result* out_pick)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3d_pick_result",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 79,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "out_pick->cell_id",
+          "out_pick->hit",
+          "out_pick->object_id",
+          "out_pick->point_id",
+          "out_pick->struct_size",
+          "out_pick->world",
+          "view->picker",
+          "view->renderer"
+        ],
+        "called_symbols": [
+          "GetCellId",
+          "GetPickPosition",
+          "GetPointId",
+          "Pick",
+          "copy"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_set_background",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_set_background accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:498 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_set_background",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 498,
+        "end_line": 504,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 114,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_set_background(gx3d_view *view, float r, float g, float b);"
+        }
+      ],
+      "body_sha256": "9cb83ae930fc89d2ce4ba335b8b0739b8e075e4a5a149d72b3e0594bc8e63110",
+      "body_line": 498,
+      "definition": "extern \"C\" gx3d_result gx3d_view_set_background(gx3d_view* view, float r, float g, float b)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "view->renderer",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "Render",
+          "SetBackground",
+          "isfinite"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_set_camera",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_set_camera accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:434 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_set_camera",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 434,
+        "end_line": 450,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 109,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_set_camera(gx3d_view *view, const gx3d_camera *camera);"
+        }
+      ],
+      "body_sha256": "d784632187b9d7f13b445e020f75027ab79b764b0df2c2c2ff4e8df54ac4d0dc",
+      "body_line": 434,
+      "definition": "extern \"C\" gx3d_result gx3d_view_set_camera(gx3d_view* view, const gx3d_camera* camera)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [
+        {
+          "type": "gx3d_camera",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 73,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076"
+        }
+      ],
+      "implementation_facts": {
+        "member_accesses": [
+          "active->SetFocalPoint",
+          "active->SetParallelProjection",
+          "active->SetParallelScale",
+          "active->SetPosition",
+          "active->SetViewAngle",
+          "active->SetViewUp",
+          "camera->parallel_scale",
+          "camera->position",
+          "camera->projection",
+          "camera->target",
+          "camera->up",
+          "camera->view_angle_deg",
+          "view->renderer",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "GetActiveCamera",
+          "Render",
+          "ResetCameraClippingRange",
+          "SetFocalPoint",
+          "SetParallelProjection",
+          "SetParallelScale",
+          "SetPosition",
+          "SetViewAngle",
+          "SetViewUp",
+          "isfinite"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_set_display_mode",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_set_display_mode accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:489 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_set_display_mode",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 489,
+        "end_line": 497,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 113,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_set_display_mode(gx3d_view *view, gx3d_display_mode mode);"
+        }
+      ],
+      "body_sha256": "0384b4bbfef57a0a49754b0118f1e32ce7fb1e46720caa6f4352f9a6d2a4a48d",
+      "body_line": 489,
+      "definition": "extern \"C\" gx3d_result gx3d_view_set_display_mode(gx3d_view* view, gx3d_display_mode mode)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "property->SetEdgeVisibility",
+          "property->SetRepresentationToSurface",
+          "property->SetRepresentationToWireframe",
+          "view->actor",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "GetProperty",
+          "Render",
+          "SetEdgeVisibility",
+          "SetRepresentationToSurface",
+          "SetRepresentationToWireframe"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_set_preset",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_set_preset accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:468 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_set_preset",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 468,
+        "end_line": 488,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 112,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_set_preset(gx3d_view *view, const char *preset_utf8);"
+        }
+      ],
+      "body_sha256": "b6e742f43c0959e0ef49b57ba4c5899b3cdbca9bda5ff59ced8966d0059a1a3b",
+      "body_line": 468,
+      "definition": "extern \"C\" gx3d_result gx3d_view_set_preset(gx3d_view* view, const char* preset_utf8)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "camera->GetDistance",
+          "camera->GetFocalPoint",
+          "camera->SetPosition",
+          "camera->SetViewUp",
+          "view->renderer",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "GetActiveCamera",
+          "GetDistance",
+          "GetFocalPoint",
+          "Render",
+          "ResetCameraClippingRange",
+          "SetPosition",
+          "SetViewUp",
+          "max",
+          "name"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_view_show",
+      "decision": "HOST_ONLY",
+      "reason": "gx3d_view_show accepts process-local gx3d_view pointer ownership in its declared C ABI. The exact implementation at plugins/modules/viewer.native_3d/native/src/gx3d.cpp:413 operates within that native object/allocation lifetime. Script Bridge values cannot identify, retain or validate these pointees; forwarding an integer address would bypass the native owner and permit stale or foreign objects. This raw entry point remains with the native allocating/calling host; any logical script operation must marshal typed values through its established owner rather than transport these pointers.",
+      "owner_symbol": "gx3d_view_show",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 413,
+        "end_line": 423,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+      },
+      "declarations": [
+        {
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 107,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "signature": "GX3D_API gx3d_result gx3d_view_show(gx3d_view *view);"
+        }
+      ],
+      "body_sha256": "c7262a0a284bc82589c91019d0d7f80908a150d666dfcae2ddd290b6c940340d",
+      "body_line": 413,
+      "definition": "extern \"C\" gx3d_result gx3d_view_show(gx3d_view* view)",
+      "native_constraint": "PROCESS_LOCAL_OPAQUE_NATIVE_OWNER",
+      "opaque_native_types": [
+        "gx3d_view"
+      ],
+      "owner_type_dependency_evidence": [],
+      "implementation_facts": {
+        "member_accesses": [
+          "view->interactor",
+          "view->renderer",
+          "view->shown",
+          "view->window"
+        ],
+        "called_symbols": [
+          "Initialize",
+          "Render",
+          "ResetCamera",
+          "refresh_view_geometry"
+        ]
+      },
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_ABI_SYMBOL_ONLY",
+      "logical_operation_suitability": "NOT_DECIDED_BY_RAW_ABI_EXCLUSION",
+      "identity_authority": "SOURCE_DECLARED_FAMILY",
+      "public_identity_evidence": {
+        "state": "SOURCE_DECLARED_FAMILY",
+        "provider": "viewer.native_3d",
+        "provider_version": "0.9.9",
+        "native_library_version": "0.8.0; separate implementation/library string, not module version",
+        "evidence": [
+          {
+            "source_path": "plugins/modules/viewer.native_3d/module.ini",
+            "line": 67,
+            "source_sha256": "1ccbdef1e2b23c85cb0aa4c2998c1d6530ececb7494cc1d75578b03dcddc5f01"
+          },
+          {
+            "source_path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+            "line": 249,
+            "source_sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125"
+          }
+        ]
+      }
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_abi_version",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The exact native zero-argument ABI getter returns uint32 by value; the existing module-owned binding calls only the fixed installed legacy library and copies the integer, without a context/widget/scene or native allocation.",
+      "owner_symbol": "gx3d_abi_version",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 249,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125",
+        "owner_symbol": "gx3d_abi_version",
+        "body_sha256": "839915f6ef15ca115ef6eb1574ba0038c46ba405954d571b4eff9555b7b4a0d7"
+      },
+      "body_sha256": "839915f6ef15ca115ef6eb1574ba0038c46ba405954d571b4eff9555b7b4a0d7",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.native_3d",
+        "operation": "gx3d_abi_version",
+        "evidence": [
+          {
+            "commit": "6f96707b13f6cf978dc1fae392f1e1375310b0e4",
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "commit": "6f96707b13f6cf978dc1fae392f1e1375310b0e4",
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "    if operation in ('gx3d_abi_version', 'gx3d_version_utf8'):"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/script_bindings/native_metadata.py",
+            "line": 97,
+            "sha256": "106efc82454f231c30ff721d6d81864839bf3febd90bb39ae517a47175da1933",
+            "match": "def legacy_metadata("
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 86,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "match": "GX3D_API uint32_t gx3d_abi_version(void);"
+        }
+      ]
+    },
+    {
+      "api_id": "NATIVE_3D_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.native_3d",
+      "operation": "gx3d_version_utf8",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "The exact native zero-argument library-version getter returns immutable static text0.8.0. The existing module-owned binding copies/decode UTF-8 while the cached fixed library remains loaded; no caller free or pointer lifetime is exposed. This library version is explicitly distinct from the module/GUI version.",
+      "owner_symbol": "gx3d_version_utf8",
+      "source": {
+        "path": "plugins/modules/viewer.native_3d/native/src/gx3d.cpp",
+        "line": 250,
+        "sha256": "6b1c0444eee0367677d73a1767e3a2f3cc1f7846ce2d0d248c7eb10d1016d125",
+        "owner_symbol": "gx3d_version_utf8",
+        "body_sha256": "4f54926ba33be6d2be77c0ea885963f1c569a3927e5a0d9e92f577b0ac604eba"
+      },
+      "body_sha256": "4f54926ba33be6d2be77c0ea885963f1c569a3927e5a0d9e92f577b0ac604eba",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_3D_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.native_3d",
+        "operation": "gx3d_version_utf8",
+        "evidence": [
+          {
+            "commit": "6f96707b13f6cf978dc1fae392f1e1375310b0e4",
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "commit": "6f96707b13f6cf978dc1fae392f1e1375310b0e4",
+            "path": "plugins/modules/viewer.native_3d/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "835e90ab382e50ca7edbd7fa49cc802711beb9d1807a1e005682010768228c07",
+            "match": "    if operation in ('gx3d_abi_version', 'gx3d_version_utf8'):"
+          },
+          {
+            "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+            "path": "core/script_bindings/native_metadata.py",
+            "line": 97,
+            "sha256": "106efc82454f231c30ff721d6d81864839bf3febd90bb39ae517a47175da1933",
+            "match": "def legacy_metadata("
+          }
+        ],
+        "runtime_verification": "RETAINED_ACTUAL_AUTHOR_RECEIPTS_SCOPE_CHECKED_NO_NEW_MAIN_INSTALLED_PASS",
+        "receipt": "api_policy/native/native3d_remaining21/HISTORICAL_RUNTIME_EVIDENCE.json"
+      },
+      "independent_acceptance": false,
+      "declarations": [
+        {
+          "commit": "871597876b313173b2436dee3b2dcde2fdea56a9",
+          "path": "plugins/modules/viewer.native_3d/include/gx3d.h",
+          "line": 87,
+          "sha256": "5566f667b7651fa5c05bd33007ccb1b39157b3b7f342253f6aad7c8d096d3076",
+          "match": "GX3D_API const char *gx3d_version_utf8(void);"
+        }
+      ]
+    }
+  ]
+}

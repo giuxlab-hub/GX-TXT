@@ -2,6 +2,18 @@ function pd_preview_export(fig,ax,P,groups,point_order,cfg,graph,out,labels,lw,m
 % Read-only projection of the SAME prepared graph after its normal presentation.
 % Never prints/replaces the static graph, publishes data or creates a Document.
   mkdir(out);limits=[];scales={};directions={};units={};
+  % The same prepared owner may project display metadata without converting
+  % geometry. Its full preview's coordinate and mesh guards remain below.
+  if(strcmp(getenv('GXTXT_PLOT_PREVIEW_METADATA_ONLY'),'1'))
+    if(nargin<13),error('Native3D preview: prepared metadata is unavailable');endif
+    meta=struct('metadata_only',true,'legend',{labels}, ...
+                'prepared_presentation',prepared_presentation(fig,ax,prepared));
+    meta.family_keys={};
+    if(isfield(P,'groups')&&!isempty(P.groups)),meta.family_keys={P.groups.key};endif
+    f=fopen(fullfile(out,'presentation.json'),'w');
+    unwind_protect;fputs(f,jsonencode(meta));unwind_protect_cleanup;fclose(f);end_unwind_protect
+    return;
+  endif
   dar=get(ax,'dataaspectratio');
   for name={'x','y','z'}
     a=name{1};limits=[limits;get(ax,[a 'lim'])];scales{end+1}=get(ax,[a 'scale']);
@@ -43,9 +55,7 @@ function pd_preview_export(fig,ax,P,groups,point_order,cfg,graph,out,labels,lw,m
     if(total_points>200000||rows(polys)>400000),error('Native3D preview: prepared geometry exceeds bounded display budget; static graph preserved');endif
     rgb=[];
     if(!isempty(scalar))
-      span=diff(meta.clim);if(span<=0),error('Native3D preview: invalid color limits');endif
-      idx=max(1,min(rows(meta.colormap),1+floor((scalar-meta.clim(1))/span*rows(meta.colormap))));
-      rgb=meta.colormap(idx,:);
+      rgb=gxtxt_plot_scalar_rgb(scalar,meta.colormap,meta.clim);
     endif
     path=sprintf('scene_%04d.vtp',i);
     cell_rgb=[];color_array='display_rgb';
@@ -112,4 +122,8 @@ function result=prepared_presentation(fig,ax,prepared)
   if(isprop(h,'box')&&strcmp(get(h,'box'),'on')),border=true;if(isprop(h,'edgecolor')),border_color=get(h,'edgecolor');endif;endif
   result.legend=struct('visible',true,'position_explicit',prepared.legend_position_explicit, ...
     'box',box,'entries',{entries},'background',background,'background_rgb',edge,'border',border,'border_rgb',border_color);
+  for name={'placement','layout','columns'}
+    key=['gxtxt_plot_legend_effective_' name{1}];
+    if(isappdata(h,key)),result.legend.(['effective_' name{1}])=getappdata(h,key);endif
+  endfor
 endfunction

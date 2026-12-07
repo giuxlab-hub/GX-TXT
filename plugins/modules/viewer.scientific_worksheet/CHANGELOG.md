@@ -1,3 +1,28 @@
+## 2.1.12
+
+- Keep the Bind Dataset option controls above their layout frame so they receive pointer input.
+
+## 2.1.11
+
+- Keep the Advanced mapping field fully visible at the minimum Bind Dataset dialog size.
+
+## 2.1.10
+
+- Reserve space for Bind Dataset's action and place the scrollbar beside the variable list.
+
+## 2.1.9
+
+- Check Dataset compatibility on selection and preview the available rows in short tables.
+- Normalize supported litre and mass concentration units through the Unit Registry. Preserve Dataset lineage through formula aliases, unit conversion and publication.
+
+## DEV112 P012 — Publish a selected Worksheet table
+
+Publish a rectangle directly from Data or the grid context menu, with optional headings, editable variable names, typed values, units and traceable source rows. Publish Plot opens the native Chart workflow.
+
+## DEV112 P012 — Worksheet draft recovery
+
+Recover unsaved History restores the selected draft's cells, sheets, Workbook identity and Undo/Redo timeline. Cancelling recovery returns to the Viewer tile. Registered Workspaces retain their separate recovery path.
+
 ## 2.1.1 — 2026-10-17
 
 Declare distinct native-resolution scientific catalog artwork, short title and semantic group through the existing Viewer Provider descriptor.

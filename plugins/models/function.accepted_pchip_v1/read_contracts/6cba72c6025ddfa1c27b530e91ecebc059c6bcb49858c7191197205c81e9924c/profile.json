@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.accepted-pchip-function.v1",
+  "version": "1.0.0",
+  "provider_id": "function.accepted_pchip_v1",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.accepted-pchip.v1",
+  "rule_source_sha256": "aa3b44af2744c44a22eb41aab3fd2c5ed93b5f005ab41b45ab20b87cb37ae59d",
+  "backend_manifest": {
+    "path": "plugins/models/function.accepted_pchip_v1/backend.json",
+    "sha256": "243370312244ceb150c001661470c8b7cc868a15f8279b93118c421a06a16cf5"
+  }
+}

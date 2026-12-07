@@ -1,0 +1,119 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "polynomial.scaled_binary64_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.retained-polynomial",
+  "implementation_sha256": "9b2c5a2d3e58fb8b0e42249db90a05d5c22d00ed714359ea0b447200575587db",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "polynomial_fit"
+      ],
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "341d38fc05de6294ab9cfea2891849e0cc30aad9570e09cb41e21c3ffe141f1c"
+      },
+      "provider_version": "1.65.0",
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:p012:proposal:complete-retained-state:v1",
+  "operations": [
+    {
+      "operation_id": "evaluate",
+      "operation_version": 1,
+      "label": "Evaluate declared retained polynomial",
+      "description": "Original Numeric evaluation after installed exact-state and real source/backend/Unit admission; no function Dataset publication.",
+      "input_kinds": [
+        "retained_numeric_model"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "state",
+          "schema_ref": "urn:gxtxt:p012:proposal:complete-retained-state:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Exact complete declared retained polynomial state"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:retained-evaluation-wire:v1",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.scaled-polynomial.dimensionless.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.scaled-polynomial.exact-affine-consistency.v1"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "math.numeric",
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "operation_id": "polynomial_evaluate",
+        "implementation_sha256": "4b6cf170a53ae8eeef6f70540f033b4e0746e030c6b4d59fcdc6dde9a299d3bc",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Mathematical Dataset publication is unavailable until complete C02/C03 admission.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.retained-polynomial.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "4a09a28219c097763e70d397ccda9eb3c26484e2a139ab23423f1f13945f4a69",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.retained-polynomial.current-source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_fit_import_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "openFitTransfer",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Opens the canonical imported-fit Workspace through sessionWorkspaceOpen and updates the resulting Workbench window status from its retained geometry receipt. The live window/Workspace host adapter is required in addition to the canonical fit-transfer data.",
+      "owner_symbol": "::GX::CurveWorkbench::openFitTransfer",
+      "owner_signature": "workspace",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_fit_import_v1.tcl",
+        "line": 5,
+        "end_line": 16,
+        "sha256": "d1cc83a031aed7a6273c00fcba8d46d8b78404957ac3b620d953be01fdf2e2a1",
+        "body_sha256": "d385ce8fd5005f3da0268b0fba665f349a8eb7f4c84057fac3ff294262f35c34"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

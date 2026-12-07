@@ -18,13 +18,25 @@ proc ::GX::graphRendererOwnerForPath {path} {
 proc ::GX::graphNativeRendererRequire {} {
     modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
 }
-proc ::GX::graphRendererQueueCommand {reference} {
+# Fixed CORE scientific service, independent of optional Viewer launchers.
+# No caller-supplied provider or allow-disabled flag becomes a public grant.
+proc ::GX::graphNative3DServiceRequire {} {
+    set moduleId viewer.engine_3d
+    pluginRuntimeTryPending $moduleId
+    set provider [_viewerProviderInstalledDefinition $moduleId engine_3d]
+    return [_viewerBackendActivateDefinition $moduleId $provider]
+}
+proc ::GX::graphRendererQueueCommand {reference {operation rerender}} {
     variable scriptDir;variable currentSession
     set reference [graphResourceRef $reference]
     if {[graphRendererOwner $reference] ne {PLOT_DATASET_API_v4}} {error {Graph has no native renderer owner}}
     graphNativeRendererRequire
     set worker [file join $scriptDir core tcl graph_renderer_worker.tcl]
-    return [list {Native Plot Dataset render} [list [auto_execok tclsh] $worker $scriptDir $currentSession $reference]]
+    set command [list [auto_execok tclsh] $worker $scriptDir $currentSession $reference]
+    if {$operation eq {analysis}} {
+        lappend command [::GX::PlotDatasetAPIv4::sourceFingerprint $reference]
+    }
+    return [list {Native Plot Dataset render} $command plot.dataset [progressNewRunId plot.dataset $operation]]
 }
 proc ::GX::graphRendererSnapshotCopy {source target} {
     graphNativeRendererRequire
@@ -68,7 +80,11 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
             [info exists moduleGraphicsOverride($mid,$field)] && $moduleGraphicsOverride($mid,$field) ni {{} inherit}} {
             dict set graphics $field $moduleGraphicsOverride($mid,$field)
         }
-        if {[dict exists $suppliedGraphics $field]} {dict set graphics $field [dict get $suppliedGraphics $field]}
+        if {[dict exists $suppliedGraphics $field]} {
+            set value [dict get $suppliedGraphics $field]
+            set inheritable [expr {$field in {projection grid_mode colorbar_visible} || [string match legend_* $field]}]
+            if {!$inheritable || $value ni {{} inherit}} {dict set graphics $field $value}
+        }
         if {$vid ne {}} {
             set value [plotVariantGraphicsGet $mid $gid $vid $field]
             if {$value ni {{} inherit}} {dict set graphics $field $value;dict set variantGraphics $field $value}
@@ -84,18 +100,31 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
         set field [string range $name [expr {[string length $key]+1}] end]
         if {[string first , $field]>=0} continue
         set value $axisOverride($name)
+        if {[string match graphics_* $field]} continue
         if {[string match layout_* $field]} {dict set layout $field $value;continue}
         if {$value ni {{} inherit}} {dict set axes $field $value}
     }
     if {[dict exists $axes enabled] && ![dict get $axes enabled]} {set axes [dict create]}
     foreach field {background view_azimuth view_elevation projection aspect_mode aspect_ratio colormap colorbar_visible colorbar_label color_unit color_min color_max} {
-        if {[dict exists $axes $field]} {dict set graphics $field [dict get $axes $field]}
+        if {[dict exists $axes $field]} {
+            set value [dict get $axes $field]
+            if {$field in {colorbar_visible projection} && $value in {{} inherit}} continue
+            dict set graphics $field $value
+        }
     }
-    set legend [dict create]
-    foreach {source target} {legend_placement placement legend_inside_preset inside_preset legend_layout layout legend_alignment alignment legend_columns columns legend_font_unit font_unit legend_font_size font_size legend_background background legend_border border legend_border_color border_color legend_margin_px margin_px} {
-        if {[dict exists $graphics $source]} {dict set legend $target [dict get $graphics $source]}
+    foreach field [moduleGraphicsFields] {
+        if {[info exists axisOverride($key,graphics_$field)] && $axisOverride($key,graphics_$field) ni {{} inherit}} {
+            dict set graphics $field $axisOverride($key,graphics_$field)
+            dict set variantGraphics $field $axisOverride($key,graphics_$field)
+        }
     }
-    set legend [dict merge $legend [datasetPublicationV2DictDefault $supplied legend {}]]
+    set legend [plotPresentationLegendResolve $graphics [datasetPublicationV2DictDefault $supplied legend {}]]
+    # Retain the original Source's explicit override intent in disposable and
+    # frozen presentations. A single surface otherwise has no automatic legend.
+    if {$gid eq {plot.dataset.xyz} && [info exists legendOverride($key,enabled)] &&
+        ($legendOverride($key,enabled) || [dict exists $legend source_override_enabled])} {
+        dict set legend source_override_enabled [expr {!!$legendOverride($key,enabled)}]
+    }
     foreach field {manual_x manual_y} {if {[info exists cfg(plot_legend_$field)] && ![dict exists $legend $field]} {dict set legend $field $cfg(plot_legend_$field)}}
     foreach {source target} {legend_placement placement legend_inside_preset inside_preset legend_layout layout legend_alignment alignment legend_columns columns legend_font_unit font_unit legend_font_size font_size legend_background background legend_border border legend_border_color border_color legend_margin_px margin_px} {
         if {[dict exists $variantGraphics $source]} {dict set legend $target [dict get $variantGraphics $source]}
@@ -128,10 +157,22 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
         if {$vid ne {}} {set value [plotVariantConfigGet $mid $gid $vid $field]} elseif {[info exists modulePlotCfg($mid,$gid,$field)]} {set value $modulePlotCfg($mid,$gid,$field)}
         if {$value ni {{} auto inherit}} {dict set plotConfig $field $value}
     }
+    set sharedXLabel {}
     foreach field {title x_label y_label y2_label z_label} {
         set value {}
         if {$field in $fields} {
             if {$vid ne {}} {set value [plotVariantConfigGet $mid $gid $vid $field]} elseif {[info exists modulePlotCfg($mid,$gid,$field)]} {set value $modulePlotCfg($mid,$gid,$field)}
+        }
+        # An enabled, saved axis edit overrides the producer's default caption.
+        if {[info exists axisOverride($key,enabled)] && $axisOverride($key,enabled) &&
+            [info exists axisOverride($key,$field)] && $axisOverride($key,$field) ni {{} auto inherit}} {
+            set value $axisOverride($key,$field)
+        }
+        # A saved 2D Plot Dataset X / bottom label is a shared caption,
+        # not a fallback for an individual panel's producer label.
+        if {$field eq {x_label} && $mid eq {plot.dataset} && $gid ne {plot.dataset.xyz} &&
+            $value ni {{} auto inherit} && [llength [dict get $spec panels]]>1} {
+            set sharedXLabel $value
         }
         if {$value in {{} auto inherit} && [dict exists $axes $field]} {set value [dict get $axes $field]}
         if {$value ni {{} auto inherit}} {dict set axes $field $value}
@@ -147,12 +188,20 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
     }
     foreach panel [datasetPublicationV2DictDefault $spec panels {}] {
         incr index;set id [dict get $panel id]
-        set overrides [dict merge $axes [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $supplied panels {}] $id {}]]
+        set localOverrides [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $supplied panels {}] $id {}]
+        set explicitFields [dict keys $localOverrides]
+        set overrides [dict merge $axes $localOverrides]
         foreach panelKey [list $index $id] {
             foreach name [array names axisOverride "$key,$panelKey,*"] {
                 set field [string range $name [expr {[string length "$key,$panelKey"]+1}] end]
-                if {$axisOverride($name) ni {{} inherit}} {dict set overrides $field $axisOverride($name)}
+                if {$axisOverride($name) ni {{} inherit}} {dict set overrides $field $axisOverride($name);lappend explicitFields $field}
             }
+        }
+        # Apply the explicit shared caption after resolving panel overrides.
+        # Keep the existing precedence for panel Y labels and inherited X labels.
+        if {$sharedXLabel ne {}} {
+            dict set overrides x_label $sharedXLabel
+            lappend explicitFields x_label
         }
         dict set panelOverrides $id $overrides
         if {[dict exists $panel axes x tick_positions] && [dict exists $overrides x_unit]} {
@@ -164,6 +213,11 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
         foreach {prefix axis} {x x y y_left y2 y_right z z} {
             foreach {suffix target} {label label unit display_unit scale scale min min max max step major_step} {
                 if {[dict exists $overrides ${prefix}_$suffix]} {
+                    # A panel's explicit scientific axis label is more specific
+                    # than the graph-wide fallback used by the primary panel.
+                    if {$suffix eq {label} && [llength [dict get $spec panels]]>1 &&
+                        "${prefix}_$suffix" ni $explicitFields && [dict exists $panel axes $axis label] &&
+                        [dict get $panel axes $axis label] ni {{} auto inherit}} {continue}
                     dict set panel axes $axis $target [dict get $overrides ${prefix}_$suffix]
                 }
             }
@@ -171,6 +225,26 @@ proc ::GX::graphRendererEffectiveSpec {reference spec} {
         lappend projected $panel
     }
     if {[dict exists $spec panels]} {dict set spec panels $projected}
-    dict set spec native_presentation [dict create schema GXTXT_NATIVE_GRAPH_PRESENTATION_v1 graphics $graphics legend $legend axes $axes panels $panelOverrides layout $layout plot_config $plotConfig]
+    # Layout is a named map; insertion order must not change a cold fingerprint.
+    set orderedLayout [dict create]
+    foreach field [lsort [dict keys $layout]] {dict set orderedLayout $field [dict get $layout $field]}
+    dict set spec native_presentation [dict create schema GXTXT_NATIVE_GRAPH_PRESENTATION_v1 graphics $graphics legend $legend axes $axes panels $panelOverrides layout $orderedLayout plot_config $plotConfig]
+    # A stored explicit native camera is part of this Plot/Variant's accepted
+    # presentation. Effective graphics inheritance must not discard its pose.
+    if {[dict exists $supplied camera]} {dict set spec native_presentation camera [viewerCameraValidate [dict get $supplied camera]]}
+    # CORE's family editor owns these category styles. Capture their current
+    # values alongside the existing presentation so frozen Clones retain them
+    # without consulting a later live Graph Series record.
+    if {$mid eq {plot.dataset} && $gid eq {plot.dataset.xy}} {
+        set styles {}
+        foreach item [graphSeriesList $mid $gid $vid 1] {
+            set style {}
+            foreach {source target} {style_color color style_line_style line_style} {
+                if {[dict exists $item $source] && [dict get $item $source] ne {}} {dict set style $target [dict get $item $source]}
+            }
+            if {$style ne {}} {dict set styles [dict get $item series_id] $style}
+        }
+        if {$styles ne {}} {dict set spec native_presentation series_styles $styles}
+    }
     return $spec
 }

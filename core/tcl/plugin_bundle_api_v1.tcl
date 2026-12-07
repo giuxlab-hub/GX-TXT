@@ -56,6 +56,7 @@ proc ::GX::pluginBundleManifestRead {root} {
         if {![file isdirectory $pkgRoot]} { error "Bundle package directory not found: $rel" }
         pluginValidateTree $pkgRoot
         set info [pluginPackageRead $pkgRoot]
+        if {[dict get $info type] eq {guide}} {error {Guide ZIPs contain one independently installable guide/part; bundle membership is unsupported}}
         set pid [dict get $info id]
         set target [pluginTargetPath [dict get $info type] $pid]
         if {[lsearch -exact $seenIds $pid] >= 0} { error "Bundle contains duplicate plugin id '$pid'" }
@@ -85,6 +86,7 @@ proc ::GX::pluginBundleOpen {source} {
         error "Choose a plugin-bundle.ini file, a bundle directory, or a .zip bundle"
     }
     if {[auto_execok unzip] eq ""} { error "ZIP plugin bundles require the 'unzip' command" }
+    pluginGuideValidate zip $source
     set listing [exec unzip -Z1 -- $source]
     set bundleEntries {}
     foreach line [split $listing "\n"] {
@@ -202,7 +204,9 @@ proc ::GX::pluginInstallBundle {source {mode install}} {
     set txn ""
     set previousDefer $::GX::pluginRuntimeDeferActivation
     set runtimeBefore [list $::GX::pluginRuntimeLoaded $::GX::pluginRuntimePending $::GX::pluginRuntimeReceipts]
+    set summaryPause {}
     try {
+        set summaryPause [_scriptJobSummarySuspend]
         set bundle [pluginBundleOpen $source]
         set bid [dict get $bundle id]
         set bver [dict get $bundle version]
@@ -286,9 +290,11 @@ proc ::GX::pluginInstallBundle {source {mode install}} {
         set txn ""
         return [dict create kind bundle action [expr {$mode eq "update" ? "bundle_updated" : "bundle_installed"}] id $bid name [dict get $bundle name] version $bver packages $results package_count [llength $results]]
     } finally {
-        set ::GX::pluginRuntimeDeferActivation $previousDefer
-        if {$txn ne "" && [file exists $txn]} { catch {file delete -force $txn} }
-        if {$bundle ne ""} { pluginBundleClose $bundle }
+        try {
+            set ::GX::pluginRuntimeDeferActivation $previousDefer
+            if {$txn ne "" && [file exists $txn]} { catch {file delete -force $txn} }
+            if {$bundle ne ""} { pluginBundleClose $bundle }
+        } finally {_scriptJobSummaryResume $summaryPause}
     }
 }
 

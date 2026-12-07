@@ -1,4 +1,34 @@
-# GX-TXT DEV111 — Unfinished work
+# GX-TXT DEV112 — Unfinished work
+
+Only genuinely unfinished assignments belong here. Completed implementation and
+independent evidence are retained in release reports and changelogs.
+
+## P011 unfinished product verification
+
+- Screen-reader behavior of the new Curve Viewer and Fitter results layout
+  remains untested. Orca and speech-dispatcher are present in the Debian test
+  environment, but no accessibility compatibility is inferred from keyboard use.
+
+Operational independent acceptance, package construction and deposition are
+tracked in MAIN's accompanying plan, validation matrices and coordination TODO.
+Their completion is defined by the exact release records, not by this product
+residual register. The retained unrelated scientific/platform tasks follow.
+
+## Preserved unrelated residuals
+
+The earlier P005 feature-delivery descriptions and obsolete candidate status
+are removed from this unfinished-work register. The genuine limits remain:
+
+- Numeric summaries accept bounded complete channel vectors, not a public
+  serialized streaming state or constant-total-memory contract. Existing Job
+  guardian policy remains authoritative. Unsupported native platforms need
+  qualified binaries/adapters; a missing backend must refuse explicitly.
+- Polygon/source-rotated quantitative ROI, nonidentity stored orientation,
+  unqualified raster containers and calibrated intensity physics remain
+  unsupported. Decoder format limits and environment-specific client
+  reachability remain subject to their existing qualified scope.
+- ORION and SII remain frozen as delivered. Existing ORION action residuals
+  require a separately authorized assignment; P007 does not close them.
 
 ## Scientific source residuals from the accepted P029–P035 cascade
 
@@ -421,3 +451,14 @@ Scientific Library future milestones are consolidated in the current TASK210
 Library item above: completed Step3/base-binding scopes are not restored as
 unfinished historical work. Original dev109/dev108 documents and all failed or
 UNKNOWN evidence remain preserved at their original paths.
+
+
+# Unfinished P011-bis work
+
+- Investigate and correct the inherited Native3D near-end-on caption unreadability in its original owner when separately commissioned. It remains unresolved and is disclosed in KNOWN_LIMITATIONS.md and the Curve Viewer manual; P011-bis preserves the existing engine and does not claim a fix. No later patch is automatically authorized.
+- Preserve the original unverified screen-reader/platform qualification as unfinished; do not infer untested accessibility, unavailable themes or other-platform results.
+
+Release artifact review, final acceptance and deposition remain unfinished and
+are tracked in MAIN's P011-bis coordination plan and source-bound release gates.
+Those release-process steps do not reopen independently verified product fixes.
+Owner installation and activation remain unauthorized.

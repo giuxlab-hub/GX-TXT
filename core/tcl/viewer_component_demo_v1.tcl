@@ -1,3 +1,4 @@
+# Script Bridge operation policy: viewer_component_demo_v1.script_bridge_policy.json (exact inert metadata getter; no algorithm or method-execution grant).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Versioned inert examples; existing public constructors own every rendered component.
 namespace eval ::GX::ComponentDemo {variable specs {};variable trace {};variable selected;variable variant standalone;variable state default}

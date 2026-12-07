@@ -1,0 +1,548 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_history_native.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryContextAttach",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryContextAttach allocates a process-local context and registers caller Tcl capture/restore/commit/guard callbacks with the live History owner. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryContextAttach",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 475,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "35e1b76f4e5958fc5b9ca4e771d742fcfbdb100522514f568b31f0d76b061254",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryContextClose",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryContextClose flushes the exact local native handle and invokes local teardown/callback retirement. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryContextClose",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 481,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "8feff920737762a6a895138561fbe16195d9578c25926d93aef27d7804bc51fe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryContextSetParent",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryContextSetParent requires a live Tk parent and mutates the context callback-parent association. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryContextSetParent",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 525,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "40dbab3a538950f79873e62a96ef81cbf71923bb4f5f09f4762f61ec8c7552bf",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerSeek",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerSeek restores live scientific state via trusted callback and navigates the exact host native journal with rollback. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerSeek",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 494,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "9f975f41819caf767c02219eb30de9bb51fc8cf456fc7a30d4b6b0cdccb0a9f6",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerDetach",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerDetach flushes/closes the exact local context and retires callbacks/handle through owning host teardown. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerDetach",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 485,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "4a5fc4ed78c07177ef9d9c6b0169d4e31ac2a50c061086e115e25b6ce2b60e0c",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerDiscard",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerDiscard cancels live hooks, flushes local native handle and marks journal retirement on host close. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerDiscard",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 488,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "c8503697832990172b281d9d5a8fe652e4700dbdfc288d354e2cff947fdc73e0",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerReset",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerReset clears the live host native journal after owner/Session guards and updates accepted callback state. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerReset",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 513,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "ab9e4622fdd1561d207a0311e4d2c9a994efec42329fc8778125115c549c9f01",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStateAt",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStateAt uses live Session/Document/callback guard then queries the exact native handle at an index. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStateAt",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 20,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "56d13b8c51a05f6fa25b131f0c9140febf857d38cc3dc3f4dd9e25db20c32258",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerOperation",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerOperation checks the live Session token then reads one accepted entry from its native handle. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerOperation",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 24,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "a05b24133c1174e975cb396d87599adc4fea4638c779ccc3179a7760264a9d2e",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerAuxiliary",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerAuxiliary reads/updates local native auxiliary state and rolls back through trusted restore/error callbacks. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerAuxiliary",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 38,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "1fa1be22d7d93402353bf371f1bf6c659a8c999f6304bd991ad43029ee488099",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerContextAction",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerContextAction executes the registered live domain context_action Tcl callback under the Viewer guard. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerContextAction",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 87,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "6901efca96548735bbc1e5b9abc7a8ba52e28b49e526d861f39c6a6b9680f3e7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRecordOperation",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerRecordOperation captures/restores live state using trusted callbacks, appends local native journal and schedules host persistence/refresh. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerRecordOperation",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 250,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "960df75abf7ab4ca6d395711d8644450df72e87c542218a0954ba55275c068ca",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerSubmitPatch",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerSubmitPatch commits to a live local native handle behind Session/Document guards and callback acceptance/auxiliary synchronization. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerSubmitPatch",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 268,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "2883eb04c5576e4d224377d9a8379353fed7cb7ad2c05550bda1a191c7ae9fb3",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryFailureRecord",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryFailureRecord looks up retained process-local failure handle and returns its native History record; key is not a serialized cross-worker capability. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryFailureRecord",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 461,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "df99bfa5f154f6cf07e449d72b990d342eb710f09f35d8ca4a0270f60f5d3eb1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerSummary",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerSummary reads summary retained in the host live-window registry; arbitrary serialized window text does not identify this state in worker hosts. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerSummary",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 17,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "77be0841f26fe558c53d70d7f8e06a0b62fc4ffcfbc1298d8925f26e09343b4e",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRestoreContext",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerRestoreContext reads live mode/cursor/browsing state from host window registry. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerRestoreContext",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 102,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "e2ea254c0d5f1c9134fbfe33a1c7610388fce2dfdcfa33b02f6849fe85e08611",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerGroupExpand",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerGroupExpand changes live Viewer expanded-group presentation state and schedules host refresh. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerGroupExpand",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 119,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "16cd6451f59d08bb6b2ff7f4e9094e34a49d0091f41b29ff2ccfc60587c48b21",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStatus",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerStatus queries native pending/failed/cursor state via exact host handle and appends live callback/auxiliary errors. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerStatus",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 11,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "71ccc26b3a35cd812688ab1b49564b1881cda48e5a9b65dbb413b5c64713f56e",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerFlush",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerFlush flushes local native handle and calls the trusted Document commit prefix behind host persistence barriers. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerFlush",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 281,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "8b556b036c693561e6cfae877d02d1ae4fe3a23ec4fef49de6c5563e32516e68",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerBindDocument",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerBindDocument changes a live native journal handle/path and Document generation after owner-guarded binding. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerBindDocument",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 312,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "693c61187b9519dad27c201c3d91dbf63382ef11804588565f7252e89e039b36",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRequest",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryViewerRequest stores completion Tcl prefix in host request table and schedules owner prepare_async callback with process-local hook token. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryViewerRequest",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 332,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "ef9008b160b7c83034718f817d16969d7c64dd19f387dd075a09c2c5b8b0a885",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryHookComplete",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryHookComplete consumes exact local hook token, validates native revision/Session, commits through live History owner and executes stored completion prefix. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryHookComplete",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 350,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "0518926902be3a16646e14de4bcd5ae69e205b98e2991df3ec8919b1a4e9023f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryHookCancel",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryHookCancel uses live Viewer hook state, executes trusted cancel prefix and settles exact host hook token. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryHookCancel",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 366,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "311057e540fc02ef298ff1a7ae8ab43eeadc97678babb85ad8217cee145d732d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryPopup",
+      "decision": "HOST_ONLY",
+      "reason": "scientificHistoryPopup uses live window/menu coordinates and tk_popup on the owning Tk interpreter thread. The exact process-local callback/window/native-handle contract is not a serializable worker capability; any future typed adapter must preserve the same owner and lifecycle.",
+      "owner_symbol": "::GX::scientificHistoryPopup",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 379,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "a8e56ad8cdd37c7cddf08893947eeccaf2000972df95d710abfb99c787fa28f9",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryDrafts",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryDrafts",
+      "reason": "The existing shared Script Bridge registration scientific_recipe/history_drafts dispatches to ::GX::scientificHistoryDrafts through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/scientific_history_native.tcl",
+        "line": 436,
+        "sha256": "9dcc27fe2bd0acf38bfc18e925dee39c0a9c818e88512a13497a163ab36b6934"
+      },
+      "body_sha256": "c8e4362d1a051294cc2bda257be562f123f070071a3caf387420666cd523c7e2",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_drafts",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "channel",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_drafts",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "channel",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ],
+  "p006_operational_receipt_noop_private_facet": {
+    "documentation_only": true,
+    "source": "core/tcl/scientific_history_native.tcl",
+    "source_sha256": "f96755092b17f1afaf91fb6a504bd4984d424589542db1677b0103090fc0179f",
+    "scope": "Existing trusted host History callback dictionary gains optional snapshot_equal; absent callback original strict behavior unchanged. Generic declarative Viewer contributes pure typed full-state equality, removing ONLY native Canvas Document receipt revision/sha256/updated_at in local comparison copies, preserving immutable owner/origin identity, all geometry/Resources/provenance/style/inputs/History/type/order/-0. Equal snapshot feeds original native append its already accepted prior state, retaining original unchanged receipt/History engine. Persisted current Workspace capture retains complete actual operational receipts. No new public API/authority/app identity/guard relaxation.",
+    "qualification": "Actual installed20 archiveGUI02 reproduced66\u219267 NamedHistory snapshot on unchangedscience, onlyoperationalCanvasreceipt different; source correction and focused executable verification pending."
+  },
+  "current_host_save_boundary": {
+    "scope": "TRUSTED_HOST_ONLY",
+    "public_script_operation": false,
+    "owner_symbol": "::GX::_historyWorkspaceSave",
+    "source": {
+      "path": "core/tcl/scientific_history_native.tcl",
+      "sha256": "370cece4ecbc8a1f5614a93caec51ee2ac3421659d8d6b402aa345f72b02487d"
+    },
+    "optional_callback": "before_save",
+    "authority": "Existing explicit host Save or confirmed Save before leaving; current-state inspection never enters this boundary"
+  }
+}

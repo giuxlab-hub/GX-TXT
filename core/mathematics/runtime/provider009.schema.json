@@ -1,0 +1,1571 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:c03-notation:v3",
+  "title": "P012 single-occurrence notation tree proposal v3, not admitted",
+  "$comment": "DESIGN ONLY. Notation IDs denote unique selectable rendered occurrences: flat tree, one incoming child per nonroot. Semantic source remains DAG and exact occurrence paths are checked. Complete source_view/definition digests and source-bound assumptions require trusted original-owner admission; schema/data declarations alone grant none. Glyph/primitive ceilings must be enforced by actual shaping/rendering owners.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema": {
+      "const": "gxtxt.mathematical.notation.proposal.v3"
+    },
+    "source_definition_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "serializer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "implementation_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "implementation_sha256"
+      ]
+    },
+    "root_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "minItems": 1,
+      "maxItems": 8192
+    },
+    "linear_text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 262144
+    },
+    "latex": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "inline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144
+        },
+        "display": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144
+        },
+        "aligned": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 262144
+        },
+        "packages": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "amsmath",
+              "amssymb",
+              "mathtools"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 3,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "inline",
+        "display",
+        "packages"
+      ]
+    },
+    "qualification": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "source_projection_id": {
+      "const": "urn:gxtxt:p012:proposal:complete-notation-source-projection:v1"
+    },
+    "source_view_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "assumptions": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assumption_id",
+          "notation_node_id"
+        ],
+        "properties": {
+          "assumption_id": {
+            "$ref": "#/$defs/Id"
+          },
+          "notation_node_id": {
+            "$ref": "#/$defs/Id"
+          }
+        }
+      }
+    },
+    "layout_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_occurrences",
+        "max_input_text_scalars",
+        "max_shaped_glyphs",
+        "max_primitives"
+      ],
+      "properties": {
+        "max_occurrences": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 8192
+        },
+        "max_input_text_scalars": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "max_shaped_glyphs": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        },
+        "max_primitives": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 262144
+        }
+      },
+      "$comment": "Recorded intent only; actual original renderer/Job may impose stricter ceilings and must meter shaping/output/cancellation before allocations."
+    }
+  },
+  "required": [
+    "schema",
+    "source_definition_sha256",
+    "serializer",
+    "root_id",
+    "nodes",
+    "linear_text",
+    "latex",
+    "qualification",
+    "source_projection_id",
+    "source_view_sha256",
+    "assumptions",
+    "layout_budget"
+  ],
+  "$defs": {
+    "SourceAnchor": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "definition_node"
+            },
+            "node_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "root_node_id": {
+              "$ref": "#/$defs/Id"
+            },
+            "child_path": {
+              "type": "array",
+              "maxItems": 63,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255
+              }
+            }
+          },
+          "required": [
+            "kind",
+            "node_id",
+            "root_node_id",
+            "child_path"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "symbol"
+            },
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "symbol_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "constant"
+            },
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "symbol_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "parameter"
+            },
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "symbol_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "parameter_component"
+            },
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "component_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "symbol_id",
+            "component_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "domain"
+            },
+            "domain_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "domain_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "binder"
+            },
+            "binder_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "kind",
+            "binder_id"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "symbol_unit"
+            },
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "logical_flat_index": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 65535
+            }
+          },
+          "required": [
+            "kind",
+            "symbol_id",
+            "logical_flat_index"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "metadata"
+            },
+            "section": {
+              "enum": [
+                "scientific_status",
+                "evaluation_policy",
+                "convergence",
+                "inference",
+                "scientific_assumptions",
+                "provenance",
+                "metadata",
+                "unit_context"
+              ]
+            },
+            "pointer": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+            }
+          },
+          "required": [
+            "kind",
+            "section",
+            "pointer"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "pointer"
+          ],
+          "properties": {
+            "kind": {
+              "const": "definition_field"
+            },
+            "pointer": {
+              "type": "string",
+              "maxLength": 2048,
+              "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+            }
+          }
+        }
+      ]
+    },
+    "Node_row": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "row"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 256
+            }
+          },
+          "required": [
+            "items"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "symbol"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "symbol_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_literal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "literal"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1"
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "operator"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "glyph": {
+              "enum": [
+                "+",
+                "−",
+                "=",
+                "≠",
+                "<",
+                "≤",
+                ">",
+                "≥",
+                "×",
+                "·",
+                "±",
+                "∓",
+                "∈",
+                "∉",
+                "∧",
+                "∨",
+                "→",
+                "↦",
+                "|",
+                ":",
+                ",",
+                ";",
+                "!",
+                "∞",
+                "…",
+                "∂",
+                "δ",
+                "∇"
+              ]
+            }
+          },
+          "required": [
+            "glyph"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_operator_name": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "operator_name"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "operator_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "operator_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_text": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "text"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 65536
+            },
+            "role": {
+              "enum": [
+                "source_label",
+                "unit_label",
+                "condition_label",
+                "qualification"
+              ]
+            }
+          },
+          "required": [
+            "text",
+            "role"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_fraction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "fraction"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "numerator_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "denominator_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "numerator_id",
+            "denominator_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_scripts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "scripts"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "base_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "subscript_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "superscript_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "base_id"
+          ],
+          "anyOf": [
+            {
+              "required": [
+                "subscript_id"
+              ]
+            },
+            {
+              "required": [
+                "superscript_id"
+              ]
+            }
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_radical": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "radical"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "radicand_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "index_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "radicand_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_delimited": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "delimited"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "body_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "delimiter": {
+              "enum": [
+                "parentheses",
+                "brackets",
+                "braces",
+                "absolute",
+                "norm",
+                "floor",
+                "ceiling"
+              ]
+            }
+          },
+          "required": [
+            "body_id",
+            "delimiter"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_application": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "application"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "function_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "arguments": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "minItems": 1,
+              "maxItems": 16
+            }
+          },
+          "required": [
+            "function_id",
+            "arguments"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_sum": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "sum"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binder_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "body_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "index_symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "lower_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "upper_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "binder_id",
+            "body_id",
+            "index_symbol_id",
+            "lower_id",
+            "upper_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "product"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "binder_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "body_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "index_symbol_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "lower_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "upper_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            }
+          },
+          "required": [
+            "binder_id",
+            "body_id",
+            "index_symbol_id",
+            "lower_id",
+            "upper_id"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_integral": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "integral"
+        },
+        "content": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "const": "definite"
+                },
+                "binder_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "body_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "variable_symbol_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "lower_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "upper_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                }
+              },
+              "required": [
+                "mode",
+                "binder_id",
+                "body_id",
+                "variable_symbol_id",
+                "lower_id",
+                "upper_id"
+              ]
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "mode": {
+                  "const": "indefinite"
+                },
+                "binder_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "body_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "variable_symbol_id": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                }
+              },
+              "required": [
+                "mode",
+                "binder_id",
+                "body_id",
+                "variable_symbol_id"
+              ]
+            }
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_derivative": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "derivative"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "body_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "kind": {
+              "enum": [
+                "ordinary",
+                "partial",
+                "functional"
+              ]
+            },
+            "variables": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "symbol_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1024
+                  }
+                },
+                "required": [
+                  "symbol_id",
+                  "order"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 16
+            }
+          },
+          "required": [
+            "body_id",
+            "kind",
+            "variables"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "matrix"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "row_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "column_count": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 128
+            },
+            "cells": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                },
+                "minItems": 1,
+                "maxItems": 128
+              },
+              "minItems": 1,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "row_count",
+            "column_count",
+            "cells"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_piecewise": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "piecewise"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "cases": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "expression_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  },
+                  "condition_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "expression_id",
+                  "condition_id"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 128
+            },
+            "otherwise": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "undefined"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "expression"
+                    },
+                    "expression_id": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "expression_id"
+                  ]
+                }
+              ]
+            }
+          },
+          "required": [
+            "cases",
+            "otherwise"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node_aligned": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "kind": {
+          "const": "aligned"
+        },
+        "content": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "left_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  },
+                  "relation": {
+                    "enum": [
+                      "=",
+                      "≈",
+                      "≡",
+                      "⇒",
+                      "⇔"
+                    ]
+                  },
+                  "right_id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+                  }
+                },
+                "required": [
+                  "left_id",
+                  "relation",
+                  "right_id"
+                ]
+              },
+              "minItems": 1,
+              "maxItems": 128
+            }
+          },
+          "required": [
+            "rows"
+          ]
+        },
+        "primary_source": {
+          "$ref": "#/$defs/SourceAnchor"
+        },
+        "context_sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SourceAnchor"
+          },
+          "minItems": 0,
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "content",
+        "primary_source",
+        "context_sources"
+      ]
+    },
+    "Node": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Node_row"
+        },
+        {
+          "$ref": "#/$defs/Node_symbol"
+        },
+        {
+          "$ref": "#/$defs/Node_literal"
+        },
+        {
+          "$ref": "#/$defs/Node_operator"
+        },
+        {
+          "$ref": "#/$defs/Node_operator_name"
+        },
+        {
+          "$ref": "#/$defs/Node_text"
+        },
+        {
+          "$ref": "#/$defs/Node_fraction"
+        },
+        {
+          "$ref": "#/$defs/Node_scripts"
+        },
+        {
+          "$ref": "#/$defs/Node_radical"
+        },
+        {
+          "$ref": "#/$defs/Node_delimited"
+        },
+        {
+          "$ref": "#/$defs/Node_application"
+        },
+        {
+          "$ref": "#/$defs/Node_sum"
+        },
+        {
+          "$ref": "#/$defs/Node_product"
+        },
+        {
+          "$ref": "#/$defs/Node_integral"
+        },
+        {
+          "$ref": "#/$defs/Node_derivative"
+        },
+        {
+          "$ref": "#/$defs/Node_matrix"
+        },
+        {
+          "$ref": "#/$defs/Node_piecewise"
+        },
+        {
+          "$ref": "#/$defs/Node_aligned"
+        }
+      ]
+    },
+    "Id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    }
+  }
+}

@@ -34,9 +34,11 @@ proc ::GX::DatasetCurveFit::_parameterDatasetPlan {references} {
         if {[dict get $record model] eq "rational"} {dict set binding rational_recipe [dict get $p options rational_recipe];dict set binding rational_state_sha256 [dict get $p rational_state_sha256]}
         if {[dict get $record model] eq "implicit"} {dict set binding implicit_recipe [dict get $p options implicit_recipe];dict set binding implicit_branch [dict get $p options implicit_branch]}
         if {[dict get $record model] eq "complex_response"} {dict set binding complex_recipe [dict get $p options complex_recipe];dict set binding complex_data [dict get $p options complex_data];dict set binding complex_binding [dict get $p complex_binding]}
-        foreach field {model physical_formula orientation translation numeric_model_state numeric_model_state_sha256 registered_model_state registered_model_state_sha256 source_kind source_dataset_id source_sample_id source_sha256 source_filters source_scientific_fingerprints source_axes selection_descriptor observation_binding} {
+        foreach field {model physical_formula orientation translation coefficient_basis numeric_model_state numeric_model_state_sha256 registered_model_state registered_model_state_sha256 source_kind source_dataset_id source_sample_id source_sha256 source_filters source_scientific_fingerprints source_axes selection_descriptor observation_binding} {
             if {[dict exists $p $field]} {dict set binding $field [dict get $p $field]}
         }
+        set basis [_coefficientBasisInfo $p]
+        if {$basis ne {}} {dict set binding coefficient_basis $basis}
         lappend bindings $binding
         set sourceKind [dict get $p source_kind]
         set sourceIdentity [dict get $p [expr {$sourceKind in {sample builtin_sample}?"source_sample_id":"source_dataset_id"}]]
@@ -89,29 +91,86 @@ proc ::GX::DatasetCurveFit::resultParametersPublish {references datasetId} {
         return $published
     } finally {if {$writer ne {}} {::GX::datasetPublicationV2Abort $writer}}
 }
+proc ::GX::DatasetCurveFit::_parameterDatasetSelectionIdentity {record} {
+    _validateAcceptedStatistics $record
+    set identity {}
+    foreach field {fit_curve_id source_curve_id model label} {dict set identity $field [dict get $record $field]}
+    dict set identity provenance_sha256 [::GX::datasetStorageSha256Text $::GX::currentSession [dict get $record provenance]]
+    return $identity
+}
+proc ::GX::DatasetCurveFit::_parameterDatasetSelectionReference {w selection} {
+    variable state
+    _assertSession $w
+    if {![dict get $selection eligible]} {error {This fit is not retained by Workspace Save. Save the Workspace explicitly, then reopen this chooser.}}
+    if {$state($w,documentId) ne [dict get $selection document_id]} {error {The selected Workspace changed. Reopen the parameter chooser.}}
+    set current {}
+    foreach record $state($w,records) {
+        if {[dict get $record fit_curve_id] eq [dict get $selection identity fit_curve_id]} {
+            if {$current ne {}} {error {The selected accepted fit identity is ambiguous}}
+            set current [_parameterDatasetSelectionIdentity $record]
+        }
+    }
+    if {$current eq {} || $current ne [dict get $selection identity]} {error {The selected accepted fit changed. Reopen the parameter chooser.}}
+    # Only the original retained-result owner creates a v1 reference. A GUI
+    # selection is an eligibility snapshot, never a substitute reference.
+    set reference [resultReference [dict get $selection document_id] [dict get $current fit_curve_id]]
+    if {[dict get $reference generation] ne [dict get $selection generation] ||
+        [dict get $reference provenance_sha256] ne [dict get $current provenance_sha256]} {
+        error {The retained accepted fit changed. Reopen the parameter chooser.}
+    }
+    set retained [_parameterDatasetSelectionIdentity [_recipeResultRecord $reference]]
+    if {$retained ne $current} {error {The visible accepted fit differs from the retained result. Save explicitly and reopen the parameter chooser.}}
+    return $reference
+}
 proc ::GX::DatasetCurveFit::_parameterDatasetDialog {w} {
     variable state
     _assertSession $w
     if {![llength $state($w,records)]} {error {Accept a fit before publishing parameter results}}
     if {[llength $state($w,records)]>64} {error {This chooser supports up to 64 accepted fits; the public API can select a bounded subset from a larger Workspace}}
     set fields [dict create dataset_id [dict create type string label {New Dataset ID} required 1]]
-    set values [dict create dataset_id fit_parameters];set references {};set index 0
+    set values [dict create dataset_id fit_parameters];set selections {};set index 0
+    set retained {};set generation {}
+    if {$state($w,documentId) ne {}} {
+        # The stored read does not flush History or project unrelated changes.
+        set document [::GX::interactiveDocumentRead $state($w,documentId) stored]
+        if {[dict get $document module_id] ne {viewer.dataset_curve_fit}} {error {Result document belongs to another module}}
+        set generation [dict get $document generation]
+        foreach record [dict get $document payload records] {
+            set id [dict get $record fit_curve_id]
+            if {[dict exists $retained $id]} {error {Retained accepted fit identity is ambiguous}}
+            dict set retained $id [_parameterDatasetSelectionIdentity $record]
+        }
+    }
+    set eligibleCount 0
     set chosen [$w.left.viewport.content.accepted.list curselection]
     if {![llength $chosen]} {set chosen [list [expr {[llength $state($w,records)]-1}]]}
     foreach record $state($w,records) {
         set field fit[incr index]
-        dict set fields $field [dict create type boolean label "[dict get $record fit_curve_id] · [dict get $record label] · [dict get $record source_curve_id]"]
-        dict set values $field [expr {$index-1 in $chosen}]
-        dict set references $field [resultReference $state($w,documentId) [dict get $record fit_curve_id]]
+        set identity [_parameterDatasetSelectionIdentity $record]
+        set id [dict get $identity fit_curve_id]
+        set eligible [expr {[dict exists $retained $id] && [dict get $retained $id] eq $identity}]
+        if {$eligible} {incr eligibleCount}
+        set label "$id · [dict get $record label] · [dict get $record source_curve_id]"
+        if {!$eligible} {append label { — Workspace Save required}}
+        dict set fields $field [dict create type boolean label $label]
+        dict set values $field [expr {$eligible && $index-1 in $chosen}]
+        dict set selections $field [dict create eligible $eligible document_id $state($w,documentId) generation $generation identity $identity]
     }
     set d $w.parameterDataset
-    ::GX::uiFieldFormCreate $d {Publish accepted parameters} $fields $values [list ::GX::DatasetCurveFit::_parameterDatasetApply $w $references] $w
+    ::GX::uiFieldFormCreate $d {Publish accepted parameters} $fields $values [list ::GX::DatasetCurveFit::_parameterDatasetApply $w $selections] $w
     $d.actions.apply configure -text {Publish parameter Dataset}
+    dict for {field selection} $selections {
+        if {![dict get $selection eligible]} {
+            ::GX::uiFieldComponentEnabled [dict get [::GX::uiFieldFormField $d $field] widget] field 0
+        }
+    }
+    if {!$eligibleCount} {$d.actions.apply state disabled}
+    ::GX::uiFieldFormNote $d {Parameter Datasets use accepted fits retained by Workspace Save. Save the Workspace explicitly and reopen this chooser to include new or changed fits. Opening or closing this chooser does not save the Workspace.}
 }
-proc ::GX::DatasetCurveFit::_parameterDatasetApply {w references values} {
+proc ::GX::DatasetCurveFit::_parameterDatasetApply {w selections values} {
     variable state
     _assertSession $w
-    set selected {};dict for {field reference} $references {if {[dict get $values $field]} {lappend selected $reference}}
+    set selected {};dict for {field selection} $selections {if {[dict get $values $field]} {lappend selected [_parameterDatasetSelectionReference $w $selection]}}
     set result [resultParametersPublish $selected [string trim [dict get $values dataset_id]]]
     set state($w,status) "Published [llength $selected] accepted parameter rows as Dataset [dict get $result dataset_id]."
     destroy $w.parameterDataset

@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# These read-path replacements preserve the rendered representation of the preceding release.
+# Unknown renderer digests keep their own cache identity.
+set ::GX::DatasetLock::compatibleRenderers {
+    core/tcl/dataset_preview_cache.tcl {00a5f687781ab245668f1f5e736837c4003d7af1f8d80defa9db13a100ec91e6 882364615cead0f560b1c34c8ecc8eead5a4c75399b3b37bd61e24ad9449b2b0}
+    core/tcl/dataset_digitizer_preview_v1.tcl {0ea30140fb7a282f989bdf33555f4f80cd8b99f2c3aa5082582a1f901263105f bafaca21b1e806bf5cd5c217e2db151f214021a4b42cb3b115be54c5e2c843a8}
+    core/tcl/scientific_dataset_filter_configuration_v1.tcl {462e3526cffb6ac01deea55217b364bd2c8fe370c32fe2d33e6f9063ad21ec8e 98328525ba1ab85785328f133c50e6b04f6f9f8a4d5a4bc3d2c8375e8dd2db48}
+    core/tcl/dataset_viewer_api_v1.tcl {256259eb1814ae40ff2707d46ef57ca823424752792229863f154b8e066475e9 b137c7ce1f040a06958ab4a5ec7a29529d12d50cb0a47cb9f45152f0d9f8bfb9}
+    core/tcl/curve_source_api_v1.tcl {6075faba10086e810407d1a1f60d35ecc77e3c4130074d2b2965fe361abf42bd d1a334208a01df2b8f9ea19f0aee53060c7d17094b11aad6c83d6e9cfabed765}
+    plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl {30486f15387f9024ba8279ac389305c5b3c02e5089300b6de1218221b8f3e800 ddd13588c3e3a5a9e7bcc8fb64b503ffc824d5d1604c3c894289f9a001ced005}
+}
+# MP136 preserves existing retained models for unchanged Preview options.
+dict set ::GX::DatasetLock::compatibleRenderers core/tcl/dataset_preview_cache.tcl 2317bf280d6d8adb4b7c25fdeffec9ab768d43c10e2139cf68ca547eb9cdeb01 882364615cead0f560b1c34c8ecc8eead5a4c75399b3b37bd61e24ad9449b2b0
+dict set ::GX::DatasetLock::compatibleRenderers core/tcl/dataset_preview_provider_v1.tcl 171877dad2900416d5f4d820c2fe7b6d19d16819764b09aacf930eca4020c607 72f742987566c81e17be5f0ce18660bb938659f5ffb62dd9cf75d4f9c70c055d
+# The CSV profile row counter does not affect rendered representations.
+dict set ::GX::DatasetLock::compatibleRenderers core/native2d/bin/gx2dtcl.so 0be45516a8842094a39c692d4d94771388839e273a2e76b5d38392e53a2c5615 a08be006a85f618c85bc05c6fbbd0abd7260a38c80babefebb51c62552ad5b5f
+
+# CSV profile projection preserves the retained Preview representation.
+dict set ::GX::DatasetLock::compatibleRenderers core/tcl/scientific_dataset_filters_v1.tcl e4e1ef6cb94c3ce4e065f45504fc09191e09823bb304b46c4ee4d66ee3fea2a2 84e177fb5a86edacf932f30394420f9d54f4ae8738ec8211a6697bdc64c61012

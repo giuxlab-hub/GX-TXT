@@ -202,6 +202,11 @@ the dialog's captured review; Refresh before confirming a new deletion.
 
 ## Native geometry and exports
 
+**Export scientific animation/video…** uses the visible geometry at each selected
+timeline sample. Without an enabled scientific figure, the caption requires
+nonzero extent on X, Y and Z. On failure the dialog identifies the zero-based
+source frame. [Scientific video export contract](../../../docs/api/SCIENTIFIC_VIDEO_EXPORT_API_v1.md)
+
 The complete profile/plane/extrude, transforms/gizmos/group/alignment/constraint, B-Rep Combine, section, measurement/area/volume, tessellate/diagnose/clean/weld/orient/boundaries/intersections/clip-cap workflow is implemented through the shared Native3D host and public scoped CORE geometry API. Escape cancels an active native gesture at a coalesced worker-idle boundary before rebuilding presentation, preserves the authoritative document/history, and ignores its stale release. Orbit/pan/zoom/NavCube remain shared viewer actions; numeric alternatives use the same geometry authority.
 
 Compare supports complete surfaces and sections in an explicit common plane. Section reports store captured contours, plane origin/normal/U axis, chaining tolerance, working units and bounded plane-XY projected distances; unit conversion makes old results stale until Refresh. Sampled RMS/Hausdorff are explicitly sampled science, independent of display LOD; closest section/curve policies are recorded.
@@ -358,3 +363,16 @@ scene depth; grid, handles and annotations remain editing overlays. Unsupported
 styles/high magnification use the existing faithful overlay. Consult the EXP01
 API/development reports for cache limits and known paint-latency/recovery gaps.
 This is an isolated experiment, not an installed or accepted production release.
+
+## Saved camera views and external layers
+
+Capture Saved View records the camera and view settings, including clipping. Restoring it keeps the current trajectory,
+field and CAD layers, including layers added after capture. Use Workspace Save
+to retain external layer bindings and scalar attributes for the next opening.
+Each Workspace restores its own bindings and checks their original sources.
+
+For an older Session whose Viewer manifest still holds external layers for one
+identifiable Workspace, open that Workspace and save it to retain the bindings
+there. If several historical Workspaces could own the same unassigned layers,
+the Workbench reports the ambiguity. A missing or changed scientific source
+requires the original matching resource before its layer can be restored.

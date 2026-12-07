@@ -1,0 +1,73 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/python_environment_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "PYTHON_ENVIRONMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "pythonEnvironmentPreflight",
+      "owner_symbol": "::GX::pythonEnvironmentPreflight",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This raw trusted-host wrapper accepts a caller-selected source filesystem pathname and optional report destination, passes --source/--report to the original configured Python helper, reads that file and may create the report outside canonical worker output admission. Its full result also carries runtime/sys.path/module-origin locations. The public inert-source preflight adapter retains the same analyzer owner through stdin with closed path-free metadata; it is not the raw path-taking signature.",
+      "source": {
+        "path": "core/tcl/python_environment_api_v1.tcl",
+        "line": 8,
+        "sha256": "5c1fd9f9402f13e2f2f04e707d6eef220988c338c08caaabd49baf17b1b4f7b4"
+      },
+      "body_sha256": "55c6e5ab55d6410e1f626f2c68e8a86ef1ed70283a835150904b7b42e5e3b2ea",
+      "guarded_public_alternative": {
+        "api_id": "PYTHON_ENVIRONMENT_API_v1",
+        "api_version": 1,
+        "provider_id": "python_environment",
+        "operation": "preflight",
+        "arguments": [
+          {
+            "name": "source",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+        "binding_source": {
+          "path": "core/script_bindings/python_environment.py",
+          "line": 49,
+          "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+          "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PYTHON_ENVIRONMENT_API_v1",
+          "api_version": 1,
+          "provider_id": "python_environment",
+          "operation": "preflight",
+          "arguments": [
+            {
+              "name": "source",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Closed configured-Python names/versions/status or exact inert UTF8 source/SHA; no executable/prefix/search path/module location/report/callback",
+          "binding_source": {
+            "path": "core/script_bindings/python_environment.py",
+            "line": 49,
+            "sha256": "29443c023fa7eb733c1ba94c0f9b78d6f57c0575df4bf5413636bca344b94e3d",
+            "invoke_body_sha256": "b3e8578ac590277c5e5708d35a7d7e4b06fbcbf2ca43cdf67232f1d039b8ba03"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "raw_contract_equivalence": false,
+      "qualification": "Author source/typed projection review only; independent controller approval remains pending.",
+      "task_id": "MAIN-EXPOSURE-0534"
+    }
+  ],
+  "related_owner_policies": [
+    "core/python/gxtxt_python_environment.script_bridge_policy.json",
+    "core/tcl/python_environment_audit_v1.script_bridge_policy.json"
+  ]
+}

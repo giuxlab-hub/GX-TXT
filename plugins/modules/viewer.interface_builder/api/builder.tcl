@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: builder.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Editing client only. Public CORE composes Preview and generated Viewers.
 namespace eval ::GX::InterfaceBuilder {variable s;variable serial 0}
 proc ::GX::InterfaceBuilder::safe {method args} {
@@ -137,11 +139,13 @@ proc ::GX::InterfaceBuilder::add {} {
         command_toolbar {set p {actions {}};set parent toolbar}
         context_menu {set p {actions {}};set parent canvas}
         menu {set p {label Menu actions {}};set parent menubar}
-        help - workspace - history {set parent footer}
+        help {if {$parent ne {toolbar}} {set parent footer}}
+        workspace - history {set parent footer}
     }
     set row 0;set col 0
     foreach item [dict get [design] components] {
-        if {[dict get $item parent] ne $parent || [dict get $item type] in {menu context_menu command_toolbar help workspace history}} continue
+        set siblingType [dict get $item type]
+        if {[dict get $item parent] ne $parent || $siblingType in {menu context_menu command_toolbar workspace history} || ($siblingType eq {help} && $parent eq {footer})} continue
         set layout [dict get $item layout]
         set row [expr {max($row,[::GX::datasetPublicationV2DictDefault $layout row 0]+[::GX::datasetPublicationV2DictDefault $layout rowspan 1])}]
         set col [expr {max($col,[::GX::datasetPublicationV2DictDefault $layout column 0]+[::GX::datasetPublicationV2DictDefault $layout columnspan 1])}]
@@ -162,7 +166,7 @@ proc ::GX::InterfaceBuilder::properties {} {
     set selected $s(selected);set item {}
     foreach c [dict get [design] components] {if {[dict get $c id] eq $selected} {set item $c;break}}
     if {$item eq {}} {
-        set fields {project.title project.module_id project.provider_id project.version project.geometry project.inspector_width};set api {Viewer project; public CORE design schema gxtxt.viewer_design.v1}
+        set fields {project.title project.module_id project.provider_id project.version project.geometry project.inspector_width project.inspector_side};set api {Viewer project; public CORE design schema gxtxt.viewer_design.v1}
         foreach key {semantic_group group_title short_title icon} {lappend fields project.catalog.$key}
         foreach key {id name contracts targets inheritance document_kinds media_types formats source_note_open match_provenance_fields} {lappend fields project.contract_visualizer.$key}
         if {[::GX::datasetPublicationV2DictDefault [design] target viewer] eq {preview}} {
@@ -173,6 +177,8 @@ proc ::GX::InterfaceBuilder::properties {} {
         set cap [dict get [::GX::viewerGuiComponentCapabilities] [dict get $item type]]
         set fields {};foreach key [dict keys [dict get $cap properties]] {lappend fields property.$key}
         lappend fields parent layout.row layout.column layout.rowspan layout.columnspan layout.weight layout.padding layout.sticky layout.minimum_width layout.minimum_height layout.manager layout.side layout.fill layout.expand layout.anchor layout.padx layout.pady
+        if {[dict get $item type] eq {panel} && [dict get $item parent] eq {canvas} &&
+            [::GX::datasetPublicationV2DictDefault [design] target viewer] eq {viewer}} {lappend fields layout.slot}
         set s(apiId) [dict get $cap api_id]
         set api [dict create component $selected contract $cap events [dict get $cap events] preview_widget [expr {[dict exists $::GX::ViewerGui::instances .gxInterfacePreview widgets $selected] ? [dict get $::GX::ViewerGui::instances .gxInterfacePreview widgets $selected] : {not mounted}}]]
         if {[dict exists $::GX::ViewerGui::instances .gxInterfacePreview widgets $selected]} {
@@ -188,7 +194,12 @@ proc ::GX::InterfaceBuilder::properties {} {
 }
 proc ::GX::InterfaceBuilder::propertyValue {} {
     variable s;set key $s(propertyKey);set s(propertyValue) {}
-    if {$key eq {project.inspector_width}} {set s(propertyValue) [::GX::datasetPublicationV2DictDefault [::GX::datasetPublicationV2DictDefault [design] shell {}] inspector_width 320];return}
+    if {$key in {project.inspector_width project.inspector_side}} {
+        set field [string range $key 8 end]
+        set fallback [dict get {inspector_width 320 inspector_side left} $field]
+        set s(propertyValue) [::GX::datasetPublicationV2DictDefault [::GX::datasetPublicationV2DictDefault [design] shell {}] $field $fallback]
+        return
+    }
     foreach group {catalog contract_visualizer} {
         set prefix project.$group.
         if {[string match ${prefix}* $key]} {
@@ -203,7 +214,7 @@ proc ::GX::InterfaceBuilder::propertyValue {} {
         if {[dict get $item id] ne $s(selected)} continue
         if {$key eq {parent}} {set s(propertyValue) [dict get $item parent]} else {
             lassign [split $key .] section name;set section [expr {$section eq {property} ? {properties} : $section}]
-            set s(propertyValue) [::GX::datasetPublicationV2DictDefault [dict get $item $section] $name [expr {$section eq {layout} ? ($name eq {sticky} ? {ew} : ($name in {rowspan columnspan} ? 1 : 0)) : {}}]]
+            set s(propertyValue) [::GX::datasetPublicationV2DictDefault [dict get $item $section] $name [expr {$section eq {layout} ? ($name eq {sticky} ? {ew} : ($name eq {slot} ? {} : ($name in {rowspan columnspan} ? 1 : 0))) : {}}]]
         }
     }
 }

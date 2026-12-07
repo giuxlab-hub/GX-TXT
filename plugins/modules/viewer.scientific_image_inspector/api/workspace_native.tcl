@@ -20,7 +20,7 @@ proc ::GX::SII::workspaceStepDecode {typed} {tailcall ::GX::nativeWorkspaceShape
 ::GX::nativeWorkspaceCodecDecodeRegister ::GX::SII::workspaceStepEncode ::GX::SII::workspaceStepDecode
 ::GX::nativeWorkspaceShapeRegister image_inspector_state {record {
     schema text source_id text source_sha text steps {array {codec ::GX::SII::workspaceStepEncode}}
-    panels {array {record {source_id text source_sha text steps {array {codec ::GX::SII::workspaceStepEncode}}}}}
+    panels {array {record {source_id text source_sha text steps {array {codec ::GX::SII::workspaceStepEncode}} annotations {array {named image_inspector_annotation}}}}}
     figure_settings {record {width int height int margin int gutter int layout text background text}}
     annotations {array {named image_inspector_annotation}} image_annotations {array {named image_inspector_annotation}} figure_annotations {array {named image_inspector_annotation}}
     annotation_layers_json text canvas_mode text sidebar_sections {array text} history_channels {map int}

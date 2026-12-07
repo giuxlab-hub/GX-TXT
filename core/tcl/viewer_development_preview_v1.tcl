@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_development_preview_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Embedded presentation uses the same admitted distributed C++ worker and
 # existing Preview/Document owners. No native library is loaded in Tk.
 namespace eval ::GX::PreviewCpp {variable mounts {};variable serial 0;variable replies}

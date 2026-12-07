@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: ir_library_provider_api_v1.script_bridge_policy.json (exact module provider and original Manager projections; no added source authority).
 # GX-TXT public IR Library Type Provider API v1.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::IRLibraryTypeProviderAPIv1 {}

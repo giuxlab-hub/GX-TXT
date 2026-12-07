@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: file_publication_api_v1.script_bridge_policy.json; original external-destination/writer authority remains distinct.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Complete-file publication authority for explicit exports and their sidecars.
 proc ::GX::filePublicationApiInfo {} {
@@ -37,6 +38,7 @@ proc ::GX::filePublicationPublishBundle {artifacts {policy create_only} {options
     set ids {};set paths {};set prepared {};set receipts {};set channel ""
     foreach artifact $artifacts {
         foreach key {id destination writer} {if {![dict exists $artifact $key]} {error "File artifact requires $key"}}
+        if {[dict exists $artifact expected_sha256] && ![regexp {^[0-9A-Fa-f]{64}$} [dict get $artifact expected_sha256]]} {error {Expected file-publication SHA-256 must contain 64 hexadecimal digits}}
         set id [dict get $artifact id];set path [file normalize [dict get $artifact destination]]
         if {$id eq ""||$id in $ids||$path in $paths||![llength [dict get $artifact writer]]} {error "File artifacts need distinct IDs/destinations and writer callbacks"}
         if {![file isdirectory [file dirname $path]]} {
@@ -64,7 +66,9 @@ proc ::GX::filePublicationPublishBundle {artifacts {policy create_only} {options
             fconfigure $channel -translation binary -encoding binary
             uplevel #0 [list {*}[dict get $artifact writer] $channel [dict create completed $receipts]]
             close $channel;set channel ""
-            dict set receipts [dict get $artifact id] [dict create destination $path sha256 [sha256File $temporary] byte_count [file size $temporary]]
+            set preparedSha [sha256File $temporary]
+            if {[dict exists $artifact expected_sha256] && ![string equal -nocase $preparedSha [dict get $artifact expected_sha256]]} {error {File source changed while preparing publication; no destinations were committed}}
+            dict set receipts [dict get $artifact id] [dict create destination $path sha256 $preparedSha byte_count [file size $temporary]]
         }
         # All producers complete before any visible destination changes.
         foreach artifact $prepared {
@@ -117,12 +121,19 @@ proc ::GX::filePublicationPublishBundle {artifacts {policy create_only} {options
 }
 
 # Explicit host export of a verified derived document through this authority.
-proc ::GX::filePublicationCopy {source destination expected {policy create_only}} {
-    if {![file isfile $source] || [file type $source] ne {file} || [sha256File $source] ne $expected} {error {Export source changed before publication.}}
-    return [filePublicationPublishBundle [list [dict create id document destination $destination writer [list ::GX::_filePublicationCopyWriter $source $expected]]] $policy]
+proc ::GX::filePublicationCopy {source destination expected {policy create_only} {sourcePolicy regular}} {
+    if {$sourcePolicy ni {regular follow_regular}} {error {Verified copy source policy must be regular or follow_regular}}
+    if {![file isfile $source] || ($sourcePolicy eq {regular} && [file type $source] ne {file}) || ![string equal -nocase [sha256File $source] $expected]} {error {Export source changed before publication.}}
+    return [filePublicationPublishBundle [list [dict create id document destination $destination expected_sha256 $expected writer [list ::GX::_filePublicationCopyWriter $source $expected]]] $policy]
 }
 proc ::GX::_filePublicationCopyWriter {source expected channel context} {
     set input [open $source rb]
-    try {fcopy $input $channel} finally {close $input}
-    if {[sha256File $source] ne $expected} {error {Export source changed while publishing.}}
+    try {
+        # The regular-file copies can fill a larger block without an extra
+        # temporary buffer or an additional pass over the source.
+        fconfigure $input -buffersize 1048576
+        fconfigure $channel -buffersize 1048576
+        fcopy $input $channel
+    } finally {close $input}
+    if {$expected ne {} && ![string equal -nocase [sha256File $source] $expected]} {error {Export source changed while publishing.}}
 }

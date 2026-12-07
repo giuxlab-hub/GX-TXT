@@ -1,0 +1,480 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "describeGui",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Queries the actual .replicate_consensus top-level and publishes its current visible widget/interface declaration. Its live window and component presentation lifetime are GUI host state, not inert replicate-analysis metadata.",
+      "owner_symbol": "::GX::ReplicateViewer::describeGui",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 800,
+        "end_line": 803,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "5b5a26567cb291f88e8966150d863f9cce947d549f044ee6fd84b97e93da3a16"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 724,
+          "end_line": 799,
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "837db273c2bcab16401a512584ed6ca351c87041b4da7541b0d2a9b1738aca80",
+          "symbol": "::GX::ReplicateViewer::publishGui"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "dispatch",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Passes host scene open_context into the actual Replicate Viewer window owner. Opening its Tk top-level and Workspace/Session callbacks is host lifecycle authority, separate from scientific replicate services.",
+      "owner_symbol": "::GX::ReplicateViewer::dispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 652,
+        "end_line": 652,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "afed34befc1581b085c00da3c24a0081ef600706fb002eae6f87d5059555c2a1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 171,
+          "end_line": 238,
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "2595fa4cd09db336b64af29065af4e9b5bc32787df7582eeda05b90e43a24651",
+          "symbol": "::GX::ReplicateViewer::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "open",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Creates/raises the actual Replicate Viewer top-level and owns its Session token, Workspace adapter, selection/request controls and callbacks. Those GUI lifetimes are not portable worker scientific arguments.",
+      "owner_symbol": "::GX::ReplicateViewer::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 171,
+        "end_line": 238,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "2595fa4cd09db336b64af29065af4e9b5bc32787df7582eeda05b90e43a24651"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 145,
+          "end_line": 145,
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "2b8eba48364327ee3eed4ec044a18a61a59affd848771d1066d7dd77f08f0557",
+          "symbol": "::GX::ReplicateViewer::callbacks"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "publish",
+      "provider_version": "1.2.2",
+      "decision": "HOST_ONLY",
+      "reason": "Uses the ticket and request bindings captured in the actual live Viewer state, invokes canonical replicate publication and updates its footer widget. The exact w/state/ticket/widget ownership is additional host presentation authority.",
+      "owner_symbol": "::GX::ReplicateViewer::publish",
+      "owner_signature": "w",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 625,
+        "end_line": 625,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "ffc685ca38053e334a11d1af67f2cd1edf9f670617a78ce05893f060fbe2fb5d"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "sourceCapabilities",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Retained no-argument owner reports installed producer declaration/enabled/missing APIs, supported canonical source operations, page bound and implicit_analysis=false. Fixed installed metadata grants no source, scientific result, Job or publication authority.",
+      "owner_symbol": "::GX::ReplicateViewer::sourceCapabilities",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 812,
+        "end_line": 817,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "68536d3b3fecf25f6c67ccf4a00d4064919d96ca5f7e87ed9056504e821f57b6"
+      },
+      "source_references": [],
+      "guarded_public_alternative": {
+        "api_id": "REPLICATE_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.replicate_curve_analysis",
+        "operation": "sourceCapabilities",
+        "arguments": [],
+        "result_contract": "Retained no-argument owner reports installed producer declaration/enabled/missing APIs, supported canonical source operations, page bound and implicit_analysis=false. Fixed installed metadata grants no source, scientific result, Job or publication authority.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+          "line": 18,
+          "end_line": 36,
+          "symbol": "_metadata",
+          "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+          "body_sha256": "a87552bc40ef2340806c8cacc53b12cac277f3c803e39855c93a1345cb9feb69"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "REPLICATE_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.replicate_curve_analysis",
+          "operation": "sourceCapabilities",
+          "arguments": [],
+          "result_contract": "Retained no-argument owner reports installed producer declaration/enabled/missing APIs, supported canonical source operations, page bound and implicit_analysis=false. Fixed installed metadata grants no source, scientific result, Job or publication authority.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+            "line": 18,
+            "end_line": 36,
+            "symbol": "_metadata",
+            "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+            "body_sha256": "a87552bc40ef2340806c8cacc53b12cac277f3c803e39855c93a1345cb9feb69"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed typed projection only. Revision/Session tokens are digest stamps, not raw path-bearing source records; returned prepared recipes remain inert and require existing later scientific preflight. No full raw-contract equivalence or scientific accuracy/independence/covariance claim.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/replicate_sources/repaired02/RESULT.json",
+        "receipt_sha256": "29eb04723241055a9156fbab7fa0cc1280277d2151ef1728b92ff3c6f9e0df7e",
+        "tested_owner_sha256": "a3b7c974d1485312e2ed238cee8816087213818bf6a22e735f1d54c6813e7590",
+        "tested_binding_sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a"
+      },
+      "runtime_qualification": "Author actual real-producer Python/Octave and cold canonical checks only; independent final review pending. Post-comment source bytes not rerun; unchanged bodies/noncomment commands statically verified, module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "describeDigitizerSource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Actual source owner reads the current canonical Dataset revision/Session/payload+schema identity, requires the actual Digitizer producer and enabled scientific roles, validates accepted published calibration subset/primary/hash/unit provenance, and reads bounded joint curve/calibration groups from real TableStream rows. Page counts/first labels are page-local. Typed projection uses exact Tcl scalar decoding and digest revision/Session stamps instead of raw path-bearing revision records; only exact current matching stamps are translated back before the unchanged owner pre/mid/post checks. Recorded calibration identity is not current source-image byte proof; whole-publication uncertainty is not selected covariance or independence.",
+      "owner_symbol": "::GX::ReplicateViewer::describeDigitizerSource",
+      "owner_signature": "datasetId {options {}}",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 899,
+        "end_line": 943,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "698d59fc10be5fb5cce03f90d7f6cd2eda13e757d5cae8e3216582fba54cc100"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 818,
+          "end_line": 826,
+          "symbol": "::GX::ReplicateViewer::_sourceSnapshot",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "af3f05d8815f85280e778e7bb49be3710f7b4ede1ff0cdff1eb3efe7ceb83792"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 827,
+          "end_line": 832,
+          "symbol": "::GX::ReplicateViewer::_sourceCheck",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "7823ddf40f76d0da5b8e421ffce559056c18729396039c517aee5940ce73b616"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 833,
+          "end_line": 872,
+          "symbol": "::GX::ReplicateViewer::_sourceProducer",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "44a98ebcfc96201b466d24835ed89045888af43cdacea02912b8b5a993d0ae5a"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 873,
+          "end_line": 885,
+          "symbol": "::GX::ReplicateViewer::_sourceCalibration",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "297577306bb1e263bb0f3e84f310ebc47460d65ec97565869b18e7984fb736b2"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 886,
+          "end_line": 898,
+          "symbol": "::GX::ReplicateViewer::_sourceUncertainty",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "84145e45fafc9d0a2b2c331437dacd14e582f9da8a4ed500cb2d764277f2fcad"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "REPLICATE_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.replicate_curve_analysis",
+        "operation": "describeDigitizerSource",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical actual Digitizer Dataset ID",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "bounded start/count/first revision/Session expectations",
+            "required": false
+          }
+        ],
+        "result_contract": "Actual source owner reads the current canonical Dataset revision/Session/payload+schema identity, requires the actual Digitizer producer and enabled scientific roles, validates accepted published calibration subset/primary/hash/unit provenance, and reads bounded joint curve/calibration groups from real TableStream rows. Page counts/first labels are page-local. Typed projection uses exact Tcl scalar decoding and digest revision/Session stamps instead of raw path-bearing revision records; only exact current matching stamps are translated back before the unchanged owner pre/mid/post checks. Recorded calibration identity is not current source-image byte proof; whole-publication uncertainty is not selected covariance or independence.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+          "line": 116,
+          "end_line": 124,
+          "symbol": "invoke",
+          "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+          "body_sha256": "6524a9f62044850422646a3ae86c24c373982d428221a0ea5b0e885781a0ab9b"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "REPLICATE_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.replicate_curve_analysis",
+          "operation": "describeDigitizerSource",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical actual Digitizer Dataset ID",
+              "required": true
+            },
+            {
+              "name": "options",
+              "kind": "bounded start/count/first revision/Session expectations",
+              "required": false
+            }
+          ],
+          "result_contract": "Actual source owner reads the current canonical Dataset revision/Session/payload+schema identity, requires the actual Digitizer producer and enabled scientific roles, validates accepted published calibration subset/primary/hash/unit provenance, and reads bounded joint curve/calibration groups from real TableStream rows. Page counts/first labels are page-local. Typed projection uses exact Tcl scalar decoding and digest revision/Session stamps instead of raw path-bearing revision records; only exact current matching stamps are translated back before the unchanged owner pre/mid/post checks. Recorded calibration identity is not current source-image byte proof; whole-publication uncertainty is not selected covariance or independence.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+            "line": 116,
+            "end_line": 124,
+            "symbol": "invoke",
+            "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+            "body_sha256": "6524a9f62044850422646a3ae86c24c373982d428221a0ea5b0e885781a0ab9b"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed typed projection only. Revision/Session tokens are digest stamps, not raw path-bearing source records; returned prepared recipes remain inert and require existing later scientific preflight. No full raw-contract equivalence or scientific accuracy/independence/covariance claim.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/replicate_sources/repaired02/RESULT.json",
+        "receipt_sha256": "29eb04723241055a9156fbab7fa0cc1280277d2151ef1728b92ff3c6f9e0df7e",
+        "tested_owner_sha256": "a3b7c974d1485312e2ed238cee8816087213818bf6a22e735f1d54c6813e7590",
+        "tested_binding_sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a"
+      },
+      "runtime_qualification": "Author actual real-producer Python/Octave and cold canonical checks only; independent final review pending. Post-comment source bytes not rerun; unchanged bodies/noncomment commands statically verified, module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "prepareDigitizerTrace",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Actual unchanged source owner requires exact current Dataset/Session/identity expectation, actual published curve/calibration joint selection and explicit scientific identity declarations. It constructs normalized owner filters, closes real Curve Source after validating1..65536 original Dataset rows, reads coordinate context and accepted calibrated units, reconstructs source binding and rechecks the source. Adapter accepts no scientific arrays, callback, path, supplied source binding or weights. Returns a typed projected inert trace/descriptor/binding recipe with digest revision stamps; caller declarations are not independently verified science and original later scientific_preflight remains required. No analysis, Job, publication, source image byte proof, selected uncertainty/covariance or independence is granted.",
+      "owner_symbol": "::GX::ReplicateViewer::prepareDigitizerTrace",
+      "owner_signature": "datasetId selection identities expectation",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "line": 954,
+        "end_line": 984,
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+        "body_sha256": "a3470b8f4a48e0fc3353fcb7e835e2ceb2293a4543ef1f8922df8f618214b729"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 818,
+          "end_line": 826,
+          "symbol": "::GX::ReplicateViewer::_sourceSnapshot",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "af3f05d8815f85280e778e7bb49be3710f7b4ede1ff0cdff1eb3efe7ceb83792"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 827,
+          "end_line": 832,
+          "symbol": "::GX::ReplicateViewer::_sourceCheck",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "7823ddf40f76d0da5b8e421ffce559056c18729396039c517aee5940ce73b616"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 833,
+          "end_line": 872,
+          "symbol": "::GX::ReplicateViewer::_sourceProducer",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "44a98ebcfc96201b466d24835ed89045888af43cdacea02912b8b5a993d0ae5a"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 873,
+          "end_line": 885,
+          "symbol": "::GX::ReplicateViewer::_sourceCalibration",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "297577306bb1e263bb0f3e84f310ebc47460d65ec97565869b18e7984fb736b2"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 886,
+          "end_line": 898,
+          "symbol": "::GX::ReplicateViewer::_sourceUncertainty",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "84145e45fafc9d0a2b2c331437dacd14e582f9da8a4ed500cb2d764277f2fcad"
+        },
+        {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+          "line": 944,
+          "end_line": 953,
+          "symbol": "::GX::ReplicateViewer::_sourceDescriptor",
+          "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87",
+          "body_sha256": "1eef88b08adc2790bbfc63a296e2b357b53908a7831ae63c7d372ae58784d4b4"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "REPLICATE_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_kind": "module",
+        "provider_id": "viewer.replicate_curve_analysis",
+        "operation": "prepareDigitizerTrace",
+        "arguments": [
+          {
+            "name": "datasetId",
+            "kind": "canonical actual Digitizer Dataset ID",
+            "required": true
+          },
+          {
+            "name": "selection",
+            "kind": "actual curve/calibration joint selection struct",
+            "required": true
+          },
+          {
+            "name": "identities",
+            "kind": "explicit scientific identity declarations and additional predicates",
+            "required": true
+          },
+          {
+            "name": "expectation",
+            "kind": "exact source_revision/source_identity/session_token struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Actual unchanged source owner requires exact current Dataset/Session/identity expectation, actual published curve/calibration joint selection and explicit scientific identity declarations. It constructs normalized owner filters, closes real Curve Source after validating1..65536 original Dataset rows, reads coordinate context and accepted calibrated units, reconstructs source binding and rechecks the source. Adapter accepts no scientific arrays, callback, path, supplied source binding or weights. Returns a typed projected inert trace/descriptor/binding recipe with digest revision stamps; caller declarations are not independently verified science and original later scientific_preflight remains required. No analysis, Job, publication, source image byte proof, selected uncertainty/covariance or independence is granted.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+          "line": 116,
+          "end_line": 124,
+          "symbol": "invoke",
+          "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+          "body_sha256": "6524a9f62044850422646a3ae86c24c373982d428221a0ea5b0e885781a0ab9b"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "REPLICATE_VIEWER_API_v1",
+          "api_version": 1,
+          "provider_kind": "module",
+          "provider_id": "viewer.replicate_curve_analysis",
+          "operation": "prepareDigitizerTrace",
+          "arguments": [
+            {
+              "name": "datasetId",
+              "kind": "canonical actual Digitizer Dataset ID",
+              "required": true
+            },
+            {
+              "name": "selection",
+              "kind": "actual curve/calibration joint selection struct",
+              "required": true
+            },
+            {
+              "name": "identities",
+              "kind": "explicit scientific identity declarations and additional predicates",
+              "required": true
+            },
+            {
+              "name": "expectation",
+              "kind": "exact source_revision/source_identity/session_token struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Actual unchanged source owner requires exact current Dataset/Session/identity expectation, actual published curve/calibration joint selection and explicit scientific identity declarations. It constructs normalized owner filters, closes real Curve Source after validating1..65536 original Dataset rows, reads coordinate context and accepted calibrated units, reconstructs source binding and rechecks the source. Adapter accepts no scientific arrays, callback, path, supplied source binding or weights. Returns a typed projected inert trace/descriptor/binding recipe with digest revision stamps; caller declarations are not independently verified science and original later scientific_preflight remains required. No analysis, Job, publication, source image byte proof, selected uncertainty/covariance or independence is granted.",
+          "binding_source": {
+            "path": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+            "line": 116,
+            "end_line": 124,
+            "symbol": "invoke",
+            "sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a",
+            "body_sha256": "6524a9f62044850422646a3ae86c24c373982d428221a0ea5b0e885781a0ab9b"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Exact closed typed projection only. Revision/Session tokens are digest stamps, not raw path-bearing source records; returned prepared recipes remain inert and require existing later scientific preflight. No full raw-contract equivalence or scientific accuracy/independence/covariance claim.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/replicate_sources/repaired02/RESULT.json",
+        "receipt_sha256": "29eb04723241055a9156fbab7fa0cc1280277d2151ef1728b92ff3c6f9e0df7e",
+        "tested_owner_sha256": "a3b7c974d1485312e2ed238cee8816087213818bf6a22e735f1d54c6813e7590",
+        "tested_binding_sha256": "8d53feddcaccadd89851296ef75e34bc85da5e8d1bedccffb672c3a76ba8180a"
+      },
+      "runtime_qualification": "Author actual real-producer Python/Octave and cold canonical checks only; independent final review pending. Post-comment source bytes not rerun; unchanged bodies/noncomment commands statically verified, module/catalog integrity refresh remains coordinator work."
+    },
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "historyValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReplicateViewer::historyValidate",
+      "owner_signature": "record",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/replicate_viewer.tcl",
+        "sha256": "74de6a66bdee7d869dfbd3a56675e6a3e3f6683a6eafec97ab75ccf90d29ad87"
+      },
+      "raw_contract_scope": "Complete original supplied Tcl values/defaults/result/error. The owner alone supplies operation semantics; unknown metadata remains opaque data. No process, file, renderer, scientific producer or GUI work is added.",
+      "typed_projection_scope": "Existing public Struct/Cell/scalars, or complete opaque TclValue Unicode code units; structured results use whole TclValue without guessing shape. Input16MiB/depth64/100000nodes and output48MiB hexadecimal catch budget are transport limits, not a scientific replacement domain.",
+      "guarded_public_alternative": {
+        "binding_source": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Complete Tcl lexeme and original owner semantics within shared transport resources; no claim of recovered high-level types or unbounded transport."
+      },
+      "documentation_ref": "docs/api/P006_SUPPLIED_VALUE_BINDINGS.md",
+      "runtime_qualification": "Focused author checks recorded separately; independent Bridge acceptance remains separate."
+    }
+  ]
+}

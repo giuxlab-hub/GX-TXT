@@ -11,7 +11,7 @@ import json
 import math
 import re
 
-from gxtxt_script_bridge_server import BridgeError, encode_value
+from gxtxt_script_bridge_server import BridgeError, NumericArray, encode_value
 
 API = 'SCIENTIFIC_LIBRARY_MANAGER_API_v1'
 PREFIX = '::GX::ScientificLibraryManagerAPIv1::'
@@ -42,6 +42,18 @@ _OPERATIONS = {
     # are never additional Script operations or caller-controlled method names.
     'credential_unlock': ('credentialPrepare', ('library_id', 'unlock_credential', 'lifetime_seconds'), 2),
     'credential_lock': ('credentialLock', ('library_id',), 1),
+    'describe_scope': ('describeScope', ('parameters',), 1),
+    'domain_api_info': ('domainApiInfo', (), 0),
+    'domain_schemas': ('getDomainSchemas', (), 0),
+    'source_connectors': ('listSourceConnectors', (), 0),
+    'source_api_info': ('sourceApiInfo', (), 0),
+    'search_across_libraries': ('searchAcrossLibraries', ('parameters',), 1),
+    'related_entries': ('relatedEntries', ('parameters',), 1),
+    'resolve_external_id': ('resolveExternalId', ('parameters',), 1),
+    'provider_resolve': ('resolveLibraryProvider', ('library_type',), 1),
+    'verify_library': ('verifyLibrary', ('library_id',), 1),
+    'open_library': ('openLibrary', ('library_id',), 1),
+    'read_spectrum': ('readLibrarySpectrum', ('library_id','spectrum_id'), 2),
 }
 REGISTRATION = {
     'api_id': API, 'api_version': 1, 'provider_kind': 'core',
@@ -62,6 +74,47 @@ REGISTRATION = {
         for name, (_, arguments, required) in _OPERATIONS.items()
     },
 }
+_METADATA_OPERATIONS = {'describe_scope', 'domain_api_info', 'domain_schemas',
+                        'source_connectors', 'source_api_info',
+                        'search_across_libraries', 'related_entries', 'resolve_external_id'}
+_QUERY_OPERATIONS = {'search_across_libraries','related_entries','resolve_external_id'}
+for _name in _METADATA_OPERATIONS:
+    _descriptor = REGISTRATION['operations'][_name]
+    _descriptor['host_command'] = PREFIX + _OPERATIONS[_name][0]
+    _descriptor['summary'] = 'Read inert Library domain/source metadata: '+_name
+    _descriptor['result_contract'] = ('schema/result_json from existing owner; no credentials, content reads or provider options'
+                                     if _name in {'describe_scope','domain_schemas','source_connectors'}
+                                     else 'public API descriptor with exact operations and policy')
+REGISTRATION['operations']['describe_scope']['arguments'][0]['kind'] = 'struct with optional scope stable-ID lists'
+for _name in ('provider_resolve','verify_library','open_library'):
+    REGISTRATION['operations'][_name]['host_command']=PREFIX+_OPERATIONS[_name][0]
+    REGISTRATION['operations'][_name]['result_contract']='closed provider/Library identity metadata; no source paths, provider configuration, credentials or viewer invocation'
+REGISTRATION['operations']['read_spectrum']['host_command']=PREFIX+'readLibrarySpectrum'
+REGISTRATION['operations']['read_spectrum']['result_contract']='existing scientific spectrum fields and typed binary64 X/Y through the managed lock, content-policy, credential-scope and integrity owner'
+for _name in _QUERY_OPERATIONS:
+    REGISTRATION['operations'][_name]['arguments'][0]['kind'] = 'closed query struct with optional scope stable-ID lists'
+    REGISTRATION['operations'][_name]['result_contract'] = 'authoritative bounded scientific metadata JSON; unavailable-library diagnostics contain only ID and closed public availability reason'
+
+
+def _metadata_registration(api_id, operations):
+    return dict(api_id=api_id, api_version=1, provider_kind='core',
+                provider_id='scientific_library_manager',
+                documentation_ref='docs/api/'+api_id+'.md',
+                operations={name: REGISTRATION['operations'][name] for name in operations})
+
+
+REGISTRATIONS = [REGISTRATION,
+    _metadata_registration('SCIENTIFIC_LIBRARY_DOMAINS_API_v1', ('describe_scope','domain_schemas','search_across_libraries','related_entries','resolve_external_id')),
+    _metadata_registration('SCIENTIFIC_LIBRARY_SOURCE_CONNECTOR_API_v1', ('source_connectors','read_entry','search_entries'))]
+
+
+def invoke_api(host, api_id, operation, args):
+    descriptor = next((item for item in REGISTRATIONS if item['api_id']==api_id), None)
+    if descriptor is None or operation not in descriptor['operations']:
+        raise BridgeError('GXTXT:ScriptBridge:UnknownOperation', 'Library operation is not script-approved.')
+    return invoke(host, operation, args)
+
+
 _CAPABILITIES = ('list_entries', 'entry_info', 'search_entries', 'read_entry',
                  'add_entry', 'remove_entry', 'export_entry', 'verify', 'mutable',
                  'read_only', 'remote', 'external', 'offline_available',
@@ -447,7 +500,7 @@ def _credential_final_data(host, raw, library_id):
             or typed['library_id'] != library_id
             or any(typed[key] is not None and type(typed[key]) is not bool for key in ('configured', 'authentication_required'))
             or typed['authentication_status'] not in _CREDENTIAL_STATES
-            or type(typed['expires_in_seconds']) is not int or not 0 <= typed['expires_in_seconds'] <= 900
+            or type(typed['expires_in_seconds']) is not int or not 0 <= typed['expires_in_seconds'] <= 2**63 - 1
             or type(typed['cleanup_pending']) is not bool):
         raise _CredentialFailure()
     if typed['authentication_status'] != 'unlocked' and typed['expires_in_seconds'] != 0:
@@ -457,8 +510,8 @@ def _credential_final_data(host, raw, library_id):
 
 
 def _credential_unlock(host, args):
-    lifetime = args[2] if len(args) == 3 else 300
-    if type(lifetime) is not int or not 1 <= lifetime <= 900 or not isinstance(args[1], str):
+    lifetime = args[2] if len(args) == 3 else 0
+    if type(lifetime) is not int or not 0 <= lifetime <= 2**63 - 1 or not isinstance(args[1], str):
         raise _CredentialFailure('invalid_request', argument=True)
     prepared = _credential_envelope(host, host.call(PREFIX + 'credentialPrepare', 'unlock',
         {'library_id': args[0], 'lifetime_seconds': str(lifetime)}), _CREDENTIAL_OPERATION_SCHEMA)
@@ -561,6 +614,8 @@ def invoke(host, operation, args):
     method, names, required = schema
     if not required <= len(args) <= len(names):
         _invalid('Library operation has invalid argument count.')
+    if operation in _METADATA_OPERATIONS:
+        return _metadata_call(host, operation, args)
     parameters = list(args)
     for index, value in enumerate(parameters):
         name = names[index]
@@ -577,10 +632,29 @@ def invoke(host, operation, args):
     try:
         if operation in _CONTENT:
             result = _content(raw, host, operation, parameters[0])
-        elif operation == 'api_info':
-            result = _api_info(host, raw)
+        elif operation in {'api_info', 'owner_api_info'}:
+            result = _api_info(host, raw) if operation == 'api_info' else _owner_api_info(host, raw)
         elif operation == 'library_info':
             result = _public_info(host, raw)
+        elif operation in {'open_library','verify_library'}:
+            result = _public_info(host,raw)
+            if operation=='verify_library':
+                fields=host.as_dict(raw)
+                result['verified_at']=_text(fields['verified_at'],provider=True,max_bytes=128)
+        elif operation=='provider_resolve':
+            fields=host.as_dict(raw)
+            allowed={'library_type','provider_id','provider_version','entry_viewer_module','entry_viewer_id','library_viewer_module','library_viewer_id'}
+            result={key:_text(value,provider=True,max_bytes=128) for key,value in fields.items() if key in allowed}
+        elif operation=='read_spectrum':
+            fields=host.as_dict(raw)
+            allowed={'spectrum_id','display_name','spectrum_kind','x_quantity','x_unit','y_quantity','y_representation','y_unit',
+                     'contract','sample_count','x_ordering','x_min','x_max','source_identity','source_hash','entity_id','spectrum_hash'}
+            result={key:_text(value,provider=True) for key,value in fields.items() if key in allowed}
+            result['sample_count']=int(result['sample_count'])
+            for key in ('x_min','x_max'):result[key]=float(result[key])
+            for key in ('x','y'):result[key]=NumericArray([float(value) for value in host.as_list(fields[key])])
+            for key in ('metadata','provenance'):
+                result[key]={name:_text(value,provider=True) for name,value in host.as_dict(fields[key]).items()}
         elif operation in ('list_libraries', 'list_installed_libraries'):
             result = [_public_info(host, record) for record in host.as_list(raw)]
         elif operation in ('list_types', 'compatible_libraries', 'legacy_entries'):
@@ -600,3 +674,139 @@ def invoke(host, operation, args):
     except Exception:
         _failure('invalid_provider_response', 'Library public result could not be returned.',
                  {'mutation_outcome': 'unknown'} if operation in _MUTATIONS else None)
+
+
+def _metadata_call(host, operation, args):
+    parameters = []
+    if operation in _QUERY_OPERATIONS:
+        parameters = [json.dumps(_query_parameters(operation,args[0]),ensure_ascii=False,allow_nan=False,separators=(',',':'))]
+    if operation == 'describe_scope':
+        value = args[0]
+        if not isinstance(value, dict) or set(value)-{'scope'}:
+            _invalid('Library scope description accepts only an inert scope struct.')
+        if 'scope' in value:
+            scope = value['scope']
+            if not isinstance(scope, dict) or set(scope)-{'library_types','record_types','library_ids','provider_ids','source_ids'}:
+                _invalid('Library scope requires only stable-ID list dimensions.')
+            for axis in scope.values():
+                if (not isinstance(axis, (list,tuple)) or len(axis)>64 or
+                        any(not isinstance(item,str) or not item or len(item)>512 or
+                            any(char in item for char in '\0\r\n') for item in axis)):
+                    _invalid('Library scope axes require bounded literal string IDs.')
+        parameters = [json.dumps(value, ensure_ascii=False, allow_nan=False, separators=(',',':'))]
+    raw = _owner_call(host, _OPERATIONS[operation][0], parameters)
+    fields = host.as_dict(raw)
+    if operation in {'domain_api_info','source_api_info'}:
+        result = {key: _text(value,provider=True) for key,value in fields.items()
+                  if key not in {'operations','capabilities','scope_contract','manual_operations'}}
+        result['api_version'] = int(fields['api_version'])
+        for key in ('operations','capabilities','scope_contract','manual_operations'):
+            if key in fields:
+                result[key] = [_text(value,provider=True) for value in host.as_list(fields[key])]
+        return _bounded(result)
+    expected = {'describe_scope':'gxtxt.library_scope.v1',
+                'domain_schemas':'gxtxt.library_domain_catalog.v1',
+                'source_connectors':'gxtxt.library_connectors.v1',
+                'search_across_libraries':'gxtxt.library_search_page.v1',
+                'related_entries':'gxtxt.library_relations_page.v1',
+                'resolve_external_id':'gxtxt.library_external_identity_candidates.v1'}[operation]
+    text = _text(fields.get('result_json',''),provider=True,max_bytes=_FRAME_LIMIT)
+    try:
+        data = json.loads(text)
+    except (ValueError,RecursionError):
+        _failure('invalid_provider_response','Library metadata JSON is invalid.')
+    if not isinstance(data,dict) or data.get('schema')!=expected or fields.get('schema')!=expected:
+        _failure('invalid_provider_response','Library metadata schema is invalid.')
+    if operation in _QUERY_OPERATIONS:
+        if (not isinstance(data.get('records'),list) or len(data['records'])>100 or
+                type(data.get('total')) is not int or data['total']<0):
+            _failure('invalid_provider_response','Library query result is not a bounded page.')
+        # The owner's disposable index records raw OSError diagnostics. Keep
+        # scientific records/pins unchanged, but never export host exception
+        # strings, managed paths or provider details through that diagnostic.
+        if 'unavailable_libraries' in data:
+            unavailable=data['unavailable_libraries']
+            if not isinstance(unavailable,list):
+                _failure('invalid_provider_response','Library query availability is malformed.')
+            data['unavailable_libraries']=[{'library_id':_text(row.get('library_id',''),provider=True,max_bytes=128),
+                'availability':'unavailable','reason':'Library metadata is unavailable for this query.'}
+                for row in unavailable if isinstance(row,dict)]
+        text=json.dumps(data,ensure_ascii=False,allow_nan=False,separators=(',',':'))
+    return _bounded({'schema':expected,'result_json':text})
+
+
+def _query_parameters(operation,value):
+    allowed={'scope','offset','limit'}
+    if operation!='related_entries':allowed.add('record_type')
+    allowed |= {'query'} if operation=='search_across_libraries' else {'source_id','external_id'} if operation=='resolve_external_id' else {'reference','direction','relation_type','source_id'}
+    if not isinstance(value,dict) or set(value)-allowed:
+        _invalid('Library query accepts only its declared data and scope fields.')
+    result=dict(value)
+    for name,maximum in (('offset',2**63-1),('limit',100)):
+        if name in result:result[name]=_integer(result[name],0 if name=='offset' else 1,maximum)
+    if 'scope' in result:
+        scope=result['scope']
+        if not isinstance(scope,dict) or set(scope)-{'library_types','record_types','library_ids','provider_ids','source_ids'}:
+            _invalid('Library scope requires only stable-ID list dimensions.')
+        for axis in scope.values():
+            if (not isinstance(axis,(list,tuple)) or len(axis)>64 or
+                    any(not isinstance(item,str) or not item or len(item)>512 or
+                        any(char in item for char in '\0\r\n') for item in axis)):
+                _invalid('Library scope axes require bounded literal string IDs.')
+    for name in ('query','source_id','external_id','record_type','relation_type','direction'):
+        if name not in result:continue
+        result[name]=_text(result[name],max_bytes=4096)
+        if any(char in result[name] for char in '\0\r\n'):
+            _invalid('Library query identifiers/text contain unsupported control characters.')
+    if 'direction' in result and result['direction'] not in {'incoming','outgoing','both'}:
+        _invalid('Library relation direction is unsupported.')
+    if operation=='resolve_external_id' and any(not result.get(name) for name in ('source_id','external_id')):
+        _invalid('External identity query requires source_id and external_id.')
+    if operation=='related_entries':
+        reference=result.get('reference')
+        required={'library_id','entry_id','revision','content_sha256'}
+        if (not isinstance(reference,dict) or not required<=set(reference) or
+                set(reference)-required-{'kind','record_type'}):
+            _invalid('Library relation query requires an exact pinned entry reference.')
+        if 'kind' in reference and reference['kind']!='library_entry':
+            _invalid('Library relation query requires a Library entry reference.')
+        for name in ('library_id','entry_id','revision'):
+            if not isinstance(reference[name],str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,127}',reference[name]):
+                _invalid('Library reference requires bounded stable IDs and revision.')
+        if not isinstance(reference['content_sha256'],str) or not re.fullmatch(r'[0-9a-f]{64}',reference['content_sha256']):
+            _invalid('Library reference requires exact lowercase content SHA256.')
+    return result
+
+
+def _owner_api_info(host, raw):
+    """Project the complete inert, fixed public owner descriptor."""
+    _api_info(host, raw)  # Keep the original version/schema admission.
+    source = host.as_dict(raw)
+    fields = ('api_name', 'api_version', 'registry_version', 'capability_schema',
+              'operations', 'host_credential_operations', 'script_exposure',
+              'script_operations')
+    if set(source) != set(fields):
+        _failure('invalid_provider_response', 'Library owner descriptor fields are unsupported.')
+    lists = {'operations', 'host_credential_operations', 'script_operations'}
+    result = {}
+    for key in fields:
+        if key in {'api_version', 'registry_version'}:
+            result[key] = int(source[key])
+        elif key in lists:
+            result[key] = [_text(item, provider=True) for item in host.as_list(source[key])]
+        else:
+            result[key] = _text(source[key], provider=True)
+    return result
+
+
+# A fixed no-argument metadata getter. Returned operation names grant no calls.
+_OPERATIONS['owner_api_info'] = ('apiInfo', (), 0)
+REGISTRATION['operations']['owner_api_info'] = {
+    'name': 'owner_api_info',
+    'summary': 'Read the complete inert original Library Manager descriptor',
+    'arguments': [],
+    'argument_convention': 'no arguments',
+    'host_command': PREFIX + 'apiInfo',
+    'result_contract': 'exact eight owner fields; integer versions and ordered text lists',
+    'result_convention': 'descriptive names only; no administrative or credential invocation grant',
+}

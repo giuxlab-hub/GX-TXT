@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_recipe_v1.script_bridge_policy.json
 # Data-only fit replay through the same public Fitter/Numeric path as the GUI.
 # SPDX-License-Identifier: GPL-3.0-or-later
 proc ::GX::DatasetCurveFit::_recipeProducers {} {
@@ -93,8 +94,7 @@ proc ::GX::DatasetCurveFit::_recipeDecode {encoded} {
     ::GX::curveSourcePointMaskValidate [dict get $fit selection_descriptor]
     return $recipe
 }
-proc ::GX::DatasetCurveFit::recipeValidate {encoded} {
-    set recipe [_recipeDecode $encoded];set source [dict get $recipe source]
+proc ::GX::DatasetCurveFit::_recipeValidateSource {source} {
     switch [dict get $source source_kind] {
         dataset {
             set snapshot [dict create api_id CURVE_SOURCE_API_v1 api_version 1 source_identities [dict get $source source_scientific_fingerprints]]
@@ -118,6 +118,11 @@ proc ::GX::DatasetCurveFit::recipeValidate {encoded} {
         }
         default {error {Unsupported fit recipe source kind}}
     }
+    return $source
+}
+proc ::GX::DatasetCurveFit::recipeValidate {encoded} {
+    set recipe [_recipeDecode $encoded];set source [dict get $recipe source]
+    _recipeValidateSource $source
     if {[dict size [dict get $recipe model_cards]]} {
         set catalog [expr {[dict get $recipe fit model] eq "regions" ? [regionCatalog] : [componentCatalog]}]
         set current {};foreach card $catalog {dict set current [dict get $card id] $card}
@@ -196,22 +201,28 @@ proc ::GX::DatasetCurveFit::recipeRun {encoded {name {}} {acceptedName {}}} {
         return [resultReference $state($key,documentId) [dict get $record fit_curve_id]]
     } finally {close $key}
 }
-proc ::GX::DatasetCurveFit::resultReference {documentId fitId} {
+proc ::GX::DatasetCurveFit::_retainedResultSnapshot {documentId fitId} {
     set doc [::GX::interactiveDocumentRead $documentId]
     if {[dict get $doc module_id] ne "viewer.dataset_curve_fit"} {error {Result document belongs to another module}}
     foreach record [dict get $doc payload records] {
         if {[dict get $record fit_curve_id] ne $fitId} continue
         _validateAcceptedStatistics $record
-        return [dict create schema gxtxt.fit_result_ref.v1 document_id $documentId generation [dict get $doc generation] fit_curve_id $fitId provenance_sha256 [::GX::datasetStorageSha256Text $::GX::currentSession [dict get $record provenance]]]
+        set reference [dict create schema gxtxt.fit_result_ref.v1 document_id $documentId generation [dict get $doc generation] fit_curve_id $fitId provenance_sha256 [::GX::datasetStorageSha256Text $::GX::currentSession [dict get $record provenance]]]
+        return [list $reference $record]
     }
     error {Accepted fit ID does not exist in this Workspace}
 }
+proc ::GX::DatasetCurveFit::resultReference {documentId fitId} {
+    return [lindex [_retainedResultSnapshot $documentId $fitId] 0]
+}
 proc ::GX::DatasetCurveFit::_recipeResultRecord {reference} {
     if {[dict get $reference schema] ne "gxtxt.fit_result_ref.v1"} {error {Unsupported retained fit reference}}
-    set actual [resultReference [dict get $reference document_id] [dict get $reference fit_curve_id]]
-    foreach key {generation provenance_sha256} {if {[dict get $actual $key] ne [dict get $reference $key]} {error {Retained fit reference changed or belongs to an expired owner generation}}}
-    set doc [::GX::interactiveDocumentRead [dict get $reference document_id]]
-    foreach record [dict get $doc payload records] {if {[dict get $record fit_curve_id] eq [dict get $reference fit_curve_id]} {return $record}}
+    # Check the reference against the same Workspace snapshot that supplies its record.
+    lassign [_retainedResultSnapshot [dict get $reference document_id] [dict get $reference fit_curve_id]] actual record
+    foreach key {generation provenance_sha256} {
+        if {[dict get $actual $key] ne [dict get $reference $key]} {error {Retained fit reference changed or belongs to an expired owner generation}}
+    }
+    return $record
 }
 proc ::GX::DatasetCurveFit::resultInfo {reference} {
     set record [_recipeResultRecord $reference];set p [dict get $record provenance]
@@ -220,7 +231,22 @@ proc ::GX::DatasetCurveFit::resultInfo {reference} {
     if {[dict exists $record geometry_resource]} {dict set resources geometry_resource [::GX::interactiveDocumentResourceInfo [dict get $record geometry_resource]]}
     set outputDomain [_outputDomainInfo $p]
     if {$outputDomain eq {}} {set outputDomain {schema gxtxt.fit_output_domain.v1 status unavailable reason historical_receipt_not_recorded}}
-    return [dict create reference $reference accepted_name [dict get $record label] model [dict get $record model] parameters [dict get $record parameters] formula [dict get $p physical_formula] statistical_results [dict get $p statistical_results] output_domain $outputDomain preprocessing [_preprocessingInfo $p] resources $resources template_binding [::GX::datasetPublicationV2DictDefault $p template_binding {}] recipe [::GX::scientificRecipeEncode [_recipeFromRecord $record]]]
+    set info [dict create reference $reference accepted_name [dict get $record label] model [dict get $record model] parameters [dict get $record parameters] formula [dict get $p physical_formula] statistical_results [dict get $p statistical_results] output_domain $outputDomain preprocessing [_preprocessingInfo $p] resources $resources template_binding [::GX::datasetPublicationV2DictDefault $p template_binding {}] recipe [::GX::scientificRecipeEncode [_recipeFromRecord $record]]]
+    if {[dict exists $p registered_project_snapshot]} {
+        set snapshot [dict get $p registered_project_snapshot];set files {}
+        dict for {path resource} [dict get $snapshot files] {
+            set item [::GX::interactiveDocumentResourceInfo $resource]
+            lappend files [dict create path $path sha256 [dict get $item sha256] size_bytes [dict get $item size_bytes]]
+        }
+        dict set info registered_project [dict create schema gxtxt.registered_model_project_provenance.v1             project_sha256 [dict get $snapshot project_sha256] language [dict get $snapshot language] entrypoint [dict get $snapshot entrypoint]             manifest_sha256 [dict get $snapshot manifest_resource sha256] file_count [llength $files] files $files]
+    }
+    set basis [_coefficientBasisInfo $p]
+    if {$basis ne {}} {dict set info coefficient_basis $basis}
+    foreach alias [dict keys [_statisticsAliasRows $p]] {
+        dict set info ${alias}_status [dict get $p statistical_aliases $alias status]
+        dict set info ${alias}_reason [dict get $p statistical_aliases $alias reason]
+    }
+    return $info
 }
 proc ::GX::DatasetCurveFit::resultPublish {reference datasetId} {
     variable state

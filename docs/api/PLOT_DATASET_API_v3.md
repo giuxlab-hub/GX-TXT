@@ -105,6 +105,24 @@ reading the original Dataset; `writePointIndex artifact destination` writes
 displayed 2D points with exact canonical source-row identities. The caller
 owns the destination and cleanup. An existing valid render cache is required
 for capture and point indexing.
+An optional third dictionary on `captureForArtifact` accepts `width_px` and
+`height_px` for the captured image. Omitted dimensions use the provider
+presentation. The source graph and its saved graphics retain their settings.
+
+The original scientific Clone form reports a uniform visible marker size or
+line width from its frozen PlotSpec when series styles override graph defaults.
+For mixed sizes it retains the graph default; saving an unchanged size preserves
+those independent series styles. An explicit size edit updates the frozen
+default and existing series overrides through the same historical renderer.
+Dimensions read from the captured graphics section remain set across sequential
+width, height and unrelated presentation edits. These edits change only the
+Clone's private presentation; the immutable H5 snapshot and live Source remain
+unchanged.
+
+Historical rerender refresh retains CORE family category colors and line styles
+unless the provider has an explicit override. Already expanded, exactly filtered
+CORE family members retain their committed labels and render directly; an
+unexpanded PlotSpec family still uses the original grouping renderer.
 
 Task 003 adds `renderTransientOverlay` and `renderTransientCurve3D` to the provider facade for unpublished scientific previews. See `plugins/modules/plot.dataset/PLOT_DATASET_API_v3.md` for the public signatures.
 
@@ -158,6 +176,14 @@ PlotSpec state. They let Plot Dataset graph settings and the framework Plots
 tab read and edit one shared 2D X scale, major step, and minor grid across all
 panels. A log10 major step of `1` is one decade; minor-grid `auto` draws the
 unlabelled `2..9 × 10^n` subdivisions in each panel.
+
+This decade rule is limited to the shared 2D axis contract. Historical XYZ
+Source rendering retains displayed-unit major steps, including arithmetic ticks
+on a log axis. Native 3D consultation cannot preserve that explicit historical
+log-Step layout and reports the affected axes with clear-Step/automatic recovery
+guidance. The original v3 Source renderer and read-only scientific APIs remain
+available; clearing Step admits automatic log consultation without changing the
+canonical Dataset. See `PLOT_3D_API_v2.md` for the precise compatibility boundary.
 
 ```octave
 spec = gxtxt_api_call('PLOT_DATASET_API_v3', 'new_spec', {'plot.dataset.xy', 'Result'});
@@ -217,3 +243,62 @@ An explicit axis or colorbar label ending with the exact source-unit suffix
 becomes `Frequency [kHz]` when the plotted coordinates use kHz. Other user
 wording is preserved. 2D, 3D and the 3D preview export use the same helper;
 canonical Dataset values and units do not change.
+
+Historical XYZ `deriveSpec` and `loadSpec` reconstruct `cartesian_3d` from the
+existing canonical Variant config and Dataset/Variable bindings, including when
+`derive_if_missing=0`; they never derive 2D panels for an XYZ reference.
+`saveSpec` validates the complete XYZ specification before applying those same
+owners and committing the original Session manifest. Its trusted Tcl result is
+the existing canonical manifest path; registered Python/Octave `save_spec` retains
+integer `1`. An explicit top-level title takes precedence over config.title.
+Existing unrelated XYZ sidecar bytes remain untouched. `readPlot` preserves its
+original 3D raw record and scientific source identity.
+
+The historical Octave 2D renderer requires at least one enabled Left-axis series
+while an enabled Right-axis series remains. API create/apply/save and original
+Series/Source editors refuse disabling, moving or removing the last Left series
+before committing any source or presentation changes; the editor retains the
+draft. Disable Right series first or keep an enabled Left series. Native Plot v4
+continues to support Right-only sources, including newly created specifications.
+
+### Registered client source values and headless Sync
+
+Python and Octave 2D PlotSpec readback preserves nested panel-axis structures.
+Historical XYZ source values remain in their original canonical configuration
+and Dataset/Variable bindings. Top-level native XYZ axes and native-presentation
+records are v4 extensions; this transport correction does not add their storage
+semantics to v3. The shared binding uses the original Workspace value codec when
+v4 returns those records, preserving nested level scales and panel projections.
+
+`sync_interactive` rebuilds the original persistent scientific representation
+and records its source fingerprint through the existing Workspace owner. In a
+headless registered client it completes without opening a Tk desktop; v4 returns
+an empty `window` field. In a real Tk host the existing interactive window opens
+as before. Normal Workspace ownership and single-writer refusals remain active.
+
+### Historical scalar scatter hardcopy
+
+For GNUplot 3D scalar scatter, the original hardcopy owner projects marker RGB
+from the current axis colormap and CLim using the same policy as native preview.
+This avoids the original scalar-marker export selecting color from geometric Z.
+Dense scatter uses the original per-point patch representation during printing;
+source/group CData, point order, CLim, palette and original children/properties
+are restored afterward, including when printing fails. Canonical values and
+render-cache bytes are not rewritten by this presentation projection.
+
+PNG, SVG and PDF retain their original print pipelines. Unbound Color, explicit
+RGB, 2D scatter and other graphics toolkits retain their existing paths. Invalid
+nonfinite scalar input refuses through the shared preview color policy rather
+than inventing colors. Existing upstream preparation retains its own row policy.
+
+### Prepared historical Legend metadata
+
+The original native consultation can consume display-only metadata from the
+same guarded prepared Source owner. It preserves the original formatted Family
+labels, units and resolved automatic placement while canonical grouping keys
+remain separate. This private metadata mode does not convert legacy geometry;
+the public full-preview route retains its existing log/reversed-axis and geometry
+budget refusals. Metadata preparation retains Source/cache/config/module/binding
+and coordinate identity guards, and does not replace the Source PNG or migrate
+the graph into Registry v4 ownership. A stale static preparation requires the
+normal Source rerender before consultation.

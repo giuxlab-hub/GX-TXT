@@ -259,3 +259,41 @@ Dataset or reference names in the fixed right strip and keeps legends outside
 the scientific traces. SourceRef labels, identities, saved configurations,
 scientific values and the native renderer remain unchanged. Existing saved
 specifications and explicit Graph presentation choices retain their settings.
+
+
+### Shared Script Bridge projection
+
+The existing API/version has a `comparison_plot` provider with five closed
+operations: `source_dataset(dataset_id,x_variable_id,y_variable_id)`,
+`source_library(library_id,entry_id)`, and `validate`, `prepare`, `spec`, each
+taking one configuration dictionary. Source operations return a `source`
+handle and the original observational identity/unit summary. Handles belong to
+the current Bridge execution; raw source dictionaries are not accepted.
+
+A configuration contains `sources` (one to eight captured handles) and `mode`.
+Optional fields are `normalization`, `offset`, `denominator_floor`,
+`interpolation`, `domain`, and Boolean `single_source_consultation`. The fixed
+original schema and original semantic/unit checks apply. This projection needs
+the current execution Session and admits at most65536 total source samples,
+without truncating an admitted source. Its Library route uses the actual
+installed managed read-only Library owner; raw no-Session consultation remains
+a separate host contract.
+
+`prepare` returns the original derived display model with float64 point matrices,
+unit labels, gaps and source order, plus its original factual receipt. These
+points have no canonical source-row or publication authority. Original wide
+integer refusal before binary64 preparation remains unchanged. `spec` returns
+the complete original persistent PlotSpec, including logical source pins, as
+ordinary data. These calls do not create/render a Plot, publish a Dataset or
+write Workspace; existing owners perform any later admitted action.
+
+Caller callbacks, paths, providers, payload arrays, prepared models and native
+event commands are outside this projection. The separate restricted SDK
+`comparison_command` remains tied to its actual native event/package/receiver
+admission. Author evidence retains the original Dataset/Numeric/Spec campaign and a
+separate normal installed managed-Library campaign (12 checks per client). The
+Library campaign reuses the unchanged original technical synthetic IR fixture
+through its original Manager/provider/Numeric owners:16 points, declared units
+and source pins, corruption refusal, exact restoration and cold verification.
+Mixed canonical/Library, original no-Session, GUI and native event lifecycle
+acceptance remain separate untested scopes; no independent approval is claimed.

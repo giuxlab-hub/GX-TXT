@@ -1,0 +1,19 @@
+{
+  "status": "P012_PRIVATE_NATIVE_TEXT_RUN_METRICS_BUILD_PROVENANCE_NOT_RELEASE_ACCEPTANCE",
+  "base_commit": "1f24dd227950b980c5b5b43a63710447161b526c",
+  "native_source": "core/native2d/gx2d_surface.cpp",
+  "native_source_sha256": "1f288d630be4dfa0dff8f77f228959dcf6b587b351d9b9931430556db74c0aab",
+  "native_library": "core/native2d/bin/gx2dtcl.so",
+  "native_library_sha256": "8e1bb371fd8f607855949f1cdb9872b773ce9b131d2897e98a230636580293d0",
+  "original_accepted_library_sha256": "71be58aee5439c06a51456b8a62230bee5afa4b404bacec8b8438696d741f868",
+  "build_evidence_sha256": "94f9b751836b62395be3d145d83962a68572a8faac07c7c6c834d2020693ae69",
+  "build_configuration": "original CMake gx2dtcl Release target; C99/C++17; private matching Cairo headers; no system installation",
+  "public_C_export_set_unchanged": true,
+  "public_binding": "core/script_bindings/native2d_text.py",
+  "public_binding_sha256": "5c472c0d9124a8931c6e78e2492eb4b91d35ea26c4133b539c49b302f322f6cc",
+  "author_native_groups": 9,
+  "author_Python_registered_Job": "PASS",
+  "author_Octave_registered_Job": "PASS after consumer-class correction; original transport unchanged",
+  "independent_acceptance_pending": true,
+  "font_identity_or_OpenType_MATH_layout_or_Canvas_acceptance": false
+}

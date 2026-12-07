@@ -1,0 +1,181 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "unified_documents": {
+      "title": "Unified Documents",
+      "category": "Documents",
+      "license": "GPL-3.0-or-later",
+      "source_format": "png",
+      "sha256": "5d2c6b8f9bcce86a79b021ab10b0b038e074d9104211a3f6f6faffd85eef23e9",
+      "png_sha256": "3899591a480977255105ae919f8c9ce34b95885c12215f5aa52475bc3d037159",
+      "width": "192",
+      "height": "192",
+      "alpha": "1"
+    },
+    "open_document": {
+      "title": "Open document",
+      "category": "Documents & Workflow",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "7471a6c9c850b2fa1676a3425214b8189b48e91b173d47ea8402730aea206d15",
+      "png_sha256": "4f96666360f48bfa7934f4172386d2408447b11cd351e139f537f87ab33286ec",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "history": {
+      "title": "History",
+      "category": "Documents & Workflow",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "a8a43137e576f777c9be7e19cbb5e5f4007faff207b9c77415282be18836df3d",
+      "png_sha256": "62dd05f8317acbccc3a25df594e105b145883e023ea1468d725f0721bd8104aa",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "previous_item": {
+      "title": "Previous item",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "561f7fbb0b8d87cae86e84a4576d7f5d0d413f24ed638b33e7b74753177d9591",
+      "png_sha256": "eebba01c44df4aa6e3945a0fca499d887f678cdd4311c1eee9eb1a6f6bb65858",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "next_item": {
+      "title": "Next item",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "4d4e0e801ea8447e0ea25a8a61f3ed1fe3dd9984421833e6165cea4d516c97f7",
+      "png_sha256": "0823ed77036fa9172749ae239f280da0a1accde553e2bc3f9f0fa3337a10fdc6",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "play": {
+      "title": "Run",
+      "category": "Scientific Tools & Simulation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "942c860508991ab981c221d2e3390e91ee179acb0733a5cd6c6493b334dc2ab9",
+      "png_sha256": "597dbd5c1de8c6210f2d4049cdb5949ee42079c76582df066fffb0795b967288",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "fit": {
+      "title": "Fit",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "1b2384650a036d1caf14ade759986b28564aae598d39abe800495db930beb644",
+      "png_sha256": "aab980949f006ce5cafeb3d227637b0b2944e898d67b3b79ceb7153bfd0f282e",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "zoom_actual_size": {
+      "title": "Actual size",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "1bd0bd53248d377a34ffc358185ebad8df12fb5dc728712c0bd9c7370da3b57a",
+      "png_sha256": "bc50b0541c0c3fe1f8f128524d94319514cba1d1115190ba3e02c8371d83b9fe",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "zoom_out": {
+      "title": "Zoom out",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "69e934583ffd83461a10c1161e52b377558b260f6f65a5b25f4fcffb0955ab09",
+      "png_sha256": "81cac72fc3fad159f1f15d6020514f3beb4748a0d0b6f98e80129544d9d28f24",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "zoom_in": {
+      "title": "Zoom in",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "1f0ba68a745390a7b410d9b7b3e34e40f0f15d07e3921495799f0bf37f2f340c",
+      "png_sha256": "3b80c2297bbea8c7df7b08d85c6b0999fb60a1731c82399dc4098a12fd87f76c",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "selection_box": {
+      "title": "Box selection",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "362e8334356170f3eeddd28564fc180b39522e3416eaa02ff14c5586a9bf3f04",
+      "png_sha256": "e54eb5ace18f5ce8724d83d3945791243509b8b02fd98e0b46770477e820b552",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "pan": {
+      "title": "Pan",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "d0d025897b182b7617a09fcb3b2c651b4fed9f4c20c370f6a4c80bd010d6a427",
+      "png_sha256": "d1f6a89f2c851346a02076cd0f5c8ee4893da1a5517fd6ca4a9315794f35893e",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "delete": {
+      "title": "Delete",
+      "category": "Geometry & Editing",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "7c0f11c74845ef518602483f01521562dac46044547ab0c8d3cbcd8e55e94f10",
+      "png_sha256": "533c291f2b13f6618083565896d89bfa0bb1eab9e95a828bcb07d8fb1c741649",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "select": {
+      "title": "Select",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "f9577f6e2cb8bbfb6a66d6580191a31c9601b07e170519823b54f7e07e838c28",
+      "png_sha256": "38ac5773b875bddc8967c102d72017c2d6ab905a81ff7e6834a29b8bca362a03",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "settings": {
+      "title": "Settings",
+      "category": "Documents & Workflow",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "058e5f687dfd21b1d9f612829467c10c84ccd0383c06ce9bd2d0a8be036a249c",
+      "png_sha256": "9fdfaaa6b7ed91884669ac60bd4d943c5d0422a4224d9465e58021c3d3e3fc55",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    },
+    "toggle_visibility": {
+      "title": "Visibility",
+      "category": "Selection & Navigation",
+      "license": "GPL-3.0-or-later",
+      "source_format": "svg",
+      "sha256": "df26edf219828247cd4d329ece9844fb096742ec99a279ccb40d6054e4120108",
+      "png_sha256": "59a6a79e174bd6a1c97022dd8eef441120795e092a269c255c760616b63b50ff",
+      "width": "128",
+      "height": "128",
+      "alpha": "1"
+    }
+  }
+}

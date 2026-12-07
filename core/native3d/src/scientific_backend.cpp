@@ -9,6 +9,8 @@
 #include <vtkDataObject.h>
 #include <vtkDataSet.h>
 #include <vtkDoubleArray.h>
+#include <vtkFloatArray.h>
+#include <vtkSMPTools.h>
 #include <vtkFieldData.h>
 #include <vtkImageData.h>
 #include <vtkInformation.h>
@@ -29,7 +31,10 @@
 #include <vtkCellType.h>
 #include <openssl/evp.h>
 
+#include <algorithm>
 #include <array>
+#include <atomic>
+#include <climits>
 #include <cmath>
 #include <cstring>
 #include <filesystem>
@@ -45,13 +50,7 @@
 namespace gx3de_backend {
 namespace {
 namespace fs=std::filesystem;
-constexpr uint64_t default_max_source_bytes=256ull*1024*1024;
-constexpr uint64_t default_max_decoded_bytes=256ull*1024*1024;
-constexpr uint64_t max_points=10000000;
-constexpr uint64_t max_cells=10000000;
-constexpr uint64_t max_cell_references=30000000;
-constexpr uint64_t max_arrays=256;
-constexpr int max_components=16;
+struct ScientificResourceExceeded:std::runtime_error {using std::runtime_error::runtime_error;};
 
 using DigestContext=std::unique_ptr<EVP_MD_CTX,decltype(&EVP_MD_CTX_free)>;
 
@@ -76,6 +75,15 @@ void digest_double(EVP_MD_CTX* ctx,double value) {
     std::memcpy(&bits,&value,sizeof(bits));
     digest_u64(ctx,bits);
 }
+void digest_doubles(EVP_MD_CTX* ctx,const double* values,size_t count) {
+    // Preserve the original little-endian binary64 fingerprint encoding.
+    const uint16_t endian=1;
+    if(*reinterpret_cast<const unsigned char*>(&endian)==1){
+        digest_add(ctx,values,count*sizeof(double));
+        return;
+    }
+    for(size_t i=0;i<count;++i)digest_double(ctx,values[i]);
+}
 void digest_string(EVP_MD_CTX* ctx,const std::string& value) {
     digest_u64(ctx,value.size());
     digest_add(ctx,value.data(),value.size());
@@ -93,19 +101,6 @@ std::string digest_finish(EVP_MD_CTX* ctx) {
     }
     return result;
 }
-std::string sha256_file(const fs::path& path) {
-    std::ifstream input(path,std::ios::binary);
-    if (!input) throw std::runtime_error("cannot read scientific source");
-    auto ctx=new_digest();
-    std::array<char,65536> buffer{};
-    while (input) {
-        input.read(buffer.data(),buffer.size());
-        digest_add(ctx.get(),buffer.data(),size_t(input.gcount()));
-    }
-    if (!input.eof()) throw std::runtime_error("scientific source read failed");
-    return digest_finish(ctx.get());
-}
-
 bool valid_utf8(const char* text,size_t size) {
     for(size_t i=0;i<size;){
         const auto first=static_cast<unsigned char>(text[i]);
@@ -135,10 +130,98 @@ std::string checked_name(const char* name) {
     return std::string(name,count);
 }
 
-void validate_arrays(vtkFieldData* fields,vtkIdType expected,const char* association) {
+template<class Value>
+bool finite_values(const Value* values,vtkIdType count) {
+    if(!count)return true;
+    const auto finite=[](Value x){return std::isfinite(x);};
+    if(count<1048576)return std::all_of(values,values+count,finite);
+    // Independent blocks scan owned contiguous arrays without VTK virtual
+    // dispatch per value. Use the same thread policy as the VTK filters.
+    std::atomic<bool> valid{true};
+    vtkSMPTools::For(0,count,262144,[&](vtkIdType begin,vtkIdType end){
+        if(valid.load(std::memory_order_relaxed)&&!std::all_of(values+begin,values+end,finite))
+            valid.store(false,std::memory_order_relaxed);
+    });
+    return valid.load(std::memory_order_relaxed);
+}
+vtkSmartPointer<vtkPoints> copy_points(const gx3de_vec3* source,uint64_t count,EVP_MD_CTX* digest) {
+    if(count>uint64_t(std::numeric_limits<vtkIdType>::max()/3))
+        throw std::runtime_error("scientific point storage cannot be represented");
+    vtkNew<vtkDoubleArray> coordinates;
+    coordinates->SetNumberOfComponents(3);
+    coordinates->SetNumberOfTuples(static_cast<vtkIdType>(count));
+    auto* data=coordinates->GetPointer(0);
+    static_assert(sizeof(gx3de_vec3)==3*sizeof(double),"scientific points must be contiguous XYZ");
+    std::memcpy(data,source,count*sizeof(gx3de_vec3));
+    if(!finite_values(data,static_cast<vtkIdType>(3*count)))
+        throw std::runtime_error("scientific coordinates contain a non-finite value");
+    digest_doubles(digest,data,static_cast<size_t>(3*count));
+    vtkNew<vtkPoints> points;
+    points->SetData(coordinates);
+    return points.GetPointer();
+}
+
+class CellPointIndices {
+public:
+    const vtkIdType* read(const gx3de_scientific_cell_input& cell,uint64_t point_count) {
+        const auto count=static_cast<size_t>(cell.point_count);
+        if(count>local.size()){
+            large.resize(count);
+            seen.clear();
+            seen.reserve(count);
+            for(size_t i=0;i<count;++i){
+                const auto point=cell.point_ids[i];
+                if(point>=point_count||!seen.emplace(point).second)invalid();
+                large[i]=static_cast<vtkIdType>(point);
+            }
+            return large.data();
+        }
+        for(size_t i=0;i<count;++i){
+            const auto point=cell.point_ids[i];
+            if(point>=point_count)invalid();
+            const auto id=static_cast<vtkIdType>(point);
+            if(std::find(local.begin(),local.begin()+i,id)!=local.begin()+i)invalid();
+            local[i]=id;
+        }
+        return local.data();
+    }
+private:
+    [[noreturn]] static void invalid() {
+        throw std::runtime_error("scientific cell has an invalid or repeated point index");
+    }
+    std::array<vtkIdType,8> local;
+    std::vector<vtkIdType> large;
+    std::unordered_set<uint64_t> seen;
+};
+
+void digest_cell(EVP_MD_CTX* ctx,const gx3de_scientific_cell_input& cell) {
+    digest_u64(ctx,cell.type);
+    digest_u64(ctx,cell.point_count);
+    const uint16_t endian=1;
+    if(*reinterpret_cast<const unsigned char*>(&endian)==1){
+        digest_add(ctx,cell.point_ids,static_cast<size_t>(cell.point_count)*sizeof(uint64_t));
+        return;
+    }
+    for(uint64_t i=0;i<cell.point_count;++i)digest_u64(ctx,cell.point_ids[i]);
+}
+
+bool finite_array(vtkDataArray* array,vtkIdType tuples,int components) {
+    if(tuples>std::numeric_limits<vtkIdType>::max()/components)return false;
+    const auto count=tuples*components;
+    if(!count)return true;
+    if(auto* values=vtkDoubleArray::FastDownCast(array))
+        return finite_values(values->GetPointer(0),count);
+    if(auto* values=vtkFloatArray::FastDownCast(array))
+        return finite_values(values->GetPointer(0),count);
+    for(vtkIdType t=0;t<tuples;++t)for(int c=0;c<components;++c)
+        if(!std::isfinite(array->GetComponent(t,c)))return false;
+    return true;
+}
+void validate_arrays(vtkFieldData* fields,vtkIdType expected,const char* association,
+                     const ScientificSourceBudgets& limits) {
     if (!fields) return;
-    if (fields->GetNumberOfArrays()<0 || fields->GetNumberOfArrays()>int(max_arrays))
-        throw std::runtime_error("scientific array count exceeds limit");
+    if (fields->GetNumberOfArrays()<0 || fields->GetNumberOfArrays()>limits.arrays)
+        throw ScientificResourceExceeded("scientific array count exceeds limit");
     std::unordered_set<std::string> names;
     for (int i=0;i<fields->GetNumberOfArrays();++i) {
         vtkDataArray* array=fields->GetArray(i);
@@ -148,55 +231,72 @@ void validate_arrays(vtkFieldData* fields,vtkIdType expected,const char* associa
             !valid_utf8(name,std::strlen(name)) || !names.emplace(name).second)
             throw std::runtime_error(std::string(association)+" numeric array has missing or duplicate name");
         const int components=array->GetNumberOfComponents();
-        if (components<1 || components>max_components || array->GetNumberOfTuples()!=expected)
+        if (components<1 || components>limits.components || array->GetNumberOfTuples()!=expected)
             throw std::runtime_error(std::string(association)+" numeric array has invalid component or tuple count");
-        for (vtkIdType t=0;t<expected;++t) for (int c=0;c<components;++c)
-            if (!std::isfinite(array->GetComponent(t,c)))
-                throw std::runtime_error(std::string(association)+" numeric array contains a non-finite value");
+        if(!finite_array(array,expected,components))
+            throw std::runtime_error(std::string(association)+" numeric array contains a non-finite value");
     }
 }
 
-void validate_dataset(vtkDataSet* data,bool allow_empty) {
+void validate_dataset(vtkDataSet* data,const ScientificSourceBudgets& limits,bool allow_empty,
+                      bool arrays_validated=false) {
     if (!data) throw std::runtime_error("scientific reader produced no dataset");
     const vtkIdType point_count=data->GetNumberOfPoints();
     const vtkIdType cell_count=data->GetNumberOfCells();
-    if (point_count<0 || cell_count<0 || uint64_t(point_count)>max_points || uint64_t(cell_count)>max_cells)
-        throw std::runtime_error("scientific dataset exceeds point/cell limit");
+    if (point_count<0 || cell_count<0 || uint64_t(point_count)>limits.points || uint64_t(cell_count)>limits.cells)
+        throw ScientificResourceExceeded("scientific dataset exceeds point/cell limit");
     if (!allow_empty && !point_count)
         throw std::runtime_error("scientific source has no points");
     if (allow_empty && !point_count && cell_count)
         throw std::runtime_error("scientific empty result contains cells");
-    for (vtkIdType i=0;i<point_count;++i) {
-        double point[3]{};
-        data->GetPoint(i,point);
-        if (!std::isfinite(point[0]) || !std::isfinite(point[1]) || !std::isfinite(point[2]))
-            throw std::runtime_error("scientific dataset contains non-finite coordinates");
-    }
-    uint64_t references=0;
-    for (vtkIdType i=0;i<cell_count;++i) {
-        vtkCell* cell=data->GetCell(i);
-        if (!cell || cell->GetNumberOfPoints()<1)
-            throw std::runtime_error("scientific dataset contains an invalid cell");
-        references+=uint64_t(cell->GetNumberOfPoints());
-        if (references>max_cell_references)
-            throw std::runtime_error("scientific dataset exceeds cell-reference limit");
-        for (vtkIdType j=0;j<cell->GetNumberOfPoints();++j) {
-            const vtkIdType id=cell->GetPointId(j);
-            if (id<0 || id>=point_count)
-                throw std::runtime_error("scientific cell references an invalid point");
+    if(auto* image=vtkImageData::SafeDownCast(data)){
+        // Image cells are implicit and their connectivity is determined by
+        // the extent. Corner checks cover the affine coordinate bounds
+        // without materializing and revisiting every image cell.
+        const auto* extent=image->GetExtent();
+        for(unsigned corner=0;point_count>0&&corner<8;++corner){
+            const int index[3]={extent[(corner&1)!=0],extent[2+((corner&2)!=0)],extent[4+((corner&4)!=0)]};
+            double point[3]{};
+            image->TransformIndexToPhysicalPoint(index,point);
+            if(!std::isfinite(point[0])||!std::isfinite(point[1])||!std::isfinite(point[2]))
+                throw std::runtime_error("scientific image contains non-finite coordinates");
+        }
+    }else{
+        for (vtkIdType i=0;i<point_count;++i) {
+            double point[3]{};
+            data->GetPoint(i,point);
+            if (!std::isfinite(point[0]) || !std::isfinite(point[1]) || !std::isfinite(point[2]))
+                throw std::runtime_error("scientific dataset contains non-finite coordinates");
+        }
+        uint64_t references=0;
+        for (vtkIdType i=0;i<cell_count;++i) {
+            vtkCell* cell=data->GetCell(i);
+            if (!cell || cell->GetNumberOfPoints()<1)
+                throw std::runtime_error("scientific dataset contains an invalid cell");
+            const auto used=static_cast<uint64_t>(cell->GetNumberOfPoints());
+            if(used>limits.cell_references-references)
+                throw ScientificResourceExceeded("scientific dataset exceeds cell-reference limit");
+            references+=used;
+            for (vtkIdType j=0;j<cell->GetNumberOfPoints();++j) {
+                const vtkIdType id=cell->GetPointId(j);
+                if (id<0 || id>=point_count)
+                    throw std::runtime_error("scientific cell references an invalid point");
+            }
         }
     }
-    validate_arrays(data->GetPointData(),point_count,"point");
-    validate_arrays(data->GetCellData(),cell_count,"cell");
+    if(arrays_validated)return;
+    validate_arrays(data->GetPointData(),point_count,"point",limits);
+    validate_arrays(data->GetCellData(),cell_count,"cell",limits);
 }
 
 template<class Reader>
-vtkSmartPointer<vtkDataSet> read_xml(const fs::path& path,bool implicit_points) {
+vtkSmartPointer<vtkDataSet> read_xml(std::string&& encoded,bool implicit_points,
+                                     const ScientificSourceBudgets& limits) {
     vtkNew<Reader> reader;
-    const std::string filename=path.u8string();
-    if (!reader->CanReadFile(filename.c_str()))
-        throw std::runtime_error("scientific source is not a supported VTK XML dataset of the requested type");
-    reader->SetFileName(filename.c_str());
+    // The bytes passed to VTK are the same snapshot used for provenance.
+    reader->SetReadFromInputString(true);
+    reader->SetInputString(encoded);
+    std::string{}.swap(encoded);
     reader->UpdateInformation();
     if constexpr(std::is_base_of_v<vtkXMLUnstructuredDataReader,Reader>)
         reader->SetupUpdateExtent(0,1,0);
@@ -211,82 +311,47 @@ vtkSmartPointer<vtkDataSet> read_xml(const fs::path& path,bool implicit_points) 
         uint64_t point_product=1,cell_product=1;
         for(int axis=0;axis<3;++axis){
             const int64_t dimension=int64_t(extent[2*axis+1])-extent[2*axis]+1;
-            if(dimension<1||uint64_t(dimension)>max_points/point_product)
-                throw std::runtime_error("scientific XML metadata exceeds point/cell limits");
+            if(dimension<1||dimension>INT_MAX||uint64_t(dimension)>limits.points/point_product)
+                throw ScientificResourceExceeded("scientific XML metadata exceeds point/cell limits");
             point_product*=uint64_t(dimension);
             cell_product*=uint64_t(std::max<int64_t>(dimension-1,1));
         }
         before_points=vtkIdType(point_product);
         before_cells=vtkIdType(cell_product);
     }
-    if(before_points<1 || before_cells<0 || uint64_t(before_points)>max_points ||
-       uint64_t(before_cells)>max_cells)
-        throw std::runtime_error("scientific XML metadata exceeds point/cell limits");
+    if(before_points<1 || before_cells<0 || uint64_t(before_points)>limits.points ||
+       uint64_t(before_cells)>limits.cells)
+        throw ScientificResourceExceeded("scientific XML metadata exceeds point/cell limits");
     const int point_arrays=reader->GetNumberOfPointArrays();
     const int cell_arrays=reader->GetNumberOfCellArrays();
-    if(point_arrays<0||cell_arrays<0||point_arrays>int(max_arrays)||cell_arrays>int(max_arrays))
-        throw std::runtime_error("scientific XML metadata exceeds array limits");
+    if(point_arrays<0||cell_arrays<0||point_arrays>limits.arrays||cell_arrays>limits.arrays)
+        throw ScientificResourceExceeded("scientific XML metadata exceeds array limits");
     /* VTI coordinates/cells are implicit. Polydata/VTU have at least three
-     * doubles per point and one connectivity ID per cell. Each numeric field
+     * coordinate values per point and one connectivity ID per cell. Each field
      * needs at least one byte per tuple. This conservative lower bound can
      * reject a compressed oversized source before VTK decompresses arrays. */
     uint64_t minimum_bytes=0;
     auto add_minimum=[&](uint64_t count,uint64_t bytes_per_tuple){
-        if(bytes_per_tuple && count>(default_max_decoded_bytes-minimum_bytes)/bytes_per_tuple)
-            throw std::runtime_error("scientific XML exceeds 256 MiB decoded-data budget");
+        if(bytes_per_tuple && count>(limits.decoded_bytes-minimum_bytes)/bytes_per_tuple)
+            throw ScientificResourceExceeded("scientific XML exceeds its decoded-data budget");
         minimum_bytes+=count*bytes_per_tuple;
     };
     if(!implicit_points){
-        add_minimum(uint64_t(before_points),24);
-        add_minimum(uint64_t(before_cells),8);
+        add_minimum(uint64_t(before_points),3);
+        add_minimum(uint64_t(before_cells),1);
     }
     add_minimum(uint64_t(before_points),uint64_t(point_arrays));
     add_minimum(uint64_t(before_cells),uint64_t(cell_arrays));
-    if(minimum_bytes>default_max_decoded_bytes)
-        throw std::runtime_error("scientific XML exceeds 256 MiB decoded-data budget");
     reader->Update();
     auto* raw=reader->GetOutput();
     if (!raw) throw std::runtime_error("scientific VTK XML reader returned no data");
     if(uint64_t(raw->GetActualMemorySize())>
-       (default_max_decoded_bytes+1023)/1024)
-        throw std::runtime_error("scientific XML exceeds 256 MiB decoded-data budget");
-    validate_dataset(raw,false);
-    vtkSmartPointer<vtkDataSet> data;
-    data.TakeReference(raw->NewInstance());
-    data->DeepCopy(raw); // Result lifetime is independent of the reader/pipeline.
-    if(uint64_t(data->GetActualMemorySize())>
-       (default_max_decoded_bytes+1023)/1024)
-        throw std::runtime_error("scientific XML exceeds 256 MiB decoded-data budget");
-    return data;
-}
-
-std::string memory_fingerprint(const gx3de_scientific_polydata_spec& spec) {
-    auto ctx=new_digest();
-    digest_string(ctx.get(),"GX3DE_SCIPOLY_v1");
-    digest_u64(ctx.get(),spec.point_count);
-    for (uint64_t i=0;i<spec.point_count;++i) {
-        digest_double(ctx.get(),spec.points[i].x);
-        digest_double(ctx.get(),spec.points[i].y);
-        digest_double(ctx.get(),spec.points[i].z);
-    }
-    digest_u64(ctx.get(),spec.cell_count);
-    for (uint64_t i=0;i<spec.cell_count;++i) {
-        const auto& cell=spec.cells[i];
-        digest_u64(ctx.get(),cell.type);
-        digest_u64(ctx.get(),cell.point_count);
-        for (uint64_t j=0;j<cell.point_count;++j) digest_u64(ctx.get(),cell.point_ids[j]);
-    }
-    digest_u64(ctx.get(),spec.array_count);
-    for (uint64_t i=0;i<spec.array_count;++i) {
-        const auto& array=spec.arrays[i];
-        digest_string(ctx.get(),checked_name(array.name_utf8));
-        digest_u64(ctx.get(),array.association);
-        digest_u64(ctx.get(),array.components);
-        digest_u64(ctx.get(),array.tuple_count);
-        for (uint64_t j=0;j<array.tuple_count*array.components;++j)
-            digest_double(ctx.get(),array.values[j]);
-    }
-    return digest_finish(ctx.get());
+       limits.decoded_bytes/1024+(limits.decoded_bytes%1024!=0))
+        throw ScientificResourceExceeded("scientific XML exceeds its decoded-data budget");
+    validate_dataset(raw,limits,false);
+    // The reader is never reused. Retain its validated output by reference;
+    // VTK array and dataset lifetimes do not depend on the reader's lifetime.
+    return vtkSmartPointer<vtkDataSet>(raw);
 }
 
 std::string contour_fingerprint(const ScientificData& source,
@@ -306,9 +371,8 @@ void require_input_size(uint32_t given,size_t expected,const char* kind) {
 
 } // namespace
 
-bool import_scientific_file(const char* path_utf8,ScientificFormat format,
-                            uint64_t max_source_bytes,ScientificData& output,
-                            std::string& error) {
+gx3de_result import_scientific_file(const char* path_utf8,ScientificFormat format,
+                            uint64_t max_source_bytes,const ScientificSourceBudgets& limits,ScientificData& output) {
     try {
         if (!path_utf8 || !*path_utf8 ||
             (format!=ScientificFormat::Vtp && format!=ScientificFormat::Vtu && format!=ScientificFormat::Vti))
@@ -318,161 +382,163 @@ bool import_scientific_file(const char* path_utf8,ScientificFormat format,
         if (path.extension()!=expected)
             throw std::runtime_error("scientific source extension does not match requested format");
         std::error_code ec;
-        if (!fs::is_regular_file(path,ec) || ec)
-            throw std::runtime_error("scientific source is not a regular file");
+        if(!fs::is_regular_file(path,ec)||ec)return GX3DE_NOT_FOUND;
         const uint64_t bytes=fs::file_size(path,ec);
-        const uint64_t limit=max_source_bytes?max_source_bytes:default_max_source_bytes;
-        if (ec || !bytes || bytes>limit)
-            throw std::runtime_error("scientific source is empty or exceeds source-byte limit");
-        const std::string before=sha256_file(path);
+        const auto limit=max_source_bytes?std::min(max_source_bytes,limits.encoded_bytes):limits.encoded_bytes;
+        if(ec||!bytes||bytes>limit)return GX3DE_RANGE;
+        if(bytes>std::string{}.max_size()||bytes>uint64_t(std::numeric_limits<std::streamsize>::max()))
+            return GX3DE_RANGE;
+        const auto modified=fs::last_write_time(path);
+        auto source_changed=[&]{return fs::file_size(path)!=bytes||fs::last_write_time(path)!=modified;};
+        std::string encoded(static_cast<size_t>(bytes),'\0');
+        {
+            std::ifstream input(path,std::ios::binary);
+            if(!input.read(encoded.data(),static_cast<std::streamsize>(bytes))||
+               input.peek()!=std::char_traits<char>::eof()||input.bad()||source_changed())
+                throw std::runtime_error("scientific source changed during acquisition or could not be read");
+        }
+        auto hash=new_digest();
+        digest_add(hash.get(),encoded.data(),encoded.size());
+        const auto fingerprint=digest_finish(hash.get());
         vtkSmartPointer<vtkDataSet> data;
-        if (format==ScientificFormat::Vtp) data=read_xml<vtkXMLPolyDataReader>(path,false);
-        else if (format==ScientificFormat::Vtu) data=read_xml<vtkXMLUnstructuredGridReader>(path,false);
-        else data=read_xml<vtkXMLImageDataReader>(path,true);
-        validate_dataset(data,false);
-        const std::string after=sha256_file(path);
-        const uint64_t final_bytes=fs::file_size(path,ec);
-        if (ec || final_bytes!=bytes || before!=after)
-            throw std::runtime_error("scientific source changed during import");
+        if(format==ScientificFormat::Vtp)data=read_xml<vtkXMLPolyDataReader>(std::move(encoded),false,limits);
+        else if(format==ScientificFormat::Vtu)data=read_xml<vtkXMLUnstructuredGridReader>(std::move(encoded),false,limits);
+        else data=read_xml<vtkXMLImageDataReader>(std::move(encoded),true,limits);
+        if(source_changed())throw std::runtime_error("scientific source changed during import");
         ScientificData result;
         result.dataset=std::move(data);
         result.format=format;
-        result.source_sha256_hex=before;
-        result.fingerprint_sha256_hex=before;
+        result.source_sha256_hex=fingerprint;
+        result.fingerprint_sha256_hex=fingerprint;
         output=std::move(result);
-        error.clear();
-        return true;
+        return GX3DE_OK;
     } catch (const std::bad_alloc&) {
-        error="out of memory during scientific import";
-    } catch (const std::exception& e) {
-        error=e.what();
+        return GX3DE_OUT_OF_MEMORY;
+    } catch (const ScientificResourceExceeded&) {
+        return GX3DE_RANGE;
+    } catch (const std::exception&) {
+        return GX3DE_DEGENERATE;
     }
-    return false;
 }
 
 bool create_scientific_polydata(const gx3de_scientific_polydata_spec& spec,
+    const ScientificSourceBudgets& limits,
                                ScientificData& output,std::string& error) {
     try {
         require_input_size(spec.struct_size,sizeof(spec),"scientific polydata");
-        if (!spec.point_count || spec.point_count>max_points || spec.cell_count>max_cells ||
-            spec.array_count>max_arrays || !spec.points ||
+        if (!spec.point_count || spec.point_count>limits.points || spec.cell_count>limits.cells ||
+            spec.array_count>limits.arrays || !spec.points ||
             (spec.cell_count && !spec.cells) || (spec.array_count && !spec.arrays))
             throw std::runtime_error("scientific polydata count or pointer is invalid");
-        uint64_t input_bytes=spec.point_count*3*sizeof(double);
-        if (input_bytes>default_max_source_bytes)
-            throw std::runtime_error("scientific polydata exceeds 256 MiB input-data budget");
-        uint64_t planned_bytes=input_bytes;
-        for (uint64_t i=0;i<spec.cell_count;++i) {
+        if(spec.point_count>limits.decoded_bytes/(3*sizeof(double)))
+            throw std::runtime_error("scientific polydata exceeds its input-data budget");
+        uint64_t planned_bytes=spec.point_count*3*sizeof(double);
+        const auto classify=[](const gx3de_scientific_cell_input& cell) {
+            switch(cell.type){
+            case GX3DE_SCI_CELL_VERTEX: if(cell.point_count==1)return 0; break;
+            case GX3DE_SCI_CELL_LINE: if(cell.point_count==2)return 1; break;
+            case GX3DE_SCI_CELL_POLYLINE: if(cell.point_count>=2)return 1; break;
+            case GX3DE_SCI_CELL_TRIANGLE: if(cell.point_count==3)return 2; break;
+            case GX3DE_SCI_CELL_POLYGON: if(cell.point_count>=3)return 2; break;
+            }
+            throw std::runtime_error("scientific cell type or point count is invalid");
+        };
+        std::array<uint64_t,3> counts{},connectivity{};
+        uint64_t references=0;
+        for(uint64_t i=0;i<spec.cell_count;++i){
             const auto& cell=spec.cells[i];
             require_input_size(cell.struct_size,sizeof(cell),"scientific cell");
-            if (cell.point_count>(default_max_source_bytes-planned_bytes)/sizeof(uint64_t))
-                throw std::runtime_error("scientific polydata exceeds 256 MiB input-data budget");
-            planned_bytes+=cell.point_count*sizeof(uint64_t);
+            const auto group=classify(cell);
+            const auto count=cell.point_count;
+            if(!cell.point_ids||count>limits.cell_references-references)
+                throw std::runtime_error("scientific cell has invalid connectivity");
+            if(count>(limits.decoded_bytes-planned_bytes)/sizeof(uint64_t))
+                throw std::runtime_error("scientific polydata exceeds its input-data budget");
+            ++counts[group];connectivity[group]+=count;references+=count;
+            planned_bytes+=count*sizeof(uint64_t);
         }
-        for (uint64_t i=0;i<spec.array_count;++i) {
+        bool cell_fields=false;
+        for(uint64_t i=0;i<spec.array_count;++i){
             const auto& array=spec.arrays[i];
             require_input_size(array.struct_size,sizeof(array),"scientific array");
-            if (array.components<1 || array.components>max_components ||
-                array.tuple_count>(default_max_source_bytes-planned_bytes)/
-                    (sizeof(double)*array.components))
-                throw std::runtime_error("scientific polydata exceeds 256 MiB input-data budget");
+            if(array.components<1||array.components>static_cast<uint32_t>(limits.components)||
+               array.tuple_count>(limits.decoded_bytes-planned_bytes)/(sizeof(double)*array.components)||
+               array.tuple_count>uint64_t(std::numeric_limits<vtkIdType>::max())/array.components)
+                throw std::runtime_error("scientific polydata exceeds its input-data budget");
             planned_bytes+=array.tuple_count*array.components*sizeof(double);
+            cell_fields=cell_fields||array.association==GX3DE_SCI_ASSOC_CELL;
         }
-        vtkNew<vtkPoints> points;
-        points->SetDataTypeToDouble();
-        for (uint64_t i=0;i<spec.point_count;++i) {
-            const auto& p=spec.points[i];
-            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
-                throw std::runtime_error("scientific polydata contains a non-finite point");
-            points->InsertNextPoint(p.x,p.y,p.z);
-        }
+        auto digest=new_digest();
+        digest_string(digest.get(),"GX3DE_SCIPOLY_v1");
+        digest_u64(digest.get(),spec.point_count);
+        auto points=copy_points(spec.points,spec.point_count,digest.get());
         vtkNew<vtkCellArray> verts,lines,polys;
-        std::vector<uint64_t> vert_order,line_order,poly_order;
-        uint64_t references=0;
-        for (uint64_t i=0;i<spec.cell_count;++i) {
-            const auto& cell=spec.cells[i];
-            require_input_size(cell.struct_size,sizeof(cell),"scientific cell");
-            const uint64_t n=cell.point_count;
-            if (!cell.point_ids || n>max_cell_references-references ||
-                ((cell.type==GX3DE_SCI_CELL_VERTEX && n!=1) ||
-                 (cell.type==GX3DE_SCI_CELL_LINE && n!=2) ||
-                 (cell.type==GX3DE_SCI_CELL_POLYLINE && n<2) ||
-                 (cell.type==GX3DE_SCI_CELL_TRIANGLE && n!=3) ||
-                 (cell.type==GX3DE_SCI_CELL_POLYGON && n<3)))
-                throw std::runtime_error("scientific cell type or point count is invalid");
-            if (cell.type<GX3DE_SCI_CELL_VERTEX || cell.type>GX3DE_SCI_CELL_POLYGON)
-                throw std::runtime_error("unsupported scientific cell type");
-            if (n>(default_max_source_bytes-input_bytes)/sizeof(uint64_t))
-                throw std::runtime_error("scientific polydata exceeds 256 MiB input-data budget");
-            input_bytes+=n*sizeof(uint64_t);
-            references+=n;
-            std::vector<vtkIdType> ids;
-            ids.reserve(size_t(n));
-            std::unordered_set<uint64_t> seen;
-            for (uint64_t j=0;j<n;++j) {
-                const uint64_t id=cell.point_ids[j];
-                if (id>=spec.point_count || !seen.emplace(id).second)
-                    throw std::runtime_error("scientific cell contains an invalid or repeated point index");
-                ids.push_back(vtkIdType(id));
-            }
-            if (cell.type==GX3DE_SCI_CELL_VERTEX) {
-                verts->InsertNextCell(vtkIdType(n),ids.data());
-                vert_order.push_back(i);
-            } else if (cell.type==GX3DE_SCI_CELL_LINE || cell.type==GX3DE_SCI_CELL_POLYLINE) {
-                lines->InsertNextCell(vtkIdType(n),ids.data());
-                line_order.push_back(i);
-            } else {
-                polys->InsertNextCell(vtkIdType(n),ids.data());
-                poly_order.push_back(i);
-            }
-        }
+        vtkCellArray* groups[]={verts,lines,polys};
+        for(size_t i=0;i<counts.size();++i)
+            if(counts[i]&&!groups[i]->AllocateExact(static_cast<vtkIdType>(counts[i]),
+                static_cast<vtkIdType>(connectivity[i])))
+                throw std::bad_alloc();
+        const bool reorder=cell_fields&&((counts[0]!=0)+(counts[1]!=0)+(counts[2]!=0)>1);
         std::vector<uint64_t> vtk_cell_order;
-        vtk_cell_order.reserve(size_t(spec.cell_count));
-        vtk_cell_order.insert(vtk_cell_order.end(),vert_order.begin(),vert_order.end());
-        vtk_cell_order.insert(vtk_cell_order.end(),line_order.begin(),line_order.end());
-        vtk_cell_order.insert(vtk_cell_order.end(),poly_order.begin(),poly_order.end());
+        if(reorder)vtk_cell_order.resize(static_cast<size_t>(spec.cell_count));
+        std::array<uint64_t,3> next{0,counts[0],counts[0]+counts[1]};
+        digest_u64(digest.get(),spec.cell_count);
+        CellPointIndices indices;
+        for(uint64_t i=0;i<spec.cell_count;++i){
+            const auto& cell=spec.cells[i];
+            const auto group=classify(cell);
+            groups[group]->InsertNextCell(static_cast<vtkIdType>(cell.point_count),indices.read(cell,spec.point_count));
+            if(reorder)vtk_cell_order[next[group]++]=i;
+            digest_cell(digest.get(),cell);
+        }
         vtkNew<vtkPolyData> poly;
         poly->SetPoints(points);
         poly->SetVerts(verts);
         poly->SetLines(lines);
         poly->SetPolys(polys);
         std::unordered_set<std::string> point_names,cell_names;
+        digest_u64(digest.get(),spec.array_count);
         for (uint64_t a=0;a<spec.array_count;++a) {
             const auto& source=spec.arrays[a];
             require_input_size(source.struct_size,sizeof(source),"scientific array");
             const std::string name=checked_name(source.name_utf8);
             const bool point=source.association==GX3DE_SCI_ASSOC_POINT;
             if ((!point && source.association!=GX3DE_SCI_ASSOC_CELL) ||
-                source.components<1 || source.components>max_components ||
+                source.components<1 || source.components>static_cast<uint32_t>(limits.components) ||
                 source.tuple_count!=(point?spec.point_count:spec.cell_count) ||
                 (source.tuple_count && !source.values) ||
                 !(point?point_names:cell_names).emplace(name).second)
                 throw std::runtime_error("scientific array association, component or tuple definition is invalid");
             const uint64_t input_values=source.tuple_count*source.components;
-            if (input_values>(default_max_source_bytes-input_bytes)/sizeof(double))
-                throw std::runtime_error("scientific polydata exceeds 256 MiB input-data budget");
-            input_bytes+=input_values*sizeof(double);
+            digest_string(digest.get(),name);
+            digest_u64(digest.get(),source.association);
+            digest_u64(digest.get(),source.components);
+            digest_u64(digest.get(),source.tuple_count);
             vtkNew<vtkDoubleArray> values;
             values->SetName(name.c_str());
             values->SetNumberOfComponents(int(source.components));
             values->SetNumberOfTuples(vtkIdType(source.tuple_count));
-            for (uint64_t t=0;t<source.tuple_count;++t) {
-                const uint64_t source_tuple=point?t:vtk_cell_order[size_t(t)];
-                for (uint32_t c=0;c<source.components;++c) {
-                    const double value=source.values[source_tuple*source.components+c];
-                    if (!std::isfinite(value))
-                        throw std::runtime_error("scientific array contains a non-finite value");
-                    values->SetComponent(vtkIdType(t),int(c),value);
-                }
+            if(!finite_values(source.values,static_cast<vtkIdType>(input_values)))
+                throw std::runtime_error("scientific array contains a non-finite value");
+            if(input_values){
+                auto* destination=values->GetPointer(0);
+                if(point||!reorder)std::copy_n(source.values,input_values,destination);
+                else for(uint64_t tuple=0;tuple<source.tuple_count;++tuple)
+                    std::copy_n(source.values+vtk_cell_order[tuple]*source.components,
+                                source.components,destination+tuple*source.components);
+                values->Modified();
             }
+            digest_doubles(digest.get(),source.values,static_cast<size_t>(input_values));
             if (point) poly->GetPointData()->AddArray(values);
             else poly->GetCellData()->AddArray(values);
         }
-        validate_dataset(poly,false);
+        if(uint64_t(poly->GetNumberOfPoints())!=spec.point_count||
+           uint64_t(poly->GetNumberOfCells())!=spec.cell_count)
+            throw std::runtime_error("scientific polydata storage is incomplete");
         ScientificData result;
         result.dataset=poly;
         result.format=ScientificFormat::InMemoryPolydata;
-        result.fingerprint_sha256_hex=memory_fingerprint(spec);
+        result.fingerprint_sha256_hex=digest_finish(digest.get());
         output=std::move(result);
         error.clear();
         return true;
@@ -485,15 +551,16 @@ bool create_scientific_polydata(const gx3de_scientific_polydata_spec& spec,
 }
 
 bool create_scientific_image(const gx3de_scientific_image_spec& spec,
+    const ScientificSourceBudgets& limits,
                              ScientificData& output,std::string& error) {
     try {
         require_input_size(spec.struct_size,sizeof(spec),"scientific image");
-        if (spec.array_count>max_arrays || (spec.array_count && !spec.arrays))
+        if (spec.array_count>limits.arrays || (spec.array_count && !spec.arrays))
             throw std::runtime_error("scientific image array count or pointer is invalid");
         uint64_t point_count=1;
         for (int axis=0;axis<3;++axis) {
             const int64_t dimension=int64_t(spec.extent[axis*2+1])-spec.extent[axis*2]+1;
-            if (dimension<1 || uint64_t(dimension)>max_points/point_count)
+            if (dimension<1 || dimension>INT_MAX || uint64_t(dimension)>limits.points/point_count)
                 throw std::runtime_error("scientific image extent exceeds point budget");
             point_count*=uint64_t(dimension);
         }
@@ -521,11 +588,12 @@ bool create_scientific_image(const gx3de_scientific_image_spec& spec,
             direction->SetElement(row,col,d[row*3+col]);
         grid->SetDirectionMatrix(direction);
         const uint64_t cell_count=uint64_t(grid->GetNumberOfCells());
-        if (cell_count>max_cells || uint64_t(grid->GetNumberOfPoints())!=point_count)
+        if (cell_count>limits.cells || uint64_t(grid->GetNumberOfPoints())!=point_count)
             throw std::runtime_error("scientific image geometry exceeds limits");
-        const uint64_t byte_limit=spec.max_data_bytes?spec.max_data_bytes:default_max_source_bytes;
-        uint64_t bytes=point_count*3*sizeof(double);
-        if (bytes>byte_limit) throw std::runtime_error("scientific image exceeds data-byte budget");
+        const auto byte_limit=spec.max_data_bytes?std::min(spec.max_data_bytes,limits.decoded_bytes):limits.decoded_bytes;
+        // Image cells and coordinates are implicit; only decoded fields
+        // consume this input-byte budget.
+        uint64_t bytes=0;
         std::unordered_set<std::string> point_names,cell_names;
         auto ctx=new_digest();
         digest_string(ctx.get(),"GX3DE_SCIIMAGE_v1");
@@ -542,13 +610,15 @@ bool create_scientific_image(const gx3de_scientific_image_spec& spec,
                 throw std::runtime_error("scientific image array association is invalid");
             const std::string name=checked_name(source.name_utf8);
             const uint64_t tuples=point?point_count:cell_count;
-            if (source.components<1 || source.components>max_components ||
+            if (source.components<1 || source.components>static_cast<uint32_t>(limits.components) ||
                 source.tuple_count!=tuples || (tuples && !source.values) ||
                 !(point?point_names:cell_names).emplace(name).second)
                 throw std::runtime_error("scientific image array definition is invalid");
-            const uint64_t values=tuples*source.components;
-            if (values>(byte_limit-bytes)/sizeof(double))
+            if(tuples>(byte_limit-bytes)/(sizeof(double)*source.components))
                 throw std::runtime_error("scientific image exceeds data-byte budget");
+            const uint64_t values=tuples*source.components;
+            if(values>uint64_t(std::numeric_limits<vtkIdType>::max()))
+                throw std::runtime_error("scientific VTK array size cannot be represented");
             bytes+=values*sizeof(double);
             digest_string(ctx.get(),name);
             digest_u64(ctx.get(),source.association);
@@ -558,17 +628,18 @@ bool create_scientific_image(const gx3de_scientific_image_spec& spec,
             array->SetName(name.c_str());
             array->SetNumberOfComponents(int(source.components));
             array->SetNumberOfTuples(vtkIdType(tuples));
-            for (uint64_t t=0;t<tuples;++t) for (uint32_t c=0;c<source.components;++c) {
-                const double value=source.values[t*source.components+c];
-                if (!std::isfinite(value))
-                    throw std::runtime_error("scientific image array contains a non-finite value");
-                array->SetComponent(vtkIdType(t),int(c),value);
-                digest_double(ctx.get(),value);
+            if(!finite_values(source.values,static_cast<vtkIdType>(values)))
+                throw std::runtime_error("scientific image array contains a non-finite value");
+            if(values){
+                auto* destination=array->GetPointer(0);
+                std::copy_n(source.values,values,destination);
+                digest_doubles(ctx.get(),destination,static_cast<size_t>(values));
+                array->Modified();
             }
             if (point)grid->GetPointData()->AddArray(array);
             else grid->GetCellData()->AddArray(array);
         }
-        validate_dataset(grid,false);
+        validate_dataset(grid,limits,false,true);
         ScientificData result;
         result.dataset=grid;
         result.format=ScientificFormat::InMemoryImage;
@@ -585,34 +656,28 @@ bool create_scientific_image(const gx3de_scientific_image_spec& spec,
 }
 
 bool create_scientific_unstructured(const gx3de_scientific_unstructured_spec& spec,
+    const ScientificSourceBudgets& limits,
                                     ScientificData& output,std::string& error) {
     try {
         require_input_size(spec.struct_size,sizeof(spec),"scientific unstructured grid");
-        if (!spec.point_count || spec.point_count>max_points ||
-            spec.cell_count>max_cells || spec.array_count>max_arrays || !spec.points ||
+        if (!spec.point_count || spec.point_count>limits.points ||
+            spec.cell_count>limits.cells || spec.array_count>limits.arrays || !spec.points ||
             (spec.cell_count && !spec.cells) || (spec.array_count && !spec.arrays))
             throw std::runtime_error("scientific unstructured count or pointer is invalid");
-        const uint64_t byte_limit=spec.max_data_bytes?spec.max_data_bytes:default_max_source_bytes;
-        uint64_t bytes=spec.point_count*3*sizeof(double);
-        if (bytes>byte_limit)
+        const auto byte_limit=spec.max_data_bytes?std::min(spec.max_data_bytes,limits.decoded_bytes):limits.decoded_bytes;
+        if(spec.point_count>byte_limit/(3*sizeof(double)))
             throw std::runtime_error("scientific unstructured grid exceeds data-byte budget");
+        uint64_t bytes=spec.point_count*3*sizeof(double);
         auto ctx=new_digest();
         digest_string(ctx.get(),"GX3DE_SCIUNSTRUCT_v1");
         digest_u64(ctx.get(),spec.point_count);
-        vtkNew<vtkPoints> points;
-        points->SetDataTypeToDouble();
-        for (uint64_t i=0;i<spec.point_count;++i) {
-            const auto p=spec.points[i];
-            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
-                throw std::runtime_error("scientific unstructured point is non-finite");
-            points->InsertNextPoint(p.x,p.y,p.z);
-            digest_double(ctx.get(),p.x);digest_double(ctx.get(),p.y);digest_double(ctx.get(),p.z);
-        }
+        auto points=copy_points(spec.points,spec.point_count,ctx.get());
         vtkNew<vtkUnstructuredGrid> grid;
         grid->SetPoints(points);
         digest_u64(ctx.get(),spec.cell_count);
         uint64_t references=0;
-        for (uint64_t i=0;i<spec.cell_count;++i) {
+        CellPointIndices indices;
+        for(uint64_t i=0;i<spec.cell_count;++i){
             const auto& cell=spec.cells[i];
             require_input_size(cell.struct_size,sizeof(cell),"scientific cell");
             const uint64_t n=cell.point_count;
@@ -627,22 +692,13 @@ bool create_scientific_unstructured(const gx3de_scientific_unstructured_spec& sp
             case GX3DE_SCI_CELL_HEXAHEDRON:if(n==8)vtk_type=VTK_HEXAHEDRON;break;
             default:break;
             }
-            if (!vtk_type || !cell.point_ids || n>max_cell_references-references ||
+            if (!vtk_type || !cell.point_ids || n>limits.cell_references-references ||
                 n>(byte_limit-bytes)/sizeof(uint64_t))
                 throw std::runtime_error("scientific unstructured cell is invalid or over budget");
             references+=n;bytes+=n*sizeof(uint64_t);
-            digest_u64(ctx.get(),cell.type);digest_u64(ctx.get(),n);
-            std::vector<vtkIdType> ids;
-            ids.reserve(size_t(n));
-            std::unordered_set<uint64_t> seen;
-            for (uint64_t j=0;j<n;++j) {
-                const uint64_t id=cell.point_ids[j];
-                if (id>=spec.point_count || !seen.emplace(id).second)
-                    throw std::runtime_error("scientific unstructured cell has invalid or repeated point ID");
-                ids.push_back(vtkIdType(id));
-                digest_u64(ctx.get(),id);
-            }
-            grid->InsertNextCell(vtk_type,vtkIdType(n),ids.data());
+            const auto* ids=indices.read(cell,spec.point_count);
+            grid->InsertNextCell(vtk_type,static_cast<vtkIdType>(n),ids);
+            digest_cell(ctx.get(),cell);
         }
         std::unordered_set<std::string> point_names,cell_names;
         digest_u64(ctx.get(),spec.array_count);
@@ -654,13 +710,15 @@ bool create_scientific_unstructured(const gx3de_scientific_unstructured_spec& sp
                 throw std::runtime_error("scientific unstructured array association is invalid");
             const std::string name=checked_name(source.name_utf8);
             const uint64_t tuples=point?spec.point_count:spec.cell_count;
-            if (source.components<1 || source.components>max_components ||
+            if (source.components<1 || source.components>static_cast<uint32_t>(limits.components) ||
                 source.tuple_count!=tuples || (tuples && !source.values) ||
                 !(point?point_names:cell_names).emplace(name).second)
                 throw std::runtime_error("scientific unstructured array definition is invalid");
-            const uint64_t values=tuples*source.components;
-            if (values>(byte_limit-bytes)/sizeof(double))
+            if(tuples>(byte_limit-bytes)/(sizeof(double)*source.components))
                 throw std::runtime_error("scientific unstructured grid exceeds data-byte budget");
+            const uint64_t values=tuples*source.components;
+            if(values>uint64_t(std::numeric_limits<vtkIdType>::max()))
+                throw std::runtime_error("scientific VTK array size cannot be represented");
             bytes+=values*sizeof(double);
             digest_string(ctx.get(),name);
             digest_u64(ctx.get(),source.association);
@@ -670,17 +728,20 @@ bool create_scientific_unstructured(const gx3de_scientific_unstructured_spec& sp
             array->SetName(name.c_str());
             array->SetNumberOfComponents(int(source.components));
             array->SetNumberOfTuples(vtkIdType(tuples));
-            for (uint64_t t=0;t<tuples;++t) for (uint32_t c=0;c<source.components;++c) {
-                const double value=source.values[t*source.components+c];
-                if (!std::isfinite(value))
-                    throw std::runtime_error("scientific unstructured array contains non-finite value");
-                array->SetComponent(vtkIdType(t),int(c),value);
-                digest_double(ctx.get(),value);
+            if(!finite_values(source.values,static_cast<vtkIdType>(values)))
+                throw std::runtime_error("scientific unstructured array contains non-finite value");
+            if(values){
+                auto* destination=array->GetPointer(0);
+                std::copy_n(source.values,values,destination);
+                digest_doubles(ctx.get(),destination,static_cast<size_t>(values));
+                array->Modified();
             }
             if (point)grid->GetPointData()->AddArray(array);
             else grid->GetCellData()->AddArray(array);
         }
-        validate_dataset(grid,false);
+        if(uint64_t(grid->GetNumberOfPoints())!=spec.point_count||
+           uint64_t(grid->GetNumberOfCells())!=spec.cell_count)
+            throw std::runtime_error("scientific unstructured storage is incomplete");
         ScientificData result;
         result.dataset=grid;
         result.format=ScientificFormat::InMemoryUnstructured;
@@ -696,7 +757,8 @@ bool create_scientific_unstructured(const gx3de_scientific_unstructured_spec& sp
     return false;
 }
 
-bool contour_isovalues(const ScientificData& source,const std::string& scalar_name,
+bool contour_isovalues(const ScientificData& source,const ScientificSourceBudgets& limits,
+                       const std::string& scalar_name,
                        const std::vector<double>& isovalues,
                        std::vector<ScientificData>& outputs,std::string& error) {
     try {
@@ -737,7 +799,7 @@ bool contour_isovalues(const ScientificData& source,const std::string& scalar_na
             // A level touching only a point or line has no surface cells.
             // Return a canonical empty triangle surface in that case.
             if (!surface->GetNumberOfCells()) surface->Initialize();
-            validate_dataset(surface,true);
+            validate_dataset(surface,limits,true);
             for (vtkIdType c=0;c<surface->GetNumberOfCells();++c) {
                 auto* cell=surface->GetCell(c);
                 if (!cell || cell->GetCellType()!=VTK_TRIANGLE || cell->GetNumberOfPoints()!=3)
@@ -778,7 +840,7 @@ std::string scientific_contour_fingerprint(const ScientificData& source,
     return contour_fingerprint(source,scalar,value);
 }
 
-bool scientific_surface_to_xml(const ScientificData& surface,std::string& xml,std::string& error) {
+bool scientific_surface_to_xml(const ScientificData& surface,std::string& xml,std::string& error,uint64_t max_bytes) {
     try {
         auto* poly=vtkPolyData::SafeDownCast(surface.dataset.GetPointer());
         if(!poly || surface.format!=ScientificFormat::DerivedIsosurface ||
@@ -790,8 +852,8 @@ bool scientific_surface_to_xml(const ScientificData& surface,std::string& xml,st
         writer->WriteToOutputStringOn();
         if(!writer->Write())throw std::runtime_error("scientific surface XML write failed");
         std::string serialized=writer->GetOutputString();
-        if(serialized.empty()||serialized.size()>default_max_source_bytes)
-            throw std::runtime_error("scientific surface XML exceeds 256 MiB cache budget");
+        if(serialized.empty()||(max_bytes&&serialized.size()>max_bytes))
+            throw std::runtime_error("scientific surface XML is empty or exceeds the selected cache limit");
         xml=std::move(serialized);
         error.clear();return true;
     }catch(const std::bad_alloc&){error="out of memory serializing scientific surface";}
@@ -800,10 +862,11 @@ bool scientific_surface_to_xml(const ScientificData& surface,std::string& xml,st
 }
 
 bool scientific_surface_from_xml(const std::string& xml,const ScientificData& source,
-    const std::string& scalar,double value,ScientificData& surface,std::string& error) {
+    const std::string& scalar,double value,const ScientificSourceBudgets& limits,
+    ScientificData& surface,std::string& error) {
     try {
-        if(xml.empty()||xml.size()>default_max_source_bytes || !std::isfinite(value))
-            throw std::runtime_error("scientific cached surface XML is invalid or over budget");
+        if(xml.empty()||!std::isfinite(value))
+            throw std::runtime_error("scientific cached surface XML is invalid");
         vtkNew<vtkXMLPolyDataReader> reader;
         reader->ReadFromInputStringOn();
         reader->SetInputString(xml);
@@ -813,7 +876,7 @@ bool scientific_surface_from_xml(const std::string& xml,const ScientificData& so
             throw std::runtime_error("scientific cached surface is empty");
         vtkNew<vtkPolyData> poly;
         poly->DeepCopy(raw);
-        validate_dataset(poly,false);
+        validate_dataset(poly,limits,false);
         for(vtkIdType i=0;i<poly->GetNumberOfCells();++i){
             auto* cell=poly->GetCell(i);
             if(!cell||cell->GetCellType()!=VTK_TRIANGLE||cell->GetNumberOfPoints()!=3)

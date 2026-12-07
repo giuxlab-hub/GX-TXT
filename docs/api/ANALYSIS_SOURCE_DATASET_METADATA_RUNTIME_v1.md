@@ -177,6 +177,10 @@ metadata/datasets/*.ini
 
 The storage path is intentionally not published in this runtime extension.
 
+## Prepared source revisions
+
+A standard module may set `require_source_revision=1` in a declared Analysis Source role. Its generated `[analysis_source.<role>]` section includes `revision_base64`. Decode the value to obtain the opaque Dataset revision used while reading its metadata. Pass it to Publication v2 as an expected source revision when publishing the result. Historical saved expression definitions can be used to prepare a new runtime. A prepared configuration lacking the token cannot authorize a revision-guarded publication.
+
 ## Compatibility
 
 - Analysis Source Map API v1 is unchanged.

@@ -1,0 +1,171 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_v4_consultation.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetPointer",
+      "decision": "HOST_ONLY",
+      "reason": "Actual owning body dispatches pan/zoom/fit against live widget event and drag state. The current signature carries process-local widget/renderer lifetime or trusted callback/resource authority; generic scientific grants do not serialize that owner.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetPointer",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_consultation.tcl",
+        "line": 204,
+        "sha256": "99d8a250894166c34c4f448b9bf2a16f7456e10c037ab18e0244fd7fcaa56f37"
+      },
+      "body_sha256": "97bd6a87cdf9433a94675bbc74ff23ead7520e39410d364bef61b06960b6841d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "provider_version": "4.4.1",
+      "operation": "widgetRetain",
+      "decision": "HOST_ONLY",
+      "reason": "Actual owning body cancels pending host GUI interaction and retains error/drag state for an existing widget. The current signature carries process-local widget/renderer lifetime or trusted callback/resource authority; generic scientific grants do not serialize that owner.",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::widgetRetain",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_consultation.tcl",
+        "line": 217,
+        "sha256": "99d8a250894166c34c4f448b9bf2a16f7456e10c037ab18e0244fd7fcaa56f37"
+      },
+      "body_sha256": "e2629299c844c9dc2ce44878f7a6ee87fcfdccccaa1d3b91d178a263b9af35c7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "api_version": 4,
+      "provider_id": "plot.dataset",
+      "operation": "scientificModel",
+      "owner_symbol": "::GX::PlotDatasetAPIv4::scientificModel",
+      "owner_signature": "datasetId xId series coordinateContext {options {}}",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_v4_consultation.tcl",
+        "line": 20,
+        "end_line": 178,
+        "sha256": "99d8a250894166c34c4f448b9bf2a16f7456e10c037ab18e0244fd7fcaa56f37",
+        "body_sha256": "13b926f8b9d524e7aebaea57d788078bc68c09b236333f43fe3ffa0a02adcf56"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw host contract accepts already prepared display buffers, coordinate context and optional progress callbacks. Guarded adapter accepts only existing same-execution owned Curve Source tokens, obtains actual descriptors/display from their owner and actual CoordinateDisplay/context, calls original scientificModel, and rechecks canonical revision/identity/coordinate/Session. Raw immutable model remains private behind an execution handle; no caller points/descriptor/context/callback is accepted, no calibration/publication or full raw equivalence.",
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_api_v4.tcl",
+          "line": 632,
+          "end_line": 672,
+          "symbol": "::GX::PlotDatasetAPIv4::_modelChecks",
+          "sha256": "32c2d955c90cb2be6207aee86807d59ad19716a2036b7ff348873b4344bb1366",
+          "body_sha256": "e8e35b99f13f9671930ea372c1403d1fec9f927622372ca2a58d44d4b8253f64"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "PLOT_DATASET_API_v4",
+        "api_version": 4,
+        "provider_kind": "module",
+        "provider_id": "plot.dataset",
+        "operation": "scientific_model",
+        "arguments": [
+          {
+            "name": "sources",
+            "kind": "existing execution-owned Curve Source tokens",
+            "required": true
+          }
+        ],
+        "result_contract": "Raw host contract accepts already prepared display buffers, coordinate context and optional progress callbacks. Guarded adapter accepts only existing same-execution owned Curve Source tokens, obtains actual descriptors/display from their owner and actual CoordinateDisplay/context, calls original scientificModel, and rechecks canonical revision/identity/coordinate/Session. Raw immutable model remains private behind an execution handle; no caller points/descriptor/context/callback is accepted, no calibration/publication or full raw equivalence.",
+        "binding_source": {
+          "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+          "line": 329,
+          "end_line": 345,
+          "symbol": "_canonical",
+          "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+          "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "PLOT_DATASET_API_v4",
+          "api_version": 4,
+          "provider_kind": "module",
+          "provider_id": "plot.dataset",
+          "operation": "scientific_model",
+          "arguments": [
+            {
+              "name": "sources",
+              "kind": "existing execution-owned Curve Source tokens",
+              "required": true
+            }
+          ],
+          "result_contract": "Raw host contract accepts already prepared display buffers, coordinate context and optional progress callbacks. Guarded adapter accepts only existing same-execution owned Curve Source tokens, obtains actual descriptors/display from their owner and actual CoordinateDisplay/context, calls original scientificModel, and rechecks canonical revision/identity/coordinate/Session. Raw immutable model remains private behind an execution handle; no caller points/descriptor/context/callback is accepted, no calibration/publication or full raw equivalence.",
+          "binding_source": {
+            "path": "plugins/modules/plot.dataset/api/script_bridge_binding_v4.py",
+            "line": 329,
+            "end_line": 345,
+            "symbol": "_canonical",
+            "sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+            "body_sha256": "f5eadacc9d81460e40e4904f6c30e071ff6468e499b9e4b619ef34761090a4ac"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "Only exact closed typed projection admitted; full raw host model/context/command/path/native ownership contract is not implied. Source numerical/coordinate/native renderer owners remain authoritative; no caller scientific arrays or scientific publication authority.",
+      "author_runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_v4/repaired02/RESULT.json",
+        "receipt_sha256": "be21571f1d8f6225ba62f20d05854108fbe694cb1473828bd81c330d7b0b5e69",
+        "tested_owner_sha256": "d55c1d20e9c3f2f6fe4d7e18fbf4d57cdcf47299a3419d2f9f5dc8f1a2f059cf",
+        "tested_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961"
+      },
+      "runtime_qualification": "Author actual Python/Octave and cold canonical checks only; independent review pending. Post-comment source bytes not rerun; exact bodies/noncomment commands unchanged and module/catalog/source-reference refresh remains coordinator work.",
+      "adapter_semantic_successor_review": {
+        "baseline_binding_sha256": "edd7bfea442746552d547508cbb699504e170425b7a15939751391f7c914a961",
+        "current_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "changed_functions": [
+          "_field",
+          "_xyz"
+        ],
+        "unchanged_other_function_AST": true,
+        "owner_Tcl_bytes_unchanged": true,
+        "source_review": "Held-before source/context snapshots and existing shared original-dtype transport; original algorithm and typed dispatch owners preserved. Historical broad receipt remains pinned to its actual tested binding."
+      },
+      "managed_consultation_additive_review": {
+        "predecessor_binding_sha256": "554913f733fa314ca7dd714eb3982aea761cbc6ce88de7fbd373e32464182812",
+        "current_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "held_before_XYZ_field_and_dtype_scalar_function_AST_unchanged": true,
+        "predecessor_invoke_body_preserved_as": "_canonical",
+        "prior_runtime_and_successor_review_binding_hashes_are_historical": true,
+        "source_review": "Two disjoint managed routes added; all predecessor scientific/coordinate/scalar/renderer function bodies preserved exactly. Existing invoke body is forwarded unchanged as _canonical; cleanup additionally drops private source handles. Prior exact runtime receipts remain immutable, not re-claimed as a repeat on this additive binding."
+      },
+      "managed_lifecycle_successor_review": {
+        "base_commit": "a767fe4229626d77ebc0d75e6a85b327cd94ce30",
+        "baseline_binding_sha256": "a50679122a10d1472df542b02366c468783659bf60b040db44fcc41c2c420b6c",
+        "current_binding_sha256": "6b00901c8da6b7e31d88386a5aa9be44f2fb5373db5996d7de8355f48e8cdfd3",
+        "receipt_paths": [
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired04_aux_complete/RESULT.json",
+          "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/repaired06_job_frozen_harness/RESULT.json"
+        ],
+        "receipt_sha256": [
+          "95061e7ff4794431fbf393c978c7ee85046b820de15aebcee84628f8fd6dd39d",
+          "9230f5fe9750780498eb74dd71e5ce84c0211bdbce41d2511e5d397b3dc35715"
+        ],
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/plot_consultation_lifetime/baseline01/RESULT.json",
+        "baseline_receipt_sha256": "50cc4d7bc0200cb48295b496ddfbd7fccea679d412458dd304e3bcc2258fda5f",
+        "targeted_checks": 10,
+        "unchanged_prior_scientific_AST": true,
+        "changed_prior_functions": [
+          "_consultation_scene"
+        ],
+        "new_functions": [
+          "_consultation_export"
+        ],
+        "qualification": "Author actual Python/Octave managed Job cancellation and canonical headless auxiliary owner mechanism; independent review pending. Historical scientific/conditional producer evidence remains pinned to its tested predecessor; not rerun or expanded here."
+      }
+    }
+  ]
+}

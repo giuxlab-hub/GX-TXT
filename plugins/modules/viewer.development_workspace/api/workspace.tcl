@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: workspace.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Ordinary Viewer client. CORE owns policy, compiler, runtime, native views and packages.
 namespace eval ::GX::ViewerDevelopmentWorkspace {variable s;array set s {project {} mode cpp file handlers.cpp dirty 0 baseline {} busy {} generation 0 windowGeneration 0 status {Open or create a restricted C++ project, or maintain an approved installed Viewer. No scientific Session is required.} preview {} find {}}}
 source [file join [file dirname [info script]] project_files.tcl]

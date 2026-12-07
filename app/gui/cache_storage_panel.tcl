@@ -7,6 +7,7 @@ proc ::GX::cacheStoragePanelBuild {notebook} {
     $notebook add $f -text {Cache & Temporary Storage}
     set ui(frame) $f
     set ui(summary) {Refresh to inspect registered framework resources. Rescan also measures known subsystem storage.}
+    set ui(scanWarnings) {}
     set ui(status) {Cleanup is selective: active resources, unknown ownership and scientific data are protected.}
     ttk::label $f.summary -textvariable ::GX::CacheStorage::ui(summary) -justify left -wraplength 1000
     pack $f.summary -fill x -pady 4
@@ -37,13 +38,14 @@ proc ::GX::cacheStoragePanelBuild {notebook} {
     set ui(details) {Select a resource for its exact path, owner and cleanup decision.}
     pack $f.details -fill x -pady 5
     ttk::labelframe $f.policy -text {Allocation and retention policy} -padding 6
-    set ui(max_mib) 10240
-    set ui(retention_days) 7
+    set ui(loadedPolicy) {}
+    set ui(max_mib) {}
+    set ui(retention_days) {}
     ttk::label $f.policy.limitLabel -text {Known allocation budget (MiB; 0 = unlimited)}
-    ttk::entry $f.policy.limit -textvariable ::GX::CacheStorage::ui(max_mib) -width 10
+    ttk::entry $f.policy.limit -textvariable ::GX::CacheStorage::ui(max_mib) -width 14 -state disabled
     ttk::label $f.policy.retentionLabel -text {Diagnostic default retention (days)}
-    ttk::entry $f.policy.retention -textvariable ::GX::CacheStorage::ui(retention_days) -width 8
-    ttk::button $f.policy.save -text {Save storage policy} -command ::GX::cacheStoragePanelSavePolicy
+    ttk::entry $f.policy.retention -textvariable ::GX::CacheStorage::ui(retention_days) -width 12 -state disabled
+    ttk::button $f.policy.save -text {Save storage policy} -state disabled -command ::GX::cacheStoragePanelSavePolicy
     pack $f.policy.limitLabel $f.policy.limit $f.policy.retentionLabel $f.policy.retention $f.policy.save -side left -padx 4
     pack $f.policy -fill x -pady 5
     ttk::label $f.note -text {Only CORE-created allocations with a verified release or dead owner can be cleaned. Legacy caches and authoritative records use their subsystem's own cleanup. No automatic disk cleanup runs. Counts include known resources; native in-memory graphics remain with their viewers.} -wraplength 1000 -justify left
@@ -59,13 +61,19 @@ proc ::GX::cacheStoragePanelResize {f width} {
 proc ::GX::cacheStoragePanelBusy {busy} {
     set ::GX::CacheStorage::busy $busy
     set f $::GX::CacheStorage::ui(frame)
-    foreach widget [list $f.actions.refresh $f.actions.rescan $f.actions.clean $f.policy.save] {
+    foreach widget [list $f.actions.refresh $f.actions.rescan $f.actions.clean] {
         if {[winfo exists $widget]} {$widget configure -state [expr {$busy ? "disabled" : "normal"}]}
+    }
+    set state [expr {$busy || $::GX::CacheStorage::ui(loadedPolicy) eq {} ? "disabled" : "normal"}]
+    foreach widget [list $f.policy.limit $f.policy.retention $f.policy.save] {
+        if {[winfo exists $widget]} {$widget configure -state $state}
     }
 }
 proc ::GX::cacheStoragePanelRefresh {{rescan 0}} {
     if {$::GX::CacheStorage::busy} return
+    set ::GX::CacheStorage::ui(loadedPolicy) {}
     cacheStoragePanelBusy 1
+    set ::GX::CacheStorage::ui(scanWarnings) {}
     set ::GX::CacheStorage::ui(status) {Reading resource ownership and storage...}
     set ::GX::CacheStorage::pending [expr {$rescan ? [resourceManagementLegacyPaths] : {}}]
     set ::GX::CacheStorage::ui(rescan) $rescan
@@ -73,7 +81,11 @@ proc ::GX::cacheStoragePanelRefresh {{rescan 0}} {
 }
 proc ::GX::cacheStoragePanelNextObservation {code output} {
     variable ::GX::CacheStorage::pending
-    if {$code} {set ::GX::CacheStorage::ui(status) "Inventory warning: $output"}
+    if {$code} {
+        if {![info exists ::GX::CacheStorage::ui(scanWarnings)]} {set ::GX::CacheStorage::ui(scanWarnings) {}}
+        if {[llength $::GX::CacheStorage::ui(scanWarnings)]<16} {lappend ::GX::CacheStorage::ui(scanWarnings) [string range $output 0 1023]}
+        set ::GX::CacheStorage::ui(status) "Inventory warning: $output"
+    }
     if {[llength $pending]} {
         set item [lindex $pending 0]
         set pending [lrange $pending 1 end]
@@ -85,8 +97,19 @@ proc ::GX::cacheStoragePanelNextObservation {code output} {
 proc ::GX::cacheStoragePanelLoaded {code output} {
     variable ::GX::CacheStorage::ui
     variable ::GX::CacheStorage::rows
-    cacheStoragePanelBusy 0
-    if {$code || [catch {dict get $output resources} resources]} {set ui(status) "Resource inspection failed: $output"; return}
+    if {$code || [catch {dict get $output resources} resources]} {
+        cacheStoragePanelBusy 0
+        set ui(summary) {Inventory unavailable; no complete current storage measurement was obtained.}
+        set ui(status) "Resource inspection failed: $output"
+        return
+    }
+    set warnings [expr {[info exists ui(scanWarnings)] ? $ui(scanWarnings) : {}}]
+    foreach record $resources {
+        set error [datasetPublicationV2DictDefault $record scan_error {}]
+        if {$error ne {} && [llength $warnings]<16} {
+            lappend warnings "[datasetPublicationV2DictDefault $record path {Resource}]: [string range $error 0 1023]"
+        }
+    }
     set tree $ui(frame).list.tree
     $tree delete [$tree children {}]
     set rows {}
@@ -101,13 +124,33 @@ proc ::GX::cacheStoragePanelLoaded {code output} {
     set groups {}
     dict for {name values} [dict get $summary categories] {lappend groups "$name: [dict get $values resources] ([dict get $values bytes] bytes)"}
     set ui(summary) "Known: [dict get $summary resources] resources, [dict get $summary count] files, [dict get $summary bytes] bytes. Recoverable: [dict get $summary reclaimable_bytes] bytes.\n[join $groups {; }]"
-    set ui(status) "Inspection complete. Resource registry: [dict get $output root]. Cleanup rechecks ownership and filesystem identity."
-    catch {resourceManagementAsync policy {} ::GX::cacheStoragePanelPolicyLoaded}
+    if {[llength $warnings]} {
+        set ui(summary) "Incomplete inventory: partial or retained measurements; zero bytes do not establish empty storage.\n$ui(summary)"
+        set ui(status) "Inventory incomplete: [join $warnings {; }]. Counts are partial owner accounting and may include previous measurements. Ownership and permission guards remain unchanged."
+    } else {
+        set ui(status) "Inspection complete. Resource registry: [dict get $output root]. Cleanup rechecks ownership and filesystem identity."
+    }
+    if {[catch {resourceManagementAsync policy {} ::GX::cacheStoragePanelPolicyLoaded} error]} {
+        cacheStoragePanelPolicyLoaded 1 $error
+    }
 }
 proc ::GX::cacheStoragePanelPolicyLoaded {code output} {
-    if {$code} return
-    if {[dict exists $output max_bytes]} {set ::GX::CacheStorage::ui(max_mib) [expr {[dict get $output max_bytes]/1048576}]}
-    if {[dict exists $output retention_seconds]} {set ::GX::CacheStorage::ui(retention_days) [expr {[dict get $output retention_seconds]/86400}]}
+    variable ::GX::CacheStorage::ui
+    set ui(loadedPolicy) {}
+    if {$code || ![dict exists $output max_bytes] || ![dict exists $output retention_seconds]} {
+        append ui(status) " Storage policy unavailable: $output"
+    } else {
+        foreach {field key scale unit} {max_mib max_bytes 1048576 B retention_days retention_seconds 86400 s} {
+            set value [dict get $output $key]
+            if {$value % $scale == 0} {
+                set ui($field) [expr {$value / $scale}]
+            } else {
+                set ui($field) "$value $unit"
+            }
+            dict set ui(loadedPolicy) $field $ui($field)
+        }
+    }
+    cacheStoragePanelBusy 0
 }
 proc ::GX::cacheStoragePanelSelection {} {
     variable ::GX::CacheStorage::ui
@@ -134,10 +177,20 @@ proc ::GX::cacheStoragePanelCleaned {code output} {
 }
 proc ::GX::cacheStoragePanelSavePolicy {} {
     variable ::GX::CacheStorage::ui
-    foreach key {max_mib retention_days} {
-        if {![string is entier -strict $ui($key)] || $ui($key)<0} {set ui(status) {Budget and retention must be nonnegative integers.}; return}
+    if {$::GX::CacheStorage::busy || $ui(loadedPolicy) eq {}} {return}
+    set changes {}
+    foreach {field key scale} {max_mib max_bytes 1048576 retention_days retention_seconds 86400} {
+        if {$ui($field) eq [dict get $ui(loadedPolicy) $field]} {continue}
+        if {![string is entier -strict $ui($field)] || $ui($field)<0} {
+            set ui(status) {Enter the new budget in whole MiB and retention in whole days. Both must be nonnegative.}
+            return
+        }
+        dict set changes $key [expr {$ui($field) * $scale}]
     }
-    if {[catch {resourceManagementPolicy [list max_bytes [expr {$ui(max_mib)*1048576}] retention_seconds [expr {$ui(retention_days)*86400}]]} error]} {
-        set ui(status) "Storage policy was not saved: $error"
-    } else {set ui(status) {Storage policy saved. Applies to new allocations; existing resource retention remains explicit.}}
+    if {[catch {resourceManagementPolicy $changes} policy]} {
+        set ui(status) "Storage policy was not saved: $policy"
+    } else {
+        cacheStoragePanelPolicyLoaded 0 $policy
+        set ui(status) {Storage policy saved. Applies to new allocations; existing resource retention remains explicit.}
+    }
 }

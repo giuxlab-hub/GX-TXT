@@ -119,7 +119,7 @@ proc ::GX::PlotClone::captureRendered {source} {
                 set datasets [dict get $scientificInfo source_dataset_ids]
                 set variables [dict get $scientificInfo source_variable_ids]
             }
-            foreach name {native_v4_snapshot.tcldict resources graph.png .gxtxt_plotmeta graph.xrange.ini} {
+            foreach name {native_v4_snapshot.tcldict resources graph.png graph.png.presentation.json .gxtxt_plotmeta graph.xrange.ini} {
                 if {[file exists [file join $scientific $name]]} {
                     file rename -force -- [file join $scientific $name] [file join $staging $name]
                 }
@@ -144,7 +144,7 @@ proc ::GX::PlotClone::captureRendered {source} {
         } captureFailure]} {
             # A failed rich capture cannot leave partial resources in a
             # successful rendered fallback. Only verified files are committed.
-            foreach name {snapshot.h5 presentation.ini graph.png} {
+            foreach name {snapshot.h5 presentation.ini graph.png graph.png.presentation.json} {
                 file rename -force -- [file join $scientific $name] [file join $staging $name]
             }
             file rename -- [file join $scientific private_session] [file join $staging private_session]
@@ -179,6 +179,12 @@ proc ::GX::PlotClone::captureRendered {source} {
         ::GX::putKV $stream source_artifact [file join analysis $relative]
         ::GX::putKV $stream source_artifact_bytes [file size $source]
         close $stream
+        set cloneManifest [::GX::_plotRenderSettingsCloneBuild $id [file join $staging graph.png] [file join $staging graph.png] $mode [file join $staging graph.png.presentation.json] $source]
+        if {$cloneManifest ne {}} {
+            set stream [open [file join $staging graph.png.render-settings.json] w]
+            try {fconfigure $stream -encoding utf-8;puts -nonewline $stream [::GX::nativeWorkspaceJsonEncode $cloneManifest]} finally {close $stream}
+        }
+        file delete -force -- [file join $staging graph.png.presentation.json]
         file mkdir $base
         file rename -- $staging $final
         if {[llength [info commands ::GX::annotationPathForPlot]]} {
@@ -206,6 +212,84 @@ proc ::GX::PlotClone::captureRendered {source} {
         return -options $options $message
     }
     return [file join $final graph.png]
+}
+
+# Read only the Clone-owned frozen PlotSpec; never switch the live Session or
+# touch immutable H5 values to resolve presentation precedence.
+proc ::GX::PlotClone::_legacySpecPath {path info} {
+    set graph [dict get $info clone.snapshot_graph]
+    set variant [dict get $info clone.snapshot_source_variant]
+    set token [string map {. _ / _ \\ _} $graph]
+    set variantToken [expr {$variant eq {}?{base}:$variant}]
+    return [file join [file dirname $path] private_session metadata plot.dataset plotspec_v2 "${token}--${variantToken}.ini"]
+}
+proc ::GX::PlotClone::_legacyStyleValue {config section prefix field value automatic} {
+    if {![::GX::descriptorValue $config $section $prefix.$field.present 0]} {return $value}
+    set candidate [::GX::descriptorValue $config $section $prefix.$field.value {}]
+    set word [string tolower [string trim $candidate]]
+    if {$word in {{} inherit}} {return $value}
+    if {$word eq {auto}} {return $automatic}
+    if {$field in {line_width marker_size opacity}} {
+        if {![string is double -strict $candidate]||[catch {expr {abs($candidate)<Inf}} finite]||!$finite} {return $value}
+        return $candidate
+    }
+    return $word
+}
+proc ::GX::PlotClone::_legacyStyleFields {path info runtime values} {
+    set file [_legacySpecPath $path $info]
+    if {![file isfile $file]} {return $values}
+    set spec [::GX::parseIni $file]
+    if {[::GX::descriptorValue $spec plotspec schema {}] ne {PLOT_DATASET_PLOTSPEC_v2}} {error {Invalid frozen Clone PlotSpec schema}}
+    set graph [dict get $info clone.snapshot_graph]
+    set line [::GX::descriptorValue $runtime graphics_effective GXTXT_PLOT_LINE_WIDTH 1.4]
+    set graphLine [dict get $values line_width]
+    if {$graphLine ni {{} auto inherit}} {set line $graphLine}
+    set marker [dict get $values marker_size]
+    if {![string is double -strict $marker]} {set marker 4}
+    set graphKind [string tolower [string trim [::GX::descriptorValue $runtime plot.$graph plot_style line]]]
+    if {$graphKind ni {line scatter line_marker}} {set graphKind line}
+    set visible [dict create line_width {} marker_size {}]
+    set panels [::GX::descriptorValue $spec plotspec panel_count 1]
+    for {set pi 1} {$pi<=$panels} {incr pi} {
+        set count [::GX::descriptorValue $spec panel.$pi series_count 0]
+        for {set si 1} {$si<=$count} {incr si} {
+            set section panel.$pi.series.$si
+            if {![::GX::descriptorValue $spec $section enabled 1]} continue
+            set kind [::GX::descriptorValue $spec $section kind auto]
+            if {$kind in {{} auto}} {set kind $graphKind}
+            set autoMarker [expr {$kind in {scatter line_marker errorbar box_whisker}?{circle}:{none}}]
+            set resolved [dict create line_width $line marker_size $marker marker $autoMarker line_style [expr {$kind in {scatter errorbar bar histogram}?{none}:{solid}}] opacity 1]
+            foreach {owner prefix} [list plotspec default_style $section style] {
+                foreach field {line_width marker_size marker line_style opacity} {
+                    set automatic [dict get $resolved $field]
+                    switch $field {line_width {set automatic $line} marker_size {set automatic $marker} marker {set automatic $autoMarker} line_style {set automatic [expr {$kind in {scatter errorbar bar histogram}?{none}:{solid}}]} opacity {set automatic 1}}
+                    dict set resolved $field [_legacyStyleValue $spec $owner $prefix $field [dict get $resolved $field] $automatic]
+                }
+            }
+            if {[dict get $resolved opacity]<=0} continue
+            set mark [dict get $resolved marker]
+            if {$kind in {scatter line_marker errorbar}&&$mark eq {none}} {set mark circle}
+            if {$mark ne {none}&&$kind ni {bar histogram}} {dict lappend visible marker_size [dict get $resolved marker_size]}
+            if {[dict get $resolved line_style] ne {none}||$mark ne {none}} {dict lappend visible line_width [dict get $resolved line_width]}
+        }
+    }
+    foreach field {line_width marker_size} {
+        set sizes [dict get $visible $field]
+        if {![llength $sizes]} continue
+        set first [lindex $sizes 0];set uniform 1
+        foreach size [lrange $sizes 1 end] {if {$size!=$first} {set uniform 0;break}}
+        if {$uniform} {dict set values $field $first}
+    }
+    return $values
+}
+proc ::GX::PlotClone::_legacyWriteStyle {stream spec section prefix changes} {
+    foreach field {line_width marker_size} {
+        set present [::GX::descriptorValue $spec $section $prefix.$field.present 0]
+        set value [::GX::descriptorValue $spec $section $prefix.$field.value {}]
+        if {[dict exists $changes $field]&&($section eq {plotspec}||$present)} {set present 1;set value [dict get $changes $field]}
+        ::GX::putKV $stream $prefix.$field.present $present
+        if {$present} {::GX::putKV $stream $prefix.$field.value $value}
+    }
 }
 
 proc ::GX::PlotClone::presentationFields {path} {
@@ -244,8 +328,29 @@ proc ::GX::PlotClone::presentationFields {path} {
         width_px graphics_effective GXTXT_PLOT_WIDTH_PX ""
         height_px graphics_effective GXTXT_PLOT_HEIGHT_PX ""
     } {
-        dict set values $field [::GX::descriptorValue $config "$section.$graph" $key $default]
+        set owner [expr {$section eq {graphics_effective}?$section:"$section.$graph"}]
+        dict set values $field [::GX::descriptorValue $config $owner $key $default]
     }
+    # Read the frozen original owners before presenting or merging a partial
+    # edit. Runtime fallbacks are not the effective PlotSpec/legend values.
+    set specPath [_legacySpecPath $path $info]
+    set spec [expr {[file isfile $specPath]?[::GX::parseIni $specPath]:{}}]
+    if {[::GX::descriptorValue $spec plotspec title_present 0]} {dict set values title [::GX::descriptorValue $spec plotspec title auto]}
+    foreach {field axis} {x_label x y_label y_left y2_label y_right} {
+        if {[::GX::descriptorValue $spec panel.1 axis.$axis.label.present 0]} {dict set values $field [::GX::descriptorValue $spec panel.1 axis.$axis.label.value auto]}
+    }
+    if {[::GX::descriptorValue $config axis.$graph enabled 0]} {
+        foreach field {title x_label y_label y2_label} {
+            set value [::GX::descriptorValue $config axis.$graph $field {}]
+            if {$value ni {{} auto inherit}} {dict set values $field $value}
+        }
+    }
+    set placement [::GX::descriptorValue $config graphics_effective GXTXT_PLOT_LEGEND_MODE inside]
+    if {[::GX::descriptorValue $config legend.$graph enabled 0]} {
+        set override [::GX::descriptorValue $config legend.$graph placement [::GX::descriptorValue $config legend.$graph mode {}]]
+        if {$override ni {{} inherit}} {set placement $override}
+    }
+    dict set values legend_placement $placement
     # Older captured runtimes can contain an explicit empty placement. The
     # editor's readonly combobox needs a valid choice when opened unchanged.
     if {[dict get $values legend_placement] eq ""} {
@@ -256,7 +361,7 @@ proc ::GX::PlotClone::presentationFields {path} {
             dict set values $field inherit
         }
     }
-    return $values
+    return [_legacyStyleFields $path $info $config $values]
 }
 
 proc ::GX::PlotClone::basePresentationText {content} {
@@ -280,9 +385,12 @@ proc ::GX::PlotClone::setPresentation {path values} {
             error "Clone presentation values must be single-line text."
         }
     }
+    set nativeSnapshot [expr {[::GX::graphRendererOwnerForPath $path] eq {PLOT_DATASET_API_v4}}]
     foreach field {x_min x_max y_min y_max} {
+        if {$nativeSnapshot && [dict exists $values $field] && [dict get $values $field] eq {auto}} continue
         if {[dict exists $values $field] && [dict get $values $field] ne "" &&
             ![string is double -strict [dict get $values $field]]} {
+            if {$nativeSnapshot} {error "$field must be numeric, auto, or blank."}
             error "$field must be numeric or blank."
         }
     }
@@ -290,14 +398,11 @@ proc ::GX::PlotClone::setPresentation {path values} {
         [dict get $values legend_placement] ni {none inside above below left right manual}} {
         error "Unknown legend placement."
     }
-    if {[dict exists $values line_width] &&
-        [dict get $values line_width] ni {inherit auto} &&
-        (![string is double -strict [dict get $values line_width]] || [dict get $values line_width] <= 0)} {
-        error "Line width must be positive or inherit."
-    }
-    if {[dict exists $values marker_size] &&
-        (![string is double -strict [dict get $values marker_size]] || [dict get $values marker_size] <= 0)} {
-        error "Marker size must be positive."
+    foreach field {line_width marker_size} {
+        if {![dict exists $values $field]} continue
+        set size [dict get $values $field]
+        if {$field eq {line_width}&&$size in {inherit auto}} continue
+        if {![string is double -strict $size]||[catch {expr {$size>0&&abs($size)<Inf}} valid]||!$valid} {error {Style sizes must be positive finite numbers (line width may inherit).}}
     }
     foreach field {xgrid ygrid} {
         if {[dict exists $values $field] && [dict get $values $field] ni {inherit on off}} {
@@ -331,10 +436,21 @@ proc ::GX::PlotClone::setPresentation {path values} {
     if {[dict exists $values title]} {setDescriptorFields $path [dict create title [dict get $values title]]}
     set dir [file dirname $path]
     set runtime [file join $dir presentation.ini]
-    set variant [dict get $info clone.snapshot_source_variant]
-    set token [string map {. _ / _ \\ _} $graph]
-    set variantToken [expr {$variant eq "" ? "base" : $variant}]
-    set spec [file join $dir private_session metadata plot.dataset plotspec_v2 "${token}--${variantToken}.ini"]
+    set requestedFields [dict keys $values]
+    set priorFields [presentationFields $path]
+    set changes [dict create]
+    foreach field {line_width marker_size} {
+        if {![dict exists $values $field]} continue
+        set new [dict get $values $field];set prior [dict get $priorFields $field]
+        if {$new eq $prior||([string is double -strict $new]&&[string is double -strict $prior]&&$new==$prior)} continue
+        dict set changes $field $new
+    }
+    # The existing form submits all fields. Partial trusted callers retain the
+    # same effective presentation, including prior dimensions and style layers.
+    set values [dict merge $priorFields $values]
+    set spec [_legacySpecPath $path $info]
+    set runtimeConfig [::GX::parseIni $runtime]
+    set specConfig [expr {[file isfile $spec]?[::GX::parseIni $spec]:{}}]
     set files [list $runtime]
     if {[file isfile $spec]} { lappend files $spec }
     set originals [dict create]
@@ -351,7 +467,11 @@ proc ::GX::PlotClone::setPresentation {path values} {
         puts $stream "\n; GX-TXT Clone presentation overrides v1\n"
         puts $stream "\[plot.$graph\]"
         foreach field {title x_label y_label y2_label line_width marker_size} {
-            if {[dict exists $values $field]} { ::GX::putKV $stream $field [dict get $values $field] }
+            if {[dict exists $values $field]} {
+                set value [dict get $values $field]
+                if {$field in {line_width marker_size}&&![dict exists $changes $field]} {set value [::GX::descriptorValue $runtimeConfig plot.$graph $field [expr {$field eq {marker_size}?4:{inherit}}]]}
+                ::GX::putKV $stream $field $value
+            }
         }
         if {[dict exists $values legend_placement]} {
             puts $stream "\n\[legend.$graph\]"
@@ -359,7 +479,12 @@ proc ::GX::PlotClone::setPresentation {path values} {
             ::GX::putKV $stream placement [dict get $values legend_placement]
         }
         puts $stream "\n\[axis.$graph\]"
-        ::GX::putKV $stream enabled 1
+        set axisRequested 0
+        foreach field $requestedFields {if {$field in {x_min x_max y_min y_max xgrid ygrid}} {set axisRequested 1}}
+        ::GX::putKV $stream enabled [expr {$axisRequested || [::GX::descriptorValue $runtimeConfig axis.$graph enabled 0]}]
+        if {[::GX::descriptorValue $runtimeConfig axis.$graph enabled 0]} {
+            foreach field {title x_label y_label y2_label} {if {$field in $requestedFields} {::GX::putKV $stream $field [dict get $values $field]}}
+        }
         foreach field {x_min x_max y_min y_max xgrid ygrid layout_auto layout_margin_left layout_margin_right layout_margin_top layout_margin_bottom layout_gap layout_ylabel_dist} {
             if {[dict exists $values $field]} { ::GX::putKV $stream $field [dict get $values $field] }
         }
@@ -381,16 +506,26 @@ proc ::GX::PlotClone::setPresentation {path values} {
             fconfigure $stream -encoding utf-8 -translation lf
             puts -nonewline $stream [basePresentationText [dict get $originals $spec]]
             puts $stream "\n; GX-TXT Clone presentation overrides v1\n"
+            puts $stream "\n\[plotspec\]"
             if {[dict exists $values title]} {
-                puts $stream "\n\[plotspec\]"
                 ::GX::putKV $stream title_present 1
                 ::GX::putKV $stream title [dict get $values title]
             }
+            _legacyWriteStyle $stream $specConfig plotspec default_style $changes
             puts $stream "\n\[panel.1\]"
             foreach {field axis} {x_label x y_label y_left y2_label y_right} {
                 if {[dict exists $values $field]} {
                     ::GX::putKV $stream "axis.$axis.label.present" 1
                     ::GX::putKV $stream "axis.$axis.label.value" [dict get $values $field]
+                }
+            }
+            set panels [::GX::descriptorValue $specConfig plotspec panel_count 1]
+            for {set pi 1} {$pi<=$panels} {incr pi} {
+                set count [::GX::descriptorValue $specConfig panel.$pi series_count 0]
+                for {set si 1} {$si<=$count} {incr si} {
+                    set section panel.$pi.series.$si
+                    puts $stream "\n\[$section\]"
+                    _legacyWriteStyle $stream $specConfig $section style $changes
                 }
             }
             close $stream
@@ -446,6 +581,12 @@ proc ::GX::editCurrentClonedPlot {} {
     catch {destroy .cloneedit}
     toplevel .cloneedit
     wm title .cloneedit "Edit scientific Clone presentation"
+    wm transient .cloneedit .
+    # Keep the existing form and callbacks; the shared owner supplies scrolling
+    # and focus visibility while the original actions remain reachable.
+    set body [uiFieldScrollableCreate .cloneedit.form 500]
+    grid .cloneedit.form -row 0 -column 0 -columnspan 2 -sticky nsew
+    grid rowconfigure .cloneedit 0 -weight 1
     set row 0
     foreach {key label} {
         title Title
@@ -461,44 +602,47 @@ proc ::GX::editCurrentClonedPlot {} {
         width_px {Image width (px)}
         height_px {Image height (px)}
     } {
-        ttk::label .cloneedit.label$row -text $label
-        ttk::entry .cloneedit.entry$row -textvariable ::GX::ui(cloneEdit,$key) -width 38
-        grid .cloneedit.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
-        grid .cloneedit.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
+        ttk::label $body.label$row -text $label
+        ttk::entry $body.entry$row -textvariable ::GX::ui(cloneEdit,$key) -width 38
+        grid $body.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
+        grid $body.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
         incr row
     }
-    ttk::label .cloneedit.legendlabel -text "Legend placement"
-    ttk::combobox .cloneedit.legend -textvariable ::GX::ui(cloneEdit,legend_placement) \
+    ttk::label $body.legendlabel -text "Legend placement"
+    ttk::combobox $body.legend -textvariable ::GX::ui(cloneEdit,legend_placement) \
         -values {inside above below left right manual} -state readonly
-    grid .cloneedit.legendlabel -row $row -column 0 -sticky w -padx 6 -pady 3
-    grid .cloneedit.legend -row $row -column 1 -sticky ew -padx 6 -pady 3
+    grid $body.legendlabel -row $row -column 0 -sticky w -padx 6 -pady 3
+    grid $body.legend -row $row -column 1 -sticky ew -padx 6 -pady 3
     incr row
     foreach {key label} {xgrid {X grid} ygrid {Y grid}} {
-        ttk::label .cloneedit.label$row -text $label
-        ttk::combobox .cloneedit.entry$row -textvariable ::GX::ui(cloneEdit,$key) \
+        ttk::label $body.label$row -text $label
+        ttk::combobox $body.entry$row -textvariable ::GX::ui(cloneEdit,$key) \
             -values {inherit on off} -state readonly
-        grid .cloneedit.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
-        grid .cloneedit.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
+        grid $body.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
+        grid $body.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
         incr row
     }
-    ttk::checkbutton .cloneedit.layoutauto -text "Automatic plot layout" -variable ::GX::ui(cloneEdit,layout_auto)
-    grid .cloneedit.layoutauto -row $row -column 0 -columnspan 2 -sticky w -padx 6 -pady 3
+    ttk::checkbutton $body.layoutauto -text "Automatic plot layout" -variable ::GX::ui(cloneEdit,layout_auto)
+    grid $body.layoutauto -row $row -column 0 -columnspan 2 -sticky w -padx 6 -pady 3
     incr row
     foreach {key label lo hi} [::GX::layoutFieldDefs] {
-        ttk::label .cloneedit.label$row -text $label
-        ttk::entry .cloneedit.entry$row -textvariable ::GX::ui(cloneEdit,$key) -width 38
-        grid .cloneedit.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
-        grid .cloneedit.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
+        ttk::label $body.label$row -text $label
+        ttk::entry $body.entry$row -textvariable ::GX::ui(cloneEdit,$key) -width 38
+        grid $body.label$row -row $row -column 0 -sticky w -padx 6 -pady 3
+        grid $body.entry$row -row $row -column 1 -sticky ew -padx 6 -pady 3
         incr row
     }
-    ttk::label .cloneedit.note -text "The plotted values and series bindings are frozen. These controls change only presentation." -wraplength 430
-    grid .cloneedit.note -row $row -column 0 -columnspan 2 -sticky ew -padx 6 -pady 5
+    ttk::label $body.note -text "The plotted values and series bindings are frozen. These controls change only presentation." -wraplength 430
+    grid $body.note -row $row -column 0 -columnspan 2 -sticky ew -padx 6 -pady 5
     incr row
     ttk::button .cloneedit.save -text "Save and rerender" -command [list ::GX::PlotClone::saveEditor $path]
     ttk::button .cloneedit.cancel -text "Cancel" -command [list destroy .cloneedit]
-    grid .cloneedit.save -row $row -column 0 -padx 6 -pady 8
-    grid .cloneedit.cancel -row $row -column 1 -padx 6 -pady 8
+    grid .cloneedit.save -row 1 -column 0 -padx 6 -pady 8
+    grid .cloneedit.cancel -row 1 -column 1 -padx 6 -pady 8
+    grid columnconfigure $body 1 -weight 1
+    grid columnconfigure .cloneedit 0 -weight 1
     grid columnconfigure .cloneedit 1 -weight 1
+    wm geometry .cloneedit 560x[expr {min(820,[winfo screenheight .cloneedit]-100)}]
 }
 
 proc ::GX::startRerenderPaths {paths {allConfigured 0}} {

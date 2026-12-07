@@ -32,7 +32,15 @@ function [out, display_unit, factor] = gxtxt_plot_display_scale(values,unit,mode
     endif
     bases={'A','V','Hz','W','J','m','g'};
     base='';for i=1:numel(bases),if(gxtxt_unit_compatible(unit,bases{i})),base=bases{i};break;endif;endfor
-    if(isempty(base)),return;endif
+    if(isempty(base))
+      % Explicit compatible units, including affine temperature units, do not
+      % depend on the automatic SI-prefix choice above.
+      if(!strcmpi(mode,'auto'))
+        out=gxtxt_unit_convert(values,unit,mode);display_unit=mode;
+        factor=gxtxt_unit_convert(1,unit,mode)-gxtxt_unit_convert(0,unit,mode);
+      endif
+      return;
+    endif
     basev=gxtxt_unit_convert(values,unit,base);f=basev(isfinite(basev));mag=max(abs(f));
     target=mode;if(strcmpi(target,'auto')),target=[choose_prefix(mag) base];endif
     out=gxtxt_unit_convert(values,unit,target);display_unit=target;

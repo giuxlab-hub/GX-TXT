@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Local Dataset authority lock and durable undo journal, owned by CORE Tcl.
+
+This is not a Dataset registry. Existing INI/payload resources stay authoritative.
+The protocol is private, bounded to canonical paths below one Session. Linux uses
+kernel advisory locks; a future Windows adapter must supply equivalent LOCAL
+process-crash lock release and durable replace/fsync semantics, not remote RPC.
+"""
+import base64
+import fcntl
+import json
+import hashlib
+import os
+from pathlib import Path
+import shutil
+import signal
+import stat
+import sys
+import uuid
+
+from session_portable_transfer_v1 import check_replacement
+from session_experiment_files import identity as directory_identity, no_replace
+
+
+def file_identity(path):
+    st = path.lstat()
+    return [st.st_dev, st.st_ino]
+
+
+
+def publication_mount(path):
+    # Different Linux mount points can report the same device (bind mounts).
+    # Mount IDs guide the staging location only. Directory identity gates recovery.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
+    try:
+        with open('/proc/self/fdinfo/%d' % fd, encoding='ascii') as info:
+            for line in info:
+                key, _, value = line.partition(':')
+                if key == 'mnt_id':
+                    return int(value.strip())
+    finally:
+        os.close(fd)
+    raise OSError('Cannot identify Dataset publication mount')
+
+
+def sync_dir(path):
+    fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def durable_json(path, value):
+    temporary = path.with_suffix('.tmp')
+    with temporary.open('w', encoding='utf-8') as stream:
+        json.dump(value, stream, sort_keys=True)
+        stream.flush()
+        os.fsync(stream.fileno())
+    os.replace(temporary, path)
+    sync_dir(path.parent)
+
+
+class ProjectRecoveryRequired(ValueError):
+    pass
+
+
+class Authority:
+    def __init__(self, session, qualify_read=False, shared_read=False, try_write=False):
+        self.session = Path(session).resolve(strict=True)
+        check_replacement(self.session)
+        self.root = self.session / 'metadata' / '.dataset_transactions'
+        self.shared_read = shared_read
+        if shared_read:
+            # Existing direct lock only. A presentation probe never creates
+            # authority state, waits for writers, or performs recovery.
+            self.lock = os.open(self.root / 'authority.lock', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            try:
+                fcntl.flock(self.lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                check_replacement(self.session)
+                self.directory = None
+                self.record = None
+                self.staging_pending = []
+                self.read_identity = self.clean_read_identity()
+                self.confirm_clean_read()
+            except Exception:
+                os.close(self.lock)
+                raise
+            return
+        self.root.mkdir(mode=0o700, parents=True, exist_ok=True)
+        if self.root.is_symlink() or self.root.resolve().parent != self.session / 'metadata':
+            raise ValueError('Invalid Dataset transaction directory')
+        self.lock = os.open(self.root / 'authority.lock', os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(self.lock, fcntl.LOCK_EX | (fcntl.LOCK_NB if try_write else 0))
+            check_replacement(self.session)
+            self.clean_read_identity()
+        except BaseException:
+            os.close(self.lock)
+            raise
+        if any(self.root.glob('project-gate-*')):
+            os.close(self.lock)
+            raise ProjectRecoveryRequired('Session organization recovery is required in its original operational profile before Dataset access')
+        self.directory = None
+        self.record = None
+        transactions = sorted(self.root.glob('txn-*'))
+        self.read_identity = None
+        if qualify_read and not transactions and self.no_read_recovery_entries():
+            try:
+                self.read_identity = self.clean_read_identity()
+            except (OSError, ValueError):
+                pass
+        for directory in transactions:
+            if directory.is_symlink() or not directory.is_dir():
+                raise ValueError('Invalid Dataset recovery directory')
+            journal = directory / 'journal.json'
+            if not journal.exists():
+                # No durable journal means no authoritative mutation was authorized.
+                shutil.rmtree(directory)
+                continue
+            record = json.loads(journal.read_text(encoding='utf-8'))
+            self.finish(directory, record, record['phase'] == 'committed')
+        self.reconcile_staging()
+
+    def no_read_recovery_entries(self):
+        try:
+            with os.scandir(self.root) as entries:
+                return not any(entry.name.startswith(('txn-', 'stage-', 'project-gate-')) for entry in entries)
+        except OSError:
+            return False
+
+    def clean_read_identity(self):
+        # Attest the physical directory and the exact descriptor held by
+        # the original exclusive lock owner across the optional reuse.
+        parent = self.root.parent.lstat()
+        directory = self.root.lstat()
+        named = (self.root / 'authority.lock').lstat()
+        held = os.fstat(self.lock)
+        if (not stat.S_ISDIR(parent.st_mode) or not stat.S_ISDIR(directory.st_mode)
+                or not stat.S_ISREG(held.st_mode) or held.st_nlink != 1
+                or (named.st_dev, named.st_ino) != (held.st_dev, held.st_ino)):
+            raise ValueError('Dataset read journal or held lock is uncertain')
+        return tuple((item.st_dev, item.st_ino) for item in (parent, directory, held))
+
+    def confirm_clean_read(self):
+        if (self.read_identity is None or self.directory is not None or self.staging_pending
+                or self.clean_read_identity() != self.read_identity or not self.no_read_recovery_entries()):
+            raise ValueError('Dataset read requires original recovery or import')
+
+    @staticmethod
+    def process_identity(pid):
+        try:
+            text = Path('/proc/%d/stat' % int(pid)).read_text()
+            state = text[text.rindex(')') + 2:].split()
+            if state[0] == 'Z':
+                return None
+            return [int(pid), state[19], Path('/proc/sys/kernel/random/boot_id').read_text().strip()]
+        except (OSError, ValueError, IndexError):
+            return None
+
+    def stage_record(self, path):
+        return self.root / ('stage-' + hashlib.sha256(str(path).encode()).hexdigest() + '.json')
+
+    @staticmethod
+    def check_parent(path, record):
+        if 'parent_identity' in record:
+            parent = path.parent
+            if not parent.is_dir() or directory_identity(parent) != record['parent_identity']:
+                raise ValueError('Dataset publication directory unavailable or replaced: ' + str(parent))
+
+    def staging(self, argument, remove=False):
+        path, _, worker = argument.rpartition('\t')
+        if not path:
+            path, worker = argument, None
+        self.staging_path(path, worker, remove)
+
+    def staging_path(self, raw, worker=None, remove=False, parent_identity=None):
+        path = self.path(raw)
+        if not path.name.startswith('.') or not path.name.endswith('.partial'):
+            raise ValueError('Only CORE publication staging is managed here')
+        record_path = self.stage_record(path)
+        if remove:
+            if record_path.exists():
+                self.check_parent(path, json.loads(record_path.read_bytes()))
+            record_path.unlink(missing_ok=True)
+            sync_dir(self.root)
+            return
+        volume = {} if parent_identity is None else {'parent_identity': parent_identity}
+        self.check_parent(path, volume)
+        owners = [self.process_identity(os.getppid())]
+        if worker:
+            owners.append(self.process_identity(worker))
+        if record_path.exists():
+            previous = json.loads(record_path.read_text())
+            self.check_parent(path, previous)
+            if 'parent_identity' in previous:
+                volume = {'parent_identity': previous['parent_identity']}
+            stat = path.stat()
+            if [stat.st_dev, stat.st_ino] != previous['identity']:
+                raise ValueError('Publication staging identity changed or is unknown')
+        else:
+            # Reserve and journal the inode BEFORE a cancellable provider opens
+            # it. Both existing writers truncate in place. Never adopt a file
+            # merely because it occupies our planned staging name.
+            if path.exists():
+                raise ValueError('Publication staging path already exists')
+            durable_json(record_path, {'path': str(path), 'owners': [v for v in owners if v],
+                                      'identity': None, **volume})
+            fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
+            try:
+                stat = os.fstat(fd)
+                os.fsync(fd)
+                self.sync_parents(path.parent)
+            finally:
+                os.close(fd)
+        durable_json(record_path, {'path': str(path), 'owners': [v for v in owners if v],
+                                 'identity': [stat.st_dev, stat.st_ino], **volume})
+
+    def reconcile_staging(self):
+        self.staging_pending = []
+        for record_path in self.root.glob('stage-*.json'):
+            if record_path.is_symlink():
+                raise ValueError('Invalid staging owner record')
+            record = json.loads(record_path.read_text())
+            if any(self.process_identity(identity[0]) == identity for identity in record['owners']):
+                continue
+            path = self.path(record['path'])
+            self.check_parent(path, record)
+            if path.exists():
+                stat = path.stat()
+                # A changed/unknown inode is retained for explicit inspection.
+                if [stat.st_dev, stat.st_ino] != record['identity']:
+                    self.staging_pending.append(str(path))
+                    continue
+                path.unlink()
+                self.sync_parents(path.parent)
+            record_path.unlink()
+            sync_dir(self.root)
+
+    def sync_parents(self, path):
+        while path == self.session or self.session in path.parents:
+            if path.is_dir():
+                sync_dir(path)
+            if path == self.session:
+                break
+            path = path.parent
+
+    def path(self, raw):
+        path = Path(raw)
+        if not path.is_absolute():
+            raise ValueError('Transaction path must be absolute')
+        relative = path.relative_to(self.session)
+        if '..' in relative.parts or not relative.parts or relative.parts[:2] == ('metadata', '.dataset_transactions'):
+            raise ValueError('Transaction path escapes Dataset authority')
+        current = self.session
+        for part in relative.parts:
+            current /= part
+            if current.is_symlink():
+                raise ValueError('Transaction paths cannot contain symlinks')
+        if path.exists() and not path.is_file():
+            raise ValueError('Transaction resource must be a regular file')
+        return path
+
+    def begin(self):
+        if self.directory is None:
+            self.directory = self.root / ('txn-' + uuid.uuid4().hex)
+            self.directory.mkdir(mode=0o700)
+            sync_dir(self.root)
+            self.record = {'version': 1, 'phase': 'pending', 'owner_pid': os.getppid(), 'files': []}
+
+    def scratch(self):
+        self.begin()
+        work = self.directory / ('work-' + uuid.uuid4().hex)
+        work.mkdir(mode=0o700)
+        return str(work)
+
+    def publish_new(self, argument):
+        # Decode each pathname separately. A scientific filename may contain
+        # whitespace, a tab or a newline.
+        plans = []
+        local_stages = []
+        try:
+            for row in argument.splitlines():
+                source64, target64, digest = row.split(' ')
+                source = Path(base64.b64decode(source64, validate=True).decode('utf-8'))
+                target = self.path(base64.b64decode(target64, validate=True).decode('utf-8'))
+                if (self.directory is None or source.parent.parent != self.directory
+                        or not source.parent.name.startswith('work-') or source.resolve() != source
+                        or not source.is_file() or target.exists()
+                        or len(digest) != 64 or any(c not in '0123456789abcdef' for c in digest)):
+                    raise ValueError('Invalid or occupied Dataset publication destination')
+                parent_identity = directory_identity(target.parent)
+                if publication_mount(source) != publication_mount(target.parent):
+                    # A Session may place RAW or canonical data on a different
+                    # volume. Keep the final no-replace rename on that volume.
+                    local = target.with_name('.acquisition-' + uuid.uuid4().hex + '.partial')
+                    self.staging_path(local, parent_identity=parent_identity)
+                    local_stages.append(local)
+                    shutil.copy2(source, local)
+                    source = local
+                plans.append((source, target, digest, parent_identity))
+            targets = {target for _, target, _, _ in plans}
+            if (not plans or len(targets) != len(plans) or
+                    any(Path(item['path']) in targets for item in self.record['files'])):
+                raise ValueError('Duplicate Dataset publication destination')
+            for source, target, digest, parent_identity in plans:
+                self.record['files'].append({'path': str(target), 'present': False,
+                    'created_identity': file_identity(source), 'created_sha256': digest,
+                    'parent_identity': parent_identity})
+            durable_json(self.directory / 'journal.json', self.record)
+            for source, target, _, parent_identity in plans:
+                no_replace(source, target, {'parent_identity': directory_identity(source.parent),
+                                            'root_identity': parent_identity})
+        finally:
+            for local in local_stages:
+                owner = json.loads(self.stage_record(local).read_bytes())
+                self.check_parent(local, owner)
+                if local.exists():
+                    if local.is_symlink() or file_identity(local) != owner['identity']:
+                        continue
+                    local.unlink()
+                    self.sync_parents(local.parent)
+                self.staging_path(local, remove=True)
+
+    def enlist(self, raw):
+        path = self.path(raw)
+        self.begin()
+        if any(item['path'] == str(path) for item in self.record['files']):
+            return
+        item = {'path': str(path), 'present': path.exists(), 'backup': str(len(self.record['files'])) + '.before'}
+        if item['present']:
+            backup = self.directory / item['backup']
+            shutil.copy2(path, backup)
+            with backup.open('rb') as stream:
+                os.fsync(stream.fileno())
+        self.record['files'].append(item)
+        durable_json(self.directory / 'journal.json', self.record)
+
+    def check_publication_parents(self, record):
+        for item in record['files']:
+            if 'parent_identity' in item:
+                self.check_parent(self.path(item['path']), item)
+
+    def finish(self, directory, record, committed):
+        if not committed:
+            self.check_publication_parents(record)
+            for item in reversed(record['files']):
+                path = self.path(item['path'])
+                if item['present']:
+                    backup = directory / item['backup']
+                    if backup.parent != directory or not backup.is_file() or backup.is_symlink():
+                        raise ValueError('Invalid Dataset recovery preimage')
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    temporary = path.with_name('.' + path.name + '.recover-' + directory.name)
+                    shutil.copy2(backup, temporary)
+                    with temporary.open('rb') as stream:
+                        os.fsync(stream.fileno())
+                    os.replace(temporary, path)
+                elif 'created_identity' in item:
+                    # A failed create never owns a pre-existing or subsequently
+                    # replaced scientific file at the same pathname.
+                    if path.exists() and file_identity(path) == item['created_identity']:
+                        with path.open('rb') as stream:
+                            digest = hashlib.file_digest(stream, 'sha256').hexdigest()
+                        if digest == item['created_sha256']:
+                            path.unlink()
+                else:
+                    path.unlink(missing_ok=True)
+                self.sync_parents(path.parent)
+        shutil.rmtree(directory)
+        sync_dir(self.root)
+
+    @staticmethod
+    def sync_file(path):
+        if path.exists():
+            with path.open('rb') as stream:
+                os.fsync(stream.fileno())
+
+    def end(self, committed, workers=1):
+        if type(workers) is not int or not 1 <= workers <= 8:
+            raise ValueError('Dataset commit I/O workers must be within1..8')
+        if self.directory is None:
+            return
+        if committed:
+            self.check_publication_parents(self.record)
+            directories = set()
+            files = []
+            for item in self.record['files']:
+                path = self.path(item['path'])
+                files.append(path)
+                parent = path.parent
+                while parent == self.session or self.session in parent.parents:
+                    directories.add(parent)
+                    if parent == self.session:
+                        break
+                    parent = parent.parent
+            if workers == 1 or len(files) < 2:
+                for path in files:
+                    self.sync_file(path)
+            else:
+                # Only fsync of quiescent enlisted files is concurrent. The
+                # lock, undo journal, path validation and mutations stay on this
+                # owner thread. Keep at most workers futures in flight, and the
+                # executor joins ALL started calls even if any result fails.
+                from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+                paths = iter(files)
+                with ThreadPoolExecutor(max_workers=min(workers, len(files)), thread_name_prefix='dataset-fsync') as pool:
+                    pending = {pool.submit(self.sync_file, path) for path in (next(paths, None) for _ in range(min(workers, len(files)))) if path is not None}
+                    while pending:
+                        completed, pending = wait(pending, return_when=FIRST_COMPLETED)
+                        for future in completed:
+                            future.result()
+                        for _ in completed:
+                            path = next(paths, None)
+                            if path is not None:
+                                pending.add(pool.submit(self.sync_file, path))
+            # All data and every affected directory remain durable BEFORE the
+            # same committed marker. Flush each ancestor once, deepest first;
+            # pending journals still roll back a crash/failure at any point here.
+            # Recovery/abort and journal-marker durability are unchanged.
+            for parent in sorted(directories, key=lambda value: (len(value.parts), str(value)), reverse=True):
+                if parent.is_dir():
+                    sync_dir(parent)
+            committed_record = dict(self.record, phase='committed')
+            durable_json(self.directory / 'journal.json', committed_record)
+            self.record = committed_record
+        durable_commit = self.record['phase'] == 'committed'
+        try:
+            self.finish(self.directory, self.record, durable_commit)
+        except OSError:
+            if not durable_commit:
+                raise
+            # Publication is already durable. A cleanup failure must NEVER
+            # turn it into a rollback; the next opener retries owned cleanup.
+        self.directory = None
+        self.record = None
+
+
+def main():
+    shared = sys.argv[2:] == ['--shared-read']
+    immediate = sys.argv[2:] == ['--try-write']
+    if shared:
+        # This optional holder has no recovery or writes. Bound its lease
+        # even if its owning GUI is delayed before sending the next frame.
+        signal.signal(signal.SIGALRM, signal.SIG_DFL)
+        signal.setitimer(signal.ITIMER_REAL, 2.0)
+    try:
+        authority = Authority(sys.argv[1], sys.argv[2:] == ['--qualify-read'], shared, immediate)
+    except ProjectRecoveryRequired:
+        if immediate:
+            print('RECOVERY_REQUIRED', flush=True)
+            return
+        raise
+    except (OSError, ValueError):
+        if shared or immediate:
+            print('UNAVAILABLE', flush=True)
+            return
+        raise
+    print('OK', flush=True)
+    try:
+        for line in sys.stdin:
+            try:
+                command, _, argument = line.rstrip('\n').partition('\t')
+                if authority.shared_read and command not in ('CONFIRM_READ', 'QUIT'):
+                    raise ValueError('A shared Dataset source fence is read-only')
+                reply = 'OK'
+                if command == 'SCRATCH':
+                    reply += '\t' + base64.b64encode(authority.scratch().encode('utf-8')).decode('ascii')
+                elif command == 'PUBLISH_NEW':
+                    authority.publish_new(base64.b64decode(argument, validate=True).decode('utf-8'))
+                elif command == 'ENLIST':
+                    authority.enlist(base64.b64decode(argument, validate=True).decode('utf-8'))
+                elif command == 'CONFIRM_READ':
+                    authority.confirm_clean_read()
+                elif command == 'RECOVER':
+                    if authority.staging_pending:
+                        raise ValueError('Publication recovery pending: %d staging identity record(s) unresolved' % len(authority.staging_pending))
+                elif command in ('STAGE', 'UNSTAGE'):
+                    authority.staging(base64.b64decode(argument, validate=True).decode('utf-8'), command == 'UNSTAGE')
+                elif command in ('COMMIT', 'ABORT'):
+                    workers = int(base64.b64decode(argument, validate=True).decode('ascii')) if command == 'COMMIT' and argument else 1
+                    authority.end(command == 'COMMIT', workers)
+                elif command == 'QUIT':
+                    break
+                else:
+                    raise ValueError('Unknown Dataset authority request')
+                print(reply, flush=True)
+            except Exception as error:
+                print('ERROR\t' + base64.b64encode(str(error).encode()).decode(), flush=True)
+    finally:
+        authority.end(False)
+        os.close(authority.lock)
+
+
+if __name__ == '__main__':
+    main()

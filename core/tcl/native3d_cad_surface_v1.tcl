@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native3d_cad_surface_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Borrow the established Native3D GUI owner. No scene or camera is duplicated.
 namespace eval ::GX::Native3DSurface {variable serial 0;variable legacyUsers 0;variable legacyPending {};variable legacyFrame {};variable disableTimer {}}
@@ -32,11 +33,11 @@ proc ::GX::Native3DSurface::disableLegacy {generation} {
     catch {::GX::Engine3D::rpc {projection disable}}
 }
 oo::class create ::GX::Native3DSurface::Surface {
-    variable kind owner c stamp session host changed actions tag timer route space chrome photo closed claimed resourcePending resourceTimer resourceError resourceOwned resourceRetiring resourceBytes
+    variable kind owner c stamp session host changed actions tag timer route space chrome photo closed claimed resourcePending resourceTimer resourceError resourceOwned resourceRetiring
     constructor {backend handle} {
         set kind $backend;set owner $handle;set c {};set stamp {};set tag {};set chrome {};set claimed 0;set host {};set changed {};set actions {};set timer {};set route {};set space 0;set photo {};set closed 0
         set session [::GX::interactiveDocumentSessionToken]
-        set resourcePending {};set resourceTimer {};set resourceError {};set resourceOwned {};set resourceRetiring 0;set resourceBytes {}
+        set resourcePending {};set resourceTimer {};set resourceError {};set resourceOwned {};set resourceRetiring 0
         if {$kind eq {legacy}} {
             set c $::GX::Engine3D::window.canvas
             set stamp [list $::GX::Engine3D::mountGeneration $::GX::Engine3D::workerGeneration $::GX::Engine3D::scientificPresentationGeneration]
@@ -92,22 +93,8 @@ oo::class create ::GX::Native3DSurface::Surface {
     }
     method resources {changes} {
         my guard
-        if {[dict size $changes]>512} {error {Sketch display batch exceeds512 resources}}
-        set next [dict merge $resourcePending $changes]
-        if {[dict size $next]>512} {error {Pending Sketch display budget exceeds512 resources}}
-        set allocation $resourceBytes
-        dict for {key value} $changes {
-            if {$value eq {remove}} {dict unset allocation $key} elseif {[dict exists $value layers]} {
-                set bytes [string bytelength [dict get $value layers]]
-                if {$bytes>33554432} {error {Sketch display descriptor exceeds32 MiB}}
-                dict set allocation $key $bytes
-            }
-        }
-        set total 0;foreach bytes [dict values $allocation] {incr total $bytes}
-        if {$total>67108864} {error {Viewport Sketch display descriptors exceed64 MiB; detach unused saved displays}}
         dict for {key value} $changes {dict set resourceOwned $key 1}
-        set resourceBytes $allocation
-        set resourcePending $next
+        set resourcePending [dict merge $resourcePending $changes]
         if {$resourceTimer eq {}} {set resourceTimer [after idle [list [self] resourcesFlush]]}
         return [dict create queued [dict size $resourcePending] camera_unchanged 1]
     }
@@ -123,15 +110,24 @@ oo::class create ::GX::Native3DSurface::Surface {
     }
     method resourcesInfo {} {
         my guard
-        set receipt {}
-        if {$kind eq {legacy}} {if {[info exists ::GX::Native3DSurface::legacyResourceReceipt]} {set receipt $::GX::Native3DSurface::legacyResourceReceipt}} else {set receipt [::GX::datasetPublicationV2DictDefault [::GX::_native3DViewportRecord $owner] sketch_resource_receipt {}]}
-        set bytes 0;foreach n [dict values $resourceBytes] {incr bytes $n}
-        return [dict create pending [dict size $resourcePending] error $resourceError descriptor_bytes $bytes descriptor_budget 67108864 receipt $receipt]
+        set receipt {};set error $resourceError
+        if {$kind eq {legacy}} {
+            if {[info exists ::GX::Native3DSurface::legacyResourceReceipt]} {set receipt $::GX::Native3DSurface::legacyResourceReceipt}
+        } else {
+            set record [::GX::_native3DViewportRecord $owner]
+            set receipt [::GX::datasetPublicationV2DictDefault $record sketch_resource_receipt {}]
+            if {$error eq {}} {set error [::GX::datasetPublicationV2DictDefault $record sketch_resource_error {}]}
+        }
+        return [dict create pending [dict size $resourcePending] error $error \
+            model_bytes [::GX::datasetPublicationV2DictDefault $receipt model_bytes 0] \
+            model_budget [::GX::datasetPublicationV2DictDefault $receipt model_budget 0] receipt $receipt]
     }
     method resourcesFlush {} {
         set resourceTimer {}
-        set onlyRemove [expr {$resourcePending ne {}}]
-        dict for {key value} $resourcePending {if {$value ne {remove}} {set onlyRemove 0;break}}
+        set onlyRemove [expr {[dict size $resourcePending]>0}]
+        dict for {key value} $resourcePending {
+            if {[dict exists $value revision] || $value ne {remove}} {set onlyRemove 0;break}
+        }
         if {![my resourceOwnerAlive] || (!$onlyRemove && [catch {my guard}])} {set resourcePending {};if {$resourceRetiring} {my destroy};return}
         if {$kind eq {legacy}} {
             set frame $::GX::Native3DSurface::legacyFrame
@@ -144,7 +140,7 @@ oo::class create ::GX::Native3DSurface::Surface {
         }
         if {$frame eq {} || $busy} {set resourceTimer [after 16 [list [self] resourcesFlush]];return}
         set changes $resourcePending;set resourcePending {}
-        if {$changes eq {}} return
+        if {![dict size $changes]} return
         if {[catch {
             if {$kind eq {legacy}} {
                 set result [::GX::Engine3D::gizmoImageRequest [list sketch_resources sync $changes]]
@@ -160,7 +156,9 @@ oo::class create ::GX::Native3DSurface::Surface {
             return
         }
         set resourceError {}
-        dict for {key value} $changes {if {$value eq {remove}} {dict unset resourceOwned $key;dict unset resourceBytes $key}}
+        dict for {key value} $changes {
+            if {![dict exists $value revision] && $value eq {remove}} {dict unset resourceOwned $key}
+        }
         if {$resourceRetiring} {my destroy}
     }
     method ownerDestroyed {actual} {if {$actual eq $c} {my destroy}}
@@ -296,7 +294,7 @@ oo::class create ::GX::Native3DSurface::Surface {
         ::GX::_native3DViewportQueue $owner camera [list projection fit_plane $plane $bounds [file join [dict get $r directory] frame.png]]
     }
     method dispose {} {
-        if {$resourcePending ne {} && [my resourceOwnerAlive]} {
+        if {[dict size $resourcePending] && [my resourceOwnerAlive]} {
             # The owning native queue must receive pending removals before the
             # last display lease disappears. No dead editor callbacks survive.
             set resourceRetiring 1;set host {};set changed {};set actions {}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: single_analysis_module_api_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # The Standard Analysis queue remains the sole process/progress owner. These
 # receipts describe invocations; they are not a second scheduler or Job store.
@@ -72,7 +73,7 @@ proc ::GX::moduleAnalysisSubmit {caller module request} {
     # Snapshot only this module's established configuration authorities. No Run
     # checkbox changes, Manifest write or event-loop turn occurs during binding.
     set snapshots {}
-    foreach owner {moduleCfg moduleBinding moduleAnalysisSource moduleAnalysisSourceCount repeatableRows repeatableValue repeatableNext analysisParamValue analysisParamDefinition} {
+    foreach owner {moduleCfg moduleBinding moduleBindingIdentity moduleAnalysisSource moduleAnalysisSourceCount repeatableRows repeatableValue repeatableNext analysisParamValue analysisParamDefinition} {
         upvar #0 ::GX::$owner state
         set values {};if {[array exists state]} {foreach k [array names state] {if {$k eq $module || [string first "$module," $k]==0} {dict set values $k $state($k)}}}
         dict set snapshots $owner $values
@@ -114,7 +115,21 @@ proc ::GX::moduleAnalysisSubmit {caller module request} {
             }
         }
         if {[dict exists $request tables]} {dict for {key snapshot} [dict get $request tables] {if {![repeatableConfigIsTable $module $key]} {error "Unknown configuration table '$key'"};repeatableConfigApplySnapshot $module $key $snapshot}}
-        if {[dict exists $request bindings]} {dict for {role value} [dict get $request bindings] {if {$role ni [moduleBindingRoles $module]} {error "Unknown input role '$role'"};set ::GX::moduleBinding($module,$role) $value}}
+        if {[dict exists $request bindings]} {
+            dict for {role value} [dict get $request bindings] {
+                if {$role ni [moduleBindingRoles $module]} {error "Unknown input role '$role'"}
+                if {[moduleBindingField $module $role runtime_identity canonical] eq "variable_id"} {
+                    unset -nocomplain ::GX::moduleBindingIdentity($module,$role)
+                    if {[string trim $value] ni {"" auto}} {
+                        lassign [moduleBindingSourceParts $module $value] source dataset variableId
+                        set variable [datasetVariableById $dataset $variableId]
+                        if {![dict get $variable enabled]} {error "Binding $module.$role refers to excluded $dataset/$variableId"}
+                        set ::GX::moduleBindingIdentity($module,$role) "$source|$dataset|$variableId"
+                    }
+                }
+                set ::GX::moduleBinding($module,$role) $value
+            }
+        }
         set identities {};foreach row [analysisSourceRows $module] {set ds [analysisSourceRowDataset $module $row];if {$ds ne {}} {dict set identities $ds [_curveSourceIdentity $::GX::currentSession $ds]}}
         set queue [buildStandardAnalysisQueue_before_plot_variant $module]
         foreach graph [moduleGraphIds $module] {foreach variant [plotVariantIds $module $graph] {if {[plotVariantField $module $graph $variant enabled 1] && [graphUseStateGet $module $graph $variant]} {lappend queue [plotVariantCommand $module $graph $variant analysis]}}}

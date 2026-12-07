@@ -1,0 +1,398 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "mathematical_class": {
+      "enum": [
+        "exact_definition",
+        "formal_object",
+        "finite_approximation",
+        "retained_fitted_model",
+        "retained_numerical_model"
+      ]
+    },
+    "source_precision": {
+      "$ref": "#/$defs/precision"
+    },
+    "evaluation_snapshot": {
+      "$ref": "#/$defs/evaluation_snapshot"
+    },
+    "inference_status": {
+      "enum": [
+        "not_applicable",
+        "available_qualified",
+        "unavailable",
+        "not_established"
+      ]
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    }
+  },
+  "required": [
+    "mathematical_class",
+    "source_precision",
+    "evaluation_snapshot",
+    "inference_status",
+    "origin"
+  ],
+  "$defs": {
+    "precision": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source_exactness": {
+          "enum": [
+            "exact",
+            "approximate",
+            "mixed",
+            "unknown"
+          ]
+        },
+        "representations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "integer",
+              "rational",
+              "binary32",
+              "binary64",
+              "decimal",
+              "named_constant",
+              "complex"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 7,
+          "uniqueItems": true
+        },
+        "rounding_policy": {
+          "enum": [
+            "exact_arithmetic",
+            "original_binary_state",
+            "declared_rounding",
+            "not_applicable",
+            "unknown"
+          ]
+        },
+        "origin": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+        }
+      },
+      "required": [
+        "source_exactness",
+        "representations",
+        "rounding_policy",
+        "origin"
+      ]
+    },
+    "evaluation_snapshot": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "enum": [
+                "not_requested",
+                "formal_only",
+                "unavailable"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "state",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "state": {
+              "const": "retained_result_available"
+            },
+            "result_source": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "method_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "evaluation_precision": {
+              "enum": [
+                "binary32",
+                "binary64",
+                "complex_binary64",
+                "exact_symbolic",
+                "provider_declared"
+              ]
+            },
+            "qualification": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "state",
+            "result_source",
+            "method_id",
+            "evaluation_precision",
+            "qualification"
+          ]
+        }
+      ]
+    },
+    "derivative": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "variable_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "orders": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "construction": {
+          "enum": [
+            "algebraic_transform",
+            "analytic_owner_formula",
+            "automatic_differentiation",
+            "finite_difference"
+          ]
+        },
+        "mathematical_validity": {
+          "enum": [
+            "exact_under_recorded_domain",
+            "qualified_numeric_estimate",
+            "unavailable"
+          ]
+        },
+        "frame_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "result_units": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "validity_mask": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 0,
+          "maxItems": 200000
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "variable_ids",
+        "orders",
+        "construction",
+        "mathematical_validity",
+        "frame_id",
+        "result_units",
+        "validity_mask",
+        "reason"
+      ]
+    },
+    "computation_receipt": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": [
+            "success",
+            "partial",
+            "failure",
+            "unsupported",
+            "cancelled"
+          ]
+        },
+        "method_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "method_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "source_references": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:source-reference:v1"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "mathematical_result_class": {
+          "enum": [
+            "exact_identity",
+            "exact_definition",
+            "formal_under_assumptions",
+            "finite_approximation",
+            "numeric_estimate",
+            "unsupported"
+          ]
+        },
+        "evaluation_precision": {
+          "enum": [
+            "binary32",
+            "binary64",
+            "complex_binary64",
+            "exact_symbolic",
+            "provider_declared",
+            "not_computed"
+          ]
+        },
+        "requested_domain": {
+          "$ref": "urn:gxtxt:p012:domains:v1#/$defs/domain"
+        },
+        "actual_work": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "terms": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "coordinates": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "primitive_evaluations": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            },
+            "retained_bytes": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2147483647
+            }
+          },
+          "required": [
+            "terms",
+            "coordinates",
+            "primitive_evaluations",
+            "retained_bytes"
+          ]
+        },
+        "diagnostics": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+              },
+              "value": {
+                "allOf": [
+                  {
+                    "$ref": "urn:gxtxt:p012:scalar-value:v1"
+                  },
+                  {
+                    "not": {
+                      "properties": {
+                        "kind": {
+                          "const": "complex"
+                        }
+                      },
+                      "required": [
+                        "kind"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "unit": {
+                "$ref": "urn:gxtxt:p012:domains:v1#/$defs/unit"
+              },
+              "meaning": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            },
+            "required": [
+              "name",
+              "value",
+              "unit",
+              "meaning"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "validity_mask": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          },
+          "minItems": 0,
+          "maxItems": 200000
+        },
+        "derivative": {
+          "$ref": "#/$defs/derivative"
+        },
+        "convergence_source": {
+          "$ref": "urn:gxtxt:p012:source-reference:v1"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        }
+      },
+      "required": [
+        "outcome",
+        "method_id",
+        "method_version",
+        "source_references",
+        "mathematical_result_class",
+        "evaluation_precision",
+        "requested_domain",
+        "actual_work",
+        "diagnostics",
+        "reason"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:scientific-status:v1",
+  "title": "SCI P012 scientific-status design proposal",
+  "$comment": "Design data only. Structural validity is not mathematical truth, canonical source admission, provider availability or runtime acceptance."
+}

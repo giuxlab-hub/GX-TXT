@@ -1,0 +1,238 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "activateDocument",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Requires Tk and activates the selected Document into the live Workbench model/scene, selection, History and GUI host state. The exact editable native scene and desktop lifetime are not an inert canonical Document read.",
+      "owner_symbol": "::GX::Workbench3D::activateDocument",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1126,
+        "end_line": 1197,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "2489c35d0550304052346252cb2029c1ad67f10f42b5567de2d17200e044147c"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 59,
+          "end_line": 67,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "10221dfa9bccf2e4a4b238d79e5eb8c173b8ccff100e800baa21b8c0f2138f82",
+          "symbol": "::GX::Workbench3D::allocationMerge"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 25,
+          "end_line": 27,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "e4fbe02c84f38bf3909b0f2d99f70da4c2ce3938ffdb5e08c60358b7cf3b2fdd",
+          "symbol": "::GX::Workbench3D::defaultModel"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 74,
+          "end_line": 83,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "630ee498a4f8104b47f8d4c104051cf76bb9b6cb18a4ca3d792720d9811eadc3",
+          "symbol": "::GX::Workbench3D::payload"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "dispatch",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Routes host open into the editable Workbench desktop and rerender into the native Engine3D backend. The GUI/native scene owner and callbacks require the host process, beyond canonical scientific 3D data.",
+      "owner_symbol": "::GX::Workbench3D::dispatch",
+      "owner_signature": "action scene",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1365,
+        "end_line": 1369,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "4a195f1ee262b17882afea6650d31e007e81433c65b659d363f19b6875d48bf6"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 1198,
+          "end_line": 1227,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "547c72172fa1d1a44db5547083d04ee1fbcb5af943b917f3a0dfd1eb3498dfed",
+          "symbol": "::GX::Workbench3D::open"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "guiCommand",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches finite edits against the currently open Workbench scene/model and host form variables after busy/native scene guards. The process-local editable scene, selection and GUI command lifetime cannot be supplied as worker values.",
+      "owner_symbol": "::GX::Workbench3D::guiCommand",
+      "owner_signature": "action {values {}}",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1317,
+        "end_line": 1363,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "45031f6ea2c1cb3826e7bff6cd466baf97c55582cf3381219295ad9b2141ca27"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 1249,
+          "end_line": 1264,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "356da8db355583f2c5e3a74210d1282e5c29b6a8d62bb74956213957bab59735",
+          "symbol": "::GX::Workbench3D::guiInspect"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "guiInspect",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the currently active native scene, selected objects, host History and pending sketch/preview state from Workbench globals. This exact inspection addresses the live editable GUI owner rather than a standalone canonical 3D Document descriptor.",
+      "owner_symbol": "::GX::Workbench3D::guiInspect",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1249,
+        "end_line": 1264,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "356da8db355583f2c5e3a74210d1282e5c29b6a8d62bb74956213957bab59735"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "guiMount",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Checks the actual parent widget, configures live Engine3D callbacks and mounts/activates the editable Workbench controls. The raw widget, native scene and callback lifetimes belong to that GUI host.",
+      "owner_symbol": "::GX::Workbench3D::guiMount",
+      "owner_signature": "parent {context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1228,
+        "end_line": 1248,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "b2d473f4183000274f4dfffbf0f8f4b5cca44b9dbb69ff24cafc4fb3240d0b6b"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "open",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Configures the Engine3D panel/edit/selection/close callbacks and creates/raises the actual editable Workbench desktop. Native scene/window/History lifetimes are host authority, separate from portable geometry calculations.",
+      "owner_symbol": "::GX::Workbench3D::open",
+      "owner_signature": "{context {}}",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1198,
+        "end_line": 1227,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "547c72172fa1d1a44db5547083d04ee1fbcb5af943b917f3a0dfd1eb3498dfed"
+      },
+      "source_references": [],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "WORKBENCH_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.3d_workbench",
+      "operation": "selectionApply",
+      "provider_version": "0.3.6",
+      "decision": "HOST_ONLY",
+      "reason": "Changes the current Workbench selection after validating its live model objects/profiles and Layer selectability, then applies it through selectionSet. The implicit editable scene/token/selection lifetime belongs to the host GUI owner.",
+      "owner_symbol": "::GX::Workbench3D::selectionApply",
+      "owner_signature": "ids {mode replace}",
+      "source": {
+        "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+        "line": 1285,
+        "end_line": 1304,
+        "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+        "body_sha256": "e6035ca7d63a085586ff29f7f8b430d3f5dd626b7cece978c7c66d037958ce83"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 31,
+          "end_line": 31,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "ccf0c84a23645e4055e7796b460400ae58c0d47210a7902c36278b5d8d353022",
+          "symbol": "::GX::Workbench3D::call"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 1249,
+          "end_line": 1264,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "356da8db355583f2c5e3a74210d1282e5c29b6a8d62bb74956213957bab59735",
+          "symbol": "::GX::Workbench3D::guiInspect"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_organization_v1.tcl",
+          "line": 208,
+          "end_line": 211,
+          "sha256": "8de8a61d9bf32a2800fb92e7e2c558d60b6d470fcab9eb33c44d06e9358a8c4d",
+          "body_sha256": "394695f98a2b4c3d2cd3be42e3f3e97016b529452487ba456ac6b9edf6c9c0d9",
+          "symbol": "::GX::Workbench3D::organizationSelectable"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 1305,
+          "end_line": 1316,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "2c6245bc3078a16d5a773acacd56a5831d0ccac818373a4698a2acbe49be640c",
+          "symbol": "::GX::Workbench3D::selectionMemberObjects"
+        },
+        {
+          "path": "plugins/modules/viewer.3d_workbench/api/workbench_3d_api_v1.tcl",
+          "line": 1265,
+          "end_line": 1284,
+          "sha256": "ebcc6298b627bae5f89c549305e178469048bb5a125487456106914c9ff37b30",
+          "body_sha256": "5f6a435c0c2ed2d1c0ea1f602ea15d1d7c2c6998b80eaf710df0b6e85d9c967f",
+          "symbol": "::GX::Workbench3D::selectionSet"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

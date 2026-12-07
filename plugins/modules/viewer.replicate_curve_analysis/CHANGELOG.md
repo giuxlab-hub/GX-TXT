@@ -1,3 +1,11 @@
+## Unreleased
+
+Clear stale result qualifications and the prior result description when no
+result is present. Expose the existing bounded consensus sample count as a
+draft-aware study field, and group retained curve visibility separately as
+Graph display controls. Add Workspace appearance controls for native X/Y
+grids, axis directions, legend placement, colors and consensus line style.
+
 ## 1.2.0 — 2026-10-17
 
 Publish the complete main-interface design and named component/value/source

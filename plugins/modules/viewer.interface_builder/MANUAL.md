@@ -708,6 +708,21 @@ content. This is presentation/query selection and grants no new permissions,
 source persistence rights or implicit Dataset creation. See the public
 VIEWER_GUI_HOST_API_v1 contract for exact bounds and normalization.
 
+Set `resizable_lists` in Properties to opt individual Library Browser lists
+into independent height adjustment. The Records page accepts `records`,
+`properties`, `relations`, and `resources`. The Sources page accepts `results`,
+`selected_records`, and `suggestions`. Enter the names as a space-separated
+list on the relevant page. In the running Viewer, drag the grip below each
+enabled list. Up and Down also work when the grip has keyboard focus.
+
+On a Library Browser Records page, set `record_view_actions` to map `molecule`
+and `crystal` to declared commands. Use an Action with `menu_only` enabled for
+each command to provide a stable C++ component ID without mounting a button.
+Map the same commands to `open_molecule` and `open_crystal` in the
+Scientific Libraries section's `catalog_actions`. The C++ callback emits the
+respective `catalog_action` intent. The Library Browser supplies the exact local
+resource selected in the context menu.
+
 
 ## Markdown Documents and Preview authoring — DEV111-P030
 

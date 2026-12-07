@@ -1,0 +1,27 @@
+{
+  "schema": "gxtxt.numeric.native_summary_build.v1",
+  "module_version": "1.65.0",
+  "api_version": 1,
+  "command": [
+    "/usr/bin/mkoctfile",
+    "-std=c++17",
+    "-O2",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "api/octave/gxtxt_numeric_faithful_native.cc",
+    "-o",
+    "api/octave/gxtxt_numeric_faithful_native.oct"
+  ],
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "octave": "GNU Octave, version 9.4.0",
+  "platform": "Linux-6.12.101+deb13-amd64-x86_64-with-glibc2.41",
+  "elapsed_ms": 3451.065022032708,
+  "dependencies": {
+    "api/c/gxtxt_numeric_reductions_v1.h": "a2bdf2486cdb3d2c3333e9c3da15a7eaed212eea7669442b0dd14e9a51deccbf",
+    "api/c/gxtxt_numeric_faithful_v1.hpp": "0201852fe750a2a92485c46306252564f2fcc90e94884e0f2b4dc3e647be65bb",
+    "api/octave/gxtxt_numeric_faithful_native.cc": "6971178d5f7dd716ef8b21d874de7787194a98c26013251881081f1d82e6c561",
+    "api/octave/gxtxt_numeric_faithful_native.oct": "436cf143ca0b3c7d556af09d321d9fbefa7346c0acbeb8ed67177c02004bb3e7"
+  },
+  "standalone_public_cpp_proof": "passed: cancellation0.5, residual RMS, empty, sample/domain bounds",
+  "floating_point_requirements": "IEEE round-to-nearest, no fast math/reassociation, no FMA contraction"
+}

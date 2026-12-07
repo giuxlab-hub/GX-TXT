@@ -1,0 +1,957 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_recipe_history.tcl",
+  "source_sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerAttach",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerAttach",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 65,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerAttach",
+        "body_sha256": "3bc456f4421227e5d6d3272ef04bafdf68e6dbbc5b72af66b784e8089f6873dc"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRecord",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerRecord",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 133,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerRecord",
+        "body_sha256": "7013c974d184762c60bf39af40d78220fcf923cb4820bc5b347c58b568e06d33"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerState",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerState",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 134,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerState",
+        "body_sha256": "cde29b81c3686fba05f4490513fc254bb44b3ad4fbed8a249815d5b3c6e69557"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerEditable",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerEditable",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 138,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerEditable",
+        "body_sha256": "3164ae0aaca6201f7c38a463c3fad9027768bf6b522e56d6170298336d903bc1"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerPrepareEdit",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerPrepareEdit",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 147,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerPrepareEdit",
+        "body_sha256": "3464ea8a590512ea6fe878aee8b142be9c2c502bfba0662b1cd106ad2c3e10eb"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerChanged",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerChanged",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 170,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerChanged",
+        "body_sha256": "3d51ff2c44a5e78efe388999e92ae7f31089ad7bef469dc3baaad135e614b2d9"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerNavigate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerNavigate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 175,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerNavigate",
+        "body_sha256": "aaacf6da71855a1d0f30af3ca5ae32921d5712128879e6a14cc685962159e0b6"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerBrowse",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerBrowse",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 207,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerBrowse",
+        "body_sha256": "b4f56f67832c7c18b9a9471a6a8fb83d403f35832e90e391b6db3266e07cef46"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerClear",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerClear",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 243,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerClear",
+        "body_sha256": "c3011d9e90f83bc7580366137994ca9b75d914e2483cc135d20c5db74a698b1d"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripGet",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripGet",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 346,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerStripGet",
+        "body_sha256": "60c5b32ed065407c293ee77b52439c3ad6e65cd211a986df9b52bb31f3f33d12"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripSet",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripSet",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 349,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerStripSet",
+        "body_sha256": "5e35fcd93470252a0b7b25cdeefe2b4d68418661b1f7c24a36f380835e7bc260"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStripToggle",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerStripToggle",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 360,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerStripToggle",
+        "body_sha256": "6445b2d33e898cca4a48c1338ea4fca0aa629ef2be5210dbd7dd34aa079a3277"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerStrip",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerStrip",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 399,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerStrip",
+        "body_sha256": "5dac39d5b1beccb1641af8a9b4af2d42b74afefcd7e0d651374b8c088a8219f5"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerDetails",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerDetails",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 513,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerDetails",
+        "body_sha256": "77f8410850bbba19d6c0332c8d03ffc401bcb78027ff10d87b076bc00f8aaff4"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "scientificHistoryViewerRefresh",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::scientificHistoryViewerRefresh",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 533,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryViewerRefresh",
+        "body_sha256": "e419551e6051e35ac15d74cbbdbc8f0f0fd807939b9119e1440edc599c27fc0a"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryCreate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryCreate",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_create",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "snapshot",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_create",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "snapshot",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 5,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryCreate",
+        "body_sha256": "2d95fe0e529eab7902aae704eaeab631be290136606171221b422dd60bc6584c"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryValidate",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_validate",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_validate",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 11,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryValidate",
+        "body_sha256": "864ea8d2d5a39bdb2c065ed6332583b8deea67f36089dd5596b5cdeacb7f6cb2"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryState",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryState",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_state",
+        "arguments": [
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": false
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_state",
+          "arguments": [
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": false
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 29,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryState",
+        "body_sha256": "58d238c64c6e65221f991213c3298a2b10f8b9434f26962c4e471772a6fda841"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryAppend",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryAppend",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_append",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "snapshot",
+            "kind": "struct",
+            "required": true
+          },
+          {
+            "name": "description",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_append",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "snapshot",
+              "kind": "struct",
+              "required": true
+            },
+            {
+              "name": "description",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 37,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryAppend",
+        "body_sha256": "170353d0d1f95c9ff99cce5fc05adae34d4710b2641f94015f247b6267292847"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryNavigate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryNavigate",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_navigate",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_navigate",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 47,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryNavigate",
+        "body_sha256": "189f425ce032b5ef80739f518fa6abea8e6b6baab42c6e4ea486bcdfca65eaf9"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryBranch",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryBranch",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_branch",
+        "arguments": [
+          {
+            "name": "owner",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "index",
+            "kind": "integer",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_branch",
+          "arguments": [
+            {
+              "name": "owner",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "index",
+              "kind": "integer",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 54,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryBranch",
+        "body_sha256": "ce0d57804b4e6a31cb808eb64f3773864be62cf18f0ab4e1750e251e64842633"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryStripFields",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryStripFields",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_strip_fields",
+        "arguments": [],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_strip_fields",
+          "arguments": [],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 337,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryStripFields",
+        "body_sha256": "8d136e1097060668d6dbf17ac941a09b69e566c0bb4b23202682c71f0ee0d136"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryStripValidate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryStripValidate",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_strip_validate",
+        "arguments": [
+          {
+            "name": "values",
+            "kind": "struct",
+            "required": true
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_strip_validate",
+          "arguments": [
+            {
+              "name": "values",
+              "kind": "struct",
+              "required": true
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 340,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryStripValidate",
+        "body_sha256": "d28fa3d55c5b7877d0815446f098f811c0a232f4c21ee49ff924c5b36d2d7dc9"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "scientificHistoryGroupedEntries",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::scientificHistoryGroupedEntries",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_RECIPE_API_v1",
+        "api_version": 1,
+        "provider_id": "scientific_recipe",
+        "operation": "history_grouped_entries",
+        "arguments": [
+          {
+            "name": "encoded_history",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "grouped",
+            "kind": "boolean",
+            "required": false
+          }
+        ],
+        "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 1,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SCIENTIFIC_RECIPE_API_v1",
+          "api_version": 1,
+          "provider_id": "scientific_recipe",
+          "operation": "history_grouped_entries",
+          "arguments": [
+            {
+              "name": "encoded_history",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "grouped",
+              "kind": "boolean",
+              "required": false
+            }
+          ],
+          "result_contract": "Existing scientificRecipeEncode Base64 history text for record results; state dictionaries retain owner-defined nested values as opaque Tcl text; no replay or durable mutation",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 1,
+            "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source": {
+        "path": "core/tcl/scientific_recipe_history.tcl",
+        "line": 497,
+        "sha256": "0b3a28d295c6a70659ef6b8cdd66297dad35d96efbcbd5cba40005a1362e399c",
+        "owner_symbol": "::GX::scientificHistoryGroupedEntries",
+        "body_sha256": "1dc573b58d7e61207424771adabbce1911d3ed7e226631924152a484462db675"
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011 source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P010_PRE_P011_SOURCE_POLICIES/core/tcl/scientific_recipe_history.script_bridge_policy.json",
+  "retained_baseline_sha256": "cb63913c1478c52554ee21f9f726329237d0e497efc385ec6ac3165cb07dd778",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

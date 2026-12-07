@@ -33,6 +33,8 @@ under Library Root; external/remote registrations store metadata only.
 `rights`, `read_only=0|1`, `availability`, `description`, and provider-owned
 `config.<name>` fields. It returns the public record. `unregisterLibrary id`
 marks an external/remote record removed and retains its ID as a tombstone.
+Registering a removed remote source again with the same ID, type, provider and
+provider configuration restores its existing record and any profile binding.
 Managed libraries continue to use `installLibrary` and `removeLibrary`.
 Providers may declare `REGISTRATION_SCHEMA` in their Python entrypoint as a
 mapping from mode to `{required: [...], optional: [...]}` and optionally
@@ -135,9 +137,10 @@ canonical Dataset or treated as a scientific validation receipt.
 
 `registerLibrary` defaults version/origin/license/rights/description to empty
 strings, read_only to `1`, availability to `unknown`, entry_count to `0`, and
-authentication_required/status to `0`/`not_required`. A prior ID, even a removed
-tombstone, cannot be registered again. A provider-owned registration schema and
-validator check `config.*`; secret-like keys are rejected. Registration records
+authentication_required/status to `0`/`not_required`. An existing ID is reserved
+for its original source. Restoration applies to an exact removed remote
+registration and leaves its stored metadata in place. A provider-owned schema
+and validator check `config.*`; secret-like keys are rejected. Registration records
 availability metadata; it does not authenticate, query or validate a remote
 service's operational availability. Managed install has its distinct lifecycle.
 
@@ -526,6 +529,7 @@ args)` with positional list/cell arguments. The exact callable surface is:
 | Operation | Arguments | Existing host owner |
 |---|---|---|
 | api_info | none | apiInfo, safe subset projection |
+| owner_api_info | none | apiInfo, complete inert original descriptor |
 | effective_root | none | libraryRoot, read-only root query |
 | list_types | none | listLibraryTypes |
 | list_libraries | none | listRegisteredLibraries, safe public records |
@@ -582,6 +586,16 @@ fixed CORE provider identity, exact script aliases, and capabilities
 library_discovery/public_status/explicit_json_results/data_return_export/
 conditional_entry_mutation/restricted_credential_runtime. It never returns the
 unrestricted host operations.
+
+`owner_api_info` reads the same fixed original no-argument getter and returns all
+eight owner fields in their original order: `api_name`, `api_version`,
+`registry_version`, `capability_schema`, `operations`,
+`host_credential_operations`, `script_exposure`, and `script_operations`.
+The two versions are integers; the three operation fields are ordered text
+lists; the remaining fields are text. These names describe the original owner.
+They grant no calls to raw host, administrative or credential methods. Extra
+arguments are rejected. The existing `api_info` retains its logical Script
+descriptor, whose operation discovery now includes this additive getter.
 
 Library info/catalog records admit only library_id/library_type/provider_id/
 provider_version/display_name/version/mode/state/read_only/availability/
@@ -645,10 +659,10 @@ and credential_lock use the protected credential contract below.
 The Script aliases credential_status, credential_unlock and credential_lock
 reuse the existing native credential owner. Profile administration and the
 CORE-only prepare/submit/finish routes are not ordinary Script grants.
-credential_unlock(library_id, unlock_credential, lifetime_seconds=300) returns
-one synchronous final result. Lifetime must be an integer from1 through900:
-Python `30` or Octave `int64(30)`. Booleans, logicals, null, double-valued Octave
-`30`, zero and out-of-range values reject. Omission uses integer300.
+`credential_unlock(library_id, unlock_credential, lifetime_seconds=0)` returns
+one synchronous final result. Omission or integer `0` leaves the local unlock
+timer off. A positive signed 64-bit integer sets an explicitly requested local
+timeout. Use a Python integer or Octave `int64` value.
 
 The binding calls credentialPrepare unlock with exact nonsecret identity and
 lifetime, captures the operation reference, calls native credentialSubmit directly,
@@ -662,11 +676,13 @@ Python arguments/request/memory remain; no Python/Tcl zeroization, arbitrary obs
 or diagnostic-erasure guarantee is made. The binding raises fixed BridgeErrors outside
 caught handlers and does not forward raw exception context, cause or traceback.
 Runtime fields are library_id, configured(bool|null), authentication_required(bool|null),
-authentication_status, expires_in_seconds(integer0..900), cleanup_pending(bool).
+authentication_status, expires_in_seconds(nonnegative integer), cleanup_pending(bool).
 States are not_required/unconfigured/locked/unlocked/failed/unavailable/unknown/revoking.
+Together with `unlocked`, `expires_in_seconds=0` means there is no local timeout.
 Authoritative result_json preserves null/bool/integer types. Python receives None;
 Octave receives [] for null and must retain result_json for exact null identity.
-The lifetime is a CORE grant, not proof of successful remote authentication.
+The provider controls remote token validity. A successful local unlock establishes
+access to the stored secret. Remote authentication is checked by provider requests.
 
 ### Trusted-host credential signatures and lifetime
 
@@ -688,7 +704,7 @@ have no Script phase, operation-reference, administration or callback alias.
 | `bindLibraryCredentialProfile libraryId profileId expectedLibraryRevision expectedProfileRevision` | Exact library/profile CAS binding. Unbind uses empty `profileId` and profile revision `none`. |
 
 Prepare metadata is exactly `library_id lifetime_seconds` for unlock, with
-canonical integer lifetime1..900 (callers resolve default300). For profile create/
+a canonical nonnegative signed 64-bit integer. The GUI sends `0`. For profile create/
 replace it is exactly `profile_id expected_revision provider_id`: create requires
 revision `absent`, replace requires the exact64-character lowercase SHA256 revision.
 An operation reference contains exactly `context_id`, `generation`, `operation_id`;
@@ -716,8 +732,16 @@ authorized synchronous/asynchronous calls share the same owned private runtime.
 Each request rechecks library, provider/source and profile identities. Provider
 readiness and source policy remain necessary after successful decryption; a grant
 does not establish remote authentication. Provider-private secret use stays inside
-the scoped callback. The existing TTL and managed process/drain owners control
-retirement, with no zeroization or hostile-provider sandbox guarantee.
+the scoped callback. Manual locking, expiry explicitly requested by a caller,
+and the managed process and identity lifecycle control local retirement.
+
+A local launcher can set `GXTXT_LIBRARY_CREDENTIAL_HOME` to an existing absolute
+directory under its user's private home. The encrypted profile store is then
+created beneath that directory. The store applies the same path and file
+permission checks as usual. The app keeps reading its ordinary configuration and
+Library registry from their existing locations, and the worker still checks the
+original configuration identity. Launchers without this setting keep the profile
+store next to their configuration file.
 
 Failed durable administration/binding may have committed: mutation_outcome unknown
 requires read-only inspect/inspect_binding reconciliation with original expected

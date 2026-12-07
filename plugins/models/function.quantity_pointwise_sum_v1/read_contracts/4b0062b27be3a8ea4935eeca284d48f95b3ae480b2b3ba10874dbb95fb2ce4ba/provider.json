@@ -1,0 +1,193 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.quantity_pointwise_sum_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.quantity-pointwise-sum",
+  "implementation_sha256": "5420bc290ee5d5ad480bbae6dab45e5367725034d825c2808ff4e44b224b3f6c",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "safe_mathematical_expressions"
+      ],
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "b2140b57857321c886de574482c5a3a15d55062c441df55198ba2edb0a976b5b"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "52438b17db139e72deca789d87e79de3575d2a621e5b580431c1b6bd918a62e4"
+      },
+      "provider_version": "1.67.0",
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar",
+    "boolean"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct a referenced sum of compatible Functions",
+      "description": "Hold the ordered accepted-fit and declared physical Dataset references and exact common domain; notation only.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "exact",
+        "formal",
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.quantity-pointwise-exact-intersection.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.quantity-pointwise-sum.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "5420bc290ee5d5ad480bbae6dab45e5367725034d825c2808ff4e44b224b3f6c",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Complete declared source only; numerical evaluation, convergence proofs and scientific inference are not granted.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "evaluate",
+      "operation_version": 1,
+      "label": "Evaluate an admitted pointwise sum",
+      "description": "Evaluate the authenticated operands and combine their values through the original Numeric owner. Each managed stage and Numeric invocation retains a 30-second cap. A new saved sum has a total C02 composition budget of two 30-second admission and addition stages plus the two declared operand budgets, each limited to 30 seconds. A shorter saved deadline remains the total bound.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "queries",
+          "schema_ref": "urn:gxtxt:mathematics:finite-polynomial-queries:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Ordered coordinates encoded as exact IEEE binary64 bits in the coordinate Unit."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:pointwise-evaluation-wire:v1",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.quantity-pointwise-exact-intersection.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.quantity-pointwise-sum.v1"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "math.numeric",
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "operation_id": "expression_evaluate",
+        "implementation_sha256": "233f9fa01f51499042c36888f933908b73af57cd1e51eb49930ab11efd25d4ce",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires the canonical Dataset reader and explicit stored binary64 evaluation permission.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.pointwise-reference.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "73d86cd11278d540d98fe3dd23b131dd04b33d25786ee8794964e1b150a3e29b",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.pointwise-reference.source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

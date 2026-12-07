@@ -348,3 +348,11 @@ Compatible caches rerender without spectral recomputation. A pre-1.2 cache lacks
 this captured CORE result: cache-only rendering rejects it with a recalculation
 message. Explicit recalculation or normal Auto analysis creates a current cache;
 existing historical releases and source data are not migrated or rewritten.
+
+## Plot variant image dimensions
+
+In Plots, open the Welch variant's Graphics tab to set its width and height,
+then choose Save and render. Each blank field inherits the Welch module
+setting or the Session default. The PNG uses the existing frequency bins and
+spectral values. Changing these dimensions preserves the independently
+editable Plot Dataset graph linked in the automatic graph record.

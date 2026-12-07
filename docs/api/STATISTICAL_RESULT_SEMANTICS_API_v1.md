@@ -1897,3 +1897,68 @@ have Session/Document lifetimes; stateless discovery and interpretation do not
 create scientific data or Jobs. The source-field, parameter, table and resource
 contracts above explain result shapes and bounds. For numerical calculations,
 use the [Numeric API](../../plugins/modules/math.numeric/NUMERIC_API_v1.md).
+
+### Direct linear solver reporting
+
+`solverReport` recognizes the original `NUMERIC_API_v1` `linear_regression` provenance for `math.numeric.linear` regression results. When that direct rank-aware least-squares solve has no iterative convergence receipt, its report states that iterative convergence is not applicable and that no iterative stopping receipt is reported. This is a display interpretation of the actual registered operation, not a convergence or fit-validity claim. Stored result/request/solver dictionaries remain unchanged, preserving historical replay. Rank, conditioning, residual and uncertainty diagnostics retain their existing meaning; nonlinear and unrecognized missing-receipt cases retain their original unavailable report.
+
+
+## Additive solver applicability semantics (P011-bis)
+
+New `fromNumeric` interpretations retain `request.solver_semantics_version=1`
+and `solver.semantics_version=1`. The authoritative additive
+`solver.convergence_status` distinguishes:
+
+| Value | Provider evidence |
+| --- | --- |
+| `converged` | A recognized validated iterative receipt explicitly reports convergence. |
+| `not_converged` | A recognized validated iterative receipt explicitly reports non-convergence or failure. |
+| `not_applicable` | A recognized direct-method receipt, validated direct GLS summary, or recognized fixed callback evaluation establishes that iteration convergence does not apply. |
+| `not_reported` | No recognized method/stopping receipt is supplied. A bare boolean does not establish iterative convergence. |
+
+A new unknown result has no `solver.converged` assertion. A direct result has no
+iterative boolean or fabricated iteration count. Its method applicability is
+separate from the numerical outcome: `rank_deficient_minimum_norm` remains rank
+deficient, and ordinary identifiable-parameter uncertainty stays unavailable.
+Original invalid-input/default-rank guards remain in Numeric. For new nonlinear
+unknown-method interpretations, local parameter inference cannot be validated
+solely by a bare convergence boolean. Original numerical facts remain in the
+captured request; no estimates are recomputed by this API.
+
+`gxtxt.numeric_direct_solver_receipt.v1` is emitted by the public Numeric Octave
+facade after the unchanged `least_squares`, `linear_regression`, `polynomial_fit`
+or `dataset_polynomial_fit` calculation. Its fields are `schema`, `method`,
+`operation`, `algorithm`, `outcome`, `rank`, `parameter_count`, `dof`,
+`condition_number`, `scaled_condition_number`, `condition_convention`, and
+`coefficient_coordinates`. CORE validates operation/model identity, exact
+parameter count, rank/outcome/algorithm agreement and available numerical facts.
+The two condition values describe the actual weighted design and its unit-norm
+column scaling. Polynomial design coordinates may be centered/scaled; Fitter
+input translation is retained separately. They are not newly computed physical-X
+Vandermonde condition estimates. Infinite condition values retain scientific
+nonfinite encoding. Evaluation receipts refer to the trained method and do not
+claim to refit evaluation observations.
+
+For full-covariance regression, existing validated `context.gls` retains the
+actual Cholesky or positive-eigenmode/exact-null-constraint summary. New solver
+semantics reuse it as `method_evidence=context.gls`; no ordinary least-squares
+algorithm or missing stopping count is invented. Descriptive evaluation without
+that training-only context remains honest about the evidence it retains.
+
+The existing native and callback iterative schemas and their strict validation
+are unchanged. `solverReport` presents the same stored semantic meaning and
+retained diagnostics. Typed Workspace codecs and Python Script Bridge output
+preserve new receipts, version integers, rank/count integers and condition reals.
+
+Earlier requests without the new version replay through their original exact
+interpretation; validation does not rewrite old scientific results. Earlier
+receipt-less results remain historical/unknown when consulted. Reusing a retained
+Preview does not manufacture a new receipt; explicitly recomputing obtains
+current provider evidence through the original operation.
+
+The older `solver.status` availability vocabulary (`value`/`unavailable`) remains
+compatible: a direct or fixed-evaluation result has no iterative boolean and
+uses legacy `unavailable` with its honest reason, while the authoritative new
+`convergence_status=not_applicable` records the actual scientific applicability.
+Existing consumers that read `converged` only for legacy `status=value` remain
+safe. New reports and contracts use the explicit four-state semantic field.

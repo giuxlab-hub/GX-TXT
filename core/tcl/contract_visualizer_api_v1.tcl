@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: contract_visualizer_api_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Provider resolution over the existing Contract/Module/Viewer/Preview owners.
 # This is not another contract, package, Dataset or rendering registry.
@@ -182,14 +183,27 @@ proc ::GX::contractVisualizerPreferenceSet {contract target token} {
     return [dict create contract_id $contract target $target prior $prior preference [contractVisualizerPreferenceGet $contract $target]]
 }
 proc ::GX::contractVisualizerResolve {contract target {datasetId {}}} {
+    tailcall _contractVisualizerResolve $contract $target $datasetId 1
+}
+proc ::GX::_contractVisualizerPreviewChoice {contract datasetId} {
+    if {$datasetId eq {}} {error {Preview presentation requires an actual canonical Dataset}}
+    tailcall _contractVisualizerResolve $contract preview $datasetId 0
+}
+proc ::GX::_contractVisualizerResolve {contract target datasetId pinDataset} {
     set definition [contractRegistryDescribe $contract]
     set preference [contractVisualizerPreferenceGet $contract $target]
-    set out [dict create schema gxtxt.contract_visualizer_resolution.v1 contract_id $contract target $target contract_status [dict get $definition status] preference $preference status core_fallback selected_token {} selection_source core candidates {} diagnostics {}]
+    # Painting a choice does not dispatch a Viewer. The public resolver keeps
+    # its original durable reference/revision; presentation has a distinct
+    # schema and retains the same actual-Dataset compatibility/fact checks.
+    set schema [expr {$pinDataset?{gxtxt.contract_visualizer_resolution.v1}:{gxtxt.contract_visualizer_presentation.v1}}]
+    set out [dict create schema $schema contract_id $contract target $target contract_status [dict get $definition status] preference $preference status core_fallback selected_token {} selection_source core candidates {} diagnostics {}]
     if {$datasetId ne {}} {
         set reference [datasetViewerReference $datasetId]
         if {[dict get $reference contract] ne $contract} {error {Requested contract differs from its canonical Dataset}}
-        dict set out dataset_reference $reference
-        dict set out dataset_revision [datasetRevisionToken $datasetId]
+        if {$pinDataset} {
+            dict set out dataset_reference $reference
+            dict set out dataset_revision [datasetRevisionToken $datasetId]
+        }
     }
     if {[dict get $definition status] ne {registered}} {
         dict set out status [dict get $definition status]

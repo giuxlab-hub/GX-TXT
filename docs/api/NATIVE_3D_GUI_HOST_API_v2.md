@@ -41,6 +41,14 @@ Callbacks receive inert data and must not assume their widget still exists.
 
 Configure accepts width/height (160..4096), projection (perspective/orthographic),
 semicolon XYZ camera_position/target/up, axes_world and navigation_cube_visible.
+Set `compact_chrome 1` to hide the built-in tools and captions. This option is
+also available in Interface Builder for Native3D components.
+A trusted Native3D component can opt into `direct_presentation 1` for compound
+managed scenes. On Linux/X11 the worker renders into the existing canvas window
+owned by the GUI. Camera frames do not pass through a PNG file or Tk Photo.
+If the native window target cannot initialize, the viewport retries the same
+scene using the existing image transport. The renderer execution preference,
+quality controls and separate scientific export commands still apply.
 `native3DViewportConfigure handle options` and `native3DViewportUpdate handle`
 rebuild only this display scene; no scientific computation or publication occurs.
 `native3DViewportNavigate handle orbit|pan|zoom|roll dx dy` uses the existing
@@ -88,6 +96,18 @@ timeline, external field or other scientific-source bindings are admitted.
 This is trusted user/admin host admission and grants no restricted C++ SDK method
 or untrusted Script directory access. Normal worker timeout/RSS/instance limits
 and camera/navigation/picking controls remain in force.
+
+A trusted GUI can bind several temporary artifacts together using
+`kind managed_layers` with `module`, `provider`, `allocation_id`, `caption`,
+and a `layers` dictionary keyed by layer ID. Every layer is contained in the
+same live allocation and supplies `path`, `sha256`, `format`, `source_identity`
+and optional `layer` properties. In addition to the presentation keys above,
+a layer can declare `kind`, `radius_array`, `tube_radius`, `isovalues` and
+`layer_order`. This lets one viewport display points, paths and density layers
+from independently identified sources without writing a saved Viewer scene.
+Include the exact `session_token` when the binding belongs to the active Session.
+The host validates artifact bytes when binding and uses file and resource-ledger
+identities during navigation. A changed identity triggers revalidation.
 
 `{kind demo}` creates a bounded eight-vertex/twelve-triangle cube in RAM through
 `gx3de_object_create_mesh`, with the native orientation cube and configured world
@@ -220,3 +240,37 @@ X server; it avoids an endless retry or silent quality reduction.
 The existing Dataset/compact Preview software workers and their export renderer
 use the same explicit Mesa-vendor selection. No global shell/profile or installed
 configuration setting is changed.
+
+## Historical Plot v3 read-only consultation
+
+The additive trusted-host operation
+`native3DOpenHistoricalPlotDocument documentId ?parent?` opens an owned window
+using this same isolated component. The default parent is the live Tk root.
+It requires an original current-Session `plot.dataset` Document produced by
+`plot_dataset_3d`, format `gxtxt.plot_dataset.interactive_scene` version `1.0`.
+It does not relabel the record as Plot v4 or enable the deprecated provider.
+The existing modern `viewer.engine_3d/engine_3d` provider must be enabled.
+
+The component also accepts the exact source dictionary
+`{kind scientific_document document_id DOCUMENT_ID}`. It reads the original
+payload through `sessionWorkspaceGet`, validates the retained view and every
+artifact layer through the modern public Viewer owner, and resolves each
+contained artifact with its original SHA. Missing or incompatible contracts,
+artifacts and source ownership are reported precisely. Canonical Dataset
+recomputation is not required to consult an intact retained artifact.
+
+Orbit, pan, zoom, Fit, Reset and camera changes affect only this temporary
+viewport. Closing releases its worker and camera; it never saves the original
+Document, changes the editable global Scene/Layer registry, creates a Dataset,
+or converts the Workspace. Current Session, Document generation/revision/content
+and artifact identities are rechecked before interaction. Changes make the
+component stale and require explicit reopening. Existing instance limits,
+resource ownership, worker cleanup and error behavior apply. This operation has
+no Script Bridge registration or grant. Headless clients can read through the
+normal Workspace APIs, but opening the window requires a live trusted Tk host.
+
+The original Plot v3 Workspace Open command selects this consultation path when
+the deprecated provider is disabled or Workspace access is explicitly read-only.
+An explicitly enabled editable legacy provider retains its original route.
+New Plot v4 creation, publication and representation synchronization use the
+modern provider independently of this historical compatibility path.

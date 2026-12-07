@@ -1,0 +1,192 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.finite_sum_v1",
+  "provider_version": "1.2.0",
+  "family_id": "gxtxt.family.finite-polynomial-sum",
+  "implementation_sha256": "98e8904c2f0ee3229e0fa46db473d34ac94829d767897b10ade912aa9a36ddfb",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "bounded_indexed_sum"
+      ],
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "4ae6e6872e941a7a760f98e432b4e571cf768c2a3adba85bc0ef8038e84366fa"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "596870c47683e0c2d2098a2778bdd5ae3af5ce31d8b4e09012809ab76f223896"
+      },
+      "provider_version": "1.67.0",
+      "required_for": [
+        "evaluate"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar",
+    "vector"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct a finite polynomial sum",
+      "description": "Construct a finite polynomial sum with its physical Units, exact Cartesian domains, index order and source-derived notation.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "exact",
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.finite-polynomial.cartesian-linear.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.finite-polynomial-sum.v3"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "18fde77a3259bc7a27159d000b8f805cf9fb3a66058f08a074728b8e1b2f961a",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Construct and check the declared source. Sampling requires a separate canonical Dataset evaluation.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "evaluate",
+      "operation_version": 1,
+      "label": "Evaluate a published finite polynomial sum",
+      "description": "Evaluate ordered binary64 samples using the canonical Function source, declared finite traversal and original Unit plans.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "queries",
+          "schema_ref": "urn:gxtxt:mathematics:finite-polynomial-queries:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Ordered coordinates encoded as exact IEEE binary64 bits in the coordinate Unit."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:finite-polynomial-evaluation-wire:v1",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.finite-polynomial.cartesian-linear.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.finite-polynomial-sum.v3"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "math.numeric",
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "operation_id": "finite_polynomial_evaluate",
+        "implementation_sha256": "233f9fa01f51499042c36888f933908b73af57cd1e51eb49930ab11efd25d4ce",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires the canonical Dataset reader and explicit stored binary64 evaluation permission.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.ast-indexed-function.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "0bf10dbbe415141a4db8bf1c1cafdec37937b5cf021ecf5aa76a7e6cf1a3735b",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.ast-function.current-source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

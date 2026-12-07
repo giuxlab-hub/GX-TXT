@@ -1,0 +1,78 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_family_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "familySourcesCreate",
+      "source_surface_id": "e17dc243a6056ee88de5968d3b6a2729aa3d28b1694d8e5020271f820281bcc4",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::familySourcesCreate",
+      "reason": "Original owner admits canonical Dataset source without transform, validates enabled aligned grouping Variable and one to64 distinct scientific-dtype identities, preserves other filters and expected source identities, restores the active source and rolls back added sources on error. Lease owns its existing native/source-token lifetimes.",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_family_v1.tcl",
+        "line": 30,
+        "sha256": "57c83cbdfd7260ce3774455cf4f824147725534bac23c45a78bbba81fada90dd"
+      },
+      "original_definition_sha256": "c9ef9f8c9fc70e8968c8b14dd5d959f6c5d6b0682aa81cd1df5f7aee42681aef",
+      "raw_signature": "key variable members",
+      "body_sha256": "496ed7d2411753acc5eab62a680ef7577ee553df126b95282c7d1ce857bed8b9",
+      "request_contract": {
+        "raw_signature": "key variable members",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "variable",
+            "kind": "enabled aligned real or text rank-one grouping Variable ID string",
+            "required": true
+          },
+          {
+            "name": "members",
+            "kind": "one to64 distinct grouping values preserving the declared scientific dtype",
+            "required": true
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original independent family source mapping",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner admits canonical Dataset source without transform, validates enabled aligned grouping Variable and one to64 distinct scientific-dtype identities, preserves other filters and expected source identities, restores the active source and rolls back added sources on error. Lease owns its existing native/source-token lifetimes.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "familySourcesCreate",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "line": 115,
+          "sha256": "489756c494b541dfe34dd84da0bd285e1677bc7eefe3dffd5825507f18a0ce89"
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false
+    }
+  ],
+  "additional_lifetime_facets": [
+    "new",
+    "close",
+    "workspaceSources",
+    "activateSource"
+  ],
+  "scope": "Author source-specific Fitter16 implementation; original functions unchanged; independent C/W06/final acceptance not claimed."
+}

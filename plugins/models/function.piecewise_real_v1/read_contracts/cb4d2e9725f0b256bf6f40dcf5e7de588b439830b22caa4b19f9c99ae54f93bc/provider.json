@@ -1,0 +1,327 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.piecewise_real_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.scalar-piecewise",
+  "implementation_sha256": "3b33caeb7d7a3767dab8f8a405ef4665851abe0e3c28e633c26649c8958cf63a",
+  "required_apis": [
+    {
+      "dependency_id": "dep.numeric",
+      "api_id": "NUMERIC_API_v1",
+      "minimum_api_version": 1,
+      "capabilities": [
+        "safe_mathematical_expressions",
+        "polynomial_fit"
+      ],
+      "required_for": [
+        "evaluate",
+        "study"
+      ]
+    }
+  ],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "532b9112f27c9326c07e26823f8581d4b39dc4e7c904706888711a77eff5020b"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "NUMERIC_API_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "fbe88038078e84f66e5b1058735fe6349ff475c9eba594b504dc591b357b2261"
+      },
+      "provider_version": "1.67.0",
+      "required_for": [
+        "evaluate"
+      ]
+    },
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "polynomial.scaled_binary64_v1",
+        "revision": "installed.backend.v1",
+        "content_sha256": "57f23ca4c92f7a995177384e6edebc1b3b37befe96b33ddef52822cbefd9f706"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "study"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Construct a piecewise function",
+      "description": "Preserve the declared branches, their selection policy, domains, Units and notation.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "exact",
+        "approximate"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.piecewise.cartesian-dimensionless.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.scalar-piecewise.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "3b33caeb7d7a3767dab8f8a405ef4665851abe0e3c28e633c26649c8958cf63a",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "Construct and check the declared source. Sampling requires a separate canonical Dataset evaluation.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "evaluate",
+      "operation_version": 1,
+      "label": "Evaluate a piecewise function",
+      "description": "Evaluate only the selected expression at each admitted coordinate and return its source branch.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "queries",
+          "schema_ref": "urn:gxtxt:mathematics:finite-polynomial-queries:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Ordered coordinates encoded as exact IEEE binary64 bits in the coordinate Unit."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:piecewise-evaluation-wire:v2",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.piecewise.cartesian-dimensionless.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.scalar-piecewise.v1"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "math.numeric",
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "operation_id": "expression_evaluate",
+        "implementation_sha256": "233f9fa01f51499042c36888f933908b73af57cd1e51eb49930ab11efd25d4ce",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires the canonical Dataset reader and explicit stored binary64 evaluation permission.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "ordinary_first_derivative",
+      "operation_version": 1,
+      "label": "Evaluate an ordinary first derivative",
+      "description": "Evaluate a declared polynomial derivative at each coordinate with its actual source branch and scientific status.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "numeric_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "queries",
+          "schema_ref": "urn:gxtxt:mathematics:finite-polynomial-queries:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Ordered coordinates encoded as exact IEEE binary64 bits in the coordinate Unit."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:piecewise-ordinary-first-derivative-wire:v1",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.piecewise.cartesian-dimensionless.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.scalar-piecewise.v1"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "math.numeric",
+        "api_id": "NUMERIC_API_v1",
+        "api_version": 1,
+        "operation_id": "polynomial_evaluate",
+        "implementation_sha256": "dba9ce38937e36c116f19f8519bcad7b8abc5cfaa2d1070f13856ac158b638d5",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires explicit immutable source permission, admitted dimensionless polynomial branches and the original supervised Numeric runtime.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    },
+    {
+      "operation_id": "bounded_piecewise_extrema",
+      "operation_version": 1,
+      "label": "Extrema on finite piecewise polynomial domains",
+      "description": "Classify attained extrema and one-sided bounds on admitted scalar branches of degree at most two. Verify witness values with the registered Numeric actor.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "study_result"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:ast-function-recipe:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Typed declared AST source fields with actual original Unit references and registered full-node schema pins"
+        },
+        {
+          "name": "window",
+          "schema_ref": "urn:gxtxt:mathematics:piecewise-study-window:v1",
+          "required": false,
+          "nullable": true,
+          "meaning": "Finite coordinate bounds, in the stored coordinate unit, with explicit endpoint inclusion.",
+          "default_json": "null"
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:mathematics:bounded-piecewise-extrema:v1",
+      "classification_policy": "input_and_receipt_dependent",
+      "possible_classifications": [
+        "exact",
+        "numerical"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.piecewise.cartesian-dimensionless.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.scalar-piecewise.v1"
+      ],
+      "authority": {
+        "owner_kind": "module",
+        "owner_id": "viewer.mathematics_explorer",
+        "api_id": "MATHEMATICS_EXPLORER_API_v1",
+        "api_version": 1,
+        "operation_id": "analyzePiecewiseExtrema",
+        "implementation_sha256": "76ef1bbfd15056041974c9b940e8a69dcb21e82260cd343aa9c321a7e5f0a046",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [
+        "dep.numeric"
+      ],
+      "script_admission": "script_callable",
+      "restriction_reason": "Requires an explicitly opted-in source revision, finite effective components and exact polynomial coefficients. Retain closed, open and singleton boundaries.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.ast-function.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "2175203830e4850b788aee9c31bbe9277a9bb65777e2d5ceaf5b726aeea2787a",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.ast-function.current-source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

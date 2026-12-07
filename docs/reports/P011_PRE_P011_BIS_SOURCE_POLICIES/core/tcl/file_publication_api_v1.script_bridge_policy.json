@@ -1,0 +1,177 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/file_publication_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "FILE_PUBLICATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "publish_bundle",
+      "owner_symbol": "::GX::filePublicationPublishBundle",
+      "source": {
+        "path": "core/tcl/file_publication_api_v1.tcl",
+        "line": 29,
+        "end_line": 118,
+        "sha256": "38c43e803ed43ea3142d99d7e527c58724a085adb780ccefec90d33a068b8468",
+        "body_sha256": "c56cf89cf4ded170008cdbfb79f0e8ad0da7c99a76361aabf92df5f1a003462e",
+        "symbol": "::GX::filePublicationPublishBundle"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Full raw interface accepts arbitrary writer Tcl command prefixes/channels/completed context, external destinations, optional replace/create_parents and rollback recovery authority. The narrower current-execution return-bytes projection accepts only1..16 closed id/resource_reader entries: reader membership must belong to the existing Resource binding in this invocation; original ReaderInfo/ResourceInfo and actual Document metadata bind module_id==host.module_id, owner generation/revision/SHA and current Session. No caller receipt metadata is a scientific producer claim. Only the original _filePublicationCopyWriter is constructed from the held owner-derived blob path/SHA, with fixed private filenames in a canonical Resource allocation and original create-only bundle transaction. Pre/post reader/reference/offset/source/Doc/Session checks and bounded original uint8 readback preserve full Resource bytes without advancing the reader, <=16MiB each/32MiB total. No caller path/destination/writer/replace/native/scientific array or canonical Dataset publication authority. Actual original writer failure rolls back and canonical allocation cleanup removes outputs; raw destination/producer contract is not equivalent.",
+      "source_references": [
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "line": 125,
+          "end_line": 129,
+          "sha256": "38c43e803ed43ea3142d99d7e527c58724a085adb780ccefec90d33a068b8468",
+          "body_sha256": "9e32c86c71049efea3a299c73638f9c2016f54d077851661f1652c4450155bb8",
+          "symbol": "::GX::_filePublicationCopyWriter"
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 223,
+          "end_line": 226,
+          "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+          "body_sha256": "9908a511557ed3cd12183a43f79859e60366360e95139e923b07b81ae84daa9e",
+          "symbol": "::GX::interactiveDocumentResourceReaderInfo",
+          "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 214,
+          "end_line": 222,
+          "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+          "body_sha256": "b4e352e474ae1b033ac8e59542bee617c09bfb1d1e96c1f0905abbdb25324fff",
+          "symbol": "::GX::_documentResourceReader",
+          "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 130,
+          "end_line": 134,
+          "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+          "body_sha256": "452ff4bfcc4c09b63274081d71add47c3e1473f7cc423976beb1ff2142f3551a",
+          "symbol": "::GX::interactiveDocumentResourceInfo",
+          "source_commit": "381b0041ee24b2ac46f96525dc91c674f62b0d18"
+        },
+        {
+          "path": "core/tcl/interactive_document_api_v1.tcl",
+          "line": 408,
+          "end_line": 413,
+          "sha256": "ec815da87441a26afd281bb59fdd4bc2e466c39bcb0db2504f0e31bacaeb2a12",
+          "body_sha256": "f063defdfc9e2b9f835c8b1807ff6ec56d8dd8dc3103107381ef542e55208489",
+          "symbol": "::GX::interactiveDocumentMetadata"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "FILE_PUBLICATION_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "file_publication",
+        "operation": "publish_bundle",
+        "arguments": [
+          "artifacts"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/file_publication.py",
+          "line": 79,
+          "end_line": 151,
+          "symbol": "_run",
+          "sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+          "body_sha256": "2227afc50ae7827220b1a80f824784f795800b789403de490a98a98abebf24af"
+        },
+        "full_raw_equivalence": false,
+        "profile": "current_execution_return_bytes"
+      },
+      "runtime_evidence": {
+        "main_base": "381b0041ee24b2ac46f96525dc91c674f62b0d18",
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/baseline02/RESULT.json",
+        "baseline_receipt_sha256": "2aeb0e362f415aff3cac6536e2c7d941a56c450d14dceb201b288e270b36dd85",
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/repaired01/RESULT.json",
+        "receipt_sha256": "95b4b5a8d55c007b96e820403e04e062b63985a5ca1311b641e0ed933495a732",
+        "checks_per_client": 31,
+        "managed_target_allocations_removed": 14,
+        "stable_generation_original_resource_refs_verified": 16,
+        "actual_original_owner_mutations": 6,
+        "tested_binding_sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+        "private_trace_sha256": "856debe1b554f8c28952b2260f9cff11d480556790836753fe5fb7761949e828",
+        "private_server_patch_sha256": "e755e0a44348a807b3cb21fe883bfb3846b36ef2146f1eb4e2e5a4ac5df18e34",
+        "qualification": "Author actual synchronous original-owner/public clients and independent PDF readback only; no new asynchronous process owner/standalone hard-kill guarantee or independent approval. Original Tcl comment added after runtime, bodies exact."
+      },
+      "qualification": "Proposed source policy pending independent controller confirmation; raw external-destination/producer authority remains distinct."
+    },
+    {
+      "api_id": "FILE_PUBLICATION_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "text_document",
+      "owner_symbol": "::GX::filePublicationTextDocument",
+      "source": {
+        "path": "core/tcl/file_publication_api_v1.tcl",
+        "line": 7,
+        "end_line": 12,
+        "sha256": "38c43e803ed43ea3142d99d7e527c58724a085adb780ccefec90d33a068b8468",
+        "body_sha256": "e2b9da2f591dff2452b0b7236b8ae58c4dc8df55ba3940266dffe173dca9e8b5",
+        "symbol": "::GX::filePublicationTextDocument"
+      },
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original procedure requires an explicit external destination but no live widget/controller; its fixed writer emits exact UTF-8 or delegates the existing PDF compositor. The guarded profile accepts at most64KiB/1024 line breaks, text|pdf and original page/orientation/finite0..50mm margin options, chooses a fixed private destination in a canonical Resource allocation, invokes the unchanged original complete-file/text/PDF writer, verifies original receipt/hash/count and returns at most8MiB uint8 bytes. Actual Unicode/newlines and original PDF bytes are independently read back in both clients. Current Session is held before/after and normal/caught-error target allocations are released by their existing Resource owner. The original synchronous PDF exec still renders to its own temporary scratch path and inherits its surrounding managed context; no executor, detach, async ownership or standalone hard-kill cleanup guarantee is added. No caller destination/chooser/path/command/callback, scientific rendering/parser or canonical Dataset publication grant; full raw destination contract remains distinct.",
+      "source_references": [
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "line": 13,
+          "end_line": 23,
+          "sha256": "38c43e803ed43ea3142d99d7e527c58724a085adb780ccefec90d33a068b8468",
+          "body_sha256": "831ee043411ffe87033dd0a65a0d435c6ce1cef0d18157ea14470c649a368a68",
+          "symbol": "::GX::_filePublicationDocumentWriter"
+        },
+        {
+          "path": "core/tcl/file_publication_api_v1.tcl",
+          "line": 29,
+          "end_line": 118,
+          "sha256": "38c43e803ed43ea3142d99d7e527c58724a085adb780ccefec90d33a068b8468",
+          "body_sha256": "c56cf89cf4ded170008cdbfb79f0e8ad0da7c99a76361aabf92df5f1a003462e",
+          "symbol": "::GX::filePublicationPublishBundle"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "FILE_PUBLICATION_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "file_publication",
+        "operation": "text_document",
+        "arguments": [
+          "text",
+          "format",
+          "options?"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/file_publication.py",
+          "line": 79,
+          "end_line": 151,
+          "symbol": "_run",
+          "sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+          "body_sha256": "2227afc50ae7827220b1a80f824784f795800b789403de490a98a98abebf24af"
+        },
+        "full_raw_equivalence": false,
+        "profile": "current_execution_return_bytes"
+      },
+      "runtime_evidence": {
+        "main_base": "381b0041ee24b2ac46f96525dc91c674f62b0d18",
+        "baseline_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/baseline02/RESULT.json",
+        "baseline_receipt_sha256": "2aeb0e362f415aff3cac6536e2c7d941a56c450d14dceb201b288e270b36dd85",
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/file_publication2/repaired01/RESULT.json",
+        "receipt_sha256": "95b4b5a8d55c007b96e820403e04e062b63985a5ca1311b641e0ed933495a732",
+        "checks_per_client": 31,
+        "managed_target_allocations_removed": 14,
+        "stable_generation_original_resource_refs_verified": 16,
+        "actual_original_owner_mutations": 6,
+        "tested_binding_sha256": "7157c20f42b473568e71a6e351367b4ddce18f1b46ee01a354466f9e0032c459",
+        "private_trace_sha256": "856debe1b554f8c28952b2260f9cff11d480556790836753fe5fb7761949e828",
+        "private_server_patch_sha256": "e755e0a44348a807b3cb21fe883bfb3846b36ef2146f1eb4e2e5a4ac5df18e34",
+        "qualification": "Author actual synchronous original-owner/public clients and independent PDF readback only; no new asynchronous process owner/standalone hard-kill guarantee or independent approval. Original Tcl comment added after runtime, bodies exact."
+      },
+      "qualification": "Proposed source policy pending independent controller confirmation; raw external-destination/producer authority remains distinct."
+    }
+  ]
+}

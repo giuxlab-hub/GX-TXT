@@ -1,0 +1,427 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/source_surface_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "breakpoints",
+      "owner_symbol": "::GX::sourceSurfaceBreakpoints",
+      "task_id": "MAIN-EXPOSURE-0771",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation reads or changes widget-keyed breakpoint state and may persist host editor configuration and generate Tk events. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 475,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "ff949de475142d033aa584722dd3736a04e9ce8d91934bacc03ee7af9a4f164f",
+      "function_sha256": "ec99322a2b11b9943d9b1d7c443aa2bf7b6bc34aa0509055868a6ecabcfddf4b",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "configure",
+      "owner_symbol": "::GX::sourceSurfaceConfigure",
+      "task_id": "MAIN-EXPOSURE-0772",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation changes the live Text options/colors/tags and host editing controls. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 270,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "118a70456b3279bbc983320f4ba97bbf10a5f6423e011cbdf7de1d949a11f096",
+      "function_sha256": "f34a0fdfa5a33eb00e2fe3db746ed654b56e6f065b6d02570556148a957eb277",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "create",
+      "owner_symbol": "::GX::sourceSurfaceCreate",
+      "task_id": "MAIN-EXPOSURE-0773",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation constructs Tk Text/Canvas/scrollbars, widget bindings and process-local editable/undo state. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 33,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "4f3e2fd79cdadabefdda793f7cbdf1da9236602c1837527e410c438017ee0ee9",
+      "function_sha256": "aaa1148ad74455052448880c2639534b00c71895257b4389dab491b8edab4c0e",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "find",
+      "owner_symbol": "::GX::sourceSurfaceFind",
+      "task_id": "MAIN-EXPOSURE-0774",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation searches and changes selection/focus/tags/scrolling in the existing Tk Text. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 708,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "3f42110b739bd7dcb6dd1529351f96d4d98e3f6e678db0bba117140cef69f073",
+      "function_sha256": "011672f42d20ef1a8240e18ce18c25439ae471fa02c7a9fe733c3f74ab20eb6b",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "find_inspect",
+      "owner_symbol": "::GX::sourceSurfaceFindInspect",
+      "task_id": "MAIN-EXPOSURE-0775",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation reads the current process-local widget search result. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 670,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "0687c734d4c8948557dd9a3f646305a5fb95ac0e01fba4eb4c7b36fa1f827cf1",
+      "function_sha256": "f99dbd01c6ea892153454d9db7b4f6bebb4f53f414d93155a47a0991f5e629e9",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "find_replace",
+      "owner_symbol": "::GX::sourceSurfaceFindReplace",
+      "task_id": "MAIN-EXPOSURE-0776",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation edits the existing Tk Text current/all matches under its undo stack and widget editability guards. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 679,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "53124295ab0b0af3a70ec552010bb8ba58bca657d5041fc3bad7b09ec9b3a10d",
+      "function_sha256": "e470663423aaeedab5e67823a93af8f2d2749f54de893a94f99a2261f4562bb3",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "find_show",
+      "owner_symbol": "::GX::sourceSurfaceFindShow",
+      "task_id": "MAIN-EXPOSURE-0777",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation shows/hides/focuses live Find/Replace controls in the host source widget. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 159,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "0358988d985a67797c9596b04467e0ae86418342917a2c82fe6768ee30703c68",
+      "function_sha256": "f5898221efb86b628f547e0143399e130d936db9284d7cf6141ef06092daa4d9",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "fold",
+      "owner_symbol": "::GX::sourceSurfaceFold",
+      "task_id": "MAIN-EXPOSURE-0778",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation changes elision tags and folded ranges in the existing Tk Text widget. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 523,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "9bb048c4c40342ba11b629d3c32c28028d462cf9eda41e283a07dcc122cfaeb6",
+      "function_sha256": "7b549d1604c3f97347170ae4e1804a73db5e35191715c1d3be382728a40c8715",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "function_at",
+      "owner_symbol": "::GX::sourceSurfaceFunctionAt",
+      "task_id": "MAIN-EXPOSURE-0779",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation uses widget-keyed validated folds and reads source headers from the live Tk Text. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 292,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "a01ae3b61d2eecde7a821866cee5eb8d88e08b36569e56c5cd09886d682ee62c",
+      "function_sha256": "b23a8ac473a42d82d6dd3bb425c6a5349c5a2304ba65e20fd40d901f4c4520df",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "get",
+      "owner_symbol": "::GX::sourceSurfaceGet",
+      "task_id": "MAIN-EXPOSURE-0780",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation reads the live Tk Text widget content. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 252,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "ea6700d50f9ded7798796c7d9a020f09b660189a8fc6752dd26cbaf15a2da8b3",
+      "function_sha256": "5bc3da651bf85e142d2cfe08123c5294d4ce66172d68641abef3d15e75255e30",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "location",
+      "owner_symbol": "::GX::sourceSurfaceLocation",
+      "task_id": "MAIN-EXPOSURE-0781",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation changes the Text current-line tag, unfolds ranges and scrolls the host widget. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 507,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "4bf003e3b181fb896a02de66a5ef12d816e98153f2fe0c03917aaf7ee9d1c667",
+      "function_sha256": "5f044c585730d2973fb2ccc352210453a2fc00a9cda792da9d221d13cd6f2880",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "ready",
+      "owner_symbol": "::GX::sourceSurfaceReady",
+      "task_id": "MAIN-EXPOSURE-0782",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation reads widget-keyed model readiness and compares it with the current Tk Text content. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 253,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "6b682a1e16fa944f5e3161f586d894357727fb51bcaf6bc8fa28c673c6bad56a",
+      "function_sha256": "c86d20c416825a3404406b6114ee76e526c53efa0cfd7fcffc17640a6f977395",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "refresh",
+      "owner_symbol": "::GX::sourceSurfaceRefresh",
+      "task_id": "MAIN-EXPOSURE-0783",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation cancels/rearms the host widget model-refresh timer. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 324,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "b9eb03f3cd9cc2ec49abe53edfb04b7c186f5e46c6f770f0af8a56f5cf0fe039",
+      "function_sha256": "e676abee3dfd548d61afbdce6b21618917a04e8982e605b8e16811a6bb63e48e",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "replace",
+      "owner_symbol": "::GX::sourceSurfaceReplace",
+      "task_id": "MAIN-EXPOSURE-0784",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation replaces editable Tk Text contents inside the existing host undo stack. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 537,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "b828c24a4ddc55883e55a125322b7411796d37eb9483f4406d5a815eb3a7ae5a",
+      "function_sha256": "c5be2f65b1ab2eb875034740cc19f491adca66807be5555ecb202120fd46cf6a",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "set",
+      "owner_symbol": "::GX::sourceSurfaceSet",
+      "task_id": "MAIN-EXPOSURE-0785",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation replaces the existing Tk Text bytes, resets its undo state and schedules model refresh. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 262,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "23be7fe3d083e723808155b7a2f7266a57e67e2544b343bc9aa0416a8cbdf9a7",
+      "function_sha256": "1adb0513f84940f036d3cc42a0086009e18808a32f6384b9877adc596cf3ae36",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "status_inspect",
+      "owner_symbol": "::GX::sourceSurfaceStatusInspect",
+      "task_id": "MAIN-EXPOSURE-0786",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "This operation opens a native status dialog from live host widget state and offers host clipboard interaction. Its contract takes a host widget identity and relies on that GUI interpreter/editor lifetime; non-executing source scan/palette/info are separately registered.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 118,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "21db9a096832d87927eb2c6c609e011761104d0ee384efbd4c1e1e3605db99e9",
+      "function_sha256": "8d38be12387a300ced58d984a4c974a5c34fc28ae59562f23db03ececb5f7715",
+      "raw_contract_boundary": "Exact host widget/native/file context only. This policy does not classify the whole API family as host-only.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [],
+      "independent_approval": false,
+      "guarded_public_alternative": null
+    },
+    {
+      "api_id": "SOURCE_SURFACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "themes",
+      "owner_symbol": "::GX::sourceSurfaceConfigurationRegister",
+      "task_id": "MAIN-EXPOSURE-0787",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Declared themes operation reads exact existing Configuration source.theme.values through fixed configurationFields lookup. This function owns the enumeration; no standalone sourceSurfaceThemes procedure or copied enum is manufactured.",
+      "source": {
+        "path": "core/tcl/source_surface_api_v1.tcl",
+        "line": 6,
+        "sha256": "986a9f6327f60141ed6d23575d1df6410cffae0dc779799e4ab25b96e5a2b293"
+      },
+      "body_sha256": "7a0f03fedb297f10fa63f05a4ae2835b831d334d451d56cc3fc0895f90629b06",
+      "function_sha256": "8e5894a454d150aacb198c226152dce521e4a71db884dd2bbcd74845837387f7",
+      "raw_contract_boundary": "This inert declaration projection does not create/configure a live source widget or change global Configuration.",
+      "raw_contract_equivalence": false,
+      "runtime_evidence": [
+        {
+          "path": "safe/repaired19/RESULT.json",
+          "sha256": "6f4a4718d54282d224f0ca0a83c16b6fd2d431acddaa37a754a16fc4451748a0",
+          "qualification": "Actual Python/Octave exact six theme values, existing palette and extra-argument refusal",
+          "retained_client_checks_sha256": {
+            "python_checks.py": "e4c451afac5b03c0f7a4f0853a2422886e3f362d006213b4bdde145dfc837116",
+            "octave_checks.m": "15df9dc37401de235613762a2c9241522ff0b8112cc85c73462228a90a9258d9"
+          }
+        }
+      ],
+      "independent_approval": false,
+      "guarded_public_alternative": {
+        "api_id": "SOURCE_SURFACE_API_v1",
+        "api_version": 1,
+        "provider_id": "source_surface",
+        "operation": "themes",
+        "arguments": [],
+        "result_contract": "Non-executing source capability/token model/palette",
+        "binding_source": {
+          "path": "core/script_bindings/source_surface.py",
+          "line": 4,
+          "sha256": "4847af946e009007c79c732fb02c06faa7ec9f8f554890b1565df4000fda3abb"
+        },
+        "binding_function_sha256": {
+          "invoke": "d7ea368300ec401a2c4dedf45b7b26ae964e09f814b420cd72ab3cfdc0a1168e"
+        },
+        "full_raw_equivalence": false
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "SOURCE_SURFACE_API_v1",
+          "api_version": 1,
+          "provider_id": "source_surface",
+          "operation": "themes",
+          "arguments": [],
+          "result_contract": "Non-executing source capability/token model/palette",
+          "binding_source": {
+            "path": "core/script_bindings/source_surface.py",
+            "line": 4,
+            "sha256": "4847af946e009007c79c732fb02c06faa7ec9f8f554890b1565df4000fda3abb"
+          },
+          "binding_function_sha256": {
+            "invoke": "d7ea368300ec401a2c4dedf45b7b26ae964e09f814b420cd72ab3cfdc0a1168e"
+          },
+          "full_raw_equivalence": false
+        }
+      ],
+      "owner_route": "configurationFields -> source.theme.values; declaration owned by sourceSurfaceConfigurationRegister"
+    }
+  ]
+}

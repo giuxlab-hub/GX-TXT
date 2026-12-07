@@ -16,6 +16,9 @@ void gx2d_sprite_source_v1_unlisten(gx2d_sprite_source_v1 *,void *);
 void gx2d_sprite_source_v1_close(gx2d_sprite_source_v1 *);
 int gx2d_sprite_scene_v1_attach(Tcl_Interp *,Tcl_Obj *,gx2d_sprite_source_v1 *);
 int gx2d_sprite_scene_v1_sync(Tcl_Interp *,Tcl_Obj *,gx2d_sprite_source_v1 *,Tcl_Obj *,Tcl_Obj *);
+/* Trusted Canvas helper: actual topmost bound native IDs; source must match
+ * the live presenter lease. Transparent image/text pixels do not hit. */
+int gx2d_sprite_scene_v1_pick(Tcl_Interp *,Tcl_Obj *,gx2d_sprite_source_v1 *,Tcl_Obj *,Tcl_Obj *);
 int gx2d_sprite_scene_v1_controls(Tcl_Interp *,const gx2d_scene *,gx2d_id,Tcl_Obj *,Tcl_Obj *);
 uint64_t gx2d_sprite_diagnostic_clock(Tcl_Interp *);
 void gx2d_sprite_diagnostic_record(Tcl_Interp *,const char *,uint64_t,uint64_t,uint64_t,uint64_t);

@@ -41,6 +41,25 @@ _OPERATIONS['validate_operation'] = {
                  for name in ('operation','a','b','c','options')],
     'result_contract':'validation facts; final data-dependent checks remain in the numerical owner'}
 
+
+# Fixed source-owned profiles. Shared registry discovery is not an alias for
+# these complete original metadata results or the original call signature.
+_CONTROL_ARGUMENTS = {
+    'api_info': [], 'list_operations': [], 'operation_metadata': ['operation'],
+    'call': ['family', 'action', 'a', 'b', 'c', 'options'],
+}
+_CONTROL_ARGUMENTS.update({'operation_schema_full':['operation'], 'validate_operation_full':['operation','a','b','c','options'], 'interpret_result':['operation','raw','context','provenance']})
+
+for _name, _arguments in _CONTROL_ARGUMENTS.items():
+    _OPERATIONS[_name] = {
+        'name': _name, 'summary': 'Original provider owner profile: '+_name,
+        'operation_kind': 'metadata' if _name in ('api_info','list_operations','operation_metadata','operation_schema_full') else 'validation' if _name == 'validate_operation_full' else 'interpretation' if _name == 'interpret_result' else 'scientific',
+        'arguments': [{'name': value, 'kind': 'public typed owner argument',
+                       'required': value not in ('options','provenance')} for value in _arguments],
+        'result_contract': 'Complete original owner result through existing typed transport; no new numerical or provenance authority',
+        'argument_convention': ', '.join(_arguments),
+    }
+
 REGISTRATION = {"api_id": "SIGNAL_API_v1", "api_version": 1, "provider_kind": "module", "provider_id": "math.signal", "documentation_ref": "plugins/modules/math.signal/SIGNAL_API_v1.md", "operations": _OPERATIONS}
 
 def _adapt(host, raw, types):
@@ -71,7 +90,99 @@ def _adapt(host, raw, types):
             raise BridgeError("GXTXT:ScriptBridge:Transport", f"unsupported result field {key} type {kind}")
     return out
 
+
+def _owner_text(host, value):
+    return str(host.tcl.call('format', '%s', value))
+
+
+def _owner_metadata(host, raw):
+    result = {str(key): _owner_text(host, value) for key,value in host.as_dict(raw).items()}
+    if 'api_version' in result: result['api_version'] = int(result['api_version'])
+    if 'capabilities' in result: result['capabilities'] = [_owner_text(host,v) for v in host.as_list(host.as_dict(raw)['capabilities'])]
+    for key in ('arguments','result_fields'):
+        if key in result: result[key] = [_owner_text(host,v) for v in host.as_list(host.as_dict(raw)[key])]
+    if 'argument_descriptors' in result:
+        result['argument_descriptors'] = [{str(k):_owner_text(host,v) for k,v in host.as_dict(item).items()} for item in host.as_list(host.as_dict(raw)['argument_descriptors'])]
+    return result
+
+
+def _owner_profile(host, operation, args):
+    namespace = '::GX::SignalAPIv1::'
+    host.call('::GX::modulePublicApiActivate', 'math.signal', 'SIGNAL_API_v1')
+    if operation == 'call':
+        if len(args) not in (5,6) or not all(isinstance(v,str) for v in args[:2]):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','call requires family,action,a,b,c and optional original typed options')
+        # Omission really reaches the original Tcl default, not a copied default.
+        raw = host.call(namespace+'call', *args)
+        return _adapt(host, raw, host.as_dict(host.call(namespace+'resultTypes')))
+    if operation in ('api_info','list_operations'):
+        if args: raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','Original metadata owner takes no arguments')
+        raw = host.call(namespace+('apiInfo' if operation=='api_info' else 'listOperations'))
+        return [_owner_text(host,v) for v in host.as_list(raw)] if operation=='list_operations' else _owner_metadata(host,raw)
+    if operation == 'operation_metadata':
+        if len(args)!=1 or not isinstance(args[0],str):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','operation_metadata requires an original operation ID')
+        raw = host.call(namespace+'operationMetadata',args[0]); result = _owner_metadata(host,raw)
+        if 'operation_schema' in host.as_dict(raw): result['operation_schema'] = _owner_schema(host,host.as_dict(raw)['operation_schema'])
+        return result
+    raise BridgeError('GXTXT:ScriptBridge:UnknownOperation',operation)
+
+
+def _owner_schema(host, raw):
+    original = host.as_dict(raw)
+    result = {str(k):_owner_text(host,v) for k,v in original.items()}
+    result['schema_version'] = int(original['schema_version'])
+    fields = {}
+    for name, raw_field in host.as_dict(original['fields']).items():
+        source = host.as_dict(raw_field)
+        field = {str(k):_owner_text(host,v) for k,v in source.items()}
+        if 'choices' in source: field['choices'] = [_owner_text(host,v) for v in host.as_list(source['choices'])]
+        ui = host.as_dict(source['ui_field'])
+        field['ui_field'] = {str(k):_owner_text(host,v) for k,v in ui.items()}
+        if 'values' in ui: field['ui_field']['values'] = [_owner_text(host,v) for v in host.as_list(ui['values'])]
+        fields[str(name)] = field
+    result['fields'] = fields
+    # Decode the original declared constraint kinds; generate no schema or rule.
+    kinds = {}
+    for line in Path(__file__).with_name('operation_constraints_v1.tsv').read_text(encoding='utf-8').splitlines():
+        if not line or line.startswith('#'): continue
+        operation,name,kind,_ = line.split('|')
+        if operation == result['operation']: kinds[name] = kind
+    constraints = {}
+    for name,value in host.as_dict(original['constraints']).items():
+        kind = kinds[str(name)]
+        constraints[str(name)] = ({str(k):_owner_text(host,v) for k,v in host.as_dict(value).items()} if kind=='map' else
+                                  [_owner_text(host,v) for v in host.as_list(value)] if kind=='list' else _owner_text(host,value))
+    result['constraints'] = constraints
+    return result
+
+
+def _signal_owner_profile(host, operation, args):
+    host.call('::GX::modulePublicApiActivate','math.signal','SIGNAL_API_v1')
+    if operation == 'operation_schema_full':
+        if len(args)!=1 or not isinstance(args[0],str):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','operation_schema_full requires an original operation ID')
+        return _owner_schema(host,host.call('::GX::SignalAPIv1::operationSchema',args[0]))
+    if operation == 'validate_operation_full':
+        if len(args) not in (4,5) or not isinstance(args[0],str):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','validate_operation_full requires operation,a,b,c and optional original typed options')
+        # The original owner first resolves its schema and then invokes the
+        # unchanged provider contract; its omission/default/error order stays.
+        raw = host.as_dict(host.call('::GX::SignalAPIv1::validateOperation',*args))
+        return {'valid':bool(host.tcl.getboolean(raw['valid'])), 'field_count':float(raw['field_count'])}
+    if operation == 'interpret_result':
+        if len(args) not in (3,4) or not isinstance(args[0],str) or any(not isinstance(v,dict) for v in args[1:]):
+            raise BridgeError('GXTXT:ScriptBridge:InvalidArguments','interpret_result requires operation,original result,context and optional provenance structs')
+        # Literal original Signal adaptation preserves its model/context guards.
+        # Reuse only the existing CORE result codec, never an estimator copy or
+        # the separate from_numeric route's optional field-pruning policy.
+        raw = host.call('::GX::SignalAPIv1::interpretResult',*args)
+        return host.modules['STATISTICAL_RESULT_SEMANTICS_API_v1']._result(host,raw)
+    return _owner_profile(host,operation,args)
+
 def invoke(host, operation, args):
+    if operation in _CONTROL_ARGUMENTS:
+        return _signal_owner_profile(host,operation,args)
     if operation not in _OPERATIONS:
         raise BridgeError("GXTXT:ScriptBridge:UnknownOperation", operation)
     if operation == 'operation_schema':

@@ -56,8 +56,17 @@ scientific result contracts remain with their documented owners:
 host callbacks and is not a serialized Script Bridge capability or scientific
 result. No generic per-handler argument/result contract is declared here.
 
-This family has no registered Python/Octave Script Bridge operations and no
-typed C++ SDK method. Installed catalog visibility is not execution admission.
+The installed module `viewer.dev107_scientific_xy` registers the no-argument
+Script Bridge operation `handler_values` for `GENERATED_VIEWER_API_v1@1`,
+with provider kind `module` and that exact provider ID. It calls the original
+generated `handlers` owner after normal public Module activation and returns
+every handler ID and field as exact Tcl UTF8 scalar text, including `command`
+and `enabled` prefixes. It accepts no command, callback, root, context or provider
+arguments and never invokes the returned prefixes. Python and Octave use their
+normal `gxtxt_api_call` surface; C++ uses its existing ordinary Script Bridge
+Job route. There is no generated-specific typed SDK method. This registration
+does not admit the other generated provider or any host lifecycle operation.
+Installed catalog visibility is not execution admission.
 The Tcl entrypoints belong to trusted Viewer activation/composition; independent
 C++ authors use the official Development/SDK path rather than calling Tcl
 handler prefixes. Missing CORE design capability, invalid design, missing API,

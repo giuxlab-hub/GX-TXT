@@ -74,6 +74,7 @@ proc ::GX::SII::annotationSelectionSet {ids} {
             incr i
         }
     }
+    annotationCoordinatesSync
     set count [llength $valid]
     set ui(status) [expr {$count==0 ? {No annotation selected.} : "$count annotation object(s) selected — use Transform or Edit > Copy."}]
     nativeDrawAnnotations

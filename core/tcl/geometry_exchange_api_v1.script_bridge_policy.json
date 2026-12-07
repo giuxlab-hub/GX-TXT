@@ -1,0 +1,413 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/geometry_exchange_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Captures the actual current saved whole-object source through the existing canonical source owner; the script cannot supply a replacement sketch, source Session token or scientific snapshot. Held generation/revision/SHA is checked before and after capture. Existing strict/closure dependency validation, equal coordinate-unit requirement, native retained-definition checks and format/object budgets remain authoritative. The raw descriptor stays in this execution and the caller receives an opaque token plus copied inspection metadata; original source provenance is retained.",
+      "owner_symbol": "::GX::geometryExchangeExport",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 75,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "0ce95b184352aab1b6f27b7f1d2b0ae467c32c6f1efb934cd50f5e0cc4855c43",
+        "owner_symbol": "::GX::geometryExchangeExport"
+      },
+      "body_sha256": "0ce95b184352aab1b6f27b7f1d2b0ae467c32c6f1efb934cd50f5e0cc4855c43",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "export",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 75,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "0ce95b184352aab1b6f27b7f1d2b0ae467c32c6f1efb934cd50f5e0cc4855c43",
+            "owner_symbol": "::GX::geometryExchangeExport"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "export_resource",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Uses the existing canonical Geometry Exchange export and Interactive Document Resource writer to serialize the verified saved descriptor in fixed bounded chunks. The held source receipt is checked around the operation and only the original finalized managed Resource identity is returned/retained for this execution. No caller filesystem path, arbitrary bytes, writer handle or publication callback is admitted; original Resource generation, SHA, size and format remain authoritative.",
+      "owner_symbol": "::GX::geometryExchangeExportResource",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 321,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "7768a58d8209f22c45208339c51113d8da64dfd2fe82b109d0a9593be1aaa869",
+        "owner_symbol": "::GX::geometryExchangeExportResource"
+      },
+      "body_sha256": "7768a58d8209f22c45208339c51113d8da64dfd2fe82b109d0a9593be1aaa869",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "export_resource",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 321,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "7768a58d8209f22c45208339c51113d8da64dfd2fe82b109d0a9593be1aaa869",
+            "owner_symbol": "::GX::geometryExchangeExportResource"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "import",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Imports only this execution's verified descriptor token into a current-Module-owned core.geometry_exchange Document with an exact held generation/revision/SHA. Closed options allow only target_unit and rigid transform; arbitrary payload/cancellation command prefixes and other destination payload formats are excluded. Existing Native2D/Unit Registry owners perform conversion, rigid placement, constraints/groups, lineage and canonical checkpoint; no second geometry algorithm is added. The resulting new target scene/object/group tokens enter the existing Native2D execution ownership set and retain its ordinary close/cleanup lifetime.",
+      "owner_symbol": "::GX::geometryExchangeImport",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 195,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "f13b59c3ff15a082f586eef5ee4733045e03183796ae03c4f102052b357e04f8",
+        "owner_symbol": "::GX::geometryExchangeImport"
+      },
+      "body_sha256": "f13b59c3ff15a082f586eef5ee4733045e03183796ae03c4f102052b357e04f8",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "import",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 195,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "f13b59c3ff15a082f586eef5ee4733045e03183796ae03c4f102052b357e04f8",
+            "owner_symbol": "::GX::geometryExchangeImport"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "import_resource",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Accepts only a managed Resource identity originally finalized by this execution's export_resource route; integral byte counts from Python/Octave normalize exactly within the 64 MiB bound. The original Resource owner still validates generation/SHA/size/format and performs its bounded read before existing descriptor inspection/import. Destination Module/receipt/default payload, closed unit/transform options, native scene adoption and canonical publication guards are identical to import; caller paths, arbitrary resource bytes and command prefixes are unavailable.",
+      "owner_symbol": "::GX::geometryExchangeImportResource",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 331,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "a85bc45b0f3aae1493c340e838f8c991fc624fd80c1ab316b06bab2a18bba669",
+        "owner_symbol": "::GX::geometryExchangeImportResource"
+      },
+      "body_sha256": "a85bc45b0f3aae1493c340e838f8c991fc624fd80c1ab316b06bab2a18bba669",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "import_resource",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 331,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "a85bc45b0f3aae1493c340e838f8c991fc624fd80c1ab316b06bab2a18bba669",
+            "owner_symbol": "::GX::geometryExchangeImportResource"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "info",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns the existing Geometry Exchange fixed format/version, owner budgets, dependency policies and transport metadata as typed scalar/list values. The registry retains the same API identity and explicitly states its seven script operations, callback prohibition and core.geometry_exchange destination format. This inert operation accepts no arguments or native pointer/scene/path authority.",
+      "owner_symbol": "::GX::geometryExchangeApiInfo",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 6,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "2a691fb81b227ef96a15fec70da379aaf96c7b563bae755f5e0388dde6bee5d8",
+        "owner_symbol": "::GX::geometryExchangeApiInfo"
+      },
+      "body_sha256": "2a691fb81b227ef96a15fec70da379aaf96c7b563bae755f5e0388dde6bee5d8",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "info",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 6,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "2a691fb81b227ef96a15fec70da379aaf96c7b563bae755f5e0388dde6bee5d8",
+            "owner_symbol": "::GX::geometryExchangeApiInfo"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "inspect",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Accepts only a descriptor token produced and retained by this execution; the raw dictionary and its Session token are not caller inputs. The existing owner checks descriptor schema/integrity/Session, current source identity and revision, retained native scientific definitions, captured coordinate units and parameters before returning typed source metadata/counts/frame. The precise unit equality repair rejects relabelled saved millimetre geometry while preserving explicit downstream native unit conversion.",
+      "owner_symbol": "::GX::geometryExchangeInspect",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 160,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "9f321ee8d827196976364bfc7cd31704193643da0d4c58eef72efab8b4405b5f",
+        "owner_symbol": "::GX::geometryExchangeInspect"
+      },
+      "body_sha256": "9f321ee8d827196976364bfc7cd31704193643da0d4c58eef72efab8b4405b5f",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "inspect",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 160,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "9f321ee8d827196976364bfc7cd31704193643da0d4c58eef72efab8b4405b5f",
+            "owner_symbol": "::GX::geometryExchangeInspect"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "restore",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Selects an existing committed exchange copy by bounded exact index in the actual current destination payload after checking its Module owner and held Document receipt. Scripts cannot supply a forged sketch or group dictionary. The existing owner reconstructs retained definitions, constraints, metadata and groups into a new owned Native2D scene without consulting the old source. Actual changed-source and deleted-source fixtures preserve the committed scientific copy; returned handles join existing execution cleanup and an invalid copy index is refused.",
+      "owner_symbol": "::GX::geometryExchangeRestore",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 294,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "5bbb6297eea5bb7a5c5ec219e625fde123fdb38740ec5eb127d7c9a9aed349e3",
+        "owner_symbol": "::GX::geometryExchangeRestore"
+      },
+      "body_sha256": "5bbb6297eea5bb7a5c5ec219e625fde123fdb38740ec5eb127d7c9a9aed349e3",
+      "guarded_public_alternative": {
+        "api_id": "GEOMETRY_EXCHANGE_API_v1",
+        "api_version": 1,
+        "provider_id": "geometry_exchange",
+        "operation": "restore",
+        "census_provider_alias": "CORE -> registered core provider geometry_exchange",
+        "evidence": [
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 14,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "REGISTRATION = {"
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 114,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def invoke("
+          },
+          {
+            "path": "core/script_bindings/geometry_exchange.py",
+            "line": 40,
+            "sha256": "67a890c8da56f320df86dce986304117c7e7e121258d5b4b8fe31bcd48fd5621",
+            "match": "def _guard("
+          },
+          {
+            "path": "core/tcl/geometry_exchange_api_v1.tcl",
+            "line": 294,
+            "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+            "body_sha256": "5bbb6297eea5bb7a5c5ec219e625fde123fdb38740ec5eb127d7c9a9aed349e3",
+            "owner_symbol": "::GX::geometryExchangeRestore"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_geometry_exchange_after03/RESULT.json"
+      },
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "GEOMETRY_EXCHANGE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "source_register",
+      "decision": "HOST_ONLY",
+      "reason": "Mutates the process-wide GeometryExchange::readers table for an exact module/provider pair and stores a caller-supplied registered Tcl command prefix later executed by _geometryExchangeSourceSnapshot with the canonical owner payload. The source requires the current DatasetPrivate Module owner and an existing local command, which are trusted provider installation authority. A script value or globally known command name cannot establish that registration authority; the seven typed routes use only already installed source owners and accept no source/payload/cancellation callback. No filesystem-path or GUI exclusion is claimed.",
+      "owner_symbol": "::GX::geometryExchangeSourceRegister",
+      "source": {
+        "path": "core/tcl/geometry_exchange_api_v1.tcl",
+        "line": 33,
+        "sha256": "64a831309d9f2a2b5ea797421179dcada30f9493c443c9cd20fdd9ee83c3bb90",
+        "body_sha256": "9ff49bb658df401131a2dcdd5a87659b75a4f8f152fee8db2009aecdb162c91c",
+        "owner_symbol": "::GX::geometryExchangeSourceRegister"
+      },
+      "body_sha256": "9ff49bb658df401131a2dcdd5a87659b75a4f8f152fee8db2009aecdb162c91c",
+      "guarded_public_alternative": null,
+      "native_workspace_read_limit": "Native Workspace metadata is read/validated through its existing canonical owner before the decoded 32 MiB payload check; this branch does not claim a pre-decode allocation bound. Legacy Documents preserve their original pre-read file-size check. Descriptor/sketch budgets and whole-object native validation remain in the original owner.",
+      "independent_acceptance": false
+    }
+  ]
+}

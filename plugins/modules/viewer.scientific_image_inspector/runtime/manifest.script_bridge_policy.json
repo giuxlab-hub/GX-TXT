@@ -1,0 +1,860 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "annotations_json",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original apiCall annotations_json selects validated retained manifest schema: legacy v1 invokes annotationsJson; native v2 invokes nativeManifestAnnotationsJson. Typed adapter returns exact original JSON UTF-8 unchanged and unparsed, preserving original editable definitions and coordinate/provenance semantics. SELECTED_RESOURCE_SUCCESSOR: Selected-current-Resource manifests additionally return EXACT original scientific_image_inspector.selected_resource_annotations.v1 JSON text: scope selected_current_raster_not_whole_document, encoding inert_original_Tcl_record_not_executable, separate_annotation_layers_rendered=false, selected_item_tcl_utf8 and lineage_tcl_utf8. No reparsing/serializer replacement, other-layer capture or whole-Document annotation claim.",
+      "owner_symbol": "::GX::SII::apiCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+        "line": 102,
+        "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867"
+      },
+      "body_sha256": "2492b86bf4ab66d4d8b30e53e501ba207cdf1abc08bfc210df01d7b6cda642b9",
+      "raw_signature": "operation args",
+      "raw_result_contract": "Exact original scientific_image_inspector.annotations.v1 JSON for legacy manifests OR scientific_image_inspector.native_annotations.v1 JSON for native v2. Native JSON declares inert_original_Tcl_record_not_executable, native_frame, projection_sha256, objects_tcl_utf8 and projection_tcl_utf8. SELECTED_RESOURCE_SUCCESSOR: Selected-current-Resource manifests additionally return EXACT original scientific_image_inspector.selected_resource_annotations.v1 JSON text: scope selected_current_raster_not_whole_document, encoding inert_original_Tcl_record_not_executable, separate_annotation_layers_rendered=false, selected_item_tcl_utf8 and lineage_tcl_utf8. No reparsing/serializer replacement, other-layer capture or whole-Document annotation claim.",
+      "raw_effects": "Original manifestGet then schema-specific original serializer; no caller annotation authority, execution, mutation, publication or current-pixel claim.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "annotations_json",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "current canonical Dataset ID (registered local or remote)",
+            "required": true
+          }
+        ],
+        "result_contract": "Exact retained original annotation JSON UTF-8 Explicit retained v1/native-v2 union where relevant; native packed records remain inert opaque original base64 text. Selected-Resource v2 is distinguished by source_profile; packed provenance inert; exact original selected annotation JSON and selected count semantics.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 67,
+            "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867",
+            "owner_symbol": "::GX::SII::manifestGet",
+            "arguments": "datasetId",
+            "body_sha256": "a92ad65361774a9e6e18d28cec567ae3997334539dad832d57c52e8d71dffb6a",
+            "function_sha256": "19b86f6dad0ede8161525c05fd0c6dc41a7c50081617e9fabc96f5e185df651a"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/annotations_json.tcl",
+            "line": 24,
+            "sha256": "1e70397f146e0cf4b29acce5b7a8a0a71bb6ff473352e97e6e80ecada000baea",
+            "owner_symbol": "::GX::SII::annotationsJson",
+            "arguments": "annotations",
+            "body_sha256": "f3a3e4519b2714a523abdb7958f99569f5578065be4a334322b56669e7adba36",
+            "function_sha256": "087e81f0236919ab8084dc31f4724caf131536a0938a90316bda759bc8003082"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/annotations_json.tcl",
+            "line": 6,
+            "sha256": "1e70397f146e0cf4b29acce5b7a8a0a71bb6ff473352e97e6e80ecada000baea",
+            "owner_symbol": "::GX::SII::jsonQuote",
+            "arguments": "text",
+            "body_sha256": "d6ec5619cb6b2d32e70e0f6e55de7fda46c98d32c0feca81148fcbaf2d068b9b",
+            "function_sha256": "20f81353db91d86aebf3bad3c7665765c9e0ba0dab03f9e1e664a8c17c1c67b7"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Exact original annotationsJson UTF8 string, unchanged and unparsed; retained editable definitions/coordinate policy, with no claim of current pixel verification. Current-output availability is consulted through manifest_get/summary. Native reader successor: Exact native_annotations.v1 JSON text remains unparsed; Tcl-looking text is inert. Selected-current-Resource manifests additionally return EXACT original scientific_image_inspector.selected_resource_annotations.v1 JSON text: scope selected_current_raster_not_whole_document, encoding inert_original_Tcl_record_not_executable, separate_annotation_layers_rendered=false, selected_item_tcl_utf8 and lineage_tcl_utf8. No reparsing/serializer replacement, other-layer capture or whole-Document annotation claim.",
+      "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "HISTORICAL_PRE_UNION_QUALIFICATION (original receipts/pins retained, not refreshed): Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed. CURRENT_NATIVE_UNION_AUTHOR_CHECKS: baseline19 and candidate62 focused pure original Tcl metadata/shared Host conversion assertions only. No initialized Host/Session, public Python/Octave client, producing Job, publication, GUI, remote or independent acceptance. Final current source/line/body/binding citation projection remains pending MAIN coherent cut; existing citation objects retain preimage values rather than being blindly rehashed. SELECTED_RESOURCE_CURRENT_AUTHOR_CHECKS:27 baseline controls record original native_canvas/object_count KeyErrors;99 candidate assertions cover only selected pure retained metadata conversion plus minimal v1/native preservation. No62 healthy campaign replay. Original Tcl validators/shared Host conversions and exact original summary computation after canonical-read first line only; no initialized Host/Session, fabricated Job/owner state, actual client/publication/GUI/engine or independent acceptance. Previous source/runtime receipts remain explicitly prior pins, not current rehash.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "apiCall",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The CURRENT original dispatcher has six reader/query arms and nine separately managed processing arms. This typed apiCall still admits ONLY six original literal reader/query names and their closed arguments. It never forwards managed/native methods. Separate nine explicit managed typed routes retain their own contracts. Raw capabilities ignores surplus arguments; typed projection rejects them. SELECTED_RESOURCE_SUCCESSOR: The same six-leaf typed dispatcher now carries explicit v1/native-Document-v2/selected-Resource-v2 reader results. Original private selected/native publication predicates remain outside public dispatch; no new arm, callback or authority.",
+      "owner_symbol": "::GX::SII::apiCall",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+        "line": 102,
+        "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867"
+      },
+      "body_sha256": "2492b86bf4ab66d4d8b30e53e501ba207cdf1abc08bfc210df01d7b6cda642b9",
+      "raw_signature": "operation args",
+      "raw_result_contract": "Result of the selected raw dispatcher arm, including original managed arms outside this six-leaf typed apiCall projection. For the six admitted leaves: exact selected owner result, now including v1/native-v2 retained metadata union. Unknown operation raises; Dataset leaf arity1; catalog optional query; raw capabilities ignores surplus args. SELECTED_RESOURCE_SUCCESSOR: The same six-leaf typed dispatcher now carries explicit v1/native-Document-v2/selected-Resource-v2 reader results. Original private selected/native publication predicates remain outside public dispatch; no new arm, callback or authority.",
+      "raw_effects": "Exactly selected original owner arm. The narrower typed apiCall has no arbitrary Tcl method/namespace, native publication, processing or GUI fallback.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "apiCall",
+        "arguments": [
+          {
+            "name": "operation",
+            "kind": "one original literal leaf",
+            "required": true
+          },
+          {
+            "name": "argument",
+            "kind": "leaf Dataset ID or catalog query",
+            "required": false
+          }
+        ],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority Explicit retained v1/native-v2 union where relevant; native packed records remain inert opaque original base64 text. Selected-Resource v2 is distinguished by source_profile; packed provenance inert; exact original selected annotation JSON and selected count semantics.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 67,
+            "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867",
+            "owner_symbol": "::GX::SII::manifestGet",
+            "arguments": "datasetId",
+            "body_sha256": "a92ad65361774a9e6e18d28cec567ae3997334539dad832d57c52e8d71dffb6a",
+            "function_sha256": "19b86f6dad0ede8161525c05fd0c6dc41a7c50081617e9fabc96f5e185df651a"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 88,
+            "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867",
+            "owner_symbol": "::GX::SII::manifestSummary",
+            "arguments": "datasetId",
+            "body_sha256": "c44f5249fc119e0d4578b6d5c1345359e85605ddfb1218f954f2ab83d051a9e4",
+            "function_sha256": "7609ef839630fd224072e180c9d58715dab8010f5e90e59fc1b2d40ed3b3e711"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 213,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::inspect",
+            "arguments": "datasetId",
+            "body_sha256": "ef04a0c94cb8c04d9da81992dbb10166aba4538b4161444d041fcb57d98c19de",
+            "function_sha256": "913365b5dcacf3b119aa9f1a49efa1b0a0039f08af607e15b04b7cfa1650e1c1"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/engine.tcl",
+            "line": 27,
+            "sha256": "0c04ed4dbf94f8077f71c6c8911827fe8e3e2712b3ed0bc06d8d3ad72e119c29",
+            "owner_symbol": "::GX::SII::capabilities",
+            "arguments": "",
+            "body_sha256": "b750e2d4294bce3ecc823bbf82102c5a0e03b7e6bde142b6aa1db560b420bedd",
+            "function_sha256": "9dc1fdf6bfd7284216c381d8fb23516f8d3cb320266f96276616707c4998525b"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/catalog.tcl",
+            "line": 95,
+            "sha256": "35c43167c92716da6d0103df06f6302093a3799f844f54d7db04ca1bde621876",
+            "owner_symbol": "::GX::SII::catalogList",
+            "arguments": "{query \"\"}",
+            "body_sha256": "b6511ae21152303dafb74745ecd16e5ba1ce2e537a6d9e66613d1d288267d28c",
+            "function_sha256": "e885e639617666bcfdebbf18d42730b4606611189f8ce1a78c8c52de3553aa72"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Exactly the selected guarded leaf result. Only original six arms; no arbitrary Tcl method, namespace, runner, code, publication, processing or GUI fallback. Typed projection enforces documented normal leaf arity, including no surplus capabilities arguments; this narrower closure is explicit rather than full raw variadic equivalence. Native reader successor: Only existing six-leaf typed dispatcher; v2 metadata results do not admit raw managed arms. The same six-leaf typed dispatcher now carries explicit v1/native-Document-v2/selected-Resource-v2 reader results. Original private selected/native publication predicates remain outside public dispatch; no new arm, callback or authority.",
+      "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "HISTORICAL_PRE_UNION_QUALIFICATION (original receipts/pins retained, not refreshed): Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed. CURRENT_NATIVE_UNION_AUTHOR_CHECKS: baseline19 and candidate62 focused pure original Tcl metadata/shared Host conversion assertions only. No initialized Host/Session, public Python/Octave client, producing Job, publication, GUI, remote or independent acceptance. Final current source/line/body/binding citation projection remains pending MAIN coherent cut; existing citation objects retain preimage values rather than being blindly rehashed. SELECTED_RESOURCE_CURRENT_AUTHOR_CHECKS:27 baseline controls record original native_canvas/object_count KeyErrors;99 candidate assertions cover only selected pure retained metadata conversion plus minimal v1/native preservation. No62 healthy campaign replay. Original Tcl validators/shared Host conversions and exact original summary computation after canonical-read first line only; no initialized Host/Session, fabricated Job/owner state, actual client/publication/GUI/engine or independent acceptance. Previous source/runtime receipts remain explicitly prior pins, not current rehash.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "apiInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The existing fixed apiInfo operation now returns all seven original inert fields: api_id, manifest_schema, manifest_schemas, native_source_profile, manifest_source_profiles, operations, gui_required. Original text/list order/boolean kinds and all previously retained values remain intact. This is original owner discovery metadata, not proof of actual native tool availability or Source/GUI/processing/Job/Publication permission. Original provider activation/errors remain unchanged; no new public dispatcher leaf or process/native callback is introduced.",
+      "owner_symbol": "::GX::SII::apiInfo",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+        "line": 253,
+        "sha256": "abae97475a82f3e56eb6b43150d5142dd71a90e5889269778b05760aa1bee46a",
+        "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d"
+      },
+      "body_sha256": "804ab7eb9dd49ed7c93d42dcc6b625fe2774c2cd8a63fb5af3ac0d1ccbab47a7",
+      "raw_signature": "",
+      "raw_result_contract": "Complete original seven-field dictionary: three scalar text fields api_id/manifest_schema/native_source_profile, three ordered text arrays manifest_schemas/manifest_source_profiles/operations, and gui_required logical false. No fabricated api_version.",
+      "raw_effects": "Pure original metadata dictionary; no processing, publication or current tool availability proof.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "apiInfo",
+        "arguments": [],
+        "result_contract": "Complete original seven-field dictionary: three scalar text fields api_id/manifest_schema/native_source_profile, three ordered text arrays manifest_schemas/manifest_source_profiles/operations, and gui_required logical false. No fabricated api_version.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 645,
+          "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 253,
+            "sha256": "abae97475a82f3e56eb6b43150d5142dd71a90e5889269778b05760aa1bee46a",
+            "source_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "a20325b4fd1a7ec25e2999016b252e0d7f9e04a72f1831f0d68d51717562eecb",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_THREE_GETTER_FIX_POSTIMAGE"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "Exact current zeroargument original inert metadata shape/values only; no other raw-host/process/GUI/source authority.",
+      "typed_projection": "Complete current original seven-field inert apiInfo metadata; previous deliberate four-field narrowing is historical in the external scoped author preimage.",
+      "authority_and_lifetime": "Original metadata only, fixed current module registration; no Dataset/process/GUI dependency.",
+      "limits": {
+        "all_public_results": "apiInfo returns the fixed original seven-field metadata using original owner and existing typed text/list codec; no new result limit is imposed. Other reader result caps remain their existing contracts.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "Previous local/remote/reader/union receipts remain exact historical epochs, not current apiInfo proof. New focused actual Python/Octave full metadata/error/arity controls are external author evidence only; no scientific/GUI/Job/remote/runtime-availability or independent qualification.",
+      "independent_approval": false,
+      "function_sha256": "9f45b9387d9e9e1a05dff228756cffeff285e9041f2d6fe1d6d14a9b2f97b1b0"
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "manifest_get",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original manifestGet/manifestValidate owns retained v1 OR native v2 schema/producer/source/annotation/output validation. Typed reader preserves complete original Tcl UTF-8 plus explicit declared dictionaries/lists. Native v2 source_profile is native_canvas_document_v1; packed provenance stays opaque base64 text, native counts are integers, and editable native annotation records are retained. No guessed nested Tcl normalization/evaluation, parent freshness, new publication or GUI authority. SELECTED_RESOURCE_SUCCESSOR: Finite v2 union discriminates source_profile. selected_current_resource_v1 uses selected_resource (encoding/capture_request_base64/publication_source_base64/result_summary_base64 text; declared output_receipt/producing_job dictionaries) and selected_counts images/resources/canonical_sources integers. No native_canvas/native_counts coexist. Packed selected current Resource/ancestral lineage/precision/actual producer metadata remains inert opaque original text, not a canonical pixel surrogate or replay recipe. Native/v1 unchanged.",
+      "owner_symbol": "::GX::SII::manifestGet",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+        "line": 67,
+        "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867"
+      },
+      "body_sha256": "a92ad65361774a9e6e18d28cec567ae3997334539dad832d57c52e8d71dffb6a",
+      "raw_signature": "datasetId",
+      "raw_result_contract": "Validated retained v1 manifest OR scientific_image_inspector.manifest.v2/native_canvas_document_v1. Native adds native_canvas encoding/capture_request_base64/result_summary_base64/output_receipt/producing_job, native_counts images/annotations/objects/resources/canonical_sources and packed native annotation records; complete original capture remains opaque retained data. Legacy ordered recipe/panels/annotations semantics remain. SELECTED_RESOURCE_SUCCESSOR: Finite v2 union discriminates source_profile. selected_current_resource_v1 uses selected_resource (encoding/capture_request_base64/publication_source_base64/result_summary_base64 text; declared output_receipt/producing_job dictionaries) and selected_counts images/resources/canonical_sources integers. No native_canvas/native_counts coexist. Packed selected current Resource/ancestral lineage/precision/actual producer metadata remains inert opaque original text, not a canonical pixel surrogate or replay recipe. Native/v1 unchanged.",
+      "raw_effects": "Original canonical metadata/manifest/output identity read and checks; native validator checks captured provenance/output associations using original fixed owners. No raster decode, Job execution, private publish, callback or new scientific algorithm.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "manifest_get",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "current canonical Dataset ID (registered local or remote)",
+            "required": true
+          }
+        ],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority Explicit retained v1/native-v2 union where relevant; native packed records remain inert opaque original base64 text. Selected-Resource v2 is distinguished by source_profile; packed provenance inert; exact original selected annotation JSON and selected count semantics.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 48,
+            "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867",
+            "owner_symbol": "::GX::SII::manifestValidate",
+            "arguments": "manifest",
+            "body_sha256": "4508e245bc9042b5bd2bd6849d5385c36a05df405b3fa6f8f130f65e95f9087c",
+            "function_sha256": "5303b985da48db0ef614833a461c471b1f9c839a8a0bd43039f03a553368320f"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/annotations_json.tcl",
+            "line": 24,
+            "sha256": "1e70397f146e0cf4b29acce5b7a8a0a71bb6ff473352e97e6e80ecada000baea",
+            "owner_symbol": "::GX::SII::annotationsJson",
+            "arguments": "annotations",
+            "body_sha256": "f3a3e4519b2714a523abdb7958f99569f5578065be4a334322b56669e7adba36",
+            "function_sha256": "087e81f0236919ab8084dc31f4724caf131536a0938a90316bda759bc8003082"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Envelope: manifest_tcl_utf8 exact original owner UTF8; manifest preserves all original keys, explicit nested dictionaries/lists and original scientific numeric/JSON lexemes as text; unknown extra fields remain original inert text; output_validation distinguishes verified local payload SHA/current canonical remote identity/missing retained-only output. Source receipt uses Dataset ID/opaque stamped revision, no filesystem path. Native reader successor: native_canvas/output_receipt/producing_job are declared dictionaries; encoded records/encoding/source profile remain original text; native_counts five fields are integers; native annotations are object/encoding/definition_base64 dictionaries. Other scientific/receipt numeric lexemes remain original text. Finite v2 union discriminates source_profile. selected_current_resource_v1 uses selected_resource (encoding/capture_request_base64/publication_source_base64/result_summary_base64 text; declared output_receipt/producing_job dictionaries) and selected_counts images/resources/canonical_sources integers. No native_canvas/native_counts coexist. Packed selected current Resource/ancestral lineage/precision/actual producer metadata remains inert opaque original text, not a canonical pixel surrogate or replay recipe. Native/v1 unchanged.",
+      "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "HISTORICAL_PRE_UNION_QUALIFICATION (original receipts/pins retained, not refreshed): Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed. CURRENT_NATIVE_UNION_AUTHOR_CHECKS: baseline19 and candidate62 focused pure original Tcl metadata/shared Host conversion assertions only. No initialized Host/Session, public Python/Octave client, producing Job, publication, GUI, remote or independent acceptance. Final current source/line/body/binding citation projection remains pending MAIN coherent cut; existing citation objects retain preimage values rather than being blindly rehashed. SELECTED_RESOURCE_CURRENT_AUTHOR_CHECKS:27 baseline controls record original native_canvas/object_count KeyErrors;99 candidate assertions cover only selected pure retained metadata conversion plus minimal v1/native preservation. No62 healthy campaign replay. Original Tcl validators/shared Host conversions and exact original summary computation after canonical-read first line only; no initialized Host/Session, fabricated Job/owner state, actual client/publication/GUI/engine or independent acceptance. Previous source/runtime receipts remain explicitly prior pins, not current rehash.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.scientific_image_inspector",
+      "operation": "manifest_summary",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original manifestSummary chooses by validated schema. Legacy counts remain original operation/panel/annotation list lengths. Native v2 returns operation_count0, panel_count from native_counts.images (painted images), annotation_count from native_counts.annotations (painted annotations), object_count from native_counts.objects (all objects), plus source_profile. Adapter types those actual returned counts as integers and retains original sources/output/workspace and output_validation. It does not infer summary from a new parser. SELECTED_RESOURCE_SUCCESSOR: For selected_current_resource_v1, original operation_count/panel_count/annotation_count are0; image_count/resource_count are1; canonical_source_count is original count. All six returned counts typed integers. Original annotation_count_scope/input_pixel_stage/scientific_precision_preserved text preserved (0 or not_asserted precision label, not bool/float conversion). No selected object_count or source_scope key is invented; original native/v1 meanings remain.",
+      "owner_symbol": "::GX::SII::manifestSummary",
+      "source": {
+        "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+        "line": 88,
+        "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867"
+      },
+      "body_sha256": "c44f5249fc119e0d4578b6d5c1345359e85605ddfb1218f954f2ab83d051a9e4",
+      "raw_signature": "datasetId",
+      "raw_result_contract": "Original dataset_id/schema/sources/operation_count/panel_count/annotation_count/output/workspace_id. Native v2 additionally returns source_profile and object_count; native panel_count means painted images, annotation_count means painted annotations, object_count means all captured objects. It does not return Resource/canonical counts as extra summary fields. SELECTED_RESOURCE_SUCCESSOR: For selected_current_resource_v1, original operation_count/panel_count/annotation_count are0; image_count/resource_count are1; canonical_source_count is original count. All six returned counts typed integers. Original annotation_count_scope/input_pixel_stage/scientific_precision_preserved text preserved (0 or not_asserted precision label, not bool/float conversion). No selected object_count or source_scope key is invented; original native/v1 meanings remain.",
+      "raw_effects": "Calls exact original manifestGet and source-specific original summary; no render, source-current-parent claim or new summary science.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_IMAGE_INSPECTOR_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.scientific_image_inspector",
+        "operation": "manifest_summary",
+        "arguments": [
+          {
+            "name": "dataset_id",
+            "kind": "current canonical Dataset ID (registered local or remote)",
+            "required": true
+          }
+        ],
+        "result_contract": "Bounded original owner data; retained provenance/current output validation distinguished; no caller path/program/view authority Explicit retained v1/native-v2 union where relevant; native packed records remain inert opaque original base64 text. Selected-Resource v2 is distinguished by source_profile; packed provenance inert; exact original selected annotation JSON and selected count semantics.",
+        "binding_source": {
+          "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+          "line": 17,
+          "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+          "match": "_LEAVES ="
+        },
+        "evidence": [
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 54,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _stamp("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 58,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "    remote = str(record.get('storage_provider'"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 109,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _manifest("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 139,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def _read("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/api/script_bridge_binding.py",
+            "line": 193,
+            "sha256": "1ffc0faa3d95ce7f05c64f4b5a7d569bd42d5df0f4d1f6ce3983c7dac95188f2",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/manifest.tcl",
+            "line": 67,
+            "sha256": "bde0be18ee855ba7a55910356f1005bfb61f8b27d838bb2f5a191e65f6b28867",
+            "owner_symbol": "::GX::SII::manifestGet",
+            "arguments": "datasetId",
+            "body_sha256": "a92ad65361774a9e6e18d28cec567ae3997334539dad832d57c52e8d71dffb6a",
+            "function_sha256": "19b86f6dad0ede8161525c05fd0c6dc41a7c50081617e9fabc96f5e185df651a"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 129,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDataset",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "6613cb80ad6a18c096ab90e22ac074f1c5999fda98b7f0ec78612ef088b263d3",
+            "function_sha256": "53e3907d8cd2b5e866583b8cadfaa5396ce22b45a9679116bcd30d8c0d6a66e9"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 174,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetLocation",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "f96ea899acfa31f114c76d7135a323cf1d97f33f02fa628ad947605156a33815",
+            "function_sha256": "6789ce60dcd0c102303e3aa82a81f8c476c3f5e8a12bc929dde3f15e02b99c2e"
+          },
+          {
+            "path": "core/tcl/session_inspection_api_v1.tcl",
+            "line": 197,
+            "sha256": "887a63beecc9fe0eb5b26d4c7844f877b3d73725e9bde9b121c1c4784bf8d495",
+            "owner_symbol": "::GX::sessionInspectionDatasetPayload",
+            "arguments": "datasetId {session \"\"}",
+            "body_sha256": "044307393f9064abff0ec3850edf5ee0a8a5c1b9422e5e30c401b352b287440d",
+            "function_sha256": "ef26ee02f08e9947a1ef971d7c2b64882c50f62bff4783b9c685d5726df6833a"
+          },
+          {
+            "path": "core/tcl/dataset_authority_v1.tcl",
+            "line": 192,
+            "sha256": "8709f224fb7e40de09a172774e6875d78b0b03593e7efcb2faef4cfd3047ec1b",
+            "owner_symbol": "::GX::datasetRevisionToken",
+            "arguments": "datasetId {session {}}",
+            "body_sha256": "0e31f73f9bd31df8cc57907c690d3c284022d7c7b403665d6b475f52cbd97cb9",
+            "function_sha256": "ed58bb342ca4529dee8401430f7d33e2c396bff0e3426fa925799ca58c862449"
+          },
+          {
+            "path": "core/tcl/dataset_metadata_api_v1.tcl",
+            "line": 171,
+            "sha256": "1961c85d7f9fd1b5a80401879e22a378736033da33cca269a8b29d57c60c62fc",
+            "owner_symbol": "::GX::_datasetMetadataReadRecord",
+            "arguments": "session datasetId record",
+            "body_sha256": "a41c2c83f9f2fe46317293a83155a4cb5d45f070a587c54c8388d77dc1480acf",
+            "function_sha256": "17c84366ef2e662d1ce6c1b7750a080ea65c106c2b2c640fb24fee2ccdb35196"
+          },
+          {
+            "path": "core/tcl/canonical_dataset_remote.tcl",
+            "line": 37,
+            "sha256": "47d2cf5878ebdb7c2a26717fae2361be16cf8b2c5237dc3e57f9ce88268de8cc",
+            "owner_symbol": "::GX::_datasetRemoteVerifyRecord",
+            "arguments": "id record",
+            "body_sha256": "d406177b87e1748df01bfa043612b1522c30847f54c50533dc338c5ae3e8b43a",
+            "function_sha256": "4160db210c1d84f3a6da2324be495654a5fdc7706e094ca1d64bb5a0485694da"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 47,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::scientificExecutionRemoteCall",
+            "arguments": "node session operation args",
+            "body_sha256": "e0b1b1a16cec83a3f1d9ab94202e5233f6a4c02fec6271d15be8c6b2f6e9276e",
+            "function_sha256": "86c176d4b0fb611ce4b267df77cee029b3bea7ccc136b8b0a56331fbd853a581"
+          },
+          {
+            "path": "core/tcl/scientific_execution_remote.tcl",
+            "line": 35,
+            "sha256": "976cec20996ac42b4c46d36988fe59b7f9b85d39e7295d71f0ec1599a0beb399",
+            "owner_symbol": "::GX::_scientificExecutionRemoteRequest",
+            "arguments": "node session operation args",
+            "body_sha256": "695541c9bc71485b3a51a261871c3c79c3fdc8fe52e381e6e45b4ae206ad38d8",
+            "function_sha256": "9c677fca82e8c3ea0896b9351019d409af33394d9a391bc6007a08d38318f7b0"
+          },
+          {
+            "path": "plugins/modules/viewer.scientific_image_inspector/runtime/local_sources.tcl",
+            "line": 9,
+            "sha256": "6083ee47769ba8f2067e061517380fcaa1a0109afd6ba716372ef6cc4d45bcc7",
+            "match": "rename ::GX::SII::sourceInfo ::GX::SII::canonicalSourceInfo"
+          }
+        ]
+      },
+      "raw_contract_equivalence": "EXACT_ORIGINAL_OWNER_CALL_WITH_EXPLICIT_ARGUMENT_RESULT_SCOPE; no full raw-host authority equivalence",
+      "typed_projection": "Original summary with typed integer counts, text schema/Dataset/Workspace IDs, source SHA map and output dictionary; add explicit output_validation state. No current-parent claim. Native reader successor: Native object_count integer added only for native v2. Native painted image/annotation/all-object semantics differ explicitly from legacy list counts. For selected_current_resource_v1, original operation_count/panel_count/annotation_count are0; image_count/resource_count are1; canonical_source_count is original count. All six returned counts typed integers. Original annotation_count_scope/input_pixel_stage/scientific_precision_preserved text preserved (0 or not_asserted precision label, not bool/float conversion). No selected object_count or source_scope key is invented; original native/v1 meanings remain.",
+      "authority_and_lifetime": "Current canonical Dataset/Session/revision/public metadata and original output verification state are captured/rechecked around exact leaf calls. No caller path/program/argv/callback/Resource/worker/producer/node/credential authority. Parent source hashes/facts are retained provenance, not current-parent promises. Local missing output is explicitly retained-only; local integrity/path/symlink/registry failures refuse. Three remote retained readers preserve original best-effort verifier: authenticated_remote_metadata concerns registered revision/metadata only, local_payload_verified=false; unavailable verification remains retained_remote_metadata_unverified without an auth/byte claim. Exact direct annotation JSON carries retained definitions; explicit validation state is obtained from manifest/summary. inspect retains original regular-local-file source contract and adds no remote raster reader.",
+      "limits": {
+        "all_public_results": "1MiB complete JSON UTF-8; fail, no truncation. Existing apiInfo branch unchanged.",
+        "catalog_query": "Optional text <=4096 UTF-8 bytes, no NUL.",
+        "dataset_selector": "One original canonical Dataset ID <=256 UTF-8 bytes, no NUL; no path/local GUI token or authority dictionary.",
+        "manifest": "512KiB original Tcl UTF-8 AFTER canonical metadata read and original owner validation; not a pre-read bound.",
+        "inspect": "64MiB local encoded source before full local hash/identify. Original ImageMagick limits unchanged.",
+        "original_tool_runner": "1048576 Tcl characters per subprocess output, distinct from outer UTF-8 bytes. Original per-query timeouts and cancel/TERM/KILL owners unchanged; no whole-operation deadline."
+      },
+      "runtime_qualification": "HISTORICAL_PRE_UNION_QUALIFICATION (original receipts/pins retained, not refreshed): Author evidence only. Local original-owner science/metadata comparisons at the earlier candidate are retained with exact source hashes; the sole subsequent binding function change preserves the local branch bytes and all other functions AST. Targeted current-source both-client metadata/dispatch regression passed. Earlier local-only remote-shaped refusals are SUPERSEDED_UNACCEPTED candidate behavior. Actual authenticated remote execution OPEN/NOT_RUN; no remote RPC/helper/credential test or independent/installed acceptance is claimed. CURRENT_NATIVE_UNION_AUTHOR_CHECKS: baseline19 and candidate62 focused pure original Tcl metadata/shared Host conversion assertions only. No initialized Host/Session, public Python/Octave client, producing Job, publication, GUI, remote or independent acceptance. Final current source/line/body/binding citation projection remains pending MAIN coherent cut; existing citation objects retain preimage values rather than being blindly rehashed. SELECTED_RESOURCE_CURRENT_AUTHOR_CHECKS:27 baseline controls record original native_canvas/object_count KeyErrors;99 candidate assertions cover only selected pure retained metadata conversion plus minimal v1/native preservation. No62 healthy campaign replay. Original Tcl validators/shared Host conversions and exact original summary computation after canonical-read first line only; no initialized Host/Session, fabricated Job/owner state, actual client/publication/GUI/engine or independent acceptance. Previous source/runtime receipts remain explicitly prior pins, not current rehash.",
+      "independent_approval": false
+    }
+  ],
+  "native_reader_union_successor": {
+    "status": "SOURCE_PROPOSAL_WITH_FOCUSED_PURE_METADATA_EVIDENCE_NOT_INDEPENDENT_ACCEPTANCE",
+    "base_commit": "58d0e532fc874c6b65f6b45d2194c5a681cddf9e",
+    "manifest_owner_sha256": "00d4913aec26fcff833455999e20221b04a1bb39760f2ed62265aa7b06a07ae3",
+    "managed_owner_sha256": "26b0f6598cc723f51079cb9c89a12329f186b84d77353bc9df10d9a8e071ce42",
+    "binding_postimage_sha256": "9ea8acafdab506730a8fbea21ebb8faaa2d5c5106c860ffef27dd5d385dc3445",
+    "current_reference_projection": "Pending single final coherent MAIN cut; existing per-row source/body/binding citations not represented as refreshed by this proposal. Historical runtime pins remain historical.",
+    "limits": "Existing512KiB manifest UTF-8 after original metadata read and1MiB complete result unchanged; no guaranteed arbitrary4000-object/large manifest read or preallocation bound.",
+    "proof": {
+      "baseline": {
+        "path": "safe/sii_manifest_v2_union01/baseline01/RESULT.json",
+        "sha256": "a1bffee13724dbba07c292875d8e1e8b4ed77d9fe10fb1e84f3181c57ae0588f"
+      },
+      "candidate": {
+        "path": "safe/sii_manifest_v2_union01/repaired01/RESULT.json",
+        "sha256": "a5bb036e061b7ef9ae648ab8c958fdaae57513f21a3462a71a28cfbd212b732c"
+      }
+    },
+    "no_new_authority": "No native processing_publish exposure, callback, public union for Resource-source input, GUI grant, raw dispatcher authority or full raw-host equivalence."
+  },
+  "selected_resource_reader_union_successor": {
+    "status": "SOURCE_CANDIDATE_AUTHOR_METADATA_EVIDENCE_ONLY",
+    "base_commit": "b88db2f5686d5890f510ae4b8dbf391a42441df5",
+    "schema": "scientific_image_inspector.manifest.v2",
+    "source_profile": "selected_current_resource_v1",
+    "manifest_owner_sha256": "abae97475a82f3e56eb6b43150d5142dd71a90e5889269778b05760aa1bee46a",
+    "managed_owner_sha256": "f1a37c920585701bcba3097b93191148439ad14ff7f8f0c3b926ca7088ecccd5",
+    "binding_postimage_sha256": "c3a95365e5884a9c6d35b08874c36f6a79c4ba13c32c04118e798ec5b5f313e6",
+    "previous_native_successor": "native_reader_union_successor retained as prior58d0/9ea8 evidence, not silently current-projected",
+    "source_refs": "Existing per-row original source/line/body/binding citations remain pending MAIN final coherent-cut projection; no historical receipt rehash/global source-ref refresh.",
+    "proof": {
+      "baseline": {
+        "path": "safe/sii_selected_resource_union01/baseline01/RESULT.json",
+        "sha256": "2cd6655efd228428720beaab6aad797e546013eea5ef47c691731d257094deee"
+      },
+      "candidate": {
+        "path": "safe/sii_selected_resource_union01/repaired01/RESULT.json",
+        "sha256": "fae3353c46a447a7095bc97ff60d97ffdbad011b4c09bcc5ef519d71fafcd2bf"
+      }
+    },
+    "limits": "Existing512KiB retained manifest after original read/1MiB full result unchanged; no capacity or scientific guarantee.",
+    "authority": "Only original private selected Resource publication/current-predicate and original producing Job/Document/Resource/Dataset guards. No new public callback/endpoint/native publish or full raw-host equivalence."
+  }
+}

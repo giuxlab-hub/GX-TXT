@@ -1,0 +1,35 @@
+schema gxtxt.viewer_design.v1
+title {Cable Viewer}
+module_id viewer.cable
+provider_id cable
+version 1.0.0
+geometry 1040x690
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    create {arguments {window action} effect presentation}
+    open {arguments {window action} effect presentation}
+    edit {arguments {window action} effect presentation}
+    preview {arguments {window action} effect presentation}
+    connector_import {arguments {window action} effect presentation}
+}
+components {
+    {id create type action parent toolbar properties {label {New cable…} action create} layout {row 0 column 0 sticky w weight 0}}
+    {id open type action parent toolbar properties {label {Open…} action open} layout {row 0 column 1 sticky w weight 0}}
+    {id edit type action parent toolbar properties {label {Edit cable…} action edit} layout {row 0 column 2 sticky w weight 0}}
+    {id preview type action parent toolbar properties {label {3D Preview} action preview} layout {row 0 column 3 sticky w weight 0}}
+    {id cable_title type label parent toolbar properties {text {Cable definitions}} layout {row 0 column 4 sticky ew weight 1}}
+    {id contents type tabs parent canvas properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id overview type tab parent contents properties {title Cable} layout {}}
+    {id properties type table parent overview properties {columns {Property Value} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id terminals type tab parent contents properties {title {Connection Points}} layout {}}
+    {id points type table parent terminals properties {columns {Point End Conductor Contact Function} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id cables_tab type tab parent contents properties {title Catalog} layout {}}
+    {id cables type table parent cables_tab properties {columns {Family Cable Construction Conductors {Outside (mm)} Source} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id connectors_tab type tab parent contents properties {title Connectors} layout {}}
+    {id connectors type table parent connectors_tab properties {columns {Connector Family Contacts {Pitch (mm)} Source} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id import_connector type action parent connectors_tab properties {label {Import connector…} action connector_import} layout {row 1 column 0 sticky w weight 0}}
+    {id materials_tab type tab parent contents properties {title Materials} layout {}}
+    {id materials type table parent materials_tab properties {columns {Material Function Color {Resistivity (Ω·m)} {Relative permittivity} {Relative permeability} Provenance} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id footer_text type label parent footer properties {} layout {row 0 column 0 sticky ew weight 1}}
+}

@@ -1,3 +1,4 @@
+# Script Bridge operation policy: scientific_spectrum_session_api_v1.script_bridge_policy.json (exact inert metadata getter; no algorithm or method-execution grant).
 # GX-TXT CORE experimental spectrum import into a normal Session Dataset.
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SpectrumSessionAPIv1 { variable apiVersion 1 }

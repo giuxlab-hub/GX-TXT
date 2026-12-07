@@ -1,3 +1,4 @@
+# Script Bridge exact operation scope: interactive_document_cache_v1.script_bridge_policy.json (owner bodies and authority unchanged).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Derived process-local resources inside the existing Document owner. Neither
 # cached bytes nor metadata replace canonical payload SHA/revision authority.
@@ -63,25 +64,41 @@ proc ::GX::interactiveDocumentSourceIdentities {documents} {
     }
     return $result
 }
-proc ::GX::interactiveDocumentReadCached {document {historyPolicy stored}} {
-    if {[_nativeWorkspaceExists $document]} {return [interactiveDocumentRead $document $historyPolicy]}
+proc ::GX::interactiveDocumentReadCached {document {historyPolicy stored} {includePayload 1}} {
+    if {![string is boolean -strict $includePayload]} {error {Document includePayload flag must be Boolean}}
+    if {[_nativeWorkspaceExists $document]} {
+        set result [interactiveDocumentRead $document $historyPolicy]
+        return [expr {$includePayload?$result:[dict remove $result payload]}]
+    }
     if {$historyPolicy ni {stored current}} {error {Unknown Document History read policy}}
     if {$historyPolicy eq {current} && [llength [info commands _historyDocumentBarrier]]} {_historyDocumentBarrier $document}
-    if {![_interactiveDocumentCacheEnsure]} {return [interactiveDocumentRead $document $historyPolicy]}
+    if {![_interactiveDocumentCacheEnsure]} {
+        set result [interactiveDocumentRead $document $historyPolicy]
+        return [expr {$includePayload?$result:[dict remove $result payload]}]
+    }
     _interactiveDocumentCacheScope
     set session [_interactiveDocumentRequireSession];set registry [_interactiveDocumentRegistryRead $session]
     if {![interactiveDocumentIdValid $document] || ![dict exists $registry $document]} {error {Document owner is unavailable}}
     set item [dict get $registry $document]
     if {[_sessionWorkspaceKnownObsolete $item]} {error {Obsolete Workspace body cache reads are unsupported}}
     set path [_interactiveDocumentPayloadPath $session $item]
-    if {[catch {set captured [::GX::NativeDocument::snapshotCache read $path [string tolower [dict get $item sha256]]]} message options]} {
+    if {[catch {
+        if {$includePayload} {
+            # Preserve the old native argument count for existing libraries.
+            set captured [::GX::NativeDocument::snapshotCache read $path [string tolower [dict get $item sha256]]]
+        } else {
+            set captured [::GX::NativeDocument::snapshotCache read $path [string tolower [dict get $item sha256]] 0]
+        }
+    } message options]} {
         if {[dict exists $options -errorcode] && [dict get $options -errorcode] eq {GXTXT DOCUMENT CACHE SHA_MISMATCH}} {return -options $options $message}
         # An optional cache bound / platform limitation must not impose a new
         # payload-size or filesystem restriction on the established public API.
         incr ::GX::DocumentSnapshotCache::fallbacks
         set ::GX::DocumentSnapshotCache::lastFallback $message
-        return [interactiveDocumentRead $document stored]
+        set result [interactiveDocumentRead $document stored]
+        return [expr {$includePayload?$result:[dict remove $result payload]}]
     }
+    if {!$includePayload} {return [_interactiveDocumentPublicMetadata $item]}
     set payload [encoding convertfrom utf-8 [dict get $captured bytes]]
     # Existing canonical text uses LF; preserve the public reader's translation.
     set payload [string map [list \r\n \n \r \n] $payload]

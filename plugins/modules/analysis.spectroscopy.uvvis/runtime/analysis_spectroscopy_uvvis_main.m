@@ -48,9 +48,13 @@ function G=create_graphs(session,family_id,cal_id,res_id,val_id,unknown_id,wavel
   meas=struct('id','standards','dataset_id',cal_id,'x_variable_id','concentration','y_variable_id','response','axis','left','kind','scatter','label','Measured standards','style',struct('marker','circle','marker_fill','full','marker_size','7'));
   fit=struct('id','fit','dataset_id',cal_id,'x_variable_id','concentration','y_variable_id','fitted_response','axis','left','kind','line','label','Public linear regression','style',struct('line_width','2'));
   series={meas,fit};
-  if(!isempty(val_id)),series{end+1}=struct('id','heldout','dataset_id',val_id,'x_variable_id','known_concentration','y_variable_id','response','axis','left','kind','scatter','label','Held-out validation','style',struct('marker','square','marker_fill','full','marker_size','8'));endif
+  calibration_title = 'UV/Vis calibration';
+  if (!isempty(val_id))
+    series{end+1}=struct('id','heldout','dataset_id',val_id,'x_variable_id','known_concentration','y_variable_id','response','axis','left','kind','scatter','label','Held-out validation','style',struct('marker','square','marker_fill','full','marker_size','8'));
+    calibration_title = 'UV/Vis calibration with held-out validation';
+  endif
   if(!isempty(unknown_id)),series{end+1}=struct('id','unknown','dataset_id',unknown_id,'x_variable_id','estimated_concentration','y_variable_id','response','axis','left','kind','scatter','label','Independent unknown','style',struct('marker','diamond','marker_fill','full','marker_size','8'));endif
-  panel=struct('id','main','title','UV/Vis calibration with held-out validation','axes',ax,'series',{series});spec=spec1('UV/Vis calibration with held-out validation',panel);
+  panel=struct('id','main','title',calibration_title,'axes',ax,'series',{series});spec=spec1(calibration_title,panel);
   r=gxtxt_plot_dataset_v2(session,spec,struct('action','create','kind','variant','source_variant','','render',true));r.key='calibration';G(end+1)=r;
 
   ylim=max(0.005,1.2*spread);ax=struct('x',struct('label','Concentration [wt%]','display_unit','%','scale','linear'),'y_left',struct('label','Residual absorbance [1]','display_unit','1','scale','linear','min',num2str(-ylim,17),'max',num2str(ylim,17)));

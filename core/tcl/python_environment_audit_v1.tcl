@@ -1,3 +1,4 @@
+# Script Bridge operation policy: python_environment_audit_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive host-only scopes on the existing Python Environment scanner.
 proc ::GX::_pythonAuditJsonObject {fields} {

@@ -243,10 +243,13 @@ proc ::GX::PythonScriptEditorUI::_delete {} {
     if {$ui(currentId) eq ""} return
     set answer [tk_messageBox -parent $ui(window) -icon warning -type yesno -default no -title "Delete script" -message "Delete '$ui(name)' ($ui(currentId))? The Script Registry source will be removed. Historical execution snapshots remain."]
     if {$answer ne "yes"} return
+    set deletedIdentity [::GX::scriptSourceTabsGroupKey $ui(tabs)]
     if {[catch {::GX::PythonScriptEditor::workspaceDelete $ui(currentId) $ui(currentSha)} failure]} {
         tk_messageBox -parent $ui(window) -icon error -title "Delete failed" -message $failure
         return
     }
+    ::GX::scriptSourceTabsDeleted $ui(tabs) $deletedIdentity
+    _new
     set ui(currentId) ""
     set ui(currentSha) ""
     set ui(revision) ""
@@ -255,7 +258,6 @@ proc ::GX::PythonScriptEditorUI::_delete {} {
     set ui(sessionToken) [::GX::scriptWorkspaceSessionToken]
     _acceptBaseline
     _refreshDocuments
-    _new
 }
 
 proc ::GX::PythonScriptEditorUI::_decodeUtf8Bytes {bytes} {
@@ -352,6 +354,13 @@ proc ::GX::PythonScriptEditorUI::_paste {} {variable ui; ::GX::uiTextEdit $ui(wi
 proc ::GX::PythonScriptEditorUI::_focusFind {} {
     variable ui
     if {![::GX::scriptSourceNotesFind $ui(tabs) focus]} {focus $ui(window).p.center.find.e}
+}
+proc ::GX::PythonScriptEditorUI::_focusSource {} {
+    variable ui
+    # Source Tabs replaces surfaces as tabs are closed or selected. Resolve
+    # the current admitted surface at keypress time instead of retaining one.
+    if {[info exists ui(text)] && [winfo exists $ui(text)]} {focus $ui(text)}
+    return -code break
 }
 proc ::GX::PythonScriptEditorUI::_find {{direction forward}} {
     variable ui
@@ -697,7 +706,7 @@ The bridge is not a sandbox.}
     bind $w <Shift-F3> {::GX::PythonScriptEditorUI::_find backward; break}
 
     ::GX::uiTextEditingAttach $w [list $ui(text) $w.p.center.props.ie $w.p.center.props.ne $w.p.center.desc.e $w.p.center.find.e $w.p.center.version.e $w.p.center.requiredApis.e $w.p.center.params.t]
-    bind $w.p.center.find.e <Escape> [list focus $ui(text)]
+    bind $w.p.center.find.e <Escape> ::GX::PythonScriptEditorUI::_focusSource
     ::GX::scriptWorkspaceLayoutInit $w
     _watchProperties
     # A rebuilt empty shell must not inherit the previous document baseline.

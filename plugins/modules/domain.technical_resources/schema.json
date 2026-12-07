@@ -2,6 +2,7 @@
   "record_types": {
     "technical.document": {
       "library_type": "technical.resources",
+      "library_types": ["technical.resources", "electronics.components"],
       "label": "Technical document",
       "fields": {
         "title": {
@@ -24,11 +25,18 @@
         "image/png": "image.raster",
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
-        "chemical/x-mdl-sdfile": "molecular.structure"
-      }
+        "chemical/x-mdl-sdfile": "molecular.structure",
+        "model/step": "model.cad",
+        "image/webp": "image.raster"
+      },
+      "compatible_schema_sha256": [
+        "773f63bb41ff3d0ee6927a3ea6734102b06705630954148cfc7b5d7f380c6847",
+        "e00eb6d71a655d634f73c33c2fbc1376822df4386ff0fa3c06ec158b924ed3ba"
+      ]
     },
     "technical.media": {
       "library_type": "technical.resources",
+      "library_types": ["technical.resources", "electronics.components"],
       "label": "Photo or technical drawing",
       "fields": {
         "title": {
@@ -51,8 +59,14 @@
         "image/png": "image.raster",
         "image/jpeg": "image.raster",
         "image/gif": "image.raster",
-        "chemical/x-mdl-sdfile": "molecular.structure"
-      }
+        "chemical/x-mdl-sdfile": "molecular.structure",
+        "model/step": "model.cad",
+        "image/webp": "image.raster"
+      },
+      "compatible_schema_sha256": [
+        "773f63bb41ff3d0ee6927a3ea6734102b06705630954148cfc7b5d7f380c6847",
+        "e00eb6d71a655d634f73c33c2fbc1376822df4386ff0fa3c06ec158b924ed3ba"
+      ]
     }
   },
   "relations": {},

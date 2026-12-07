@@ -14,7 +14,7 @@ reimplemented in a Viewer.
 | `capabilities` | none | supported capability string list |
 | `supports capability` | required exact string |0/1 membership |
 | `requireCapability capability` | same |1 or error |
-| `dependencyStatus` | none | dict for tesseract/pdftotext/pdftoppm/pdfinfo, each available boolean/path; executable discovery only |
+| `dependencyStatus` | none | dict for tesseract/pdftotext/pdftoppm/pdfinfo/ocrmypdf/qpdf, each available boolean/path; executable discovery only |
 | `apiInfo` | none | API name/version, owner CORE, capabilities and dependencyStatus |
 | `languages` | none | sorted unique installed Tesseract language IDs; executes --list-langs |
 | `pdfInfo pdfPath` | required existing PDF file | normalized path/page_count and available pdf_version/encrypted/page_size/page_rotation/title/author/subject/creator/producer |
@@ -23,12 +23,15 @@ reimplemented in a Viewer.
 | `renderPdfPage pdfPath page outputPath ?options?` | required files/1-based page; options default `{}` | writes PNG, returns path/page/dpi/format png/media_type image/png |
 | `extractPdfPage pdfPath page ?options?` | required PDF/1-based page; options default `{}` | native-text or OCR page layout |
 | `extractPdfDocument pdfPath ?options?` | required PDF; options default `{}` | dict api_version1/source_kind pdf/source_path/page_count/pages (list of layouts) |
+| `recognizeImageText imagePath ?options?` | existing image; language/PSM options | raw Tesseract plain text; diagnostics stay separate |
+| `recognizePdfText pdfPath ?options?` | existing PDF; language/PSM/DPI options | text/page_count/method; every page rendered by renderPdfPage, separated by form-feed |
+| `createSearchablePdf pdfPath outputPath ?options?` | existing PDF and new owned output path; language options | OCRmyPDF deskew/rotate, qpdf verification, pdfInfo plus output_path/method; failed output removed |
 | `toText layoutOrDocument ?options?` | layout or document; options default `{}` | reconstructed text, no file write |
 
 Capabilities are dependency_discovery, tesseract_languages, image_ocr, pdf_info,
 pdf_page_render, pdf_native_text, pdf_page_ocr, pdf_auto_text,
 pdf_document_layout, normalized_coordinates, roi_filter, positioned_words,
-plain_text_reconstruction. Capability support is distinct from an executable
+plain_text_reconstruction, image_plain_text, pdf_document_plain_text and searchable_pdf. Capability support is distinct from an executable
 being installed and from successful processing of a particular file.
 
 ## Options and coordinates
@@ -45,6 +48,7 @@ applicable; unknown keys are not globally rejected by a typed options schema.
 | dpi |300; positive integer | PDF raster rendering/OCR |
 | min_confidence |-1; finite numeric, no other declared bound | positioned-word TSV filtering |
 | roi | absent/empty; otherwise four finite values `{x1 y1 x2 y2}` in0..1 with positive width/height | extraction center-based ROI filter |
+| roi_mode | filter; crop supported for extractImage/PDF OCR | crop before OCR then rebase words into full-source pixel/normalized coordinates; default filter preserves previous behavior |
 | page_separator | newline, form-feed, newline | toText document output |
 
 `filterRoi` should receive a nonempty valid rectangle; it selects words whose
@@ -94,8 +98,7 @@ failures raise actual errors, generally prefixed `ocr.layout API v1:`. Auto mode
 may legitimately catch a native-text failure before its OCR fallback. A returned
 layout is not proof of scientific source correctness or measurement quality.
 
-There is no registered Python/Octave Bridge family or typed C++ SDK method for
-this API in the retained/current reviewed scope. Do not synthesize gxtxt_api_call
+There is no generic Script Bridge or arbitrary C++ service invocation. The document/scientific C++ profiles admit the finite public operations used by a complete Interface Builder document form through `Host::documents_command` in `VIEWER_GUI_HOST_API_v1`. The trusted Host resolves canonical source identity, runs these synchronous service calls through the existing managed asynchronous request owner, and publishes through existing Dataset APIs. Do not synthesize gxtxt_api_call
 or a generic C++ invoke from catalog visibility. Existing Viewer clients and
 Dataset Preview use this same public CORE owner. A safe host discovery example:
 
@@ -105,4 +108,15 @@ set canRender [::GX::OCRLayoutAPIv1::supports pdf_page_render]
 ```
 
 This example only resolves metadata/paths; it does not execute OCR or validate a
-tool version. No new runtime/GUI/scientific tests were run for this reference.
+tool version. DEV112 Unified Documents validation exercises these operations on canonical native/scanned PDFs and images; see the incremental patch validation report for exact tested scope.
+
+
+## Script Bridge contract metadata
+
+The existing `OCR_LAYOUT_API_v1` version1 CORE owner exposes only the added `capabilities()` metadata operation through this adapter. It takes no arguments and returns the full original declared contract with explicit text/list/integer/logical shapes. Feature and operation names are inert data; their presence does not grant execution or establish configured tool availability. The original scientific, Session, publication and trusted-reader owners keep their existing contracts.
+
+The result is the original ordered declared feature-string list; no dependency/tool lookup, OCR, table extraction, subprocess or file input occurs in this getter.
+
+## P006 supplied-value Script Bridge additions
+
+The existing family/provider now exposes the additional original-owner value operations. See [P006_SUPPLIED_VALUE_BINDINGS.md](P006_SUPPLIED_VALUE_BINDINGS.md) for complete arguments, representation, defaults, errors and authority boundaries. These declarations do not grant callbacks, rendering, replay or publication.

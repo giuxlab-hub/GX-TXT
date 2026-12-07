@@ -79,7 +79,8 @@ proc ::GX::saveCurrentSessionConfig_v092_before_note_files {} {
     set mdir [file join $currentSession metadata]
     if {![file isdirectory $mdir]} { file mkdir $mdir }
     set mf [file join $mdir manifest.ini]
-    if {[catch {writeManifest $mf} err]} {
+    set writer [expr {[llength [info commands ::GX::_projectWriteConfiguration]] ? "::GX::_projectWriteConfiguration" : "::GX::writeManifest"}]
+    if {[catch {$writer $mf} err]} {
         tk_messageBox -icon error -title "GX-TXT" -message "Unable to save session configuration:\n$err"
         return
     }
@@ -87,6 +88,7 @@ proc ::GX::saveCurrentSessionConfig_v092_before_note_files {} {
     setStatus "Session configuration saved"
     catch {refreshManifestPreview}
     tk_messageBox -icon info -title "GX-TXT" -message "Configuration saved to session:\n$currentSession\n\nManifest:\n$mf"
+    return ok
 }
 
 proc ::GX::openSessionPath_before_project_api_v1 {path} {
@@ -95,11 +97,17 @@ proc ::GX::openSessionPath_before_project_api_v1 {path} {
     if {![file isdirectory [file join $d channels]]} {
         error "The selected folder does not contain channels/: $d"
     }
+    if {[llength [info commands ::GX::importerSessionOpenCheck]]} {importerSessionOpenCheck}
     # Real Session open includes folders without a Manifest. Reject inconsistent
     # non-Preview dependencies before switching owners or refreshing consumers.
     set selectionData [_modulePreviewOpenPreflight $d]
-    if {$currentSession ne {} && [file normalize $currentSession] ne $d && ![sessionWorkspaceSessionLeave {switching Sessions}]} {
-        return -code error -errorcode {GXTXT SESSION CANCELLED} {Session switch cancelled; the current Session remains open}
+    set retireImportedChoice 0
+    if {$currentSession ne {} && [file normalize $currentSession] ne $d} {
+        if {![sessionWorkspaceSessionLeave {switching Sessions}]} {
+            return -code error -errorcode {GXTXT SESSION CANCELLED} {Session switch cancelled; the current Session remains open}
+        }
+        lassign [datasetInspectionParseChoice $::GX::variableDatasetChoice] mode
+        set retireImportedChoice [expr {$mode eq {imported}}]
     }
     # A channels-only Session has no Manifest to reset presentation state.
     set ::GX::cfg(analysis_hidden_modules) {}
@@ -109,29 +117,45 @@ proc ::GX::openSessionPath_before_project_api_v1 {path} {
     # Reset previous-Session script source projections before loading target
     # Manifest bindings. Identical script IDs/SHA do not identify a Session.
     scriptAnalysisResetSessionState $d
-    set currentSession $d
-    set mf [file join $d metadata manifest.ini]
-    if {[file isfile $mf]} {
-        if {[catch {
-            if {[llength [_modulePreviewSelectionIds]]} {
-                _modulePreviewWithLoadContext $mf session $selectionData [list ::GX::loadManifest $mf]
-            } else {loadManifest $mf}
-        } err opts]} {
-            if {[info exists ::GX::sessionCreationOpenTarget] && $::GX::sessionCreationOpenTarget eq $d} {
-                return -options $opts $err
+    # Only the explicit writable Session opening may resolve an interrupted
+    # History transaction when its first committed observer requests recovery.
+    variable ::GX::NativeWorkspace::openingSession
+    set previousOpening $openingSession
+    set openingSession $d
+    try {
+        # Variables and Preview share an imported selection owned by the old
+        # Session, even when the destination contains the same Dataset ID.
+        if {$retireImportedChoice} {set ::GX::variableDatasetChoice [datasetInspectionSingleChoice]}
+        set currentSession $d
+        set mf [file join $d metadata manifest.ini]
+        if {[file isfile $mf]} {
+            if {[catch {
+                if {[llength [_modulePreviewSelectionIds]]} {
+                    _modulePreviewWithLoadContext $mf session $selectionData [list ::GX::loadManifest $mf]
+                } else {loadManifest $mf}
+            } err opts]} {
+                if {[info exists ::GX::sessionCreationOpenTarget] && $::GX::sessionCreationOpenTarget eq $d} {
+                    return -options $opts $err
+                }
+                guiLog "Session opened but manifest was not loaded: $err"
+            } else {
+                guiLog "Session manifest loaded: $mf"
             }
-            guiLog "Session opened but manifest was not loaded: $err"
-        } else {
-            guiLog "Session manifest loaded: $mf"
         }
+        if {[llength [info commands ::GX::importerSessionOpened]]} {importerSessionOpened}
+        if {$retireImportedChoice && [llength [info commands winfo]] && [winfo exists .top.nb.channels]} {
+            refreshNativeVariablesGui
+        }
+        guiLog "Current session: $currentSession"
+        updateSessionUi
+        catch {refreshResults}
+        catch {refreshAnalysisStatus}
+        catch {refreshGraphs}
+        catch {discoverPrinters}
+        return $currentSession
+    } finally {
+        set openingSession $previousOpening
     }
-    guiLog "Current session: $currentSession"
-    updateSessionUi
-    catch {refreshResults}
-    catch {refreshAnalysisStatus}
-    catch {refreshGraphs}
-    catch {discoverPrinters}
-    return $currentSession
 }
 
 proc ::GX::chooseSession_v087_before_workspace_profiles {} {
@@ -149,16 +173,26 @@ proc ::GX::chooseSession_v087_before_workspace_profiles {} {
     }
 }
 
+proc ::GX::newSessionDestination {projectId {prepare 0}} {
+    variable cfg
+    if {$projectId ne {}} {
+        return [projectSessionsRoot $projectId $prepare]
+    }
+    set root [string trim $cfg(output_root)]
+    if {$root eq {}} {
+        error {Set Session root in Configuration or choose a Project with a Session directory.}
+    }
+    return [file normalize $root]
+}
+
 proc ::GX::createNewSession {name {projectId ""} {copyDocumentation 1}} {
     variable cfg
     variable currentSession
     if {![string is boolean -strict $copyDocumentation]} {error {Copy documentation must be a boolean.}}
+    if {[llength [info commands ::GX::importerSessionOpenCheck]]} {importerSessionOpenCheck}
     _experimentDocumentsBeforeCreation
     set normalRoot [string trim $cfg(output_root)]
-    set root $normalRoot
-    if {$projectId ne ""} {set root [projectSessionsRoot $projectId]}
-    if {$root eq ""} {error {Set Session root or load a Workspace profile before creating a session.}}
-    set root [file normalize $root]
+    set root [newSessionDestination $projectId 1]
     set requested [string trim $name]
     if {$requested eq ""} {error {Enter a session name.}}
     set safe [sanitize $requested]
@@ -202,6 +236,7 @@ proc ::GX::createNewSession {name {projectId ""} {copyDocumentation 1}} {
         set currentSession $session
         writeManifest [file join $session metadata manifest.ini]
         _sessionCreationOpen $record
+        if {$projectId ne {}} {set cfg(output_root) $normalRoot}
         updateSessionUi
         guiLog "New session created: $session"
         setStatus "Session created: [file tail $session]"
@@ -213,9 +248,9 @@ proc ::GX::createNewSession {name {projectId ""} {copyDocumentation 1}} {
 
 proc ::GX::newSessionDialogCommit {w} {
     variable ui
-    set projectId [expr {[info exists ui(newSessionProjectIds)] && [dict exists $ui(newSessionProjectIds) $ui(newSessionProject)] ? [dict get $ui(newSessionProjectIds) $ui(newSessionProject)] : ""}]
     set copyDocumentation [expr {[info exists ui(newSessionCopyDocumentation)] ? $ui(newSessionCopyDocumentation) : 1}]
     if {[catch {
+        set projectId [dict get $ui(newSessionProjectIds) $ui(newSessionProject)]
         if {$copyDocumentation && [info exists ui(newSessionDocumentationSource)] && $ui(newSessionDocumentationSource) ne $::GX::currentSession} {
             error {The source Session changed. Reopen New Session to choose its documentation.}
         }

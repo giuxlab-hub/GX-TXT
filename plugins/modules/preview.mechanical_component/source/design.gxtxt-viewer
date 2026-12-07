@@ -1,0 +1,22 @@
+schema gxtxt.viewer_design.v1
+title {Mechanical Component Preview}
+module_id preview.mechanical_component
+provider_id mechanical_component
+version 1.0.0
+geometry 820x610
+target preview
+preview {dataset_contracts mechanical.component view_role complementary}
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1 PREVIEW_COMPONENT_GUI_API_v1 1}
+handlers {}
+origin {license GPL-3.0-only}
+components {
+    {id component_title type label parent toolbar properties {text {Mechanical Component}} layout {row 0 column 0 padding 5 sticky ew}}
+    {id pages type tabs parent canvas properties {} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id geometry type tab parent pages properties {title Geometry} layout {}}
+    {id surface type panel parent geometry properties {} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id information type tab parent pages properties {title {Dimensions and Properties}} layout {}}
+    {id component_info type table parent information properties {columns {Section Property Value Unit Source} scrollbars both} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id mounting type tab parent pages properties {title Mounting} layout {}}
+    {id component_mounting type table parent mounting properties {columns {Type Identifier {Position (mm)} Direction {Dimensions (mm)} Use} scrollbars both} layout {row 0 column 0 weight 1 sticky nsew}}
+    {id preview_status type status parent footer properties {text {Preparing geometry…}} layout {row 0 column 0 weight 1 sticky ew padding 4}}
+}

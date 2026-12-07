@@ -29,7 +29,12 @@ The CORE Preview settings `preview.cache_enabled` and `preview.cache_mib` belong
 to the built-in user schema. Session creation and ordinary user-configuration
 reload retain their registered identities and saved values, so existing GUI
 subscribers can refresh them without stale-field errors. Registering these
-settings does not prepare previews or create a cache.
+settings does not prepare previews or create a cache. The default disk limit is
+0 MiB (unlimited). A positive value retains the existing oldest-first eviction
+policy and protects the entry being written. Previously saved limits still apply.
+To change an existing profile, enter 0 in Session Files → Preview Cache and save
+the policy. The separate managed allocation budget is under Configuration →
+Cache & Temporary Storage.
 
 ## Local LaTeX inventory
 
@@ -84,7 +89,7 @@ Appearance user defaults and lifecycle are documented in [GUI Appearance](GUI_AP
 
 ## Central and module-local configuration
 
-Configuration → Modules exposes every installed Module's declared `[config]`
+Plugin Manager exposes every installed Module's declared `[config]`
 fields and formally registered module-owned public fields, including disabled
 and always available providers. Discovery runs at catalog load; it does not
 activate a Viewer or scientific module. Packages without a schema say so.
@@ -124,7 +129,7 @@ set receipt [::GX::configurationResolve $id]
 # clear=1 removes that override and inherits the current User default.
 ```
 
-`configurationCommit changes ?persist=1?` validates every candidate, typed bounds,
+`configurationCommit changes ?persist=1? ?options={}?` validates every candidate, typed bounds,
 module validators, scope, readonly status, expected current values and Session
 lifetime before mutation. User and Session durable transactions are separate.
 User defaults use the existing atomic `configuration.ini` replacement. Session
@@ -234,8 +239,10 @@ use `{scripts.job_presentation} 0`; they never own or configure Job execution.
 
 ## Plugin package chooser and Script Workspace visibility
 
-`plugins.package_chooser_directory` is a User-scoped path in Configuration →
-Modules, labelled **Default plugin package directory**. It supplies only the
+`plugins.package_chooser_directory` is a User-scoped path in the existing
+**Plugin Manager**, labelled **Default plugin package directory**, with Browse
+and **Save directory** controls. Closing the dialog discards unsaved directory
+edits; Install/Update use the saved preference. It supplies only the
 initial directory of the shared Install/Update/Bundle chooser. A missing or
 inaccessible directory falls back safely; `storage.package_dir` and actual
 managed installation targets remain independent.
@@ -259,7 +266,7 @@ multiple catalogs/shortcut fields for one module within the same existing comman
 authority, including Surface Fitter. It does not register another module.
 
 `::GX::configurationOpenPage page` (`open_page`) provides ordinary GUI
-navigation to an existing Configuration page: storage, runtime, computation,
+navigation to an existing Configuration page: storage, runtime,
 execution, libraries, scripts, viewers, modules, appearance or maintenance. It changes no values and
 requires the main GUI to be open. Restricted C++ Viewers can request only the
 fixed Runtime destination through `Host::em_command(form, "runtime")` with the
@@ -285,3 +292,12 @@ lifetime, then call `configurationCommit`. User and Session changes are never
 merged into one durable transaction. Secret fields are redacted and excluded.
 Other Maintenance operations, safety boundaries and public signatures are in
 [Framework Maintenance](FRAMEWORK_MAINTENANCE_API_v1.md).
+
+The legacy `configurationOpenPage computation` token now opens Runtime.
+P009 moves the existing worker controls into Runtime → Computation resources; their Configuration keys and validation remain unchanged. Modules → Guides is the final Modules subtab.
+
+The live Viewer-association GUI projection waits until all eight association fields are registered during an explicit configuration reload, then validates the complete current family through the original public configuration owner. The transient status is visible; no dictionary errors are suppressed, defaults guessed or stored drafts/settings rewritten by this projection.
+
+### Explicit Session state save
+
+`configurationCommit changes ?persist? ?options?` accepts an optional host-only `options {session_token TOKEN}` for an explicit Session save. It verifies the original captured Session token before any mutation, rejects User-default changes mixed into that request, and uses the existing atomic manifest transaction even when no parameter value changed. Thus the module editor's **Save Session overrides** consistently records current Session activation as well as parameter overrides. Its help states this scope. Ordinary two-argument calls keep their original no-op and persistence behavior; no Script permission or alternate manifest writer is introduced. Failed writes retain the original rollback/error path.

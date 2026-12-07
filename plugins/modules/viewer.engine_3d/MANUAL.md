@@ -40,9 +40,15 @@ worker render is in progress; the final requested camera state is rendered.
 VTI layers can be shown as isosurfaces or as a volume with explicit ordered
 scalar-to-color/opacity transfer points and ray sample distance. These
 presentation settings are saved with the Viewer Provider layer and restored
-when the Session is reopened. The separate public field and animation APIs
-are documented in `docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md`; this generic
-viewer does not yet provide a timeline editor or timeline Session serializer.
+when the Session is reopened. Use **Scientific timeline** to assign sample times and changing layers. See the
+[Native3D field and animation API](../../../docs/api/NATIVE_3D_FIELD_ANIMATION_API_v1.md).
+
+**Export scientific animation/video…** writes one MP4 frame per selected sample.
+When the scene has no enabled scientific figure, its caption needs visible
+geometry spanning all three axes at each sample. For example, a surface whose vertices all
+have the same Z value has zero Z extent. The
+export reports the failing source frame using the timeline's zero-based index.
+See the [scientific video export contract](../../../docs/api/SCIENTIFIC_VIDEO_EXPORT_API_v1.md).
 Select a single-object layer and click **Manipulate selected object** to display
 the native translation/rotation handles. Left-drag a colored handle to preview
 and commit its object transform. The committed transform is stored in the

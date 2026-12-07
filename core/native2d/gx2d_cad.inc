@@ -11,7 +11,7 @@ gx2d_status gx2d_group_contains(const gx2d_scene *s,gx2d_id group,gx2d_id member
     *found=group_contains(g,member);return GX2D_OK;
 }
 gx2d_status gx2d_group_add_member(gx2d_scene *s,gx2d_id group,gx2d_id member) {
-    object *g=obj(s,group);const object *m=cobj(s,member);gx2d_id *ids;
+    object *g=obj(s,group),*m=obj(s,member);gx2d_id *ids;
     if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;
     if(!g||!m)return GX2D_NOT_FOUND;
     if(g->kind!=GX2D_GROUP||m->kind==GX2D_GROUP)return GX2D_INVALID;
@@ -19,7 +19,11 @@ gx2d_status gx2d_group_add_member(gx2d_scene *s,gx2d_id group,gx2d_id member) {
     if(group_contains(g,member))return GX2D_OK;
     if(g->member_count==SIZE_MAX/sizeof(*ids))return GX2D_RANGE;
     ids=(gx2d_id *)realloc(g->members,(g->member_count+1)*sizeof(*ids));
-    if(!ids)return GX2D_NOMEM;g->members=ids;g->members[g->member_count++]=member;return GX2D_OK;
+    if(!ids)return GX2D_NOMEM;
+    g->members=ids;
+    g->members[g->member_count++]=member;
+    if(g->style.selected)++m->selected_group_count;
+    return GX2D_OK;
 }
 gx2d_status gx2d_group_remove_member(gx2d_scene *s,gx2d_id group,gx2d_id member) {
     object *g=obj(s,group);size_t i;
@@ -29,6 +33,10 @@ gx2d_status gx2d_group_remove_member(gx2d_scene *s,gx2d_id group,gx2d_id member)
     for(i=0;i<g->member_count&&g->members[i]!=member;++i){}
     if(i==g->member_count)return GX2D_NOT_FOUND;
     if(g->member_count==1)return gx2d_delete_object(s,group);
+    if(g->style.selected){
+        object *m=obj(s,member);
+        if(m&&m->selected_group_count)--m->selected_group_count;
+    }
     memmove(g->members+i,g->members+i+1,(g->member_count-i-1)*sizeof(*g->members));
     --g->member_count;return GX2D_OK;
 }
@@ -39,25 +47,72 @@ gx2d_status gx2d_ungroup(gx2d_scene *s,gx2d_id group) {
 }
 static gx2d_status cad_expand(const gx2d_scene *s,const gx2d_id *input,size_t n,
     gx2d_id **result,size_t *count) {
-    size_t i,j,k,total=0;gx2d_id *ids;
-    if(!s||!input||!n||n>65536||!result||!count)return GX2D_INVALID;
-    for(i=0;i<n;++i) {
-        const object *o=cobj(s,input[i]);size_t add;
-        if(!o)return GX2D_NOT_FOUND;add=o->kind==GX2D_GROUP?o->member_count:1;
-        if(add>65536-total)return GX2D_RANGE;total+=add;
+    if(!s||!input||!n||n>PTRDIFF_MAX/sizeof(*input)||!result||!count)return GX2D_INVALID;
+    if(n==1){
+        const object *entry=cobj(s,input[0]);
+        if(!entry)return GX2D_NOT_FOUND;
+        const size_t total=entry->kind==GX2D_GROUP?entry->member_count:1;
+        const gx2d_id *members=entry->kind==GX2D_GROUP?entry->members:&entry->id;
+        if(!total)return GX2D_INVALID;
+        gx2d_id *ids=malloc(total*sizeof(*ids));
+        if(!ids)return GX2D_NOMEM;
+        memcpy(ids,members,total*sizeof(*ids));
+        *result=ids;
+        *count=total;
+        return GX2D_OK;
     }
-    if(!total)return GX2D_INVALID;
-    ids=(gx2d_id *)malloc(total*sizeof(*ids));if(!ids)return GX2D_NOMEM;
-    total=0;
-    for(i=0;i<n;++i) {
-        const object *o=cobj(s,input[i]);size_t members=o->kind==GX2D_GROUP?o->member_count:1;
-        for(j=0;j<members;++j) {
-            gx2d_id id=o->kind==GX2D_GROUP?o->members[j]:o->id;
-            for(k=0;k<total&&ids[k]!=id;++k){}
-            if(k==total)ids[total++]=id;
+    size_t capacity=0;
+    for(size_t i=0;i<n;++i){
+        const object *entry=cobj(s,input[i]);
+        if(!entry)return GX2D_NOT_FOUND;
+        const size_t total=entry->kind==GX2D_GROUP?entry->member_count:1;
+        capacity+=total>s->object_count-capacity?s->object_count-capacity:total;
+    }
+    if(!capacity)return GX2D_INVALID;
+    gx2d_id *ids=malloc(capacity*sizeof(*ids));
+    unsigned char *seen=calloc(s->object_count/CHAR_BIT+(s->object_count%CHAR_BIT!=0),1);
+    if(!ids||!seen){
+        free(ids);free(seen);
+        return GX2D_NOMEM;
+    }
+    size_t total=0;
+    for(size_t i=0;i<n;++i){
+        const object *entry=cobj(s,input[i]);
+        const size_t length=entry->kind==GX2D_GROUP?entry->member_count:1;
+        const gx2d_id *members=entry->kind==GX2D_GROUP?entry->members:&entry->id;
+        for(size_t j=0;j<length;++j){
+            const object *leaf=entry->kind==GX2D_GROUP?cobj(s,members[j]):entry;
+            if(!leaf){
+                free(ids);free(seen);
+                return GX2D_NOT_FOUND;
+            }
+            const size_t index=(size_t)(leaf-s->objects);
+            const unsigned char bit=(unsigned char)(1u<<(index%CHAR_BIT));
+            if(seen[index/CHAR_BIT]&bit)continue;
+            seen[index/CHAR_BIT]|=bit;
+            ids[total++]=leaf->id;
         }
     }
-    *result=ids;*count=total;return GX2D_OK;
+    free(seen);
+    *result=ids;
+    *count=total;
+    return GX2D_OK;
+}
+/* Scene objects are visited in ascending ID order. Keep the public
+ * expansion order and sort only the private exclusion list used by search. */
+static gx2d_status cad_snap_exclusions(const gx2d_scene *s,const gx2d_id *input,size_t n,
+    gx2d_id **ids,size_t *count) {
+    gx2d_status code=cad_expand(s,input,n,ids,count);
+    if(code!=GX2D_OK)return code;
+    for(size_t i=1;i<*count;++i)if((*ids)[i]<(*ids)[i-1]){
+        qsort(*ids,*count,sizeof(**ids),group_member_id_compare);
+        break;
+    }
+    return GX2D_OK;
+}
+static int cad_snap_is_excluded(const gx2d_id *ids,size_t count,size_t *next,gx2d_id id) {
+    while(*next<count&&ids[*next]<id)++*next;
+    return *next<count&&ids[*next]==id;
 }
 gx2d_status gx2d_expand_objects(const gx2d_scene *s,const gx2d_id *input,size_t n,
     gx2d_id *out,size_t capacity,size_t *count) {
@@ -81,7 +136,7 @@ static gx2d_status cad_points(const object *o,const double *m,gx2d_point **resul
 }
 gx2d_status gx2d_affine_objects(gx2d_scene *s,const gx2d_id *input,size_t n,const double m[6]) {
     gx2d_id *ids=NULL;gx2d_point **old=NULL,**next=NULL;gx2d_sketch_definition *definitions=NULL,*previous_definitions=NULL;size_t total=0,i;gx2d_status code;
-    if(!s||!input||!n||n>65536||!cad_matrix_valid(m))return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;
+    if(!s||!input||!n||n>PTRDIFF_MAX/sizeof(*input)||!cad_matrix_valid(m))return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;
     for(i=0;i<n;++i){const object *o=cobj(s,input?input[i]:0);if(o&&!can_move(s,o))return GX2D_LOCKED;}
     code=cad_expand(s,input,n,&ids,&total);if(code!=GX2D_OK)return code;
     old=(gx2d_point **)calloc(total,sizeof(*old));next=(gx2d_point **)calloc(total,sizeof(*next));
@@ -100,16 +155,13 @@ gx2d_status gx2d_affine_objects(gx2d_scene *s,const gx2d_id *input,size_t n,cons
 done:
     if(next){for(i=0;i<total;++i)free(next[i]);}free(previous_definitions);free(definitions);free(next);free(old);free(ids);return code;
 }
-gx2d_status gx2d_copy_affine_objects(gx2d_scene *s,const gx2d_id *input,size_t n,
-    const double m[6],gx2d_id *out,size_t capacity,size_t *count) {
-    gx2d_id *ids=NULL,*created=NULL;object *copies=NULL;size_t total=0,i,committed=0;gx2d_status code;
-    if(!s||!count||!cad_matrix_valid(m))return GX2D_INVALID;
-    code=cad_expand(s,input,n,&ids,&total);if(code!=GX2D_OK)return code;*count=total;
-    if(!out){free(ids);return GX2D_OK;}
-    if(s->dragging){free(ids);return GX2D_BUSY;}
-    if(capacity<total){free(ids);return GX2D_RANGE;}
-    copies=(object *)calloc(total,sizeof(*copies));created=(gx2d_id *)calloc(total,sizeof(*created));
-    if(!copies||!created){code=GX2D_NOMEM;goto done;}
+/* Copy already expanded leaves. A series reuses its ordered source
+ * list and preparation storage for each position. */
+static gx2d_status cad_copy_members(gx2d_scene *s,const gx2d_id *ids,size_t total,
+    const double m[6],gx2d_id *created,object *copies) {
+    gx2d_status code=GX2D_OK;
+    size_t i,committed=0;
+    memset(copies,0,total*sizeof(*copies));
     for(i=0;i<total;++i) {
         const object *o=cobj(s,ids[i]);object *copy=&copies[i];
         if(o->reference_image&&!cad_image_matrix(m)){code=GX2D_INVALID;goto done;}
@@ -129,11 +181,38 @@ gx2d_status gx2d_copy_affine_objects(gx2d_scene *s,const gx2d_id *input,size_t n
         ++committed;copies[i].points=NULL;copies[i].manual=NULL;copies[i].breaks=NULL;copies[i].sketch=NULL;copies[i].part_states=NULL;
         code=identity_copy_all(s,ids[i],created[i]);if(code!=GX2D_OK)goto done;
     }
-    memcpy(out,created,total*sizeof(*out));code=GX2D_OK;
 done:
     if(code!=GX2D_OK)while(committed){--committed;gx2d_delete_object(s,created[committed]);}
-    if(copies){for(i=0;i<total;++i){free(copies[i].points);free(copies[i].manual);free(copies[i].breaks);sketch_free(copies[i].sketch);free(copies[i].part_states);}}
-    free(copies);free(created);free(ids);return code;
+    for(i=0;i<total;++i){
+        free(copies[i].points);
+        free(copies[i].manual);
+        free(copies[i].breaks);
+        sketch_free(copies[i].sketch);
+        free(copies[i].part_states);
+    }
+    return code;
+}
+
+gx2d_status gx2d_copy_affine_objects(gx2d_scene *s,const gx2d_id *input,size_t n,
+    const double m[6],gx2d_id *out,size_t capacity,size_t *count) {
+    gx2d_id *ids=NULL;
+    size_t total=0;
+    if(!s||!count||!cad_matrix_valid(m))return GX2D_INVALID;
+    gx2d_status code=cad_expand(s,input,n,&ids,&total);
+    if(code!=GX2D_OK)return code;
+    *count=total;
+    if(!out){free(ids);return GX2D_OK;}
+    if(s->dragging){free(ids);return GX2D_BUSY;}
+    if(capacity<total||total>PTRDIFF_MAX/sizeof(object)){free(ids);return GX2D_RANGE;}
+    object *copies=malloc(total*sizeof(*copies));
+    gx2d_id *created=malloc(total*sizeof(*created));
+    if(!copies||!created)code=GX2D_NOMEM;
+    else {
+        code=cad_copy_members(s,ids,total,m,created,copies);
+        if(code==GX2D_OK)memcpy(out,created,total*sizeof(*out));
+    }
+    free(copies);free(created);free(ids);
+    return code;
 }
 gx2d_status gx2d_reflection_matrix(gx2d_point a,gx2d_point b,double m[6]) {
     long double dx,dy,length,u,v;double result[6];size_t i;
@@ -189,39 +268,106 @@ gx2d_status gx2d_pivot_get(const gx2d_scene *s,gx2d_pivot_mode *mode,gx2d_point 
     return finite2(*point)?GX2D_OK:GX2D_RANGE;
 }
 
-gx2d_status gx2d_series_create(gx2d_scene *s,const gx2d_id *input,size_t n,const gx2d_series_spec *spec,
+static gx2d_status cad_series_create(gx2d_scene *s,const gx2d_id *input,size_t n,
+    const gx2d_series_spec *spec,const gx2d_lattice_spec *lattice,
+    size_t object_budget,size_t point_budget,
     gx2d_id *out,gx2d_id *sources,size_t capacity,size_t *count) {
-    gx2d_id *ids=NULL,*created=NULL;double *matrices=NULL;size_t members=0,positions,total,vertices=0,i,j,made=0,copied=0,first;
+    gx2d_id *ids=NULL,*created=NULL;
+    object *copies=NULL;
+    double *matrices=NULL;
+    size_t members=0,positions,total,vertices=0,i,j,made=0,first;
     gx2d_status code;gx2d_point reference={0,0};gx2d_rect bounds={0,0,0,0};int initialized=0;
     if(!s||!spec||!count||(spec->circular!=0&&spec->circular!=1)||(spec->include_origin!=0&&spec->include_origin!=1)||
        (spec->rotate_geometry!=0&&spec->rotate_geometry!=1)||!isfinite(spec->spacing_x)||!isfinite(spec->spacing_y)||!isfinite(spec->angle_step)||!finite2(spec->pivot))return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
+    if(lattice&&(spec->circular||!finite2(lattice->basis[0])||!finite2(lattice->basis[1])||
+                !cad_matrix_valid(lattice->frame)))return GX2D_INVALID;
     if(spec->circular)positions=spec->positions;
-    else {if(!spec->rows||!spec->columns||spec->rows>10000/spec->columns)return GX2D_RANGE;positions=spec->rows*spec->columns;}
-    first=spec->include_origin?0:1;if(positions<=first||positions>10000)return GX2D_RANGE;
-    code=cad_expand(s,input,n,&ids,&members);if(code!=GX2D_OK)return code;
-    if(!members||members>10000/(positions-first)){code=GX2D_RANGE;goto done;}total=members*(positions-first);
+    else {
+        if(!spec->rows||!spec->columns||spec->rows>SIZE_MAX/spec->columns)return GX2D_RANGE;
+        positions=spec->rows*spec->columns;
+    }
+    first=spec->include_origin?0:1;
+    if(positions<=first)return GX2D_RANGE;
+    const size_t placements=positions-first;
+    if(placements>PTRDIFF_MAX/(6*sizeof(*matrices)))return GX2D_RANGE;
+    if(lattice&&lattice->translations&&lattice->translation_count!=placements)return GX2D_INVALID;
+    code=cad_expand(s,input,n,&ids,&members);
+    if(code!=GX2D_OK)return code;
+    const size_t available_objects=PTRDIFF_MAX/sizeof(*s->objects)-s->object_count;
+    if(!members||members>available_objects/placements||
+       (object_budget&&members>object_budget/placements)){
+        code=GX2D_RANGE;
+        goto done;
+    }
+    total=members*placements;
     for(i=0;i<members;++i){const object *o=cobj(s,ids[i]);
-        if(o->count>8000000-vertices){code=GX2D_RANGE;goto done;}vertices+=o->count;
+        if(o->count>SIZE_MAX-vertices){code=GX2D_RANGE;goto done;}
+        vertices+=o->count;
         if(spec->circular&&!spec->rotate_geometry){gx2d_rect b;code=gx2d_object_bounds(s,o->id,&b);if(code!=GX2D_OK)goto done;
             include_point(&bounds,(gx2d_point){b.x0,b.y0},&initialized);include_point(&bounds,(gx2d_point){b.x1,b.y1},&initialized);}
     }
-    if(vertices>8000000/(positions-first)){code=GX2D_RANGE;goto done;}
+    if(vertices>PTRDIFF_MAX/sizeof(gx2d_point)/placements||
+       (point_budget&&vertices>point_budget/placements)){code=GX2D_RANGE;goto done;}
     if(initialized)reference=(gx2d_point){bounds.x0/2+bounds.x1/2,bounds.y0/2+bounds.y1/2};
-    matrices=(double *)calloc((positions-first)*6,sizeof(*matrices));if(!matrices){code=GX2D_NOMEM;goto done;}
+    matrices=calloc(placements*6,sizeof(*matrices));
+    if(!matrices){code=GX2D_NOMEM;goto done;}
     for(i=first;i<positions;++i){double *m=matrices+(i-first)*6;
         if(spec->circular){code=gx2d_rotation_matrix(spec->pivot,spec->angle_step*(double)i,m);if(code!=GX2D_OK)goto done;
             if(!spec->rotate_geometry){double dx=m[0]*reference.x+m[1]*reference.y+m[4]-reference.x,dy=m[2]*reference.x+m[3]*reference.y+m[5]-reference.y;
                 m[0]=m[3]=1;m[1]=m[2]=0;m[4]=dx;m[5]=dy;}
-        } else {m[0]=m[3]=1;m[4]=(double)(i%spec->columns)*spec->spacing_x;m[5]=(double)(i/spec->columns)*spec->spacing_y;}
+        }else if(lattice){
+            const double *frame=lattice->frame;
+            memcpy(m,frame,4*sizeof(*m));
+            if(lattice->translations){
+                const gx2d_point translation=lattice->translations[i-first];
+                m[4]=translation.x;
+                m[5]=translation.y;
+            }else{
+                const gx2d_point *basis=lattice->basis;
+                const double u=(double)(i%spec->columns),v=(double)(i/spec->columns);
+                const double dx=u*basis[0].x+v*basis[1].x,dy=u*basis[0].y+v*basis[1].y;
+                m[4]=frame[0]*dx+frame[1]*dy+frame[4];
+                m[5]=frame[2]*dx+frame[3]*dy+frame[5];
+            }
+        }else {m[0]=m[3]=1;m[4]=(double)(i%spec->columns)*spec->spacing_x;m[5]=(double)(i/spec->columns)*spec->spacing_y;}
         if(!cad_matrix_valid(m)){code=GX2D_RANGE;goto done;}
     }
     *count=total;if(!out){code=GX2D_OK;goto done;}if(capacity<total){code=GX2D_RANGE;goto done;}
-    created=(gx2d_id *)calloc(total,sizeof(*created));if(!created){code=GX2D_NOMEM;goto done;}
-    for(i=first;i<positions;++i){code=gx2d_copy_affine_objects(s,ids,members,matrices+(i-first)*6,created+made,total-made,&copied);
-        if(code!=GX2D_OK)goto done;made+=copied;}
-    memcpy(out,created,total*sizeof(*out));if(sources)for(i=0;i<positions-first;++i)for(j=0;j<members;++j)sources[i*members+j]=ids[j];code=GX2D_OK;
+    created=malloc(total*sizeof(*created));
+    copies=malloc(members*sizeof(*copies));
+    if(!created||!copies){code=GX2D_NOMEM;goto done;}
+    for(i=0;i<placements;++i){
+        code=cad_copy_members(s,ids,members,matrices+i*6,created+made,copies);
+        if(code!=GX2D_OK)goto done;
+        made+=members;
+    }
+    memcpy(out,created,total*sizeof(*out));
+    if(sources)for(i=0;i<placements;++i)for(j=0;j<members;++j)sources[i*members+j]=ids[j];
+    code=GX2D_OK;
 done:
     if(code!=GX2D_OK)while(made){--made;gx2d_delete_object(s,created[made]);}
-    free(ids);free(created);free(matrices);return code;
+    free(ids);free(created);free(copies);free(matrices);
+    return code;
+}
+
+gx2d_status gx2d_series_create_bounded(gx2d_scene *s,const gx2d_id *input,size_t n,
+    const gx2d_series_spec *spec,size_t object_budget,size_t point_budget,
+    gx2d_id *out,gx2d_id *sources,size_t capacity,size_t *count) {
+    return cad_series_create(s,input,n,spec,NULL,object_budget,point_budget,
+                             out,sources,capacity,count);
+}
+
+gx2d_status gx2d_lattice_series_create(gx2d_scene *s,const gx2d_id *input,size_t n,
+    const gx2d_series_spec *spec,const gx2d_lattice_spec *lattice,
+    size_t object_budget,size_t point_budget,gx2d_id *out,gx2d_id *sources,
+    size_t capacity,size_t *count) {
+    if(!lattice)return GX2D_INVALID;
+    return cad_series_create(s,input,n,spec,lattice,object_budget,point_budget,
+                             out,sources,capacity,count);
+}
+
+gx2d_status gx2d_series_create(gx2d_scene *s,const gx2d_id *input,size_t n,const gx2d_series_spec *spec,
+    gx2d_id *out,gx2d_id *sources,size_t capacity,size_t *count) {
+    return gx2d_series_create_bounded(s,input,n,spec,0,0,out,sources,capacity,count);
 }

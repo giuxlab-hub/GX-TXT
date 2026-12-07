@@ -3,12 +3,13 @@
 namespace {
 struct CapsuleBytes {
     std::string bytes; std::size_t position=0, nodes=0;
+    std::size_t max_nodes=2097152;unsigned max_depth=72;
     void word(std::uint64_t n){for(unsigned i=0;i<8;++i)bytes.push_back(static_cast<char>(n>>(8*i)));}
     std::uint64_t word(){if(bytes.size()-position<8)fail("PACKAGE","Truncated native capsule");std::uint64_t n=0;for(unsigned i=0;i<8;++i)n|=std::uint64_t(static_cast<unsigned char>(bytes[position++]))<<(8*i);return n;}
     void text(const std::string& s){word(s.size());bytes+=s;if(bytes.size()>268435456)fail("LIMIT","Native capsule exceeds 256 MiB");}
     std::string text(){auto n=word();if(n>16777216||n>bytes.size()-position)fail("PACKAGE","Invalid native capsule string");auto s=bytes.substr(position,n);position+=n;return s;}
     void value(const Value& v){word(static_cast<unsigned>(v.kind));text(v.text);word(v.integer);std::uint64_t bits;std::memcpy(&bits,&v.real,8);word(bits);word(v.fields.size());for(const auto& [k,x]:v.fields){text(k);value(x);}word(v.field_order.size());for(const auto& k:v.field_order)text(k);word(v.elements.size());for(const auto& x:v.elements)value(x);}
-    Value value(unsigned depth=0){if(depth>72||++nodes>2097152)fail("LIMIT","Native capsule graph exceeds bound");Value v;auto k=word();if(k>7)fail("TYPE","Invalid native capsule type");v.kind=static_cast<Kind>(k);v.text=text();v.integer=static_cast<std::int64_t>(word());auto bits=word();std::memcpy(&v.real,&bits,8);auto n=word();if(n>262144)fail("LIMIT","Native capsule object exceeds bound");while(n--){auto key=text();if(!v.fields.emplace(key,value(depth+1)).second)fail("PACKAGE","Duplicate native capsule key");}n=word();if(n>262144)fail("LIMIT","Native capsule field order exceeds bound");while(n--)v.field_order.push_back(text());n=word();if(n>262144)fail("LIMIT","Native capsule array exceeds bound");while(n--)v.elements.push_back(value(depth+1));return v;}
+    Value value(unsigned depth=0){if(depth>max_depth||++nodes>max_nodes)fail("LIMIT","Native capsule graph exceeds bound");Value v;auto k=word();if(k>7)fail("TYPE","Invalid native capsule type");v.kind=static_cast<Kind>(k);v.text=text();v.integer=static_cast<std::int64_t>(word());auto bits=word();std::memcpy(&v.real,&bits,8);auto n=word();if(n>262144)fail("LIMIT","Native capsule object exceeds bound");while(n--){auto key=text();if(!v.fields.emplace(key,value(depth+1)).second)fail("PACKAGE","Duplicate native capsule key");}n=word();if(n>262144)fail("LIMIT","Native capsule field order exceeds bound");while(n--)v.field_order.push_back(text());n=word();if(n>262144)fail("LIMIT","Native capsule array exceeds bound");while(n--)v.elements.push_back(value(depth+1));return v;}
 };
 Value capsule_read(const std::string& path){
     int fd=::open(path.c_str(),O_RDONLY|O_NOFOLLOW|O_CLOEXEC);if(fd<0)fail("PACKAGE","Cannot open native capsule");CapsuleBytes data;
@@ -28,7 +29,7 @@ void capsule_archive_validate(const Value& value,const Workspace& w,const Value&
     auto source=f.at("source_workspace").text,generation=f.at("source_generation").text;bool valid=source==w.identity.id&&generation==w.identity.generation;
     for(const auto& origin:origins.elements)if(origin.fields.at("id").text==source&&origin.fields.at("generation").text==generation)valid=true;
     if(!valid)fail("OWNER","Capsule archive lineage differs");
-    const auto& record=f.at("record");if(f.at("owner").text!=w.owner||record.fields.at("workbench_id").text!=w.owner||record.fields.at("format").text!="gxtxt.scientific_recipe.v1"||record.fields.at("steps").elements.size()>4096)fail("HISTORY","Capsule archive scientific owner/format differs");
+    const auto record=history_storage_record(f.at("record"));if(f.at("owner").text!=w.owner||record.fields.at("workbench_id").text!=w.owner||record.fields.at("format").text!="gxtxt.scientific_recipe.v1"||record.fields.at("steps").elements.size()>4096)fail("HISTORY","Capsule archive scientific owner/format differs");
     if(record.kind!=Kind::object||record.fields.at("base").kind!=Kind::object||record.fields.at("steps").kind!=Kind::array||record.fields.at("cursor").kind!=Kind::integer||record.fields.at("cursor").integer<0||static_cast<std::size_t>(record.fields.at("cursor").integer)>record.fields.at("steps").elements.size())fail("HISTORY","Invalid complete capsule History");
     for(const auto& step:record.fields.at("steps").elements){
         if(step.kind!=Kind::object)fail("HISTORY","Capsule History step must be an object");
@@ -37,8 +38,27 @@ void capsule_archive_validate(const Value& value,const Workspace& w,const Value&
     }
 }
 }
+// A Value-only envelope reuses the exact capsule kind/scalar/order codec and
+// digest. Original capsule defaults/format/Store import/export stay unchanged.
+std::string typed_value_encode(const Value& value){
+    value_size(value);
+    CapsuleBytes data;data.bytes="GXVAL001";
+    data.text(archive_hash(value));data.value(value);
+    if(data.bytes.size()>MaxBytes*4)fail("LIMIT","Typed Value transport exceeds 64 MiB");
+    return data.bytes;
+}
+Value typed_value_decode(const std::string& bytes){
+    if(bytes.size()<8||bytes.size()>MaxBytes*4||bytes.compare(0,8,"GXVAL001")!=0)
+        fail("TYPE","Unsupported or oversized native typed Value transport");
+    CapsuleBytes data;data.bytes=bytes;data.position=8;
+    data.max_nodes=MaxNodes;data.max_depth=64;
+    auto digest=data.text();auto value=data.value();value_size(value);
+    if(data.position!=bytes.size()||archive_hash(value)!=digest)
+        fail("CORRUPT","Native typed Value digest or length differs");
+    return value;
+}
 Value Store::capsule_inspect(const std::string& path){auto root=capsule_read(path);capsule_workspace(root);return root;}
-void Store::capsule_export(const Identity& source,const std::string& path){
+void Store::capsule_export(const Identity& source,const std::string& path){p->require_write();
     {std::lock_guard<std::mutex> lock(p->mutex);p->expected(source);}flush(source.id);
     std::unique_lock<std::mutex> guard(p->mutex);p->expected(source);
     auto future=p->read_submit<Value>([source](sqlite3* db){
@@ -49,7 +69,7 @@ void Store::capsule_export(const Identity& source,const std::string& path){
     });guard.unlock();auto root=*future.get();if(root.fields.at("archives").elements.size()>256)fail("LIMIT","Native portable capsule permits at most 256 archives");
     CapsuleBytes bytes;bytes.bytes="GXWSP001";bytes.text(archive_hash(root));bytes.value(root);int fd=::open(path.c_str(),O_WRONLY|O_CREAT|O_EXCL|O_NOFOLLOW|O_CLOEXEC,0600);if(fd<0)fail("PACKAGE","Native capsule target must be new");try{std::size_t at=0;while(at<bytes.bytes.size()){auto n=::write(fd,bytes.bytes.data()+at,bytes.bytes.size()-at);if(n<=0)fail("STORAGE","Native capsule write failed");at+=n;}if(::fsync(fd))fail("STORAGE","Native capsule sync failed");}catch(...){::close(fd);throw;}::close(fd);sync_dir(std::filesystem::path(path).parent_path());
 }
-Receipt Store::capsule_import(const std::string& path,std::string name){
+Receipt Store::capsule_import(const std::string& path,std::string name){p->require_write();
     auto root=capsule_read(path);auto original=capsule_workspace(root);if(name.empty())name=original.name;
     auto& saved=root.fields.at("archives");auto& ancestors=root.fields.at("lineage");if(saved.kind!=Kind::array||saved.elements.size()>256||ancestors.kind!=Kind::array||ancestors.elements.size()>256)fail("LIMIT","Capsule archive/lineage bounds differ");
     std::unique_lock<std::mutex> guard(p->mutex);p->writable();p->unique_name(name);auto destination=id();while(p->entries.count(destination)||p->pending_ids.count(destination))destination=id();auto generation=random_hex();
@@ -58,7 +78,7 @@ Receipt Store::capsule_import(const std::string& path,std::string name){
     std::vector<Impl::Origin> origins;for(const auto& a:ancestors.elements){value_size(a);auto id=a.fields.at("id").text,gen=a.fields.at("generation").text;token(id,"lineage ID");token(gen,"lineage generation");origins.push_back({{id,gen,static_cast<std::uint64_t>(a.fields.at("revision").integer)},a.fields.at("sha256").text});}origins.push_back({original.identity,original.content_sha256});
     Pins all;for(const auto& [scope,values]:pins)for(const auto& [key,value]:values)retention_collect(value,all);
     std::map<std::string,std::string> missing;
-    for(const auto& [key,ref]:all){auto id=ref.fields.at("document_id").text,gen=ref.fields.at("owner_generation").text;auto entry=p->entries.find(id);auto sci=p->scientific_owners.find(id);if(entry!=p->entries.end()){if(entry->second.value.identity.generation!=gen)fail("RESOURCE","Imported owner generation collision");}else if(sci!=p->scientific_owners.end()){if(sci->second!=gen)fail("RESOURCE","Imported scientific owner generation collision");}else if(!missing.emplace(id,gen).second&&missing.at(id)!=gen)fail("RESOURCE","Conflicting imported owner generations");}
+    for(const auto& [key,ref]:all){auto id=ref.fields.at("document_id").text,gen=ref.fields.at("owner_generation").text;if(p->pending_ids.count(id))fail("RESOURCE","Imported resource owner is reserved by an unpublished Workspace");auto entry=p->entries.find(id);auto sci=p->scientific_owners.find(id);if(entry!=p->entries.end()){if(entry->second.value.identity.generation!=gen)fail("RESOURCE","Imported owner generation collision");}else if(sci!=p->scientific_owners.end()){if(sci->second!=gen)fail("RESOURCE","Imported scientific owner generation collision");}else if(!missing.emplace(id,gen).second&&missing.at(id)!=gen)fail("RESOURCE","Conflicting imported owner generations");}
     // Missing immutable owner identities become native tombstones in the same
     // transaction. They never become active scientific/editor documents.
     auto schema=p->schemas.find(original.provider);if(schema==p->schemas.end()||schema->second.owner!=original.owner||schema->second.id!=original.schema||schema->second.version!=original.schema_version)fail("PROVIDER","Native portable provider is unavailable/incompatible");for(const auto& [key,kind]:schema->second.required)if(!original.state.fields.count(key)||original.state.fields.at(key).kind!=kind)fail("SCHEMA","Imported state required field differs");

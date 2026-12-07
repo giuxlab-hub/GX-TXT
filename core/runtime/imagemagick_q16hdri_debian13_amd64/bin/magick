@@ -1,0 +1,192 @@
+#!/usr/bin/python3 -I
+"""Fixed relocated launcher for the modified original-source Q16HDRIF64 candidate."""
+import sys
+sys.dont_write_bytecode = True
+import ctypes
+import hashlib
+import json
+import os
+from pathlib import Path, PurePosixPath
+import platform
+import stat
+
+MANIFEST_SHA256 = 'fa66935dbdbb7b7b48731b9250025449183f4cd0aefeefd02576ac3ea70bc5d3'
+MAX_MANIFEST = 4 * 1024 * 1024
+COMPILED_PREFIX = '/__gxtxt_q16hdrif64__'
+REVIEWED_LIBLTDL_SHA256 = 'b1c24cddbf2709e4c9b83a74aba40635629805bfb452b7fe074860e0c7b3357d'
+REVIEWED_LIBLTDL_HANDOFF_SHA256 = 'cfc19af66dc3066fa781836b3f3f9bf25fdb0a2174454d966d14d563a31c2a50'
+REVIEWED_LIBLTDL_REPORT_SHA256 = '1183b5d3b1f5825d94f1b5a37e29d34165d62ffea0af5e41c1de83a87c1c83aa'
+IMAGE_ABI = {'family':'Q16HDRIF64','quantum_depth':16,'quantum_bytes':8,'quantum_range':65535}
+
+def fail(message):
+    raise ValueError('Managed ImageMagick: ' + message)
+
+def unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result: fail('duplicate manifest key')
+        result[key] = value
+    return result
+
+def ordinary_parents(path):
+    for parent in reversed(path.parents):
+        mode = parent.lstat().st_mode
+        if not stat.S_ISDIR(mode): fail('aliased/nonordinary installation parent')
+
+def identity(info):
+    return info.st_dev, info.st_ino, info.st_mode, info.st_uid, info.st_nlink, info.st_size, info.st_mtime_ns, info.st_ctime_ns
+
+def checked_file(path, row, system=False):
+    ordinary_parents(path)
+    before = path.lstat()
+    if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1: fail('nonordinary file: ' + str(path))
+    if before.st_uid not in ({0} if system else {0, os.geteuid()}): fail('unexpected file owner')
+    if stat.S_IMODE(before.st_mode) != int(row['mode'], 8): fail('file mode drift: ' + str(path))
+    if before.st_size != row['size']: fail('file size drift: ' + str(path))
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1: fail('nonordinary opened file')
+        if opened.st_uid not in ({0} if system else {0, os.geteuid()}): fail('unexpected opened file owner')
+        if stat.S_IMODE(opened.st_mode) != int(row['mode'], 8) or opened.st_size != row['size']: fail('opened file mode/size drift')
+        if identity(opened) != identity(before): fail('file changed during open')
+        digest = hashlib.sha256(); count = 0
+        while count <= row['size']:
+            chunk = os.read(fd, min(1024 * 1024, row['size'] + 1 - count))
+            if not chunk: break
+            count += len(chunk)
+            if count > row['size']: fail('file exceeds signed size read bound')
+            digest.update(chunk)
+        if count != row['size']: fail('file size changed during read')
+        if identity(os.fstat(fd)) != identity(opened): fail('file changed during read')
+        if identity(path.lstat()) != identity(opened): fail('file replaced during validation')
+    finally:
+        os.close(fd)
+    if identity(path.lstat()) != identity(before): fail('file replaced during validation')
+    if digest.hexdigest() != row['sha256']: fail('file SHA drift: ' + str(path))
+
+def relative(value):
+    if not isinstance(value, str) or not value or '\\' in value or '\x00' in value: fail('invalid manifest path')
+    p = PurePosixPath(value)
+    if p.is_absolute() or any(part in ('', '.', '..') for part in value.split('/')): fail('manifest traversal')
+    return p
+
+def platform_supported():
+    if sys.platform != 'linux' or platform.machine() not in ('x86_64', 'amd64'): return False
+    raw = Path('/etc/os-release').read_bytes()
+    if len(raw) > 16384: return False
+    fields = dict(line.split('=', 1) for line in raw.decode().splitlines() if '=' in line and not line.startswith('#'))
+    return fields.get('ID', '').strip('"') == 'debian' and fields.get('VERSION_ID', '').strip('"') == '13'
+
+def read_manifest(path):
+    ordinary_parents(path)
+    before = path.lstat()
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK
+    fd = os.open(path, flags)
+    try:
+        opened = os.fstat(fd)
+        if not stat.S_ISREG(opened.st_mode) or opened.st_nlink != 1: fail('invalid manifest file')
+        if opened.st_uid not in {0, os.geteuid()} or stat.S_IMODE(opened.st_mode) != 0o644: fail('invalid manifest owner/mode')
+        if not 0 < opened.st_size <= MAX_MANIFEST: fail('manifest exceeds bound')
+        if identity(opened) != identity(before): fail('manifest changed during open')
+        chunks = []; count = 0
+        while count <= MAX_MANIFEST:
+            chunk = os.read(fd, min(1024 * 1024, MAX_MANIFEST + 1 - count))
+            if not chunk: break
+            chunks.append(chunk); count += len(chunk)
+        if count > MAX_MANIFEST: fail('manifest exceeds read bound')
+        if identity(os.fstat(fd)) != identity(opened): fail('manifest changed during read')
+        if identity(path.lstat()) != identity(opened): fail('manifest replaced during read')
+        return b''.join(chunks)
+    finally:
+        os.close(fd)
+
+def validate(root):
+    if not platform_supported(): fail('requires Debian13 Linux amd64; use an explicit supported administrator runtime')
+    ordinary_parents(root)
+    before = root.lstat()
+    if not stat.S_ISDIR(before.st_mode) or before.st_uid not in {0, os.geteuid()}: fail('invalid runtime root')
+    manifest_path = root / 'manifest.json'
+    raw = read_manifest(manifest_path)
+    if hashlib.sha256(raw).hexdigest() != MANIFEST_SHA256: fail('manifest identity drift')
+    manifest = json.loads(raw, object_pairs_hook=unique)
+    if manifest.get('schema') != 'gxtxt.managed_imagemagick.v1': fail('unsupported manifest schema')
+    if manifest.get('image_abi') != IMAGE_ABI: fail('old or unsupported ImageMagick cache ABI')
+    prefix = Path(COMPILED_PREFIX)
+    if prefix.exists() or prefix.is_symlink(): fail('compiled runtime prefix must remain absent')
+    if manifest.get('external_directories') != [] or manifest.get('external_files') != {}: fail('unpermitted external image search grant')
+    files = manifest['files']
+    if not isinstance(files, dict) or not 1 <= len(files) <= 2000: fail('invalid finite closure')
+    paths = set(files) | {'bin/magick', 'manifest.json'}
+    actual = set()
+    for path in root.rglob('*'):
+        info = path.lstat()
+        if stat.S_ISDIR(info.st_mode): continue
+        actual.add(path.relative_to(root).as_posix())
+    if actual != paths: fail('unexpected or missing runtime file')
+    for name, row in files.items(): checked_file(root.joinpath(*relative(name).parts), row)
+    checked_file(manifest_path, dict(mode='0644',size=len(raw),sha256=MANIFEST_SHA256))
+    launcher = root / 'bin/magick'; ls = launcher.lstat()
+    if not stat.S_ISREG(ls.st_mode) or ls.st_nlink != 1 or stat.S_IMODE(ls.st_mode) != 0o755 or ls.st_uid not in {0,os.geteuid()}: fail('invalid launcher identity')
+    framework = root.parents[2]
+    for name, row in manifest['legal_files'].items():
+        parts = relative(name).parts
+        if parts[:3] != ('docs','legal','imagemagick_q16hdri'): fail('invalid legal closure path')
+        checked_file(framework.joinpath(*parts), row)
+    libc = ctypes.CDLL(None); libc.gnu_get_libc_version.restype = ctypes.c_char_p
+    current = tuple(map(int, libc.gnu_get_libc_version().decode().split('.')))
+    required = tuple(map(int, manifest['minimum_glibc'].split('.')))
+    if current < required: fail('glibc ABI too old')
+    new_family = {'libMagickCore-7.Q16HDRIF64.so.10','libMagickWand-7.Q16HDRIF64.so.10'}
+    for row in files.values():
+        for name in row.get('elf', {}).get('needed', []) + row.get('elf', {}).get('soname', []):
+            if name.startswith('libMagick') and name not in new_family: fail('old or foreign ImageMagick native family')
+    allowed_base = {'ld-linux-x86-64.so.2', 'libc.so.6', 'libm.so.6'}
+    for row in files.values():
+        for needed in row.get('elf', {}).get('needed', []):
+            if needed not in allowed_base and 'payload/lib/' + needed not in files: fail('missing declared ELF dependency')
+    for directory in manifest['external_directories']:
+        path = Path(directory)
+        if not path.exists() and not path.is_symlink(): continue
+        if not stat.S_ISDIR(path.lstat().st_mode): fail('aliased external configuration/module directory')
+        for candidate in path.iterdir():
+            if candidate.is_dir() and not candidate.is_symlink(): continue
+            name = str(candidate)
+            if name not in manifest['external_files']: fail('unknown external configuration/module file: ' + name)
+    for name, row in manifest['external_files'].items():
+        path = Path(name)
+        if path.exists() or path.is_symlink(): checked_file(path, row, system=True)
+    user_roots = []
+    if os.environ.get('HOME'): user_roots.append(Path(os.environ['HOME']) / '.config/ImageMagick')
+    if os.environ.get('XDG_CONFIG_HOME'): user_roots.append(Path(os.environ['XDG_CONFIG_HOME']) / 'ImageMagick')
+    for path in user_roots:
+        if path.exists() or path.is_symlink(): fail('user ImageMagick configuration present; select an explicit administrator runtime')
+    after = root.lstat()
+    if (before.st_dev,before.st_ino,before.st_mode,before.st_uid) != (after.st_dev,after.st_ino,after.st_mode,after.st_uid): fail('runtime root replaced')
+    return manifest
+
+def main():
+    # Preserve the caller spelling until aliases in every ancestor are checked.
+    own = Path(os.path.abspath(__file__))
+    root = own.parent.parent
+    manifest = validate(root)
+    proof = manifest.get('libltdl_branch_proof', {})
+    if proof.get('state') != 'NO_MANUAL_DEPLIBS': fail('libltdl compiled branch UNKNOWN; native diagnostics blocked')
+    if proof.get('library_sha256') != REVIEWED_LIBLTDL_SHA256 or manifest['files']['payload/lib/libltdl.so.7']['sha256'] != REVIEWED_LIBLTDL_SHA256: fail('libltdl exact reviewed ELF identity mismatch')
+    if proof.get('evidence_handoff_sha256') != REVIEWED_LIBLTDL_HANDOFF_SHA256 or proof.get('evidence_report_sha256') != REVIEWED_LIBLTDL_REPORT_SHA256: fail('libltdl exact reviewed proof identity mismatch')
+    env = dict(os.environ)
+    for key in list(env):
+        if key.startswith('LD_') or key in {'GLIBC_TUNABLES','LTDL_LIBRARY_PATH','MAGICK_HOME','PYTHONPATH','PYTHONHOME','PERL5LIB','PERL5OPT','RUBYOPT','GCONV_PATH','GIO_EXTRA_MODULES','GIO_MODULE_DIR','BASH_ENV','ENV'}:
+            env.pop(key, None)
+    env.update(LD_LIBRARY_PATH=str(root/'payload/lib'),LTDL_LIBRARY_PATH=str(root/'payload/lib'),
+        MAGICK_CONFIGURE_PATH=str(root/'payload/config')+os.pathsep+str(root/'payload/share'),
+        MAGICK_CODER_MODULE_PATH=str(root/'payload/coders'),MAGICK_CODER_FILTER_PATH=str(root/'payload/filters'),
+        MAGICK_FILTER_MODULE_PATH=str(root/'payload/filters'),LIBHEIF_PLUGIN_PATH=str(root/'payload/heif'),PATH=str(root/'bin')+':/usr/bin:/bin')
+    # HOME/XDG/TMP/Job/Resource identities are never reassigned here.
+    program = root/'payload/bin/magick'
+    os.execve(program, [str(program), *sys.argv[1:]], env)
+
+if __name__ == '__main__':
+    try: main()
+    except (ValueError,OSError,KeyError,TypeError,json.JSONDecodeError) as error:
+        print(str(error),file=sys.stderr);sys.exit(126)

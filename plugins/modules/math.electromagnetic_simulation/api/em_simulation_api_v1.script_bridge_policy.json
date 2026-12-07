@@ -1,0 +1,672 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "defaultModel",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Fixed alias default_model calls only the existing native C++ default operation for electrostatic_2d or magnetostatic_2d and returns its inert SI model dictionary. Native problem kind, geometry/material/excitation fields and bounded mesh defaults are preserved; unsupported kinds refuse. No solver, widget, callback, path or arbitrary native symbol is admitted.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::defaultModel",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 15,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::defaultModel",
+        "body_sha256": "bdf57777cf375abc311ba8aaee7d5061fae3572b8ef0988bb38c46db9f48ee80"
+      },
+      "body_sha256": "bdf57777cf375abc311ba8aaee7d5061fae3572b8ef0988bb38c46db9f48ee80",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "default_model",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 15,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::defaultModel",
+            "body_sha256": "bdf57777cf375abc311ba8aaee7d5061fae3572b8ef0988bb38c46db9f48ee80"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/native/em_fem_native.cpp",
+            "line": 30,
+            "sha256": "ef92d22b2b13a9bfb1ceb9e4954bc11c530482e217b0bd75845d9ffba015a773",
+            "match": "Model model("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "fieldDescribe",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing field_describe requires a canonical Dataset whose producer is math.electromagnetic_simulation and actual em.roles/em.nodes_dataset_id/em.kind metadata. The owner resolves every linked role Variable against the canonical node/cell Dataset identities before returning authoritative field roles and metadata. Both clients explicitly publish real validated FEM results through the existing create-only atomic node/field Publication batch, then resolve actual SI electrostatic field/connectivity/potential roles and retained managed solver-resource provenance. An unrelated/unknown Dataset refuses; no fabricated field or Dataset materializer is added.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::fieldDescribe",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 154,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::fieldDescribe",
+        "body_sha256": "269d64cbbc64dc7396b7082949ab8d19b2535951752db6803eb00092d764e66c"
+      },
+      "body_sha256": "269d64cbbc64dc7396b7082949ab8d19b2535951752db6803eb00092d764e66c",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "field_describe",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 154,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::fieldDescribe",
+            "body_sha256": "269d64cbbc64dc7396b7082949ab8d19b2535951752db6803eb00092d764e66c"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 135,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::importResult",
+            "body_sha256": "23b068f49c10c280be1074090071c16bdd38c016e0ed7cfcf3dc66c432f3f81a"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "jobLog",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "New job_log calls the literal original jobLog, which resolves the actual current-Session scientific Job and explicitly requires provider math.electromagnetic_simulation.fem2d before delegating CORE scientificExecutionLog. Arguments are only a Job identity, finite exact nonnegative int64 byte offset and1..65536byte count; boolean/fractional/out-of-range/extra operands refuse. CORE retains log/source generation and byte authority and removes the diagnostic path field. The adapter converts only original availability/cursor/size fields to typed values; it adds no file reader, arbitrary global Job path or process owner. Actual completed EM logs succeed and a genuine admitted foreign Signal-provider Job refuses.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::jobLog",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 66,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::jobLog",
+        "body_sha256": "c22134784e56ead1f5be768d78d020cebdbaccfb7a7f5233a54513725b3ae57d"
+      },
+      "body_sha256": "c22134784e56ead1f5be768d78d020cebdbaccfb7a7f5233a54513725b3ae57d",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "job_log",
+        "existing_alias": false,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 66,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::jobLog",
+            "body_sha256": "c22134784e56ead1f5be768d78d020cebdbaccfb7a7f5233a54513725b3ae57d"
+          },
+          {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 421,
+            "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+            "owner_symbol": "::GX::_scientificExecutionJob",
+            "body_sha256": "edead98e443600017316c8bfd02bf8ac232657e29d15b1afd9676e16904247a7",
+            "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+          },
+          {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 448,
+            "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+            "owner_symbol": "::GX::scientificExecutionLog",
+            "body_sha256": "b78bdcdba2adddb4944cb207aa48e9fc140477d7c61d092eedbabe8ac0cd4a4c",
+            "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "jobStatus",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Fixed job_status deliberately delegates the existing general scientificExecutionStatus owner. It verifies a managed scientific Job in the current Session and origin and returns that real durable lifecycle/resource/source status; the source does not impose an electromagnetic-provider filter. A genuine math.signal.dataset Job is therefore honestly reported by this existing route, while an unknown Job refuses. This broader status contract is distinguished from the new EM-filtered job_log rather than silently claiming provider-specific ownership.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::jobStatus",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 65,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::jobStatus",
+        "body_sha256": "37c0705e36a00236d83ed80e001f0350acd3bccd6f13fe94d491373f770dde14"
+      },
+      "body_sha256": "37c0705e36a00236d83ed80e001f0350acd3bccd6f13fe94d491373f770dde14",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "job_status",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 65,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::jobStatus",
+            "body_sha256": "37c0705e36a00236d83ed80e001f0350acd3bccd6f13fe94d491373f770dde14"
+          },
+          {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 421,
+            "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+            "owner_symbol": "::GX::_scientificExecutionJob",
+            "body_sha256": "edead98e443600017316c8bfd02bf8ac232657e29d15b1afd9676e16904247a7",
+            "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "listModels",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing list_models reads only current-Session Interactive Documents filtered by the actual math.electromagnetic_simulation module and em_models provider. It returns the original canonical metadata list without opening a Viewer or changing scientific state. Python receives a list of records and Octave the ordinary public cell-list representation; no matrix/GUI receiver assumption is used.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::listModels",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 39,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::listModels",
+        "body_sha256": "0978413187f2dea5f41103bf28d51bdba245eb5678fa9063483b5401351a38fa"
+      },
+      "body_sha256": "0978413187f2dea5f41103bf28d51bdba245eb5678fa9063483b5401351a38fa",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "list_models",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 39,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::listModels",
+            "body_sha256": "0978413187f2dea5f41103bf28d51bdba245eb5678fa9063483b5401351a38fa"
+          },
+          {
+            "path": "core/tcl/interactive_document_api_v1.tcl",
+            "line": 285,
+            "sha256": "ec815da87441a26afd281bb59fdd4bc2e466c39bcb0db2504f0e31bacaeb2a12",
+            "owner_symbol": "::GX::interactiveDocumentList",
+            "body_sha256": "42c94857510da3e59ae2198edbcd126ba3ef1e6e1a1d6f2aa68f86dc6340b528"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "loadModel",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing load_model reads the current canonical Document, requires the exact electromagnetic module/provider/format, extracts its native Workspace model payload and revalidates through the original native C++ validator. It returns SI scientific values, not a host file or user snapshot. Actual saved-model updates round-trip unchanged and foreign Document owners refuse.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::loadModel",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 40,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::loadModel",
+        "body_sha256": "c1f3fd6fc42046fc4c9c3b2170e3b210627b84a4dcbc384b317a58eafa3b2fa5"
+      },
+      "body_sha256": "c1f3fd6fc42046fc4c9c3b2170e3b210627b84a4dcbc384b317a58eafa3b2fa5",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "load_model",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 40,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::loadModel",
+            "body_sha256": "c1f3fd6fc42046fc4c9c3b2170e3b210627b84a4dcbc384b317a58eafa3b2fa5"
+          },
+          {
+            "path": "core/tcl/interactive_document_api_v1.tcl",
+            "line": 301,
+            "sha256": "ec815da87441a26afd281bb59fdd4bc2e466c39bcb0db2504f0e31bacaeb2a12",
+            "owner_symbol": "::GX::interactiveDocumentRead",
+            "body_sha256": "6ad06b004e4a487ce3cfb0c68ce32f2625c0abca0ab38242790bddef1f44fdf0"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/native/em_fem_native.cpp",
+            "line": 30,
+            "sha256": "ef92d22b2b13a9bfb1ceb9e4954bc11c530482e217b0bd75845d9ffba015a773",
+            "match": "Model model("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "resultDescribe",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing result_describe requires a completed managed Job with an approved opaque typed_result output token, reads bounded original CORE pages under a stable output generation, and checks GXTXT_EM_FEM_RESULT_v1 within the16MiB domain result budget. The adapter projects the original native receipt into explicit numeric counts/residuals/physical checks plus solver-version metadata; it computes no scientific result. Actual Gmsh/GetDP output/native checksum,144nodes/246triangles and independently assembled residuals are retained; no failed/unconfigured Job is relabelled as successful.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::resultDescribe",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 91,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::resultDescribe",
+        "body_sha256": "943628267b7553836ac972b52e8937d7187030494a812532ff4856dec5143750"
+      },
+      "body_sha256": "943628267b7553836ac972b52e8937d7187030494a812532ff4856dec5143750",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "result_describe",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 91,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::resultDescribe",
+            "body_sha256": "943628267b7553836ac972b52e8937d7187030494a812532ff4856dec5143750"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 76,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::_result",
+            "body_sha256": "e9d4ad6dad719baf567c267649bd66c539dc94cc1423e9bbb56bfb668b882d8b"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "resultPreview",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Fixed result_preview reuses the same completed, validated opaque EM result owner and its original nonnegative offset/1..100row limit. Exact integral script numeric offsets/counts normalize to integers for Tcl without changing semantics. The adapter projects original element/region/material/node identity columns as integers and field/position/potential/area columns as floats in header-aligned row lists; it performs no resampling/interpolation or scientific algorithm. Actual three-row native previews pass both clients, with Octave cell-row-vector transport explicitly preserved, and invalid preview bounds refuse.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::resultPreview",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 92,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::resultPreview",
+        "body_sha256": "c006a6190d8ece438f0ea31238e5bca9e6971ee3445539e8c9c4a56a3e6fefa4"
+      },
+      "body_sha256": "c006a6190d8ece438f0ea31238e5bca9e6971ee3445539e8c9c4a56a3e6fefa4",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "result_preview",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 92,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::resultPreview",
+            "body_sha256": "c006a6190d8ece438f0ea31238e5bca9e6971ee3445539e8c9c4a56a3e6fefa4"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 76,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::_result",
+            "body_sha256": "e9d4ad6dad719baf567c267649bd66c539dc94cc1423e9bbb56bfb668b882d8b"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "runAsync",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing run_async accepts exactly one inert native-validated model and calls the literal original registered electromagnetic provider. The Tcl optional completion command-prefix callback and optional documentId are not exposed by this script signature. CORE Scientific Execution pins Session origin, model parameters, provider worker/native-library identities and configured Gmsh/GetDP tools; CORE alone admits, queues, supervises and retains the actual process/output lifetime. The script route does not attach a source Workspace identity or claim a GUI callback/second process owner. Both clients actually completed the original electrostatic FEM solve; magnetostatic coverage here is default/validation only.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::runAsync",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 47,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::runAsync",
+        "body_sha256": "fddf020291e8a7df6dafe76349248f29fcc82db9b91ba3df32fcb3044474b83e"
+      },
+      "body_sha256": "fddf020291e8a7df6dafe76349248f29fcc82db9b91ba3df32fcb3044474b83e",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "run_async",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 47,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::runAsync",
+            "body_sha256": "fddf020291e8a7df6dafe76349248f29fcc82db9b91ba3df32fcb3044474b83e"
+          },
+          {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 73,
+            "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+            "owner_symbol": "::GX::scientificExecutionPrepare",
+            "body_sha256": "12732d3a20e7b702c5191463143dce2317679fd65d2c40c4ef8b98d789ced845",
+            "current_source_qualification": "Current public Prepare body is a fixed tailcall with EMPTY private imageCanvasBinding. Original signature/default resources/options and EM nonimage remote/local ownership path retained; EM registration has no image_profile and runAsync passes native-validated model/resources{} without public callback/documentId. No equality to old body, no full raw facade/GUI/private native binding equivalence.",
+            "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+          },
+          {
+            "path": "core/tcl/scientific_execution_api_v1.tcl",
+            "line": 306,
+            "sha256": "fcbdfac9c11312769391ef91c4a7eb0a492afe623ed27955f5442df98d70f833",
+            "owner_symbol": "::GX::scientificExecutionSubmit",
+            "body_sha256": "42358fa7e0def5ffcd56871ca45c07a5b1cebc62f1803dbce6ac439888224c9a",
+            "current_source_qualification": "Current public Submit body is a fixed tailcall selecting tracked0, with unchanged token/optionalcallback signature. Original nontracked synchronous return/callback/default remote route retained in fixed delegate; private tracked local Document/Canvas opt-in is separate and unavailable in EM script run_async. No old/current body equality or whole-SCI/ABI/runtime approval.",
+            "source_commit": "11ca0b0c5078d2b045cfafb2574db0eb3e2b1973"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/native/em_fem_native.cpp",
+            "line": 30,
+            "sha256": "ef92d22b2b13a9bfb1ceb9e4954bc11c530482e217b0bd75845d9ffba015a773",
+            "match": "Model model("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "saveModel",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Existing save_model uses the native-validated model and original Session Workspace create/promote/update owner. Updates require the exact math.electromagnetic_simulation/em_models/gxtxt.em_model Document owner and use the actual current native Workspace payload and prior revision for the canonical update. Optional script operands are only Document identity and Workspace name; no caller file path, callback or alternate codec is admitted. Actual create/list/load/update proves retained canonical model values and native revision increment, while a foreign owner refuses.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::saveModel",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 30,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::saveModel",
+        "body_sha256": "518f138c39685f6f16837609988d4fd3f999ab62d3c913be88142ea2dadd18eb"
+      },
+      "body_sha256": "518f138c39685f6f16837609988d4fd3f999ab62d3c913be88142ea2dadd18eb",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "save_model",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 30,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::saveModel",
+            "body_sha256": "518f138c39685f6f16837609988d4fd3f999ab62d3c913be88142ea2dadd18eb"
+          },
+          {
+            "path": "core/tcl/session_workspace_api_v1.tcl",
+            "line": 259,
+            "sha256": "5a9e6fd51c270bb75c7f1eaa95aba5216b449df67ace089204ec50d0aac5ed42",
+            "owner_symbol": "::GX::sessionWorkspaceUpdate",
+            "body_sha256": "4fbffd664d524f5ab811545c51fc54a105998496d7c753bcb9057f47c1939e3b",
+            "hash_convention": "tcl_proc_braced_body_token_utf8",
+            "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/session_workspace_api_v1.tcl",
+              "line": 259,
+              "sha256": "ad0c577161072fe8d12d7c0ec4c6fadf04f9294ac3a2848f1cbb33a82565fb78",
+              "owner_symbol": "::GX::sessionWorkspaceUpdate",
+              "body_sha256": "4fbffd664d524f5ab811545c51fc54a105998496d7c753bcb9057f47c1939e3b",
+              "hash_convention": "tcl_proc_braced_body_token_utf8",
+              "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/session_workspace_api_v1.tcl",
+                "line": 155,
+                "sha256": "5185be6f1059eddb908d4ef6f4be276fcff74a93c6f7605865bfa0bb4a0618ca",
+                "owner_symbol": "::GX::sessionWorkspaceUpdate",
+                "body_sha256": "4fbffd664d524f5ab811545c51fc54a105998496d7c753bcb9057f47c1939e3b"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            },
+            "coverage_qualification": "Current Workspace and Curve Viewer source attribution. Earlier runtime evidence retains its original scope."
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/native/em_fem_native.cpp",
+            "line": 30,
+            "sha256": "ef92d22b2b13a9bfb1ceb9e4954bc11c530482e217b0bd75845d9ffba015a773",
+            "match": "Model model("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+      "api_version": 1,
+      "provider_id": "math.electromagnetic_simulation",
+      "operation": "validate",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Fixed validate_model calls the original native C++ model validator and returns its normalized model plus explicit validation-only problem/dimension/SI metadata. Native allowed-field, finite physical domain, planar linear formulation, conductor resolution and mesh budget checks remain authoritative. This operation performs no FEM solve, Dataset publication or analytical substitution; unknown solver-path fields and nonfinite/underresolved inputs refuse.",
+      "owner_symbol": "::GX::ElectromagneticSimulation::validate",
+      "source": {
+        "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+        "line": 16,
+        "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+        "owner_symbol": "::GX::ElectromagneticSimulation::validate",
+        "body_sha256": "7771fc90816af30666477f95efe591c2f6c52fd1ec7418714c052dc898c2f142"
+      },
+      "body_sha256": "7771fc90816af30666477f95efe591c2f6c52fd1ec7418714c052dc898c2f142",
+      "guarded_public_alternative": {
+        "api_id": "ELECTROMAGNETIC_SIMULATION_API_v1",
+        "api_version": 1,
+        "provider_id": "math.electromagnetic_simulation",
+        "operation": "validate_model",
+        "existing_alias": true,
+        "evidence": [
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 5,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "_SIGNATURES = {"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/script_bridge_binding.py",
+            "line": 63,
+            "sha256": "2942cb1f8b6b209b7e5b9009e9a7044bc8ef1280444166f04877293e08f7a638",
+            "match": "def invoke("
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/api/em_simulation_api_v1.tcl",
+            "line": 16,
+            "sha256": "0729068ad211d4bc7039436186a987390e415887bf65165408066da70123d408",
+            "owner_symbol": "::GX::ElectromagneticSimulation::validate",
+            "body_sha256": "7771fc90816af30666477f95efe591c2f6c52fd1ec7418714c052dc898c2f142"
+          },
+          {
+            "path": "plugins/modules/math.electromagnetic_simulation/native/em_fem_native.cpp",
+            "line": 30,
+            "sha256": "ef92d22b2b13a9bfb1ceb9e4954bc11c530482e217b0bd75845d9ffba015a773",
+            "match": "Model model("
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/EM11_RUNTIME_JOIN.json"
+      },
+      "independent_acceptance": false
+    }
+  ]
+}

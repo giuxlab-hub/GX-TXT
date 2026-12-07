@@ -21,9 +21,11 @@ proc ::GX::StatisticsV1::_orthogonalXYDataFields {result} {
     return $fields
 }
 proc ::GX::StatisticsV1::_solverReceipt {receipt parameters numerical context} {
+    if {[_get $receipt schema {}] eq "gxtxt.numeric_direct_solver_receipt.v1"} {return [_directSolverReceipt $receipt $parameters $numerical $context]}
     if {[_get $receipt schema {}] eq "gxtxt.callback_solver_receipt.v1"} {return [_callbackSolverReceipt $receipt $parameters $numerical $context]}
     set fields {schema method requested_solver backend_version derivative_method termination solver_message converged iterations function_evaluations jacobian_evaluations solver_seconds solver_objective threads_used parameter_scales initial_parameters lower_bounds upper_bounds fixed_mask function_tolerance gradient_tolerance parameter_tolerance max_iterations max_seconds strategy loss loss_scale linear_solver jacobi_scaling iteration_convention}
-    _keys $receipt [concat $fields {multistart orthogonal_xy}] solver_receipt
+    set objectiveFields {solver_objective_convention backend_summary_objective backend_summary_objective_convention}
+    _keys $receipt [concat $fields {multistart orthogonal_xy} $objectiveFields] solver_receipt
     foreach field $fields {if {![dict exists $receipt $field]} {_error "Solver receipt lacks $field"}}
     foreach {field expected} {schema gxtxt.numeric_solver_receipt.v1 method ceres derivative_method automatic_differentiation iteration_convention ceres_iteration_records_including_initial_state} {
         if {[dict get $receipt $field] ne $expected} {_error "Unsupported solver receipt $field"}
@@ -72,6 +74,15 @@ proc ::GX::StatisticsV1::_solverReceipt {receipt parameters numerical context} {
     set objective [dict get $receipt solver_objective]
     if {$converged&&(![_finite $objective]||$objective<0)} {_error {A converged solver requires a finite nonnegative objective}}
     if {!$converged&&![_finite $objective]&&![string equal -nocase $objective NaN]} {_error {Invalid failed solver objective}}
+    set objectiveExtension 0
+    foreach field $objectiveFields {if {[dict exists $receipt $field]} {set objectiveExtension 1}}
+    if {$objectiveExtension} {
+        foreach field $objectiveFields {if {![dict exists $receipt $field]} {_error "Solver objective receipt lacks $field"}}
+        if {[dict get $receipt solver_objective_convention] ne "returned_state_twice_robust_cost"||[dict get $receipt backend_summary_objective_convention] ne "minimum_recorded_iteration_cost_including_rejected_trials"} {_error {Unknown solver objective convention}}
+        set backend [dict get $receipt backend_summary_objective]
+        if {$converged&&(![_finite $backend]||$backend<0)} {_error {Converged backend summary objective must be finite and nonnegative}}
+        if {!$converged&&![_finite $backend]&&![string equal -nocase $backend NaN]} {_error {Invalid failed backend summary objective}}
+    }
     set count [llength $parameters]
     if {$count<1||$count>128} {_error {Solver receipt requires one to 128 identified parameters}}
     foreach field {initial_parameters parameter_scales lower_bounds upper_bounds fixed_mask} {
@@ -90,6 +101,78 @@ proc ::GX::StatisticsV1::_solverReceipt {receipt parameters numerical context} {
     set meanings [dict create CONVERGENCE {The backend stopping criteria were satisfied. This does not establish a global optimum or validate the model.} NO_CONVERGENCE {The backend stopped before satisfying convergence criteria. Inspect the recorded message and limits; parameter uncertainty is unavailable.} FAILURE {The backend reported failure. The returned state cannot certify a successful fit.} USER_SUCCESS {The backend callback reported success. This does not establish a global optimum or validate the model.} USER_FAILURE {The backend callback stopped the fit with failure.}]
     if {[dict exists $receipt multistart]} {_multistartReceipt [dict get $receipt multistart] $receipt $parameters $context}
     return [dict create status value converged $converged method ceres reason [dict get $meanings $termination] diagnostics $receipt]
+}
+proc ::GX::StatisticsV1::_directSolverReceipt {receipt parameters numerical context} {
+    set fields {schema method operation algorithm outcome rank parameter_count dof condition_number scaled_condition_number condition_convention coefficient_coordinates}
+    _keys $receipt [concat $fields {design_coordinates returned_coefficient_coordinates}] direct_solver_receipt
+    foreach field $fields {if {![dict exists $receipt $field]} {_error "Direct solver receipt lacks $field"}}
+    foreach {field expected} {method rank_aware_linear_least_squares condition_convention weighted_design_and_unit_norm_columns} {
+        if {[dict get $receipt $field] ne $expected} {_error "Unsupported direct solver $field"}
+    }
+    if {[dict get $receipt operation] ni {least_squares linear_regression polynomial_fit dataset_polynomial_fit}} {_error {Unsupported direct solver operation}}
+    foreach field {rank parameter_count dof} {
+        set value [dict get $receipt $field]
+        if {![_finite $value]||$value<0||$value!=floor($value)} {_error "Invalid direct solver $field"}
+    }
+    set p [dict get $receipt parameter_count];set rank [dict get $receipt rank]
+    if {$p<1||$rank>$p||$p!=[llength $parameters]} {_error {Direct solver parameter or rank count contradicts parameter identities}}
+    set deficient [expr {$rank<$p}]
+    if {[dict get $receipt outcome] ne [expr {$deficient ? "rank_deficient_minimum_norm" : "ok"}]||
+        [dict get $receipt algorithm] ne [expr {$deficient ? "pseudoinverse_minimum_norm" : "column_scaled_backslash"}]} {_error {Direct solver outcome contradicts its rank or algorithm}}
+    foreach field {condition_number scaled_condition_number} {
+        set value [dict get $receipt $field]
+        if {(![_finite $value]&&![_infinite $value 1])||$value<0} {_error "Invalid direct solver $field"}
+    }
+    set coordinates [dict get $receipt coefficient_coordinates]
+    if {[dict exists $receipt design_coordinates]||[dict exists $receipt returned_coefficient_coordinates]} {
+        if {![dict exists $receipt design_coordinates]||![dict exists $receipt returned_coefficient_coordinates]||
+            [dict get $receipt design_coordinates] ne $coordinates||[dict get $receipt returned_coefficient_coordinates] ne "numeric_input"} {_error {Direct design and returned-coefficient coordinates contradict the public method}}
+    }
+    if {[dict get $receipt operation] in {polynomial_fit dataset_polynomial_fit}} {
+        if {$coordinates ni {center_scale none}} {_error {Unknown direct polynomial coordinates}}
+    } elseif {$coordinates ne "design_coordinates"} {_error {Unknown direct linear coordinates}}
+    foreach field {rank dof condition_number} {
+        if {[dict exists $numerical $field]&&[dict get $numerical $field]!=[dict get $receipt $field]} {_error "Direct solver receipt contradicts numerical $field"}
+    }
+    if {[dict exists $numerical converged]} {_error {A direct solver receipt cannot assert iterative convergence}}
+    if {[_get $context solver unspecified] ne "unspecified"} {_error {Direct solver receipt contradicts the iterative solver context}}
+    set reason {Iteration convergence is not applicable to this direct method. Inspect the recorded outcome, rank, conditioning, residuals and model assumptions.}
+    if {$deficient} {append reason { The design was rank deficient; the provider returned an explicitly requested minimum-norm solution, not a full-rank fit.}}
+    return [dict create status unavailable method [dict get $receipt method] reason $reason diagnostics $receipt convergence_status not_applicable semantics_version 1]
+}
+proc ::GX::StatisticsV1::_solverStatusSemantics {solver request descriptor} {
+    # Versioned additive semantics leave historical request replay unchanged.
+    set status not_reported
+    if {[dict exists $request solver_receipt]} {
+        set receipt [dict get $request solver_receipt];set schema [dict get $receipt schema]
+        if {$schema eq "gxtxt.numeric_direct_solver_receipt.v1"} {
+            set operation [dict get $request provenance operation]
+            if {[dict get $receipt operation] ne $operation||[dict get $descriptor owner] ne "math.numeric"||
+                [_numericOperationBase $operation] ni {least_squares linear_regression polynomial_fit}} {_error {Direct receipt does not identify this public Numeric model operation}}
+            set expectedModels [dict get {least_squares {math.numeric.linear_design} linear_regression {math.numeric.linear math.numeric.linear_origin} polynomial_fit {math.numeric.polynomial}} [_numericOperationBase $operation]]
+            if {[dict get $descriptor id] ni $expectedModels} {_error {Direct receipt contradicts the declared model identity}}
+            set status not_applicable
+        } elseif {$schema eq "gxtxt.callback_solver_receipt.v1"&&[dict get $receipt method] eq "fixed_evaluation"} {
+            set status not_applicable
+        } else {
+            set status [expr {[dict get $solver converged] ? "converged" : "not_converged"}]
+        }
+    } elseif {[dict exists $request context gls]&&[dict get $request provenance operation] in {generalized_least_squares polynomial_gls}} {
+        # The existing validated GLS interpretation already retains the actual
+        # provider whitening/constraint summary. Reuse that evidence verbatim.
+        set status not_applicable
+        set solver [dict create status unavailable method generalized_linear_least_squares \
+            method_evidence context.gls reason {Iteration convergence is not applicable to this direct full-covariance solve. Its retained GLS summary records whitening, exact constraints, conditioning and uncertainty applicability.}]
+    }
+    dict set solver convergence_status $status
+    dict set solver semantics_version 1
+    if {$status eq "not_applicable"} {dict unset solver converged;dict set solver status unavailable}
+    if {$status eq "not_reported"} {
+        dict unset solver converged
+        dict set solver status unavailable
+        dict set solver reason {No recognized provider-authored method or stopping receipt was supplied; iterative convergence and direct-method applicability are not established.}
+    }
+    return $solver
 }
 proc ::GX::StatisticsV1::_multistartReceipt {multi parent parameters context} {
     set fields {schema mode requested_count seed next_seed generator strategy_version initials range_lower range_upper max_seconds execution_policy cancellation_policy selection_policy trials selected_index converged_count attempted_count completed_count error_count elapsed_seconds}
@@ -161,6 +244,29 @@ proc ::GX::StatisticsV1::solverReport {result {details 0}} {
     validate $result
     if {![string is boolean -strict $details]} {_error {Solver report details must be boolean}}
     set solver [dict get $result solver]
+    set semantic [_get $solver convergence_status {}]
+    if {$semantic eq "not_reported"||($semantic eq {}&&![dict exists $solver diagnostics])} {
+        return "Solver status: not reported — no recognized provider-authored method or stopping receipt is retained. Historical or receipt-less results remain unknown."
+    }
+    if {$semantic eq "not_applicable"&&[_get $solver method_evidence {}] eq "context.gls"} {
+        set raw [dict get $result context gls request numeric]
+        return "Solver status: not_applicable — iterative convergence is not applicable to this direct full-covariance solve.\nMethod: [dict get $raw whitening_method]; exact constraint rank: [dict get $raw exact_constraint_rank]; stochastic parameter directions: [dict get $raw stochastic_parameter_count].\nScaled design condition: [dict get $raw scaled_design_condition]; regularization: [dict get $raw regularization].\n[dict get $solver reason]"
+    }
+    if {$semantic eq "not_applicable"&&[dict exists $solver diagnostics]&&[dict get $solver diagnostics schema] eq "gxtxt.numeric_direct_solver_receipt.v1"} {
+        set receipt [dict get $solver diagnostics]
+        set lines [list {Solver status: not_applicable — iterative convergence is not applicable to this direct solve.} \
+            "Method: [dict get $receipt method]; algorithm: [dict get $receipt algorithm]." \
+            "Direct solve outcome: [dict get $receipt outcome]; rank: [dict get $receipt rank]/[dict get $receipt parameter_count]; degrees of freedom: [dict get $receipt dof]." \
+            "Condition number (weighted design): [dict get $receipt condition_number]; unit-column-scaled: [dict get $receipt scaled_condition_number]." \
+            [dict get $solver reason]]
+        if {[_get [dict get $result context] sample_role training] eq "evaluation"} {lappend lines {Method evidence belongs to the trained fit; this evaluation sample was not refitted.}}
+        if {$details} {lappend lines "Public Numeric operation: [dict get $receipt operation]; solve-design coordinates: [dict get $receipt coefficient_coordinates]."}
+        lappend lines {Returned Numeric coefficients and covariance use Numeric input coordinates. The Fitter's retained coordinate mapping identifies any further translation relative to physical axes.}
+        return [join $lines \n]
+    }
+    if {[dict exists $solver diagnostics]&&[dict get $solver diagnostics schema] eq "gxtxt.callback_solver_receipt.v1"} {
+        return "Solver status: [expr {$semantic eq {} ? ([dict get $solver converged] ? {converged} : {not_converged}) : $semantic}]\n[_callbackSolverReport $solver $details]"
+    }
     if {[dict get $solver status] ne "value"} {return "Solver status: unavailable — [dict get $solver reason]"}
     set lines {}
     if {$details} {lappend lines "Solver: [dict get $solver method]" "Convergence: [expr {[dict get $solver converged] ? {reported} : {not reached}}]"}
@@ -172,13 +278,17 @@ proc ::GX::StatisticsV1::solverReport {result {details 0}} {
         }
         return [join $lines \n]
     }
-    if {[dict get $solver diagnostics schema] eq "gxtxt.callback_solver_receipt.v1"} {return [_callbackSolverReport $solver $details]}
+    lappend lines "Solver status: [expr {$semantic eq {} ? ([dict get $solver converged] ? {converged} : {not_converged}) : $semantic}]"
     lappend lines [dict get $solver reason]
     set receipt [dict get $solver diagnostics]
     if {[dict exists $receipt orthogonal_xy]} {
         set geometry [dict get $receipt orthogonal_xy]
         lappend lines "XY uncertainty fit: [dict get $geometry nuisance_parameter_count] latent coordinates; independent absolute uncertainties on both axes."
         lappend lines {The objective is the sum of squared normalized coordinate corrections. Local parameter covariance eliminates the fitted latent coordinates; ordinary response R squared does not apply.}
+    }
+    if {[dict exists $receipt solver_objective_convention]} {
+        lappend lines "Returned-state objective: [dict get $receipt solver_objective] (twice the original robust cost)."
+        lappend lines {Backend stopping criteria are alternatives. A parameter-step stop does not establish gradient stationarity or a global optimum.}
     }
     if {$details} {lappend lines "Iteration records (including initial state): [dict get $receipt iterations]"}
     if {[dict exists $receipt multistart]} {
@@ -198,6 +308,9 @@ proc ::GX::StatisticsV1::solverReport {result {details 0}} {
     }
     if {$details} {
         lappend lines "Backend message: [dict get $receipt solver_message]"
+        if {[dict exists $receipt solver_objective_convention]} {
+            lappend lines "Backend summary minimum (may be a rejected trial): [dict get $receipt backend_summary_objective]"
+        }
         foreach field {backend_version requested_solver termination strategy derivative_method linear_solver jacobi_scaling threads_used function_evaluations jacobian_evaluations solver_seconds solver_objective function_tolerance gradient_tolerance parameter_tolerance max_iterations max_seconds loss loss_scale parameter_scales initial_parameters lower_bounds upper_bounds fixed_mask} {
             lappend lines "$field: [dict get $receipt $field]"
         }

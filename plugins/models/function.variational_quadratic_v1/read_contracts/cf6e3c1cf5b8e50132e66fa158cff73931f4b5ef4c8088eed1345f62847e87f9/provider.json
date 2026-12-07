@@ -1,0 +1,106 @@
+{
+  "schema": "gxtxt.mathematical_provider.v1",
+  "provider_id": "function.variational_quadratic_v1",
+  "provider_version": "1.0.0",
+  "family_id": "gxtxt.family.variational-quadratic",
+  "implementation_sha256": "291f3ef13dbbc5757ea462bada1fbe3000486c0c60888c5f2944d5dbd7c4574a",
+  "required_apis": [],
+  "pinned_dependencies": [
+    {
+      "reference": {
+        "kind": "provider_model",
+        "id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "revision": "installed.host.v1",
+        "content_sha256": "a80ddd486e81c0f227dd31fca5929fc737c495f6912f06efd6448a16bfd5b404"
+      },
+      "provider_version": "1.0.0",
+      "required_for": [
+        "notation"
+      ]
+    }
+  ],
+  "symbol_kinds": [
+    "scalar"
+  ],
+  "input_schema_ref": "urn:gxtxt:mathematics:variational-quadratic-request:v1",
+  "operations": [
+    {
+      "operation_id": "construct_function",
+      "operation_version": 1,
+      "label": "Declare a quadratic Lagrangian or Hamiltonian",
+      "description": "Exact Cartesian mechanical definition with fixed mass and signed stiffness; original SI Unit and full-domain proof.",
+      "input_kinds": [
+        "expression_ast"
+      ],
+      "result_kinds": [
+        "function_source"
+      ],
+      "arguments": [
+        {
+          "name": "recipe",
+          "schema_ref": "urn:gxtxt:mathematics:variational-quadratic-request:v1",
+          "required": true,
+          "nullable": false,
+          "meaning": "Lagrangian or Hamiltonian with a coordinate label and exact mass and stiffness."
+        }
+      ],
+      "result_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+      "classification_policy": "fixed",
+      "possible_classifications": [
+        "exact"
+      ],
+      "unit_domain_binding_policy_id": "gxtxt.unit-policy.variational-quadratic.cartesian-si.v1",
+      "semantic_validator_ids": [
+        "gxtxt.rule.variational-quadratic.v1"
+      ],
+      "authority": {
+        "owner_kind": "core",
+        "owner_id": "mathematical_model_provider",
+        "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+        "api_version": 1,
+        "operation_id": "construct_function",
+        "implementation_sha256": "291f3ef13dbbc5757ea462bada1fbe3000486c0c60888c5f2944d5dbd7c4574a",
+        "admission": "installed_registered_public_owner"
+      },
+      "dependency_ids": [],
+      "script_admission": "script_callable",
+      "restriction_reason": "The registered constructor publishes mathematical source only through the separate Function Dataset transaction.",
+      "budget": {
+        "max_work_units": 1000000,
+        "max_wall_time_ms": 30000,
+        "max_output_bytes": 1048576,
+        "max_ast_nodes": 8192,
+        "max_depth": 64,
+        "cancellation": "original_job_cancellable"
+      },
+      "stable_errors": []
+    }
+  ],
+  "notation": {
+    "serializer_id": "gxtxt.ast-function.notation.v1",
+    "serializer_version": "1.0.0",
+    "serializer_source_sha256": "2175203830e4850b788aee9c31bbe9277a9bb65777e2d5ceaf5b726aeea2787a",
+    "definition_schema_ref": "urn:gxtxt:p012:proposal:c02-object:v4",
+    "notation_schema_ref": "urn:gxtxt:p012:proposal:c03-notation:v4",
+    "contexts": [
+      "inline",
+      "display"
+    ],
+    "safe_package_ids": [
+      "amsmath",
+      "amssymb"
+    ],
+    "source_node_mapping_required": true,
+    "faithfulness_validator_id": "gxtxt.ast-function.current-source-correspondence.v1",
+    "max_fragment_bytes": 262144
+  },
+  "presentation_intents": [],
+  "budget": {
+    "max_work_units": 1000000,
+    "max_wall_time_ms": 30000,
+    "max_output_bytes": 1048576,
+    "max_ast_nodes": 8192,
+    "max_depth": 64,
+    "cancellation": "original_job_cancellable"
+  }
+}

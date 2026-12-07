@@ -213,6 +213,7 @@ gx3de_result gx3de_object_curved_texture_add(gx3de_object* object,gx3de_texture*
         if(rc!=GX3DE_OK)return rc;
         assignment->spec=*spec;
         object->curved_textures.push_back(assignment.get());
+        scene_object_modified(object->scene);
         *out=assignment.release();return GX3DE_OK;
     }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}
 }
@@ -406,5 +407,6 @@ gx3de_result gx3de_curved_texture_seams_get(gx3de_curved_texture* a,
 }
 gx3de_result gx3de_curved_texture_destroy(gx3de_curved_texture* a){
     if(!a)return GX3DE_INVALID_ARGUMENT;
+    scene_object_modified(a->object->scene);
     erase_ptr(a->object->curved_textures,a);delete a;return GX3DE_OK;
 }

@@ -37,14 +37,48 @@ proc ::GX::_analysisSourceDatasetMetadataRuntimeDatasetId {runtime sourceId} {
 # resource rather than reusing prior runtime/cache state.
 proc ::GX::writeStandardRuntimeConfig_before_temporal_set_v1 {moduleId} {
     variable currentSession
-    set path [::GX::writeStandardRuntimeConfig_before_dataset_metadata_runtime_v1 $moduleId]
+    set guarded {}
+    foreach role [moduleAnalysisSourceDeclaredIds $moduleId] {
+        if {[moduleAnalysisSourceField $moduleId $role require_source_revision 0]} {lappend guarded $role}
+    }
+    # Additive opt-in for modules with dynamic Source Map rows. Capture all
+    # selected roles, not just the statically declared ones.
+    variable moduleCatalog
+    if {[moduleSupportsAnalysisSources $moduleId] &&
+        [string is true -strict [descriptorValue $moduleCatalog($moduleId,dict) analysis_sources require_source_revision 0]]} {
+        foreach row [analysisSourceRows $moduleId] {
+            set role [analysisSourceRowId $moduleId $row]
+            if {$role ne {} && [analysisSourceRowDataset $moduleId $row] ne {} && $role ni $guarded} {lappend guarded $role}
+        }
+    }
+    if {[llength $guarded] && $currentSession ne {} && ![datasetAuthorityActive $currentSession]} {
+        # Capture the metadata projection and its source revision under the same
+        # Dataset authority. The external calculation runs after this lease ends.
+        return [datasetAuthorityTransaction $currentSession ::GX::writeStandardRuntimeConfig_before_temporal_set_v1 $moduleId]
+    }
+    if {[llength $guarded] && [_datasetRegistryMetadataViewActive $currentSession]} {
+        set ::GX::analysisSourceRuntimeRegistryLease [list $currentSession $::GX::datasetAuthorityChannel]
+        try {
+            set path [::GX::writeStandardRuntimeConfig_before_dataset_metadata_runtime_v1 $moduleId]
+        } finally {
+            unset ::GX::analysisSourceRuntimeRegistryLease
+        }
+    } else {
+        set path [::GX::writeStandardRuntimeConfig_before_dataset_metadata_runtime_v1 $moduleId]
+    }
     if {$currentSession eq "" || ![file isdirectory $currentSession] || ![file isfile $path]} { return $path }
 
     set runtime [parseIni $path]
     set sourceIds [_analysisSourceDatasetMetadataRuntimeIds $runtime]
     if {[llength $sourceIds] == 0} { return $path }
 
-    loadDatasetRegistry $currentSession
+    if {![_datasetRegistryMetadataViewActive $currentSession]} {loadDatasetRegistry $currentSession}
+    set guardedIds {}
+    foreach sourceId $guarded {
+        set datasetId [_analysisSourceDatasetMetadataRuntimeDatasetId $runtime $sourceId]
+        if {$datasetId ne {}} {lappend guardedIds $datasetId}
+    }
+    set revisions [datasetRevisionTokens $guardedIds $currentSession]
     set fd [open $path a]
     fconfigure $fd -encoding utf-8 -translation lf
     try {
@@ -76,6 +110,10 @@ proc ::GX::writeStandardRuntimeConfig_before_temporal_set_v1 {moduleId} {
                 set resourceFound [expr {[file isfile $metadataPath] ? 1 : 0}]
             }
 
+            if {$sourceId in $guarded && $datasetId ne {}} {
+                puts $fd "\n\[analysis_source.$sourceId\]"
+                putKV $fd revision_base64 [datasetB64Encode [dict get $revisions $datasetId]]
+            }
             puts $fd "\n\[analysis_source.$sourceId.dataset_metadata\]"
             putKV $fd api_version $::GX::analysisSourceDatasetMetadataRuntimeApiVersion
             putKV $fd dataset_id $datasetId

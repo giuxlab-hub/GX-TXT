@@ -27,34 +27,39 @@ proc ::GX::genericCsvBatchClearVariables {row} {
     variable genericCsvBatchVar
     variable genericCsvBatchVarCount
     foreach k [array names genericCsvBatchVar "$row,*,*"] { unset genericCsvBatchVar($k) }
-    catch {unset genericCsvBatchVarCount($row)}
+    unset -nocomplain genericCsvBatchVar($row,identity) genericCsvBatchVar($row,headerlessFile) genericCsvBatchVar($row,headers) genericCsvBatchVarCount($row)
 }
 
 proc ::GX::genericCsvBatchEnsureVariables_v088_before_acquisition_handler_batch {row {force 0}} {
     variable genericCsvBatch
     variable genericCsvBatchVar
     variable genericCsvBatchVarCount
-    if {!$force && [info exists genericCsvBatchVarCount($row)] && $genericCsvBatchVarCount($row) > 0} {
-        return $genericCsvBatchVarCount($row)
-    }
     set p [expr {[info exists genericCsvBatch($row,path)] ? [string trim $genericCsvBatch($row,path)] : ""}]
     if {$p eq "" || ![file isfile $p]} { return 0 }
     set d [expr {[info exists genericCsvBatch($row,delimiter)] ? $genericCsvBatch($row,delimiter) : "auto"}]
     set h [expr {[info exists genericCsvBatch($row,header_rows)] ? $genericCsvBatch($row,header_rows) : 1}]
-    if {![string is integer -strict $h] || $h < 1} { set h 1 }
-    set headers [headersFromCsv $p $d $h]
-    genericCsvBatchClearVariables $row
-    set j 0
-    foreach raw $headers {
-        incr j
-        set name [string trim $raw]
-        if {$name eq ""} { set name "C$j" }
-        foreach {f v} [list enabled 1 source_column $j original_header $name canonical $name unit "" semantic_role "" instrument_id "" instrument_channel ""] {
-            set genericCsvBatchVar($row,$j,$f) $v
+    if {![string is integer -strict $h] || $h < 0} {error "Batch row $row: Header rows must be a nonnegative integer."}
+    set oldCount [expr {[info exists genericCsvBatchVarCount($row)] ? $genericCsvBatchVarCount($row) : 0}]
+    # Headerless auto detection invokes the bounded scientific CSV probe.
+    # Recheck the staged RAW before commit even when this queue entry is reused.
+    if {$h == 0} {
+        file stat $p stat
+        set stamp [list [file normalize $p] $d $stat(dev) $stat(ino) $stat(size) $stat(mtime) $stat(ctime)]
+        if {!$force && $oldCount && [info exists genericCsvBatchVar($row,headerlessFile)] &&
+            $genericCsvBatchVar($row,headerlessFile) eq $stamp} {
+            set separator [lindex $genericCsvBatchVar($row,identity) 0 end]
+            return [genericCsvSyncMapping genericCsvBatchVar "$row," $oldCount [lrepeat $oldCount {}] $p $h $separator 0]
         }
     }
-    set genericCsvBatchVarCount($row) $j
-    return $j
+    set separator [csvDelimiter $p $d $h]
+    set headers [headersFromCsv $p $separator $h]
+    if {$h == 0} {
+        set genericCsvBatchVar($row,headerlessFile) $stamp
+    } else {
+        unset -nocomplain genericCsvBatchVar($row,headerlessFile)
+    }
+    set genericCsvBatchVarCount($row) [genericCsvSyncMapping genericCsvBatchVar "$row," $oldCount $headers $p $h $separator $force]
+    return $genericCsvBatchVarCount($row)
 }
 proc ::GX::genericCsvBatchEnsureVariables {row {force 0}} {
     return [::GX::genericCsvBatchEnsureVariables_v088_before_acquisition_handler_batch $row $force]
@@ -79,12 +84,14 @@ proc ::GX::genericCsvBatchValidateVariables {row} {
     if {[genericCsvBatchEnsureVariables $row] <= 0} { error "Batch row $row: no variables could be read from the configured CSV header." }
     set seen {}
     for {set j 1} {$j <= $genericCsvBatchVarCount($row)} {incr j} {
+        if {[info exists genericCsvBatchVar($row,$j,display_label)] &&
+            [regexp {[\r\n]} $genericCsvBatchVar($row,$j,display_label)]} {error "Batch row $row variable $j: display labels must be single-line."}
         if {!$genericCsvBatchVar($row,$j,enabled)} continue
         set c [string trim $genericCsvBatchVar($row,$j,source_column)]
         set n [string trim $genericCsvBatchVar($row,$j,canonical)]
-        if {![string is integer -strict $c] || $c < 1} { error "Batch row $row variable $j: source column must be an integer >= 1." }
+        if {![string is integer -strict $c] || $c < 1 || $c > $genericCsvBatchVarCount($row)} { error "Batch row $row variable $j: select an existing source column." }
         if {$n eq ""} { error "Batch row $row variable $j: canonical variable name is required." }
-        if {![regexp {^[A-Za-z_][A-Za-z0-9_.-]*$} $n]} { error "Batch row $row variable '$n': invalid canonical name." }
+        if {![datasetCanonicalNameAllowed $n]} {error "Batch row $row variable $j: canonical names cannot contain commas, semicolons or control characters. Use Display label for the full caption."}
         if {[lsearch -exact $seen $n] >= 0} { error "Batch row $row: duplicate canonical variable '$n'." }
         lappend seen $n
     }
@@ -137,6 +144,9 @@ proc ::GX::datasetInspectionParseChoice {choice} {
 }
 
 proc ::GX::refreshDatasetInspectionChoices {} {
+    # Manifest loaders also run inside auxiliary workers with no widgets.
+    # Their normal Dataset authority will load the Registry when needed.
+    if {![llength [info commands winfo]]} return
     variable ui
     variable variableDatasetChoice
     variable csvPreviewDatasetChoice
@@ -470,6 +480,13 @@ proc ::GX::datasetInspectionMappingRows {mode key} {
         for {set j 1} {$j <= $count} {incr j} {
             lappend out [list $genericCsvBatchVar($key,$j,enabled) $genericCsvBatchVar($key,$j,source_column) $genericCsvBatchVar($key,$j,original_header) $genericCsvBatchVar($key,$j,canonical) $genericCsvBatchVar($key,$j,unit) $genericCsvBatchVar($key,$j,semantic_role)]
         }
+    } elseif {$mode eq "imported" && [llength [info commands datasetVariableSchema]]} {
+        # Preview reads the committed schema without reloading the editable form.
+        foreach row [datasetVariableSchema $key] {
+            lappend out [lmap field {enabled source_column original_header canonical unit semantic_role} {
+                dict get $row $field
+            }]
+        }
     } elseif {$mode eq "imported"} {
         datasetInspectionLoadImportedVariables $key
         for {set j 1} {$j <= $inspectVarCount} {incr j} {
@@ -495,19 +512,29 @@ proc ::GX::datasetInspectionRenderPreview_v089 {w choice} {
         $w insert end "DATASET PREVIEW\n===============\nState: [string toupper $mode]\nDataset ID: $id\nContract: $contract\n\nNo readable CSV file is available for this selection.\n"
         $w configure -state disabled; return
     }
-    if {[catch {set delim [csvDelimiter $path $delimiter]} err]} {
+    if {[catch {set delim [csvDelimiter $path $delimiter $headerRows]} err]} {
         $w insert end "Delimiter detection error: $err\n"; $w configure -state disabled; return
     }
-    if {![string is integer -strict $headerRows] || $headerRows < 1} { set headerRows 1 }
     set nsamp $cfg(preview_lines); if {![string is integer -strict $nsamp] || $nsamp < 1} { set nsamp 8 }
-    set lines {}
-    set fd [open $path r]; fconfigure $fd -encoding utf-8 -translation auto
-    set max [expr {$headerRows + $nsamp}]
-    for {set i 1} {$i <= $max && [gets $fd line] >= 0} {incr i} { lappend lines $line }
-    close $fd
-    if {[llength $lines] < $headerRows} { $w insert end "File ends inside configured header rows.\n"; $w configure -state disabled; return }
-    set header [lindex $lines [expr {$headerRows-1}]]
-    set headers {}; foreach c [split $header $delim] { lappend headers [string trim $c " \t\r\n\""] }
+    if {![string is integer -strict $headerRows] || $headerRows < 0} {
+        $w insert end {Header rows must be a nonnegative integer.}
+        $w configure -state disabled
+        return
+    }
+    if {$headerRows == 0} {
+        if {[catch {set samples [genericCsvHeaderlessSample $path $delim $nsamp]} reason]} {
+            $w insert end $reason
+            $w configure -state disabled
+            return
+        }
+        set headers [lrepeat [llength [lindex $samples 0]] {}]
+    } else {
+        if {[catch {lassign [genericCsvHeadedSample $path $delim $headerRows $nsamp] headers samples} reason]} {
+            $w insert end $reason
+            $w configure -state disabled
+            return
+        }
+    }
     set mapping [datasetInspectionMappingRows $mode $key]
     set dlabel [expr {$delim eq "\t" ? "TAB" : $delim}]
 
@@ -516,7 +543,7 @@ proc ::GX::datasetInspectionRenderPreview_v089 {w choice} {
     $w insert end "Dataset ID:  $id\nContract:    $contract\n"
     $w insert end "File:        $path\nSize:        [file size $path] bytes\nDelimiter:   $dlabel"
     if {$delimiter eq "auto"} { $w insert end " (auto-detected)" }
-    $w insert end "\nHeader rows: $headerRows\nColumns:     [llength $headers]\nPreview data rows: [expr {[llength $lines]-$headerRows}]\n"
+    $w insert end "\nHeader rows: $headerRows\nColumns:     [llength $headers]\nPreview data rows: [llength $samples]\n"
     if {$mode eq "imported"} {
         set raw [datasetField $id source_raw ""]
         if {$raw ne ""} { $w insert end "RAW source:   $raw\n" }
@@ -536,20 +563,20 @@ proc ::GX::datasetInspectionRenderPreview_v089 {w choice} {
     }
 
     set expected [llength $headers]; set bad 0
-    foreach line [lrange $lines $headerRows end] {
-        if {[string trim $line] eq ""} continue
-        if {[llength [split $line $delim]] != $expected} { incr bad }
+    foreach sample $samples {
+        if {![llength $sample] || ($headerRows > 0 && [string trim [join $sample $delim]] eq {})} continue
+        if {[llength $sample] != $expected} { incr bad }
     }
     $w insert end "\nSTRUCTURE CHECK\n===============\n"
-    if {$bad} { $w insert end "WARNING: $bad sampled data row(s) have a field count different from the header ($expected).\n" } else { $w insert end "Sampled rows have a consistent field count ($expected columns).\n" }
+    if {$bad} { $w insert end "WARNING: $bad sampled data row(s) have a field count different from the expected width ($expected).\n" } else { $w insert end "Sampled rows have a consistent field count ($expected columns).\n" }
     set names {}; foreach row $mapping { if {[lindex $row 0]} { lappend names [lindex $row 3] } }
     if {[llength $names] != [llength [lsort -unique $names]]} { $w insert end "WARNING: duplicate canonical variable names are configured.\n" }
 
     $w insert end "\nDATA SAMPLE\n===========\n"
     set n 0
-    foreach line [lrange $lines $headerRows end] {
+    foreach sample $samples {
         incr n
-        $w insert end [format "ROW %-4d %s\n" $n [join [split $line $delim] " | "]]
+        $w insert end [format "ROW %-4d %s\n" $n [join $sample " | "]]
     }
     $w insert end "\nThe RAW file is never renamed or rewritten. Canonical aliases apply only to the canonical dataset created by GX-TXT.\n"
     $w configure -state disabled
@@ -623,6 +650,23 @@ proc ::GX::genericCsvBatchRefreshImportButton {} {
     $ui(genericBatchImportCurrentButton) configure -state [expr {$ok ? "normal" : "disabled"}]
 }
 
+proc ::GX::genericCsvHeaderSettingChanged {row} {
+    variable cfg
+    variable variableDatasetChoice
+    variable csvPreviewDatasetChoice
+    variable genericCsvBatch
+    if {$cfg(acquisition_module) ne {acq.generic_csv} ||
+        ![info exists genericCsvBatch($row,path)] ||
+        ![file isfile $genericCsvBatch($row,path)] ||
+        ([info exists genericCsvBatch($row,importer_definition)] && $genericCsvBatch($row,importer_definition) ne {})} return
+    set pending [datasetInspectionPendingChoice $row]
+    if {$csvPreviewDatasetChoice eq $pending} {refreshCsvPreview}
+    if {$variableDatasetChoice eq $pending && ![catch {genericCsvBatchEnsureVariables $row}]} {
+        refreshNativeVariablesGui
+    }
+    refreshManifestPreview
+}
+
 proc ::GX::genericCsvBatchStateChanged {} {
     catch {refreshManifestPreview}
     catch {refreshDatasetInspectionChoices}
@@ -668,7 +712,7 @@ proc ::GX::genericCsvBatchRemove_v089_before_group_fields {idx} {
         if {[info exists genericCsvBatchVarCount($src)]} {
             set genericCsvBatchVarCount($i) $genericCsvBatchVarCount($src)
             for {set j 1} {$j <= $genericCsvBatchVarCount($src)} {incr j} {
-                foreach f [datasetInspectionVarFields] {
+                foreach f [concat [datasetInspectionVarFields] display_label] {
                     if {[info exists genericCsvBatchVar($src,$j,$f)]} { set genericCsvBatchVar($i,$j,$f) $genericCsvBatchVar($src,$j,$f) }
                 }
             }
@@ -700,7 +744,6 @@ proc ::GX::genericCsvBatchRender_v088_before_acquisition_handler_batch {} {
     variable genericCsvBatchCount
     if {![info exists ui(genericBatchInner)] || ![winfo exists $ui(genericBatchInner)]} return
     set p $ui(genericBatchInner)
-    set imported [genericCsvBatchImportedIds]
     foreach child [winfo children $p] { destroy $child }
     foreach {col txt} {0 Use 1 {CSV file} 2 {} 3 {Dataset ID} 4 Contract 5 {Other / custom contract} 6 Delimiter 7 Header 8 Status 9 Preview 10 Variables 11 {}} {
         if {$txt ne ""} { ttk::label $p.h$col -text $txt; grid $p.h$col -row 0 -column $col -sticky w -padx 3 -pady 2 }
@@ -713,9 +756,15 @@ proc ::GX::genericCsvBatchRender_v088_before_acquisition_handler_batch {} {
         ttk::combobox $p.kind$i -textvariable ::GX::genericCsvBatch($i,contract_choice) -values [contractRegistryChoices] -state readonly -width 22
         ttk::entry $p.other$i -textvariable ::GX::genericCsvBatch($i,custom_contract) -width 24
         ttk::combobox $p.delim$i -textvariable ::GX::genericCsvBatch($i,delimiter) -values {auto comma semicolon tab} -state readonly -width 10
-        ttk::spinbox $p.head$i -from 1 -to 999 -textvariable ::GX::genericCsvBatch($i,header_rows) -width 6
+        ttk::spinbox $p.head$i -from 0 -to 999 -textvariable ::GX::genericCsvBatch($i,header_rows) -width 6 -command [list ::GX::genericCsvHeaderSettingChanged $i]
+        foreach event {<Return> <FocusOut>} {bind $p.head$i $event [list ::GX::genericCsvHeaderSettingChanged $i]}
+        bind $p.delim$i <<ComboboxSelected>> [list ::GX::genericCsvHeaderSettingChanged $i]
         set rowId [string trim $genericCsvBatch($i,dataset_id)]
-        ttk::label $p.status$i -text [genericCsvBatchRowStatus $i]
+        if {[genericCsvBatchRowStatus $i] eq {Failed}} {
+            ttk::button $p.status$i -text {Failure details…} -command [list ::GX::acquisitionHandlerBatchRowDiagnostic $i]
+        } else {
+            ttk::label $p.status$i -text [genericCsvBatchRowStatus $i]
+        }
         ttk::button $p.prev$i -text "Preview" -command [list ::GX::datasetInspectionSelectPendingPreview $i]
         ttk::button $p.vars$i -text "Variables" -command [list ::GX::datasetInspectionSelectPendingVariables $i]
         ttk::button $p.rm$i -text "Remove" -command [list ::GX::genericCsvBatchRemove $i]
@@ -764,7 +813,7 @@ proc ::GX::genericCsvBatchValidateSelectedRows_v088_before_acquisition_handler_b
         if {$kind eq ""} { error "Batch row $i: choose a dataset contract or enter Other/custom contract." }
         if {[regexp {[\r\n]} $kind]} { error "Batch row $i: dataset contract must be a single line." }
         set hr $genericCsvBatch($i,header_rows)
-        if {![string is integer -strict $hr] || $hr < 1} { error "Batch row $i: Header rows must be an integer >= 1." }
+        if {![string is integer -strict $hr] || $hr < 0} { error "Batch row $i: Header rows must be an integer >= 0." }
         if {$genericCsvBatch($i,delimiter) ni {auto comma semicolon tab , ;}} { error "Batch row $i: unsupported delimiter '$genericCsvBatch($i,delimiter)'." }
         genericCsvBatchValidateVariables $i
     }
@@ -789,7 +838,7 @@ proc ::GX::genericCsvBatchImportRowToSession_v088_before_acquisition_handler_bat
     set dataRel [file join datasets "${id}.csv"]
     set dataDst [file join $session $dataRel]
     set setting $genericCsvBatch($i,delimiter)
-    set delim [csvDelimiter $rawDst $setting]
+    set delim [csvDelimiter $rawDst $setting $genericCsvBatch($i,header_rows)]
     set token [expr {$delim eq "," ? "comma" : ($delim eq ";" ? "semicolon" : "tab")}]
     set helper [file join $scriptDir plugins modules acq.generic_csv runtime canonicalize_csv.py]
     set cmd [list [runtimeToolRequired python] $helper --input $rawDst --output $dataDst --delimiter $token --header-rows $genericCsvBatch($i,header_rows)]
@@ -884,11 +933,33 @@ proc ::GX::genericCsvBatchImportIntoCurrentSessionSync {} {
 }
 
 proc ::GX::genericCsvBatchImportIntoCurrentSession {} {
+    set queued [expr {[info exists ::GX::interactiveImportQueue] && $::GX::interactiveImportQueue}]
+    if {$queued} {set attempted [llength [genericCsvBatchPendingEnabledRows]]}
     if {[catch {set session [genericCsvBatchImportIntoCurrentSessionSync]} err opts]} {
         tk_messageBox -icon error -type ok -title "Import batch datasets" -message $err
         return
     }
-    setStatus "Additional enabled batch datasets imported into current session." 100
+    if {[info exists ::GX::acquisitionHandlerBatchLastReport] &&
+        [datasetPublicationV2DictDefault $::GX::acquisitionHandlerBatchLastReport cancelled 0]} {
+        set imported [dict get $::GX::acquisitionHandlerBatchLastReport summary imported]
+        setStatus "CSV acquisition cancelled. $imported imported." 0
+        return $session
+    }
+    if {$queued} {
+        set failed 0
+        foreach row [genericCsvBatchPendingEnabledRows] {
+            if {[genericCsvBatchRowStatus $row] eq {Failed}} {incr failed}
+        }
+        if {$failed} {
+            setStatus "[expr {$attempted - $failed}] of $attempted sources imported. See the reason under each failed source." 100
+        } elseif {$attempted} {
+            setStatus "$attempted of $attempted sources imported." 100
+        } else {
+            setStatus "No sources were selected for import." 0
+        }
+    } else {
+        setStatus "Additional enabled batch datasets imported into current session." 100
+    }
     catch {refreshCsvPreview}
     catch {refreshManifestPreview}
     return $session
@@ -929,6 +1000,7 @@ proc ::GX::manifestStringV2_v089_before_acq_group_manifest {} {
         for {set j 1} {$j <= $n} {incr j} {
             append out "\n\[generic_csv_batch_variable.$i.$j\]\n"
             foreach f [datasetInspectionVarFields] { appendKV out $f [expr {[info exists genericCsvBatchVar($i,$j,$f)] ? $genericCsvBatchVar($i,$j,$f) : ""}] }
+            if {[info exists genericCsvBatchVar($i,$j,display_label)]} {appendKV out display_label $genericCsvBatchVar($i,$j,display_label)}
         }
     }
     return $out
@@ -952,6 +1024,8 @@ proc ::GX::loadManifestV2_v089_before_acq_group_manifest {path} {
                 set def ""; if {$f eq "enabled"} { set def 1 }; if {$f eq "source_column"} { set def $j }
                 set genericCsvBatchVar($i,$j,$f) [expr {[dict exists $d $k] ? [dict get $d $k] : $def}]
             }
+            set k "generic_csv_batch_variable.$i.$j.display_label"
+            if {[dict exists $d $k]} {set genericCsvBatchVar($i,$j,display_label) [dict get $d $k]}
         }
     }
     catch {genericCsvBatchRender}; catch {refreshDatasetInspectionChoices}; catch {refreshNativeVariablesGui}

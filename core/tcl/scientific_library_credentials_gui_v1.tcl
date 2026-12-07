@@ -182,7 +182,7 @@ proc ::GX::LibraryCredentialsGUI::_failureText {code} {
         temporarily_unavailable {return {Credential operation is busy or temporarily unavailable.}}
         invalid_provider_configuration {return {The provider or credential configuration is unavailable.}}
         policy_restricted {return {This credential operation is not permitted.}}
-        integrity_failure {return {Credential metadata or response integrity could not be verified.}}
+        integrity_failure {return {Credential storage, metadata or response integrity could not be verified. The configuration directory and every ancestor must be owned by you or root and not group/other writable; the private credential directory must be 0700 and its files 0600, owned by you. Ask your administrator to review permissions or choose a secure configuration location. No permissions were changed.}}
         provider_failure - invalid_provider_response {return {The credential provider operation failed.}}
         provider_unavailable - unsupported_operation {return {Protected credential operations are unavailable.}}
         default {return {Protected credential operations are unavailable.}}
@@ -410,9 +410,6 @@ proc ::GX::LibraryCredentialsGUI::_action {w epoch action} {
             set provider [$w.profile.provider get]
             if {![_profileId $provider]} {_message $w $epoch {Enter a valid installed provider ID.};return}
             if {$action eq {replace} && $provider ne [dict get $metadata provider_id]} {_message $w $epoch {Replacement must retain the inspected provider ID.};return}
-        } elseif {$action eq {unlock}} {
-            set ttl [$w.runtime.ttl get]
-            if {![string is integer -strict $ttl] || $ttl<1 || $ttl>900} {_message $w $epoch {Enter a lifetime of 1–900 seconds.};return}
         }
         if {![_alive $w $epoch]} {_invalidate $w $epoch;return}
         if {$action in {create replace delete bind unbind} && $lastMutation ne {} && [dict get $lastMutation outcome] eq {unknown}} {
@@ -445,7 +442,7 @@ proc ::GX::LibraryCredentialsGUI::_action {w epoch action} {
                 }
             }
             if {$action eq {unlock}} {
-                set operation unlock;set preparation [dict create library_id $library lifetime_seconds $ttl]
+                set operation unlock;set preparation [dict create library_id $library lifetime_seconds 0]
             } else {
                 set operation profile_$action
                 set preparation [dict create profile_id $profile expected_revision $expected provider_id $provider]
@@ -605,7 +602,7 @@ proc ::GX::LibraryCredentialsGUI::_applyResult {packet response} {
                 }
             }
             status - unlock - lock {
-                if {[lsort [dict keys $value]] eq {authentication_required authentication_status cleanup_pending configured expires_in_seconds library_id result_json} && [string length [dict get $value result_json]]<=16384 && [dict get $value library_id] eq $library && [dict get $value authentication_status] in {not_required unconfigured locked unlocked failed unavailable unknown revoking} && [string is integer -strict [dict get $value expires_in_seconds]] && [dict get $value expires_in_seconds]>=0 && [dict get $value expires_in_seconds]<=900 && [string is boolean -strict [dict get $value cleanup_pending]] && ([dict get $value authentication_status] eq {unlocked} || [dict get $value expires_in_seconds]==0)} {
+                if {[lsort [dict keys $value]] eq {authentication_required authentication_status cleanup_pending configured expires_in_seconds library_id result_json} && [string length [dict get $value result_json]]<=16384 && [dict get $value library_id] eq $library && [dict get $value authentication_status] in {not_required unconfigured locked unlocked failed unavailable unknown revoking} && [string is wideinteger -strict [dict get $value expires_in_seconds]] && [dict get $value expires_in_seconds]>=0 && [dict get $value expires_in_seconds]<=9223372036854775807 && [string is boolean -strict [dict get $value cleanup_pending]] && ([dict get $value authentication_status] eq {unlocked} || [dict get $value expires_in_seconds]==0)} {
                     foreach key {configured authentication_required} {
                         set flag [dict get $value $key]
                         if {$flag in {{} null}} {dict set safe $key unknown} elseif {[string is boolean -strict $flag]} {dict set safe $key [expr {$flag ? {yes} : {no}}]} else {set safe {};break}
@@ -638,14 +635,23 @@ proc ::GX::LibraryCredentialsGUI::_applyResult {packet response} {
         } elseif {$action eq {delete}} {dict set dialogs $w profile {}
         } elseif {$action eq {inspect_binding}} {dict set dialogs $w binding $safe
         } elseif {$action in {bind unbind}} {dict set dialogs $w binding {}}
-        _report $w $epoch $safe
+        set display $safe
+        if {$action in {status unlock} && [dict get $safe authentication_status] eq {unlocked} && [dict get $safe expires_in_seconds]==0} {
+            dict unset display expires_in_seconds
+            dict set display local_unlock_timer {Off}
+        }
+        _report $w $epoch $display
         if {$originalAction eq {reconcile} && [dict get $lastMutation operation_id] eq $reconcileId} {
             dict set dialogs $w reconciled $reconcileId
             _message $w $epoch {Current metadata read. It cannot prove who caused a change or resolve the old outcome. Review it, then acknowledge before a new explicit action.}
         } elseif {$action eq {unlock}} {
-            _message $w $epoch {Credential status returned. Unlock does not test remote sign-in.}
+            _message $w $epoch {Library unlocked. The provider determines when its token expires.}
         } elseif {$action in {status lock}} {
             _message $w $epoch {Credential status returned. Revoking or cleanup_pending is not completed cleanup.}
+        } elseif {$action eq {create}} {
+            _message $w $epoch {Profile created. To link it to a Library, choose Inspect binding, then Bind inspected profile.}
+        } elseif {$action eq {replace}} {
+            _message $w $epoch {Secret replaced in the existing profile. Unlock the Library to use it.}
         } elseif {$mutation} {_message $w $epoch {The acknowledged change committed. A later display failure does not roll it back.}
         } else {_message $w $epoch {Current non-secret metadata returned.}}
     } on error {ignored} {
@@ -658,7 +664,87 @@ proc ::GX::LibraryCredentialsGUI::_applyResult {packet response} {
         unset -nocomplain response value ignored
     }
 }
-proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
+
+proc ::GX::LibraryCredentialsGUI::warehouseSource {library} {
+    if {$library eq {} || [catch {::GX::ScientificLibraryManagerAPIv1::getLibraryInfo $library} info]} {
+        return 0
+    }
+    if {[dict get $info state] ne {installed} || [dict get $info mode] ne {remote} ||
+        [dict get $info provider_id] ne {library.electronics.components} ||
+        [dict get $info library_type] ne {electronics.components}} {return 0}
+    set config [::GX::nativeWorkspaceJsonDecode [dict get $info provider_config]]
+    return [expr {[dict exists [lindex $config 1] connector] &&
+        [lindex [dict get [lindex $config 1] connector] 1] eq {source.giux_inventory}}]
+}
+
+proc ::GX::LibraryCredentialsGUI::warehouseTokenPath {} {
+    if {[info exists ::env(GXTXT_LIBRARY_CREDENTIAL_HOME)] && $::env(GXTXT_LIBRARY_CREDENTIAL_HOME) ne {}} {
+        set root $::env(GXTXT_LIBRARY_CREDENTIAL_HOME)
+    } else {
+        set xdg [expr {[info exists ::env(XDG_CONFIG_HOME)] && $::env(XDG_CONFIG_HOME) ne {}
+            ? $::env(XDG_CONFIG_HOME) : [file join [file normalize ~] .config]}]
+        set root [file join $xdg gxtxt_pipeline]
+    }
+    return [file join $root giux-inventory token]
+}
+
+proc ::GX::LibraryCredentialsGUI::warehouseSave {w} {
+    set token [string trim [$w.token get]]
+    if {![regexp {^[A-Fa-f0-9]{64}$} $token]} {
+        $w.status configure -text {Paste the 64-character token issued by Giux Lab Inventory.}
+        return
+    }
+    set target [warehouseTokenPath]
+    set directory [file dirname $target]
+    set temporary {}
+    set stream {}
+    if {[catch {
+        file mkdir $directory
+        if {[file type $directory] ne {directory}} {error {Invalid token directory}}
+        if {$::tcl_platform(platform) eq {unix}} {file attributes $directory -permissions 0700}
+        set stream [file tempfile temporary [file join $directory .token.XXXXXX]]
+        if {$::tcl_platform(platform) eq {unix}} {file attributes $temporary -permissions 0600}
+        fconfigure $stream -encoding ascii -translation lf
+        puts $stream $token
+        close $stream
+        set stream {}
+        file rename -force -- $temporary $target
+    }]} {
+        if {$stream ne {}} {catch {close $stream}}
+        if {$temporary ne {}} {catch {file delete -- $temporary}}
+        $w.status configure -text {Could not write the local token file.}
+        return
+    }
+    $w.token delete 0 end
+    $w.status configure -text {Token saved. Close this window and use Load catalog.}
+}
+
+proc ::GX::LibraryCredentialsGUI::warehouseDialog {parent} {
+    set w .gxWarehouseToken
+    if {[winfo exists $w]} {raise $w;focus $w.token;return $w}
+    toplevel $w
+    wm title $w {Warehouse token}
+    if {[winfo exists $parent]} {wm transient $w [winfo toplevel $parent]}
+    ttk::label $w.label -text {Giux Lab Inventory token}
+    ttk::entry $w.token -width 42 -show *
+    set message [expr {[file isfile [warehouseTokenPath]] ?
+        {A token is saved. Enter a new token to replace it.} :
+        {Paste the token issued by Giux Lab Inventory.}}]
+    ttk::label $w.status -text $message -wraplength 390
+    ttk::frame $w.actions
+    ttk::button $w.actions.save -text {Save token} -command [list ::GX::LibraryCredentialsGUI::warehouseSave $w]
+    ttk::button $w.actions.close -text Close -command [list destroy $w]
+    pack $w.actions.save $w.actions.close -side left -padx {0 6}
+    pack $w.label $w.token $w.status $w.actions -anchor w -fill x -padx 14 -pady 6
+    bind $w.token <Return> [list ::GX::LibraryCredentialsGUI::warehouseSave $w]
+    focus $w.token
+    return $w
+}
+
+proc ::GX::_scientificLibraryCredentialsDialog {{parent .} {library {}}} {
+    if {[::GX::LibraryCredentialsGUI::warehouseSource $library]} {
+        return [::GX::LibraryCredentialsGUI::warehouseDialog $parent]
+    }
     variable ::GX::LibraryCredentialsGUI::serial
     variable ::GX::LibraryCredentialsGUI::dialogs
     variable ::GX::LibraryCredentialsGUI::lastMutation
@@ -666,7 +752,8 @@ proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
     set context [::GX::LibraryCredentialsGUI::_context]
     ::GX::LibraryCredentialsGUI::_sessionTrace
     dict for {existing record} $dialogs {
-        if {[dict get $record parent] eq $parent && [dict get $record context] eq $context && [::GX::LibraryCredentialsGUI::_alive $existing [dict get $record epoch]]} {
+        if {[dict get $record parent] eq $parent && [dict get $record context] eq $context && [::GX::LibraryCredentialsGUI::_alive $existing [dict get $record epoch]] &&
+            ($library eq {} || [$existing.binding.library get] eq $library)} {
             wm deiconify $existing
             raise $existing
             return $existing
@@ -679,14 +766,14 @@ proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
         wm title $w {Scientific Library credential profiles}
         wm transient $w [winfo toplevel $parent]
         wm minsize $w 720 640
-        ttk::label $w.notice -text {Create and manage encrypted profiles, then unlock a Library for a limited time. Stored provider secrets are never displayed.} -wraplength 760
+        ttk::label $w.notice -text {The provider controls token expiry. To renew access, replace the secret in the existing profile. The profile password protects the local encrypted copy.} -wraplength 760
         pack $w.notice -fill x -padx 10 -pady 8
         ttk::treeview $w.list -columns {profile provider revision} -show headings -height 5 -selectmode browse
         foreach {column label width} {profile Profile 160 provider Provider 170 revision Revision 380} {$w.list heading $column -text $label;$w.list column $column -width $width}
         pack $w.list -fill x -padx 10
         ttk::labelframe $w.profile -text {Profile administration — inspect current revision before changing}
         pack $w.profile -fill x -padx 10 -pady 6
-        foreach {id label masked} {id {Profile ID} 0 provider {Installed provider ID} 0 password {New unlock credential} 1 confirm {Confirm unlock credential} 1 secret {Provider secret (whole replacement)} 1} {
+        foreach {id label masked} {id {Profile ID} 0 provider {Installed provider ID} 0 password {Profile password (at least 12 UTF-8 bytes)} 1 confirm {Confirm profile password} 1 secret {Provider token or secret} 1} {
             set row [expr {[llength [grid slaves $w.profile]]/2}]
             ttk::label $w.profile.${id}Label -text $label
             ttk::entry $w.profile.$id -width 54 -exportselection 0 -validate none
@@ -701,7 +788,7 @@ proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
         ttk::frame $w.profileActions
         pack $w.profileActions -fill x -padx 10
         set buttons {};set mutations {}
-        foreach {id label action} {refresh {Refresh profiles} list inspect Inspect inspect create Create create replace Replace replace delete Delete delete} {
+        foreach {id label action} {refresh {Refresh profiles} list inspect Inspect inspect create Create create replace {Replace secret} replace delete Delete delete} {
             ttk::button $w.profileActions.$id -text $label -command [list ::GX::LibraryCredentialsGUI::_action $w $epoch $action]
             pack $w.profileActions.$id -side left -padx 3
             lappend buttons $w.profileActions.$id
@@ -718,15 +805,12 @@ proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
             lappend buttons $w.binding.$id
             if {$action in {bind unbind}} {lappend mutations $w.binding.$id}
         }
-        ttk::labelframe $w.runtime -text {Temporary Library access — does not test remote sign-in}
+        ttk::labelframe $w.runtime -text {Library access}
         pack $w.runtime -fill x -padx 10 -pady 6
-        ttk::label $w.runtime.label -text {Unlock credential}
+        ttk::label $w.runtime.label -text {Profile password}
         ttk::entry $w.runtime.password -show {*} -exportselection 0 -width 28 -validate none
         foreach event {<Control-c> <Control-C> <Control-x> <Control-X> <Control-Insert> <Shift-Delete>} {bind $w.runtime.password $event break}
-        ttk::label $w.runtime.ttlLabel -text {Seconds}
-        ttk::entry $w.runtime.ttl -width 5
-        $w.runtime.ttl insert 0 300
-        pack $w.runtime.label $w.runtime.password $w.runtime.ttlLabel $w.runtime.ttl -side left -padx 4
+        pack $w.runtime.label $w.runtime.password -side left -padx 4
         foreach {id label} {status Status unlock Unlock lock Lock} {
             ttk::button $w.runtime.$id -text $label -command [list ::GX::LibraryCredentialsGUI::_action $w $epoch $id]
             pack $w.runtime.$id -side left -padx 3
@@ -751,7 +835,29 @@ proc ::GX::_scientificLibraryCredentialsDialog {{parent .}} {
         bindtags $parent [linsert [bindtags $parent] 0 $parentTag]
         bind $w.list <<TreeviewSelect>> [list ::GX::LibraryCredentialsGUI::_selected $w $epoch]
         wm protocol $w WM_DELETE_WINDOW [list ::GX::LibraryCredentialsGUI::_close $w $epoch]
-        if {$lastMutation ne {} && [dict get $lastMutation context] eq $context} {
+        if {$library ne {}} {
+            $w.binding.library insert 0 $library
+            # Use the selected source's registration to avoid asking users to
+            # re-enter provider IDs or hunt for their already-bound profile.
+            if {![catch {::GX::ScientificLibraryManagerAPIv1::getLibraryInfo $library} source] && [dict get $source library_id] eq $library} {
+                set profile [::GX::datasetPublicationV2DictDefault $source credential_profile_id {}]
+                set provider [::GX::datasetPublicationV2DictDefault $source provider_id {}]
+                if {[::GX::LibraryCredentialsGUI::_profileId $provider]} {$w.profile.provider insert 0 $provider}
+                if {$profile eq {} && [::GX::LibraryCredentialsGUI::_profileId $library]} {set profile $library}
+                if {[::GX::LibraryCredentialsGUI::_profileId $profile]} {$w.profile.id insert 0 $profile}
+                if {[::GX::datasetPublicationV2DictDefault $source credential_profile_id {}] ne {} &&
+                    ![catch {::GX::ScientificLibraryManagerAPIv1::credentialProfileAdmin inspect $profile} response] &&
+                    [dict get $response ok]} {
+                    set inspected [::GX::LibraryCredentialsGUI::_metadata [dict get $response result]]
+                    if {$inspected ne {} && [dict get $inspected profile_id] eq $profile && [dict get $inspected provider_id] eq $provider} {
+                        dict set dialogs $w profile $inspected
+                        ::GX::LibraryCredentialsGUI::_message $w $epoch {Current profile loaded. Replace its secret when the provider issues a new token.}
+                    }
+                }
+            }
+        }
+        if {$lastMutation ne {} && [dict get $lastMutation context] eq $context &&
+            ([dict get $lastMutation outcome] eq {unknown} || [dict get $dialogs $w profile] eq {})} {
             ::GX::LibraryCredentialsGUI::_report $w $epoch [dict remove $lastMutation context]
             ::GX::LibraryCredentialsGUI::_message $w $epoch {Last administrative receipt retained in this process. Unknown outcome requires explicit reconciliation; no action was replayed.}
         }

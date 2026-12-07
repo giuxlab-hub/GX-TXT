@@ -12,7 +12,8 @@ constexpr Command commands[] = {
     {27, "unregister"}, {33, "extra_action"},
     {38, "entry_search"}, {39, "entry_next"}, {40, "entry_previous"},
     {49, "browse_records"}, {50, "browse_sources"},
-    {51, "browse_manual"}
+    {51, "browse_manual"},
+    {54, "open_molecule"}, {55, "open_crystal"}
 };
 bool dispatch(gx::Host& host, const gx::Event& event) {
     if (event.kind == gx::EventKind::open) {

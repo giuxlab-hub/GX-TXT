@@ -1,7 +1,48 @@
+# Script Bridge operation policy: ui_field_viewer_regions_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive UI Field shell primitive. No Viewer/scientific state is stored here.
 namespace eval ::GX::UiField {variable viewerInspectorPolicy {};variable componentTableFonts {}}
-proc ::GX::uiFieldViewerShellCreate {window title {geometry 1100x720} {inspectorWidth 320}} {
+
+# A height grip changes the tree's natural size in rows. Its containing
+# scroll area can grow with the tree while the tree keeps its own scrollbar.
+proc ::GX::uiFieldTreeviewHeightGrip {tree} {
+    set frame [winfo parent $tree]
+    set grip $frame.height_grip
+    ttk::label $grip -text {······} -anchor center -relief groove -cursor sb_v_double_arrow -takefocus 1
+    lassign [grid size $frame] columns rows
+    grid $grip -row $rows -column 0 -columnspan $columns -sticky ew
+    bind $grip <ButtonPress-1> [list ::GX::_uiFieldTreeviewHeightStart $grip $tree %Y]
+    bind $grip <B1-Motion> [list ::GX::_uiFieldTreeviewHeightDrag $grip $tree %Y]
+    bind $grip <ButtonRelease-1> [list unset -nocomplain ::GX::UiField::heightDrag($grip)]
+    bind $grip <Destroy> [list unset -nocomplain ::GX::UiField::heightDrag($grip)]
+    bind $grip <Up> [list ::GX::_uiFieldTreeviewHeightChange $tree -1]
+    bind $grip <Down> [list ::GX::_uiFieldTreeviewHeightChange $tree 1]
+    bind $grip <Enter> [list ::GX::plotsToolbarTipSchedule $grip {Drag to resize the list. Use Up or Down when focused.}]
+    bind $grip <Leave> ::GX::plotsToolbarTipHide
+    return $grip
+}
+proc ::GX::_uiFieldTreeviewHeightStart {grip tree rootY} {
+    focus $grip
+    set style [$tree cget -style]
+    if {$style eq {}} {set style Treeview}
+    set pitch [ttk::style lookup $style -rowheight]
+    if {![string is integer -strict $pitch] || $pitch<1} {
+        set font [ttk::style lookup $style -font]
+        if {$font eq {}} {set font TkDefaultFont}
+        set pitch [expr {[font metrics $font -linespace]+2}]
+    }
+    set ::GX::UiField::heightDrag($grip) [list $rootY [$tree cget -height] $pitch]
+}
+proc ::GX::_uiFieldTreeviewHeightDrag {grip tree rootY} {
+    if {![info exists ::GX::UiField::heightDrag($grip)]} return
+    lassign $::GX::UiField::heightDrag($grip) start initial pitch
+    set rows [expr {max(1,$initial+round(double($rootY-$start)/$pitch))}]
+    if {$rows!=[$tree cget -height]} {$tree configure -height $rows}
+}
+proc ::GX::_uiFieldTreeviewHeightChange {tree delta} {
+    $tree configure -height [expr {max(1,[$tree cget -height]+$delta)}]
+}
+proc ::GX::uiFieldViewerShellCreate {window title {geometry 1100x720} {inspectorWidth 320} {inspectorSide left}} {
     if {[winfo exists $window]} {error {Viewer window already exists}}
     toplevel $window;wm title $window $title;wm geometry $window $geometry;wm minsize $window 640 400
     menu $window.menus -tearoff 0;$window configure -menu $window.menus
@@ -11,7 +52,8 @@ proc ::GX::uiFieldViewerShellCreate {window title {geometry 1100x720} {inspector
     ttk::label $window.footer.status -anchor w;pack $window.footer.status -fill x
     ttk::panedwindow $window.body -orient horizontal;pack $window.body -fill both -expand 1
     ttk::frame $window.body.inspector -width $inspectorWidth;ttk::frame $window.body.canvas
-    $window.body add $window.body.inspector -weight 0;$window.body add $window.body.canvas -weight 1
+    $window.body add $window.body.canvas -weight 1
+    $window.body insert [expr {$inspectorSide eq {right} ? {end} : 0}] $window.body.inspector -weight 0
     canvas $window.body.inspector.scroll -highlightthickness 0 -width $inspectorWidth -yscrollincrement 24 -xscrollincrement 24
     ttk::scrollbar $window.body.inspector.bar -command [list $window.body.inspector.scroll yview]
     ttk::scrollbar $window.body.inspector.xbar -orient horizontal -command [list $window.body.inspector.scroll xview]
@@ -25,7 +67,7 @@ proc ::GX::uiFieldViewerShellCreate {window title {geometry 1100x720} {inspector
     bind $window <FocusIn> +[list ::GX::_uiFieldViewerInspectorFocus $window %W]
     bind $window.body <Map> +[list ::GX::_uiFieldViewerInitialSplit $window $inspectorWidth %W]
     bind $window.body <Configure> +[list ::GX::_uiFieldViewerInspectorFit $window $inspectorWidth %W %w]
-    dict set ::GX::UiField::viewerInspectorPolicy $window [dict create nominal $inspectorWidth font {} position {} automatic 1]
+    dict set ::GX::UiField::viewerInspectorPolicy $window [dict create nominal $inspectorWidth side $inspectorSide font {} position {} automatic 1]
     bind $window <Destroy> +[list ::GX::_uiFieldViewerInspectorDispose $window %W]
     bind $window <Map> +[list ::GX::_uiFieldViewerInitialFit $window %W]
     bind $window <MouseWheel> +[list ::GX::_uiFieldViewerWheel $window %W %D]
@@ -58,7 +100,10 @@ proc ::GX::_uiFieldViewerInspectorLayout {window} {
         if {![winfo ismapped $child]} continue
         lappend pending {*}[winfo children $child]
         if {[winfo class $child] in {Button TButton Checkbutton TCheckbutton Radiobutton TRadiobutton Menubutton TMenubutton}} {
-            set width [expr {max($width,[winfo width $content]+[winfo reqwidth $child]-[winfo width $child])}]
+            set shortage [expr {[winfo reqwidth $child]-[winfo width $child]}]
+            if {$shortage>0} {
+                set width [expr {max($width,[winfo width $content]+$shortage)}]
+            }
         }
     }
     if {[$canvas itemcget content -width]!=$width} {$canvas itemconfigure content -width $width}
@@ -103,7 +148,14 @@ proc ::GX::_uiFieldViewerInitialSplit {window width mapped} {
     set desired [expr {int(ceil($width*$scale))}]
     set limit [expr {max($width,int([winfo width $mapped]*2/3))}]
     set position {}
-    if {[llength [$mapped panes]]>1} {$mapped sashpos 0 [expr {min($desired,$limit)}];set position [$mapped sashpos 0]}
+    if {[llength [$mapped panes]]>1} {
+        set right [expr {[lindex [$mapped panes] end] eq "$window.body.inspector"}]
+        set available [winfo width $mapped]
+        # At minimum window size, the right sidebar must leave a usable board.
+        set panelWidth [expr {min($desired,$right ? $available/2 : $limit)}]
+        $mapped sashpos 0 [expr {$right ? $available-$panelWidth : $panelWidth}]
+        set position [$mapped sashpos 0]
+    }
     if {[dict exists $::GX::UiField::viewerInspectorPolicy $window]} {
         dict set ::GX::UiField::viewerInspectorPolicy $window font [font actual TkDefaultFont]
         dict set ::GX::UiField::viewerInspectorPolicy $window position $position
@@ -115,7 +167,9 @@ proc ::GX::_uiFieldViewerInspectorFit {window nominal actual width} {
     # Follow live Appearance fonts only while the shell still owns its default
     # split. A native user drag or restored Workspace position owns that split
     # thereafter; changing a font must not reset that deliberate choice.
-    set limit [expr {min($width,max($nominal,int($width*2/3)))}]
+    set right [expr {[lindex [$actual panes] end] eq "$window.body.inspector"}]
+    set limit [expr {$right ? int($width*2/3) : min($width,max($nominal,int($width*2/3)))}]
+    set limitPosition [expr {$right ? $width-$limit : $limit}]
     if {[dict exists $::GX::UiField::viewerInspectorPolicy $window]} {
         set policy [dict get $::GX::UiField::viewerInspectorPolicy $window]
         set position [$actual sashpos 0];set prior [dict get $policy position]
@@ -124,16 +178,19 @@ proc ::GX::_uiFieldViewerInspectorFit {window nominal actual width} {
         if {$prior ne {} && [dict get $policy automatic] && $font ne [dict get $policy font]} {
             set normal [dict replace $font -size 10]
             set scale [expr {max(1.0,double([font measure TkDefaultFont 0])/max(1,[font measure $normal 0]))}]
-            $actual sashpos 0 [expr {min($limit,int(ceil($nominal*$scale)))}]
+            set panelWidth [expr {min($limit,int(ceil($nominal*$scale)))}]
+            $actual sashpos 0 [expr {$right ? $width-$panelWidth : $panelWidth}]
             dict set policy position [$actual sashpos 0]
         }
         dict set policy font $font
-        if {[$actual sashpos 0]>$limit} {
-            $actual sashpos 0 $limit
+        if {$right ? [$actual sashpos 0]<$limitPosition : [$actual sashpos 0]>$limitPosition} {
+            $actual sashpos 0 $limitPosition
             if {[dict get $policy automatic]} {dict set policy position [$actual sashpos 0]}
         }
         dict set ::GX::UiField::viewerInspectorPolicy $window $policy
-    } elseif {[$actual sashpos 0]>$limit} {$actual sashpos 0 $limit}
+    } elseif {$right ? [$actual sashpos 0]<$limitPosition : [$actual sashpos 0]>$limitPosition} {
+        $actual sashpos 0 $limitPosition
+    }
 }
 proc ::GX::_uiFieldViewerInspectorDispose {window actual} {
     if {$actual eq $window && [dict exists $::GX::UiField::viewerInspectorPolicy $window]} {dict unset ::GX::UiField::viewerInspectorPolicy $window}
@@ -263,22 +320,22 @@ proc ::GX::_uiFieldViewerInspectorFocus {window widget} {
 proc ::GX::uiFieldComponentCapabilities {} {
     set result {}
     foreach {type description properties} {
-        panel {Responsive grid container} {title string}
+        panel {Responsive grid container} {title string padding number}
         section {Labelled inspector section} {title string padding number}
         splitter {Resizable container} {orientation choice}
         tabs {Tabbed container} {tab_position choice}
         tab {Page inside a tab container} {title string}
         label {Plain descriptive text} {text string wraplength number}
-        entry {Plain value entry; domain owner validates} {default string width number}
-        combobox {Native bounded choice without a field wrapper} {default string choices list width number}
+        entry {Plain value entry; domain owner validates} {default string width number max_utf8_bytes number}
+        combobox {Native bounded choice without a field wrapper} {default string choices list width number max_utf8_bytes number}
         checkbutton {Native boolean control without a field wrapper} {label string default boolean}
         list {Native read-only item list and selection} {items list height number selectmode choice}
-        field {Validated typed value} {label string datatype choice default string choices list min number max number alpha boolean}
+        field {Validated typed value} {label string datatype choice default string choices list min number max number alpha boolean max_utf8_bytes number multiline_rows number}
         action {ViewerCommands action button} {label string action identifier tooltip string shortcut string event_value number}
         toggle {Boolean value} {label string default boolean}
-        choice {Bounded choice selector} {label string default string choices list}
+        choice {Bounded choice selector} {label string default string choices list max_utf8_bytes number}
         dataset_selector {Live canonical Dataset selector} {label string content_kind choice allow_empty boolean}
-        status {Read-only status text} {text string}
+        status {Read-only status text} {text string wraplength number}
         progress {Determinate progress display} {maximum number}
         log {Read-only diagnostic text} {text string height number width number}
         table {Read-only table; no Worksheet editing} {columns list scrollbars choice}
@@ -294,7 +351,13 @@ proc ::GX::uiFieldComponentDescriptor {type properties} {
     if {$type ni {field toggle choice}} {error {A typed field, toggle or choice component is required}}
     set datatype [datasetPublicationV2DictDefault $properties datatype [dict get {field string toggle boolean choice choice} $type]]
     set descriptor [dict create type $datatype label [datasetPublicationV2DictDefault $properties label {}] default [datasetPublicationV2DictDefault $properties default [expr {$datatype eq {boolean} ? 0 : {}}]] compact 1]
-    foreach name {min max alpha} {if {[dict exists $properties $name]} {dict set descriptor $name [dict get $properties $name]}}
+    foreach name {min max alpha max_utf8_bytes} {if {[dict exists $properties $name]} {dict set descriptor $name [dict get $properties $name]}}
+    if {[dict exists $properties multiline_rows]} {
+        set rows [dict get $properties multiline_rows]
+        if {$type ne {field} || $datatype ne {string} || ![string is integer -strict $rows] ||
+            $rows < 2 || $rows > 40} {error {Multiline fields require a string and 2–40 visible rows.}}
+        dict set descriptor multiline_rows $rows
+    }
     if {$datatype eq {choice}} {dict set descriptor values [datasetPublicationV2DictDefault $properties choices {}]}
     return $descriptor
 }
@@ -303,7 +366,7 @@ proc ::GX::uiFieldComponentCreate {widget type properties variableName callback 
     set label [datasetPublicationV2DictDefault $properties label {}]
     switch $type {
         panel {
-            ttk::frame $widget -padding 4
+            ttk::frame $widget -padding [datasetPublicationV2DictDefault $properties padding 4]
             _uiFieldToolbarAttach $widget
         }
         tab {
@@ -494,9 +557,11 @@ proc ::GX::_uiFieldNotebookChoose {widget} {
 # Reuse the shared controls layout for an overflowing single-row action bar.
 # A declared multirow bar with full-width status headers uses a native command
 # menu when narrow: stacking more rows there would consume its scientific view.
+# A private caller can prefer that same menu for a scientific single-row bar.
 # Other declared layouts and the caller's original grid policy stay intact.
-proc ::GX::_uiFieldToolbarAttach {widget} {
-    dict set ::GX::UiField::toolbarOverflow $widget [dict create after {} policies {} headers {} columns {} multirow 0 wrapped 0]
+proc ::GX::_uiFieldToolbarAttach {widget {preferMenu 0}} {
+    if {![string is boolean -strict $preferMenu]} {error {Toolbar menu preference must be boolean}}
+    dict set ::GX::UiField::toolbarOverflow $widget [dict create after {} policies {} headers {} columns {} multirow 0 wrapped 0 prefer_menu $preferMenu]
     bind $widget <Configure> +[list ::GX::_uiFieldToolbarSchedule $widget %W]
     bind $widget <Destroy> +[list ::GX::_uiFieldToolbarDispose $widget %W]
 }
@@ -518,16 +583,18 @@ proc ::GX::_uiFieldToolbarLayout {widget} {
     set saved [dict get $::GX::UiField::toolbarOverflow $widget]
     set policies [dict get $saved policies]
     if {$policies eq {}} {
-        set ordered {};set headers {};set firstRow {};set rows {};set maxColumn 0
+        set ordered {};set headers {};set firstRow {};set rows {};set maxColumn 0;set hasMenu 0
         foreach child [winfo children $widget] {
             if {[winfo manager $child] eq {}} continue
             if {[winfo manager $child] ne {grid}} return
             set info [grid info $child]
             if {[dict get $info -rowspan]!=1} return
             set row [dict get $info -row];set column [dict get $info -column]
-            if {[winfo class $child] in {TLabel Label}} {
+            set class [winfo class $child]
+            if {$class in {TLabel Label}} {
                 dict set headers $child [dict create grid $info wraplength [$child cget -wraplength]]
-            } elseif {[winfo class $child] in {TButton TCheckbutton Button Checkbutton}} {
+            } elseif {$class in {TButton TCheckbutton Button Checkbutton TMenubutton Menubutton}} {
+                if {$class in {TMenubutton Menubutton}} {set hasMenu 1}
                 lappend ordered [list $row $column $child $info]
                 dict set rows $row 1
                 if {$firstRow eq {} || $row<$firstRow} {set firstRow $row}
@@ -541,6 +608,9 @@ proc ::GX::_uiFieldToolbarLayout {widget} {
             if {[dict get $info -row]>=$firstRow || [dict get $info -column]!=0 || [dict get $info -columnspan]<$maxColumn} return
         }
         set multirow [expr {[dict size $rows]>1}]
+        # Wrap real menu controls with their siblings. The overflow command
+        # menu is for invokable buttons and cannot substitute for a submenu.
+        if {$hasMenu && ($multirow || [dict get $saved prefer_menu])} return
         if {$multirow && $headers eq {}} return
         if {!$multirow && ($headers ne {} || $firstRow!=0)} return
         foreach row [lsort -integer -index 0 [lsort -integer -index 1 $ordered]] {
@@ -568,11 +638,17 @@ proc ::GX::_uiFieldToolbarLayout {widget} {
     dict for {column pixels} $widths {incr needed $pixels}
     if {$needed>[winfo width $widget]} {
         dict set ::GX::UiField::toolbarOverflow $widget wrapped 1
-        if {[dict get $saved multirow]} {
+        if {[dict get $saved multirow] || [dict get $saved prefer_menu]} {
             set button $widget.__overflowActions
             if {![winfo exists $button]} {
                 ttk::menubutton $button -text {Actions…} -menu $button.menu
                 menu $button.menu -tearoff 0 -postcommand [list ::GX::_uiFieldToolbarActionsPost $widget]
+            }
+            if {[dict get $saved prefer_menu]} {
+                $button configure -text {More…} -width -1 -padding 0
+                if {[winfo reqwidth $button]>[winfo width $widget]-6} {$button configure -text More}
+                native2DViewportTooltip $button {Additional toolbar actions}
+                grid columnconfigure $widget 0 -weight 1
             }
             dict for {child policy} $policies {grid remove $child}
             set row 0;set span 1
@@ -582,7 +658,8 @@ proc ::GX::_uiFieldToolbarLayout {widget} {
                 set span [expr {max($span,[dict get $policy -columnspan])}]
                 _uiFieldComponentTextWrap $child [dict get $header wraplength] $child [winfo width $child]
             }
-            grid $button -row $row -column 0 -columnspan $span -sticky w -padx 3 -pady 2
+            set sticky [expr {[dict get $saved prefer_menu]?{ew}:{w}}]
+            grid $button -row $row -column 0 -columnspan $span -sticky $sticky -padx 3 -pady 2
         } else {uiFieldControlsLayout $widget [expr {[winfo width $widget]-8}] [dict keys $policies]}
     } elseif {[dict get $saved wrapped]} {
         dict set ::GX::UiField::toolbarOverflow $widget wrapped 0
@@ -705,6 +782,7 @@ proc ::GX::uiFieldComponentRead {widget type} {
         if {![info exists value]} {error {The declared UI value is unavailable.}}
         return $value
     }
+    if {$type eq {field} && $class eq {Text}} {return [$widget get 1.0 end-1c]}
     if {$class in {Entry TEntry TCombobox Spinbox TSpinbox}} {return [$widget get]}
     error {This component has no public scalar/list/log value.}
 }
@@ -1010,7 +1088,49 @@ proc ::GX::_uiFieldScrollableFocus {frame widget} {
         if {[_uiFieldTabViewportFor $widget] ne {}} {
             after idle [list after idle [list ::GX::_uiFieldTabOuterFocus $frame.scroll $frame.scroll.content $widget]]
         } else {uiFieldScrollSee $frame.scroll $frame.scroll.content $widget}
+        if {[winfo exists $frame.xbar]} {_uiFieldScrollableHorizontalSee $frame $widget}
     }
+}
+# Private opt-in for a compact inspector. Reuse the shell's horizontal content
+# extent/scrollbar policy without changing the public vertical-only factory.
+proc ::GX::_uiFieldScrollableHorizontalAttach {frame minimumWidth} {
+    if {![string is integer -strict $minimumWidth] || $minimumWidth<1} {error {Horizontal content minimum must be a positive integer}}
+    if {![winfo exists $frame.scroll]} return
+    if {![winfo exists $frame.xbar]} {ttk::scrollbar $frame.xbar -orient horizontal -command [list $frame.scroll xview]}
+    $frame.scroll configure -xscrollcommand [list $frame.xbar set] -xscrollincrement 1
+    foreach {widget original} [list $frame.scroll [list $frame.scroll itemconfigure content -width %w] $frame.scroll.content [list $frame.scroll configure -scrollregion [list 0 0 %w %h]]] {
+        set keep {}
+        foreach script [split [bind $widget <Configure>] \n] {
+            if {$script eq $original || [string first [list ::GX::_uiFieldScrollableHorizontalLayout $frame] $script]==0} continue
+            lappend keep $script
+        }
+        bind $widget <Configure> [join [linsert $keep 0 [list ::GX::_uiFieldScrollableHorizontalLayout $frame $minimumWidth]] \n]
+    }
+    _uiFieldScrollableHorizontalLayout $frame $minimumWidth
+}
+proc ::GX::_uiFieldScrollableHorizontalLayout {frame minimumWidth} {
+    if {![winfo exists $frame.scroll.content] || [winfo width $frame.scroll]<2} return
+    set viewport $frame.scroll;set room [winfo width $viewport]
+    set width [expr {max($room,$minimumWidth)}]
+    if {[$viewport itemcget content -width]!=$width} {$viewport itemconfigure content -width $width}
+    $viewport configure -scrollregion [list 0 0 $width [winfo reqheight $viewport.content]]
+    if {$width>$room} {
+        if {[winfo manager $frame.xbar] eq {}} {pack $frame.xbar -side bottom -fill x -before $viewport}
+    } else {pack forget $frame.xbar;$viewport xview moveto 0}
+    return {}
+}
+proc ::GX::_uiFieldScrollableHorizontalSee {frame widget} {
+    set viewport $frame.scroll;set content $viewport.content
+    set region [$viewport cget -scrollregion]
+    if {[llength $region]!=4} return
+    set room [winfo width $viewport];set width [lindex $region 2]
+    if {$width<=$room} return
+    set x [expr {[winfo rootx $widget]-[winfo rootx $content]}]
+    set end [expr {$x+[winfo width $widget]}]
+    set left [$viewport canvasx 0];set right [$viewport canvasx $room]
+    if {$x<$left || [winfo width $widget]>$room} {$viewport xview moveto [expr {max(0,($x-4)/double($width))}]
+    } elseif {$end>$right} {$viewport xview moveto [expr {max(0,($end+4-$room)/double($width))}]}
+    return {}
 }
 proc ::GX::_uiFieldScrollableWheel {frame widget delta} {
     if {![winfo exists $frame] || ![string match $frame.* $widget]} return
@@ -1059,13 +1179,17 @@ proc ::GX::_uiFieldDatasetClear {widget} {
     event generate $widget <<ComboboxSelected>>
 }
 proc ::GX::uiFieldDatasetChoices {{contentKind {}} {allowEmpty 0}} {
-    if {$contentKind ni {{} html pdf code table raster markdown uml}} {error {Unsupported canonical Dataset content_kind}}
+    if {$contentKind ni {{} html pdf code table raster markdown uml document_image}} {error {Unsupported canonical Dataset content_kind}}
     if {![string is boolean -strict $allowEmpty]} {error {Dataset selector allow_empty must be boolean}}
     set ids [dict get [datasetCatalogSnapshot] dataset_ids]
     set result {}
     if {$allowEmpty} {lappend result {}}
     if {$contentKind eq {}} {return [concat $result $ids]}
     foreach id $ids {
+        if {$contentKind eq {document_image}} {
+            if {[datasetField $id contract [datasetField $id kind {}]] in {image.raster document.pdf}} {lappend result $id}
+            continue
+        }
         if {$contentKind eq {raster}} {
             if {[datasetField $id contract [datasetField $id kind {}]] eq {image.raster}} {lappend result $id}
             continue
@@ -1078,7 +1202,10 @@ proc ::GX::uiFieldViewerRegionsSet {window regions} {
     foreach region $regions {if {$region ni {toolbar inspector canvas footer}} {error {Unknown Viewer region.}}}
     set inspector $window.body.inspector
     if {{inspector} in $regions} {
-        if {$inspector ni [$window.body panes]} {$window.body insert 0 $inspector -weight 0}
+        if {$inspector ni [$window.body panes]} {
+            set side [datasetPublicationV2DictDefault [datasetPublicationV2DictDefault $::GX::UiField::viewerInspectorPolicy $window {}] side left]
+            $window.body insert [expr {$side eq {right} ? {end} : 0}] $inspector -weight 0
+        }
     } elseif {$inspector in [$window.body panes]} {$window.body forget $inspector}
     foreach region {toolbar footer} {
         set widget $window.$region

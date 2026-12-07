@@ -6,6 +6,30 @@ namespace eval ::GX {
     variable datasetPublicationApiVersion 1
 }
 
+# Sequential Table Join is the bundled INI-request producer. Its Octave
+# process writes into a private invocation directory and never opens an
+# already published file. Other v1 producers keep their existing contract.
+proc ::GX::datasetPublicationUsesRunDirectory {moduleId} {
+    return [expr {$moduleId eq "sequence.table_join"}]
+}
+
+proc ::GX::datasetPublicationRunDirectory {moduleId runId area} {
+    variable currentSession
+    if {![datasetPublicationUsesRunDirectory $moduleId] || $area ni {.pending runs} ||
+        ![regexp {^sequence[.]table_join-analysis-[0-9]+-[0-9]+-[0-9]+$} $runId]} {
+        error "Invalid Dataset publication run identity."
+    }
+    set session [file normalize $currentSession]
+    set path $session
+    foreach part [list analysis [sanitize $moduleId] $area $runId] {
+        set path [file join $path $part]
+        if {![catch {file lstat $path entry}] && $entry(type) ne "directory"} {
+            error "Dataset publication run directory is not an owned directory."
+        }
+    }
+    return $path
+}
+
 proc ::GX::datasetPublicationRequestDir {moduleId} {
     variable currentSession
     if {$currentSession eq ""} { return "" }
@@ -16,7 +40,11 @@ proc ::GX::datasetPublicationRuntimeAppend_v1_base {runtime moduleId} {
     set fd [open $runtime a]; fconfigure $fd -encoding utf-8 -translation lf
     puts $fd "\n\[dataset_publication_api\]"
     putKV $fd api_version $::GX::datasetPublicationApiVersion
-    putKV $fd request_dir [datasetPublicationRequestDir $moduleId]
+    set requestDir [datasetPublicationRequestDir $moduleId]
+    if {[datasetPublicationUsesRunDirectory $moduleId]} {
+        set requestDir [file join [file dirname $runtime] dataset_publications]
+    }
+    putKV $fd request_dir $requestDir
     putKV $fd contract_file_format ini_per_dataset
     close $fd
 }
@@ -115,7 +143,7 @@ proc ::GX::datasetPublicationInheritedSchema {d datasetId abs variables units ro
     return [dict create fields $fields units [join $inheritedUnits ";"] roles [join $inheritedRoles ";"]]
 }
 
-proc ::GX::datasetPublicationProcessFile {moduleId requestFile} {
+proc ::GX::datasetPublicationProcessFile {moduleId requestFile {runId {}}} {
     variable currentSession
     if {![file isfile $requestFile]} { return "" }
     set d [parseIni $requestFile]
@@ -134,7 +162,17 @@ proc ::GX::datasetPublicationProcessFile {moduleId requestFile} {
     set declared [splitList [moduleField $moduleId output_datasets ""]]
     if {[llength $declared] && [lsearch -exact $declared $contract] < 0} { error "$moduleId: published contract '$contract' is not declared in [outputs] datasets=." }
     set rel [datasetPublicationSafeRelPath [dict get $d publication.path]]
-    set outDir [file join $currentSession analysis [sanitize $moduleId]]
+    set scoped [datasetPublicationUsesRunDirectory $moduleId]
+    if {$scoped} {
+        set outDir [datasetPublicationRunDirectory $moduleId $runId .pending]
+        if {$requestFile ne [file join $outDir dataset_publications [file tail $requestFile]] ||
+            [file type [file dirname $requestFile]] ne "directory" || [file type $requestFile] ne "file" ||
+            $rel ne "joined_sequence.csv"} {
+            error "Sequential Table Join publication is outside its completed run."
+        }
+    } else {
+        set outDir [file join $currentSession analysis [sanitize $moduleId]]
+    }
     set abs [file normalize [file join $outDir $rel]]
     set outNorm [file normalize $outDir]
     if {[string first "$outNorm/" "$abs/"] != 0} { error "$moduleId: publication path escapes module output directory: $rel" }
@@ -176,6 +214,23 @@ proc ::GX::datasetPublicationProcessFile {moduleId requestFile} {
         set roles [dict get $inheritance roles]
     }
     set sha [sha256File $abs]
+    if {$scoped} {
+        set finalDir [datasetPublicationRunDirectory $moduleId $runId runs]
+        if {[file exists $finalDir]} {error "Sequential Table Join run is already published."}
+        set report [file join $outDir join_report.txt]
+        if {[file type $abs] ne "file" || ![file isfile $report] || [file type $report] ne "file"} {
+            error "Sequential Table Join completed files are unavailable."
+        }
+        # Commit the CSV and its companion report with the Registry's original
+        # transaction. Their fresh destinations can never alias an earlier ID.
+        file mkdir $finalDir
+        foreach original [list $abs $report $requestFile] {
+            set final [file join $finalDir [file tail $original]]
+            datasetAuthorityEnlist $final
+            file rename -- $original $final
+        }
+        set abs [file join $finalDir $rel]
+    }
     set sessionRel [datasetPublicationSessionRelativePath $abs]
     set fields [list \
         kind $contract contract $contract format $format storage_kind $storageKind media_type $mediaType path $sessionRel \
@@ -196,16 +251,26 @@ proc ::GX::datasetPublicationProcessFile {moduleId requestFile} {
     return $datasetId
 }
 
-proc ::GX::datasetPublicationProcessModule {moduleId} {
-    if {![datasetAuthorityActive $::GX::currentSession]} {return [datasetAuthorityTransaction $::GX::currentSession ::GX::datasetPublicationProcessModule $moduleId]}
+proc ::GX::datasetPublicationProcessModule {moduleId {runId {}}} {
+    if {![datasetAuthorityActive $::GX::currentSession]} {
+        return [datasetAuthorityTransaction $::GX::currentSession ::GX::datasetPublicationProcessModule $moduleId $runId]
+    }
     variable currentSession
     if {$currentSession eq "" || ![file isdirectory $currentSession]} { return {} }
     # Public CORE transports may already have committed inside the child.
     # Refresh the parent catalog before considering legacy request files.
     loadDatasetRegistry $currentSession
-    set dir [datasetPublicationRequestDir $moduleId]
-    if {$dir eq "" || ![file isdirectory $dir]} { return {} }
-    set reqs [lsort [glob -nocomplain -types f [file join $dir *.ini]]]
+    set scoped [datasetPublicationUsesRunDirectory $moduleId]
+    if {$scoped} {
+        set dir [file join [datasetPublicationRunDirectory $moduleId $runId .pending] dataset_publications]
+    } else {
+        set dir [datasetPublicationRequestDir $moduleId]
+        if {$dir eq "" || ![file isdirectory $dir]} { return {} }
+    }
+    set reqs [lsort [glob -nocomplain -types f -directory $dir *.ini]]
+    if {$scoped && [llength $reqs] != 1} {
+        error "Sequential Table Join must produce one publication request in its completed run."
+    }
     if {![llength $reqs]} { return {} }
     loadDatasetRegistry $currentSession
     variable datasetRegistry
@@ -216,8 +281,8 @@ proc ::GX::datasetPublicationProcessModule {moduleId} {
     if {$existed} { file copy -force -- $registryPath $backup }
     set published {}
     try {
-        foreach req $reqs { lappend published [datasetPublicationProcessFile $moduleId $req] }
-        saveDatasetRegistry $currentSession
+        foreach req $reqs { lappend published [datasetPublicationProcessFile $moduleId $req $runId] }
+        _datasetRegistrySaveIds $currentSession $published
     } on error {err opts} {
         array unset datasetRegistry *
         array set datasetRegistry $prior
@@ -229,11 +294,13 @@ proc ::GX::datasetPublicationProcessModule {moduleId} {
         return -options $opts $err
     }
     if {[file isfile $backup]} { file delete -force -- $backup }
-    set processed [file join $dir processed]; file mkdir $processed
-    set stamp [clock format [clock seconds] -format "%Y%m%dT%H%M%S"]
-    foreach req $reqs {
-        set dst [file join $processed "${stamp}_[file tail $req]"]
-        catch {file rename -force $req $dst}
+    if {!$scoped} {
+        set processed [file join $dir processed]; file mkdir $processed
+        set stamp [clock format [clock seconds] -format "%Y%m%dT%H%M%S"]
+        foreach req $reqs {
+            set dst [file join $processed "${stamp}_[file tail $req]"]
+            catch {file rename -force $req $dst}
+        }
     }
     catch {writeManifest [file join $currentSession metadata manifest.ini]}
     catch {refreshResults}; catch {refreshCsvPreview}; catch {refreshNativeVariablesGui}; catch {refreshAnalysisSourceWidgets}

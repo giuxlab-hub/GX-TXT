@@ -1,3 +1,4 @@
+# Script Bridge source policy: producer_v1.script_bridge_policy.json (exact native/managed owner operations; documentation only).
 # SPDX-License-Identifier: GPL-3.0-or-later
 """CORE-owned native producer binding for existing managed stderr drains.
 

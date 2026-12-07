@@ -64,8 +64,12 @@ gx2d_status gx2d_references_connected(const gx2d_scene *s,const gx2d_reference *
 gx2d_status gx2d_construction_pick(const gx2d_scene *s,gx2d_point device,double tolerance,const gx2d_construction_placement *places,size_t n,const gx2d_id *excluded,size_t ne,int grid,gx2d_construction_placement *out){
     if(!s||!out||!finite2(device)||!isfinite(tolerance)||tolerance<0||(n&&!places)||n>65536)return GX2D_INVALID;gx2d_construction_placement result={0};int kind;gx2d_status code=gx2d_placement_snap(s,device,tolerance,excluded,ne,0,grid,&result.point,&kind,&result.reference);if(code!=GX2D_OK)return code;
     double best=tolerance;int priority=0;gx2d_point projected;
-    gx2d_id *expanded=NULL;size_t nexpanded=0;if(ne){code=cad_expand(s,excluded,ne,&expanded,&nexpanded);if(code!=GX2D_OK)return code;}
-    for(size_t i=0;i<s->object_count;i++){const object *o=&s->objects[i];if(o->kind==GX2D_GROUP||!can_select(s,o)||!o->style.selectable)continue;int skip=0;for(size_t j=0;j<nexpanded;j++)if(expanded[j]==o->id)skip=1;if(skip)continue;
+    gx2d_id *expanded=NULL;size_t nexpanded=0,next=0;
+    if(ne){code=cad_snap_exclusions(s,excluded,ne,&expanded,&nexpanded);if(code!=GX2D_OK)return code;}
+    for(size_t i=0;i<s->object_count;i++){
+        const object *o=&s->objects[i];
+        if(o->kind==GX2D_GROUP||!can_select(s,o)||!o->style.selectable)continue;
+        if(cad_snap_is_excluded(expanded,nexpanded,&next,o->id))continue;
         gx2d_reference reference;if(gx2d_interaction_pick(s,o->id,device,tolerance,&reference)!=GX2D_OK||(reference.entity!=GX2D_ENTITY_CONTROL&&reference.entity!=GX2D_ENTITY_SEGMENT&&reference.entity!=GX2D_ENTITY_OBJECT))continue;
         gx2d_point point;gx2d_construction_placement candidate={0};candidate.reference=reference;gx2d_device_to_world(s,device,&candidate.point);
         code=construction_reference_point(s,&candidate,&point);if(code==GX2D_INVALID)continue;if(code!=GX2D_OK){free(expanded);return code;}gx2d_world_to_device(s,point,&projected);double distance=dist(device,projected);

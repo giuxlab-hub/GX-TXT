@@ -1,0 +1,91 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCadCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the declared live CAD sketch from the Viewer instance and invokes its widget command action. The raw sketch/window ownership and event-loop lifetime are not ordinary worker provider arguments.",
+      "owner_symbol": "::GX::viewerGuiDesignCadCommand",
+      "owner_signature": "window component action",
+      "source": {
+        "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+        "line": 43,
+        "end_line": 45,
+        "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+        "body_sha256": "e2ed0564b6df765b088a6470f2c5e647612a034ec0a0ccda4cf2cf6028e25b8a"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+          "line": 43,
+          "end_line": 45,
+          "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+          "body_sha256": "e2ed0564b6df765b088a6470f2c5e647612a034ec0a0ccda4cf2cf6028e25b8a",
+          "symbol": "::GX::viewerGuiDesignCadCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+          "line": 39,
+          "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+          "source_text": "set sketch [dict get $::GX::ViewerGui::instances $window cad_sketches $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignCadState",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the declared live CAD sketch and queries its state or actionState. The returned state is tied to that particular host widget and instance lifetime; a worker string is not a CAD sketch handle.",
+      "owner_symbol": "::GX::viewerGuiDesignCadState",
+      "owner_signature": "window component {action {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+        "line": 46,
+        "end_line": 50,
+        "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+        "body_sha256": "a665d2f58aff34a0bc22eddf483973c168e891fb4c771c280f3bdac579ab5b90"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+          "line": 46,
+          "end_line": 50,
+          "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+          "body_sha256": "a665d2f58aff34a0bc22eddf483973c168e891fb4c771c280f3bdac579ab5b90",
+          "symbol": "::GX::viewerGuiDesignCadState"
+        },
+        {
+          "path": "core/tcl/viewer_gui_cad_sketch_v1.tcl",
+          "line": 39,
+          "sha256": "d7828e1b52cc6a34b4e8a53067d7d331f73901cbfd2945bb75e5018801a0b6fd",
+          "source_text": "set sketch [dict get $::GX::ViewerGui::instances $window cad_sketches $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

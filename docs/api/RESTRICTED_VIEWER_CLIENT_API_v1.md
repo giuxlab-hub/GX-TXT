@@ -81,10 +81,30 @@ a second source, runtime-artifact, scientific or Workspace authority.
 
 ## Exposure, data and failures
 
-This family has no registered Python/Octave Bridge operation, no direct typed
-C++ `gx::Host` method and no generic invoke by API name. It is a trusted Tcl
-activation connector for C++ authored application logic. C++ integrates only
-through the current official SDK/project grants and existing public owners.
+The existing CORE Script Bridge registration has provider
+`restricted_viewer_metadata`. Its `providers()` operation discovers installed
+module/provider pairs and `handlers(module_id, provider_id)` retains the ordered
+action IDs and command/enabled presence flags. The additive
+`handler_values(module_id, provider_id)` operation returns the complete original
+action-to-field dictionary from `viewerDevelopmentInstalledBindings`. Both
+identities must select one normally registered restricted Viewer; callers cannot
+supply a source root, command, callback or method name.
+
+Every current installed factory returns each declared action with the scalar
+field `command` equal to `::GX::viewerDevelopmentInvoke`. The full dictionary
+operation preserves exact Tcl UTF8 text and dictionary keys; it does not turn
+command text into a callable, split it into a list, fabricate an absent `enabled`
+field or acquire a window/controller/native-worker lifetime. The old presence
+operation is unchanged. These values describe the selected installed design at
+read time; they do not promise arbitrary future field types, an altered host
+namespace/root context, or unrestricted future action-key transport. Current
+installed action keys are admitted by the original design owner and their exact
+order/spelling must survive both client transports.
+
+The activation methods remain trusted Tcl connectors for C++ authored application
+logic. Returning their names or handler text does not register a generic raw
+dispatch operation or a direct typed C++ `gx::Host` activation method. C++
+integrates through the current official SDK/project grants and existing owners.
 The profile's ordinary C++17/C language facilities include classes/templates,
 exceptions/allocation, threads and fork/wait as described in
 [C/C++ support catalog](CPP_SUPPORT_CATALOG.md). Stable legacy identifiers or UI

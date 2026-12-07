@@ -1,0 +1,240 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/curve_source_display_cache.tcl",
+  "operations": [
+    {
+      "api_id": "CURVE_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "display_cache_store",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw Document/Curve Source/record-ID intake is narrowed to the actual execution-module Document and live execution-owned source. The original Store alone creates its immutable canonical Document Resources; raw receipts, record ID and request are retained privately behind a bounded opaque invocation handle, without a new store/parser or persisted/restart alias. Held actual source identities/revision/Namespace/Session/origin/continuity and Document module/generation/revision/SHA are rechecked. Conservative request/descriptor/display/origin bounds and <=4096 display budget avoid the original single-Append receipt chunk limit before allocation. Canonical Resources remain with their original owner, including disposable unreferenced failure allocations; no manual deletion or fabricated scientific provenance.",
+      "owner_symbol": "::GX::curveSourceDisplayCacheStore",
+      "source": {
+        "path": "core/tcl/curve_source_display_cache.tcl",
+        "line": 4,
+        "end_line": 28,
+        "sha256": "1df39d6fe3828e2fe501ced9d943a724e980745eb5ebf384fc669e196614d439",
+        "body_sha256": "16399f46b6ec2c96601d160d566823057a70079778434b4cd4ca6c824a220d5e",
+        "symbol": "::GX::curveSourceDisplayCacheStore"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 189,
+          "end_line": 199,
+          "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+          "body_sha256": "1c1384d249ab52585580fd0ad14c9be558e2ed4788ff2c11b2a75346370d424d",
+          "symbol": "::GX::curveSourceDescribe",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/curve_source_api_v1.tcl",
+            "line": 149,
+            "end_line": 156,
+            "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3",
+            "body_sha256": "9a287d2c195310f2794d82ba90cbccb875889596f056eb1dbc987a1b06a29aff",
+            "symbol": "::GX::curveSourceDescribe"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_api_v1.tcl",
+          "line": 408,
+          "end_line": 413,
+          "sha256": "ec815da87441a26afd281bb59fdd4bc2e466c39bcb0db2504f0e31bacaeb2a12",
+          "body_sha256": "f063defdfc9e2b9f835c8b1807ff6ec56d8dd8dc3103107381ef542e55208489",
+          "symbol": "::GX::interactiveDocumentMetadata"
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 472,
+          "end_line": 528,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "cd794728a7cc73e76702fd8f5c5830b0fa637451cc16d9d97d194d620e87ef96",
+          "symbol": "::GX::interactiveDocumentNative2DStore",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 393,
+            "end_line": 414,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "0e97dde1b054b0cd882c91e59b41bb6eb96bd3d0ac5060dd81d473ed9a78e62c",
+            "symbol": "::GX::interactiveDocumentNative2DStore"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 105,
+          "end_line": 116,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "eacf4182df523f9abca6b98f1f5a3b6a14e0a6c99b09f55d0f139f17607e835d",
+          "symbol": "::GX::interactiveDocumentResourceAppend",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 89,
+            "end_line": 100,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "575f3fe22d2e8dadfc0462c79158749cd9cb744729a38ae8e4ba04e7116fa3c6",
+            "symbol": "::GX::interactiveDocumentResourceAppend"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "CURVE_SOURCE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "curve_source",
+        "operation": "display_cache_store",
+        "arguments": [
+          "document_id",
+          "source"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/curve_source.py",
+          "line": 273,
+          "end_line": 303,
+          "symbol": "_store",
+          "sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+          "body_sha256": "4190d25b77aff83a5a558c740bb4bf197518775288eb74a2cc748bf09d992efc"
+        },
+        "full_raw_equivalence": false
+      },
+      "runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/repaired03/RESULT.json",
+        "receipt_sha256": "532b4fd4359362543822e293d79aede8e928974b3d63df6331b22974f7ea7149",
+        "callback_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/callback05/RESULT.json",
+        "callback_receipt_sha256": "0b78157155d8e74381244ff756375a39de547572d2e665ded105fb2105d6377a",
+        "tested_binding_sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+        "tests_per_client": 41,
+        "private_trace_sha256": "e5a0c73e20c6e39411166fd8ae220b9437bc8658c50c7fbda33071d0b11a4b7c",
+        "private_server_patch_sha256": "d13e53bbcf956344ef6d813000ab63e85ed5c00436bf03c79edada19c6aa248a",
+        "qualification": "Author actual Python/Octave original numerical/native/Resource owners and real mutation/callback refusals; independent review pending; owning cache comment added after runtime with exact bodies preserved."
+      },
+      "qualification": "Proposed source annotation pending independent controller confirmation; no full raw/cross-execution/scientific authority equivalence."
+    },
+    {
+      "api_id": "CURVE_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "display_cache_restore",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Raw cache receipt/record/request/native integer intake is narrowed to the original invocation-held Resource cache and existing same-Document execution-owned Native2D scene. Fixed _native2DGeometryRequire -> original CurveSourceDisplayCacheRestore -> _native2DGeometryAdopt retain original Resource integrity/generation, source snapshot, Namespace, Session and current Document revision guards, checked again after underlying calls/adoption. Returned original row mapping, after-point breaks, continuity and unit-bearing descriptor accompany derived float64 display points. Adopted metadata is only nonscientific/disposable display: no invented source-row Resource, retained definition or scientific publication provenance. Actual original primitive publication refuses; failed native/adopted objects are deleted or the expired owned scene is closed. No caller path/receipt/request/callback/native pointer or cross-execution cache alias.",
+      "owner_symbol": "::GX::curveSourceDisplayCacheRestore",
+      "source": {
+        "path": "core/tcl/curve_source_display_cache.tcl",
+        "line": 29,
+        "end_line": 63,
+        "sha256": "1df39d6fe3828e2fe501ced9d943a724e980745eb5ebf384fc669e196614d439",
+        "body_sha256": "2830d332928446ebfce77a93fb340f01f85a417d8a0cdd43afd10eb3cc7879d5",
+        "symbol": "::GX::curveSourceDisplayCacheRestore"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/curve_source_api_v1.tcl",
+          "line": 12,
+          "end_line": 34,
+          "sha256": "0b2afae2d8d2ca89d9b6d6909663a68b58e36b0ce0133b4064abe6033c33f22a",
+          "body_sha256": "d6bbbf2a1ab0118aa34a939f8ba7550e293d8c153522ed7cd67e3e4e199904cf",
+          "symbol": "::GX::curveSourceValidateSnapshot",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/curve_source_api_v1.tcl",
+            "line": 12,
+            "end_line": 34,
+            "sha256": "4bd50229d201fc38ffd29e255e88c4d0bdefb751c398b5ae9f4bae3bce77d2d3",
+            "body_sha256": "d6e368ef144b80ba07c37a0ade791fb1bbc4b77315956ab3a9cb4e62a02adaad",
+            "symbol": "::GX::curveSourceValidateSnapshot"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+          "line": 609,
+          "end_line": 613,
+          "sha256": "0774414e226b148a93158df79967a56e7d7f804af71b2e62e17a706e3a55b8f4",
+          "body_sha256": "67eeab15544267bace91dbe7d7beabc1d78e363af9effcd7d173ba774f0e0127",
+          "symbol": "::GX::interactiveDocumentNative2DRestore",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/interactive_document_resource_api_v1.tcl",
+            "line": 481,
+            "end_line": 485,
+            "sha256": "570ad9635098a45e56efd832525d807e9ae6b80e3a49171ed4e65d6b76491ee7",
+            "body_sha256": "bfa6c06e8856e75e951ea204cfc719fd9e8d327422437b3108566372dad31bbe",
+            "symbol": "::GX::interactiveDocumentNative2DRestore"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/native2d_geometry_api_v1.tcl",
+          "line": 71,
+          "end_line": 80,
+          "sha256": "89b7986427a03e815a9c25edef8f17139ee3cfa5d05bd0bc5d7aae7db0a30717",
+          "body_sha256": "8521b54a25b5be16469c8e47ad3ab0f491d5e9712a730a2aaa0441878459e25e",
+          "symbol": "::GX::_native2DGeometryRequire"
+        },
+        {
+          "path": "core/tcl/native2d_geometry_api_v1.tcl",
+          "line": 87,
+          "end_line": 96,
+          "sha256": "89b7986427a03e815a9c25edef8f17139ee3cfa5d05bd0bc5d7aae7db0a30717",
+          "body_sha256": "4183ecb204e684f77bdf17bd40a39e4b831bfa7940df432e336526f6e07379da",
+          "symbol": "::GX::_native2DGeometryAdopt"
+        },
+        {
+          "path": "core/tcl/native2d_geometry_api_v1.tcl",
+          "line": 137,
+          "end_line": 149,
+          "sha256": "89b7986427a03e815a9c25edef8f17139ee3cfa5d05bd0bc5d7aae7db0a30717",
+          "body_sha256": "b6c655798d11990a96f9eb5c133d300a575d53309617bf6ccc004e9e9fcecca6",
+          "symbol": "::GX::native2DGeometryClose"
+        }
+      ],
+      "guarded_public_alternative": {
+        "api_id": "CURVE_SOURCE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "curve_source",
+        "operation": "display_cache_restore",
+        "arguments": [
+          "cache",
+          "scene"
+        ],
+        "binding_source": {
+          "path": "core/script_bindings/curve_source.py",
+          "line": 306,
+          "end_line": 341,
+          "symbol": "_restore",
+          "sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+          "body_sha256": "5eb5251ee8e3e8120095a43adb9dfd864d2293619eac29af300b619152b113bc"
+        },
+        "full_raw_equivalence": false
+      },
+      "runtime_evidence": {
+        "receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/repaired03/RESULT.json",
+        "receipt_sha256": "532b4fd4359362543822e293d79aede8e928974b3d63df6331b22974f7ea7149",
+        "callback_receipt_path": "/srv/gxtxt/agents/scratch/DEV112-P006-MAIN-20261103/api_policy/authoring/curve_source3/callback05/RESULT.json",
+        "callback_receipt_sha256": "0b78157155d8e74381244ff756375a39de547572d2e665ded105fb2105d6377a",
+        "tested_binding_sha256": "69d0d1f5c2a2724678a7f710b6ae08f615c582307391b545aadf1ef25452c603",
+        "tests_per_client": 41,
+        "private_trace_sha256": "e5a0c73e20c6e39411166fd8ae220b9437bc8658c50c7fbda33071d0b11a4b7c",
+        "private_server_patch_sha256": "d13e53bbcf956344ef6d813000ab63e85ed5c00436bf03c79edada19c6aa248a",
+        "qualification": "Author actual Python/Octave original numerical/native/Resource owners and real mutation/callback refusals; independent review pending; owning cache comment added after runtime with exact bodies preserved."
+      },
+      "qualification": "Proposed source annotation pending independent controller confirmation; no full raw/cross-execution/scientific authority equivalence."
+    }
+  ]
+}

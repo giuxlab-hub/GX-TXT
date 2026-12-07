@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native3d_gui_host_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Thin Viewer Provider/Tk adapter. Geometry and pixels are produced by libgx3de.
 namespace eval ::GX::Engine3D {
@@ -46,6 +47,8 @@ namespace eval ::GX::Engine3D {
     variable planeNormal ""
     variable planeU ""
     variable planeVisible 0
+    variable datasetBindingContext {}
+    variable datasetFormGeneration 0
     variable datasetId ""
     variable datasetX ""
     variable datasetY ""
@@ -213,7 +216,7 @@ proc ::GX::Engine3D::ownerProvider {} {return $::GX::Engine3D::ownerProvider}
 proc ::GX::Engine3D::setHostIdentity {module provider} {
     if {$module eq $::GX::Engine3D::ownerModule&&$provider eq $::GX::Engine3D::ownerProvider} return
     if {$::GX::Engine3D::workerBusy} {error "Finish or cancel the active Native3D operation before changing the view host"}
-    if {[::GX::viewerProviderDefinition $module $provider] eq {}} {error "Native3D view provider is unavailable"}
+    if {[::GX::_viewerProviderInstalledDefinition $module $provider] eq {}} {error "Native3D view provider is unavailable"}
     if {$::GX::Engine3D::worker ne ""||([llength [info commands winfo]]&&[winfo exists $::GX::Engine3D::window])} {close}
     set ::GX::Engine3D::ownerModule $module;set ::GX::Engine3D::ownerProvider $provider
     set ::GX::Engine3D::panelHook {};set ::GX::Engine3D::closeHook {};set ::GX::Engine3D::editHook {};set ::GX::Engine3D::selectionHook {}
@@ -232,18 +235,15 @@ proc ::GX::Engine3D::loadNative {} {
     variable worker
     variable workerSoftware
     variable workerExecution
-    variable workerAddressSpaceBudget
     variable workerLog
     set execution [::GX::configurationGet viewers.native3d.execution]
-    set addressBudget [::GX::configurationGet viewers.native3d.worker_address_space_budget_mib]
-    if {$worker ne "" && ($workerExecution ne $execution || $workerAddressSpaceBudget ne $addressBudget)} {
+    if {$worker ne "" && $workerExecution ne $execution} {
         stopWorker
         set workerSoftware [expr {$execution eq "Software"}]
     }
     if {$worker ne ""} return
     if {$workerExecution ne $execution} {set workerSoftware [expr {$execution eq "Software"}]}
     set workerExecution $execution
-    set workerAddressSpaceBudget $addressBudget
     set library [file join $::GX::scriptDir core native3d bin libgx3de_viewer_tcl.so]
     if {![file isfile $library]} {error "Native 3D Engine bridge is missing: $library"}
     # Script Bridge can embed this interpreter inside Python. The renderer is
@@ -270,10 +270,8 @@ proc ::GX::Engine3D::loadNative {} {
         set ::env(LIBGL_ALWAYS_INDIRECT) 0
     }
     set command [list $tool $script $library]
-    if {$::tcl_platform(platform) eq "unix" && [auto_execok prlimit] ne ""} {
-        set budget $addressBudget
-        set command [concat [list [auto_execok prlimit] --as=[expr {$budget*1024*1024}] --] $command]
-    }
+    # Trusted interactive rendering inherits the caller's actual OS allowance.
+    # Export Jobs and isolated external-input helpers retain their own policy.
     try {
         set command [::GX::_native3dWorkerLaunch $command]
         set worker [open "|[concat $command [list 2>$workerLog]]" r+]
@@ -311,39 +309,18 @@ proc ::GX::Engine3D::workerRssBudget {} {
     return [::GX::configurationGet viewers.native3d.worker_rss_budget_mib]
 }
 proc ::GX::Engine3D::workerRssCheck {} {
-    variable worker
-    variable workerLine
     variable workerRssTimer
     set workerRssTimer ""
-    if {$worker eq "" || $workerLine ne ""} return
-    if {$::tcl_platform(os) eq "Linux"} {
-        foreach process [pid $worker] {
-            set statusPath "/proc/$process/status"
-            if {![file readable $statusPath]} continue
-            if {[catch {
-                set fd [::open $statusPath r]
-                try {set statusText [read $fd]} finally {::close $fd}
-            }]} continue
-            if {[regexp -line {^VmRSS:[[:space:]]+([0-9]+)[[:space:]]+kB} $statusText -> kib] && \
-                $kib > [expr {[workerRssBudget]*1024}]} {
-                set diagnostic "Native renderer RSS budget exceeded: [format %.1f [expr {$kib/1024.0}]] MiB resident; configured limit [workerRssBudget] MiB"
-                stopWorker
-                set workerLine [list dead $diagnostic]
-                return
-            }
-        }
-    }
-    set workerRssTimer [after 250 ::GX::Engine3D::workerRssCheck]
+    # Retain this private callback for already scheduled cleanup. The trusted
+    # viewport no longer terminates its renderer at a configured RSS threshold.
 }
 proc ::GX::Engine3D::waitLine {milliseconds} {
     variable worker
     variable workerLine
     set workerLine ""
-    workerRssBudget
     fileevent $worker readable ::GX::Engine3D::workerReadable
     set timer [after $milliseconds [list set ::GX::Engine3D::workerLine \
         [list timeout "Native renderer worker did not respond within ${milliseconds} ms; see $::GX::Engine3D::workerLog"]]]
-    set ::GX::Engine3D::workerRssTimer [after 250 ::GX::Engine3D::workerRssCheck]
     vwait ::GX::Engine3D::workerLine
     after cancel $timer
     if {$::GX::Engine3D::workerRssTimer ne ""} {
@@ -365,7 +342,16 @@ proc ::GX::Engine3D::rpc {request} {
     set workerBusy 1
     try {
         loadNative
-        if {[catch {puts $worker $request;flush $worker} problem]} {
+        # Preserve exact nested Tcl-list values on the existing physical-line
+        # protocol. Brace-quoted list words can contain literal LF/CR, so only
+        # those words need quoted/backslash-escaped Tcl list serialization.
+        set wireWords {}
+        foreach word $request {
+            if {[regexp {[\r\n]} $word]} {
+                lappend wireWords [format {"%s"} [string map [list \\ \\\\ \" \\\" \n \\n \r \\r] $word]]
+            } else {lappend wireWords [list $word]}
+        }
+        if {[catch {puts $worker [join $wireWords { }];flush $worker} problem]} {
             stopWorker
             error "Native renderer worker stopped unexpectedly: $problem"
         }
@@ -485,7 +471,26 @@ proc ::GX::Engine3D::addArtifactAndRender {path {kind ""} {scalarArray ""} {isov
     }
     return $id
 }
-proc ::GX::Engine3D::addDataset {datasetId xId yId zId {kind points} {scalarId ""} {vectorIds {}} {radiusId ""} {opacityId ""}} {
+proc ::GX::Engine3D::datasetSourceScope {} {
+    return [list [::GX::interactiveDocumentSessionToken] [ownerModule] [ownerProvider] $::GX::Engine3D::mountGeneration]
+}
+proc ::GX::Engine3D::datasetFormSnapshot {} {
+    set values [list $::GX::Engine3D::datasetFormGeneration]
+    foreach key {datasetId datasetX datasetY datasetZ datasetKind datasetScalar datasetVx datasetVy datasetVz datasetRadius datasetOpacity} {
+        lappend values [set ::GX::Engine3D::$key]
+    }
+    return $values
+}
+proc ::GX::Engine3D::checkDatasetContext {ds context form} {
+    lassign $context scope revision
+    if {$scope ne [datasetSourceScope] || $revision ne [::GX::datasetRevisionToken $ds] ||
+        $scope ne [datasetSourceScope] || ($form ne {} && $form ne [datasetFormSnapshot])} {
+        error "The Dataset or its selected bindings changed. Review the current Dataset before adding the layer."
+    }
+}
+proc ::GX::Engine3D::addDataset {datasetId xId yId zId {kind points} {scalarId ""} {vectorIds {}} {radiusId ""} {opacityId ""} {context {}} {form {}}} {
+    if {$context eq {}} {set context [list [datasetSourceScope] [::GX::datasetRevisionToken $datasetId]]}
+    checkDatasetContext $datasetId $context $form
     set payload [::GX::sessionInspectionDatasetPayload $datasetId]
     set contract [::GX::datasetField $datasetId contract {}]
     if {$contract in {geometry.mesh model.cad}} {
@@ -502,7 +507,7 @@ proc ::GX::Engine3D::addDataset {datasetId xId yId zId {kind points} {scalarId "
     }
     if {$kind ni {points trajectory}} {error "Dataset 3D kind must be points or trajectory"}
     if {[dict get $payload format] ne "csv"} {error "Dataset point/trajectory layers require a canonical CSV payload"}
-    if {[llength $vectorIds] && [llength $vectorIds] != 3} {error "Vector needs three Dataset variable IDs"}
+    if {[llength $vectorIds] && ([llength $vectorIds] != 3 || {} in $vectorIds)} {error "Vector needs three Dataset variable IDs"}
     foreach variableId [concat [list $xId $yId $zId $scalarId $radiusId $opacityId] $vectorIds] {
         if {$variableId ne ""} {::GX::viewerDatasetVariableCheck $datasetId $variableId}
     }
@@ -514,20 +519,55 @@ proc ::GX::Engine3D::addDataset {datasetId xId yId zId {kind points} {scalarId "
     if {$scalarId ne ""} {dict set fields scalar_array $scalarId}
     if {$radiusId ne ""} {dict set fields radius_array $radiusId}
     if {$opacityId ne ""} {dict set fields opacity_array $opacityId}
+    set proposed [::GX::viewerLayerPrepare [ownerModule] [ownerProvider] $id $fields]
+    dict set proposed dataset_path [dict get $payload path]
+    set attributes {}
+    if {$scalarId ne {}} {dict set attributes selected_scalar [dict create kind scalar variable_ids $scalarId]}
+    if {[llength $vectorIds]} {dict set attributes selected_vector [dict create kind vector variable_ids [join $vectorIds {;}]]}
+    dict set proposed attributes $attributes
+    set prepared [::GX::native3DScenePrepare [dict create layers [dict create $id $proposed]]]
+    set workerLayer [dict get $prepared layers $id]
+    dict set workerLayer graphics_policy [::GX::native3dGraphicsPolicy]
+    rpc [list validate_dataset_layer $workerLayer]
+    # The worker wait services Tk events. Recheck the source, owner and draft
+    # under the Dataset authority before publishing any layer or attributes.
+    if {[lindex $context 0] ne [datasetSourceScope]} {error "The Dataset layer belongs to a previous view or Session."}
+    set inserted {}
     try {
-        ::GX::viewerLayerSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $id $fields
-        if {$scalarId ne ""} {
-            ::GX::viewerAttributeSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $id selected_scalar \
-                [dict create kind scalar variable_ids $scalarId]
-        }
-        if {[llength $vectorIds]} {
-            ::GX::viewerAttributeSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $id selected_vector \
-                [dict create kind vector variable_ids [join $vectorIds {;}]]
+        return [::GX::datasetAuthorityTransaction $::GX::currentSession ::GX::Engine3D::commitDatasetLayer \
+            $datasetId $context $form $fields $attributes inserted]
+    } on error {message options} {
+        # Dataset ABORT restores its own journal. A Viewer layer created by
+        # the callback also needs to be withdrawn if final COMMIT fails.
+        if {$inserted ne {}} {withdrawDatasetLayer [lindex $context 0] {*}$inserted}
+        return -options $options $message
+    }
+}
+proc ::GX::Engine3D::withdrawDatasetLayer {scope id layer} {
+    if {$::GX::currentSession ne {} && $scope eq [datasetSourceScope] &&
+        ![catch {::GX::viewerLayerGet [ownerModule] [ownerProvider] $id} current] && $current eq $layer} {
+        ::GX::viewerLayerRemove [ownerModule] [ownerProvider] $id
+        return 1
+    }
+    return 0
+}
+proc ::GX::Engine3D::commitDatasetLayer {datasetId context form fields attributes receiptName} {
+    upvar 1 $receiptName inserted
+    checkDatasetContext $datasetId $context $form
+    set module [ownerModule]
+    set provider [ownerProvider]
+    set id [layerId dataset]
+    dict set fields layer_order [llength [::GX::viewerLayerIds $module $provider]]
+    set layer [::GX::viewerLayerSet $module $provider $id $fields]
+    try {
+        dict for {name attribute} $attributes {
+            ::GX::viewerAttributeSet $module $provider $id $name $attribute
         }
     } on error {problem options} {
-        ::GX::viewerLayerRemove [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $id
+        ::GX::viewerLayerRemove $module $provider $id
         return -options $options $problem
     }
+    set inserted [list $id $layer]
     return $id
 }
 proc ::GX::Engine3D::column {datasetId variableId} {
@@ -556,14 +596,51 @@ proc ::GX::Engine3D::preparedScene {scene} {
     }
     return $prepared
 }
+proc ::GX::Engine3D::fieldPointSeeds {definition} {
+    set kind [dict get $definition kind]
+    if {$kind ni {lines pathlines}} {return $definition}
+    if {$kind eq "lines" && [::GX::datasetPublicationV2DictDefault $definition seed_kind points] in {line plane}} {
+        # These modes generate seeds from the origin and step vectors.
+        dict set definition seed_points {}
+        return $definition
+    }
+    set points {}
+    foreach seed [dict get $definition seed_points] {
+        set components [lmap part [split $seed {;}] {string trim $part}]
+        if {[llength $components] != 3 || {} in $components} {
+            error {Enter three coordinates per point seed as x;y;z}
+        }
+        # Keep the scientific spelling intact for the native numeric parser.
+        lappend points [join $components {;}]
+    }
+    if {![llength $points]} {error {Enter at least one point seed as x;y;z}}
+    dict set definition seed_points $points
+    return $definition
+}
 proc ::GX::native3DScenePrepare {scene} {
+    if {[dict exists $scene view field_definitions]} {
+        # Older saved scenes may contain the spaces shown in the seed label.
+        set active [::GX::datasetPublicationV2DictDefault [dict get $scene view] active_timeline_id {}]
+        dict set scene view field_definitions [lmap definition [dict get $scene view field_definitions] {
+            set timeline [::GX::datasetPublicationV2DictDefault $definition timeline_id {}]
+            if {$timeline eq {} || $timeline eq $active} {
+                set definition [::GX::Engine3D::fieldPointSeeds $definition]
+            }
+            set definition
+        }]
+    }
     set layers [dict get $scene layers]
+    set textureSources {}
     dict for {id layer} $layers {
         if {[::GX::datasetPublicationV2DictDefault $layer texture {}] ne {}} {
-            set descriptor [::GX::native3DLayerTextureValidate [dict get $layer texture] $layer]
+            set descriptor [dict get $layer texture]
             set resource [dict get $descriptor resource]
-            set relative [::GX::_native3DPlanarArtifact $resource]
-            dict set descriptor source_path [::GX::viewerArtifactResolve $relative [dict get $resource sha256]]
+            if {![dict exists $textureSources $resource]} {
+                dict set textureSources $resource [::GX::_native3DTexturePngInfo $resource]
+            }
+            set png [dict get $textureSources $resource]
+            set descriptor [::GX::_native3DLayerTextureCheck $descriptor $layer $png]
+            dict set descriptor source_path [dict get $png path]
             dict set layer texture $descriptor
             dict set layers $id $layer
         }
@@ -574,7 +651,7 @@ proc ::GX::native3DScenePrepare {scene} {
         }
         set scalarId [dict get $layer scalar_array]
         if {$scalarId ne ""} {
-            if {![catch {column $ds $scalarId} c]} {dict set layer scalar_column $c}
+            if {![catch {::GX::Engine3D::column $ds $scalarId} c]} {dict set layer scalar_column $c}
         }
         set radiusId [dict get $layer radius_array]
         if {$radiusId ne ""} {dict set layer radius_column [::GX::Engine3D::column $ds $radiusId]}
@@ -640,7 +717,7 @@ proc ::GX::Engine3D::gizmoImageRequest {request} {
     displayNativePng $destination
     return $result
 }
-proc ::GX::Engine3D::renderScene {scene {destination ""} {stage full}} {
+proc ::GX::Engine3D::renderScene {scene {destination ""} {stage full} {fieldContext {}}} {
     variable window
     variable photo
     variable lastPng
@@ -683,6 +760,12 @@ proc ::GX::Engine3D::renderScene {scene {destination ""} {stage full}} {
         if {![pngComplete $stagedPng]} {
             error "Native renderer did not produce a complete PNG"
         }
+        if {$fieldContext ne {}} {
+            lassign $fieldContext scope previous
+            if {$scope ne [datasetSourceScope] || $previous ne [fieldSourceScene]} {
+                error {The 3D scene changed during field creation. Retry on the current scene.}
+            }
+        }
         file rename -force -- $stagedPng $destination
     } finally {
         catch {file delete -- $stagedPng}
@@ -692,10 +775,7 @@ proc ::GX::Engine3D::renderScene {scene {destination ""} {stage full}} {
     set ::GX::Engine3D::gizmoActive 0
     set latestPick [dict create]
     if {[dict get $result auto_fitted]} {
-        set fields [dict create]
-        foreach key {camera_position camera_target camera_up} {
-            dict set fields $key [join [dict get $result $key] {;}]
-        }
+        set fields [cameraReceiptFields $result]
         ::GX::viewerSceneSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] [dict merge \
             [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]] $fields]
         set ::GX::Engine3D::cameraPosition [dict get $fields camera_position]
@@ -704,7 +784,16 @@ proc ::GX::Engine3D::renderScene {scene {destination ""} {stage full}} {
     }
     displayNativePng $destination
     set budget [dict get $graphics gpu_budget_mib]
-    set budgetText [expr {$budget eq "auto" ? "unlimited" : "$budget MiB"}]
+    set effectiveBudget [dict get $result gpu_budget_bytes]
+    if {$budget eq "auto"} {
+        if {$effectiveBudget} {
+            set budgetText [format {%.0f MiB (Auto)} [expr {$effectiveBudget / 1048576.0}]]
+        } else {
+            set budgetText {Auto (adapter capacity unavailable)}
+        }
+    } else {
+        set budgetText [expr {$effectiveBudget ? "$budget MiB" : "unlimited"}]
+    }
     set status "[string totitle $stage] ready: [dict get $result object_count] native objects; [dict get $result backend] [dict get $result execution] ([dict get $result device]); GPU estimate [expr {[dict get $result gpu_estimated_bytes]/1048576}] MiB / $budgetText ([dict get $result gpu_accounting])"
     set sceneState [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]]
     if {[dict get $sceneState active_timeline_id] ne "" &&
@@ -726,6 +815,16 @@ proc ::GX::Engine3D::needsProgressive {scene} {
     }
     return 0
 }
+# Keep a retained scientific Document's public presentation scoped to its
+# registered layers, even when the modern Engine contains unrelated objects.
+proc ::GX::Engine3D::_currentScene {} {
+    variable scientificDocumentId;variable scientificDocumentSession
+    if {[info exists scientificDocumentId] && $scientificDocumentId ne {}} {
+        if {$scientificDocumentSession ne [::GX::interactiveDocumentSessionToken]} {error {Scientific representation belongs to a previous Session; reopen it explicitly}}
+        return [::GX::PlotDatasetAPIv4::interactiveScene $scientificDocumentId]
+    }
+    return [::GX::viewerSceneResolve [ownerModule] [ownerProvider]]
+}
 proc ::GX::Engine3D::completeProgressive {generation session {newLayer ""}} {
     variable renderGeneration
     variable status
@@ -736,7 +835,7 @@ proc ::GX::Engine3D::completeProgressive {generation session {newLayer ""}} {
         return
     }
     set status "Preparing full native geometry..."
-    if {[catch {renderScene [::GX::viewerSceneResolve [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]] "" full} problem]} {
+    if {[catch {renderScene [_currentScene] "" full} problem]} {
         if {$newLayer ne "" && $problem ne "Rendering cancelled"} {
             catch {rollbackArtifact $newLayer}
             catch {refreshLayers}
@@ -767,7 +866,7 @@ proc ::GX::Engine3D::backend {action scene} {
     if {[info exists scientificDocumentId]&&$scientificDocumentId ne {}} {
         if {$scientificDocumentSession ne [::GX::interactiveDocumentSessionToken]} {error {Scientific representation belongs to a previous Session; reopen it explicitly}}
         set document [::GX::native3DScientificDocumentRead $scientificDocumentId]
-        dict set scene scientific_figure [dict get $document scientific_figure]
+        set scene [::GX::PlotDatasetAPIv4::interactiveScene $scientificDocumentId]
     }
     if {$action eq "open" && [dict exists $scene open_context source_path]} {
         set source [dict get $scene open_context source_path]
@@ -815,14 +914,19 @@ proc ::GX::Engine3D::backend {action scene} {
         catch {refreshLayers}
         return -options $options $problem
     }
-    if {[info exists scientificDocumentId]&&$scientificDocumentId ne {}} {::GX::PlotDatasetAPIv4::saveInteractivePresentation $scientificDocumentId}
+    if {[info exists scientificDocumentId] && $scientificDocumentId ne {} &&
+        $::GX::Engine3D::cameraQueue eq {} && $::GX::Engine3D::pendingBackend eq {} &&
+        $::GX::Engine3D::pendingDragEnd eq {} && !$::GX::Engine3D::gestureStarting} {
+        ::GX::PlotDatasetAPIv4::saveInteractivePresentation $scientificDocumentId
+    }
     refreshLayers
+    refreshView
     return $::GX::Engine3D::window
 }
 proc ::GX::Engine3D::rerender {} {
     variable scientificDocumentId
     if {[info exists scientificDocumentId]&&$scientificDocumentId ne {}} {
-        return [backend rerender [::GX::viewerSceneResolve [ownerModule] [ownerProvider]]]
+        return [backend rerender [_currentScene]]
     }
     return [::GX::viewerRerender [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]]
 }
@@ -911,7 +1015,7 @@ proc ::GX::Engine3D::screenshot {path {width 960} {height 640}} {
     return $path
 }
 proc ::GX::Engine3D::chooseScreenshot {} {
-    set path [tk_getSaveFile -defaultextension .png -filetypes {{PNG {.png}}}]
+    set path [tk_getSaveFile -parent [winfo toplevel $::GX::Engine3D::window] -defaultextension .png -filetypes {{PNG {.png}}}]
     if {$path ne ""} {
         if {[catch {screenshot $path $::GX::Engine3D::exportWidth $::GX::Engine3D::exportHeight} err]} {tk_messageBox -icon error -message $err}
     }
@@ -920,6 +1024,13 @@ proc ::GX::Engine3D::setLayerPresentation {layerId fields} {
     set existing [::GX::viewerLayerGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $layerId]
     dict for {key value} $fields {if {[dict exists $existing $key]&&$value eq [dict get $existing $key]} {dict unset fields $key}}
     if {$fields eq {}} {return $existing}
+    # Native direct RGB has precedence over scalar LUT and base-color fields.
+    # Reject edits which would otherwise be accepted with no visual effect.
+    if {[dict get $existing color_array] ne {} && (![dict exists $fields color_array] || [dict get $fields color_array] ne {})} {
+        foreach key {colormap scalar_array scalar_range scalar_coloring base_color} {
+            if {[dict exists $fields $key]} {error {This layer uses source-owned direct RGB colors. Edit the source Plot's Axes and refresh the representation to change its color mapping.}}
+        }
+    }
     if {$::GX::Engine3D::editHook ne {}} {uplevel #0 [list {*}$::GX::Engine3D::editHook presentation $layerId $fields]}
     set updated [::GX::viewerLayerSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $layerId [dict merge $existing $fields]]
     set selective [expr {$::GX::Engine3D::lastPng ne {}&&$::GX::Engine3D::worker ne {}}]
@@ -928,9 +1039,20 @@ proc ::GX::Engine3D::setLayerPresentation {layerId fields} {
         set path [tempPng]
         try {rpc [list presentation $layerId $fields $path];displayNativePng $path} on error {m o} {
             ::GX::viewerLayerSet [ownerModule] [ownerProvider] $layerId $existing
+            # Rebuild the restored scene too: native admission may have
+            # replaced part of its transient state before reporting an error.
+            if {[catch {rerender}]} {set ::GX::Engine3D::lastPng {}}
             return -options $o $m
         }
-    } else {rerender}
+    } else {
+        try {rerender} on error {message options} {
+            ::GX::viewerLayerSet [ownerModule] [ownerProvider] $layerId $existing
+            # Rebuild the restored scene too: native admission may have
+            # replaced part of its transient state before reporting an error.
+            if {[catch {rerender}]} {set ::GX::Engine3D::lastPng {}}
+            return -options $options $message
+        }
+    }
     return $updated
 }
 proc ::GX::Engine3D::setCamera {position target up} {
@@ -1026,13 +1148,34 @@ proc ::GX::Engine3D::flushCameraNavigation {} {
     showError [list ::GX::Engine3D::cameraNavigateNow {*}$next]
     if {[llength $::GX::Engine3D::cameraQueue]} {after idle ::GX::Engine3D::flushCameraNavigation}
 }
+# Project the original native camera receipt into the existing Viewer state.
+# Orthographic height is owned by Native3D, just like position/target/up.
+proc ::GX::Engine3D::cameraReceiptFields {result} {
+    set fields {}
+    foreach key {camera_position camera_target camera_up} {
+        if {[dict exists $result $key]} {dict set fields $key [join [dict get $result $key] {;}]}
+    }
+    if {[dict exists $result projection]} {dict set fields projection [dict get $result projection]}
+    if {![dict exists $result projection_snapshot]} {
+        set projection [rpc {projection snapshot}]
+        if {[dict exists $projection projection_snapshot]} {dict set result projection_snapshot [dict get $projection projection_snapshot]}
+    }
+    if {[dict exists $result projection_snapshot]} {
+        set snapshot [dict get $result projection_snapshot]
+        foreach key {orthographic_height near_clip far_clip} {dict set fields $key [dict get $snapshot $key]}
+        dict set fields projection [expr {[dict get $snapshot orthographic]?{orthographic}:{perspective}}]
+    }
+    return $fields
+}
 proc ::GX::Engine3D::cameraNavigateNow {mode deltaX deltaY} {
     if {$::GX::Engine3D::lastPng eq ""} {rerender}
-    set result [gizmoImageRequest [list navigate $mode $deltaX $deltaY]]
-    set fields [dict create]
-    foreach key {camera_position camera_target camera_up} {
-        dict set fields $key [join [dict get $result $key] {;}]
+    if {$mode eq {zoom} && [dict get [::GX::viewerSceneGet [ownerModule] [ownerProvider]] projection] eq {orthographic}} {
+        # Reuse native orthographic zoom; camera dolly alone cannot change an
+        # orthographic image's displayed scale.
+        rpc {projection enable 1}
     }
+    set result [gizmoImageRequest [list navigate $mode $deltaX $deltaY]]
+    set fields [cameraReceiptFields $result]
     ::GX::viewerSceneSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] [dict merge \
         [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]] $fields]
     set ::GX::Engine3D::cameraPosition [dict get $fields camera_position]
@@ -1131,10 +1274,7 @@ proc ::GX::Engine3D::beginCanvasDragReady {x y} {
         set region [rpc [list navcube_pick $x $y]]
         if {$region > 0} {
             set result [gizmoImageRequest [list navcube_click $x $y]]
-            set fields [dict create]
-            foreach key {camera_position camera_target camera_up} {
-                dict set fields $key [join [dict get $result $key] {;}]
-            }
+            set fields [cameraReceiptFields $result]
             ::GX::viewerSceneSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] [dict merge \
                 [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]] $fields]
             set ::GX::Engine3D::cameraPosition [dict get $fields camera_position]
@@ -1332,10 +1472,7 @@ proc ::GX::Engine3D::cameraPreset {name {layerId ""}} {
         if {![pngComplete $staged]} {error "Camera preset did not produce a complete PNG"}
         file rename -force -- $staged $destination
     } finally {catch {file delete -- $staged}}
-    set fields [dict create projection [dict get $result projection]]
-    foreach key {camera_position camera_target camera_up} {
-        dict set fields $key [join [dict get $result $key] {;}]
-    }
+    set fields [cameraReceiptFields $result]
     ::GX::viewerSceneSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] [dict merge \
         [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]] $fields]
     set ::GX::Engine3D::cameraPosition [dict get $fields camera_position]
@@ -1361,23 +1498,50 @@ proc ::GX::Engine3D::setWorkingPlane {origin normal uAxis {visible 1}} {
     }
     rerender
 }
+proc ::GX::Engine3D::refreshView {} {
+    set current [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]]
+    foreach {field key} {cameraPosition camera_position cameraTarget camera_target cameraUp camera_up projection projection \
+        clipping clipping_planes clipBox clip_box planeOrigin working_plane_origin \
+        planeNormal working_plane_normal planeU working_plane_u_axis planeVisible working_plane_visible \
+        backgroundRgb background_rgb backgroundBottomRgb background_bottom_rgb \
+        backgroundGradient background_gradient lighting lighting lightingAmbient lighting_ambient \
+        lightingDiffuse lighting_diffuse lightingSpecular lighting_specular \
+        lightingDirection lighting_direction lightingColor lighting_color lightingIntensity lighting_intensity \
+        lightingLights lighting_lights axesWorld axes_world axesLocalLayer axes_local_layer \
+        axesReferenceMarker axes_reference_marker \
+        axesSizePixels axes_size_pixels} {
+        set ::GX::Engine3D::$field [dict get $current $key]
+    }
+}
 proc ::GX::Engine3D::refreshLayers {} {
     variable window
     variable selectedLayer
+    variable displayedLayerIds
     if {![winfo exists $window.side.scroll.controls.layers]} return
     $window.side.scroll.controls.layers delete 0 end
-    foreach id [orderedLayerIds] {
+    set ids [orderedLayerIds]
+    if {[info exists ::GX::Engine3D::scientificDocumentId] && $::GX::Engine3D::scientificDocumentId ne {}} {
+        set scoped [dict keys [dict get [_currentScene] layers]]
+        set filtered {};foreach id $ids {if {$id in $scoped} {lappend filtered $id}}
+        set ids $filtered
+    }
+    # Selection indexes the exact displayed rows, including the retained
+    # scientific Scene filter, rather than the unfiltered layer registry.
+    set displayedLayerIds $ids
+    foreach id $ids {
         set layer [::GX::viewerLayerGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $id]
         $window.side.scroll.controls.layers insert end "$id ([dict get $layer kind])"
     }
+    if {$selectedLayer ni $ids} {set selectedLayer [lindex $ids 0]}
     if {$selectedLayer ne ""} {
-        set index [lsearch -exact [orderedLayerIds] $selectedLayer]
-        if {$index >= 0} {$window.side.scroll.controls.layers selection set $index}
+        $window.side.scroll.controls.layers selection set [lsearch -exact $ids $selectedLayer]
+        layerSelected
     }
 }
 proc ::GX::Engine3D::layerSelected {} {
     variable window
     variable selectedLayer
+    variable displayedLayerIds
     variable visible
     variable opacity
     variable scalar
@@ -1397,7 +1561,9 @@ proc ::GX::Engine3D::layerSelected {} {
     variable scalarColoring
     set index [$window.side.scroll.controls.layers curselection]
     if {$index eq ""} return
-    set selectedLayer [lindex [orderedLayerIds] [lindex $index 0]]
+    set row [lindex $index 0]
+    if {![info exists displayedLayerIds]||$row<0||$row>=[llength $displayedLayerIds]} return
+    set selectedLayer [lindex $displayedLayerIds $row]
     set layer [::GX::viewerLayerGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $selectedLayer]
     set visible [dict get $layer visible]
     set opacity [dict get $layer opacity]
@@ -1416,6 +1582,19 @@ proc ::GX::Engine3D::layerSelected {} {
     set pointSize [dict get $layer point_size]
     set backfaceCulling [dict get $layer backface_culling]
     set scalarColoring [dict get $layer scalar_coloring]
+    set direct [expr {[dict get $layer color_array] ne {}}]
+    foreach field {scalar scalarRange colormap baseColor scalarColoring} {
+        $window.side.scroll.controls.$field configure -state [expr {$direct?{disabled}:{normal}}]
+    }
+    if {[winfo exists $window.side.scroll.controls.baseColorColor]} {_rgbEnabled $window.side.scroll.controls.baseColor [expr {!$direct}]}
+    set pointStyle [expr {$layerKind eq {points} || $representation eq {points}}]
+    set lineStyle [expr {$layerKind eq {trajectory} || $representation in {wireframe surface_edges}}]
+    $window.side.scroll.controls.pointSize configure -state [expr {$pointStyle?{normal}:{disabled}}]
+    $window.side.scroll.controls.lineWidth configure -state [expr {$lineStyle?{normal}:{disabled}}]
+    set explanation [expr {$direct?{Source RGB colors: use the source Plot's Axes dialog and refresh the representation for color mapping.}:{}}]
+    foreach field {scalar scalarRange colormap baseColor scalarColoring} {
+        ::GX::native2DViewportTooltip $window.side.scroll.controls.$field $explanation
+    }
 }
 proc ::GX::Engine3D::compareLayers {a b} {
     set left [::GX::viewerLayerGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $a]
@@ -1474,7 +1653,9 @@ proc ::GX::Engine3D::applyView {} {
 proc ::GX::Engine3D::showError {script} {
     if {[catch {uplevel #0 $script} err]} {
         if {$err eq "Rendering cancelled"} return
-        set ::GX::Engine3D::status $err; tk_messageBox -icon error -message $err
+        set ::GX::Engine3D::status $err
+        set parent [expr {[winfo exists $::GX::Engine3D::window]?[winfo toplevel $::GX::Engine3D::window]:{.}}]
+        tk_messageBox -parent $parent -icon error -message $err
     }
 }
 proc ::GX::Engine3D::chooseArtifact {} {
@@ -1542,26 +1723,65 @@ proc ::GX::Engine3D::chooseDataset {} {
     }
     ttk::combobox $dialog.kind -textvariable ::GX::Engine3D::datasetKind -values {points trajectory} -state readonly
     grid $dialog.kind -row $row -column 1 -sticky ew;incr row
-    ttk::button $dialog.add -text "Add layer" -command [list ::GX::Engine3D::showError {
-        ::GX::Engine3D::addDataset $::GX::Engine3D::datasetId $::GX::Engine3D::datasetX \
-            $::GX::Engine3D::datasetY $::GX::Engine3D::datasetZ \
-            $::GX::Engine3D::datasetKind $::GX::Engine3D::datasetScalar \
-            [expr {$::GX::Engine3D::datasetVx eq "" ? {} : \
-                [list $::GX::Engine3D::datasetVx $::GX::Engine3D::datasetVy $::GX::Engine3D::datasetVz]}] \
-            $::GX::Engine3D::datasetRadius $::GX::Engine3D::datasetOpacity
-        destroy $::GX::Engine3D::window.dataset
-        ::GX::Engine3D::rerender
-    }]
+    ttk::button $dialog.add -text "Add layer" -command [list ::GX::Engine3D::showError ::GX::Engine3D::submitDataset]
+    bind $dialog <Destroy> {if {"%W" eq "$::GX::Engine3D::window.dataset"} {incr ::GX::Engine3D::datasetFormGeneration}}
     grid $dialog.add -row $row -column 1 -sticky ew
     incr row;ttk::label $dialog.sourceInfo -text {} -wraplength 470 -justify left
     grid $dialog.sourceInfo -row $row -column 0 -columnspan 2 -sticky ew -padx 6 -pady 8
     grid columnconfigure $dialog 1 -weight 1
+    set ::GX::Engine3D::datasetBindingContext {}
     datasetSelected
+}
+proc ::GX::Engine3D::submitDataset {} {
+    variable window
+    variable datasetId
+    variable datasetBindingContext
+    set previous $datasetBindingContext
+    datasetSelected
+    if {$previous ne $datasetBindingContext || $datasetId eq {}} {
+        error "The Dataset changed. Review its current variables before adding the layer."
+    }
+    lassign $datasetBindingContext ds scope revision
+    set vector [list $::GX::Engine3D::datasetVx $::GX::Engine3D::datasetVy $::GX::Engine3D::datasetVz]
+    if {$vector eq {{} {} {}}} {set vector {}}
+    set form [datasetFormSnapshot]
+    set dialog $window.dataset
+    $dialog.add state disabled
+    try {
+        set id [addDataset $ds $::GX::Engine3D::datasetX $::GX::Engine3D::datasetY $::GX::Engine3D::datasetZ \
+            $::GX::Engine3D::datasetKind $::GX::Engine3D::datasetScalar $vector \
+            $::GX::Engine3D::datasetRadius $::GX::Engine3D::datasetOpacity [list $scope $revision] $form]
+        set layer [::GX::viewerLayerGet [ownerModule] [ownerProvider] $id]
+        try {rerender} on error {message options} {
+            if {[withdrawDatasetLayer $scope $id $layer]} {
+                catch {refreshLayers}
+                catch {rerender}
+            }
+            return -options $options $message
+        }
+        if {$form eq [datasetFormSnapshot] && [winfo exists $dialog]} {destroy $dialog}
+    } finally {
+        if {[winfo exists $dialog.add] && $datasetId ne {}} {$dialog.add state !disabled}
+    }
 }
 proc ::GX::Engine3D::datasetSelected {} {
     variable datasetId
-    if {$datasetId eq ""} return
+    variable datasetBindingContext
     set dialog $::GX::Engine3D::window.dataset
+    set id $datasetId
+    set scope [datasetSourceScope]
+    set revision {}
+    if {$id ne {}} {set revision [::GX::datasetRevisionToken $id]}
+    if {$id ne $datasetId || $scope ne [datasetSourceScope] || ![winfo exists $dialog]} return
+    set context [list $id $scope $revision]
+    if {$context eq $datasetBindingContext} return
+    set datasetBindingContext $context
+    incr ::GX::Engine3D::datasetFormGeneration
+    foreach key {datasetX datasetY datasetZ datasetScalar datasetVx datasetVy datasetVz datasetRadius datasetOpacity} {
+        set ::GX::Engine3D::$key {}
+    }
+    if {$id eq {}} {$dialog.add state disabled;return}
+    $dialog.add state !disabled
     set geometry [expr {[::GX::datasetField $datasetId contract {}] in {geometry.mesh model.cad}}]
     foreach key {datasetX datasetY datasetZ datasetScalar datasetVx datasetVy datasetVz datasetRadius datasetOpacity kind} {if {[winfo exists $dialog.$key]} {$dialog.$key configure -state [expr {$geometry ? "disabled" : $key eq "kind" ? "readonly" : "normal"}]}}
     if {[winfo exists $dialog.sourceInfo]} {$dialog.sourceInfo configure -text [expr {$geometry ? "Complete canonical geometry Dataset: $datasetId. File coordinates and declared units are preserved; source bytes remain immutable." : "Choose numeric X/Y/Z bindings for a point or trajectory Dataset layer."}]}
@@ -2101,8 +2321,20 @@ proc ::GX::Engine3D::timelineStop {} {
     if {$::GX::Engine3D::timelineTimer ne ""} {after cancel $::GX::Engine3D::timelineTimer;set ::GX::Engine3D::timelineTimer ""}
     timelineAction stop
 }
+proc ::GX::Engine3D::fieldSourceScene {} {
+    variable scientificDocumentId
+    set module [ownerModule]
+    set provider [ownerProvider]
+    if {([info exists scientificDocumentId] && $scientificDocumentId ne {}) ||
+        ![info exists ::GX::viewerPresentationScope($module,$provider)]} {return [_currentScene]}
+    return [::GX::viewerSceneResolve $module $provider $::GX::viewerPresentationScope($module,$provider)]
+}
 proc ::GX::Engine3D::addFieldDefinition {} {
-    set scene [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]]
+    variable workerBusy
+    if {$workerBusy} {error {Wait for the current native render before adding a field}}
+    set scope [datasetSourceScope]
+    set original [fieldSourceScene]
+    set scene [dict get $original view]
     set kind $::GX::Engine3D::fieldKind
     set n 1
     set existing {}
@@ -2141,10 +2373,146 @@ proc ::GX::Engine3D::addFieldDefinition {} {
     dict set definition v_count $::GX::Engine3D::fieldSliceVCount
     dict set definition scalar_name $::GX::Engine3D::fieldIsoName
     dict set definition value $::GX::Engine3D::fieldIsoValue
-    dict lappend scene field_definitions $definition
-    ::GX::viewerSceneSet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider] $scene
-    rerender
+    dict lappend scene field_definitions [fieldPointSeeds $definition]
+    set proposed $original
+    dict set proposed view [::GX::viewerSceneValidate [ownerModule] [ownerProvider] $scene]
+    set quality [::GX::configurationGet viewers.native3d.normal_quality]
+    set stage [expr {$quality eq "Preview" ? "preview" : "full"}]
+    try {
+        # The native field owner validates the actual source arrays and geometry.
+        renderScene $proposed {} $stage [list $scope $original]
+        set current [::GX::viewerSceneGet [ownerModule] [ownerProvider]]
+        dict set current field_definitions [dict get $scene field_definitions]
+        ::GX::viewerSceneSet [ownerModule] [ownerProvider] $current
+        if {[info exists ::GX::Engine3D::scientificDocumentId] && $::GX::Engine3D::scientificDocumentId ne {}} {
+            try {
+                ::GX::PlotDatasetAPIv4::saveInteractivePresentation $::GX::Engine3D::scientificDocumentId
+            } on error {saveError saveOptions} {
+                dict set current field_definitions [dict get $original view field_definitions]
+                ::GX::viewerSceneSet [ownerModule] [ownerProvider] $current
+                return -options $saveOptions $saveError
+            }
+        }
+    } on error {message options} {
+        # A failed native render releases its scene. Restore the registered
+        # scene as well as the last image so Fit and picking work immediately.
+        if {$scope eq [datasetSourceScope] && [winfo exists $::GX::Engine3D::window] &&
+            $::GX::Engine3D::pendingBackend eq {}} {
+            if {[catch {rerender} recovery]} {
+                append message "\nThe previous 3D scene could not be rendered: $recovery"
+            }
+        }
+        return -options $options $message
+    }
     return $id
+}
+# GUI adapter only: keep the original normalized RGB vector and its precision
+# until the user explicitly chooses a different RGB override. Native scene and
+# layer admission, Apply and source-owned direct RGB restrictions stay original.
+proc ::GX::Engine3D::_rgbHex {vector} {
+    set components [split [string map {, {;} { } {;}} [string trim $vector]] {;}]
+    set components [lsearch -all -inline -not -exact $components {}]
+    if {[llength $components]!=3} {error {Enter exactly three normalized RGB components}}
+    return [dict get [::GX::uiFieldColorFromRGBA [concat $components 1]] rgb]
+}
+proc ::GX::Engine3D::_rgbReflect {entry args} {
+    variable rgbUi
+    if {![winfo exists ${entry}Color] || ![info exists rgbUi($entry,variable)]} return
+    upvar #0 $rgbUi($entry,variable) value
+    if {[catch {_rgbHex $value} hex]} {set hex {}}
+    set rgbUi($entry,value) $hex
+    ::GX::uiFieldRefreshColor ${entry}Color
+}
+proc ::GX::Engine3D::_rgbChosen {entry hex} {
+    variable rgbUi
+    upvar #0 $rgbUi($entry,variable) value
+    if {$hex eq {}} {error {This native RGB vector requires an explicit color}}
+    if {![catch {_rgbHex $value} existing] && [string equal -nocase $existing $hex]} return
+    set value [join [lrange [::GX::uiFieldColorToRGBA $hex] 0 2] {;}]
+}
+proc ::GX::Engine3D::_rgbDestroyed {entry actual} {
+    variable rgbUi
+    if {$actual ne "${entry}Color" || ![info exists rgbUi($entry,variable)]} return
+    catch {trace remove variable $rgbUi($entry,variable) write [list ::GX::Engine3D::_rgbReflect $entry]}
+    array unset rgbUi "$entry,*"
+}
+proc ::GX::Engine3D::_rgbControl {entry variableName} {
+    variable rgbUi
+    set rgbUi($entry,variable) $variableName
+    set rgbUi($entry,value) {}
+    ::GX::uiFieldCreate ${entry}Color {type color label {Native RGB color} required 1 compact 1} ::GX::Engine3D::rgbUi($entry,value) [list ::GX::Engine3D::_rgbChosen $entry]
+    bind ${entry}Color <Destroy> +[list ::GX::Engine3D::_rgbDestroyed $entry %W]
+    trace add variable $variableName write [list ::GX::Engine3D::_rgbReflect $entry]
+    _rgbReflect $entry
+    # Retain the exact original vector entry as an expert control. It uses the
+    # original variable; choosing Cancel never changes that variable or a scene.
+    ttk::checkbutton ${entry}Exact -text {Show exact RGB vector (expert)} -variable ::GX::Engine3D::rgbUi($entry,expert) -command [list ::GX::Engine3D::_rgbExpert $entry]
+    pack ${entry}Color ${entry}Exact -fill x
+    set rgbUi($entry,expert) 0
+}
+proc ::GX::Engine3D::_rgbExpert {entry} {
+    variable rgbUi
+    if {$rgbUi($entry,expert)} {pack $entry -fill x -after ${entry}Exact} else {pack forget $entry}
+}
+proc ::GX::Engine3D::_rgbEnabled {entry enabled} {
+    ::GX::uiFieldComponentEnabled ${entry}Color field $enabled
+    ${entry}Color.swatch configure -state [expr {$enabled ? {normal} : {disabled}}]
+    ${entry}Exact configure -state [expr {$enabled ? {normal} : {disabled}}]
+}
+proc ::GX::Engine3D::_lightColorSelect {dialog} {
+    variable rgbUi
+    set record [lindex [split $rgbUi($dialog,original) {;}] $rgbUi($dialog,index)]
+    set components [split $record ,]
+    if {[llength $components]!=7} {error {Each directional light requires dx,dy,dz,r,g,b,intensity}}
+    set rgbUi($dialog,color) [dict get [::GX::uiFieldColorFromRGBA [concat [lrange $components 3 5] 1]] rgb]
+    ::GX::uiFieldRefreshColor $dialog.color
+}
+proc ::GX::Engine3D::_lightColorApply {dialog} {
+    variable rgbUi
+    variable lightingLights
+    if {![winfo exists $rgbUi($dialog,owner)] || [winfo id $rgbUi($dialog,owner)] ne $rgbUi($dialog,identity) || [::GX::interactiveDocumentSessionToken] ne $rgbUi($dialog,session)} {error {The original native view or Session changed; reopen the light color editor}}
+    if {$lightingLights ne $rgbUi($dialog,original)} {error {The pending light records changed; reopen the color editor}}
+    if {![::GX::uiFieldCommit $dialog.color]} {error {Choose a valid RGB light color}}
+    set records [split $lightingLights {;}]
+    set index $rgbUi($dialog,index);set components [split [lindex $records $index] ,]
+    set original [dict get [::GX::uiFieldColorFromRGBA [concat [lrange $components 3 5] 1]] rgb]
+    if {![string equal -nocase $original $rgbUi($dialog,color)]} {
+        set rgb [lrange [::GX::uiFieldColorToRGBA $rgbUi($dialog,color)] 0 2]
+        set components [lreplace $components 3 5 {*}$rgb]
+        lset records $index [join $components ,]
+        set lightingLights [join $records {;}]
+    }
+    destroy $dialog
+}
+proc ::GX::Engine3D::_lightColorDestroyed {dialog actual} {
+    if {$dialog eq $actual} {array unset ::GX::Engine3D::rgbUi "$dialog,*"}
+}
+proc ::GX::Engine3D::_lightColorDialog {} {
+    variable window;variable lightingLights;variable rgbUi
+    if {[string trim $lightingLights] eq {}} {error {No explicit directional-light records are set. Use Light RGB for the existing single light, or add a valid directional-light record first.}}
+    set dialog $window.lightColor
+    if {[winfo exists $dialog]} {raise $dialog;return}
+    ::GX::uiFieldDialogCreate $dialog $window {Directional light color}
+    set rgbUi($dialog,original) $lightingLights;set rgbUi($dialog,index) 0
+    set rgbUi($dialog,owner) $window;set rgbUi($dialog,identity) [winfo id $window]
+    set rgbUi($dialog,session) [::GX::interactiveDocumentSessionToken]
+    set rgbUi($dialog,color) #FFFFFF
+    set indices {};set count [llength [split $lightingLights {;}]]
+    for {set i 0} {$i<$count} {incr i} {lappend indices $i}
+    ttk::label $dialog.label -text {Directional light index (zero-based)}
+    ttk::combobox $dialog.index -values $indices -state readonly -textvariable ::GX::Engine3D::rgbUi($dialog,index)
+    bind $dialog.index <<ComboboxSelected>> [list ::GX::Engine3D::showError [list ::GX::Engine3D::_lightColorSelect $dialog]]
+    ::GX::uiFieldCreate $dialog.color {type color required 1 compact 1 label {Light RGB}} ::GX::Engine3D::rgbUi($dialog,color)
+    ttk::label $dialog.note -text {Only the selected RGB triple changes. Direction, intensity and other lights retain their exact values. This updates pending controls; Apply view remains separate.} -wraplength 390 -justify left
+    ttk::frame $dialog.actions
+    ttk::button $dialog.actions.apply -text {Keep pending light color} -command [list ::GX::Engine3D::showError [list ::GX::Engine3D::_lightColorApply $dialog]]
+    ttk::button $dialog.actions.close -text Cancel -command [list destroy $dialog]
+    pack $dialog.label $dialog.index $dialog.color $dialog.note -fill x -padx 8 -pady 5
+    pack $dialog.actions.apply $dialog.actions.close -side left -padx 4
+    pack $dialog.actions -anchor e -padx 8 -pady 8
+    bind $dialog <Destroy> +[list ::GX::Engine3D::_lightColorDestroyed $dialog %W]
+    _lightColorSelect $dialog
+    ::GX::uiFieldDialogPresent $dialog $dialog.index
 }
 proc ::GX::Engine3D::panel {{raiseWindow 1}} {
     variable window
@@ -2214,7 +2582,10 @@ proc ::GX::Engine3D::panel {{raiseWindow 1}} {
         baseColor {Base RGB} lineWidth {Line width} pointSize {Point size}} {
         ttk::label $window.side.scroll.controls.${field}Label -text $label
         ttk::entry $window.side.scroll.controls.$field -textvariable ::GX::Engine3D::$field
-        pack $window.side.scroll.controls.${field}Label $window.side.scroll.controls.$field -fill x
+        pack $window.side.scroll.controls.${field}Label -fill x
+        if {$field eq {baseColor}} {
+            _rgbControl $window.side.scroll.controls.$field ::GX::Engine3D::$field
+        } else {pack $window.side.scroll.controls.$field -fill x}
     }
     ttk::combobox $window.side.scroll.controls.representation -textvariable ::GX::Engine3D::representation \
         -values {surface wireframe surface_edges points} -state readonly
@@ -2330,7 +2701,14 @@ proc ::GX::Engine3D::panel {{raiseWindow 1}} {
         axesSizePixels {Axes size (pixels)}} {
         ttk::label $window.side.scroll.controls.${field}Label -text $label
         ttk::entry $window.side.scroll.controls.$field -textvariable ::GX::Engine3D::$field
-        pack $window.side.scroll.controls.${field}Label $window.side.scroll.controls.$field -fill x
+        pack $window.side.scroll.controls.${field}Label -fill x
+        if {$field in {backgroundRgb backgroundBottomRgb lightingColor}} {
+            _rgbControl $window.side.scroll.controls.$field ::GX::Engine3D::$field
+        } else {pack $window.side.scroll.controls.$field -fill x}
+        if {$field eq {lightingLights}} {
+            ttk::button $window.side.scroll.controls.lightColor -text {Edit a directional light color…} -command [list ::GX::Engine3D::showError ::GX::Engine3D::_lightColorDialog]
+            pack $window.side.scroll.controls.lightColor -fill x
+        }
     }
     ttk::combobox $window.side.scroll.controls.projection -textvariable ::GX::Engine3D::projection \
         -values {perspective orthographic} -state readonly
@@ -2409,19 +2787,8 @@ proc ::GX::Engine3D::panel {{raiseWindow 1}} {
     pack $window.side.scroll.controls.curveKind $window.side.scroll.controls.curveTolerance $window.side.scroll.controls.addCurve -fill x
     ttk::label $window.side.scroll.controls.status -textvariable ::GX::Engine3D::status -wraplength 240
     pack $window.side.scroll.controls.status -fill x -pady 6
-    set current [::GX::viewerSceneGet [::GX::Engine3D::ownerModule] [::GX::Engine3D::ownerProvider]]
-    foreach {field key} {cameraPosition camera_position cameraTarget camera_target cameraUp camera_up projection projection \
-        clipping clipping_planes clipBox clip_box planeOrigin working_plane_origin \
-        planeNormal working_plane_normal planeU working_plane_u_axis planeVisible working_plane_visible \
-        backgroundRgb background_rgb backgroundBottomRgb background_bottom_rgb \
-        backgroundGradient background_gradient lighting lighting lightingAmbient lighting_ambient \
-        lightingDiffuse lighting_diffuse lightingSpecular lighting_specular \
-        lightingDirection lighting_direction lightingColor lighting_color lightingIntensity lighting_intensity \
-        lightingLights lighting_lights axesWorld axes_world axesLocalLayer axes_local_layer \
-        axesReferenceMarker axes_reference_marker \
-        axesSizePixels axes_size_pixels} {
-        set ::GX::Engine3D::$field [dict get $current $key]
-    }
+    refreshView
+    set current [::GX::viewerSceneGet [ownerModule] [ownerProvider]]
     if {[dict get $current active_timeline_id] ne ""} {
         set ::GX::Engine3D::timelineId [dict get $current active_timeline_id]
         set timeline [activeTimeline]
@@ -2527,8 +2894,7 @@ proc ::GX::native3DOpenScientificDocument {id} {
     set payload [native3DScientificDocumentRead $id]
     modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
     ::GX::PlotDatasetAPIv4::activateInteractive $id
-    set scene [viewerSceneResolve viewer.native_3d native_3d]
-    dict set scene scientific_figure [dict get $payload scientific_figure]
+    set scene [::GX::PlotDatasetAPIv4::interactiveScene $id]
     dict set scene open_context [dict create scene_only 1 scientific_document_id $id]
     dict set scene dataset_private_context {}
     return [::GX::Engine3D::backend open $scene]

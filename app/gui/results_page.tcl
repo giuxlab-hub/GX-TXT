@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-namespace eval ::GX::ResultsView {variable records {};variable selected {};variable session {};variable search {};variable category All;variable offset 0;variable status {Open a Session to inspect scientific and import results.};variable epoch 0}
+namespace eval ::GX::ResultsView {variable records {};variable selected {};variable session {};variable search {};variable category All;variable offset 0;variable total 0;variable loading 0;variable status {Open a Session to inspect scientific and import results.};variable epoch 0}
 proc ::GX::buildResultsPage {} {
     set f .top.nb.results
+    incr ::GX::ResultsView::epoch
     ttk::frame $f.buttons
     foreach {id label command} {refresh Refresh ::GX::refreshResults copy {Copy checked results} ::GX::resultsCopyChecked all {Check displayed group} ::GX::resultsCheckDisplayed clear {Clear all} ::GX::resultsClearChecked open {Open focused result} ::GX::resultsOpenFocused} {ttk::button $f.buttons.$id -text $label -command $command;pack $f.buttons.$id -side left -padx 3}
     ttk::entry $f.buttons.search -textvariable ::GX::ResultsView::search -width 20
@@ -25,24 +26,40 @@ proc ::GX::buildResultsPage {} {
     grid columnconfigure $f.split.details 0 -weight 1;grid rowconfigure $f.split.details 0 -weight 1
     pack $f.split -fill both -expand 1
     ttk::frame $f.pages
-    ttk::button $f.pages.previous -text {Previous 500} -command {set ::GX::ResultsView::offset [expr {max(0,$::GX::ResultsView::offset-500)}];::GX::refreshResults}
-    ttk::button $f.pages.next -text {Next 500} -command {incr ::GX::ResultsView::offset 500;::GX::refreshResults}
+    ttk::button $f.pages.previous -text {Previous 500} -command {::GX::resultsPageMove -500}
+    ttk::button $f.pages.next -text {Next 500} -command {::GX::resultsPageMove 500}
+    $f.pages.previous state disabled;$f.pages.next state disabled
     ttk::label $f.pages.status -textvariable ::GX::ResultsView::status
     pack $f.pages.previous $f.pages.next -side left;pack $f.pages.status -side left -fill x -expand 1;pack $f.pages -fill x
     bind $f.inventory <Double-1> ::GX::resultsOpenFocused
     set ::GX::ui(results) $f.txt
 }
+proc ::GX::resultsPageMove {delta} {
+    if {$::GX::ResultsView::loading || $delta ni {-500 500}} return
+    set last [expr {$::GX::ResultsView::total>0 ? (($::GX::ResultsView::total-1)/500)*500 : 0}]
+    set next [expr {min($last,max(0,$::GX::ResultsView::offset+$delta))}]
+    if {$next==$::GX::ResultsView::offset} return
+    set ::GX::ResultsView::offset $next
+    refreshResults
+}
 proc ::GX::resultsRefresh {} {
     variable ::GX::ResultsView::session;variable ::GX::ResultsView::selected;variable ::GX::ResultsView::offset
     set f .top.nb.results
     if {![winfo exists $f.inventory]} return
+    $f.pages.previous state disabled;$f.pages.next state disabled
     if {$session ne $::GX::currentSession} {
         if {$session ne {}} {dict set selected $session [uiFieldCheckTableGet $f.inventory]}
-        set session $::GX::currentSession;set offset 0
+        set session $::GX::currentSession;set offset 0;set ::GX::ResultsView::total 0
         uiFieldCheckTableSet $f.inventory {};set ::GX::ResultsView::records {}
         if {![dict exists $selected $session]} {dict set selected $session {}}
     }
-    if {$session eq {}} {set ::GX::ResultsView::records {};resultsRenderInventory;return}
+    if {$session eq {}} {
+        incr ::GX::ResultsView::epoch;set ::GX::ResultsView::loading 0
+        set ::GX::ResultsView::total 0;set ::GX::ResultsView::records {}
+        set ::GX::ResultsView::status {Open a Session to inspect scientific and import results.}
+        resultsRenderInventory;return
+    }
+    set ::GX::ResultsView::loading 1
     set epoch [incr ::GX::ResultsView::epoch]
     set command [list [auto_execok tclsh] [file join $::GX::scriptDir core tcl results_inspection_request.tcl] $::GX::scriptDir]
     set payload [dict create session $session offset $offset root [scriptJobRoot]]
@@ -50,9 +67,29 @@ proc ::GX::resultsRefresh {} {
 }
 proc ::GX::resultsInventoryReady {epoch session response} {
     if {$epoch!=$::GX::ResultsView::epoch || $session ne $::GX::currentSession} return
+    # A readable request can settle after the Results widgets are destroyed.
+    # Widget commands also disappear when Tk itself has shut down.
+    foreach widget {.top.nb.results.pages.previous .top.nb.results.pages.next .top.nb.results.inventory .top.nb.results.txt} {
+        if {![llength [info commands $widget]]} return
+    }
+    set ::GX::ResultsView::loading 0
     if {![dict get $response ok]} {set ::GX::ResultsView::status [dict get $response error];return}
-    set inventory [dict get $response result];set ::GX::ResultsView::records [dict get $inventory records]
-    set ::GX::ResultsView::status "[dict get $inventory total] user results; page [expr {[dict get $inventory offset]+1}]–[expr {[dict get $inventory offset]+[llength $::GX::ResultsView::records]}]. Check independent boxes to display results."
+    set inventory [dict get $response result]
+    set total [dict get $inventory total];set offset [dict get $inventory offset]
+    set ::GX::ResultsView::total $total
+    set last [expr {$total>0 ? (($total-1)/500)*500 : 0}]
+    if {$offset>$last} {
+        set ::GX::ResultsView::offset $last
+        refreshResults
+        return
+    }
+    set ::GX::ResultsView::offset $offset
+    set ::GX::ResultsView::records [dict get $inventory records]
+    set count [llength $::GX::ResultsView::records]
+    set first [expr {$count ? $offset+1 : 0}]
+    set ::GX::ResultsView::status "$total user results; page $first–[expr {$offset+$count}]. Check independent boxes to display results."
+    .top.nb.results.pages.previous state [expr {$offset>0 ? {!disabled} : {disabled}}]
+    .top.nb.results.pages.next state [expr {$offset+500<$total ? {!disabled} : {disabled}}]
     resultsRenderInventory
 }
 proc ::GX::resultsRenderInventory {} {

@@ -1,0 +1,18 @@
+{
+  "schema": "gxtxt.koren-static-octave-actor.v1",
+  "provider_id": "function.koren_static_6bx7_v1",
+  "operation_id": "koren_static_evaluate",
+  "evaluator": {
+    "path": "plugins/models/triode.koren_v1/runtime/triode_koren_v1.m",
+    "sha256": "f2cfac48c35a0209b5aec261475ef1b456d293f62bafc91cb272f32d33261726"
+  },
+  "launcher": {
+    "path": "plugins/models/function.koren_static_6bx7_v1/evaluate_koren_static_v1.m",
+    "sha256": "424a1483fb8c68333e559247b4e5ec8a88d8a4037ecb2c1a4ecb07bb60a3f8bd"
+  },
+  "octave": {
+    "path": "/usr/bin/octave-cli",
+    "size": 19008,
+    "sha256": "8a7642585160eb785f7740299b2c456338f25d71b029e0acd5e688ff77b2d7c4"
+  }
+}

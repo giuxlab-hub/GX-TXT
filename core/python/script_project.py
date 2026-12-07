@@ -196,7 +196,33 @@ class ProjectImportGuard:
 
 def main():
     op=sys.argv[1]
-    if op=='provided_inventory':
+    if op=='ui_read':
+        # The Library keeps the original owners and integrity checks, but waits
+        # through the existing managed request channel rather than blocking Tk.
+        # This private envelope admits only inert reads, never source execution.
+        import contextlib,io
+        operation=sys.argv[2]
+        if operation not in {'verify','read_external','read','authoring','provided_inventory'}:
+            raise ValueError('Unsupported Library read operation')
+        if operation=='authoring':
+            raw=sys.stdin.read(2*MAX_BYTES+MAX_FILES*2048+1)
+            if len(raw.encode('utf-8'))>2*MAX_BYTES+MAX_FILES*2048:
+                raise ValueError('Library authoring read exceeds transport bound')
+            request=json.loads(raw)
+            if request.get('operation') not in {'read','validate'}:
+                raise ValueError('Library read envelope cannot mutate source authoring')
+            sys.stdin=io.StringIO(raw)
+        sys.argv=[sys.argv[0],operation,*sys.argv[3:]]
+        output=io.StringIO()
+        try:
+            with contextlib.redirect_stdout(output):main()
+            value=output.getvalue()
+            if value.endswith('\n'):value=value[:-1]
+            response=dict(ok=1,result=value)
+        except Exception as error:
+            response=dict(ok=0,error=str(error))
+        print(tcl(response))
+    elif op=='provided_inventory':
         from script_api_exports import inventory
         maximum=MAX_BYTES*2+MAX_FILES*2048
         raw=sys.stdin.read(maximum+1)

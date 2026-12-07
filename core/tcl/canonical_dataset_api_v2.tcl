@@ -13,6 +13,8 @@ namespace eval ::GX {
     variable csvProviderCounter 0
     variable hdf5ProviderState
     variable hdf5ProviderCounter 0
+    variable datasetRegistrySaveContext {}
+    variable datasetRegistryWriteScope {}
     array set datasetStorageProviderCommand {}
     array set datasetStorageProviderCaps {}
     array set datasetAccessHandle {}
@@ -21,7 +23,7 @@ namespace eval ::GX {
 }
 
 proc ::GX::datasetCapabilityNames {} {
-    return {read_full read_selected_variables row_range_read random_access chunk_read hyperslab_read multidimensional groups implicit_axis typed_binary_read managed_binary_read}
+    return {read_full read_selected_variables row_range_read random_access chunk_read hyperslab_read multidimensional groups implicit_axis typed_binary_read managed_binary_read read_object}
 }
 
 proc ::GX::datasetStorageProviderRegister {provider commandPrefix capabilities} {
@@ -67,10 +69,24 @@ proc ::GX::datasetAccessRequireHandle {handle} {
     if {![info exists datasetAccessHandle($handle,dataset_id)]} { error "Unknown or closed dataset access handle: $handle" }
 }
 
+proc ::GX::_datasetAccessObjectProviderBindingCheck {provider binding} {
+    variable datasetStorageProviderCommand
+    variable datasetStorageProviderCaps
+    if {![info exists datasetStorageProviderCommand($provider)] || ![info exists datasetStorageProviderCaps($provider)] ||
+        [list $datasetStorageProviderCommand($provider) $datasetStorageProviderCaps($provider)] ne $binding} {error {Binary object reader provider changed after admission}}
+}
+
 proc ::GX::datasetAccessProviderCall {handle operation args} {
     variable datasetAccessHandle
     variable datasetStorageProviderCommand
     datasetAccessRequireHandle $handle
+    if {[info exists datasetAccessHandle($handle,object_provider_binding)]} {
+        set binding $datasetAccessHandle($handle,object_provider_binding)
+        if {$operation ne {close}} {_datasetAccessObjectProviderBindingCheck $datasetAccessHandle($handle,provider) $binding}
+        # Cleanup always uses the owner that opened the token, even after a
+        # registration change. Check other dispatches before entering any code.
+        return [uplevel #0 [list {*}[lindex $binding 0] $operation $datasetAccessHandle($handle,provider_token) {*}$args]]
+    }
     if {[string match read_* $operation]} {_datasetAccessSourceCheck $handle}
     set provider $datasetAccessHandle($handle,provider)
     set command $datasetStorageProviderCommand($provider)
@@ -82,12 +98,25 @@ proc ::GX::_datasetAccessPathStamp {path} {
     return [list $status(dev) $status(ino) $status(size) $status(mtime) $status(ctime)]
 }
 proc ::GX::_datasetAccessCheckBinding {binding} {
+    if {[llength $binding]==4 && [lindex $binding 0] eq {locked}} {
+        lassign $binding kind session id token
+        set lock [_datasetLockCurrent $session $id]
+        if {$lock eq {} || [dict get $lock token] ne $token} {
+            error {The Dataset lock changed. Close and reopen this read handle.}
+        }
+        return
+    }
     lassign $binding path expected
     if {[catch {_datasetAccessPathStamp $path} current] || $current ne $expected} {
         error {Canonical Dataset source changed or is unavailable; close and reopen this read handle.}
     }
 }
 proc ::GX::_datasetAccessProviderBinding {context descriptor} {
+    if {[dict exists $descriptor lock_token] && [dict get $context path] eq [dict get $descriptor path]} {
+        set binding [list locked [dict get $context session] [dict get $context dataset_id] [dict get $descriptor lock_token]]
+        _datasetAccessCheckBinding $binding
+        return $binding
+    }
     set path [dict get $context path]
     set stamp [_datasetAccessPathStamp $path]
     if {[dict exists $descriptor path_stamp] && [dict get $descriptor path_stamp] ne {} &&
@@ -116,7 +145,7 @@ proc ::GX::_datasetAccessSourceCheck {handle} {
 proc ::GX::_datasetAccessDescriptorLoaded {session datasetId} {
     variable datasetRegistry
     if {[datasetField $datasetId id ""] eq ""} {error "Unknown dataset: $datasetId"}
-    set variables [datasetVariableSchemaV3 $datasetId]
+    set variables [_datasetVariableSchemaV3ForSession $session $datasetId]
     set fields {};set locators {};set index 0
     foreach name [array names datasetRegistry "$datasetId,*"] {
         dict set fields [string range $name [expr {[string length $datasetId]+1}] end] $datasetRegistry($name)
@@ -125,21 +154,42 @@ proc ::GX::_datasetAccessDescriptorLoaded {session datasetId} {
         incr index
         dict set locators [dict get $variable variable_id] [datasetField $datasetId var${index}_storage_locator {}]
     }
-    set path [datasetResolvePath $session $datasetId];set stamp {}
-    if {$path ne {} && [file isfile $path]} {set stamp [_datasetAccessPathStamp $path]}
-    return [dict create session $session dataset_id $datasetId record $fields variables $variables locators $locators provider [datasetProviderFor $datasetId] path $path path_stamp $stamp]
+    # The legacy flat CSV compatibility projection determines its extent
+    # without persisting an upgrade to the original Registry.
+    if {[datasetField $datasetId source_module {}] eq {acq.tektronix_current_log} &&
+        [datasetField $datasetId format {}] eq {csv} &&
+        [datasetField $datasetId row_count {}] eq {} && [llength $variables]} {
+        set extent [dict get [lindex $variables 0] shape]
+        set consistent [expr {[string is integer -strict $extent] && $extent >= 0}]
+        foreach variable $variables {
+            if {[dict get $variable rank] ne {1} || [dict get $variable dimension_ids] ne {row} ||
+                [dict get $variable shape] ne $extent} {set consistent 0;break}
+        }
+        if {$consistent} {dict set fields row_count $extent}
+    }
+    set descriptor [dict create session $session dataset_id $datasetId record $fields variables $variables locators $locators provider [datasetProviderFor $datasetId] path_stamp {}]
+    if {[set lock [_datasetLockRead $session $datasetId]] ne {}} {
+        dict set descriptor path [dict get [_datasetLockPayload $session $lock] path]
+        dict set descriptor lock_token [dict get $lock token]
+    } else {
+        set path [datasetResolvePath $session $datasetId]
+        dict set descriptor path $path
+        if {$path ne {} && [file isfile $path]} {dict set descriptor path_stamp [_datasetAccessPathStamp $path]}
+    }
+    return $descriptor
 }
 proc ::GX::_datasetAccessDescriptor {session datasetId} {
     variable currentSession;variable datasetRegistry
+    if {[_datasetLockRead $session $datasetId] ne {}} {return [_datasetAccessDescriptorLoaded $session $datasetId]}
     if {$currentSession ne {} && [file normalize $currentSession] eq $session} {
-        loadDatasetRegistry $session
+        if {![_datasetRegistrySaveContextActive $session]} {loadDatasetRegistry $session}
         return [_datasetAccessDescriptorLoaded $session $datasetId]
     }
     if {[info commands ::GX::datasetAuthorityActive] ne {} && [datasetAuthorityActive]} {
         error {A Dataset transaction cannot switch Sessions}
     }
     set pending [array get datasetRegistry];set hints {}
-    foreach name {datasetAuthorityBaseline datasetAuthorityLoadedSession datasetAuthorityReadSnapshot datasetAuthorityNotification datasetAuthorityFailure} {
+    foreach name {datasetAuthorityBaseline datasetAuthorityLoadedSession datasetAuthorityReadSnapshot datasetAuthorityRegistryReadProof datasetAuthorityNotification datasetAuthorityFailure} {
         set var ::GX::$name
         if {[info exists $var]} {dict set hints $name [list 1 [set $var]]} else {dict set hints $name [list 0 {}]}
     }
@@ -182,31 +232,51 @@ proc ::GX::_datasetAccessHandleDescriptor {handle} {
     return $datasetAccessHandle($handle,descriptor)
 }
 proc ::GX::datasetAccessOpen {session datasetId} {
-    variable datasetAccessHandle;variable datasetAccessCounter
-    variable datasetStorageProviderCommand
+    if {[_datasetLockRead $session $datasetId] ne {}} {
+        return [_datasetAccessOpenResolved $session $datasetId [_datasetAccessDescriptorLoaded $session $datasetId]]
+    }
     set session [file normalize $session]
     if {![file isdirectory $session]} {error "Dataset session directory does not exist: $session"}
     set descriptor [_datasetAccessDescriptor $session $datasetId]
+    return [_datasetAccessOpenResolved $session $datasetId $descriptor]
+}
+proc ::GX::_datasetAccessOpenResolved {session datasetId descriptor} {
+    variable datasetAccessHandle;variable datasetAccessCounter
+    variable datasetStorageProviderCommand
+    variable datasetStorageProviderCaps
     set provider [dict get $descriptor provider]
     if {![info exists datasetStorageProviderCommand($provider)]} {error "Dataset storage provider '$provider' is unavailable"}
     if {$provider eq "remote"} {
         return [datasetRemoteAccessOpen $session $datasetId $descriptor]
     }
     set path [dict get $descriptor path]
-    if {$path eq {} || ![file isfile $path]} {error "Dataset $datasetId has no readable storage object"}
+    if {$path eq {} || (![dict exists $descriptor lock_token] && ![file isfile $path])} {error "Dataset $datasetId has no readable storage object"}
     set context [dict create session $session dataset_id $datasetId path $path descriptor $descriptor]
-    set token [uplevel #0 [list {*}$datasetStorageProviderCommand($provider) open {} $context]]
+    set command $datasetStorageProviderCommand($provider)
+    set objectBinding {}
+    if {[dict get $datasetStorageProviderCaps($provider) read_object]} {set objectBinding [list $command $datasetStorageProviderCaps($provider)]}
+    set token [uplevel #0 [list {*}$command open {} $context]]
+    if {$objectBinding ne {} && [catch {_datasetAccessObjectProviderBindingCheck $provider $objectBinding} failure options]} {
+        catch {uplevel #0 [list {*}$command close $token]}
+        return -options $options $failure
+    }
     set metadata {}
     set handle "dataset#[incr datasetAccessCounter]"
     foreach {key value} [list dataset_id $datasetId session $session provider $provider provider_token $token metadata $metadata descriptor $descriptor] {
         set datasetAccessHandle($handle,$key) $value
     }
+    if {$objectBinding ne {}} {set datasetAccessHandle($handle,object_provider_binding) $objectBinding}
     return $handle
 }
 
 proc ::GX::datasetAccessCapabilities {handle} {
     variable datasetAccessHandle
     datasetAccessRequireHandle $handle
+    if {[info exists datasetAccessHandle($handle,object_provider_binding)]} {
+        set binding $datasetAccessHandle($handle,object_provider_binding)
+        _datasetAccessObjectProviderBindingCheck $datasetAccessHandle($handle,provider) $binding
+        return [lindex $binding 1]
+    }
     if {$datasetAccessHandle($handle,provider) eq "remote"} {return [dict get $datasetAccessHandle($handle,metadata) capabilities]}
     return [datasetStorageProviderCapabilities $datasetAccessHandle($handle,provider)]
 }
@@ -262,6 +332,7 @@ proc ::GX::datasetAccessMetadata {handle} {
         capabilities [datasetAccessCapabilities $handle] \
         variables $variables \
         groups $groupIds]
+    if {[dict exists $providerMeta object_metadata]} {dict set metadata object_metadata [dict get $providerMeta object_metadata]}
     set datasetAccessHandle($handle,metadata) $metadata
     return $metadata
 }
@@ -270,6 +341,11 @@ proc ::GX::datasetAccessVariableIds {handle} {
     set out {}
     foreach variable [dict get [datasetAccessMetadata $handle] variables] { lappend out [dict get $variable variable_id] }
     return $out
+}
+
+proc ::GX::datasetAccessReadObject {handle} {
+    if {![dict get [datasetAccessCapabilities $handle] read_object]} {error {The Dataset provider does not support complete object reads}}
+    return [datasetAccessProviderCall $handle read_object]
 }
 
 proc ::GX::datasetAccessNormalizeVariableIds {handle variableIds} {
@@ -617,77 +693,546 @@ proc ::GX::datasetAccessWith {session datasetId variableName script} {
 
 # Persist additive v2/v3 provider and schema fields while retaining the
 # datasets.ini v1 layout understood by old readers.
+proc ::GX::_datasetRegistrySaveContextActive {session} {
+    variable datasetRegistrySaveContext
+    if {$datasetRegistrySaveContext eq {} || ![datasetAuthorityActive $session]} {return 0}
+    # The pending view is borrowed only inside the exact outer save and the
+    # same original Authority lease. It is never a persistent read cache.
+    expr {[dict get $datasetRegistrySaveContext session] eq [file normalize $session] &&
+        [dict get $datasetRegistrySaveContext channel] eq $::GX::datasetAuthorityChannel}
+}
+proc ::GX::_datasetRegistryMetadataViewActive {session} {
+    if {[_datasetRegistrySaveContextActive $session]} {return 1}
+    # The original Authority marks only its command, after fresh load/CAS and
+    # before final validation. This view expires with that exact channel lease.
+    expr {[datasetAuthorityActive $session] &&
+        [info exists ::GX::datasetAuthorityCommandChannel] &&
+        $::GX::datasetAuthorityCommandChannel ne {} &&
+        $::GX::datasetAuthorityCommandChannel eq $::GX::datasetAuthorityChannel}
+}
+proc ::GX::_datasetRegistryOpenTemporary {temporary permissions} {
+    # A private Registry must remain private while its replacement is written.
+    set createMode [expr {$permissions eq {} ? 0666 : $permissions}]
+    set fd [open $temporary {WRONLY CREAT EXCL} $createMode]
+    try {
+        if {$permissions ne {}} {file attributes $temporary -permissions $permissions}
+        return $fd
+    } on error {message options} {
+        close $fd
+        return -options $options $message
+    }
+}
+# Named writers can persist one complete record, or only their own descriptor
+# fields. A wider enclosing transaction retains its original authority.
+proc ::GX::_datasetRegistrySaveOne {session id {fields {}}} {
+    return [_datasetRegistrySaveIds $session [list $id] $fields]
+}
+proc ::GX::_datasetRegistrySaveIds {session ids {fields {}} {initialize {}}} {
+    variable datasetRegistryWriteScope
+    foreach id $ids {
+        if {$::GX::DatasetLock::transition ne [list $session $id]} {_datasetLockAssertWritable $id}
+    }
+    variable datasetRegistrySaveContext
+    if {$initialize ne {} && (![llength $ids] || [llength $fields] || $datasetRegistryWriteScope ne {} ||
+        ![_datasetRegistryMetadataViewActive $session] || [_datasetRegistrySaveContextActive $session])} {
+        error {Dataset metadata initialization requires a new scoped registration under the current lease}
+    }
+    if {[_datasetRegistrySaveContextActive $session] && [dict exists $datasetRegistrySaveContext metadata_ids]} {
+        set allowed [dict get $datasetRegistrySaveContext metadata_ids]
+        set expected [dict get $datasetRegistrySaveContext metadata_fields]
+        if {![llength $ids] || $fields ne $expected} {error {Unexpected Dataset Registry write in metadata batch}}
+        foreach id $ids {
+            if {![dict exists $allowed $id]} {error "Unexpected Dataset '$id' in metadata batch"}
+            dict set datasetRegistrySaveContext dirty_ids $id 1
+        }
+        return [datasetRegistryPath $session]
+    }
+    if {![llength $ids] || ![datasetAuthorityActive $session] ||
+        $datasetRegistryWriteScope ne {} || (![llength $fields] && [_datasetRegistrySaveContextActive $session])} {
+        return [saveDatasetRegistry $session]
+    }
+    foreach id $ids {
+        if {[catch {datasetPublicationV2ValidateId dataset $id} validated] || $validated ne $id} {
+            if {$initialize ne {}} {error {Invalid Dataset ID for scoped metadata initialization}}
+            return [saveDatasetRegistry $session]
+        }
+    }
+    set datasetRegistryWriteScope [list $::GX::datasetAuthorityChannel $ids $fields $initialize]
+    try {
+        set path [saveDatasetRegistry $session]
+        if {[llength [info commands ::GX::CatalogEvents::touchRecords]]} {
+            ::GX::CatalogEvents::touchRecords $ids
+        }
+        return $path
+    } finally {set datasetRegistryWriteScope {}}
+}
+# Existing metadata owners still validate and journal each sidecar. Inside the
+# already-held lease their descriptor fields can be published together once.
+proc ::GX::_datasetRegistryWithMetadataWrites {session ids script} {
+    variable datasetRegistrySaveContext
+    variable datasetRegistryWriteScope
+    if {![_datasetRegistryMetadataViewActive $session] || $datasetRegistrySaveContext ne {}} {
+        return [uplevel 1 $script]
+    }
+    set fields {structured_metadata_file structured_metadata_api_version structured_metadata_updated_at structured_metadata_revision metadata_display_name}
+    set allowed {}
+    foreach id $ids {dict set allowed $id 1}
+    set path [datasetRegistryPath $session]
+    set fd [open $path rb]
+    try {set original [read $fd]} finally {close $fd}
+    set datasetRegistrySaveContext [dict create session [file normalize $session] channel $::GX::datasetAuthorityChannel \
+        metadata_fields $fields metadata_ids $allowed dirty_ids {}]
+    try {
+        set result [uplevel 1 $script]
+        set dirty [dict keys [dict get $datasetRegistrySaveContext dirty_ids]]
+    } finally {set datasetRegistrySaveContext {}}
+    if {[llength $dirty]} {
+        set fd [open $path rb]
+        try {set current [read $fd]} finally {close $fd}
+        if {$current ne $original} {error {Dataset Registry changed during metadata publication}}
+        set priorScope $datasetRegistryWriteScope
+        set datasetRegistryWriteScope {}
+        try {
+            _datasetRegistrySaveIds $session $dirty $fields
+        } finally {set datasetRegistryWriteScope $priorScope}
+    }
+    return $result
+}
+proc ::GX::_datasetRegistryWriteSnapshot {temporary ids permissions writeIds records descriptorFields sections frozen snapshotVariable} {
+    variable cfg;variable datasetRegistry;variable datasetAuthorityRegistrySections
+    upvar 1 $snapshotVariable snapshot
+    set snapshot {}
+    if {![llength $writeIds]} {
+        set names [array names datasetRegistry]
+    } elseif {[llength $descriptorFields]} {
+        set names {}
+        foreach id $writeIds {
+            foreach field $descriptorFields {
+                if {[info exists datasetRegistry($id,$field)]} {
+                    dict set records $id $field $datasetRegistry($id,$field)
+                } else {
+                    dict unset records $id $field
+                }
+            }
+        }
+    } else {
+        foreach id $writeIds {dict unset records $id}
+        if {[llength $writeIds] == 1} {
+            set names [array names datasetRegistry "[lindex $writeIds 0],*"]
+        } else {
+            set selected [dict create]
+            foreach id $writeIds {dict set selected $id 1}
+            set names [array names datasetRegistry]
+        }
+    }
+    foreach name $names {
+        set comma [string first , $name]
+        if {$comma<0} continue
+        set id [string range $name 0 [expr {$comma-1}]]
+        if {[info exists selected] && ![dict exists $selected $id]} continue
+        dict set records $id [string range $name [expr {$comma+1}] end] $datasetRegistry($name)
+    }
+    dict for {id fields} $frozen {dict set records $id $fields}
+    set header "; GX-TXT Canonical Dataset registry\n; SPDX-License-Identifier: GPL-3.0-or-later\n\[registry\]\n"
+    appendKV header api_version 1
+    appendKV header access_api_version 2
+    appendKV header session_mode [expr {[info exists cfg(session_mode)] ? $cfg(session_mode) : ""}]
+    appendKV header count [llength $ids]
+    set fd [_datasetRegistryOpenTemporary $temporary $permissions]
+    try {
+        if {[llength $writeIds] && [_datasetRegistryMetadataViewActive $::GX::datasetAuthoritySession]} {
+            # Only a scoped writer can reuse sections. The exact Registry bytes
+            # have already been compared in the same Authority lease.
+            set reusable 1
+            set output $header
+            set emitted {}
+            set carryRaw [expr {$sections ne {} && [dict exists $datasetAuthorityRegistrySections raw_records]}]
+            set reparse {}
+            foreach id $ids {
+                if {[dict exists $records $id]} {
+                    if {![regexp {^[A-Za-z0-9_][A-Za-z0-9_.-]*$} $id]} {set reusable 0}
+                    set section "\n\[dataset.$id\]\n"
+                    foreach field [lsort -dictionary [dict keys [dict get $records $id]]] {
+                        if {![regexp {^[A-Za-z0-9_][A-Za-z0-9_.-]*$} $field]} {set reusable 0}
+                        appendKV section $field [dict get $records $id $field]
+                    }
+                    if {$carryRaw} {
+                        if {[llength $descriptorFields]} {
+                            append reparse "\n\[dataset.$id\]\n"
+                            foreach field $descriptorFields {
+                                if {[dict exists $records $id $field]} {
+                                    appendKV reparse $field [dict get $records $id $field]
+                                }
+                            }
+                        } else {
+                            append reparse $section
+                        }
+                    }
+                } else {
+                    set section [dict get $sections $id]
+                }
+                append output $section
+                dict set emitted $id $section
+            }
+            set bytes [encoding convertto utf-8 $output]
+            fconfigure $fd -translation binary
+            puts -nonewline $fd $bytes
+            if {$reusable && [string first "\u001a" $output]<0} {
+                set snapshot [dict create bytes $bytes sections $emitted channel $::GX::datasetAuthorityChannel]
+                if {$carryRaw} {
+                    # Old rows were decoded from an exact, earlier capture.
+                    # Parse rewritten sections with the original codec.
+                    set edited [_sessionInspectionRegistryParseRawBytes [encoding convertto utf-8 $reparse] lf {}]
+                    set previous [dict get $datasetAuthorityRegistrySections raw_records]
+                    set raw {}
+                    foreach id $ids {
+                        if {[llength $descriptorFields] && [dict exists $records $id]} {
+                            # The untouched fields came from this exact captured
+                            # section. Decode only the changed serialized fields.
+                            set row [dict get $previous $id]
+                            foreach field $descriptorFields {
+                                if {[dict exists $edited $id $field]} {
+                                    dict set row $field [dict get $edited $id $field]
+                                } else {
+                                    dict unset row $field
+                                }
+                            }
+                            set ordered {}
+                            foreach field [lsort -dictionary [dict keys $row]] {
+                                dict set ordered $field [dict get $row $field]
+                            }
+                            dict set raw $id $ordered
+                        } elseif {[dict exists $edited $id]} {
+                            dict set raw $id [dict get $edited $id]
+                        } elseif {[dict exists $previous $id] && ![dict exists $records $id]} {
+                            dict set raw $id [dict get $previous $id]
+                        }
+                    }
+                    dict set snapshot raw_records $raw
+                }
+            }
+            return
+        }
+        fconfigure $fd -encoding utf-8 -translation lf
+        puts -nonewline $fd $header
+        foreach id $ids {
+            puts $fd "\n\[dataset.$id\]"
+            if {![llength $writeIds] && [regexp {[][?*\\,]} $id]} {
+                # Preserve historical glob matching for unusual legacy IDs;
+                # ordinary IDs take the single-scan grouping above.
+                set fields {}
+                foreach name [array names datasetRegistry "$id,*"] {
+                    lappend fields [string range $name [expr {[string length $id]+1}] end]
+                }
+                foreach field [lsort -dictionary -unique $fields] {putKV $fd $field $datasetRegistry($id,$field)}
+            } else {
+                foreach field [lsort -dictionary [dict keys [dict get $records $id]]] {
+                    putKV $fd $field [dict get $records $id $field]
+                }
+            }
+        }
+    } finally {close $fd}
+}
+# The live schema includes inferred roles. Reuse the producer's stored values
+# when the same variable still has precisely the role triplet loaded by CORE.
+proc ::GX::_datasetRegistryProducerRoleFields {session registered ids} {
+    variable datasetRegistry
+    variable datasetAuthorityBaseline
+    variable datasetAuthorityLoadedSession
+    set stored {}
+    set missing {}
+    set projected {}
+    if {$datasetAuthorityLoadedSession ne [file normalize $session] || ![datasetAuthorityActive $session]} {
+        return [list $stored $missing $projected]
+    }
+    foreach id $ids {
+        set section dataset.$id.
+        if {![dict exists $registered ${section}publication_api_version] ||
+            [dict get $registered ${section}publication_api_version] ne "2" ||
+            [datasetField $id publication_api_version {}] ne "2" ||
+            ![dict exists $registered ${section}canonical_sha256] ||
+            [dict get $registered ${section}canonical_sha256] ne [datasetField $id canonical_sha256 {}] ||
+            ![dict exists $datasetAuthorityBaseline $id]} continue
+        set baseline [dict get $datasetAuthorityBaseline $id]
+        set effectiveRoles {}
+        set storedRoles {}
+        set count [datasetField $id var_count 0]
+        set changed [expr {![dict exists $registered ${section}var_count] ||
+            [dict get $registered ${section}var_count] ne $count}]
+        for {set j 1} {$j <= $count} {incr j} {
+            set prefix var${j}_
+            set vid [datasetField $id ${prefix}variable_id {}]
+            set role [datasetField $id ${prefix}semantic_role {}]
+            set durableRole $role
+            set unchanged [expr {$vid ne {} && [dict exists $registered ${section}${prefix}variable_id] &&
+                [dict get $registered ${section}${prefix}variable_id] eq $vid &&
+                [dict exists $baseline $id,${prefix}variable_id] &&
+                [dict get $baseline $id,${prefix}variable_id] eq $vid}]
+            foreach field {semantic_role semantic_source semantic_reason} {
+                set key $id,${prefix}$field
+                if {![info exists datasetRegistry($key)] || ![dict exists $baseline $key] ||
+                    [dict get $baseline $key] ne $datasetRegistry($key)} {set unchanged 0; break}
+            }
+            if {$unchanged} {
+                foreach field {semantic_role semantic_source semantic_reason} {
+                    set key $id,${prefix}$field
+                    set disk ${section}${prefix}$field
+                    if {[dict exists $registered $disk]} {
+                        set value [dict get $registered $disk]
+                        if {$value eq $datasetRegistry($key)} continue
+                        dict set stored $key $value
+                    } else {
+                        set value {}
+                        lappend missing $key
+                    }
+                    if {$field eq "semantic_role"} {set durableRole $value}
+                    dict set projected $key $datasetRegistry($key)
+                }
+            }
+            set enabled [datasetField $id ${prefix}enabled 0]
+            if {!$unchanged || ![dict exists $baseline $id,${prefix}enabled] ||
+                [dict get $baseline $id,${prefix}enabled] ne $enabled} {set changed 1}
+            if {$enabled} {
+                lappend effectiveRoles $role
+                lappend storedRoles $durableRole
+            }
+        }
+        # The schema editor regenerates this summary in active-column order.
+        set summary $id,semantic_roles
+        if {$changed && $effectiveRoles ne $storedRoles && [info exists datasetRegistry($summary)] &&
+            (![dict exists $registered ${section}semantic_roles] ||
+             $datasetRegistry($summary) ne [dict get $registered ${section}semantic_roles]) &&
+            $datasetRegistry($summary) eq [join $effectiveRoles {;}]} {
+            dict set projected $summary $datasetRegistry($summary)
+            dict set stored $summary [join $storedRoles {;}]
+        }
+    }
+    return [list $stored $missing $projected]
+}
 proc ::GX::saveDatasetRegistry {session} {
     variable cfg
     variable datasetRegistry
-    foreach id [datasetRegistryIds] {
-        if {[datasetField $id variable_schema_api_version ""] ni {2 3}} { datasetSchemaEnsure $session $id }
+    variable datasetRegistrySaveContext
+    if {[_datasetRegistrySaveContextActive $session]} {
+        if {[dict exists $datasetRegistrySaveContext metadata_ids]} {error {Unexpected unscoped Dataset Registry write in metadata batch}}
+        # Original metadata owners retain their validation, resource enlistment
+        # and atomic rename. Only their redundant Registry flush is coalesced.
+        dict set datasetRegistrySaveContext dirty 1
+        return [datasetRegistryPath $session]
+    }
+    variable datasetRegistryWriteScope
+    variable datasetAuthorityRegistrySections
+    set scopedIds {}
+    set descriptorFields {}
+    set storedRecords {}
+    set sections {}
+    set frozen {}
+    set initialize {}
+    if {$datasetRegistryWriteScope ne {} && [datasetAuthorityActive $session] &&
+        [lindex $datasetRegistryWriteScope 0] eq $::GX::datasetAuthorityChannel} {
+        lassign $datasetRegistryWriteScope channel scopedIds descriptorFields initialize
+        # The delete owner has already removed its target from the live view.
+        set writeIds {}
+        foreach id $scopedIds {if {[info exists datasetRegistry($id,id)]} {lappend writeIds $id}}
+        set ids $writeIds
+    } else {
+        set ids [datasetRegistryIds]
+        set writeIds $ids
+    }
+    foreach id $writeIds {
+        if {![llength $descriptorFields] && [datasetField $id variable_schema_api_version ""] ni {2 3}} { datasetSchemaEnsure $session $id }
     }
     set path [datasetRegistryPath $session]
     datasetAuthorityEnlist $path
     file mkdir [file dirname $path]
-    set existed [file isfile $path];set previous {};set registered {}
+    set existed [file isfile $path];set previous {};set registered {};set permissions {}
     if {$existed} {
+        if {$::tcl_platform(platform) eq {unix}} {set permissions [file attributes $path -permissions]}
         set input [open $path rb];try {set previous [read $input]} finally {close $input}
-        set registered [parseIni $path]
-    }
-    set ids [datasetRegistryIds];set newIds {}
-    foreach id $ids {if {![dict exists $registered dataset.$id.id]} {lappend newIds $id}}
-    set prior [array get datasetRegistry];set metadataBefore {};set temporary "$path.tmp.[pid].[clock clicks]"
-    set profileIds {}
-    if {[info commands ::GX::_datasetScientificProfileCommitCandidates] ne {}} {set profileIds [_datasetScientificProfileCommitCandidates $session $registered $ids]}
-    # Newly registered Datasets get their initial namespace in the existing
-    # private metadata resource. Existing legacy records keep dynamic fallback.
-    # Snapshot only affected resources; recursive metadata registry saves see
-    # the already committed IDs and cannot initialize them a second time.
-    if {[info commands ::GX::datasetNamespaceSet] ne {}} {
-        foreach id [lsort -unique [concat $newIds $profileIds]] {
-            lassign [_datasetMetadataPath $session $id] relative metadataPath
-            set bytes {};set present [file isfile $metadataPath]
-            if {$present} {set input [open $metadataPath rb];try {set bytes [read $input]} finally {close $input}}
-            dict set metadataBefore $metadataPath [list $present $bytes]
+        if {![llength $scopedIds]} {
+            set registered [parseIni $path]
+            if {[dict size $::GX::DatasetLock::protected]} {
+                # Whole-Registry writes preserve the literal sealed rows,
+                # including their original declarations before projection.
+                dict for {id fields} [_sessionInspectionRegistryRawRecords $session] {
+                    if {[_datasetLockHeader $fields] eq {}} continue
+                    if {![info exists datasetRegistry($id,id)] || [datasetField $id dataset_user_lock {}] ne [dict get $fields dataset_user_lock]} {
+                        error "Dataset '$id' is locked. Unlock it before changing the Registry."
+                    }
+                    dict set frozen $id $fields
+                }
+            }
+        } else {
+            if {$datasetAuthorityRegistrySections ne {} && [_datasetRegistryMetadataViewActive $session] &&
+                [dict get $datasetAuthorityRegistrySections channel] eq $::GX::datasetAuthorityChannel &&
+                [dict get $datasetAuthorityRegistrySections bytes] eq $previous} {
+                set sections [dict get $datasetAuthorityRegistrySections sections]
+                if {[dict exists $datasetAuthorityRegistrySections raw_records]} {
+                    set raw [dict get $datasetAuthorityRegistrySections raw_records]
+                    foreach id $scopedIds {
+                        if {[dict exists $raw $id]} {dict set storedRecords $id [dict get $raw $id]}
+                    }
+                } else {
+                    set selected {}
+                    foreach id $scopedIds {
+                        if {[dict exists $sections $id]} {append selected [dict get $sections $id]}
+                    }
+                    set storedRecords [_sessionInspectionRegistryParseRawBytes [encoding convertto utf-8 $selected] lf {}]
+                }
+                set membership $sections
+            } else {
+                set storedRecords [_sessionInspectionRegistryRawRecords $session]
+                set membership $storedRecords
+            }
+            # Only these writers own the selected records. Keep the original
+            # membership of every other record, including on a legacy Session.
+            foreach id $scopedIds {
+                if {[dict exists $storedRecords $id]} {
+                    dict for {field value} [dict get $storedRecords $id] {
+                        dict set registered dataset.$id.$field $value
+                    }
+                }
+                if {[info exists datasetRegistry($id,id)]} {
+                    dict set membership $id {}
+                } else {
+                    dict unset membership $id
+                }
+            }
+            set ids [lsort [dict keys $membership]]
+            unset membership
         }
+    }
+    set newIds {}
+    foreach id $writeIds {if {![dict exists $registered dataset.$id.id]} {lappend newIds $id}}
+    # Some legacy producers attach metadata before their first Registry flush.
+    # Register that target in full using the original creation path.
+    if {[llength $newIds]} {set descriptorFields {}}
+    set prior [array get datasetRegistry];set metadataBefore {};set temporary "$path.tmp.[pid].[clock clicks]"
+    set projected {}
+    if {![llength $descriptorFields]} {
+        lassign [_datasetRegistryProducerRoleFields $session $registered $writeIds] stored missing projected
     }
     try {
-        set fd [open $temporary w]
-        try {
-            fconfigure $fd -encoding utf-8 -translation lf
-            puts $fd "; GX-TXT Canonical Dataset registry"
-            puts $fd "; SPDX-License-Identifier: GPL-3.0-or-later"
-            puts $fd "\[registry\]"
-            putKV $fd api_version 1
-            putKV $fd access_api_version 2
-            putKV $fd session_mode [expr {[info exists cfg(session_mode)] ? $cfg(session_mode) : ""}]
-            putKV $fd count [llength $ids]
-            foreach id $ids {
-                puts $fd "\n\[dataset.$id\]"
-                set fields {}
-                foreach name [array names datasetRegistry "$id,*"] { lappend fields [string range $name [expr {[string length $id]+1}] end] }
-                foreach field [lsort -dictionary -unique $fields] { putKV $fd $field $datasetRegistry($id,$field) }
-            }
-        } finally {close $fd}
-        file rename -force -- $temporary $path
+        if {[dict size $projected]} {
+            array set datasetRegistry $stored
+            foreach key $missing {unset datasetRegistry($key)}
+        }
+        set profileIds {}
+        if {![llength $descriptorFields] && [info commands ::GX::_datasetScientificProfileCommitCandidates] ne {}} {
+            set profileIds [_datasetScientificProfileCommitCandidates $session $registered [lmap id $writeIds {
+                if {[dict exists $frozen $id]} continue
+                set id
+            }]]
+        }
+        # Newly registered Datasets get their initial namespace in the existing
+        # private metadata resource. Existing legacy records keep dynamic fallback.
+        # Snapshot only affected resources. New scoped records can initialize
+        # their sidecars against the pending view under the same exclusive lease.
+        set pendingCreates [expr {[llength $scopedIds] && [llength $writeIds] &&
+            [llength $newIds] == [llength $writeIds] && [_datasetRegistryMetadataViewActive $session]}]
+        if {$initialize ne {} && !$pendingCreates} {error {Publication metadata initialization needs new Dataset records}}
         if {[info commands ::GX::datasetNamespaceSet] ne {}} {
-            foreach id $newIds {
-                set metadata [_datasetMetadataReadRegistered $session $id]
-                if {[dict exists $metadata _gxtxt.framework.dataset_namespace]} continue
-                set module [datasetField $id producer_module [datasetField $id source_module {}]]
-                # Every recorded producer, including legacy acquisition paths,
-                # receives its assigned namespace independently of Current.
-                set namespace [expr {$module eq {}?"base":[datasetNamespaceForModule $module]}]
-                _datasetFrameworkMetadataUpdate $session $id [dict create dataset_namespace $namespace]
+            foreach id [lsort -unique [concat $newIds $profileIds]] {
+                lassign [_datasetMetadataPath $session $id] relative metadataPath
+                set bytes {};set present [file isfile $metadataPath]
+                if {$present} {set input [open $metadataPath rb];try {set bytes [read $input]} finally {close $input}}
+                dict set metadataBefore $metadataPath [list $present $bytes]
             }
         }
-        foreach id $profileIds {_datasetScientificProfileRefresh $session $id}
-    } on error {message options} {
-        array unset datasetRegistry *;array set datasetRegistry $prior
-        if {$existed} {set fd [open $temporary wb];try {puts -nonewline $fd $previous} finally {close $fd};file rename -force -- $temporary $path} else {file delete -force -- $path}
-        dict for {metadataPath state} $metadataBefore {
-            lassign $state present bytes
-            if {$present} {set fd [open $metadataPath wb];try {puts -nonewline $fd $bytes} finally {close $fd}} else {file delete -force -- $metadataPath}
+        set priorContext $datasetRegistrySaveContext
+        try {
+            set initialDigest {}
+            if {!$pendingCreates} {
+                _datasetRegistryWriteSnapshot $temporary $ids $permissions $scopedIds $storedRecords $descriptorFields $sections $frozen snapshot
+                if {[datasetAuthorityActive $session] && ![dict exists $snapshot bytes]} {
+                    set initialDigest [sha256File $temporary]
+                }
+                file rename -force -- $temporary $path
+            }
+            if {[datasetAuthorityActive $session]} {
+                set datasetRegistrySaveContext [dict create session [file normalize $session] \
+                    channel $::GX::datasetAuthorityChannel registry_sha256 $initialDigest dirty 0]
+            }
+            # New scoped records are still private to this writer. Profile
+            # discovery uses their pending scientific fields, so both results
+            # can enter the same first sidecar without an intermediate write.
+            set profileUpdates {}
+            if {$pendingCreates} {
+                foreach id $profileIds {dict set profileUpdates $id {}}
+            }
+            if {[info commands ::GX::datasetNamespaceSet] ne {}} {
+                foreach id $newIds {
+                    set metadata [_datasetMetadataReadRegistered $session $id]
+                    if {[dict exists $metadata _gxtxt.framework.dataset_namespace]} continue
+                    set module [datasetField $id producer_module [datasetField $id source_module {}]]
+                    # Every recorded producer, including legacy acquisition paths,
+                    # receives its assigned namespace independently of Current.
+                    set namespace [expr {$module eq {}?"base":[datasetNamespaceForModule $module]}]
+                    if {[dict exists $profileUpdates $id]} {
+                        dict set profileUpdates $id dataset_namespace $namespace
+                    } else {
+                        _datasetFrameworkMetadataUpdate $session $id [dict create dataset_namespace $namespace] {} 0
+                    }
+                }
+            }
+            foreach id $profileIds {
+                _datasetScientificProfileRefresh $session $id 0 [datasetPublicationV2DictDefault $profileUpdates $id {}]
+            }
+            # Publication authors can attach their sidecars to these same new
+            # rows while the profile and namespace writes still share the lease.
+            if {$initialize ne {}} {{*}$initialize}
+            if {$pendingCreates} {
+                # The original bytes remain authoritative until the complete
+                # new record and its sidecar descriptors can be installed once.
+                set unchanged [expr {![file exists $path]}]
+                if {$existed && [file isfile $path]} {
+                    set fd [open $path rb]
+                    try {set current [read $fd]} finally {close $fd}
+                    set unchanged [expr {$current eq $previous}]
+                }
+                if {!$unchanged} {error {Dataset Registry changed during metadata initialization; reload before saving}}
+                _datasetRegistryWriteSnapshot $temporary $ids $permissions $scopedIds $storedRecords $descriptorFields $sections $frozen snapshot
+                file rename -force -- $temporary $path
+            } elseif {[_datasetRegistrySaveContextActive $session] && [dict get $datasetRegistrySaveContext dirty]} {
+                # Notification/stat hints never establish Registry identity. Refuse
+                # unexpected bytes instead of flushing pending fields over them.
+                if {[dict exists $snapshot bytes]} {
+                    set fd [open $path rb]
+                    try {set current [read $fd]} finally {close $fd}
+                    set unchanged [expr {$current eq [dict get $snapshot bytes]}]
+                } else {
+                    set unchanged [expr {[sha256File $path] eq [dict get $datasetRegistrySaveContext registry_sha256]}]
+                }
+                if {!$unchanged} {
+                    error {Dataset Registry changed during metadata initialization; reload before saving}
+                }
+                _datasetRegistryWriteSnapshot $temporary $ids $permissions $scopedIds $storedRecords $descriptorFields $sections $frozen snapshot
+                file rename -force -- $temporary $path
+            }
+            set datasetAuthorityRegistrySections $snapshot
+        } on error {message options} {
+            array unset datasetRegistry *;array set datasetRegistry $prior
+            if {$existed} {
+                file delete -force -- $temporary
+                set fd [_datasetRegistryOpenTemporary $temporary $permissions]
+                try {
+                    fconfigure $fd -translation binary
+                    puts -nonewline $fd $previous
+                } finally {close $fd}
+                file rename -force -- $temporary $path
+            } else {file delete -force -- $path}
+            dict for {metadataPath state} $metadataBefore {
+                lassign $state present bytes
+                if {$present} {set fd [open $metadataPath wb];try {puts -nonewline $fd $bytes} finally {close $fd}} else {file delete -force -- $metadataPath}
+            }
+            return -options $options $message
+        } finally {
+            set datasetRegistrySaveContext $priorContext
+            file delete -force -- $temporary
         }
-        return -options $options $message
-    } finally {file delete -force -- $temporary}
+    } finally {
+        array set datasetRegistry $projected
+    }
     return $path
 }
 
@@ -695,6 +1240,7 @@ proc ::GX::saveDatasetRegistry {session} {
 # bounded chunks. It intentionally advertises random_access=0 because a range
 # starts by scanning the text prefix.
 proc ::GX::csvStorageNativeAvailable {} {
+    variable csvNativeOperations
     # Optional prebuilt acceleration of this same provider. No runtime compiler,
     # alternate source reader or Preview-owned path is involved. Older/missing
     # adapters keep the established values implementation available.
@@ -708,6 +1254,7 @@ proc ::GX::csvStorageNativeAvailable {} {
     if {![llength [info commands ::GX::DatasetCSV::native]]} {return 0}
     if {[catch {set info [::GX::DatasetCSV::native api_info]}]} {return 0}
     if {[catch {expr {[dict exists $info abi_version] && [dict get $info abi_version]==1}} available]} {return 0}
+    set csvNativeOperations [datasetPublicationV2DictDefault $info operations {}]
     return $available
 }
 proc ::GX::csvStorageProvider {operation token args} {
@@ -764,7 +1311,8 @@ proc ::GX::csvStorageTypedValue {variable raw} {
         set seconds [string map {, .} $seconds]
         # Public elapsed_time values are normalized to seconds. The declared
         # source unit remains schema metadata and must not rescale this value.
-        return [expr {$hours*3600.0+$minutes*60.0+$seconds}]
+        if {[string first . $seconds] < 0} {append seconds .0}
+        return [expr {double("$hours.0")*3600.0 + double("$minutes.0")*60.0 + $seconds}]
     }
     if {[dict get $variable decimal_separator] eq ","} { set raw [string map {, .} $raw] }
     if {[string is double -strict $raw]} { return $raw }
@@ -772,7 +1320,7 @@ proc ::GX::csvStorageTypedValue {variable raw} {
     return NaN
 }
 
-proc ::GX::csvStorageProviderReadRange {token variableIds start count} {
+proc ::GX::csvStorageProviderReadRange {token variableIds start count {countOnly 0}} {
     variable csvProviderState
     set datasetId $csvProviderState($token,dataset_id)
     set path $csvProviderState($token,path)
@@ -799,6 +1347,7 @@ proc ::GX::csvStorageProviderReadRange {token variableIds start count} {
     # Multi-character historical separators retain their original Tcl policy.
     # The native parser consumes the SAME provider-owned translated channel.
     set native [expr {[string length $delimiter]==1 && [csvStorageNativeAvailable]}]
+    if {$countOnly && (!$native || [llength $variableIds])} {return -1}
     set fd $csvProviderState($token,fd)
     if {$fd eq "" || $start < $csvProviderState($token,next_row)} {
         if {$fd ne ""} { close $fd }
@@ -813,6 +1362,22 @@ proc ::GX::csvStorageProviderReadRange {token variableIds start count} {
         }
     }
     set row $csvProviderState($token,next_row);set taken 0;set skipped 0
+    if {$countOnly eq {2} && $start == $row && {count_tail} in $::GX::csvNativeOperations} {
+        # Only the terminal profile scan may read ahead. Close its channel
+        # so a later access starts from the original header. Retry with
+        # exact line reads if read-ahead encounters a later channel error.
+        try {
+            set taken [::GX::DatasetCSV::native count_tail $fd $delimiter $row $start $count]
+        } on error {} {
+            set retry 1
+        } finally {
+            catch {close $fd}
+            set csvProviderState($token,fd) {}
+            set csvProviderState($token,next_row) 0
+        }
+        if {[info exists retry]} {return [csvStorageProviderReadRange $token {} $start $count 1]}
+        return $taken
+    }
     if {$native} {
         set prepared [::GX::DatasetCSV::native read $fd $delimiter $variables $row $start $count]
         set row [dict get $prepared next_row]
@@ -850,6 +1415,9 @@ proc ::GX::csvStorageProviderReadRange {token variableIds start count} {
     }
     set csvProviderState($token,next_row) $row
     set csvProviderState($token,prefix_elements_scanned) [expr {$csvProviderState($token,prefix_elements_scanned)+$skipped}]
+    # The native parser still reads every logical record. An empty projection
+    # supplies the row count without creating typed values for dropped columns.
+    if {$countOnly} {return $taken}
     set elements [expr {$taken*[llength $variableIds]}]
     set csvProviderState($token,payload_elements_read) [expr {$csvProviderState($token,payload_elements_read)+$elements}]
     if {$elements > $csvProviderState($token,max_request_elements)} { set csvProviderState($token,max_request_elements) $elements }
@@ -938,7 +1506,12 @@ proc ::GX::hdf5ProviderDataResponse {channel expected} {
     set encoded [datasetB64Decode [lindex $parts 5]]
     # Preserve text/numeric cell representations (including a singleton NaN).
     # expr coerces a one-element result to a number and rejects NaN.
-    if {$encoded eq ""} {set values {}} else {set values [split $encoded "\u001f"]}
+    # A single empty HDF5 string has one logical element and no text bytes.
+    if {$encoded eq {} && $count == 1 && [_datasetAccessPublicDtype string $dtype] eq {string}} {
+        set values [list {}]
+    } else {
+        set values [split $encoded "\u001f"]
+    }
     if {[llength $values] != $count} { error "HDF5 provider returned an inconsistent element count" }
     return [dict create dtype $dtype shape $shape values $values count $count synthesized 0]
 }
@@ -965,6 +1538,39 @@ proc ::GX::hdf5ProviderResourceDataResponse {channel} {
     return [dict create dtype $dtype shape $sourceShape binary_resource $resource count $count synthesized 0 transport managed_binary]
 }
 
+# A managed Acquisition batch may reuse a warmed HDF5 process for consecutive
+# profile reads. Each access still opens and closes its exact bound carrier.
+proc ::GX::_hdf5ProfileSeriesOpen {python helper path session} {
+    variable hdf5ProfileSeries
+    variable hdf5ProfileSeriesBusy
+    if {[info exists hdf5ProfileSeriesBusy] && $hdf5ProfileSeriesBusy} {return {}}
+    if {[catch {
+        if {![info exists hdf5ProfileSeries]} {
+            set hdf5ProfileSeries [open [list | $python -u $helper --profile-series] r+]
+            fconfigure $hdf5ProfileSeries -encoding utf-8 -translation {auto lf} -buffering line
+            if {[lindex [hdf5ProviderReadLine $hdf5ProfileSeries] 1] ne {READY}} {error {HDF5 profile reader did not become ready}}
+        }
+        puts $hdf5ProfileSeries "OPEN\t[datasetB64Encode $path]\t[datasetB64Encode $session]"
+        flush $hdf5ProfileSeries
+        if {[lindex [hdf5ProviderReadLine $hdf5ProfileSeries] 1] ne {OPENED}} {error {HDF5 profile carrier did not open}}
+    }]} {
+        _hdf5ProfileSeriesStop
+        return {}
+    }
+    set hdf5ProfileSeriesBusy 1
+    return $hdf5ProfileSeries
+}
+proc ::GX::_hdf5ProfileSeriesStop {} {
+    variable hdf5ProfileSeries
+    variable hdf5ProfileSeriesBusy
+    if {[info exists hdf5ProfileSeries]} {
+        catch {puts $hdf5ProfileSeries QUIT; flush $hdf5ProfileSeries}
+        catch {close $hdf5ProfileSeries}
+        unset hdf5ProfileSeries
+    }
+    set hdf5ProfileSeriesBusy 0
+}
+
 proc ::GX::hdf5StorageProvider {operation token args} {
     variable hdf5ProviderState
     variable hdf5ProviderCounter
@@ -977,16 +1583,27 @@ proc ::GX::hdf5StorageProvider {operation token args} {
             set helper [file join $scriptDir core python gxtxt_hdf5_provider.py]
             if {![file isfile $helper]} { error "HDF5 provider helper is missing" }
             set python [runtimeToolRequired python]
-            set command [list | $python -u $helper --file [dict get $context path] --session [dict get $context session]]
-            if {[catch {set channel [open $command r+]} failure]} { error "HDF5 provider could not start: $failure" }
-            # Python text stdout uses CRLF on Windows; normalize incoming
-            # protocol records while keeping LF requests on the worker input.
-            fconfigure $channel -encoding utf-8 -translation {auto lf} -buffering line
-            if {[catch {set ready [hdf5ProviderReadLine $channel]} failure]} { catch {close $channel}; error $failure }
-            if {[lindex $ready 1] ne "READY"} { catch {close $channel}; error "HDF5 provider did not become ready" }
-            if {[catch {_datasetAccessCheckBinding $binding} failure]} {catch {close $channel};error $failure}
+            set channel {}
+            if {[info exists ::GX::AcquisitionManaged::profileSeries] && $::GX::AcquisitionManaged::profileSeries &&
+                $::GX::datasetScientificProfileBuilding} {
+                set channel [_hdf5ProfileSeriesOpen $python $helper [dict get $context path] [dict get $context session]]
+            }
+            set series [expr {$channel ne {}}]
+            if {!$series} {
+                set command [list | $python -u $helper --file [dict get $context path] --session [dict get $context session]]
+                if {[catch {set channel [open $command r+]} failure]} { error "HDF5 provider could not start: $failure" }
+                # Normalize Windows stdout CRLF and keep LF requests.
+                fconfigure $channel -encoding utf-8 -translation {auto lf} -buffering line
+                if {[catch {set ready [hdf5ProviderReadLine $channel]} failure]} { catch {close $channel}; error $failure }
+                if {[lindex $ready 1] ne "READY"} { catch {close $channel}; error "HDF5 provider did not become ready" }
+            }
+            if {[catch {_datasetAccessCheckBinding $binding} failure]} {
+                if {$series} {_hdf5ProfileSeriesStop} else {catch {close $channel}}
+                error $failure
+            }
             set token "hdf5#[incr hdf5ProviderCounter]"
             set hdf5ProviderState($token,channel) $channel
+            set hdf5ProviderState($token,profile_series) $series
             set hdf5ProviderState($token,dataset_id) [dict get $context dataset_id]
             set hdf5ProviderState($token,descriptor) $descriptor
             set hdf5ProviderState($token,source_binding) $binding
@@ -1005,6 +1622,40 @@ proc ::GX::hdf5StorageProvider {operation token args} {
                 set item [hdf5ProviderDataResponse $channel DATA]
                 dict set item start $start
                 dict set out $variableId $item
+            }
+            return $out
+        }
+        numeric_profile {
+            lassign $args variables total rowBudget valueBudget
+            set channel $hdf5ProviderState($token,channel)
+            set descriptor $hdf5ProviderState($token,descriptor)
+            lassign $::GX::datasetPublicationProfileCarriers session authority carriers
+            set id $hdf5ProviderState($token,dataset_id)
+            set useDeclared [expr {$session ne {} && !$hdf5ProviderState($token,representation) &&
+                [datasetAuthorityActive $session] && $authority eq $::GX::datasetAuthorityChannel &&
+                [dict get $descriptor session] eq $session && [dict exists $carriers $id] &&
+                [dict get $carriers $id] eq [list [dict get $descriptor path] [_datasetAccessField $descriptor canonical_sha256]]}]
+            set out {}
+            dict for {variableId dtype} $variables {
+                set expected {}
+                if {$useDeclared && [dict exists $descriptor locators $variableId] &&
+                    [dict get $descriptor locators $variableId] ne {}} {
+                    set locator [dict get $descriptor locators $variableId]
+                    set expected "\t[datasetB64Encode $variableId]"
+                } else {
+                    set locator [hdf5ProviderLocator $token $variableId]
+                }
+                puts $channel "NUMERIC_PROFILE\t[datasetB64Encode $locator]\t$dtype\t$total\t$rowBudget\t$valueBudget$expected"
+                flush $channel
+                lassign [hdf5ProviderReadLine $channel] status operation count truncated payload
+                if {$operation ne {NUMERIC_PROFILE} || $count ne [expr {min($total,$rowBudget)}] || $truncated ni {0 1}} {
+                    error {Invalid HDF5 numeric profile response}
+                }
+                set values [split [datasetB64Decode $payload] "\u001f"]
+                if {[llength $values]>$valueBudget || ([llength $values]<$valueBudget && $truncated)} {
+                    error {Invalid HDF5 numeric profile value count}
+                }
+                dict set out $variableId [dict create values $values truncated $truncated]
             }
             return $out
         }
@@ -1079,8 +1730,13 @@ proc ::GX::hdf5StorageProvider {operation token args} {
         close {
             if {![info exists hdf5ProviderState($token,channel)]} { return }
             set channel $hdf5ProviderState($token,channel)
-            catch {puts $channel CLOSE; flush $channel; hdf5ProviderReadLine $channel}
-            catch {close $channel}
+            set closed [expr {![catch {puts $channel CLOSE; flush $channel; hdf5ProviderReadLine $channel} response] &&
+                [lindex $response 1] eq {CLOSED}}]
+            if {$hdf5ProviderState($token,profile_series)} {
+                if {$closed} {set ::GX::hdf5ProfileSeriesBusy 0} else {_hdf5ProfileSeriesStop}
+            } else {
+                catch {close $channel}
+            }
             foreach name [array names hdf5ProviderState "$token,*"] { unset hdf5ProviderState($name) }
             return
         }

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:formal-chart-family-operator:v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "operator_id", "operator_schema_sha256", "children", "attributes"],
+  "properties": {
+    "id": {"$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Id"},
+    "operator_id": {"const": "gxtxt.math.formal.chart_family.v1"},
+    "operator_schema_sha256": {"$ref": "urn:gxtxt:p012:proposal:operator-common:v1#/$defs/Sha256"},
+    "children": {"type": "array", "maxItems": 0},
+    "attributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regime", "family"],
+      "properties": {
+        "regime": {"$ref": "urn:gxtxt:mathematics:formal-chart-recipe:v1#/properties/regime"},
+        "family": {"$ref": "urn:gxtxt:mathematics:formal-chart-recipe:v1#/properties/family"}
+      }
+    }
+  }
+}

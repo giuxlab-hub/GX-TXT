@@ -56,6 +56,7 @@ proc ::GX::_historyPortableVerify {session family registry} {
     _interactiveDocumentValidateOwner $owner history_transport
     set tail [file tail $family];set draft [expr {[file tail [file dirname $family]] eq {drafts}}]
     set channel {}
+    set retired 0
     if {$draft} {
         set fields [lrange $identity 4 end]
         if {[llength $fields]==4 && [lindex $fields 0] eq {channel}} {set channel [lindex $fields 1];set fields [lrange $fields 2 end]}
@@ -64,6 +65,7 @@ proc ::GX::_historyPortableVerify {session family registry} {
         regexp {^(idoc_[0-9]{4,})(?:\.([A-Za-z][A-Za-z0-9_]{0,63}))?\.gxh$} $tail -> document channel
         if {![dict exists $registry $document]} {error {History transport references an absent Document owner}}
         set item [dict get $registry $document]
+        set retired [datasetPublicationV2DictDefault $item retired_history_owner 0]
         set fields [list [dict get $item module_id] $document [dict get $item generation] [dict get $item provider_id]]
         if {$channel ne {}} {lappend fields channel $channel}
         if {[lrange $identity 3 end] ne $fields} {error {History transport Document/module/generation/provider/channel ownership mismatch}}
@@ -74,7 +76,7 @@ proc ::GX::_historyPortableVerify {session family registry} {
     set recovered [historyNative recover $family $identity]
     set record [dict get $recovered record]
     if {[dict get $record workbench_id] ne $owner} {error {History scientific owner differs from its verified transport identity}}
-    return [dict create identity $identity owner $owner recovered $recovered]
+    return [dict create identity $identity owner $owner recovered $recovered retired $retired]
 }
 proc ::GX::_historyPortableSnapshot {source destination documents owned} {
     set helper [file join $::GX::scriptDir core python scientific_history_portable_copy.py]
@@ -84,7 +86,7 @@ proc ::GX::_historyPortableSnapshot {source destination documents owned} {
     exec {*}$command 2>@1
 }
 # Native ownership is metadata, including in an unpublished imported Session.
-proc ::GX::_historyPortableRegistry {session} {
+proc ::GX::_historyPortableRegistry {session {transportFamilies {}}} {
     set registry [_interactiveDocumentRegistryRead $session]
     if {![file isfile [file join $session metadata workspaces.sqlite]]} {return $registry}
     _nativeWorkspaceLibraryRequire
@@ -96,6 +98,18 @@ proc ::GX::_historyPortableRegistry {session} {
             foreach item $rows {set id [dict get $item id];if {[dict exists $registry $id] && [dict get $registry $id generation] ne [dict get $item generation]} {error {Native/Document History owner collision}};dict set registry $id $item}
             if {[llength $rows]<1000} break
         }
+        # Only whole-Session transport may consult a durable deletion record.
+        # Selected Document reads and clones continue to require a live owner.
+        foreach family $transportFamilies {
+            if {[file tail [file dirname $family]] eq {drafts}} continue
+            set id [lindex [split [file tail $family] .] 0]
+            if {[dict exists $registry $id]} continue
+            set retired [workspaceNative retired_history_owner $handle $id]
+            if {$retired ne {}} {
+                dict set retired retired_history_owner 1
+                dict set registry $id $retired
+            }
+        }
     } finally {if {!$owned} {workspaceNative close $handle}}
     return $registry
 }
@@ -103,8 +117,9 @@ proc ::GX::scientificHistoryPortableVerifySession {session owned} {
     set f [file tempfile temporary];close $f;file delete -- $temporary
     try {
         _historyPortableSnapshot $session $temporary all $owned
-        set registry [_historyPortableRegistry $session]
-        foreach family [_historyPortableFamilies $temporary] {_historyPortableVerify $temporary $family $registry}
+        set families [_historyPortableFamilies $temporary]
+        set registry [_historyPortableRegistry $session $families]
+        foreach family $families {_historyPortableVerify $temporary $family $registry}
     } finally {if {[file exists $temporary]} {file delete -force -- $temporary}}
 }
 proc ::GX::scientificHistoryPortableRecords {session document {owned {}}} {
@@ -118,14 +133,24 @@ proc ::GX::scientificHistoryPortableRecords {session document {owned {}}} {
 }
 proc ::GX::scientificHistoryPortableRescope {stage logicalDestination {documents all}} {
     set stage [file normalize $stage];set logicalDestination [file normalize $logicalDestination]
-    set registry [_historyPortableRegistry $stage];file stat $stage stat
+    set families [_historyPortableFamilies $stage $documents]
+    set registry [_historyPortableRegistry $stage [expr {$documents eq {all} ? $families : {}}]]
+    file stat $stage stat
     set receipts {}
     # The caller owns an unpublished import/clone transaction. Process one
     # bounded native record at a time; any later error aborts that whole stage
     # before its final Session rename, preserving source/archive bytes.
-    foreach family [_historyPortableFamilies $stage $documents] {
+    foreach family $families {
         set value [_historyPortableVerify $stage $family $registry]
         set identity [dict get $value identity]
+        if {[dict get $value retired]} {
+            # This immutable recovery family still belongs to its original
+            # generation. Opening a new writer here would revive a deleted owner.
+            lappend receipts [dict create family [file tail $family] source_identity $identity \
+                source_durable_revision [dict get $value recovered durable_revision] \
+                policy preserved_retired_workspace_history scientific_steps_changed 0 auxiliary_preserved 1]
+            continue
+        }
         set next [lreplace $identity 0 2 $logicalDestination $stat(dev) $stat(ino)]
         set recovered [dict get $value recovered];set record [dict get $recovered record]
         # Auxiliary presentation state is native-owned but intentionally absent

@@ -64,7 +64,8 @@ proc ::GX::DatasetCurveFit::_refreshSettingsControls {w} {
     }
 }
 proc ::GX::DatasetCurveFit::_technicalResultText {result} {
-    if {$result eq {}||![dict exists $result statistical_results training]} {return {Preview a current fit to inspect its technical details.}}
+    if {$result eq {}} {return {Choose a fit to inspect its technical details.}}
+    if {![dict exists $result statistical_results training]} {return {Solver diagnostics were not retained for this fit.}}
     set content [::GX::StatisticsV1::solverReport [dict get $result statistical_results training] 1]
     if {[dict exists $result registered_model_state]} {
         set saved [dict get $result registered_model_state]
@@ -81,26 +82,35 @@ proc ::GX::DatasetCurveFit::_technicalResultText {result} {
 }
 proc ::GX::DatasetCurveFit::_technicalDetailsRender {w} {
     variable state
-    set parent $w.right.report.technical
+    set parent $w.right.details
     if {![winfo exists $parent]} return
-    if {!$state($w,technicalExpanded)} {_reportViewportFit $w [winfo height $w.right];return}
-    set content [_technicalResultText $state($w,preview)]
+    set content "$state($w,report)\n\n$state($w,qualityReport)\n\n[_technicalResultText [_diagnosticReport $w]]"
+    set diagnosis [_diagnosticRead $w]
+    set report [dict get $diagnosis report]
+    if {$report ne {}} {
+        if {[catch {_scientificReport $report [dict get $diagnosis title]} reportText]} {
+            set reportText "Complete scientific report is unavailable. $reportText"
+        }
+        append content "\n\n$reportText"
+    }
     $parent.text configure -state normal;$parent.text delete 1.0 end
     $parent.text insert end $content;$parent.text configure -state disabled
-    _reportViewportFit $w [winfo height $w.right]
-    _reportControlSee $w $parent.text
 }
 proc ::GX::DatasetCurveFit::_technicalDetailsCreate {w} {
     variable state
-    set state($w,technicalExpanded) 0
-    ttk::checkbutton $w.right.report.technicalToggle -text {Show technical details} -variable ::GX::DatasetCurveFit::state($w,technicalExpanded) -command [list ::GX::DatasetCurveFit::_technicalDetailsRender $w]
-    pack $w.right.report.technicalToggle -anchor w -padx 8
-    set parent $w.right.report.technical
-    ttk::frame $parent
-    text $parent.text -height 6 -width 1 -wrap word -state disabled -yscrollcommand [list $parent.scroll set]
+    set state($w,technicalExpanded) 1
+    set parent $w.right.details
+    text $parent.text -height 6 -width 1 -wrap word -state disabled -takefocus 1 -yscrollcommand [list $parent.scroll set]
+    bind $parent.text <KeyPress> [format {if {[::GX::DatasetCurveFit::_technicalDetailsKey %s %%W %%K %%s]} {break}} [list $w]]
     ttk::scrollbar $parent.scroll -command [list $parent.text yview]
     grid $parent.text -row 0 -column 0 -sticky nsew;grid $parent.scroll -row 0 -column 1 -sticky ns
     grid columnconfigure $parent 0 -weight 1;grid rowconfigure $parent 0 -weight 1
+}
+proc ::GX::DatasetCurveFit::_technicalDetailsKey {w widget key modifiers} {
+    if {$widget ne "$w.right.details.text" || ![winfo exists $widget] || [$widget cget -state] ne {disabled}} {return 0}
+    # CORE's explicit text-command allowlist keeps configured Viewer actions
+    # available in this read-only report. Unmatched copy/scroll keys stay in Tk.
+    return [::GX::viewerCommandKey $w $widget $key $modifiers [dict keys [::GX::viewerCommandCatalog viewer.dataset_curve_fit]]]
 }
 proc ::GX::DatasetCurveFit::_reportViewportCreate {w} {
     # The existing report path is the actual clipping canvas. All controls
@@ -111,7 +121,6 @@ proc ::GX::DatasetCurveFit::_reportViewportCreate {w} {
     place $canvas.scroll -relx 1 -y 0 -anchor ne -relheight 1
     bind $w.right <Configure> [list ::GX::DatasetCurveFit::_reportViewportFit $w %h]
     bind $w.right.residuals <Configure> [list ::GX::DatasetCurveFit::_reportViewportRefresh $w]
-    pack $canvas -side bottom -fill x
 }
 proc ::GX::DatasetCurveFit::_reportViewportRefresh {w} {_reportViewportFit $w [winfo height $w.right]}
 proc ::GX::DatasetCurveFit::_reportViewportFit {w height} {
@@ -119,7 +128,7 @@ proc ::GX::DatasetCurveFit::_reportViewportFit {w height} {
     set canvas $w.right.report
     if {![winfo exists $canvas]||![info exists state($w,technicalExpanded)]} return
     set y 0;set width [expr {max(1,[winfo width $canvas]-[winfo reqwidth $canvas.scroll]-16)}]
-    foreach field {result parameters parameterScroll parameterDetail quality technicalToggle technical} {
+    foreach field {heading result parameterFrame parameterScroll parameterDetail quality} {
         set child $canvas.$field
         if {![winfo exists $child]} continue
         if {[winfo manager $child] eq "pack"} {pack forget $child}
@@ -130,16 +139,13 @@ proc ::GX::DatasetCurveFit::_reportViewportFit {w height} {
         $canvas coords $tag 8 $y
         incr y [expr {[winfo reqheight $child]+2}]
     }
-    set plotReserve [expr {max(190,5*[font metrics TkDefaultFont -linespace]+40)}]
-    set remaining [expr {$height-max([winfo reqheight $w.right.residuals],[winfo height $w.right.residuals])-$plotReserve}]
-    set wanted [expr {max(80,min($y,int(.42*$height),$remaining))}]
-    if {[$canvas cget -height]!=$wanted} {$canvas configure -height $wanted}
     $canvas configure -scrollregion [list 0 0 [expr {$width+16}] $y]
     raise $canvas.scroll
 }
 proc ::GX::DatasetCurveFit::_reportControlSee {w widget} {
     set canvas $w.right.report;set child $widget
     while {[winfo parent $child] ne $canvas&&$child ne $w} {set child [winfo parent $child]}
+    if {$child eq "$canvas.parameters"} {set child $canvas.parameterFrame}
     set box [$canvas bbox control_[winfo name $child]]
     if {$box eq {}} return
     set top [$canvas canvasy 0];set bottom [expr {$top+[winfo height $canvas]}]

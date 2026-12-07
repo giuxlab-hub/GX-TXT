@@ -1,3 +1,4 @@
+# Script Bridge operation policy: ocr_layout_api_v1.script_bridge_policy.json (exact inert metadata getter; no algorithm or method-execution grant).
 # GX-TXT OCR and Layout Service API v1
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -10,6 +11,7 @@ namespace eval ::GX::OCRLayoutAPIv1 {
         dependency_discovery tesseract_languages image_ocr pdf_info pdf_page_render
         pdf_native_text pdf_page_ocr pdf_auto_text pdf_document_layout
         normalized_coordinates roi_filter positioned_words plain_text_reconstruction
+        image_plain_text pdf_document_plain_text searchable_pdf
     }
 }
 
@@ -43,7 +45,7 @@ proc ::GX::OCRLayoutAPIv1::_commandPath {name} {
 
 proc ::GX::OCRLayoutAPIv1::dependencyStatus {} {
     set out [dict create]
-    foreach name {tesseract pdftotext pdftoppm pdfinfo} {
+    foreach name {tesseract pdftotext pdftoppm pdfinfo ocrmypdf qpdf} {
         set p [_commandPath $name]
         dict set out $name [dict create available [expr {$p ne ""}] path $p]
     }
@@ -66,11 +68,12 @@ proc ::GX::OCRLayoutAPIv1::_requireCommand {name} {
     return $p
 }
 
-proc ::GX::OCRLayoutAPIv1::_run {argv} {
+proc ::GX::OCRLayoutAPIv1::_run {argv {outputMode combined}} {
     if {[llength $argv] == 0} {_error "internal command invocation is empty"}
     set executable [lindex $argv 0]
     lset argv 0 [_requireCommand $executable]
-    if {[catch {set output [exec {*}$argv 2>@1]} failure options]} {
+    set redirect [expr {$outputMode eq {stdout} ? {2>@stderr} : {2>@1}}]
+    if {[catch {set output [exec {*}$argv {*}$redirect]} failure options]} {
         return -options $options "ocr.layout API v1: $executable failed: $failure"
     }
     return $output
@@ -276,14 +279,48 @@ proc ::GX::OCRLayoutAPIv1::_ocrOptions {options} {
     return $options
 }
 
+# Cropping is a raster preparation step; the existing Tesseract/parser remains
+# the only OCR engine. Default ROI filtering stays compatible for existing users.
+proc ::GX::OCRLayoutAPIv1::_imageRegion {imagePath options} {
+    set roi [_normalizeRoi [_option $options roi {}]]
+    if {$roi eq {} || [_option $options roi_mode filter] ne {crop}} {return {}}
+    set directory [_tempPrefix];file mkdir $directory
+    try {
+        set request [dict create path $imagePath image_path $imagePath sha256 [::GX::sha256File $imagePath] directory $directory python_operation crop roi $roi]
+        set path [file join $directory request.tcldict]
+        set f [open $path w];fconfigure $f -encoding utf-8;puts $f $request;close $f
+        set result [exec [::GX::runtimeToolRequired python] -B [file join $::GX::scriptDir core python gxtxt_document_extraction_worker.py] $path 2>@stderr]
+        dict set result directory $directory
+        return $result
+    } on error {message errorOptions} {catch {file delete -force -- $directory};return -options $errorOptions $message}
+}
 proc ::GX::OCRLayoutAPIv1::extractImage {imagePath {options {}}} {
     requireCapability image_ocr
     set imagePath [_fileRequired $imagePath "Image file"]
     set options [_ocrOptions $options]
-    set langs [dict get $options languages]
-    set psm [dict get $options psm]
-    set tsv [_run [list tesseract $imagePath stdout -l $langs --psm $psm tsv]]
-    return [_parseTsv $tsv tesseract image $imagePath 1 $options]
+    set region [_imageRegion $imagePath $options]
+    set input $imagePath;set parseOptions $options
+    if {$region ne {}} {set input [dict get $region output_path];dict unset parseOptions roi}
+    try {
+        set tsv [_run [list tesseract $input stdout -l [dict get $options languages] --psm [dict get $options psm] tsv]]
+        set layout [_parseTsv $tsv tesseract image $imagePath 1 $parseOptions]
+        if {$region ne {}} {
+            lassign [dict get $region roi_px] left top right bottom
+            set width [dict get $region full_width];set height [dict get $region full_height]
+            set words {}
+            foreach word [dict get $layout words] {
+                set x [expr {[dict get $word x]+$left}];set y [expr {[dict get $word y]+$top}]
+                dict set word x $x;dict set word y $y
+                dict set word x_norm [expr {double($x)/$width}];dict set word y_norm [expr {double($y)/$height}]
+                dict set word width_norm [expr {double([dict get $word width])/$width}];dict set word height_norm [expr {double([dict get $word height])/$height}]
+                dict set word cx_norm [expr {($x+[dict get $word width]/2.0)/$width}];dict set word cy_norm [expr {($y+[dict get $word height]/2.0)/$height}]
+                lappend words $word
+            }
+            dict set layout words $words;dict set layout page_width $width;dict set layout page_height $height
+            dict set layout roi_normalized [dict get $options roi]
+        }
+        return $layout
+    } finally {if {$region ne {}} {catch {file delete -force -- [dict get $region directory]}}}
 }
 
 proc ::GX::OCRLayoutAPIv1::_pdfNative {pdfPath page options} {
@@ -423,4 +460,45 @@ proc ::GX::OCRLayoutAPIv1::toText {layoutOrDocument {options {}}} {
         return [join $pageTexts $separator]
     }
     return [_layoutPageText $layoutOrDocument]
+}
+
+# Raw text and searchable-document outputs share this service's existing tool,
+# option, source and page-rendering contracts. Callers own asynchronous execution.
+proc ::GX::OCRLayoutAPIv1::recognizeImageText {imagePath {options {}}} {
+    requireCapability image_plain_text
+    set imagePath [_fileRequired $imagePath "Image file"]
+    set options [_ocrOptions $options]
+    return [_run [list tesseract $imagePath stdout -l [dict get $options languages] --psm [dict get $options psm]] stdout]
+}
+proc ::GX::OCRLayoutAPIv1::recognizePdfText {pdfPath {options {}}} {
+    requireCapability pdf_document_plain_text
+    set pdfPath [_fileRequired $pdfPath "PDF file"]
+    set options [_ocrOptions $options]
+    set count [dict get [pdfInfo $pdfPath] page_count]
+    set imagePath "[_tempPrefix].png"
+    set texts {}
+    try {
+        for {set page 1} {$page <= $count} {incr page} {
+            renderPdfPage $pdfPath $page $imagePath $options
+            lappend texts [string trimright [recognizeImageText $imagePath $options]]
+        }
+    } finally {catch {file delete -force -- $imagePath}}
+    return [dict create text "[string trimright [join $texts "\n\f\n"]]\n" page_count $count method tesseract]
+}
+proc ::GX::OCRLayoutAPIv1::createSearchablePdf {pdfPath outputPath {options {}}} {
+    requireCapability searchable_pdf
+    set pdfPath [_fileRequired $pdfPath "PDF file"]
+    set options [_ocrOptions $options]
+    set outputPath [file normalize $outputPath]
+    if {$outputPath eq $pdfPath || [file exists $outputPath]} {_error "searchable PDF output must be a new file"}
+    file mkdir [file dirname $outputPath]
+    try {
+        _run [list ocrmypdf -l [dict get $options languages] --deskew --rotate-pages $pdfPath $outputPath]
+        _run [list qpdf --check $outputPath]
+        set info [pdfInfo $outputPath]
+    } on error {message errorOptions} {
+        catch {file delete -force -- $outputPath}
+        return -options $errorOptions $message
+    }
+    return [dict merge $info [dict create output_path $outputPath method OCRmyPDF/Tesseract]]
 }

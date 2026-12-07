@@ -16,6 +16,19 @@ ownership are preserved. A Session cannot enable a globally OFF Preview through
 a consumer dependency. Child Preview execution receives the existing validated,
 ephemeral framework snapshot; it is not a saved Session activation mechanism.
 
+## Default activation for existing Sessions
+
+An installed selectable `kind=viewer` or `kind=service` with `default_enabled=1`
+may declare `session_default_enabled=1` in its `[meta]` section. When a saved
+Manifest omits the module from both `[module_state] enabled` and `disabled`, the
+loader applies the installed default and resolves the declared dependencies. This
+lets an independent Viewer and its services open inside Sessions saved before
+they were installed. Manifest writers record opted-in modules that were turned
+off as `[module_state] disabled`, so their explicit state survives reopening.
+Viewer launcher preferences and ordinary scientific module selection keep
+their existing behavior. Interface Builder can export the opt-in through the
+Viewer design's `session_default_enabled` field.
+
 ## Central and local Configuration contributions (dev094)
 
 Every installed descriptor participates in CORE Configuration discovery, including
@@ -450,3 +463,98 @@ continue to resolve their declared dependencies through the existing activation
 owner, including legacy manifests that omit a required dependency from the list.
 Run-selection restoration retains its existing separate contract. The saved
 manifest is read without rewriting it or changing scientific Dataset contents.
+
+## Contextual standard configuration presentation (MP032)
+
+Opt-in: [config] presentation=contextual_v1. This is a generic extension
+of the native Standard Module Analysis form, not a module-private window
+or scientific execution path. The source map is shown first. Configuration
+IDs, values, runtime keys and Manifest Format 2 are unchanged.
+
+Each [config.<key>] may declare active_when as inert choice predicates:
+controller:value1,value2;other_controller:value3 is AND; | separates OR
+alternatives. A controller must be a declared choice field and each target
+a declared value. Missing active_when means always active. Inactive rows
+are hidden, not reset; active fields are created on demand. Existing
+inactive repeatable tables are not validated or transported to a runtime;
+inactive Selection/Temporal Set resources are not resolved, and inactive
+UI Field drafts are not committed for that runtime. All saved values stay
+in the Manifest. This is a declarative applicability contract, not a
+replacement for execution validation. Runtime adapters must ignore inactive
+scalar fields; scalar values remain serialized. Other module descriptors
+retain the original layout and validation behavior. A choice changing the
+active fields schedules a single coalesced idle layout; traces and pending
+layout callbacks are removed on widget destruction.
+
+For a grouped choice, declare ui_groups=group1;group2, with
+[config.<key>.group.<group>] label and values. Every declared choice ID
+appears exactly once. Optional [config.<key>.value.<id>] label and help
+supply human-readable labels and contextual instructions; persisted value
+is still the ID. Selecting a category containing no current choice selects
+its first declared operation, with no automatic execution or publication.
+An unavailable saved ID is displayed, never silently replaced.
+
+Existing string fields may declare ui_picker=single, ordered, or source.
+single is an editable Variable-ID combobox plus a metadata selection dialog;
+ordered retains a semicolon-separated ordered list and offers Add/Remove/
+Move up/Move down; source offers actual source-role IDs. The picker uses
+the current Analysis Source Map and enabled rank-one canonical schema,
+shows IDs, labels, dtype and unit, and performs no data processing. Use
+ui_source_role=primary (default) or ui_source_role_field=<config key>
+for a dynamic role. On Apply, source/Session/schema must still match;
+unavailable IDs are rejected, and Cancel makes no changes. Text entry
+remains possible, and scientific validation stays with the runtime owner.
+ui_heading adds a section label above a field.
+
+Repeatable tables may declare ui_compact=1 and ui_hint; they use full
+form width. On existing string columns, ui_picker=source or variable
+offers a native editable dropdown; ui_source_column=<same row role field>
+or ui_source_index=1/2 resolves the selected role; otherwise
+ui_source_role=primary. Optional column active_when uses the same
+declarative grammar; ui_dynamic_columns=1 refreshes the visible columns
+when controlling choices change. Hidden column values remain saved and
+are not checked in runtime table validation; the adapter must ignore them.
+No new independent registry, background timer, automatic substitution,
+or mathematical implementation. This revision does not add result preview
+or alter Dataset Transform plan/execute ownership.
+
+### Read-only table result preview (MP034)
+
+A contextual standard_octave Analysis module may opt in with
+[runner] preview_mode=read_only_table_v1. The native form adds Preview
+result... below the active fields. It calls the registered runner with
+--config and --preview-result pointing to a private run-local result packet,
+using the same standard runtime configuration authority and existing
+Parallel Execution, one foreground child. A preview-capable runner must
+not open publication writers, register Datasets, or overwrite Analysis
+reports. All private scratch is retired when the request completes.
+No periodic polling or background work is introduced by this form.
+
+The UTF-8 JSON packet is gxtxt.analysis.preview.v1: operation, authority,
+contract, total_rows, column_count, schema (up to 512 descriptors with
+id/label/dtype/unit), sample_ids (up to 24), part_count, parts (up to 128
+descriptors with dataset_id,row_count,sample_count,sample_columns, each
+column an ordered array of display strings), recipe (text), note.
+Samples are up to 20 rows, may be reduced for many parts, and long text
+may be shortened. Show exact total dimensions separately from the sample.
+The host checks current Session/source revisions and requested visible
+output IDs on return. Preview is a read-only snapshot, not an execution
+grant or persistent plan. Run uses the same adapter again with the
+current configuration, with ordinary publication revision/collision checks.
+Close is available after the computation returns; no cancellation or
+progress guarantee beyond the existing foreground process status.
+
+### Contextual form layout refinements (MP035)
+
+Contextual forms adapt scalar label width and grouped choice layout to the
+actual viewport. Compact repeatable tables reflow to labeled rows when
+the available width cannot accommodate their columns. Reflow changes
+geometry only: existing widgets, ordered row IDs, drafts and runtime keys
+are preserved. The variable picker filters its canonical metadata by ID,
+label, dtype or unit (case-insensitive substring); filtering does not
+change the chosen list. Both lists have horizontal and vertical scrolling.
+Optional ui_help on existing fields is displayed by the shared native
+tooltip authority. Preview failure shows the first diagnostic and a
+recovery instruction; Show details exposes the original bounded trace.
+This is a presentation extension only; no new scientific admission,
+publication or background execution is introduced.

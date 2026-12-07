@@ -17,8 +17,7 @@ proc ::GX::DatasetCurveFit::_bootstrapSettings {w} {
     foreach {id label} {replicates {Requested refits (20–10,000)} seed {Random seed (1–2,147,483,646)} confidence {Marginal confidence level (0–1)} max_seconds {Shared time budget in seconds}} {dict set fields $id [dict create type number label $label required 1]}
     dict set settings method [dict get [_bootstrapLabels] $method]
     ::GX::uiFieldFormCreate $w.bootstrapSettings {Parameter bootstrap settings} $fields $settings [list ::GX::DatasetCurveFit::_bootstrapApply $w $state($w,activeSource)] $w
-    ttk::label $w.bootstrapSettings.note -text {Refits use the exact retained observations and captured estimator. Pairs assumes independent observation tuples; residual/Gaussian methods keep the design fixed. Rank failures, active-bound events or unfinished trials withhold nominal intervals. More replicates reduce percentile Monte Carlo error.} -wraplength 540
-    pack $w.bootstrapSettings.note -fill x -padx 8 -pady 8
+    ::GX::uiFieldFormNote $w.bootstrapSettings {Refits use the exact retained observations and captured estimator. Pairs assumes independent observation tuples; residual/Gaussian methods keep the design fixed. Rank failures, active-bound events or unfinished trials withhold nominal intervals. More replicates reduce percentile Monte Carlo error.}
 }
 proc ::GX::DatasetCurveFit::_bootstrapApply {w owner values} {
     variable state
@@ -71,8 +70,7 @@ proc ::GX::DatasetCurveFit::_bootstrapPage {result start count} {
 proc ::GX::DatasetCurveFit::resultBootstrapPage {reference start count} {return [_bootstrapPage [dict get [_recipeResultRecord $reference] provenance] $start $count]}
 proc ::GX::DatasetCurveFit::_bootstrapDetails {w} {
     variable state
-    set chosen [$w.left.viewport.content.accepted.list curselection]
-    if {[llength $chosen]==1} {set result [dict get [lindex $state($w,records) [lindex $chosen 0]] provenance]} else {_assertLoaded $w;set result [dict merge [_sourceProvenance $w] $state($w,preview)]}
+    set result [_diagnosticReport $w]
     _validateBootstrapMetadata $result
     if {![dict exists $result statistical_results bootstrap]} {error {This fit has no parameter bootstrap; enable it in Parameter bootstrap settings and preview a supported model}}
     set d $w.bootstrapDetails;if {[winfo exists $d]} {destroy $d}

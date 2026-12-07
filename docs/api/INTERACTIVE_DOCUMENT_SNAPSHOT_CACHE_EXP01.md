@@ -13,6 +13,19 @@ INTERACTIVE_DOCUMENT_API_v1 family; canonical formats and P017 History unchanged
 ::GX::interactiveDocumentCacheClear
 ```
 
+P003 compatible projection addition (engineering validation, no historical
+acceptance inferred): `interactiveDocumentReadCached $documentId stored 0`
+returns the same canonical public metadata after identical content SHA/file
+identity checks, with only `payload` omitted. The third argument is an optional
+Boolean `includePayload`, default1. Existing one/two-argument calls retain their
+full result and the old native call signature. A metadata-only warm hit avoids
+copying the native payload into a Tcl ByteArray and avoids UTF-8/newline
+conversion; it uses the same checked entries, Session invalidation and budgets.
+Cold verification still captures and hashes the complete source. NativeWorkspace,
+unavailable/older native implementations and native capture-bound fallbacks run
+the original verified reader before removing `payload`. A SHA mismatch remains
+an error. No unchecked metadata fast path or separate cache is introduced.
+
 Cached Read has the same metadata/payload result as Read. The first capture is
 bounded to64MiB and verifies the actual captured bytes against the canonical
 registry SHA-256. A warm hit requires the current full native file identity:

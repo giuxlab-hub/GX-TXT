@@ -1,0 +1,6 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:initial-node-catalog:v1",
+  "$comment": "UNINSTALLED REVIEW COMPOSITION. Initial46 exact closed shapes; production registry owner composes all trusted installed extensions and verifies source/schema pins. This proposal grants no registration/availability and must not become a global hardcoded family dispatcher.",
+  "$ref": "urn:gxtxt:p012:proposal:operator-node-builtins:v1"
+}

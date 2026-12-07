@@ -1,0 +1,267 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "buildScene",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Saves the active Viewer representation, reads/mutates the live native3d scene/layers, can enable viewer.native_3d and activates its PlotWorkspace3D representation before Session persistence. The exact operation owns desktop/native Viewer state and is not an inert scene-builder over serialized arrays.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::buildScene",
+      "owner_signature": "plotRef {representationId \"\"}",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 163,
+        "end_line": 286,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "b7813f83e02c3f8249cde1f53cd63cdfdab9005af64356eb1ce6552f4e5019f2"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 91,
+          "end_line": 97,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "40a2750c348c3a492f76f75daa605bac41ba0b5403d4c99e794d522077269611",
+          "symbol": "::GX::PlotDataset3DAPIv1::_activeLayers"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 99,
+          "end_line": 102,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "f3e3d645b15c255bf77f5d41921009f53726623188a7b25629d0de0eb314c363",
+          "symbol": "::GX::PlotDataset3DAPIv1::_currentRepresentation"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 134,
+          "end_line": 144,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "6040f580dbc36ea42ac8ba8724d0c469dd500919f600162823f25706eee24159",
+          "symbol": "::GX::PlotDataset3DAPIv1::_ref"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 63,
+          "end_line": 71,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "63d94483b8ff37b7ade4ef69781bc6570db10e1ab1f87201da55f10c6a4a316b",
+          "symbol": "::GX::PlotDataset3DAPIv1::_representation"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 146,
+          "end_line": 161,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "3043a6caedf0b221cfada75e62d654da2d1152906f2b6665594eb6540d64fc95",
+          "symbol": "::GX::PlotDataset3DAPIv1::_source"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 45,
+          "end_line": 61,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "dc904767984727d85584f605eff41a954a9dba67843667286cbeceb610e5d625",
+          "symbol": "::GX::PlotDataset3DAPIv1::sourceFingerprint"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "openInteractive",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Builds the retained scene and opens the actual viewer.native_3d desktop through viewerOpen. The native GUI window and scene activation lifetime are host-owned, separate from canonical Plot source metadata.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::openInteractive",
+      "owner_signature": "plotRef",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 288,
+        "end_line": 292,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "f6e3af777374a6f89aaffe2b5217919a9592fe9019e0f537147fec2691c533b1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 163,
+          "end_line": 286,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "b7813f83e02c3f8249cde1f53cd63cdfdab9005af64356eb1ce6552f4e5019f2",
+          "symbol": "::GX::PlotDataset3DAPIv1::buildScene"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "previewExportCommand",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Builds an executable host preview command from actual retained cache/runtime/source paths and a caller-selected output path after revision/configuration checks. That command/path/execution envelope is host renderer authority rather than a portable worker preview-resource value.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::previewExportCommand",
+      "owner_signature": "plotRef output",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 313,
+        "end_line": 389,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "9bb224e1fac9190f59e0a6d3f29cee51d838c4acec8a0a963b7f4ec96747c2f2"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 393,
+          "end_line": 399,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "5121527f7ab7e2fc34eaecaf0f16fcf80ff0d71c19ed55b39ab54d532e5f108a",
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 134,
+          "end_line": 144,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "6040f580dbc36ea42ac8ba8724d0c469dd500919f600162823f25706eee24159",
+          "symbol": "::GX::PlotDataset3DAPIv1::_ref"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 146,
+          "end_line": 161,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "3043a6caedf0b221cfada75e62d654da2d1152906f2b6665594eb6540d64fc95",
+          "symbol": "::GX::PlotDataset3DAPIv1::_source"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "previewGraphExportCommand",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Creates a source_expectation.ini in a caller-selected output directory and returns the native preview exporter command with retained cache/runtime/source paths. The raw filesystem destination and host command envelope must remain with the renderer/export owner.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::previewGraphExportCommand",
+      "owner_signature": "reference output",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 403,
+        "end_line": 430,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "2b4f7a0df2e70d5a2813e46c7f83cd4e83cc16104558d9bb47dbaa076e3cb397"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 393,
+          "end_line": 399,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "5121527f7ab7e2fc34eaecaf0f16fcf80ff0d71c19ed55b39ab54d532e5f108a",
+          "symbol": "::GX::PlotDataset3DAPIv1::_previewCommand"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "refreshInteractive",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Finds the retained representation and synchronizes/opens it through syncInteractive or openInteractive, both of which call viewerOpen. The exact operation creates/updates an actual native 3D desktop lifetime rather than returning an inert scene descriptor alone.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::refreshInteractive",
+      "owner_signature": "plotRef",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 294,
+        "end_line": 301,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "ae2e266209bfebe98aef1fc5591ed87b86ea54fbbe78803ddf9b9a864c255ad6"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 288,
+          "end_line": 292,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "f6e3af777374a6f89aaffe2b5217919a9592fe9019e0f537147fec2691c533b1",
+          "symbol": "::GX::PlotDataset3DAPIv1::openInteractive"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 73,
+          "end_line": 81,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "002b35633559a8ad010c86dec56d731c073a0db35bf448605e1169c67d11c5da",
+          "symbol": "::GX::PlotDataset3DAPIv1::representations"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 303,
+          "end_line": 310,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "a52b739f3717449298bab5558530753fdd6eaf49bb4c52b357465344fccb5f3f",
+          "symbol": "::GX::PlotDataset3DAPIv1::syncInteractive"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "PLOT_DATASET_3D_API_v1",
+      "api_version": 1,
+      "provider_id": "plot.dataset",
+      "operation": "syncInteractive",
+      "provider_version": "4.4.1",
+      "decision": "HOST_ONLY",
+      "reason": "Rebuilds the canonical representation then explicitly opens viewer.native_3d through viewerOpen. Its native scene/desktop activation belongs to the GUI host and is not an independent worker render output.",
+      "owner_symbol": "::GX::PlotDataset3DAPIv1::syncInteractive",
+      "owner_signature": "representationId",
+      "source": {
+        "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+        "line": 303,
+        "end_line": 310,
+        "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+        "body_sha256": "a52b739f3717449298bab5558530753fdd6eaf49bb4c52b357465344fccb5f3f"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 63,
+          "end_line": 71,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "63d94483b8ff37b7ade4ef69781bc6570db10e1ab1f87201da55f10c6a4a316b",
+          "symbol": "::GX::PlotDataset3DAPIv1::_representation"
+        },
+        {
+          "path": "plugins/modules/plot.dataset/api/plot_dataset_3d_api_v1.tcl",
+          "line": 163,
+          "end_line": 286,
+          "sha256": "0fc067cfaeed342008d9a52077f0ba34b8cb968bf78f55d3f3a01579b5d2ef3e",
+          "body_sha256": "b7813f83e02c3f8249cde1f53cd63cdfdab9005af64356eb1ce6552f4e5019f2",
+          "symbol": "::GX::PlotDataset3DAPIv1::buildScene"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

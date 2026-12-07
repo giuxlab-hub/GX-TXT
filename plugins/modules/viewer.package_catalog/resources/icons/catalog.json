@@ -1,0 +1,16 @@
+{
+  "schema": "gxtxt.viewer_icon_resources.v1",
+  "icons": {
+    "package_catalog": {
+      "title": "3D Package Catalog",
+      "category": "Engineering",
+      "license": "GPL-3.0-only",
+      "source_format": "svg",
+      "sha256": "6f5fffbefa61d38d444202a24d84e95715dba5db8e047f7bca376c6021819d54",
+      "png_sha256": "e91ac7adb5539979716019f5e2dd32dc962ab8e427e844a043096994da3fbf62",
+      "width": "72",
+      "height": "72",
+      "alpha": "1"
+    }
+  }
+}

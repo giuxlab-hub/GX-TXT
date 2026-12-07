@@ -16,7 +16,17 @@ function out = gxtxt_numeric_model_call_v1(operation, mode, operands, model, unu
       case 'ode',callback=@(t,y) model_ode(model,t,y);
       case 'constrained',callback=@(x) model_value(model,x);
       case 'variational'
-        if(any(strcmp(action,{'action','functional','legendre','euler_lagrange_residual'})))
+        if(strcmp(action,'legendre'))
+          if(strcmp(model.kind,'quadratic_lagrangian'))
+            [mass,stiffness,q,v]=quadratic_components(model,operands{1},operands{2});
+            if(isreal(mass) && isreal(stiffness) && isreal(q) && isreal(v))
+              out=quadratic_legendre(mass,stiffness,q,v);
+              return;
+            endif
+          endif
+          % Complex callbacks retain the foundation's original dot-product convention.
+          callback=@(q,v) model_lagrangian(model,0,q,v);
+        elseif(any(strcmp(action,{'action','functional','euler_lagrange_residual'})))
           callback=@(t,q,v) model_lagrangian(model,t,q,v);
         else
           callback=@(t,q) model_value(model,q);
@@ -90,6 +100,11 @@ function value=model_lagrangian(model,t,q,v)
   if(!strcmp(model.kind,'quadratic_lagrangian'))
     error('GXTXT:Numeric:InvalidModel','variational action requires a quadratic Lagrangian model');
   endif
+  [mass,stiffness,q,v]=quadratic_components(model,q,v);
+  value=0.5*sum(mass.*v.^2)-0.5*sum(stiffness.*q.^2);
+endfunction
+
+function [mass,stiffness,q,v]=quadratic_components(model,q,v)
   if(!isfield(model,'mass') || !isfield(model,'stiffness'))
     error('GXTXT:Numeric:InvalidModel','quadratic Lagrangian needs mass and stiffness vectors');
   endif
@@ -97,5 +112,84 @@ function value=model_lagrangian(model,t,q,v)
   if(numel(mass)!=numel(q) || numel(stiffness)!=numel(q) || numel(v)!=numel(q))
     error('GXTXT:Numeric:DimensionMismatch','Lagrangian parameters and coordinates must match');
   endif
-  value=0.5*sum(mass.*v.^2)-0.5*sum(stiffness.*q.^2);
+endfunction
+
+
+function out=quadratic_legendre(mass,stiffness,q,v)
+  inputs={mass,stiffness,q,v};
+  if(any(cellfun(@(x) !isnumeric(x) || isempty(x) || any(!isfinite(x)),inputs)))
+    error('GXTXT:Numeric:InvalidOperand','quadratic Legendre coordinates and parameters must be finite numeric data');
+  endif
+  mass=double(mass);stiffness=double(stiffness);q=double(q);v=double(v);
+  momentum=mass.*v;
+  if(any(!isfinite(momentum)) || any(momentum==0 & mass!=0 & v!=0))
+    error('GXTXT:Numeric:Range','quadratic Legendre momentum exceeds the finite nonzero binary64 range');
+  endif
+  hamiltonian=quadratic_energy([mass;stiffness],[v;q]);
+  out=struct('momentum',momentum,'hamiltonian',hamiltonian);
+endfunction
+
+function energy=quadratic_energy(coefficients,coordinates)
+  % H = sum(c*x^2/2). Each finite binary64 operand has an integer significand
+  % of at most 53 bits. Accumulate the signed products before rounding, so a
+  % large potential, or even an individually overflowing term, cannot erase a
+  % representable remainder belonging to another coordinate.
+  active=(coefficients!=0 & coordinates!=0);
+  if(!any(active)),energy=0;return;endif
+  c=coefficients(active);x=coordinates(active);
+  [fc,ec]=log2(abs(c));[fx,ex]=log2(abs(x));
+  exponents=ec+2*ex-3*53-1;
+  width=10;base=2^width;
+  origin=width*floor(min(exponents)/width);
+  offsets=exponents-origin;
+  starts=1+floor(offsets/width);
+  shifts=mod(offsets,width);
+  % Six base-1024 digits hold each significand. A triple convolution has
+  % sixteen digits before carries. Reserve headroom for summing every row.
+  bins=zeros(1,max(starts)+18+ceil(log2(numel(c))/width));
+  places=53-(0:5)*width;
+  for i=1:numel(c)
+    cd=mod(floor(pow2(fc(i),places)),base);
+    xd=mod(floor(pow2(fx(i),places)),base);
+    product=conv(cd,conv(xd,xd));
+    range=starts(i)+(0:numel(product)-1);
+    bins(range)+=sign(c(i))*2^shifts(i)*product;
+    % At most 27 triple-digit products contribute to any coefficient.
+    % Including its alignment shift, 256 such rows still fit exactly in 53 bits.
+    if(mod(i,256)==0),bins=quadratic_carry(bins,base);endif
+  endfor
+  bins=quadratic_carry(bins,base);
+  direction=1;
+  if(bins(end)<0)
+    direction=-1;
+    bins=quadratic_carry(-bins,base);
+  endif
+  last=find(bins!=0,1,'last');
+  if(isempty(last)),energy=0;return;endif
+  % All represented bits fit in a few kilobytes even at the binary64 range
+  % limits. Round to nearest, ties to even, including the subnormal interval.
+  bits=reshape(dec2bin(bins(last:-1:1),width).',1,[]);
+  bits=bits(find(bits=='1',1):end);
+  discarded=max([0,numel(bits)-53,-1074-origin]);
+  kept=numel(bits)-discarded;
+  if(kept<0)
+    error('GXTXT:Numeric:Range','nonzero quadratic Hamiltonian underflows binary64');
+  endif
+  significand=0;
+  if(kept>0),significand=bin2dec(bits(1:kept));endif
+  if(discarded>0 && bits(kept+1)=='1' && (any(bits(kept+2:end)=='1') || mod(significand,2)==1))
+    significand+=1;
+  endif
+  energy=direction*pow2(significand,origin+discarded);
+  if(!isfinite(energy) || energy==0)
+    error('GXTXT:Numeric:Range','nonzero quadratic Hamiltonian exceeds the finite nonzero binary64 range');
+  endif
+endfunction
+
+function digits=quadratic_carry(digits,base)
+  for j=1:numel(digits)-1
+    carry=floor(digits(j)/base);
+    digits(j)-=carry*base;
+    digits(j+1)+=carry;
+  endfor
 endfunction

@@ -1,11 +1,27 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# CORE's ordinary Workspace enumeration admits an empty Session before its
+# first explicit save. Existing, malformed and read-only stores keep the
+# original committed query and its refusal/recovery semantics.
+proc ::GX::CurveWorkbench::_nativeWorkspaceCandidates {} {
+    if {[::GX::_nativeWorkspaceReadScopeRequired]} {
+        set database [file join [_session] metadata workspaces.sqlite]
+        if {[catch {file lstat $database info} message options] &&
+            [lrange [dict get $options -errorcode] 0 1] eq {POSIX ENOENT} &&
+            [::GX::sessionWorkspaceList] eq {}} {return {}}
+    }
+    return [::GX::nativeWorkspaceQuery curve_workbench]
+}
 rename ::GX::CurveWorkbench::_load ::GX::CurveWorkbench::_load_recovery_base
 proc ::GX::CurveWorkbench::_load {w} {
     variable st
-    set docs [::GX::nativeWorkspaceQuery curve_workbench]
+    set docs {}
+    set requested {}
     if {[info exists ::GX::CurveWorkbench::openingWorkspace]} {
         set requested $::GX::CurveWorkbench::openingWorkspace
-        if {$requested eq "new"} {set docs {}} elseif {$requested ne {}} {
+    }
+    if {$requested ne {new}} {
+        set docs [_nativeWorkspaceCandidates]
+        if {$requested ne {}} {
             if {![::GX::_nativeWorkspaceExists $requested]} {error {Obsolete Curve Workbench Workspace cannot be restored. Create a new native Workspace.}}
             set docs [list [::GX::nativeWorkspaceMetadata $requested]]
         }

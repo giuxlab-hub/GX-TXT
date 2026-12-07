@@ -74,3 +74,10 @@ already registered `core.scientific_execution` publication service. The old
 unregistered `acq.spectrum` literal is not manufactured as a metadata contributor;
 normal Publication v2 authority/namespace/contributor checks remain unchanged.
 Previously published data/provenance are never rewritten by this correction.
+
+
+## Script Bridge contract metadata
+
+The existing `SCIENTIFIC_SPECTRUM_SESSION_API_v1` version1 CORE owner exposes only the added `api_info()` metadata operation through this adapter. It takes no arguments and returns the full original declared contract with explicit text/list/integer/logical shapes. Feature and operation names are inert data; their presence does not grant execution or establish configured tool availability. The original scientific, Session, publication and trusted-reader owners keep their existing contracts.
+
+The result preserves exactly the original api_name, api_version and spectrum.scientific contract fields. It does not read a Dataset, select a Session, publish a spectrum or transform samples, units or scientific dtype. The separate Spectrum API's trusted page-reader contract is unchanged.

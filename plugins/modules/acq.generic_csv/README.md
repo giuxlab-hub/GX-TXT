@@ -2,6 +2,16 @@
 
 Standard Module API v1 acquisition/import plugin for one or many generic CSV tables. It creates canonical datasets, assigns dataset IDs/contracts, snapshots RAW sources, and records SHA-256 provenance.
 
+Set Header rows to zero for a table whose first record contains measurements.
+The importer proposes C1, C2 and so on as canonical variable names. Variables
+lets you change these aliases. The source column indices start at one and the
+original header fields stay empty. The first complete record establishes the
+width and is included in the data. Every later record must have that width.
+Positive header counts use the last configured header record as before.
+
+CSV Importer Builder recipes retain their version-three parser and reviewed
+digest for import, testing and reconstruction of previously registered Datasets.
+
 Version3 accompanies DEV111-P032 CORE. Text decoding is strict and shared by
 recipe inspection and conversion, including explicit cp1252 and UTF BOM codecs.
 Linear coefficients must be finite; finite inputs that overflow their declared

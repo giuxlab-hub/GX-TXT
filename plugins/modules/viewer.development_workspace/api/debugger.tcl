@@ -13,8 +13,13 @@ proc ::GX::ViewerDevelopmentWorkspace::debugMount {w} {
     pack $w.debugbar -after $w.toolbar -fill x -padx 5
     foreach {id label asset command} {run Run play {request run} start {Start Debug} play debugStart continue Continue play {debugControl continue} pause Pause pause {debugControl pause} into {Step Into} step_into {debugControl into} over {Step Over} step_over {debugControl over} out {Step Out} step_out {debugControl out} stop Stop stop debugStop} {
         ttk::button $w.debugbar.$id -text $label -width 0 -command [list ::GX::ViewerDevelopmentWorkspace::safe {*}$command]
-        set a [::GX::viewerGuiIconImport [file join $::GX::scriptDir core assets icons $asset.svg] $label Debugger GPL-3.0-or-later]
-        ::GX::uiFieldIconApply $w.debugbar.$id {presentation icon_text icon_position left icon_size 16 icon_spacing 4} $a
+        # Decoration cannot prevent the existing functional controls and
+        # inspectors from mounting when the SVG delegate is unavailable.
+        if {[catch {set a [::GX::viewerGuiIconImport [file join $::GX::scriptDir core assets icons $asset.svg] $label Debugger GPL-3.0-or-later]} iconError]} {
+            log "Debugger icon '$asset' unavailable; using its text label: $iconError\n"
+        } else {
+            ::GX::uiFieldIconApply $w.debugbar.$id {presentation icon_text icon_position left icon_size 16 icon_spacing 4} $a
+        }
         pack $w.debugbar.$id -side left -padx 2
         bind $w.debugbar.$id <Enter> [list ::GX::plotsToolbarTipSchedule $w.debugbar.$id $label]
         bind $w.debugbar.$id <Leave> ::GX::plotsToolbarTipHide

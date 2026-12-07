@@ -1,0 +1,25 @@
+{
+  "schema": "gxtxt.dataset_catalog_worker_artifact.v1",
+  "executable": "core/dataset_catalog/bin/gxtxt-catalog-worker",
+  "sha256": "f7885bb57a8f01aba95278b5fa0b47148fb078a7b50ff13b26a145ac21a17838",
+  "source_files": {
+    "core/dataset_catalog/catalog_worker.cpp": "6f8f3028d85e7d56cbf0f70d7d408c024477fd35c2630f92743e7b48741a036f",
+    "core/dataset_catalog/CMakeLists.txt": "e74000b88216a86bd9e6c2dbd83da924e13200a9abc3198af12e4b7d0f3e607c",
+    "core/tcl/dataset_catalog_worker_v1.tcl": "2dae7af027c64b600bc80d656fd2291f507c87447e7da23eed315894d016a2cf",
+    "core/tcl/dataset_catalog_events_v1.tcl": "8dd7c9832f49c29d7653fdb6bb87598d80c58cc09a2b3e5de00bcd84fcc02ae0"
+  },
+  "transport": "original managed duplex request; fixed trusted CORE prefix; data-only framed output",
+  "frame_encoded_bytes_max": 65536,
+  "frame_decoded_bytes_max": 32768,
+  "collection_bytes_max": 33554432,
+  "scientific_admission": false,
+  "CORE_readers": "Original Session Inspection, Dataset Metadata and Namespace/Group owners; original shared authority lock; no worker recovery writes",
+  "source_watch_schema": "gxtxt.dataset_source_watch.v1",
+  "source_watch_limits": {
+    "requested_ids": 64,
+    "id_utf8_bytes": 512,
+    "pending_host_requests": 8,
+    "control_collection_bytes": 131072,
+    "capture_bytes": 134217728
+  }
+}

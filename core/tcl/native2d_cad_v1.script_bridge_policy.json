@@ -1,0 +1,148 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_cad_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DCadSelectionPresent",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DCadSelectionPresent executes the source path ::GX::native2DCadSelectionPresent -> ::GX::native2DCanvasViewportClip -> ::GX::native2DCanvasTextSweep -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DCadSelectionPresent",
+      "source": {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "line": 29,
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f"
+      },
+      "body_sha256": "fc609d8159e3b5511b5b163dc9a181705889041a5b20f40c9c4cb18d2abb97a5",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_cad_v1.tcl",
+          "line": 29,
+          "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+          "symbol": "::GX::native2DCadSelectionPresent",
+          "calls": "::GX::native2DCanvasViewportClip"
+        },
+        {
+          "path": "core/tcl/native2d_presentation_v1.tcl",
+          "line": 491,
+          "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd",
+          "symbol": "::GX::native2DCanvasViewportClip",
+          "calls": "::GX::native2DCanvasTextSweep"
+        },
+        {
+          "path": "core/tcl/native2d_presentation_v1.tcl",
+          "line": 397,
+          "sha256": "ee3548d0c1fd0e085082cdab4d00ba65a1ad2dfeb8cb2b634b192a2fcdefa2dd",
+          "symbol": "::GX::native2DCanvasTextSweep",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadCreate",
+      "reason": "Accepts an existing process-local native scene ID and selection-set ID, creates a native Tcl CAD controller command and optionally attaches it to a Tk owner Destroy binding. The optional GUI attachment is not the exclusion by itself: the exact returned controller and borrowed scene/selection lifetimes cannot be transferred between processes as strings or integer handles. Existing logical Native2D geometry adapters preserve their admitted document/scene owner instead.",
+      "owner_symbol": "::GX::native2DCadCreate",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "line": 20,
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f"
+      },
+      "body_sha256": "e781381704c6c8e4f8f564914d4ecc89e4443662b9bc757d995e7f10742756a6",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadComponentPresent",
+      "owner_symbol": "::GX::native2DCadComponentPresent",
+      "source": {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "line": 63,
+        "end_line": 66,
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+        "body_sha256": "476c3171bf0b7fb26b457e1897b8609ac8c973d242971292da5e1c9f310e8499",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "476c3171bf0b7fb26b457e1897b8609ac8c973d242971292da5e1c9f310e8499",
+      "decision": "HOST_ONLY",
+      "reason": "Renders a selected native component through the given CAD controller, then invokes the actual canvas create line operation with host display tags/styles. The complete operation produces Tk highlight items on a specific current Canvas and borrows its native controller/object/part identities; numerical composition/part rendering data remain separately available through the typed geometry owner.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "native2DCadDispose",
+      "owner_symbol": "::GX::native2DCadDispose",
+      "source": {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "line": 28,
+        "end_line": 28,
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f",
+        "body_sha256": "5b6eb1b7079ecaf16ec0df4f8c805f5086e8192788cc839da6439c2bfd066c2f",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "5b6eb1b7079ecaf16ec0df4f8c805f5086e8192788cc839da6439c2bfd066c2f",
+      "decision": "HOST_ONLY",
+      "reason": "This raw interface accepts an existing Tcl command name and invokes its dispose method if present, without a serialized context/type/ownership contract. That string is the caller's native CAD-controller lifetime, and must not become a generic Bridge command receiver. The typed Canvas dispose and geometry close routes already release their own admitted contexts; neither is falsely claimed as an exact alias for every standalone CAD controller.",
+      "guarded_public_alternative": null,
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "api_info",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::native2DCadApiInfo",
+      "reason": "The original no-argument discovery owner returns complete copied metadata, including original inert command-name tables. This adapter converts every declared dictionary/list/version/limit/boolean field without invoking listed actions or accepting any caller widget, scene, callback, path, module, process or owner authority. CAD preserves its original installed/configured native adapter activation and capability refusal. Existing raw GUI/action contracts remain separately scoped.",
+      "source": {
+        "path": "core/tcl/native2d_cad_v1.tcl",
+        "line": 5,
+        "sha256": "e996d7fa47680d8a8bbb8a6418842eb769812e1dfed8d940d8e497101cb8839f"
+      },
+      "body_sha256": "43b08777615fd2540b0e87a2b66453d50c5dca876d9c3af035083d78ced7880f",
+      "source_profile_original_identity": {
+        "source_surface_id": "0fd2c1ef56614c8d88711301f04ccc071e3e5a089c5c5fa2e7190ea49f6148d8",
+        "source_profile_id": null,
+        "case_id": null,
+        "task_id": null,
+        "api_id": "NATIVE2D_API_v1",
+        "api_version": 1,
+        "provider_id": "CORE",
+        "operation": null,
+        "source_symbol": "::GX::native2DCadApiInfo",
+        "source_path": "core/tcl/native2d_cad_v1.tcl",
+        "selector_id": null,
+        "profile": "DIRECT_TCL_DISCOVERY_METADATA_GETTER; normal installed framework current metadata context",
+        "qualified_source": null
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE2D_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/native2d_cad.py",
+          "line": 55,
+          "sha256": "0d2035e132979fb4346b02e48e03ce30d37c53c5b2ab758938dde8e3da774583"
+        },
+        "full_raw_native_ABI_alias": false
+      },
+      "qualification": "Author candidate with original owner bodies unchanged; final coherent MAIN source/catalog/checksum refresh and independent review remain required."
+    }
+  ]
+}

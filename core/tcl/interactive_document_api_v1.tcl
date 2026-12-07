@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: interactive_document_api_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # GX-TXT Interactive Document API v1
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -361,10 +362,12 @@ proc ::GX::interactiveDocumentUpdate {documentId payload {format ""} {formatVers
     }
     if {[llength [info commands _parameterWorkspaceMetadataSeed]]} {_parameterWorkspaceMetadataSeed $session $item $payload}
     _interactiveDocumentDerivedAfterWrite $item $payload
+    if {[llength [info commands _managedResourceCopyProofRetireDocument]]} {_managedResourceCopyProofRetireDocument $documentId}
     return [_interactiveDocumentPublicMetadata $item]
 }
 
 proc ::GX::interactiveDocumentDelete {documentId} {
+    if {[llength [info commands _managedResourceCopyProofRetireDocument]]} {_managedResourceCopyProofRetireDocument $documentId}
     if {[_nativeWorkspaceExists $documentId]} {error {Native Workspace Delete requires explicit confirmation through its native lifecycle API}}
     if {[llength [info commands _historyDocumentBarrier]]} {_historyDocumentBarrier $documentId}
     if {![interactiveDocumentIdValid $documentId]} { error "Invalid Interactive Document ID '$documentId'." }

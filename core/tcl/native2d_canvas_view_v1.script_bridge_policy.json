@@ -1,0 +1,197 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_canvas_view_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DCanvasMount",
+      "decision": "HOST_ONLY",
+      "reason": "Actual body requires Tk, existing parent and an unmounted live Canvas instance; creates viewport/sprite presenter/UI controls, trusted callback scheduler and widget bindings. This exact mount interface is host presentation lifetime authority, requiring an operation-specific source rationale; unmounted Canvas scientific editing is a separate admission design question.",
+      "owner_symbol": "::GX::native2DCanvasMount",
+      "source": {
+        "path": "core/tcl/native2d_canvas_view_v1.tcl",
+        "line": 509,
+        "sha256": "909802ba268ee03c21b5edb4e733e323cb14e96b84812743a732b3feb0d3ddb0",
+        "source_commit": "aac1a16aa3ddd9e81e98f47f4bda36f006bd3522",
+        "end_line": 559
+      },
+      "body_sha256": "81ce18fdb47c1333546be0aba137df49e0a3c5868b27aef22e0c9078ae6ffa0d",
+      "guarded_public_alternative": null,
+      "source_review": "Current source binding refreshed ataac1a16aa3ddd9e81e98f47f4bda36f006bd3522; exact original Mount declaration/body hash and HOST_ONLY decision remain unchanged from reviewed398. No signature/default/grant/public alternative or presentation lifetime change.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ],
+  "historical_native_view_primary_before_398": {
+    "classification": "ARCHIVED_SOURCE_POLICY_EPOCH_NOT_CURRENT",
+    "initial_commit": "71706626853dab7c756006383d27b9a56bba0027",
+    "policy_preimage_sha256": "2ef4d3b5a1e1870babb6018fd21c4febfea94a29249c0a044fdabae158be92cb",
+    "source": {
+      "path": "core/tcl/native2d_canvas_view_v1.tcl",
+      "line": 291,
+      "sha256": "91ad7e39a12af70a669bb80ca3702a07934b432e9c131e965ff89bcea6f5b0b6"
+    },
+    "body_sha256": "3e2367e5f35ad20e23ade01702506892fed21992dd1d406e622168426b5da4fa",
+    "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+    "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+  },
+  "native_view_398_private_changed_helper_facets": [
+    {
+      "owner_symbol": "::GX::_nativeCanvasLayerSelected",
+      "change_kind": "MODIFIED_EXISTING_PRIVATE_EVENT_HANDLER",
+      "classification_scope": "PRIVATE_ORIGINAL_OWNER_SOURCE_FACET_NOT_PUBLIC_API_OPERATION_OR_OMISSION_EXEMPTION",
+      "source_facet_classification": "ORIGINAL_HOST_UI_EVENT_AND_RETAINED_CANVAS_LEASE",
+      "decision": "HOST_ONLY",
+      "public_operation_decision": false,
+      "public_registration": null,
+      "reason": "Consumes an actual original Tk TreeviewSelect event and retained NativeCanvas handle, live tree/single selection, Session/Document generation-revision-SHA/native lifetime. Requires current sevenelement displaybaseline nativeidentity0/Documentreceipt revision1/active nativeLayer4/native revision5 before original logicalID comparison/Safe dispatch. A valid Tcl-list baseline with missing/wrong-length/stale values calls original controls refresh and returns. A syntactically malformed Tcl-list may throw from llength and the existing outer catch returns without guaranteed refresh. Neither rejection path reaches Safe. No arbitrary tree/handle/widget/selection authority or new public operation is exposed.",
+      "raw_signature": "handle tree",
+      "source": {
+        "path": "core/tcl/native2d_canvas_view_v1.tcl",
+        "line": 393,
+        "end_line": 417,
+        "sha256": "24955d7e99fcf8bfa284390e91a8ca6d92c0298e48e0f456c9f84e64643ae986",
+        "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7",
+        "symbol": "::GX::_nativeCanvasLayerSelected",
+        "arguments": "handle tree",
+        "body_sha256": "9ac8ee9cbd6dee975f51c3fb3ed48db850fef9d2a7867ca2d82878943d72047f",
+        "function_sha256": "73eada31085672c7321131612dc695b3a0b55e770c23a9b4cbcee5433330bd50"
+      },
+      "body_sha256": "9ac8ee9cbd6dee975f51c3fb3ed48db850fef9d2a7867ca2d82878943d72047f",
+      "function_sha256": "73eada31085672c7321131612dc695b3a0b55e770c23a9b4cbcee5433330bd50",
+      "hash_convention": "Privatefacet body exact naked Tcl body; function exact fullproc plusLF, separate from legacy primaryMount convention.",
+      "baseline_producer": {
+        "path": "core/tcl/native2d_canvas_view_v1.tcl",
+        "line": 569,
+        "end_line": 625,
+        "sha256": "24955d7e99fcf8bfa284390e91a8ca6d92c0298e48e0f456c9f84e64643ae986",
+        "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7",
+        "symbol": "::GX::_nativeCanvasControlsRefresh",
+        "arguments": "handle",
+        "body_sha256": "8b5d5b42848b259edb3f024e8df8a3438c9d9f1611182138dca0b8c5083779ae",
+        "function_sha256": "16792ab814fc70740e1bb0980bbd303f5628ccec9c5f2430843a99a464c1aabf"
+      },
+      "event_binding": {
+        "path": "core/tcl/native2d_canvas_view_v1.tcl",
+        "line": 470,
+        "end_line": 557,
+        "sha256": "24955d7e99fcf8bfa284390e91a8ca6d92c0298e48e0f456c9f84e64643ae986",
+        "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7",
+        "symbol": "::GX::_nativeCanvasControlsCreate",
+        "arguments": "handle frame",
+        "body_sha256": "19eff0d0f95bb699e7b138ca17c05b6a4baba5da4cc7e06752730badfdd6e288",
+        "function_sha256": "3307ce22873a052ae088fa0b605a5ba4ea9cb44fdde434273ab0c65f464536d2"
+      },
+      "original_safe": {
+        "path": "core/tcl/native2d_canvas_view_v1.tcl",
+        "line": 15,
+        "end_line": 27,
+        "sha256": "24955d7e99fcf8bfa284390e91a8ca6d92c0298e48e0f456c9f84e64643ae986",
+        "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7",
+        "symbol": "::GX::_nativeCanvasSafe",
+        "arguments": "handle operation {request {}}",
+        "body_sha256": "d12d1666b1c89c3fd1b3d3083a879f84554f979b4af724d7b1017071659d05ed",
+        "function_sha256": "a9db2af080984eb8e37adb36e9290471dda8e8f6b7492848f2bbbf8d5d9fa255"
+      },
+      "guarded_unchanged_route": "Current baseline and genuinely different logicalID still invoke original _nativeCanvasSafe(handle,layer_select,{layer logicalID}) then original publicnative2DCanvasCommand. No standalone/public alias equivalence is claimed.",
+      "qualification": "Only source-level stale feedback control. Genuine currentphysicalmouse/keyboard/stale/lifetime/readonly/pending controls remain UNRUN; historical firsttrigger/budget/helpercleanup UNKNOWN. No sourceproof promoted to runtime/GUI/ABI/119W/Bridgeacceptance."
+    }
+  ],
+  "native_view_398_source_scope": {
+    "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7",
+    "changed_source_function": "::GX::_nativeCanvasLayerSelected",
+    "all_other_fullprocedures_unchanged_vs_parent": "de86c92aa769b7c7955d321e176fc7aaa39c9492",
+    "public_signatures_defaults_grants_SDK_ELF_unchanged": true,
+    "source_body_conventions": {
+      "primary_Mount": "FULL_PROC_PLUS_ONE_LF",
+      "private_handler": "NAKED_TCL_BODY / FULL_PROC_PLUS_ONE_LF"
+    },
+    "no_new_safe_alias_or_public_omission_exemption": true
+  },
+  "p006_present_revision_successor": {
+    "classification_scope": "PRIVATE_ORIGINAL_CANVAS_SCHEDULER_OWNER_NOT_A_PUBLIC_OPERATION_OR_EXEMPTION",
+    "source": {
+      "path": "core/tcl/native2d_canvas_view_v1.tcl",
+      "sha256": "909802ba268ee03c21b5edb4e733e323cb14e96b84812743a732b3feb0d3ddb0",
+      "source_commit": "aac1a16aa3ddd9e81e98f47f4bda36f006bd3522",
+      "reviewed_predecessor_commit": "edba0be2cda06b78a8a70c34b425d2f033375a74"
+    },
+    "symbols": [
+      {
+        "owner_symbol": "::GX::_nativeCanvasPresent",
+        "raw_signature": "handle",
+        "decision": "HOST_ONLY",
+        "public_operation_decision": false,
+        "public_registration": null,
+        "body_sha256": "5e6aa2193c0e7a85785032ceed6b543ea0d4ff0fe35eb41ce1066c777ec980af",
+        "function_sha256": "004e750bb5f819510deef86c966fc1f2bdcf712acb0d4a68beec786d58959006",
+        "line": 341,
+        "end_line": 371
+      },
+      {
+        "owner_symbol": "::GX::_nativeCanvasPresentFrame",
+        "raw_signature": "handle",
+        "decision": "HOST_ONLY",
+        "public_operation_decision": false,
+        "public_registration": null,
+        "body_sha256": "036133ced8a97d7fba4272b942fd37d1e9682c15101e314db8f3524ea39048b0",
+        "function_sha256": "b94fd43c5940300b6af05384bf5ab9bfb3140bf0d68b041749cdcb540630cfd4",
+        "line": 372,
+        "end_line": 406
+      }
+    ],
+    "reason": "Original trusted Canvas scheduler only. A refused yielding presentation may be superseded after a legitimate scene/History swap advances Canvas generation. Fresh verification may be scheduled only for identical stable handle/Canvas/module/provider/Document/Session/mounted keys, same Document generation, strictly newer Document revision and nondecreasing Canvas generation/sequence. The old projection remains refused. Unchanged, backwards, disposed, different or replaced-Document contexts do not qualify; original source/manifest verifier and frame admission remain unchanged. No Viewer identity/private application state, callback authority, new operation, Script Bridge grant or omission exemption is introduced.",
+    "runtime_qualification": "MAIN reproduced original guarded refusal across revision11->12/Canvasgeneration5->7/sequence3->5 with the same Document generation; fresh current verification passed and completeDoc/Resource unchanged. Corrected real same-input test and sole independent successor qualification remain pending; no full ORION/finalP006 acceptance."
+  },
+  "historical_native_view_primary_before_epoch_fix": {
+    "api_id": "NATIVE2D_API_v1",
+    "api_version": 1,
+    "provider_id": "CORE",
+    "provider_version": null,
+    "operation": "native2DCanvasMount",
+    "decision": "HOST_ONLY",
+    "reason": "Actual body requires Tk, existing parent and an unmounted live Canvas instance; creates viewport/sprite presenter/UI controls, trusted callback scheduler and widget bindings. This exact mount interface is host presentation lifetime authority, requiring an operation-specific source rationale; unmounted Canvas scientific editing is a separate admission design question.",
+    "owner_symbol": "::GX::native2DCanvasMount",
+    "source": {
+      "path": "core/tcl/native2d_canvas_view_v1.tcl",
+      "line": 335,
+      "sha256": "24955d7e99fcf8bfa284390e91a8ca6d92c0298e48e0f456c9f84e64643ae986",
+      "source_commit": "398ce623880b31ed4bb9d07678bdfa35aeaa09d7"
+    },
+    "body_sha256": "81ce18fdb47c1333546be0aba137df49e0a3c5868b27aef22e0c9078ae6ffa0d",
+    "guarded_public_alternative": null,
+    "source_review": "Actual accepted398 Mount declaration reviewed as host widget/nativePresenter/lifecycle owner; legacy body convention preserved. Full current declaration differs from initial717 ONLY by the original MouseWheel binding forwarding position and delta%D to _nativeCanvasInput wheel; exact inverse removes that one binding and restores full historical Mount bytes. This predates de86-to398 LayerSelected-only fix. Existing controls/callback/default/lifetime/widget/nativeViewport/Sprite/scheduler semantics retained; no old full-body/runtime equality claim.",
+    "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+  },
+  "historical_present_revision_successor_before_epoch_fix": {
+    "classification_scope": "PRIVATE_ORIGINAL_CANVAS_SCHEDULER_OWNER_NOT_A_PUBLIC_OPERATION_OR_EXEMPTION",
+    "source": {
+      "path": "core/tcl/native2d_canvas_view_v1.tcl",
+      "sha256": "670e035932ad91f76ce1a77ee7cb1057eb8ee7032fa3e934c4eeebf177bedf47",
+      "reviewed_predecessor_commit": "c579061b577abfc6d544fed703c976badaa50317"
+    },
+    "symbols": [
+      {
+        "owner_symbol": "::GX::_nativeCanvasPresent",
+        "raw_signature": "handle",
+        "decision": "HOST_ONLY",
+        "public_operation_decision": false,
+        "public_registration": null,
+        "body_sha256": "86d7bdfadc2f230e74c86dcd0773cace5fefd437d03005ed838aa47d96990c72"
+      },
+      {
+        "owner_symbol": "::GX::_nativeCanvasPresentFrame",
+        "raw_signature": "handle",
+        "decision": "HOST_ONLY",
+        "public_operation_decision": false,
+        "public_registration": null,
+        "body_sha256": "036133ced8a97d7fba4272b942fd37d1e9682c15101e314db8f3524ea39048b0"
+      }
+    ],
+    "reason": "Only the existing trusted Canvas scheduler calls this presentation path. On a refused yielding render, exact stable Canvas/Document/Session/lifetime keys and strictly newer same-generation Document revision permit coalescing a fresh verification. No old result is admitted. Original frame body, staged admission, scientific verifier and unchanged-context errors remain authoritative. No Viewer identity/provider/path/application state or Script Bridge authority is introduced.",
+    "runtime_qualification": "Focused executable and independent successor qualification required; no full ORION/final P006/W01-W06 acceptance asserted."
+  }
+}

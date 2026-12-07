@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: native2d_cad_tools_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Advanced GUI coordination over the same CAD Host/context. All definitions,
 # attachment, topology, relationships and solving remain Native2D C operations.

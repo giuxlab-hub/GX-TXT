@@ -1,0 +1,43 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "SIGNAL_ANALYSIS_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.signal_analysis",
+      "operation": "handlers",
+      "provider_version": "1.0.1",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "The zero-argument original ::GX::SignalAnalysisViewer::handlers constructs the fixed action IDs initialize, load, analyze, publish, cancel, fit, zoom_in, zoom_out, source_changed, method_changed as a dictionary whose values contain the literal command STRING ::GX::SignalAnalysisViewer::action. The already registered SIGNAL_ANALYSIS_VIEWER_API_v1@1/viewer.signal_analysis/handlers calls this exact owner and returns its complete normalized metadata dictionary. This method does not invoke action, create or look up a widget/window, bind an event or require a live GUI receiver. Returning a command string grants no callback, Tcl dispatch or scientific execution authority.",
+      "owner_symbol": "::GX::SignalAnalysisViewer::handlers",
+      "owner_signature": "",
+      "source": {
+        "path": "plugins/modules/viewer.signal_analysis/api/service.tcl",
+        "line": 12,
+        "end_line": 12,
+        "sha256": "976e47bf8dd040a9f4558441280f7dfb043531698056e7b104f35bf4d59c79ed",
+        "body_sha256": "011039d928f63d610e35d6ec1287ae1bf56ae4777504a7daa79c64c8796ef3d3"
+      },
+      "source_references": [],
+      "guarded_public_alternative": {
+        "api_id": "SIGNAL_ANALYSIS_VIEWER_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.signal_analysis",
+        "operation": "handlers",
+        "arguments": [],
+        "result_contract": "Complete fixed action-ID dictionary with nested command string metadata; no callable/callback authority",
+        "binding_source": {
+          "path": "plugins/modules/viewer.signal_analysis/api/script_bridge_binding.py",
+          "line": 26,
+          "end_line": 51,
+          "sha256": "5391b090a70f449f6968acbe4956b4ca77e0032956ea01e91fc9d705acbb08e3",
+          "symbol": "invoke"
+        }
+      },
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required",
+      "source_contract_qualification": "Source-proven existing zero-argument inert metadata route. Existing module activation, registration, arity checks, complete result conversion and all action/scientific dispatch bodies remain unchanged. This correction adds no endpoint, invocation authority, capability or runtime proof."
+    }
+  ]
+}

@@ -1,0 +1,2633 @@
+{
+  "included_library_payloads": {
+    "signal.reference01.packages@1.0.0": "fbc1ac536ac928967c89826594c039ae437c2259f22e315fe1991a6df5268da6",
+    "signal.reference02.packages@1.0.0": "2242415b5613a97d7677942e0344eeabd3aee8028f79897762b22373f82b6cd7",
+    "signal.reference03.packages@1.0.0": "8cbe94e39032157f90d27872df2f615529be855948a79be912256a36b476d78e",
+    "signal.reference04.packages@1.0.0": "b9c242f87b07f33d3dac6cc5cdd4680586152f6b0100cf6cf8a3eb6d83316ee4",
+    "signal.reference05.packages@1.0.0": "0a4dc339c51734f2bf0013ab975d806c3fa07cff9a2e11f233a2be09b048a3bd"
+  },
+  "license": "GPL-3.0-only",
+  "package_variants": {
+    "Axial resistor 6.3 × 2.5 mm": {
+      "aliases": [],
+      "family": "Axial resistor",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 2.5,
+        "body_length": 6.3,
+        "body_width": 2.5,
+        "lead_length": 3,
+        "lead_span": 10.16,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/28729/mrs16mrs25.pdf"
+    },
+    "Ceramic 0805 1.25 mm": {
+      "aliases": [
+        "C0805"
+      ],
+      "family": "SMD ceramic capacitor",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 1.25,
+        "body_length": 2,
+        "body_width": 1.25,
+        "lead_length": 0.35,
+        "lead_thickness": 0.1,
+        "lead_width": 1.25
+      },
+      "pin_count": 2,
+      "source_url": "https://pim.murata.com/en-us/pim/details?partNum=GRM21BR71H104KA01L"
+    },
+    "Ceramic 1206 1.60 mm": {
+      "aliases": [
+        "C1206"
+      ],
+      "family": "SMD ceramic capacitor",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 3.2,
+        "body_width": 1.6,
+        "lead_length": 0.45,
+        "lead_thickness": 0.1,
+        "lead_width": 1.6
+      },
+      "pin_count": 2,
+      "source_url": "https://pim.murata.com/asset/pim4/ceramicCapacitorSMD/GRM31CR71E106KA12-01CA-EN_PDF_CERAMICCAPACITORSMD"
+    },
+    "Chip 0201": {
+      "aliases": [
+        "0201",
+        "R0201",
+        "R_0201"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.23,
+        "body_length": 0.6,
+        "body_width": 0.3,
+        "lead_length": 0.15,
+        "lead_thickness": 0.0575,
+        "lead_width": 0.3
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 0402": {
+      "aliases": [
+        "0402",
+        "R0402",
+        "R_0402"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.35,
+        "body_length": 1,
+        "body_width": 0.5,
+        "lead_length": 0.2,
+        "lead_thickness": 0.07,
+        "lead_width": 0.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 0603": {
+      "aliases": [
+        "0603",
+        "R0603",
+        "R_0603"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.45,
+        "body_length": 1.6,
+        "body_width": 0.85,
+        "lead_length": 0.3,
+        "lead_thickness": 0.07,
+        "lead_width": 0.85
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 0805": {
+      "aliases": [
+        "0805",
+        "R0805",
+        "R_0805"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.5,
+        "body_length": 2,
+        "body_width": 1.25,
+        "lead_length": 0.3,
+        "lead_thickness": 0.07,
+        "lead_width": 1.25
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 1206": {
+      "aliases": [
+        "1206",
+        "R1206",
+        "R_1206"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.55,
+        "body_length": 3.2,
+        "body_width": 1.6,
+        "lead_length": 0.4,
+        "lead_thickness": 0.07,
+        "lead_width": 1.6
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 1210": {
+      "aliases": [
+        "1210",
+        "R1210",
+        "R_1210"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.55,
+        "body_length": 3.2,
+        "body_width": 2.5,
+        "lead_length": 0.4,
+        "lead_thickness": 0.07,
+        "lead_width": 2.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "Chip 2512": {
+      "aliases": [
+        "2512",
+        "R2512",
+        "R_2512"
+      ],
+      "family": "Passive SMD chip",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.55,
+        "body_length": 6.3,
+        "body_width": 3.15,
+        "lead_length": 0.6,
+        "lead_thickness": 0.07,
+        "lead_width": 3.15
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/20035/dcrcwe3.pdf"
+    },
+    "D2PAK TO-263": {
+      "aliases": [
+        "TO-263"
+      ],
+      "family": "Power SMD",
+      "layout": "single_smd",
+      "parameters_mm": {
+        "body_height": 4.5,
+        "body_length": 10,
+        "body_width": 9,
+        "lead_length": 2,
+        "lead_span": 15,
+        "lead_thickness": 0.45,
+        "lead_width": 0.8,
+        "pin_numbers": [
+          1,
+          3
+        ],
+        "pitch": 5.08,
+        "tab_length": 8,
+        "tab_terminal": 2,
+        "tab_width": 2
+      },
+      "pin_count": 2,
+      "source_url": "https://www.st.com/resource/en/datasheet/stb55nf06.pdf"
+    },
+    "DFN-8 3 mm": {
+      "aliases": [],
+      "family": "DFN",
+      "layout": "dual_leadless",
+      "parameters_mm": {
+        "body_height": 0.8,
+        "body_length": 3,
+        "body_width": 3,
+        "exposed_length": 2.4,
+        "exposed_width": 1.7,
+        "lead_length": 0.35,
+        "lead_span": 3,
+        "lead_thickness": 0.2,
+        "lead_width": 0.25,
+        "pitch": 0.5
+      },
+      "pin_count": 8,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "DIP-14 7.62 mm": {
+      "aliases": [
+        "DIP-14_7.62mm"
+      ],
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.3,
+        "body_length": 19.3,
+        "body_width": 6.35,
+        "lead_length": 3.3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.25,
+        "lead_width": 0.46,
+        "pitch": 2.54,
+        "standoff": 0.51
+      },
+      "pin_count": 14,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "DIP-16 7.62 mm": {
+      "aliases": [
+        "DIP-16_7.62mm"
+      ],
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.3,
+        "body_length": 19.3,
+        "body_width": 6.35,
+        "lead_length": 3.3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.25,
+        "lead_width": 0.46,
+        "pitch": 2.54,
+        "standoff": 0.51
+      },
+      "pin_count": 16,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "DIP-8 7.62 mm": {
+      "aliases": [
+        "DIP-8_7.62mm"
+      ],
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.3,
+        "body_length": 9.6,
+        "body_width": 6.35,
+        "lead_length": 3.3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.25,
+        "lead_width": 0.46,
+        "pitch": 2.54,
+        "standoff": 0.51
+      },
+      "pin_count": 8,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "DO-201AD 12.70 mm mounted": {
+      "aliases": [
+        "D_DO-201AD_P12.70mm_Horizontal"
+      ],
+      "family": "Axial diode",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 5,
+        "body_length": 8.4,
+        "body_width": 5,
+        "lead_length": 3.2,
+        "lead_span": 12.7,
+        "lead_thickness": 1.27,
+        "lead_width": 1.27
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/88516/1n5400.pdf"
+    },
+    "DO-35 axial": {
+      "aliases": [
+        "DO-35"
+      ],
+      "family": "Axial diode",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 1.8,
+        "body_length": 3.8,
+        "body_width": 1.8,
+        "lead_length": 3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.45,
+        "lead_width": 0.45
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/81825/1n4148.pdf"
+    },
+    "DPAK TO-252": {
+      "aliases": [
+        "TO-252"
+      ],
+      "family": "Power SMD",
+      "layout": "single_smd",
+      "parameters_mm": {
+        "body_height": 2.3,
+        "body_length": 6.5,
+        "body_width": 6,
+        "lead_length": 1.4,
+        "lead_span": 10,
+        "lead_thickness": 0.45,
+        "lead_width": 0.75,
+        "pin_numbers": [
+          1,
+          3
+        ],
+        "pitch": 4.57,
+        "tab_length": 5.8,
+        "tab_terminal": 2,
+        "tab_width": 1.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.st.com/resource/en/datasheet/stn3nf06l.pdf"
+    },
+    "Dayton RS150-8 Reference Monitor": {
+      "aliases": [
+        "Dayton RS150-8",
+        "RS150-8 monitor"
+      ],
+      "family": "Loudspeakers",
+      "layout": "audio_monitor",
+      "note": "The driver uses the published 150 mm flange, 121.5 mm cutout, 73.5 mm depth and 138 mm bolt circle. Cabinet, baffle, finishes and terminal hardware are GX-TXT nominal geometry.",
+      "parameters_mm": {
+        "baffle_cutout": 121.5,
+        "body_height": 198,
+        "body_length": 210,
+        "body_width": 194,
+        "bolt_circle": 138,
+        "bolt_diameter": 4.5,
+        "cabinet_bevel": 7,
+        "cabinet_wall": 14,
+        "driver_depth": 73.5,
+        "driver_diameter": 150,
+        "driver_height": 86,
+        "flange_thickness": 4
+      },
+      "pin_count": 2,
+      "source_url": "https://www.daytonaudio.com/images/resources/295-354--dayton-audio-rs150-8-6-inch-reference-paper-woofer-specifications.pdf"
+    },
+    "EI66-23 Myrra 44380": {
+      "aliases": [
+        "Myrra 44380",
+        "44380",
+        "Myrra EI66x23",
+        "EI66-23 44380"
+      ],
+      "family": "Laminated EI transformers",
+      "layout": "laminated_ei",
+      "note": "70.5 × 59.5 × 49 mm maximum outline, 55 mm mounting pitch and 35 mm terminal row spacing per Myrra. Shilchar EI66 dimensions define the core. Internal split, laminate pitch and sectioned enclosure are representative. Material grade, actual winding turns and construction are unspecified.",
+      "parameters_mm": {
+        "base_height": 2,
+        "bobbin_wall": 1,
+        "body_height": 48.75,
+        "body_length": 59,
+        "body_width": 70,
+        "center_limb": 22,
+        "clearance": 0.5,
+        "coil_separation": 2,
+        "cover_wall": 1.25,
+        "lamination_pitch": 0.35,
+        "lead_length": 4,
+        "lead_width": 0.8,
+        "mating_gap": 0,
+        "mount_diameter": 2.5,
+        "mount_spacing": 55,
+        "outer_limb": 11,
+        "pitch": 5,
+        "primary_build": 6,
+        "primary_length": 13,
+        "secondary_build": 6,
+        "secondary_length": 13,
+        "secondary_partition": 0.6,
+        "stack": 23,
+        "terminal_row_spacing": 35,
+        "window_length": 33,
+        "window_width": 11,
+        "yoke": 11
+      },
+      "pin_count": 6,
+      "source_url": "https://myrra.com/wp-content/uploads/2017/06/44373-44384-EI66-x-23-230-V-30-VA-Datasheet.pdf"
+    },
+    "JST XH 2-pin vertical": {
+      "aliases": [
+        "JST_XH_1X02_P2.50MM_THT_TOP"
+      ],
+      "family": "Connector",
+      "layout": "header",
+      "parameters_mm": {
+        "body_height": 7,
+        "body_length": 7.4,
+        "body_width": 5.75,
+        "lead_length": 3.4,
+        "lead_thickness": 0.64,
+        "lead_width": 0.64,
+        "pitch": 2.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.jst-mfg.com/product/pdf/eng/eXH.pdf#page=5"
+    },
+    "LED SMD 0603": {
+      "aliases": [
+        "LED_0603"
+      ],
+      "family": "LED",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 0.65,
+        "body_length": 1.6,
+        "body_width": 0.8,
+        "lead_length": 0.3,
+        "lead_thickness": 0.1,
+        "lead_width": 0.8
+      },
+      "pin_count": 2,
+      "source_url": "https://www.kingbrightusa.com/images/catalog/SPEC/APG1608CGCK.pdf"
+    },
+    "LED T-1 3 mm": {
+      "aliases": [
+        "LED_D3.0mm"
+      ],
+      "family": "LED",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 5.2,
+        "body_length": 3,
+        "body_width": 3,
+        "lead_length": 3,
+        "lead_thickness": 0.5,
+        "lead_width": 0.5,
+        "pitch": 2.54,
+        "standoff": 0.7
+      },
+      "pin_count": 2,
+      "source_url": "https://www.kingbrightusa.com/images/catalog/SPEC/WP710A10ID.pdf"
+    },
+    "LED T-1¾ 5 mm": {
+      "aliases": [
+        "LED_THT_D5.0MM_P2.54MM"
+      ],
+      "family": "LED",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 8.6,
+        "body_length": 5,
+        "body_width": 5,
+        "lead_length": 3,
+        "lead_thickness": 0.5,
+        "lead_width": 0.5,
+        "pitch": 2.54
+      },
+      "pin_count": 2,
+      "source_url": "https://www.kingbrightusa.com/webimages/HELI2.pdf#page=3"
+    },
+    "LQFP-48 7 mm": {
+      "aliases": [],
+      "family": "LQFP",
+      "layout": "quad",
+      "parameters_mm": {
+        "body_height": 1.4,
+        "body_length": 7,
+        "body_width": 7,
+        "lead_length": 0.6,
+        "lead_span": 9,
+        "lead_thickness": 0.15,
+        "lead_width": 0.3,
+        "pitch": 0.5,
+        "standoff": 0.1
+      },
+      "pin_count": 48,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "MKDS 1.5 2-pin 5.08 mm": {
+      "aliases": [
+        "MKDS 1.5/2-5.08"
+      ],
+      "family": "Screw terminal block",
+      "layout": "header",
+      "parameters_mm": {
+        "body_height": 13.8,
+        "body_length": 10.16,
+        "body_width": 9.8,
+        "lead_length": 3.5,
+        "lead_thickness": 0.9,
+        "lead_width": 0.9,
+        "pitch": 5.08
+      },
+      "pin_count": 2,
+      "source_url": "https://www.phoenixcontact.com/us/products/1715721"
+    },
+    "Perfboard Axial capacitor 12 × 8 mm": {
+      "body_style": "inductor",
+      "family": "Axial capacitor 12 × 8 mm",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 8,
+        "body_length": 12,
+        "body_width": 8,
+        "lead_length": 3.0,
+        "lead_span": 14,
+        "lead_thickness": 0.6,
+        "lead_width": 0.6,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Axial inductor 7 × 3 mm": {
+      "body_style": "inductor",
+      "family": "Axial inductor 7 × 3 mm",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 3,
+        "body_length": 7,
+        "body_width": 3,
+        "lead_length": 3.0,
+        "lead_span": 8.4,
+        "lead_thickness": 0.58,
+        "lead_width": 0.58,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Axial resistor 6.3 × 2.5 mm": {
+      "body_style": "resistor",
+      "family": "Axial resistor 6.3 × 2.5 mm",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 2.5,
+        "body_length": 6.3,
+        "body_width": 2.5,
+        "lead_length": 3.0,
+        "lead_span": 7.4,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Axial resistor 9 × 3.2 mm": {
+      "body_style": "resistor",
+      "family": "Axial resistor 9 × 3.2 mm",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 3.2,
+        "body_length": 9,
+        "body_width": 3.2,
+        "lead_length": 3.0,
+        "lead_span": 10.4,
+        "lead_thickness": 0.68,
+        "lead_width": 0.68,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard BJT TO-220": {
+      "body_style": "power",
+      "family": "TO-220",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 15,
+        "body_length": 10,
+        "body_width": 4.5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 0.75,
+        "pitch": 2.54,
+        "standoff": 0.35,
+        "tab_bore": 3.2,
+        "tab_rise": 5.1
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/l78.pdf"
+    },
+    "Perfboard BJT TO-247": {
+      "body_style": "power",
+      "family": "TO-247",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 20.8,
+        "body_length": 15.7,
+        "body_width": 5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 5.08,
+        "standoff": 0.35,
+        "tab_bore": 3.6,
+        "tab_rise": 6.8
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/340l.pdf"
+    },
+    "Perfboard BJT TO-3 with case lead": {
+      "body_style": "to3",
+      "family": "TO-3",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 12.05,
+        "body_length": 38.9,
+        "body_width": 25.5,
+        "fixing_pitch": 30.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 0,
+        "standoff": 0.35,
+        "tab_bore": 4.0
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/2n3055.pdf",
+      "terminal_positions_mm": [
+        [
+          1,
+          -5.45,
+          0
+        ],
+        [
+          2,
+          5.45,
+          0
+        ],
+        [
+          3,
+          0,
+          10.16
+        ]
+      ]
+    },
+    "Perfboard BJT TO-92": {
+      "body_style": "to92",
+      "family": "TO-92",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 4.9,
+        "body_length": 4.8,
+        "body_width": 4.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.47,
+        "lead_width": 0.47,
+        "pitch": 1.27,
+        "standoff": 0.35
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/29-10.pdf"
+    },
+    "Perfboard DFN-10 → DIP-10": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 13.26,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 10,
+      "source_url": ""
+    },
+    "Perfboard DFN-6 → DIP-6": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 8.18,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 6,
+      "source_url": ""
+    },
+    "Perfboard DFN-8 → DIP-8": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 10.72,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 8,
+      "source_url": ""
+    },
+    "Perfboard DIP-18 · 7.62 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 22.92,
+        "body_width": 6.35,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 18,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard DIP-20 · 7.62 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 25.46,
+        "body_width": 6.35,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 20,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard DIP-24 · 15.24 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 30.540000000000003,
+        "body_width": 13.7,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 24,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard DIP-28 · 15.24 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 35.620000000000005,
+        "body_width": 13.7,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 28,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard DIP-40 · 15.24 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 50.86,
+        "body_width": 13.7,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 40,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard DIP-6 · 7.62 mm": {
+      "body_style": "dip",
+      "family": "DIP",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3.4,
+        "body_length": 7.68,
+        "body_width": 6.35,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.48,
+        "lead_width": 0.48,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 6,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp?packageName=DIP"
+    },
+    "Perfboard MOSFET TO-220": {
+      "body_style": "power",
+      "family": "TO-220",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 15,
+        "body_length": 10,
+        "body_width": 4.5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 0.75,
+        "pitch": 2.54,
+        "standoff": 0.35,
+        "tab_bore": 3.2,
+        "tab_rise": 5.1
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/l78.pdf"
+    },
+    "Perfboard MOSFET TO-247": {
+      "body_style": "power",
+      "family": "TO-247",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 20.8,
+        "body_length": 15.7,
+        "body_width": 5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 5.08,
+        "standoff": 0.35,
+        "tab_bore": 3.6,
+        "tab_rise": 6.8
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/340l.pdf"
+    },
+    "Perfboard MOSFET TO-3 with case lead": {
+      "body_style": "to3",
+      "family": "TO-3",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 12.05,
+        "body_length": 38.9,
+        "body_width": 25.5,
+        "fixing_pitch": 30.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 0,
+        "standoff": 0.35,
+        "tab_bore": 4.0
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/2n3055.pdf",
+      "terminal_positions_mm": [
+        [
+          1,
+          -5.45,
+          0
+        ],
+        [
+          2,
+          5.45,
+          0
+        ],
+        [
+          3,
+          0,
+          10.16
+        ]
+      ]
+    },
+    "Perfboard MOSFET TO-92": {
+      "body_style": "to92",
+      "family": "TO-92",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 4.9,
+        "body_length": 4.8,
+        "body_width": 4.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.47,
+        "lead_width": 0.47,
+        "pitch": 1.27,
+        "standoff": 0.35
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/29-10.pdf"
+    },
+    "Perfboard MSOP-10 → DIP-10": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 13.26,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 10,
+      "source_url": ""
+    },
+    "Perfboard MSOP-8 → DIP-8": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 10.72,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 8,
+      "source_url": ""
+    },
+    "Perfboard QFN-16 → DIP-16": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 20.880000000000003,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 4,
+        "smd_span": 3.1,
+        "standoff": 0.35
+      },
+      "pin_count": 16,
+      "source_url": ""
+    },
+    "Perfboard QFN-20 → DIP-20": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 25.96,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 4,
+        "smd_span": 3.6,
+        "standoff": 0.35
+      },
+      "pin_count": 20,
+      "source_url": ""
+    },
+    "Perfboard QFN-24 → DIP-24": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 31.040000000000003,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 4,
+        "smd_span": 4.1,
+        "standoff": 0.35
+      },
+      "pin_count": 24,
+      "source_url": ""
+    },
+    "Perfboard QFN-32 → DIP-32": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 41.2,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 4,
+        "smd_span": 5.1,
+        "standoff": 0.35
+      },
+      "pin_count": 32,
+      "source_url": ""
+    },
+    "Perfboard QFN-48 → DIP-48": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 61.52,
+        "body_width": 25.36,
+        "lead_length": 3.0,
+        "lead_span": 22.86,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.5,
+        "smd_sides": 4,
+        "smd_span": 7.1,
+        "standoff": 0.35
+      },
+      "pin_count": 48,
+      "source_url": ""
+    },
+    "Perfboard QFP-32 → DIP-32": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 41.2,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.8,
+        "smd_sides": 4,
+        "smd_span": 7.200000000000001,
+        "standoff": 0.35
+      },
+      "pin_count": 32,
+      "source_url": ""
+    },
+    "Perfboard QFP-44 → DIP-44": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 56.440000000000005,
+        "body_width": 25.36,
+        "lead_length": 3.0,
+        "lead_span": 22.86,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.8,
+        "smd_sides": 4,
+        "smd_span": 9.6,
+        "standoff": 0.35
+      },
+      "pin_count": 44,
+      "source_url": ""
+    },
+    "Perfboard QFP-48 → DIP-48": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 61.52,
+        "body_width": 25.36,
+        "lead_length": 3.0,
+        "lead_span": 22.86,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.8,
+        "smd_sides": 4,
+        "smd_span": 10.4,
+        "standoff": 0.35
+      },
+      "pin_count": 48,
+      "source_url": ""
+    },
+    "Perfboard QFP-64 → DIP-64": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 81.83999999999999,
+        "body_width": 25.36,
+        "lead_length": 3.0,
+        "lead_span": 22.86,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.8,
+        "smd_sides": 4,
+        "smd_span": 13.6,
+        "standoff": 0.35
+      },
+      "pin_count": 64,
+      "source_url": ""
+    },
+    "Perfboard Radial ceramic capacitor 5 mm": {
+      "body_style": "ceramic",
+      "family": "Radial ceramic capacitor 5 mm",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 5,
+        "body_length": 5,
+        "body_width": 2.5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial electrolytic 10 × 16 mm": {
+      "body_style": "electrolytic",
+      "family": "Radial electrolytic 10 × 16 mm",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 16,
+        "body_length": 10,
+        "body_width": 10,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 5,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial electrolytic 5 × 11 mm": {
+      "body_style": "electrolytic",
+      "family": "Radial electrolytic 5 × 11 mm",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 11,
+        "body_length": 5,
+        "body_width": 5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 2,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial electrolytic 8 × 12 mm": {
+      "body_style": "electrolytic",
+      "family": "Radial electrolytic 8 × 12 mm",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 12,
+        "body_length": 8,
+        "body_width": 8,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 3.5,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial film capacitor 10 mm": {
+      "body_style": "film",
+      "family": "Radial film capacitor 10 mm",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 8,
+        "body_length": 10,
+        "body_width": 4,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 7.5,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial power resistor 8 mm": {
+      "body_style": "radial_resistor",
+      "family": "Radial power resistor 8 mm",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 10,
+        "body_length": 8,
+        "body_width": 4,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 5.08,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial rectifier 5 mm": {
+      "body_style": "radial_diode",
+      "family": "Radial rectifier 5 mm",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 6,
+        "body_length": 5,
+        "body_width": 5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 2.54,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Radial wire-wound inductor 8 mm": {
+      "body_style": "choke",
+      "family": "Radial wire-wound inductor 8 mm",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 10,
+        "body_length": 8,
+        "body_width": 8,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 5,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard Rectifier DO-201AD": {
+      "body_style": "diode",
+      "family": "Rectifier DO-201AD",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 5.2,
+        "body_length": 8.35,
+        "body_width": 5.2,
+        "lead_length": 3.0,
+        "lead_span": 10,
+        "lead_thickness": 1.2,
+        "lead_width": 1.2,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/88516/1n5400.pdf"
+    },
+    "Perfboard Rectifier DO-41": {
+      "body_style": "diode",
+      "family": "Rectifier DO-41",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 2.45,
+        "body_length": 4.7,
+        "body_width": 2.45,
+        "lead_length": 3.0,
+        "lead_span": 5.9,
+        "lead_thickness": 0.76,
+        "lead_width": 0.76,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/docs/88503/1n4001.pdf"
+    },
+    "Perfboard Regulator TO-220": {
+      "body_style": "power",
+      "family": "TO-220",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 15,
+        "body_length": 10,
+        "body_width": 4.5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 0.75,
+        "pitch": 2.54,
+        "standoff": 0.35,
+        "tab_bore": 3.2,
+        "tab_rise": 5.1
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/l78.pdf"
+    },
+    "Perfboard Regulator TO-247": {
+      "body_style": "power",
+      "family": "TO-247",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 20.8,
+        "body_length": 15.7,
+        "body_width": 5,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 5.08,
+        "standoff": 0.35,
+        "tab_bore": 3.6,
+        "tab_rise": 6.8
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/340l.pdf"
+    },
+    "Perfboard Regulator TO-3 with case lead": {
+      "body_style": "to3",
+      "family": "TO-3",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 12.05,
+        "body_length": 38.9,
+        "body_width": 25.5,
+        "fixing_pitch": 30.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.62,
+        "lead_width": 1.05,
+        "pitch": 0,
+        "standoff": 0.35,
+        "tab_bore": 4.0
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/2n3055.pdf",
+      "terminal_positions_mm": [
+        [
+          1,
+          -5.45,
+          0
+        ],
+        [
+          2,
+          5.45,
+          0
+        ],
+        [
+          3,
+          0,
+          10.16
+        ]
+      ]
+    },
+    "Perfboard Regulator TO-92": {
+      "body_style": "to92",
+      "family": "TO-92",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 4.9,
+        "body_length": 4.8,
+        "body_width": 4.2,
+        "lead_length": 3.0,
+        "lead_span": 0,
+        "lead_thickness": 0.47,
+        "lead_width": 0.47,
+        "pitch": 1.27,
+        "standoff": 0.35
+      },
+      "pin_count": 3,
+      "source_url": "https://www.onsemi.com/download/package-drawing/pdf/29-10.pdf"
+    },
+    "Perfboard SOIC-14 → DIP-14": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 18.34,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 14,
+      "source_url": ""
+    },
+    "Perfboard SOIC-16 → DIP-16": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 20.880000000000003,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 16,
+      "source_url": ""
+    },
+    "Perfboard SOIC-20 → DIP-20": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 25.96,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 20,
+      "source_url": ""
+    },
+    "Perfboard SOIC-24 → DIP-24": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 31.040000000000003,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 24,
+      "source_url": ""
+    },
+    "Perfboard SOIC-28 → DIP-28": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 36.120000000000005,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 28,
+      "source_url": ""
+    },
+    "Perfboard SOIC-8 → DIP-8": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 10.72,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 1.27,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 8,
+      "source_url": ""
+    },
+    "Perfboard SSOP-16 → DIP-16": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 20.880000000000003,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 16,
+      "source_url": ""
+    },
+    "Perfboard SSOP-20 → DIP-20": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 25.96,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 20,
+      "source_url": ""
+    },
+    "Perfboard SSOP-24 → DIP-24": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 31.040000000000003,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 24,
+      "source_url": ""
+    },
+    "Perfboard SSOP-28 → DIP-28": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 36.120000000000005,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 28,
+      "source_url": ""
+    },
+    "Perfboard SSOP-8 → DIP-8": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 10.72,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 8,
+      "source_url": ""
+    },
+    "Perfboard Signal diode DO-35": {
+      "body_style": "diode",
+      "family": "Signal diode DO-35",
+      "layout": "axial",
+      "parameters_mm": {
+        "body_height": 1.8,
+        "body_length": 3.7,
+        "body_width": 1.8,
+        "lead_length": 3.0,
+        "lead_span": 4.8,
+        "lead_thickness": 0.5,
+        "lead_width": 0.5,
+        "pitch": 0,
+        "standoff": 0.35
+      },
+      "pin_count": 2,
+      "source_url": ""
+    },
+    "Perfboard TSSOP-14 → DIP-14": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 18.34,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 14,
+      "source_url": ""
+    },
+    "Perfboard TSSOP-16 → DIP-16": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 20.880000000000003,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 16,
+      "source_url": "https://proto-advantage.com/store/product_info.php?products_id=2200038"
+    },
+    "Perfboard TSSOP-20 → DIP-20": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 25.96,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 20,
+      "source_url": ""
+    },
+    "Perfboard TSSOP-24 → DIP-24": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 31.040000000000003,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 24,
+      "source_url": ""
+    },
+    "Perfboard TSSOP-28 → DIP-28": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 36.120000000000005,
+        "body_width": 17.740000000000002,
+        "lead_length": 3.0,
+        "lead_span": 15.24,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.8,
+        "standoff": 0.35
+      },
+      "pin_count": 28,
+      "source_url": ""
+    },
+    "Perfboard TSSOP-8 → DIP-8": {
+      "body_style": "adapter",
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 10.72,
+        "body_width": 10.120000000000001,
+        "lead_length": 3.0,
+        "lead_span": 7.62,
+        "lead_thickness": 0.62,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "smd_pitch": 0.65,
+        "smd_sides": 2,
+        "smd_span": 5.62,
+        "standoff": 0.35
+      },
+      "pin_count": 8,
+      "source_url": ""
+    },
+    "Pin header 1×4 2.54 mm": {
+      "aliases": [
+        "PinHeader_1x04_P2.54mm"
+      ],
+      "family": "Connector",
+      "layout": "header",
+      "parameters_mm": {
+        "body_height": 2.54,
+        "body_length": 10.16,
+        "body_width": 2.54,
+        "lead_length": 3,
+        "lead_thickness": 0.64,
+        "lead_width": 0.64,
+        "pitch": 2.54
+      },
+      "pin_count": 4,
+      "source_url": "https://www.samtec.com/products/tsw"
+    },
+    "QFN-24 4 mm": {
+      "aliases": [],
+      "family": "QFN",
+      "layout": "quad_leadless",
+      "parameters_mm": {
+        "body_height": 0.9,
+        "body_length": 4,
+        "body_width": 4,
+        "exposed_length": 2.6,
+        "exposed_width": 2.6,
+        "lead_length": 0.4,
+        "lead_span": 4,
+        "lead_thickness": 0.2,
+        "lead_width": 0.25,
+        "pitch": 0.5
+      },
+      "pin_count": 24,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "QFP-44 10 mm": {
+      "aliases": [],
+      "family": "QFP",
+      "layout": "quad",
+      "parameters_mm": {
+        "body_height": 2,
+        "body_length": 10,
+        "body_width": 10,
+        "lead_length": 0.6,
+        "lead_span": 13.2,
+        "lead_thickness": 0.15,
+        "lead_width": 0.3,
+        "pitch": 0.8,
+        "standoff": 0.1
+      },
+      "pin_count": 44,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "RK097 dual horizontal envelope": {
+      "aliases": [
+        "Potentiometer_Alps_RK097_Dual_Horizontal"
+      ],
+      "family": "Horizontal rotary potentiometer",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 9.5,
+        "body_length": 9.55,
+        "body_width": 9.5,
+        "bushing_length": 7,
+        "lead_length": 3,
+        "lead_thickness": 0.45,
+        "lead_width": 0.65,
+        "shaft_axis_height": 6.5,
+        "shaft_diameter": 6,
+        "shaft_length": 20
+      },
+      "pin_count": 6,
+      "source_url": "https://tech.alpsalpine.com/e/products/detail/RK09712200HA/",
+      "terminal_positions_mm": [
+        [
+          1,
+          0.225,
+          2.5
+        ],
+        [
+          2,
+          0.225,
+          0
+        ],
+        [
+          3,
+          0.225,
+          -2.5
+        ],
+        [
+          4,
+          2.725,
+          2.5
+        ],
+        [
+          5,
+          2.725,
+          0
+        ],
+        [
+          6,
+          2.725,
+          -2.5
+        ]
+      ]
+    },
+    "RM065 top trimmer 5 × 5 mm": {
+      "aliases": [
+        "RM065_THT_TOP_3P"
+      ],
+      "family": "Trimmer potentiometer",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 4.2,
+        "body_length": 6.4,
+        "body_width": 7.3,
+        "lead_length": 3.0,
+        "lead_thickness": 0.45,
+        "lead_width": 0.55
+      },
+      "pin_count": 3,
+      "source_url": "https://atta.szlcsc.com/upload/public/pdf/source/20221019/6263C46FBC7F1B66CBAADA74DC5EFAA2.pdf",
+      "terminal_positions_mm": [
+        [
+          1,
+          -2.5,
+          -2.5
+        ],
+        [
+          2,
+          0,
+          2.5
+        ],
+        [
+          3,
+          2.5,
+          -2.5
+        ]
+      ]
+    },
+    "Radial capacitor 6.3 × 11 mm": {
+      "aliases": [],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "parameters_mm": {
+        "body_height": 11,
+        "body_length": 6.3,
+        "body_width": 6.3,
+        "lead_length": 3,
+        "lead_thickness": 0.5,
+        "lead_width": 0.5,
+        "pitch": 2.5
+      },
+      "pin_count": 2,
+      "source_url": "https://industrial.panasonic.com/ww/products/pt/aluminum-cap-lead"
+    },
+    "SMA DO-214AC": {
+      "aliases": [
+        "DO-214AC",
+        "SMA",
+        "SMA_DO214AC_2P_SMD"
+      ],
+      "family": "SMD diode",
+      "layout": "opposed_smd",
+      "parameters_mm": {
+        "body_height": 2.15,
+        "body_length": 4.37,
+        "body_width": 2.62,
+        "lead_length": 0.85,
+        "lead_span": 5.04,
+        "lead_thickness": 0.25,
+        "lead_width": 1.5,
+        "standoff": 0.1
+      },
+      "pin_count": 2,
+      "source_url": "https://www.diodes.com/assets/Package-Files/DO-214AC.pdf"
+    },
+    "SOD-123": {
+      "aliases": [
+        "SOD123",
+        "SOD123_2P_SMD"
+      ],
+      "family": "SMD diode",
+      "layout": "opposed_smd",
+      "parameters_mm": {
+        "body_height": 1.15,
+        "body_length": 2.675,
+        "body_width": 1.6,
+        "lead_length": 0.55,
+        "lead_span": 3.65,
+        "lead_thickness": 0.16,
+        "lead_width": 0.55,
+        "standoff": 0.12
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nexperia.com/packages/SOD123"
+    },
+    "SOIC-14 narrow": {
+      "aliases": [
+        "SOIC-14_3.9mm"
+      ],
+      "family": "SOIC",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1.5,
+        "body_length": 8.65,
+        "body_width": 3.9,
+        "lead_length": 0.75,
+        "lead_span": 6,
+        "lead_thickness": 0.2,
+        "lead_width": 0.41,
+        "pitch": 1.27,
+        "standoff": 0.15
+      },
+      "pin_count": 14,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "SOIC-14 to DIP-14 adapter": {
+      "aliases": [],
+      "family": "IC adapter",
+      "layout": "dip",
+      "parameters_mm": {
+        "body_height": 3,
+        "body_length": 19.3,
+        "body_width": 10,
+        "lead_length": 3.3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.25,
+        "lead_width": 0.46,
+        "pitch": 2.54,
+        "standoff": 0.51
+      },
+      "pin_count": 14,
+      "provenance": "Nominal carrier envelope used in the three-deck Hydroponics Controller. Verify dimensions against the actual adapter.",
+      "source_url": ""
+    },
+    "SOIC-16 narrow": {
+      "aliases": [
+        "SOIC-16_3.9mm"
+      ],
+      "family": "SOIC",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1.5,
+        "body_length": 9.9,
+        "body_width": 3.9,
+        "lead_length": 0.75,
+        "lead_span": 6,
+        "lead_thickness": 0.2,
+        "lead_width": 0.41,
+        "pitch": 1.27,
+        "standoff": 0.15
+      },
+      "pin_count": 16,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "SOIC-8 narrow": {
+      "aliases": [
+        "SOIC-8_3.9mm",
+        "SOIC-8_150MIL_P1.27_HAND"
+      ],
+      "family": "SOIC",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1.5,
+        "body_length": 4.9,
+        "body_width": 3.9,
+        "lead_length": 0.75,
+        "lead_span": 6,
+        "lead_thickness": 0.2,
+        "lead_width": 0.41,
+        "pitch": 1.27,
+        "standoff": 0.15
+      },
+      "pin_count": 8,
+      "source_url": "https://www.umw-ic.com/static/pdf/631c9552937cfb75f4cbc72b4276961f.pdf#page=22"
+    },
+    "SOP-8 5.3 mm": {
+      "aliases": [],
+      "family": "SOP",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1.75,
+        "body_length": 5.2,
+        "body_width": 5.3,
+        "lead_length": 0.6,
+        "lead_span": 7.8,
+        "lead_thickness": 0.16,
+        "lead_width": 0.31,
+        "pitch": 1.27,
+        "standoff": 0.1
+      },
+      "pin_count": 8,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "SOT-223-4": {
+      "aliases": [
+        "SOT223",
+        "SOT-223"
+      ],
+      "family": "SOT",
+      "layout": "single_smd",
+      "parameters_mm": {
+        "body_height": 1.65,
+        "body_length": 6.5,
+        "body_width": 3.5,
+        "lead_length": 1.05,
+        "lead_span": 7,
+        "lead_thickness": 0.25,
+        "lead_width": 0.7,
+        "pitch": 2.3,
+        "standoff": 0.12,
+        "tab_length": 3,
+        "tab_terminal": 4,
+        "tab_width": 1.75
+      },
+      "pin_count": 4,
+      "source_url": "https://www.nexperia.com/packages/SOT223.html"
+    },
+    "SOT-23-3": {
+      "aliases": [
+        "SOT23",
+        "SOT-23",
+        "SOT23-3",
+        "TO-236AB",
+        "SOT23_3P_SMD"
+      ],
+      "family": "SOT",
+      "layout": "sot23",
+      "parameters_mm": {
+        "body_height": 1,
+        "body_length": 2.9,
+        "body_width": 1.3,
+        "lead_length": 0.5,
+        "lead_span": 2.4,
+        "lead_thickness": 0.15,
+        "lead_width": 0.4,
+        "pitch": 1.9,
+        "standoff": 0.12
+      },
+      "pin_count": 3,
+      "source_url": "https://assets.nexperia.com/documents/outline-drawing/SOT23.pdf"
+    },
+    "SOT-89-3": {
+      "aliases": [
+        "SOT89",
+        "SOT-89"
+      ],
+      "family": "SOT",
+      "layout": "single_smd",
+      "parameters_mm": {
+        "body_height": 1.5,
+        "body_length": 4.5,
+        "body_width": 2.5,
+        "lead_length": 0.8,
+        "lead_span": 4,
+        "lead_thickness": 0.35,
+        "lead_width": 0.45,
+        "pitch": 1.5,
+        "tab_length": 1.8,
+        "tab_width": 0.7
+      },
+      "pin_count": 3,
+      "source_url": "https://www.nexperia.com/packages/SOT89"
+    },
+    "SSOP-16 5.3 mm": {
+      "aliases": [],
+      "family": "SSOP",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1.7,
+        "body_length": 6.2,
+        "body_width": 5.3,
+        "lead_length": 0.6,
+        "lead_span": 7.8,
+        "lead_thickness": 0.16,
+        "lead_width": 0.31,
+        "pitch": 0.65,
+        "standoff": 0.1
+      },
+      "pin_count": 16,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "TO-126-3 straight": {
+      "aliases": [
+        "TO-126-3_Vertical"
+      ],
+      "family": "Power through-hole",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 10.8,
+        "body_length": 7.6,
+        "body_width": 2.7,
+        "lead_length": 3.0,
+        "lead_thickness": 0.5,
+        "lead_width": 0.76,
+        "pitch": 2.54,
+        "standoff": 1.0
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/bd139.pdf"
+    },
+    "TO-220 vertical insulated heatsink": {
+      "aliases": [],
+      "family": "Heatsink",
+      "layout": "transistor_heatsink",
+      "parameters_mm": {
+        "body_height": 27,
+        "body_length": 10.6,
+        "body_width": 8,
+        "contact_bottom": 7,
+        "contact_y": 2.8,
+        "fin_bottom": 18
+      },
+      "pin_count": 0,
+      "source": "GX-TXT nominal mechanical envelope. No thermal resistance assigned."
+    },
+    "TO-220-3 straight": {
+      "aliases": [],
+      "family": "Power through-hole",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 9,
+        "body_length": 10,
+        "body_width": 4.5,
+        "lead_length": 3.5,
+        "lead_thickness": 0.5,
+        "lead_width": 0.8,
+        "pitch": 2.54,
+        "standoff": 1,
+        "tab_length": 9.5,
+        "vertical_tab_height": 13.6,
+        "vertical_tab_thickness": 0.55
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/l7805.pdf"
+    },
+    "TO-92 inline": {
+      "aliases": [],
+      "family": "Power through-hole",
+      "layout": "single_th",
+      "parameters_mm": {
+        "body_height": 5,
+        "body_length": 5,
+        "body_width": 3.8,
+        "lead_length": 3,
+        "lead_thickness": 0.42,
+        "lead_width": 0.42,
+        "pitch": 1.27,
+        "standoff": 1.2
+      },
+      "pin_count": 3,
+      "source_url": "https://www.nexperia.com/packages/SOT54.html"
+    },
+    "TQFP-32 7 mm": {
+      "aliases": [],
+      "family": "TQFP",
+      "layout": "quad",
+      "parameters_mm": {
+        "body_height": 1,
+        "body_length": 7,
+        "body_width": 7,
+        "lead_length": 0.6,
+        "lead_span": 9,
+        "lead_thickness": 0.15,
+        "lead_width": 0.3,
+        "pitch": 0.8,
+        "standoff": 0.1
+      },
+      "pin_count": 32,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "TSSOP-16 4.4 mm": {
+      "aliases": [],
+      "family": "TSSOP",
+      "layout": "dual_smd",
+      "parameters_mm": {
+        "body_height": 1,
+        "body_length": 5,
+        "body_width": 4.4,
+        "lead_length": 0.6,
+        "lead_span": 6.4,
+        "lead_thickness": 0.16,
+        "lead_width": 0.31,
+        "pitch": 0.65,
+        "standoff": 0.1
+      },
+      "pin_count": 16,
+      "source_url": "https://www.ti.com/packaging/docs/searchtipackages.tsp"
+    },
+    "Tactile switch 6 × 6 mm, four through-hole terminals": {
+      "aliases": [
+        "TACT_SWITCH_6X6MM_4P_THT"
+      ],
+      "family": "Tactile switch",
+      "layout": "explicit_th",
+      "parameters_mm": {
+        "body_height": 4.3,
+        "body_length": 6,
+        "body_width": 6,
+        "lead_length": 3.0,
+        "lead_thickness": 0.35,
+        "lead_width": 0.6
+      },
+      "pin_count": 4,
+      "source_url": "https://components.omron.com/us-en/datasheet_pdf/A070-E1.pdf",
+      "terminal_positions_mm": [
+        [
+          1,
+          3.25,
+          -2.25
+        ],
+        [
+          2,
+          -3.25,
+          -2.25
+        ],
+        [
+          3,
+          3.25,
+          2.25
+        ],
+        [
+          4,
+          -3.25,
+          2.25
+        ]
+      ]
+    },
+    "Tantalum A 3216-18": {
+      "aliases": [
+        "CASE-A_3216",
+        "Tantalum A",
+        "TANT_CASE_A_3216_2P_SMD"
+      ],
+      "family": "SMD tantalum",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 1.6,
+        "body_length": 3.2,
+        "body_width": 1.6,
+        "lead_length": 0.8,
+        "lead_thickness": 0.12,
+        "lead_width": 1.2
+      },
+      "pin_count": 2,
+      "source_url": "https://datasheets.kyocera-avx.com/TAJ.pdf"
+    },
+    "Tantalum B 3528-21": {
+      "aliases": [
+        "CASE-B_3528",
+        "Tantalum B"
+      ],
+      "family": "SMD tantalum",
+      "layout": "chip",
+      "parameters_mm": {
+        "body_height": 1.9,
+        "body_length": 3.5,
+        "body_width": 2.8,
+        "lead_length": 0.8,
+        "lead_thickness": 0.12,
+        "lead_width": 2.2
+      },
+      "pin_count": 2,
+      "source_url": "https://datasheets.kyocera-avx.com/TAJ.pdf"
+    },
+    "signal.reference01.packages@1.0.0:header-1x2-2p54": {
+      "aliases": [
+        "PinHeader_1x02_P2.54mm_Vertical"
+      ],
+      "family": "Pin header",
+      "layout": "header",
+      "name": "Pin header 1×2 2.54 mm",
+      "parameters_mm": {
+        "body_height": 2.54,
+        "body_length": 5.08,
+        "body_width": 2.48,
+        "lead_length": 2.54,
+        "lead_thickness": 0.64,
+        "lead_width": 0.64,
+        "pitch": 2.54,
+        "post_height": 5.84,
+        "standoff": 0
+      },
+      "pin_count": 2,
+      "source_url": "https://www.samtec.com/products/tsw-102-07-t-s"
+    },
+    "signal.reference02.packages@1.0.0:murata-0402-1n": {
+      "aliases": [
+        "GRM1555C1H102JA01D"
+      ],
+      "family": "Ceramic SMD chip",
+      "layout": "chip",
+      "name": "Murata 0402 1.00 × 0.50 × 0.50 mm",
+      "parameters_mm": {
+        "body_height": 0.5,
+        "body_length": 1.0,
+        "body_width": 0.5,
+        "lead_length": 0.25,
+        "lead_thickness": 0.12,
+        "lead_width": 0.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.murata.com/en/products/productdetail?partno=GRM1555C1H102JA01%23"
+    },
+    "signal.reference03.packages@1.0.0:nichicon-lls-2250": {
+      "aliases": [
+        "LLS1H682MELZ"
+      ],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "name": "Nichicon snap-in 22 × 50 mm",
+      "parameters_mm": {
+        "body_height": 50,
+        "body_length": 22,
+        "body_width": 22,
+        "lead_length": 4,
+        "lead_thickness": 0.8,
+        "lead_width": 0.8,
+        "pitch": 10
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nichicon.com/en-us/part/lls1h682melz/13087/"
+    },
+    "signal.reference04.packages@1.0.0:ref04-dip18": {
+      "aliases": [
+        "DIP-18_W7.62mm"
+      ],
+      "family": "DIP",
+      "layout": "dip",
+      "name": "DIP-18 7.62 mm",
+      "parameters_mm": {
+        "body_height": 4.32,
+        "body_length": 23.9,
+        "body_width": 6.35,
+        "lead_length": 3.3,
+        "lead_span": 7.62,
+        "lead_thickness": 0.3,
+        "lead_width": 0.53,
+        "pitch": 2.54,
+        "standoff": 0.38
+      },
+      "pin_count": 18,
+      "source_url": "https://www.mouser.com/datasheet/2/405/snvs740c-317590.pdf"
+    },
+    "signal.reference04.packages@1.0.0:ref04-radial25": {
+      "aliases": [],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "name": "Snap-in 25 mm envelope",
+      "parameters_mm": {
+        "body_height": 40,
+        "body_length": 25,
+        "body_width": 25,
+        "lead_length": 4,
+        "lead_thickness": 0.8,
+        "lead_width": 0.8,
+        "pitch": 10
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nichicon.com/getmedia/6d9701ba-472a-4df5-a087-3a69a745e949/e-lls.pdf"
+    },
+    "signal.reference04.packages@1.0.0:ref04-to126": {
+      "family": "Power transistor",
+      "layout": "single_th",
+      "name": "TO-126 nominal",
+      "parameters_mm": {
+        "body_height": 10.8,
+        "body_length": 7.8,
+        "body_width": 2.7,
+        "lead_length": 11,
+        "lead_thickness": 0.5,
+        "lead_width": 0.7,
+        "pitch": 2.54,
+        "standoff": 0.9
+      },
+      "pin_count": 3,
+      "source_url": "https://www.st.com/resource/en/datasheet/bd139.pdf"
+    },
+    "signal.reference05.packages@1.0.0:radial-10": {
+      "aliases": [
+        "CP_Radial_D10.0mm_P5.00mm",
+        "Radial capacitor 10 mm REF05"
+      ],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "name": "Radial capacitor 10 × 16 mm",
+      "parameters_mm": {
+        "body_height": 16,
+        "body_length": 10,
+        "body_width": 10,
+        "lead_length": 3,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nichicon.com/en-us/product/ucb/"
+    },
+    "signal.reference05.packages@1.0.0:radial-5": {
+      "aliases": [
+        "CP_Radial_D5.0mm_P2.00mm",
+        "Radial capacitor 5 mm REF05"
+      ],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "name": "Radial capacitor 5 × 11 mm",
+      "parameters_mm": {
+        "body_height": 11,
+        "body_length": 5,
+        "body_width": 5,
+        "lead_length": 3,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 2
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nichicon.com/en-us/product/ucb/"
+    },
+    "signal.reference05.packages@1.0.0:radial-8": {
+      "aliases": [
+        "CP_Radial_D8.0mm_P3.50mm",
+        "Radial capacitor 8 mm REF05"
+      ],
+      "family": "Radial capacitor",
+      "layout": "radial",
+      "name": "Radial capacitor 8 × 12 mm",
+      "parameters_mm": {
+        "body_height": 12,
+        "body_length": 8,
+        "body_width": 8,
+        "lead_length": 3,
+        "lead_thickness": 0.55,
+        "lead_width": 0.55,
+        "pitch": 3.5
+      },
+      "pin_count": 2,
+      "source_url": "https://www.nichicon.com/en-us/product/ucb/"
+    },
+    "signal.reference05.packages@1.0.0:shunt": {
+      "aliases": [
+        "WSR2_Kelvin"
+      ],
+      "family": "Current shunt",
+      "layout": "chip",
+      "name": "WSR2 Kelvin 4527 envelope",
+      "parameters_mm": {
+        "body_height": 2.5,
+        "body_length": 11.56,
+        "body_width": 6.98,
+        "lead_length": 2,
+        "lead_thickness": 0.25,
+        "lead_width": 6.8
+      },
+      "pin_count": 2,
+      "source_url": "https://www.vishay.com/en/product/30101/"
+    },
+    "signal.reference05.packages@1.0.0:to220-five": {
+      "aliases": [
+        "TO-220-5_LM2596"
+      ],
+      "family": "TO-220",
+      "layout": "single_th",
+      "name": "TO-220-5 LM2596 upright",
+      "parameters_mm": {
+        "body_height": 9.0,
+        "body_length": 10.16,
+        "body_width": 4.57,
+        "lead_length": 4,
+        "lead_thickness": 0.48,
+        "lead_width": 0.7,
+        "pitch": 1.7,
+        "standoff": 1,
+        "tab_length": 9.7
+      },
+      "pin_count": 5,
+      "source_url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf"
+    }
+  },
+  "schema": "gxtxt.nominal_component_packages.v1",
+  "version": 1
+}

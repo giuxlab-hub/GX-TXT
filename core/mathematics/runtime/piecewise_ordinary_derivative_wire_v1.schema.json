@@ -1,0 +1,1163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:piecewise-ordinary-first-derivative-wire:v1",
+  "title": "Source-bound ordinary derivatives of piecewise polynomial branches",
+  "$defs": {
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    },
+    "digest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "string"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "count": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "integer_scalar"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        }
+      }
+    },
+    "number": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "value"
+      ],
+      "properties": {
+        "kind": {
+          "const": "numeric_scalar"
+        },
+        "value": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^-?[0-9]+(\\.[0-9]+)?([eE][+-]?[0-9]+)?$"
+        }
+      }
+    },
+    "boolean": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "logical"
+        },
+        "value": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ]
+    },
+    "integer": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "integer_scalar"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?[0-9]+$"
+        }
+      },
+      "required": [
+        "kind",
+        "value"
+      ]
+    },
+    "row": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "outside_definition"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "coordinate",
+                "status"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "outside_evaluation_or_query"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "no_two_sided_definition_neighborhood"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "discontinuous"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                },
+                "left_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "right_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal",
+                "left_branch_node_id",
+                "right_branch_node_id"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "unequal_one_sided_slopes"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                },
+                "left_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "right_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal",
+                "left_branch_node_id",
+                "right_branch_node_id"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "unavailable"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                },
+                "left_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "right_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "reason": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "enum": [
+                        "polynomial_in_definition_neighborhood",
+                        "exact_value_and_slope_match"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "numeric_model_node_id": {
+                  "$ref": "#/$defs/text"
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal",
+                "left_branch_node_id",
+                "right_branch_node_id",
+                "reason"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "evaluated"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                },
+                "left_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "right_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "enum": [
+                        "polynomial_in_definition_neighborhood",
+                        "exact_value_and_slope_match"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "numeric_model_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value": {
+                  "$ref": "#/$defs/number"
+                },
+                "rounded_reference_match": {
+                  "$ref": "#/$defs/boolean"
+                },
+                "absolute_error_bound": {
+                  "$ref": "#/$defs/number"
+                },
+                "error_bound_status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "bounded"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal",
+                "left_branch_node_id",
+                "right_branch_node_id",
+                "basis",
+                "numeric_model_node_id",
+                "value",
+                "rounded_reference_match",
+                "absolute_error_bound",
+                "error_bound_status"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "coordinate": {
+                  "$ref": "#/$defs/number"
+                },
+                "status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "evaluated"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "branch_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "predicate_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "branch_ordinal": {
+                  "$ref": "#/$defs/count"
+                },
+                "left_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "right_branch_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "basis": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "enum": [
+                        "polynomial_in_definition_neighborhood",
+                        "exact_value_and_slope_match"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "numeric_model_node_id": {
+                  "$ref": "#/$defs/text"
+                },
+                "value": {
+                  "$ref": "#/$defs/number"
+                },
+                "rounded_reference_match": {
+                  "$ref": "#/$defs/boolean"
+                },
+                "error_bound_status": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "outside_binary64_range"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                }
+              },
+              "required": [
+                "coordinate",
+                "status",
+                "branch_id",
+                "branch_node_id",
+                "predicate_node_id",
+                "value_node_id",
+                "branch_ordinal",
+                "left_branch_node_id",
+                "right_branch_node_id",
+                "basis",
+                "numeric_model_node_id",
+                "value",
+                "rounded_reference_match",
+                "error_bound_status"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "struct"
+    },
+    "fields": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "result": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "gxtxt.piecewise.ordinary-first-derivative-result.v1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "coordinate_unit": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "unit": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "numerator_unit": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "denominator_unit": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "dimension_key": {
+                  "$ref": "#/$defs/text"
+                },
+                "rows": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 1,
+                      "maxItems": 4096,
+                      "items": {
+                        "$ref": "#/$defs/row"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "items"
+                  ]
+                }
+              },
+              "required": [
+                "schema",
+                "coordinate_unit",
+                "unit",
+                "numerator_unit",
+                "denominator_unit",
+                "dimension_key",
+                "rows"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        },
+        "receipt": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "struct"
+            },
+            "fields": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "string"
+                    },
+                    "value": {
+                      "const": "gxtxt.piecewise.ordinary-first-derivative-receipt.v1"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "value"
+                  ]
+                },
+                "profile_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "unit_context_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "source_unit_context_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "argument_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "numeric_source_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "backend_closure_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "query_values_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "result_rows_sha256": {
+                  "$ref": "#/$defs/digest"
+                },
+                "query_count": {
+                  "$ref": "#/$defs/count"
+                },
+                "source_proof_work": {
+                  "$ref": "#/$defs/count"
+                },
+                "numeric_work_bound": {
+                  "$ref": "#/$defs/count"
+                },
+                "registered_execution_performed": {
+                  "$ref": "#/$defs/boolean"
+                },
+                "branch_executions": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "kind": {
+                      "const": "cell"
+                    },
+                    "items": {
+                      "type": "array",
+                      "minItems": 0,
+                      "maxItems": 4096,
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {
+                            "const": "struct"
+                          },
+                          "fields": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "properties": {
+                              "model_node_id": {
+                                "$ref": "#/$defs/text"
+                              },
+                              "coordinate_count": {
+                                "$ref": "#/$defs/count"
+                              },
+                              "degree": {
+                                "$ref": "#/$defs/count"
+                              },
+                              "coefficient_sha256": {
+                                "$ref": "#/$defs/digest"
+                              },
+                              "rounded_coefficient_indices": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "cell"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "minItems": 0,
+                                    "maxItems": 64,
+                                    "items": {
+                                      "$ref": "#/$defs/count"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "items"
+                                ]
+                              },
+                              "zeroed_coefficient_indices": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "cell"
+                                  },
+                                  "items": {
+                                    "type": "array",
+                                    "minItems": 0,
+                                    "maxItems": 64,
+                                    "items": {
+                                      "$ref": "#/$defs/count"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "items"
+                                ]
+                              },
+                              "output_scale_exponent": {
+                                "$ref": "#/$defs/integer"
+                              },
+                              "runtime": {
+                                "type": "object",
+                                "additionalProperties": false,
+                                "properties": {
+                                  "kind": {
+                                    "const": "struct"
+                                  },
+                                  "fields": {
+                                    "type": "object",
+                                    "additionalProperties": false,
+                                    "properties": {
+                                      "schema": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "properties": {
+                                          "kind": {
+                                            "const": "string"
+                                          },
+                                          "value": {
+                                            "const": "gxtxt.numeric.retained-runtime-receipt.v1"
+                                          }
+                                        },
+                                        "required": [
+                                          "kind",
+                                          "value"
+                                        ]
+                                      },
+                                      "backend_sha256": {
+                                        "$ref": "#/$defs/digest"
+                                      },
+                                      "before_sha256": {
+                                        "$ref": "#/$defs/digest"
+                                      },
+                                      "after_sha256": {
+                                        "$ref": "#/$defs/digest"
+                                      },
+                                      "child_pid": {
+                                        "$ref": "#/$defs/count"
+                                      },
+                                      "executed_source_count": {
+                                        "$ref": "#/$defs/count"
+                                      },
+                                      "loaded_library_count": {
+                                        "$ref": "#/$defs/count"
+                                      }
+                                    },
+                                    "required": [
+                                      "schema",
+                                      "backend_sha256",
+                                      "before_sha256",
+                                      "after_sha256",
+                                      "child_pid",
+                                      "executed_source_count",
+                                      "loaded_library_count"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "kind",
+                                  "fields"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "model_node_id",
+                              "coordinate_count",
+                              "degree",
+                              "coefficient_sha256",
+                              "rounded_coefficient_indices",
+                              "zeroed_coefficient_indices",
+                              "output_scale_exponent",
+                              "runtime"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "fields"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "items"
+                  ]
+                }
+              },
+              "required": [
+                "schema",
+                "profile_sha256",
+                "unit_context_sha256",
+                "source_unit_context_sha256",
+                "argument_sha256",
+                "numeric_source_sha256",
+                "backend_closure_sha256",
+                "query_values_sha256",
+                "result_rows_sha256",
+                "query_count",
+                "source_proof_work",
+                "numeric_work_bound",
+                "registered_execution_performed",
+                "branch_executions"
+              ]
+            }
+          },
+          "required": [
+            "kind",
+            "fields"
+          ]
+        }
+      },
+      "required": [
+        "result",
+        "receipt"
+      ]
+    }
+  },
+  "required": [
+    "kind",
+    "fields"
+  ]
+}

@@ -65,6 +65,11 @@ function analysis_octave_script_main(args, framework_root)
   script_directory = '';
 
   try
+    callable_entrypoint = gxtxt_ini_get(cfg, 'registered_callable.entrypoint', '');
+    callable_scopes = [];
+    if (!isempty(callable_entrypoint))
+      callable_scopes = bind_registered_callable_scopes(framework_root);
+    endif
     if (!any(strcmp(source_mode, {'registered_script', 'external_file'})))
       error('%s: unsupported script source mode: %s', module_id, source_mode);
     endif
@@ -232,8 +237,7 @@ function analysis_octave_script_main(args, framework_root)
     if (!isempty(gxtxt_ini_get(cfg, 'provided_api.request_json', '')))
       gxtxt_script_provided_execute(cfg, project);
     else
-      callable_entrypoint = gxtxt_ini_get(cfg, 'registered_callable.entrypoint', '');
-      callable_function = execute_user_script(snapshot_path, callable_entrypoint);
+      callable_function = execute_user_script(snapshot_path, callable_entrypoint, project, project_root, callable_scopes);
       if (!isempty(callable_entrypoint)), gxtxt_registered_callable_v1(callable_function, cfg); endif
     endif
 
@@ -325,20 +329,78 @@ function analysis_octave_script_main(args, framework_root)
   end_try_catch
 endfunction
 
-function callable_function = execute_user_script(snapshot_path, gxtxt_callable_entry)
-% Execute in a dedicated function workspace so ordinary script variables cannot
-% overwrite the module runner state. The bridge lifecycle remains runner-owned.
+function scopes = bind_registered_callable_scopes(framework_root)
+% Bind the original CORE files before any admitted Project paths or configured
+% working directory can shadow their global names. Restore the runner's cwd.
+  directory = canonicalize_file_name(fullfile(framework_root, 'core', 'octave'));
+  previous = pwd();
+  unwind_protect
+    cd(directory);
+    scopes = struct('primary', @gxtxt_registered_callable_scope, ...
+      'alternate', @gxtxt_registered_callable_scope_alternate);
+    names = {'gxtxt_registered_callable_scope', 'gxtxt_registered_callable_scope_alternate'};
+    handles = {scopes.primary, scopes.alternate};
+    for k = 1:numel(handles)
+      count = nargin(handles{k});
+      identity = functions(handles{k});
+      if (count != 1 || !strcmp(canonicalize_file_name(identity.file), fullfile(directory, [names{k} '.m'])))
+        error('GXTXT:ScriptCallback:ResolverOwner', 'Registered callable scope does not belong to CORE: %s', names{k});
+      endif
+    endfor
+  unwind_protect_cleanup
+    cd(previous);
+  end_unwind_protect
+endfunction
+
+function callable_function = execute_user_script(snapshot_path, gxtxt_callable_entry, project, project_root, scopes)
+% Ordinary scripts retain their original dedicated, non-static workspace.
   if (exist(snapshot_path, 'file') != 2)
     error('analysis.octave_script: script snapshot is missing: %s', snapshot_path);
   endif
   callable_function = [];
-  source(snapshot_path);
-  if (!isempty(gxtxt_callable_entry))
-    if (isempty(regexp(gxtxt_callable_entry, '^[A-Za-z][A-Za-z0-9_]{0,63}$', 'once')))
-      error('GXTXT:ScriptCallback:InvalidEntrypoint', 'Invalid registered callable identifier');
-    endif
-    callable_function = str2func(gxtxt_callable_entry);
+  if (isempty(gxtxt_callable_entry))
+    source(snapshot_path);
+    return;
   endif
+  callable_function = resolve_registered_callable(snapshot_path, gxtxt_callable_entry, project, project_root, scopes);
+endfunction
+
+function handle = resolve_registered_callable(snapshot_path, entrypoint, project, project_root, scopes)
+  if (isempty(regexp(entrypoint, '^[A-Za-z][A-Za-z0-9_]{0,63}$', 'once')))
+    error('GXTXT:ScriptCallback:InvalidEntrypoint', 'Invalid registered callable identifier');
+  endif
+  admitted_sources = {canonicalize_file_name(snapshot_path)};
+  if (!isempty(project))
+    for k = 1:numel(project.files)
+      admitted_sources{end + 1} = canonicalize_file_name(fullfile(project_root, project.files(k).path));
+    endfor
+  endif
+  % Keep the identity and captured bundle outside the source-writable workspace.
+  % The two tiny source scopes avoid Octave's static binding to a same-named
+  % local function or input variable. No registered source bytes are rewritten.
+  bundle = []; sealed = false;
+  state = struct('entrypoint', entrypoint, 'snapshot', snapshot_path, ...
+    'capture', @capture, 'inspector', @which, 'argument', 'gxtxt_arguments');
+  if (strcmp(entrypoint, state.argument)), state.argument = 'gxtxt_other_arguments'; endif
+  if (any(strcmp(entrypoint, {'state', 'gxtxt_registered_callable_scope'})))
+    scopes.alternate(state);
+  else
+    scopes.primary(state);
+  endif
+  resolved_source = canonicalize_file_name(bundle.where());
+  if (isempty(resolved_source) || !any(strcmp(resolved_source, admitted_sources)))
+    error('GXTXT:ScriptCallback:EntrypointSource', ...
+      'Registered callable %s does not resolve to its admitted Script or Project snapshot', entrypoint);
+  endif
+  % SCRIPT_CALLBACK_API_v1 already owns a single result and ordered arguments.
+  % The cell adapter preserves that ABI and never invokes a callback to discover it.
+  handle = @(varargin) bundle.run(varargin);
+  function capture(value)
+    if (sealed)
+      error('GXTXT:ScriptCallback:ResolverSealed', 'Registered callable resolver is already sealed');
+    endif
+    bundle = value; sealed = true;
+  endfunction
 endfunction
 
 function validate_bridge_info(info, module_id)

@@ -94,7 +94,9 @@ function out=generate_action(action,time,b,c,opts)
       y=amplitude*sin(2*pi*(b*tau+(c-b)*tau.^2/(2*duration))+phase);
     case {'square','pulse'}
       check(b,'frequency');duty=option(opts,'duty',0.5);if(duty<=0||duty>=1),error('GXTXT:Signal:InvalidDuty','duty must be between zero and one');endif
-      y=amplitude*double(mod(b*(t-t(1))+phase/(2*pi),1)<duty);
+      % Periodic reference phase is defined at t=0, as for sine.
+      % Use the high half-open interval [0,duty); chirp retains its own origin.
+      y=amplitude*double(mod(b*t+phase/(2*pi),1)<duty);
       if(strcmp(action,'square')),y=2*y-amplitude;endif
     case 'impulse'
       at=option(opts,'index',1);if(at<1||at>numel(t)||at!=fix(at)),error('GXTXT:Signal:InvalidIndex','impulse index outside signal');endif

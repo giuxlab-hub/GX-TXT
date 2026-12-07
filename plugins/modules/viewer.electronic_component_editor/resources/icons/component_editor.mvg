@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-only
+push graphic-context
+viewbox 0 0 64 64
+fill '#8eb8d4'
+stroke '#214966'
+stroke-width 2.5
+roundrectangle 4,18 18,24 2,2
+roundrectangle 4,29 18,35 2,2
+roundrectangle 4,40 18,46 2,2
+roundrectangle 42,18 56,24 2,2
+roundrectangle 42,29 56,35 2,2
+roundrectangle 42,40 56,46 2,2
+fill '#216b99'
+stroke '#183950'
+stroke-width 3
+roundrectangle 14,11 46,53 5,5
+fill none
+stroke '#83d7ea'
+stroke-linecap round
+stroke-linejoin round
+stroke-width 2.5
+path 'M 22,40 L 29,40 L 29,31 L 38,31 M 30,22 L 38,22'
+fill '#e9fcff'
+stroke none
+circle 22,22 22,19
+fill '#ffc765'
+stroke '#183950'
+stroke-linejoin round
+stroke-width 3
+path 'M 33,57 L 36,47 L 51,32 Q 53,30 55,32 L 60,37 Q 62,39 60,41 L 45,56 Z'
+fill none
+stroke-width 2.5
+path 'M 48,35 L 57,44 M 36,47 L 45,56'
+pop graphic-context

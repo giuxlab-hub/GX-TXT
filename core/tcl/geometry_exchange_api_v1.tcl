@@ -1,3 +1,4 @@
+# Script Bridge operation policy: geometry_exchange_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Exact copy exchange using the established geometry.sketch language. Owners
 # supply read-only model snapshots; CORE stages a new scene before any commit.
@@ -13,6 +14,13 @@ proc ::GX::_geometryExchangeDocumentRead {document} {
     set session [_interactiveDocumentRequireSession]
     set registry [_interactiveDocumentRegistryRead $session]
     if {![dict exists $registry $document]} {error {Exchange document is unavailable}}
+    if {[datasetPublicationV2DictDefault [dict get $registry $document] native_workspace 0]} {
+        # Native Workspaces have no legacy storage_name. Their canonical
+        # owner reads/validates the typed state; bound its decoded payload.
+        set owner [interactiveDocumentRead $document]
+        if {[string bytelength [dict get $owner payload]]>33554432} {error {Bounded exchange requires document metadata below 32 MiB}}
+        return $owner
+    }
     set path [_interactiveDocumentPayloadPath $session [dict get $registry $document]]
     if {[file size $path]>33554432} {error {Bounded exchange requires document metadata below 32 MiB}}
     return [interactiveDocumentRead $document]
@@ -162,7 +170,9 @@ proc ::GX::geometryExchangeInspect {descriptor} {
     # dependencies) at inspection/import, beyond document revision alone.
     set capture [_geometryExchangeSourceSnapshot $source]
     dict for {id r} [dict get $descriptor sketch objects] {
-        if {![dict exists $capture sketch objects $id] || ![_geometryExchangeDefinitionEqual [dict get $r definition] [dict get $capture sketch objects $id definition]]} {error {Source scientific definition changed}}
+        if {![dict exists $capture sketch objects $id] ||
+            ![_geometryExchangeDefinitionEqual [dict get $r definition] [dict get $capture sketch objects $id definition]] ||
+            [dict get $r units] ne [dict get $capture sketch objects $id units]} {error {Source scientific definition or coordinate units changed}}
     }
     if {[dict get $capture sketch parameters] ne [dict get $descriptor sketch parameters]} {error {Source parameter dependencies changed}}
     dict for {g ids} [dict get $descriptor groups] {foreach id $ids {if {![dict exists $descriptor sketch objects $id]} {error {Unresolved exchange group}}}}

@@ -24,7 +24,8 @@ def run(host, callback, payload):
     if not isinstance(callback, CallbackRef) or not isinstance(payload, str):
         raise BridgeError('GXTXT:Fitter:RegisteredModel', 'A registered Job requires its live callback and inert recipe envelope')
     identity = host.modules['SCRIPT_EXECUTION_API_v1'].invoke(host, 'current_callable', [])
-    prepared = host.as_dict(host.call('::GX::DatasetCurveFit::_registeredPrepare', payload, identity))
+    tracked = host.call('::GX::_scriptJobCurrentTrackedCallable', identity['run_id'])
+    prepared = host.as_dict(host.call('::GX::DatasetCurveFit::_registeredPrepare', payload, identity, tracked))
     key = str(prepared['key'])
     fit = host.as_dict(prepared['fit'])
     options = host.as_dict(fit['options'])
@@ -43,6 +44,7 @@ def run(host, callback, payload):
         return ''
 
     host.tcl.createcommand(command, consume)
+    primary = None
     try:
         host.call('::GX::DatasetCurveFit::_registeredWithInput', key, command)
         if 'error' in captured:
@@ -52,10 +54,28 @@ def run(host, callback, payload):
         _bootstrap(host, document, report, model, bootstrap_input, options)
         _prediction(host, document, report, model, query, options)
         result = host.as_dict(host.call('::GX::DatasetCurveFit::_registeredFinish', key, report))
-        return {name: (False if name == 'accepted' else str(value)) for name, value in result.items()}
+        return {name: (False if name == 'accepted' else
+                       value.decode('ascii') if isinstance(value, bytes) else str(value))
+                for name, value in result.items()}
+    except BaseException as error:
+        primary = error
+        raise
     finally:
-        host.tcl.tk.deletecommand(command)
-        host.call('::GX::DatasetCurveFit::close', key)
+        cleanup_errors = []
+        for cleanup in (lambda: host.tcl.tk.deletecommand(command),
+                        lambda: host.call('::GX::DatasetCurveFit::close', key)):
+            try:
+                cleanup()
+            except BaseException as error:
+                cleanup_errors.append(error)
+        if cleanup_errors:
+            if primary is None:
+                raise cleanup_errors[0]
+            # Preserve callback/numerical failures even when release also fails.
+            import sys
+            for error in cleanup_errors:
+                print(f'Registered Fitter cleanup also failed: {error}',
+                      file=sys.stderr, flush=True)
 
 
 def _compute(host, callback, source, binding, fit, options, registered, definition, document):

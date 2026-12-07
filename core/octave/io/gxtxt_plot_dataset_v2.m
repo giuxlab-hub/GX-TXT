@@ -33,6 +33,14 @@ function result = gxtxt_plot_dataset_v2(session, plotspec, options)
   root = fileparts(fileparts(fileparts(here)));
   bridge = fullfile(root,'core','tcl','plot_dataset_v2_bridge.tcl');
   args = {bridge,char(session),action,kind,char(source_variant),char(graph_id),char(variant_id),num2str(do_render),request,char(provider_key)};
+  module_variant = opt(options,'module_variant',{});
+  if (!isempty(module_variant))
+    if (!iscellstr(module_variant) || numel(module_variant) != 3 || !strcmp(action,'ensure') || !do_render)
+      error('GXTXT:PlotDataset','module_variant requires a rendered ensure request and three owner IDs');
+    endif
+    graphics = gxtxt_plot_config();
+    args = [args, reshape(module_variant,1,3), {num2str(graphics.width_px),num2str(graphics.height_px)}];
+  endif
   [in_fid,out_fid,pid] = popen2('tclsh',args);
   fclose(in_fid);
   line = gxtxt_persistent_bridge_readline(out_fid,pid);
@@ -42,12 +50,13 @@ function result = gxtxt_plot_dataset_v2(session, plotspec, options)
     if (numel(parts) > 1), msg = decode(parts{2}); else msg = 'empty response from plot.dataset bridge'; endif
     error('GXTXT:PlotDataset','%s',msg);
   endif
-  if (!strcmp(parts{1},'RESULT') || numel(parts) != 7)
+  if (!strcmp(parts{1},'RESULT') || numel(parts) != (7 + !isempty(module_variant)))
     error('GXTXT:PlotDataset','invalid response from plot.dataset bridge: %s',line);
   endif
   result = struct('graph_id',decode(parts{2}),'variant_id',decode(parts{3}), ...
     'artifact',decode(parts{4}),'output_dir',decode(parts{5}), ...
     'render_cache',decode(parts{6}),'summary',decode(parts{7}));
+  if (!isempty(module_variant)), result.module_artifact = decode(parts{8}); endif
 endfunction
 
 function value = opt(s,name,default)

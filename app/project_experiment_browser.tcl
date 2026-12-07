@@ -136,6 +136,7 @@ proc ::GX::projectGuiShowSelected {} {projectGuiShowSelected_browser083;projectO
 proc ::GX::projectGuiOrganizationSummary {eid} {
     set parent .top.nb.projects.body.right.experiments.content
     if {![winfo exists $parent]} return
+    projectGuiChooseExperiment $eid
     destroyChildren $parent
     set ::GX::projectGuiInfo $eid
     ttk::label $parent.title -text [projectBrowserExperimentName $eid] -font TkHeadingFont -wraplength 600
@@ -149,14 +150,51 @@ proc ::GX::projectGuiOrganizationSummary {eid} {
     }
     pack $parent.title $parent.summary -anchor nw -padx 12 -pady 10
     pack $parent.actions -anchor nw -padx 12 -pady 8
+    ttk::frame $parent.sessionActions
+    projectGuiSessionActions $parent.sessionActions $eid
+    pack $parent.sessionActions -anchor nw -padx 12 -pady 4
     .top.nb.projects.body.right.actions.export configure -state normal
     projectBrowserResize [winfo width .top.nb.projects.body.right.experiments]
 }
+proc ::GX::projectGuiSessionActions {parent eid} {
+    foreach {action label} {update {Update Session from ZIP…} delete {Delete Session…}} {
+        ttk::button $parent.$action -text $label -command [list ::GX::projectGuiRowAction $eid $action]
+        pack $parent.$action -side left -padx 4
+    }
+}
+proc ::GX::projectGuiUpdateSession {eid} {
+    set path [projectExperimentResolve $eid]
+    set project [projectMembershipField $eid project_id]
+    set archive [workspaceOpenFile session_open_dir -title {Update Session from ZIP} -filetypes {{{Portable Session ZIP} {.zip}}}]
+    if {$archive eq {}} return
+    set question "Update ‘[projectBrowserExperimentName $eid]’ from [file tail $archive]?\n\nGX-TXT will verify the shared base and incoming scientific data before replacing the Session at $path. A recoverable copy of the current Session will be kept."
+    if {[tk_messageBox -parent . -type yesno -default no -icon question -title {Update Session from ZIP} -message $question] ne {yes}} return
+    if {[projectMembershipField $eid project_id] ne $project || [projectExperimentResolve $eid] ne $path} {
+        error {The selected Session or its Project changed. Select the Session again.}
+    }
+    if {[catch {projectExperimentUpdateFromZip $eid $archive} result options]} {
+        if {[lrange [dict get $options -errorcode] 0 2] ne {GX SESSION LINEAGE}} {return -options $options $result}
+        if {[tk_messageBox -parent . -type yesno -default no -icon question -title {Session update refused} -message "$result\n\nImport this ZIP as a separate Session?"] eq {yes}} {
+            projectGuiImportExperiment $project $archive
+        }
+        return
+    }
+    projectGuiRefresh
+    set message "Updated Session: $path\n\nPrevious Session retained at:\n[dict get $result recovery_path]"
+    if {[dict exists $result cleanup_message]} {
+        append message "\n\n" [dict get $result cleanup_message]
+        workflowNotice {Session updated — recovery pending} $message warning
+    } else {
+        workflowNotice {Session updated} $message info
+    }
+}
+
 proc ::GX::projectGuiRowAction {eid action} {
     projectGuiChooseExperiment $eid
     set code [catch {
         switch -- $action {
             open {openSessionPath [projectExperimentResolve $eid];.top.nb select .top.nb.sessionfiles}
+            update {projectGuiUpdateSession $eid;return}
             rename {projectGuiRenameDialog $eid;return}
             info {projectGuiInfoShow $eid;return}
             move {projectOrganizationGuiMoveExperiment $eid;return}
@@ -173,11 +211,88 @@ proc ::GX::projectGuiRowAction {eid action} {
                 setStatus "Session deleted; recovery copy: [dict get $deleted recovery_path]"
             }
         }
-    } err]
-    if {$code==1} {workflowNotice {Projects — operation failed} "Action: $action\n\n$err";return}
+    } err options]
+    if {$code==1} {
+        if {![projectGuiOfferLinkRepair $eid $action $options]} {
+            workflowNotice {Projects — operation failed} "Action: $action\n\n$err"
+        }
+        return
+    }
     if {$code==2} {return}
     projectGuiRefresh
     if {$action eq {delete} && [info exists deleted]} {workflowNotice {Session deleted — recovery retained} "The Session was removed from navigation. Its recovery copy is retained at:\n\n[dict get $deleted recovery_path]" info}
+}
+proc ::GX::projectGuiOfferLinkRepair {eid action options} {
+    if {[dict get $options -errorcode] ne [list GX PROJECT LINK_MISMATCH $eid]} {return 0}
+    if {[catch {_projectExperimentLinkRepairPlan $eid} plan]} {
+        workflowNotice {Project link needs attention} $plan warning
+        return 1
+    }
+    set manifestProject [dict get $plan manifest_project]
+    if {$manifestProject eq {}} {
+        set before {No Project recorded}
+    } else {
+        set before [projectField $manifestProject name $manifestProject]
+    }
+    set w .gxProjectLinkRepair
+    if {[winfo exists $w]} {destroy $w}
+    toplevel $w
+    wm title $w {Repair Session Project Link}
+    wm transient $w .
+    ttk::frame $w.body -padding 12
+    set name [projectBrowserExperimentName $eid]
+    ttk::label $w.body.title -text $name -font TkHeadingFont -anchor w -wraplength 580
+    ttk::label $w.body.source -text [dict get $plan session] -justify left -wraplength 580
+    ttk::label $w.body.summary -text "Projects tab: [dict get $plan project_name]\nSession Manifest: $before" \
+        -justify left -wraplength 580
+    set instructions {Restore the Project recorded in this profile. The Session keeps its folder, Experiment ID, and data.}
+    if {$action eq {delete}} {append instructions "\nAfter restoring the link, choose Delete Session again to review the deletion."}
+    ttk::label $w.body.instructions -text $instructions -justify left -wraplength 580
+    ttk::label $w.body.status -text {} -justify left -wraplength 580 -foreground #a02020
+    ttk::frame $w.body.actions
+    set label [expr {$action eq {open} ? {Restore and Open} : {Restore Project Link}}]
+    ttk::button $w.body.actions.restore -text $label -command [list ::GX::projectGuiCommitLinkRepair $w $action $plan]
+    ttk::button $w.body.actions.cancel -text Cancel -command [list destroy $w]
+    pack $w.body.actions.cancel $w.body.actions.restore -side right -padx {6 0}
+    pack $w.body.title $w.body.source $w.body.summary $w.body.instructions $w.body.status $w.body.actions \
+        -anchor w -fill x -pady 3
+    pack $w.body -fill both -expand 1
+    wm minsize $w 340 1
+    bind $w.body <Configure> [list ::GX::projectGuiWrapLinkRepair $w %w]
+    bind $w <Escape> [list destroy $w]
+    focus $w.body.actions.cancel
+    return 1
+}
+proc ::GX::projectGuiWrapLinkRepair {w width} {
+    if {$width < 340} return
+    set wrap [expr {min(580,$width-24)}]
+    set changed 0
+    foreach name {title source summary instructions status} {
+        set label $w.body.$name
+        if {[$label cget -wraplength] != $wrap} {
+            $label configure -wraplength $wrap
+            set changed 1
+        }
+    }
+    if {$changed} {after idle [list ::GX::projectGuiFitLinkRepair $w]}
+}
+proc ::GX::projectGuiFitLinkRepair {w} {
+    if {[winfo exists $w.body]} {wm minsize $w 340 [winfo reqheight $w.body]}
+}
+proc ::GX::projectGuiCommitLinkRepair {w action plan} {
+    if {[catch {_projectExperimentLinkRepair $plan} message]} {
+        $w.body.status configure -text $message
+        after idle [list ::GX::projectGuiFitLinkRepair $w]
+        return
+    }
+    destroy $w
+    set eid [dict get $plan experiment_id]
+    projectGuiRefresh
+    if {$action in {open info}} {
+        projectGuiRowAction $eid $action
+    } else {
+        setStatus {Project link restored. You can retry the Session action.}
+    }
 }
 proc ::GX::projectGuiMoveDialog {eid} {
     set source [projectMembershipField $eid project_id]
@@ -252,9 +367,13 @@ proc ::GX::projectGuiInfoShow {eid} {
     pack $parent.back -in $parent.header -side left -padx 5 -pady 7
     pack $parent.title -in $parent.header -side left -fill x -expand 1 -padx 8
     pack $parent.header -fill x
+    ttk::frame $parent.sessionActions
+    projectGuiSessionActions $parent.sessionActions $eid
+    pack $parent.sessionActions -anchor w -padx 8 -pady 4
     set canvas .top.nb.projects.body.right.experiments;$canvas configure -cursor watch;update idletasks
-    try {set failed [catch {set info [projectExperimentInspect $eid]} err]} finally {$canvas configure -cursor {}}
+    try {set failed [catch {set info [projectExperimentInspect $eid]} err options]} finally {$canvas configure -cursor {}}
     if {$failed} {
+        projectGuiOfferLinkRepair $eid info $options
         ttk::label $parent.errorTitle -text {Session inspection unavailable} -font TkHeadingFont
         pack $parent.errorTitle -anchor w -padx 12 -pady 10
         projectInfoText $parent "This Session could not be read. The open Session has not changed.\n\n$err"
@@ -401,10 +520,12 @@ proc ::GX::projectPortableDiagnosticsText {diagnostics} {
     append text "\nScientific files were preserved. Install or resolve these dependencies before running the affected work."
     return $text
 }
-proc ::GX::projectGuiImportExperiment {} {
-    set id [projectGuiSelectedId]
-    if {$id eq {}} return
-    set archive [workspaceOpenFile session_open_dir -title {Import Experiment — Portable Session} -filetypes {{{Portable Session ZIP} {.zip}}}]
+proc ::GX::projectGuiImportExperiment {{id {}} {archive {}}} {
+    if {$id eq {}} {set id [projectGuiSelectedId]}
+    if {$id eq {} || ![projectExists $id]} return
+    if {$archive eq {}} {
+        set archive [workspaceOpenFile session_open_dir -title {Import Experiment — Portable Session} -filetypes {{{Portable Session ZIP} {.zip}}}]
+    }
     if {$archive eq {}} return
     if {[catch {set info [sessionPortableValidate $archive]} err]} {workflowNotice {Import Experiment — invalid package} "Package: $archive\n\n$err\n\nChoose a validated Portable Session ZIP. No Session was imported.";return}
     set ::GX::ui(projectImportName) [dict get $info session_name]
@@ -429,7 +550,12 @@ proc ::GX::projectGuiExportExperiment {} {
     if {$eid eq {} || [projectMembershipField $eid project_id] ne [projectGuiSelectedId]} {workflowNotice {Export Experiment} {Select an Experiment row first. Export produces one lossless Portable Session package for that selected Session.} info;return}
     set archive [workspaceSaveFile export_dir -title {Export Experiment — Portable Session} -initialfile [sanitize [projectBrowserExperimentName $eid]].gxtxt-session.zip -defaultextension .zip]
     if {$archive eq {}} return
-    if {[catch {set result [projectExportExperiment $eid $archive]} err]} {workflowNotice {Export Experiment — failed} "Session: [projectBrowserExperimentName $eid]\n\n$err";return}
+    if {[catch {set result [projectExportExperiment $eid $archive]} err options]} {
+        if {![projectGuiOfferLinkRepair $eid export $options]} {
+            workflowNotice {Export Experiment — failed} "Session: [projectBrowserExperimentName $eid]\n\n$err"
+        }
+        return
+    }
     workflowNotice {Experiment exported} "Session: [projectBrowserExperimentName $eid]\nPortable Session exported losslessly.\n\n[dict get $result archive]\n\nDependency diagnostics:\n[projectPortableDiagnosticsText [sessionPortableDependencyDiagnostics [dict get $result package_info]]]" info
 }
 proc ::GX::projectGuiOpenExperiment {} {if {$::GX::projectGuiExperiment ne {}} {projectGuiRowAction $::GX::projectGuiExperiment open}}

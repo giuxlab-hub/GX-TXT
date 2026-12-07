@@ -236,14 +236,17 @@ shared typed numeric forms. Rotation is entered in degrees. Length fields show
 coordinate units; mixed X/Y or target units require explicit Unit Registry /
 Dataset Transform normalization. Physical scale changes geometry with
 dimensionless factors. Mirror copies retain their source point identities and
-leave originals available.
+leave originals available. Workspace Save retains the original numeric inputs,
+coordinate basis and Native transformation with the geometry and its History.
 
 Choose **Gizmo: translate/rotate/mirror** for Native canvas manipulators.
 Translation offers X/Y and free handles; rotation uses the Native arc; the visible
 pivot is draggable. Mirror-axis endpoints transfer directly into **Mirror copy…**.
 Controls freeze during a held Native geometry drag, queued object selection waits
 for commit/cancel, and Escape restores the exact starting state. One committed
-gesture creates one undo step. Pivot and mirror-axis changes are also undoable.
+gesture creates one undo step. Workspace Save retains the Native pivot,
+translation, world point, rotation angle in radians and any translation snap
+receipt. Pivot and mirror-axis changes are also undoable.
 Choose **none** to return to point editing. Dataset row locators follow the actual
 Native geometry during manipulations and retain selected row identity afterward.
 
@@ -270,7 +273,7 @@ Curve Workbench is a planar scientific X/Y workspace. Open it from **Viewers →
 
 The left list shows every curve's visibility, name, source Dataset, point count, and source or edited state. Click a row to make its curve active; the point table and blue curve follow that choice. **Show/Hide** and **Lock/Unlock** affect the active curve. The original stays available when a derived curve is created. **Workspace → Save** or Ctrl+s waits for accepted History to become durable and projects geometry, visibility, source bindings, provenance, reference, target, feedback and view into the native Session Workspace. Normal edits update the native History journal; a new draft remains unsaved until an explicit Save or protected-backup request.
 
-Click points to select them; Ctrl adds and Shift subtracts. Drag an already selected point to move the selected group. Drag empty canvas to select a rectangle. **Select X interval** selects points between entered bounds. The point table also selects exact points. **Apply X/Y** edits one selected point numerically. **Insert point** then click a segment; **Delete points**, **Point earlier/later**, **Reverse**, **Keep range**, **Remove range**, **Trim before/after**, **Split**, **Duplicate**, **Undo**, and **Redo** operate on the active curve. The first and last selected points define a range. A removed interior range leaves a disconnected gap; it does not create a false joining segment. Wheel zooms around the pointer, Pan drags, and **Fit all/active** reset framing.
+Click points to select them; Ctrl adds and Shift subtracts. Drag an already selected point to move the selected group. Drag empty canvas to select a rectangle. **Select X interval** replaces the selection with all points within the inclusive bounds, across point-table pages, using the displayed X unit. For a retained primitive it selects defining handles. The point table also selects exact points. **Apply X/Y** edits one selected point numerically. **Insert point** then click a segment; **Delete points**, **Point earlier/later**, **Reverse**, **Keep range**, **Remove range**, **Trim before/after**, **Split**, **Duplicate**, **Undo**, and **Redo** operate on the active curve. The first and last selected points define a range. A removed interior range leaves a disconnected gap; it does not create a false joining segment. Wheel zooms around the pointer, Pan drags, and **Fit all/active** reset framing.
 
 To compose a curve, select a range and choose **Add selected fragment ↓**.
 Add fragments from other curves, then reorder, reverse or remove them. Spline
@@ -366,7 +369,8 @@ and canvas position stay unchanged; this differs from **Physical scale…**.
 Native geometry, dimensional grid/polar settings, custom pivots and mirror axes
 convert together. Axis labels and point editors show the working unit. The
 conversion is one Undo/Redo action and preserves point/row identities, selection,
-Dataset-row red locators and frozen source provenance.
+Dataset-row red locators and frozen source provenance. Save retains both units,
+the conversion factor and the assumption decision with that History step.
 
 Large Dataset-backed curves retain complete converted Native geometry in owned
 resources, with bounded point tables and empty Tcl sample lists. Explicit
@@ -618,7 +622,7 @@ Readable labels identify geometry and dimensional values, including R and Ø. Cl
 | Retained primitive | Primitive → Native sampled points… | Existing explicit finite materialization, independently editable point curve |
 | Native point curve / mixed scientific selection | Publish selected curve(s) | Existing complete-tuple, direction, Cartesian/polar, table/long/wide canonical publication |
 
-Primitive publication/reconstruction records `NATIVE2D_PRIMITIVE_PUBLICATION_v1` in the existing Metadata/Canonical provenance authorities: complete retained definition, affine matrix, units, domain endpoints, uniform distribution/count, source logical identity and operation/version. Exact reconstruction requires the original Cartesian binding and unchanged producer receipt, compatible metadata/schema and verified samples. Edited/spoofed metadata, missing provenance or changed bindings are rejected; use scientific fitting for arbitrary data. No sampled approximation is promoted to exact equivalence.
+Primitive publication/reconstruction records `NATIVE2D_PRIMITIVE_PUBLICATION_v1` in the existing Metadata/Canonical provenance authorities: complete retained definition, affine matrix, units, domain endpoints, uniform distribution/count, source logical identity and operation/version. Exact reconstruction requires the original Cartesian binding and unchanged producer receipt, compatible metadata/schema and verified samples. Edited/spoofed metadata, missing provenance or changed bindings are rejected; use scientific fitting for arbitrary data. No sampled approximation is promoted to exact equivalence. Workspace Save retains the verified reconstruction receipt, including the original publication and its nested conversion provenance, with the primitive and History. An accepted fit retains its approximate method, complete fit statistics and input range with the retained geometry. Both receipts remain available after reopening the Workspace.
 
 Fitting uses **complete explicitly selected input** (3..65536 points, one continuous range), the existing Numerical API/Parallel Execution policy and a separate Native candidate. A larger source requires an explicit fitting range; display reduction is never used as fit science. Quality/provenance identifies approximation even for a very small residual. Closing/Esc discards the preview; Accept creates one separate retained object and one Undo. Source Dataset bytes remain unchanged.
 
@@ -1067,3 +1071,7 @@ existing atomic batch; canonical payloads remain unchanged and output lineage
 retains original source rows. Native driving-constraint compatibility is unchanged;
 where the existing solver offers a reference fallback, it remains a reference
 measurement rather than an approximation of a driving constraint.
+
+## Direct native profile transfer
+
+Save the Curve Workbench Workspace and leave it open. In Section Profiles, choose **Profile to extruded STL…**, then **Native sources…**, select the primitive, and choose **Import / Inspect native**. If the source changes, capture the current primitive again.

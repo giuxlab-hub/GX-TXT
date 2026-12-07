@@ -1,4 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
+#include <limits.h>
 static long double image_roi_cross(gx2d_point a,gx2d_point b,gx2d_point c){return ((long double)b.x-a.x)*((long double)c.y-a.y)-((long double)b.y-a.y)*((long double)c.x-a.x);}
 static int image_roi_on(gx2d_point a,gx2d_point b,gx2d_point p){return image_roi_cross(a,b,p)==0&&p.x>=fmin(a.x,b.x)&&p.x<=fmax(a.x,b.x)&&p.y>=fmin(a.y,b.y)&&p.y<=fmax(a.y,b.y);}
 static int image_roi_intersects(gx2d_point a,gx2d_point b,gx2d_point c,gx2d_point d){long double x=image_roi_cross(a,b,c),y=image_roi_cross(a,b,d),u=image_roi_cross(c,d,a),v=image_roi_cross(c,d,b);return (((x<0&&y>0)||(x>0&&y<0))&&((u<0&&v>0)||(u>0&&v<0)))||image_roi_on(a,b,c)||image_roi_on(a,b,d)||image_roi_on(c,d,a)||image_roi_on(c,d,b);}
@@ -103,7 +104,7 @@ gx2d_status gx2d_image_roi_edit(const gx2d_scene *s,gx2d_id id,const gx2d_point 
  * retained rectangle matrix and style are the sole transform/visibility state. */
 static int image_valid(const gx2d_reference_image *v){
     if(!v||!memchr(v->resource_id,0,sizeof(v->resource_id))||!v->resource_id[0]||!memchr(v->length_unit,0,sizeof(v->length_unit))||!v->length_unit[0])return 0;
-    if(!isfinite(v->width)||!isfinite(v->height)||v->width<=0||v->height<=0||v->width>32768||v->height>32768||v->width*v->height>64000000)return 0;
+    if(!isfinite(v->width)||!isfinite(v->height)||v->width<=0||v->height<=0||v->width>INT_MAX||v->height>INT_MAX)return 0;
     if(!isfinite(v->scale)||v->scale<=0||!isfinite(v->rotation)||!finite2(v->translation)||!isfinite(v->opacity)||v->opacity<0||v->opacity>1)return 0;
     if((v->visible!=0&&v->visible!=1)||(v->locked!=0&&v->locked!=1)||(v->calibrated!=0&&v->calibrated!=1))return 0;
     if(v->calibrated&&(!finite2(v->calibration[0])||!finite2(v->calibration[1])||dist(v->calibration[0],v->calibration[1])<=0||!isfinite(v->calibrated_distance)||v->calibrated_distance<=0))return 0;
@@ -171,7 +172,7 @@ gx2d_status gx2d_image_map(const gx2d_scene *s,gx2d_id id,gx2d_point p,int inver
     gx2d_point q=sketch_world(o->sketch,p,0);if(!finite2(q))return GX2D_RANGE;*out=q;return GX2D_OK;
 }
 gx2d_status gx2d_preview_view(const gx2d_scene *s,int fit,double width,double height,double padding,gx2d_view *out){
-    if(!s||!out||(fit!=0&&fit!=1)||!isfinite(width)||!isfinite(height)||width<16||height<16||width>4096||height>4096||!isfinite(padding)||padding<0||padding>.4)return GX2D_INVALID;
+    if(!s||!out||(fit!=0&&fit!=1)||!isfinite(width)||!isfinite(height)||width<16||height<16||width>INT_MAX||height>INT_MAX||!isfinite(padding)||padding<0||padding>.4)return GX2D_INVALID;
     gx2d_scene copy=*s;gx2d_view view=s->view;if(!fit)copy.aspect_mode=GX2D_ASPECT_AUTO;double sx=width/view.width,sy=height/view.height;
     view.width=width;view.height=height;view.left*=sx;view.right*=sx;view.top*=sy;view.bottom*=sy;
     gx2d_status code=gx2d_view_set(&copy,&view);if(code!=GX2D_OK)return code;

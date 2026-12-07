@@ -666,7 +666,7 @@ script, command, file destination, executable or desktop coordinate is accepted.
 | capture | none | Captures that native window frame, returns project-local PNG/SHA/geometry |
 | capture_verify | capture_id | Verifies an exact32-hex capture UUID against this live attachment's RAM record and original file SHA |
 | capture_preview | capture_id | Same live verification, then delivers original PNG as `image_content` MIME/base64 plus SHA, dimensions, source snapshot, Session and geometry; ordinary file only,2MiB/4096px maximum |
-| close | none | Closes only the attached Viewer |
+| close | none | `gui_test.close`: closes only the attached Viewer under the original connection, snapshot, Session and private-fixture guards; this is not a standalone API operation |
 | click | component | Native click on a declared visible action or enabled toggle/checkbutton; boolean changes use the existing UIField commit and declared change-action grant |
 | tab | component | Native selection of a declared tab |
 | choice | component,value | Native selection from actual current choice/Dataset choices |
@@ -1372,7 +1372,7 @@ Browser's declared columns on queries or replace a deliberate horizontal pan.
 
 ## Installed C++ Runtime Test in Builder
 
-`::GX::viewerDevelopmentInstalledTestOpen window module provider moduleRoot fixtureRoot retained onReady ?geometry?` is a trusted host-only connection used by the existing Builder Runtime Test control. `window` must be the live `.gxInterfacePreview`; module/provider/root must be the exact normal registered, enabled installed restricted C++ package, whether bundled or managed by Plugin Manager. Bundled modules need no removable-plugin registry record. `fixtureRoot` must be a marked private test fixture containing the current Session. `retained` is the existing inert GUI capture; `onReady` is a trusted live host command prefix, never an authored or portable callback. Optional geometry uses ordinary bounded Tk geometry. The installed design must exactly match the Builder model except inert origin. Package admission rechecks source, lifetime and Session after event pumping before replacing the same window.
+`::GX::viewerDevelopmentInstalledTestOpen window module provider moduleRoot fixtureRoot retained onReady ?geometry? ?context?` is a trusted host-only connection used by the existing Builder Runtime Test control. `window` must be the live `.gxInterfacePreview`; module/provider/root must be the exact normal registered, enabled installed restricted C++ package, whether bundled or managed by Plugin Manager. Bundled modules need no removable-plugin registry record. `fixtureRoot` must be a marked private test fixture containing the current Session. `retained` is the existing inert GUI capture; `onReady` is a trusted live host command prefix, never an authored or portable callback. Optional geometry uses ordinary bounded Tk geometry. The installed design must exactly match the Builder model except inert origin. Package admission rechecks source, lifetime and Session after event pumping before replacing the same window.
 
 The existing compiled admission, worker and Host command owners run the real client; retained GUI and image references restore before its open event. The callback receives the window and a receipt with `status ready|rejected`, `message`, and resource/state handoff information. Ready means genuine native open completed. A failed replacement retains the previous draft/resources for the Builder's normal fallback. Compiled state restores only for the matching source snapshot and callback contract. Native Workspace close/dirty and History recovery choices remain authoritative. This API does not install, compile, publish a Dataset or create a third Preview window.
 
@@ -1575,3 +1575,22 @@ The separate native-library probe remains bounded to 5 seconds. Ordinary CORE
 requests retain their 12 second default; scalar execution retains its existing
 remaining-deadline budget. A timeout refuses admission and kills/reaps the
 owned request group. There is no automatic retry or partial capability grant.
+
+
+### Inert maintenance candidate metadata
+
+The shared `VIEWER_DEVELOPMENT_API_v1` provider `viewer_development` exposes
+`maintenance_modules()` with no arguments. It returns `modules`, keyed by the
+original eligible installed Module IDs, with the original `provider`, `name`
+and `backend` scalar fields. The owner checks its fixed installed descriptors
+and provider/backend declarations. An empty result means no currently eligible
+installed candidate; no fallback provider is invented.
+
+This read does not create a project, invoke/build source, mount a Viewer or
+grant maintenance/native-event authority. Existing `preview_tabs` behavior is
+unchanged. Framework-wide installed Module operational flags/dependencies remain
+separately available through `FRAMEWORK_MAINTENANCE_API_v1/modules_inventory`.
+
+The optional installed-test `context` contains exactly one canonical `workspace_id`. It opens an existing compatible native Workspace of that normal installed module/provider through the original compiled Open and Workspace/History restore. It requires an inert `demo` Preview and empty `retained`, so a saved parent cannot be overridden by an unrelated draft or replace a live runtime. Mode, incarnation, Session, fixture and package are rechecked after verification. The default empty context retains the original retained-draft behavior. This adds no raw source Preview privilege or Script/SDK callback authority.
+
+Installed Runtime Test construction failures retain the original CORE error in the completion message. A saved Workspace whose History writer is still active in another Viewer must be closed through its normal lifecycle before reopening it in Runtime Test; this interface does not bypass History writer ownership.

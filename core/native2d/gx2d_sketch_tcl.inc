@@ -159,6 +159,39 @@ static int path_command(gx2d_scene *scene,Tcl_Interp *ip,const char *op,int argc
     if(status(ip,gx2d_path_join(scene,id,other,ra,rb,tolerance,&created))!=TCL_OK)return TCL_ERROR;
     Tcl_SetObjResult(ip,Tcl_NewWideIntObj(created));return TCL_OK;
 }
+/* Value-only definition queries use the same bounded parser and exact C owner;
+ * no retained scene object or display sampling is created as a side effect. */
+static int sketch_definition_command(Tcl_Interp *ip,const char *op,int argc,Tcl_Obj *const argv[]) {
+    gx2d_sketch_definition definition;gx2d_point *owned=NULL,*points=NULL,point,derivative;
+    gx2d_rect bounds;gx2d_status code;double parameter=0,first=0,last=1;size_t total=0,start=0,count=0;
+    Tcl_Obj *result=NULL;
+    int validate=!strcmp(op,"definition_validate"),evaluate=!strcmp(op,"definition_evaluate"),
+        bounded=!strcmp(op,"definition_bounds"),sample=!strcmp(op,"definition_sample");
+    if(!validate&&!evaluate&&!bounded&&!sample)return fail(ip,"Unknown definition query");
+    if(argc!=(sample?9:evaluate?5:4))return fail(ip,"Invalid definition query argument count");
+    if(evaluate&&Tcl_GetDoubleFromObj(ip,argv[4],&parameter)!=TCL_OK)return TCL_ERROR;
+    if(sample&&(Tcl_GetDoubleFromObj(ip,argv[4],&first)!=TCL_OK||Tcl_GetDoubleFromObj(ip,argv[5],&last)!=TCL_OK||
+       index_arg(ip,argv[6],&total)!=TCL_OK||index_arg(ip,argv[7],&start)!=TCL_OK||index_arg(ip,argv[8],&count)!=TCL_OK||
+       !total||total>1000000||!count||count>65536||start>total||count>total-start))
+        return fail(ip,"Sampling requires total1..1000000 and a valid page of1..65536 points");
+    if(sketch_read(ip,argv[3],&definition,&owned)!=TCL_OK)return TCL_ERROR;
+    if(validate){code=gx2d_sketch_validate(&definition);result=Tcl_NewBooleanObj(code==GX2D_OK);}
+    else if(evaluate){
+        code=gx2d_sketch_evaluate(&definition,parameter,&point,&derivative);
+        if(code==GX2D_OK){result=Tcl_NewDictObj();Tcl_DictObjPut(ip,result,Tcl_NewStringObj("point",-1),point_obj(point));
+            Tcl_DictObjPut(ip,result,Tcl_NewStringObj("derivative",-1),point_obj(derivative));}
+    }else if(bounded){code=gx2d_sketch_bounds(&definition,&bounds);if(code==GX2D_OK)result=rect_obj(bounds);}
+    else{
+        points=malloc(count*sizeof(*points));
+        if(!points){sketch_read_release(&definition,owned);return fail(ip,"Out of memory");}
+        code=gx2d_sketch_sample(&definition,first,last,total,start,count,points,count);
+        if(code==GX2D_OK){result=Tcl_NewListObj(0,NULL);for(size_t i=0;i<count;++i)Tcl_ListObjAppendElement(ip,result,point_obj(points[i]));}
+        free(points);
+    }
+    sketch_read_release(&definition,owned);
+    if(status(ip,code)!=TCL_OK)return TCL_ERROR;
+    Tcl_SetObjResult(ip,result);return TCL_OK;
+}
 static int sketch_command(gx2d_scene *scene,Tcl_Interp *ip,const char *op,int argc,Tcl_Obj *const argv[]) {
     gx2d_sketch_definition definition;gx2d_point *owned=NULL,*points=NULL,p,v;gx2d_id id=0;gx2d_status code;size_t samples=257,total,start,count,i;double t,first,last;Tcl_Obj *result;
     if(strcmp(op,"sketch_create")==0||strcmp(op,"sketch_update")==0){int offset=strcmp(op,"sketch_create")==0?3:4;

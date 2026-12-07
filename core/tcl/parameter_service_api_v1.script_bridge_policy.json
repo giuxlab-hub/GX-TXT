@@ -1,0 +1,721 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/parameter_service_api_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterApplyDimensions",
+      "decision": "HOST_ONLY",
+      "reason": "Takes raw Native2D scene identity; related guarded typed geometry routes remain separate. This describes the exact full raw owner contract only; it does not exempt fixed scoped data projections or ordinary native Workspace CAS writes.",
+      "owner_symbol": "::GX::parameterApplyDimensions",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 232,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 217,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "6046fd265c6a36ffe26d075543e12792a42dd00b604ae4c24235828a57baa371",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterBindingsSet",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original owner now accepts optional third expected receipt, captures default pre-validation for old two-argument calls, checks id/generation/revision before and after original evaluation including no-op, and passes held expected unchanged to original native save_properties CAS. Full metadata is captured separately only for notifications. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterBindingsSet",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 248,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 233,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b9b882e35440952f045dfe46ede1bfea8227b7f049648b75eba4fda4557ca1a6",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "bindings_set",
+        "arguments": [
+          "context",
+          "bindings",
+          "expected"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant",
+      "optional_default_profile": "Registered bindings_set now also accepts omittedexpected and invokes ORIGINALowner withtwoarguments. Ownercapturesnativeid/generation/revision BEFORE expressionevaluation, rechecksbefore/after includingno-op andforwardsSAMEreceipttosave_propertiesCAS. Explicitheldreceiptvalidation unchanged; no new read-after-evaluation capture.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterContext",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterContext",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 67,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 60,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "b845704d10b1b540ff128db1be8b68b3b63c5d0a85596f140065d07a6c30b456",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "context",
+        "arguments": [
+          "workspace_id"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant",
+      "optional_default_profile": "Registered context nowalsoacceptsomittedworkspace, using originalempty module-scope default withthe SAME internallyinjectedissuer/currentexecution; no caller capability/foreignWorkspaceauthority.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterContextInfo",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterContextInfo",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 103,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 96,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "daf95290798c689e8862b2e6f5bd83a469d2d7977716d5532ba6772040886286",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "context_info",
+        "arguments": [
+          "context"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterDefinitions",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterDefinitions",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 89,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 82,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "9be39c434241b398dda4581ee9b57f6609cd81abae35a71b8c0ed0ea43339c81",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "definitions",
+        "arguments": [
+          "context"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterDelete",
+      "decision": "HOST_ONLY",
+      "reason": "The full original Set/Delete transaction _parameterWrite invokes matching live consumer prepare prefixes, returned Tcl rollback commands and deferred History commands. Host creates a new isolated Tcl interpreter; the current Bridge request/callback protocol does not enlist the submitting desktop’s parameter listener/rollback transaction. A direct property update would not preserve this full contract. This is a specific full-interface consumer-lifetime constraint, not an exclusion merely for Session/module/Workspace CAS writes or fixed trusted callback use. Closed future value-write semantics need an explicit owner decision; do not infer that every logical parameter mutation is ineligible.",
+      "owner_symbol": "::GX::parameterDelete",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 204,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 197,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "4fd7a4c4626a5f06877b5a9dedbf0ce0d3cca630a8e5a0c90b0de36c639b937e",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "exclusion_scope": "FULL_ORIGINAL_LIVE_CONSUMER_PREPARE_ROLLBACK_AND_DEFERRED_HISTORY_TRANSACTION_ONLY"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterEvaluate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterEvaluate",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 102,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 95,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "71035970c8a1757cae6b088b2fa5a10c5234f7f86da8b0c92fe63e1102869bfd",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "evaluate",
+        "arguments": [
+          "context",
+          "expression"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterList",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterList",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 101,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 94,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "14e4612336591f4af83a265250bd64ab78e45d814f6511782064693746026f76",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "list",
+        "arguments": [
+          "context"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterModuleRegister",
+      "decision": "HOST_ONLY",
+      "reason": "Trusted activation declaration registration returns private module issuer capability; capability stays internal in this batch. This describes the exact full raw owner contract only; it does not exempt fixed scoped data projections or ordinary native Workspace CAS writes.",
+      "owner_symbol": "::GX::parameterModuleRegister",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 29,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 26,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "d729c60dab443daff691c8e11ec8446e37d6ccd333daefa5c03fb2277c32f9f1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterReadView",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterReadView",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 84,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 77,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "de2384d9926b54dadeb4a91443dcc5cc0e568a7651aac3fc4fdacf6b967f3daa",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "read_view",
+        "arguments": [
+          "context",
+          "definitions",
+          "session_definitions"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant",
+      "optional_default_profile": "Registered read_view nowalsoacceptsomittedsession_definitions as emptyoverlay, throughunchanged structural/originalCvalidation andexecution-ownedcontext; no canonicalSession mutation.",
+      "default_profile_source_context": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+      "default_profile_runtime_qualification": "Author focused exact12589 component: baseline02 omitted defaults refused; repaired01 Python/Octave ordinary same-owner defaults and explicit profiles/types/arity/foreign/History/stale checks passed. Interleaving01 is separately declared original parameterEvaluate leave-trace/nativeWorkspaceNotes winner, confirming omitted-CAS write and no-op refuse after evaluation. No Helper e624/installedGUI/SourceLOD/independent audit approval; prior receipts remain historical explicit-profile evidence.",
+      "default_profile_author_evidence": [
+        {
+          "path": "native/defaults6_12589/baseline02/RESULT.json",
+          "sha256": "b5c8c3e1775b82442bce7a81e6d24ee7ac0a3e232a9964c9d6448a8aab898c1e",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/repaired01/RESULT.json",
+          "sha256": "de5d7dba7cc40d2208c86c571e72703bf160860b98554e46860d1b6401528874",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        },
+        {
+          "path": "native/defaults6_12589/interleaving01/RESULT.json",
+          "sha256": "a5de1fc2db53663a9e77d5b0cf292a25a87bc69ea26b5a87810d6b52b2220802",
+          "purpose": "FOCUSED_DEFAULT_COMPONENT_12589_NOT_FULL_ALIAS_OR_FINAL_ACCEPTANCE"
+        }
+      ]
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterReadViewClose",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "reason": "Original capability/full raw token contract is distinct. Adapter internally supplies runtime module capability and admits only this execution’s original owner contexts; retains History/module/Session/source guards. Actual original-owner context/readView/definition/C evaluator or binding CAS is retained. Opaque contexts are admitted by the creating Bridge execution; private issuer capabilities and raw Session/callback/namespace inputs are not granted.",
+      "owner_symbol": "::GX::parameterReadViewClose",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 88,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 81,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "ced236308cc9d19a4cebedde5658597282a6937b0a18f212913db3aafd6f7606",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "parameter_service",
+        "operation": "read_view_close",
+        "arguments": [
+          "context"
+        ],
+        "source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 1,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        },
+        "runtime_receipts": [
+          "parameter_repairs/repaired04/RESULT.json",
+          "parameter_repairs/cas_after02/RESULT.json",
+          "parameter_repairs/owner_compat02/RESULT.json"
+        ]
+      },
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "AUTHOR Python59/Octave59 plus two deterministic public interleaving cases each; independent controller review required",
+      "raw_contract_equivalence": "SCOPED_REGISTERED_TYPED_PROJECTION; original current/History/Session guards retained, no raw issuer/lifetime equivalence or broader Set/Delete grant"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterSet",
+      "decision": "HOST_ONLY",
+      "reason": "The full original Set/Delete transaction _parameterWrite invokes matching live consumer prepare prefixes, returned Tcl rollback commands and deferred History commands. Host creates a new isolated Tcl interpreter; the current Bridge request/callback protocol does not enlist the submitting desktop’s parameter listener/rollback transaction. A direct property update would not preserve this full contract. This is a specific full-interface consumer-lifetime constraint, not an exclusion merely for Session/module/Workspace CAS writes or fixed trusted callback use. Closed future value-write semantics need an explicit owner decision; do not infer that every logical parameter mutation is ineligible.",
+      "owner_symbol": "::GX::parameterSet",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 203,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 196,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "eb67b2f8bcea583b39659c64260e43954c4f82e34a61f454309bd76565c2382f",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "exclusion_scope": "FULL_ORIGINAL_LIVE_CONSUMER_PREPARE_ROLLBACK_AND_DEFERRED_HISTORY_TRANSACTION_ONLY"
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterSubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Takes arbitrary trusted Tcl callback prefix; callbacks return executable rollback prefixes for original transaction. Generic script callbacks are a different lifecycle. This describes the exact full raw owner contract only; it does not exempt fixed scoped data projections or ordinary native Workspace CAS writes.",
+      "owner_symbol": "::GX::parameterSubscribe",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 104,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 97,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "e52bbc2aebb1b4f4d29480ff57855de2e19664953beb1bc0f4d7e6831fb6397b",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "parameterUnsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Removes that raw host listener entry; does not provide generic managed script callback resource release. This describes the exact full raw owner contract only; it does not exempt fixed scoped data projections or ordinary native Workspace CAS writes.",
+      "owner_symbol": "::GX::parameterUnsubscribe",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 105,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 98,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "cfe448d9dc047bb9f1474f053ffc354ad95238a3957a7d91db40d549f04d30a0",
+      "guarded_public_alternative": null,
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parameterSessionDefinitions",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::parameterSessionDefinitions",
+      "reason": "The existing shared Script Bridge registration parameter_service/session_definitions dispatches to ::GX::parameterSessionDefinitions through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 64,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 57,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "5213810ef66f8bda59103f705e70dfd763be2145dea756a24787e460cfac602a",
+      "guarded_public_alternative": {
+        "api_id": "CORE_PARAMETER_SERVICE_v1",
+        "api_version": 1,
+        "provider_id": "parameter_service",
+        "operation": "session_definitions",
+        "arguments": [],
+        "result_contract": "evaluated numeric value or parameter records",
+        "binding_source": {
+          "path": "core/script_bindings/parameter_service.py",
+          "line": 4,
+          "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+          "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+          "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CORE_PARAMETER_SERVICE_v1",
+          "api_version": 1,
+          "provider_id": "parameter_service",
+          "operation": "session_definitions",
+          "arguments": [],
+          "result_contract": "evaluated numeric value or parameter records",
+          "binding_source": {
+            "path": "core/script_bindings/parameter_service.py",
+            "line": 4,
+            "sha256": "faa238f36e3bd307c89cbb57931485ed672f14a939efa2739e40d678ba3cef6d",
+            "source_context_commit": "12589faaba1a88c78278a1180bd5c5e61233f12d",
+            "proposed_postimage_state": "UNAPPLIED_BINDING_DEFAULTS_PROPOSED_POSTIMAGE"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches.",
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parameterSessionSet",
+      "reason": "parameterSessionSet adds/replaces a shared Session parameter definition and applies the existing cross-consumer validation/commit/rollback transaction to registered Module and Workspace users, including closed owners. Its exact body rejects an active DatasetPrivate Module context, requiring host/UI administration; supplying a parameter name or current Session string does not authorize these other consumers. Shared script Session/Workspace parameter reads and evaluation retain their original owner routes.",
+      "owner_symbol": "::GX::parameterSessionSet",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 206,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 199,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "bdb8ef978d562362e9a94640496e8999acf414b74641d2bd6218d1010e56da5e",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten."
+    },
+    {
+      "api_id": "CORE_PARAMETER_SERVICE_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parameterSessionDelete",
+      "reason": "parameterSessionDelete removes a shared Session parameter definition and applies the existing cross-consumer validation/commit/rollback transaction to registered Module and Workspace users, including closed owners. Its exact body rejects an active DatasetPrivate Module context, requiring host/UI administration; supplying a parameter name or current Session string does not authorize these other consumers. Shared script Session/Workspace parameter reads and evaluation retain their original owner routes.",
+      "owner_symbol": "::GX::parameterSessionDelete",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/parameter_service_api_v1.tcl",
+        "line": 207,
+        "sha256": "c7dc7f6a35411e0c4097e284f261c128fb7bc98344abd98a0f1d3e69ff26309e",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/parameter_service_api_v1.tcl",
+          "line": 200,
+          "sha256": "5de629f4f5a61dcd856bc8ba9cd4b3c6d9a6349d247edf135388a68b40bd9514"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "2a42bfe7dedfad158e9b6f7bf02ef3b6582f380d1ed3efe40fa96f50f18d51c9",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_review": "Exact MAIN4e07d64 original source matches tested held-CAS handoff pin; prospective source differs ONLY in one truthful script_policy metadata value. Eight fixed adapter scopes and exact live-consumer exclusions reviewed; no owner algorithm, supplied receipt, runtime method or callback lifecycle rewritten."
+    }
+  ]
+}

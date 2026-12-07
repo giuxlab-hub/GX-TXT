@@ -1,0 +1,425 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_viewport_host_v1.tcl",
+  "purpose": "Source documentation only. Existing owners and the shared Script Bridge registry retain all authority.",
+  "operations": [
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "associate_scene",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the existing Canvas-keyed host registry and reassigns its scene/optional trusted changed callback. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportHostScene",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 763,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "16b0dbab99ccfb31dad0a9a42b527c65069661d810e1f6e190e5eb510aef1871",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "context_menu",
+      "decision": "HOST_ONLY",
+      "reason": "This operation constructs native menus from trusted shared/domain callback prefixes and returns the Menu widget path. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportContextMenu",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 656,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "9fb02ba2c6d49fe92a9611440869c0bd41dc744d8e0cff5ce84bf6066979cfd1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "controls",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates actual toolbar buttons/menus with native image resources and trusted provider-action callbacks. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportControls",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 622,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "3d4af26322391c0946d6b7f11f0cca076fe46b6c9d759aea884ac66f373344b9",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation verifies Canvas/container toplevel/geometry ownership, stores a trusted changed callback and installs host widget bindings. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportHostCreate",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 7,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "410e62f73bd3cc2ddabb04cc83a90073bf2cdac68ff55beeb7d4d7a1433e9b87",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "dispose",
+      "decision": "HOST_ONLY",
+      "reason": "This operation handles actual Canvas destruction, cancels host layout/session traces and retires its Curve/Raster/panel/native scene state. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportDispose",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 37,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "efdcafe5bdf7cbe3395cc2508765d25d91ebcfcce00c5ad3d7ad438ba21f1abd",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "glyph",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires Tk, creates or reuses a process-local photo image and returns its Tk image command identity. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportGlyph",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 565,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "854a129c5b1774755862e4e91d2714d8703f4243647983d9b098d5f5959972ca",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "layout",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads actual Tk font/theme/widget geometry and places/hides/reflows the host viewport panels. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportLayout",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 278,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "cefb18a1f61ddd14d39f9cf44a513d393d8a5c84227c741dc82bc9bd1a4a57e8",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_collapse",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes host panel collapse/force-open state and invalidates GUI layout. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelCollapse",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 211,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "d7c48a6808e4e44970ea470d62cb3f7bbaf2c9f50eb841aa6073b62803d0fac9",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_content",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reparents actual scroll content widget placement and installs Configure-driven scroll behavior. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelContent",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 720,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "99e7fba040b2caffb60f40c955f3d3bb32f006d7f8ce02a507dde43453c6ed60",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_create",
+      "decision": "HOST_ONLY",
+      "reason": "This operation creates native Tk panel/header/body/optional scroll widgets under the existing viewport container and stores host layout state. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelCreate",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 71,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "3047d628d2ee4cfced55b2e9e80c1882e62bbb6ed9c1e5d9042b6de2d2b74356",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_destroy",
+      "decision": "HOST_ONLY",
+      "reason": "This operation destroys the actual host panel widget and invalidates viewport chrome layout. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelDestroy",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 50,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "9387cd4078b31f96db4f9750cc88930ffadbf3dd6e95ba92afce2d15bb2303f2",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_show",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes host panel visibility state and schedules GUI layout. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelShow",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 101,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "fb3da53cbff04485b4bba1a245fe06176998cfc1f1ad59ce6e998d10508c38f7",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_target",
+      "decision": "HOST_ONLY",
+      "reason": "This operation associates semantic target tokens with an existing host panel and its presentation/lifetime scope. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelTarget",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 106,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "7f3662f8eb73ad8f42a60689ba1f785fc331a67fbda1295a5af4e0b8c1ee7d40",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "panel_widget",
+      "decision": "HOST_ONLY",
+      "reason": "This operation returns the actual panel widget path from the Canvas-keyed host registry. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportPanelWidget",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 31,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "c13edbbd911c68292cefa070db825ab5def9f10d53df6285f15a78ea1eed52d1",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "scroll_wheel",
+      "decision": "HOST_ONLY",
+      "reason": "This operation reads actual host pointer/widget coordinates and scrolls the matching live panel Canvas. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportScrollWheel",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 709,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "2998488e218aa1782d993b2f81cc02b2fd60209f7aa0c9edf3f355a52f6feaca",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "see_widget",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses actual parent/geometry ownership and scroll-region state to reveal a live widget in its viewport panel. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportSeeWidget",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 686,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "3b531615d8e369287d2e4952f9a02eda46980fc3428013d307136c1dbdc950fe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "tool_state",
+      "decision": "HOST_ONLY",
+      "reason": "This operation changes the live native widget selected state/style while preserving its host icon/theme layout. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportToolState",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 735,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "468def4704f12a547de0fa34b7f8eef69b1afa993184ca1cb0b036b4b1444ab6",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "tooltip",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stores text by widget and installs Enter/Leave/lifecycle callbacks on that actual Tk widget. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportTooltip",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 454,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "e1cb47aa97528e93f9f3c8cbbedda7a6d4114c6855e45ee896c80bd286809a7d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DViewportHostScene",
+      "decision": "HOST_ONLY",
+      "reason": "This operation requires the existing Canvas-keyed host registry and reassigns its scene/optional trusted changed callback. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportHostScene",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 763,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "16b0dbab99ccfb31dad0a9a42b527c65069661d810e1f6e190e5eb510aef1871",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DViewportTooltip",
+      "decision": "HOST_ONLY",
+      "reason": "This operation stores text by widget and installs Enter/Leave/lifecycle callbacks on that actual Tk widget. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportTooltip",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 454,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "e1cb47aa97528e93f9f3c8cbbedda7a6d4114c6855e45ee896c80bd286809a7d",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DViewportTooltipShow",
+      "decision": "HOST_ONLY",
+      "reason": "This operation uses current focus/hover/window geometry to create/map an override-redirect transient Tk tooltip. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportTooltipShow",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 509,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "998d8b16762f867fcc6d25514e73a81801ec71d93943fadec2fdb8dc99c63cd5",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    },
+    {
+      "api_id": "NATIVE2D_VIEWPORT_HOST_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DViewportTooltipHide",
+      "decision": "HOST_ONLY",
+      "reason": "This operation checks the current host tooltip target and destroys its process-local Tk toplevel. Its current transport contract includes a live host Tk viewport/widget/photo/callback or process-local presentation registry. It is not the portable canonical scene/Curve/Raster data API; MAIN must write this exact adapter exclusion reason in owning source without restricting separately registered scientific operations.",
+      "owner_symbol": "::GX::native2DViewportTooltipHide",
+      "source": {
+        "path": "core/tcl/native2d_viewport_host_v1.tcl",
+        "line": 474,
+        "sha256": "e0cf5e65ce5964edc532d5714896aa77b86507d7141c75572df213d5b6e527ef"
+      },
+      "body_sha256": "c3b80b054b2503fc3e225893ee94f314cfd40cc1ba5b9cef8acf7ed8048e8656",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted."
+    }
+  ]
+}

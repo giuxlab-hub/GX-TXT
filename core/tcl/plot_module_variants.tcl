@@ -6,6 +6,8 @@ namespace eval ::GX {
     variable plotVariantBinding
     variable plotVariantGraphics
     variable plotVariantCounter
+    variable plotVariantManifestSnapshot {}
+    variable plotVariantManifestPin {}
     array set plotVariant {}
     array set plotVariantConfig {}
     array set plotVariantBinding {}
@@ -27,10 +29,12 @@ proc ::GX::plotVariantDataModel {moduleId graphId} {
     return $model
 }
 proc ::GX::plotVariantExists {moduleId graphId variantId} {
+    _plotVariantSyncManifest
     variable plotVariant
     return [info exists plotVariant($moduleId,$graphId,$variantId,title)]
 }
 proc ::GX::plotVariantIds {moduleId graphId} {
+    _plotVariantSyncManifest
     variable plotVariant
     set out {}
     foreach k [array names plotVariant "$moduleId,$graphId,*,title"] {
@@ -92,6 +96,23 @@ proc ::GX::plotVariantOutputDir {moduleId graphId variantId} {
 proc ::GX::plotVariantArtifact {moduleId graphId variantId} {
     return [file join [plotVariantOutputDir $moduleId $graphId $variantId] [moduleGraphField $moduleId $graphId file ""]]
 }
+# Shared persisted address, also needed before a new Variant exists in memory.
+proc ::GX::_plotDatasetSpecRelativePath {graphId variantId} {
+    set graphToken [string map {. _ / _ \\ _} $graphId]
+    if {$variantId eq ""} {set variantId base}
+    return [file join metadata plot.dataset plotspec_v2 "${graphToken}--${variantId}.ini"]
+}
+proc ::GX::_plotVariantHasStoredFiles {moduleId graphId variantId} {
+    variable currentSession
+    if {$currentSession eq ""} {return 0}
+    if {[file exists [file join $currentSession analysis $moduleId variants $graphId $variantId]]} {return 1}
+    set ref [dict create kind provider module_id $moduleId graph_id $graphId variant_id $variantId]
+    foreach type {metadata note} {
+        if {[file exists [file join $currentSession [graphResourceRelativePath $ref $type]]]} {return 1}
+    }
+    return [expr {$moduleId eq "plot.dataset" &&
+        [file exists [file join $currentSession [_plotDatasetSpecRelativePath $graphId $variantId]]]}]
+}
 proc ::GX::plotVariantCreate {moduleId graphId {sourceVariant ""}} {
     variable plotVariant
     variable plotVariantCounter
@@ -104,6 +125,7 @@ proc ::GX::plotVariantCreate {moduleId graphId {sourceVariant ""}} {
     variable plotRegion
     variable graphSeries
     variable plotVariantGraphics
+    _plotVariantSyncManifest
     if {![plotVariantSupports $moduleId $graphId]} { error "Graph does not declare supports_variants: $moduleId/$graphId" }
     set dataModel [plotVariantDataModel $moduleId $graphId]
     if {$sourceVariant ne "" && ![plotVariantExists $moduleId $graphId $sourceVariant]} { error "Unknown source variant" }
@@ -111,7 +133,9 @@ proc ::GX::plotVariantCreate {moduleId graphId {sourceVariant ""}} {
     while 1 {
         incr plotVariantCounter($moduleId,$graphId)
         set vid [format p%04d $plotVariantCounter($moduleId,$graphId)]
-        if {![plotVariantExists $moduleId $graphId $vid]} break
+        # A child may have written resources before recording its Variant in the Manifest.
+        if {![plotVariantExists $moduleId $graphId $vid] &&
+            ![_plotVariantHasStoredFiles $moduleId $graphId $vid]} break
     }
     set sourceKey [plotVariantKey $graphId $sourceVariant]
     set targetKey [plotVariantKey $graphId $vid]
@@ -212,6 +236,13 @@ proc ::GX::plotVariantConfigSet {moduleId graphId variantId key value} {
     if {![plotVariantExists $moduleId $graphId $variantId]} { error "Unknown plot variant" }
     if {[lsearch -exact [moduleGraphConfigKeys $moduleId $graphId] $key] < 0} { error "Unknown plot configuration key" }
     if {[regexp {[\r\n]} $value]} { error "Plot configuration must be single-line" }
+    if {$moduleId eq {plot.dataset} && $graphId eq {plot.dataset.xyz} && $key in {line_width marker_size contour_levels}} {
+        plotVariantGraphicsValidateValue $key [string tolower [string trim $value]]
+    }
+    if {$moduleId eq {plot.dataset} && $graphId ne {plot.dataset.xyz} && $key eq {title}} {
+        modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2
+        ::GX::PlotDatasetAPIv2::_titleFromConfig $graphId $variantId $value
+    }
     set plotVariantConfig($moduleId,$graphId,$variantId,$key) $value
     catch {refreshManifestPreview}
 }
@@ -229,7 +260,9 @@ proc ::GX::plotVariantBindingSet {moduleId graphId variantId role datasetId vari
         return
     }
     set v [datasetVariableById $datasetId $variableId]
+    set generation [::GX::PortableNamespace::bindingGeneration $::GX::currentSession $datasetId]
     set plotVariantBinding($moduleId,$graphId,$variantId,$role) [dict create dataset_id $datasetId variable_id $variableId]
+    if {$generation ne {}} {dict set plotVariantBinding($moduleId,$graphId,$variantId,$role) source_generation $generation}
     catch {refreshManifestPreview}
     return $v
 }
@@ -241,17 +274,29 @@ proc ::GX::plotVariantBindingGet {moduleId graphId variantId role} {
     }
     return {}
 }
+# The original editor and public setter share admission before any mutation.
+proc ::GX::plotVariantGraphicsValidateValue {field value} {
+    if {$field in {width_px height_px dpi font_size axis_label_font_size title_font_size line_width marker_size contour_levels legend_columns legend_font_size legend_margin_px} &&
+        $value ni {"" inherit} &&
+        (![string is double -strict $value] ||
+         [catch {expr {$value > 0 && $value < Inf}} finitePositive] || !$finitePositive)} {
+        error "$field must be finite and positive or inherit/blank"
+    }
+    if {$field eq {dpi} && $value ni {"" inherit} &&
+        ($value < 72 || $value > 1200 || int($value) != $value)} {
+        error {Output DPI must be a whole number from 72 to 1200, or inherit. Leave the field blank to inherit.}
+    }
+    if {$field eq {contour_levels} && $value ni {"" inherit} && ![string is integer -strict $value]} {
+        error {contour_levels must be a positive integer or inherit/blank}
+    }
+}
 proc ::GX::plotVariantGraphicsSet {moduleId graphId variantId field value} {
     variable plotVariantGraphics
     variable axisOverride
     if {![plotVariantExists $moduleId $graphId $variantId]} { error "Unknown plot variant" }
     if {$field ni [moduleGraphicsFields]} { error "Unknown graphics field" }
     if {[regexp {[\r\n]} $value]} { error "Graphics value must be single-line" }
-    if {$field in {width_px height_px dpi font_size axis_label_font_size title_font_size line_width legend_columns legend_font_size legend_margin_px} &&
-        $value ne "" && $value ne "inherit" &&
-        (![string is double -strict $value] || $value <= 0)} {
-        error "$field must be positive or inherit/blank"
-    }
+    plotVariantGraphicsValidateValue $field $value
     if {$field eq "background"} {
         if {$value ni {"" inherit transparent} && ![regexp {^#[0-9A-Fa-f]{6}$} $value]} {error "Plot background must be #RRGGBB, transparent, or inherit"}
         set axisOverride([plotVariantKey $graphId $variantId],background) [expr {$value eq "inherit" ? "" : $value}]
@@ -277,15 +322,25 @@ proc ::GX::plotVariantGraphicsGet {moduleId graphId variantId field} {
 }
 proc ::GX::plotVariantDelete {moduleId graphId variantId} {
     variable currentSession
-    variable graphUseState
     if {![plotVariantExists $moduleId $graphId $variantId]} { error "Unknown plot variant" }
-    set key [plotVariantKey $graphId $variantId]
+    _plotVariantRequireManifestSave [list $moduleId $graphId $variantId]
     set dir ""
     if {$currentSession ne ""} { set dir [plotVariantOutputDir $moduleId $graphId $variantId] }
     if {$dir ne "" && [file exists $dir] && [file type $dir] eq "link"} { error "Variant artifact directory is a symlink" }
     if {[llength [info commands ::GX::graphResourceDelete]]} {
         graphResourceDelete [dict create kind provider module_id $moduleId graph_id $graphId variant_id $variantId]
     }
+    _plotVariantForget $moduleId $graphId $variantId
+    if {$dir ne "" && [file exists $dir]} {
+        file delete -force -- $dir
+    }
+    catch {refreshGraphs}
+    catch {refreshManifestPreview}
+}
+
+proc ::GX::_plotVariantForget {moduleId graphId variantId} {
+    variable graphUseState
+    set key [plotVariantKey $graphId $variantId]
     foreach a {plotVariant plotVariantConfig plotVariantBinding plotVariantGraphics graphSeries axisOverride legendOverride levelScale plotRegion} {
         upvar 0 ::GX::$a state
         switch $a {
@@ -295,11 +350,6 @@ proc ::GX::plotVariantDelete {moduleId graphId variantId} {
         }
     }
     catch {unset graphUseState($moduleId,$graphId,$variantId)}
-    if {$dir ne "" && [file exists $dir]} {
-        file delete -force -- $dir
-    }
-    catch {refreshGraphs}
-    catch {refreshManifestPreview}
 }
 
 # Additive Manifest Format 2 fields. Old manifests have no plot_variant sections.
@@ -310,6 +360,7 @@ proc ::GX::manifestStringV2_before_graph_workflow {} {
     variable plotVariantBinding
     variable plotVariantGraphics
     variable plotRegion
+    _plotVariantSyncManifest
     set out [::GX::manifestStringV2_before_plot_variant]
     append out "\n\[plot_variant_api\]\n"; appendKV out version 1
     foreach mid $::GX::moduleOrder {
@@ -330,6 +381,7 @@ proc ::GX::manifestStringV2_before_graph_workflow {} {
                     set binding $plotVariantBinding($mid,$gid,$vid,$role)
                     appendKV out "binding_$role.dataset_id" [dict get $binding dataset_id]
                     appendKV out "binding_$role.variable_id" [dict get $binding variable_id]
+                    if {[dict exists $binding source_generation]} {appendKV out "binding_$role.source_generation" [dict get $binding source_generation]}
                 }
                 foreach field [moduleGraphicsFields] {
                     if {$field eq "background"} continue
@@ -346,68 +398,361 @@ proc ::GX::manifestStringV2_before_graph_workflow {} {
     }
     return $out
 }
-proc ::GX::loadManifestV2_before_graph_workflow {path} {
-    variable plotVariant
-    variable plotVariantCounter
-    variable plotVariantConfig
-    variable plotVariantBinding
-    variable plotVariantGraphics
-    variable plotRegion
-    array unset plotVariant *
-    array unset plotVariantCounter *
-    array unset plotVariantConfig *
-    array unset plotVariantBinding *
-    array unset plotVariantGraphics *
-    ::GX::loadManifestV2_before_plot_variant $path
-    set ini [parseIni $path]
+proc ::GX::_plotVariantManifestFieldState {ini} {
+    set variants {}
+    set counters {}
     foreach mid $::GX::moduleOrder {
         foreach gid [moduleGraphIds $mid] {
             if {![plotVariantSupports $mid $gid]} continue
             set counterKey "plot_variant_counter.$mid.$gid.value"
-            if {[dict exists $ini $counterKey]} { set plotVariantCounter($mid,$gid) [dict get $ini $counterKey] }
-            foreach key [dict keys $ini "plot_variant.$mid.$gid.*.title"] {
-                set prefix "plot_variant.$mid.$gid."
+            if {[dict exists $ini $counterKey]} {
+                set counter [dict get $ini $counterKey]
+                if {![string is entier -strict $counter] || $counter < 0} {error "Invalid plot variant counter for $mid/$gid"}
+                dict set counters $mid,$gid $counter
+            }
+            set prefix "plot_variant.$mid.$gid."
+            foreach key [dict keys $ini "${prefix}*.title"] {
                 set vid [string range $key [string length $prefix] end-[string length ".title"]]
                 if {![regexp {^p[0-9]+$} $vid]} continue
                 set base "$prefix$vid."
-                set plotVariant($mid,$gid,$vid,title) [dict get $ini $key]
-                set plotVariant($mid,$gid,$vid,enabled) [expr {[dict exists $ini "${base}enabled"] ? [dict get $ini "${base}enabled"] : 1}]
-                set plotVariant($mid,$gid,$vid,provider_key) [expr {[dict exists $ini "${base}provider_key"] ? [dict get $ini "${base}provider_key"] : ""}]
+                set index "$mid,$gid,$vid"
+                set record [dict create plotVariant [dict create $index,title [dict get $ini $key]]]
+                foreach {field default} {enabled 1 provider_key ""} {
+                    set name "$base$field"
+                    dict set record plotVariant $index,$field [expr {[dict exists $ini $name] ? [dict get $ini $name] : $default}]
+                }
                 foreach f [moduleGraphConfigKeys $mid $gid] {
                     set name "${base}config_$f"
-                    set plotVariantConfig($mid,$gid,$vid,$f) [expr {[dict exists $ini $name] ? [dict get $ini $name] : [moduleGraphConfigField $mid $gid $f default ""]}]
+                    dict set record plotVariantConfig $index,$f [expr {[dict exists $ini $name] ? [dict get $ini $name] : [moduleGraphConfigField $mid $gid $f default ""]}]
                 }
                 foreach role [moduleBindingRoles $mid] {
                     set dk "${base}binding_$role.dataset_id"
                     set vk "${base}binding_$role.variable_id"
                     if {[dict exists $ini $dk] && [dict exists $ini $vk]} {
-                        set plotVariantBinding($mid,$gid,$vid,$role) [dict create dataset_id [dict get $ini $dk] variable_id [dict get $ini $vk]]
+                        dict set record plotVariantBinding $index,$role [dict create dataset_id [dict get $ini $dk] variable_id [dict get $ini $vk]]
+                        set generation [datasetPublicationV2DictDefault $ini "${base}binding_$role.source_generation" {}]
+                        if {$generation ne {}} {dict set record plotVariantBinding $index,$role source_generation $generation}
                     }
                 }
                 foreach field [moduleGraphicsFields] {
+                    if {$field eq {background}} continue
                     set name "${base}graphics_$field"
-                    set plotVariantGraphics($mid,$gid,$vid,$field) [expr {[dict exists $ini $name] ? [dict get $ini $name] : ""}]
+                    dict set record plotVariantGraphics $index,$field [expr {[dict exists $ini $name] ? [dict get $ini $name] : ""}]
                 }
-                set oldBackground [string trim $plotVariantGraphics($mid,$gid,$vid,background)]
                 set graphKey [plotVariantKey $gid $vid]
-                if {$oldBackground ne "" && $oldBackground ne "inherit" &&
-                    (![info exists ::GX::axisOverride($graphKey,background)] || $::GX::axisOverride($graphKey,background) eq "")} {
-                    set ::GX::axisOverride($graphKey,background) $oldBackground
-                }
-                unset plotVariantGraphics($mid,$gid,$vid,background)
-                set number [scan [string range $vid 1 end] %d]
-                if {![info exists plotVariantCounter($mid,$gid)] || $number > $plotVariantCounter($mid,$gid)} { set plotVariantCounter($mid,$gid) $number }
-                set graphKey [plotVariantKey $gid $vid]
+                set oldBackground [expr {[dict exists $ini ${base}graphics_background] ? [string trim [dict get $ini ${base}graphics_background]] : ""}]
+                if {$oldBackground ni {"" inherit}} {dict set record axisOverride $graphKey,background $oldBackground}
                 foreach f {enabled space axis x_min x_max y_min y_max} {
                     set name "plot_variant_region.$mid.$gid.$vid.$f"
-                    if {[dict exists $ini $name]} { set plotRegion($mid,$graphKey,$f) [dict get $ini $name] }
+                    if {[dict exists $ini $name]} {dict set record plotRegion $mid,$graphKey,$f [dict get $ini $name]}
+                }
+                dict set variants [list $mid $gid $vid] $record
+                set number [scan [string range $vid 1 end] %d]
+                if {![dict exists $counters $mid,$gid] || $number > [dict get $counters $mid,$gid]} {
+                    dict set counters $mid,$gid $number
                 }
             }
         }
     }
+    return [dict create variants $variants counters $counters]
+}
+
+proc ::GX::_plotVariantManifestPresentation {ini projection} {
+    dict set projection namespace_entries [_datasetNamespaceManifestEntries $ini]
+    foreach field {acquisition.module_id acquisition.input_csv experiment.name generic_csv_batch.enabled generic_csv_batch.count} {
+        if {[dict exists $ini $field]} {dict set projection acquisition_fields $field [dict get $ini $field]}
+    }
+    # The Graph Workflow writer always emits its use count after the Variant
+    # records, including when it has deleted the last Graph. Older formats
+    # without this writer are still valid on their original Session.
+    if {[dict exists $ini graph_workflow_api.version]} {
+        if {[dict get $ini graph_workflow_api.version] ne "1"} {
+            return -code error -errorcode {GX PLOT MANIFEST_INVALID} {Unsupported Graph Workflow version in the Session Manifest.}
+        }
+        if {![dict exists $ini graph_use.count]} {
+            return -code error -errorcode {GX PLOT MANIFEST_INVALID} {The Session Manifest ends before its Graph Workflow records are complete.}
+        }
+        dict set projection graph_workflow_complete 1
+    }
+    set use [_graphUseManifestRecords $ini]
+    if {![dict size [dict get $projection variants]]} {return $projection}
+    set axes [lmap key [split [datasetPublicationV2DictDefault $ini plot.axis.overrides.keys ""] ,] {string trim $key}]
+    set legends [lmap key [split [datasetPublicationV2DictDefault $ini plot.legend.overrides.keys ""] ,] {string trim $key}]
+    set variants [dict get $projection variants]
+    dict for {key fields} [_graphSeriesManifestRecords $ini] {
+        if {[llength [split $key ,]] != 4} continue
+        set identity [lrange [split $key ,] 0 2]
+        if {[dict exists $variants $identity]} {dict set variants $identity graphSeries $key $fields}
+    }
+    dict for {identity record} $variants {
+        lassign $identity mid gid vid
+        set key [plotVariantKey $gid $vid]
+        set axis [_plot3dAxisManifestFields $ini $key]
+        if {$key in $axes || $axis ne {}} {
+            set defaults {}
+            foreach {field value} [concat [axisOverrideFieldDefaults] [plot3dAxisFieldDefaults]] {
+                dict set defaults $key,$field $value
+            }
+            if {$key in $axes} {set axis [dict merge $axis [_graphAxisManifestFields $ini $key]]}
+            set axis [dict merge $defaults [dict create $key,panels {}] $axis]
+        }
+        set legacy [datasetPublicationV2DictDefault $record axisOverride {}]
+        if {[dict exists $legacy $key,background] && [datasetPublicationV2DictDefault $axis $key,background ""] eq ""} {
+            set axis [dict merge $axis $legacy]
+        }
+        dict set variants $identity axisOverride $axis
+        if {$key in $legends} {dict set variants $identity legendOverride [_plotLegendManifestFields $ini $key]}
+        foreach name {y y2 z} {
+            if {[dict exists $ini level_scale.$key.$name.scale]} {
+                dict set variants $identity levelScale $key,$name [levelScaleValidate [_levelScaleManifestFields $ini $key $name]]
+            }
+        }
+        if {[dict exists $use $identity]} {
+            dict set variants $identity graphUseState $mid,$gid,$vid [expr {[dict get $use $identity] ? 1 : 0}]
+        }
+    }
+    dict set projection variants $variants
+    return $projection
+}
+
+# Compare each owned array value as a unit. Bindings and Graph Series contain
+# coupled identities and must never be combined field by field.
+proc ::GX::_plotVariantMergeManifestFields {record previous pending} {
+    if {$record eq $previous && $pending eq {}} {return {}}
+    set conflicts {}
+    foreach name [lsort -unique [concat [dict keys $record] [dict keys $previous] [dict keys $pending]]] {
+        upvar 0 ::GX::$name state
+        set before [datasetPublicationV2DictDefault $previous $name {}]
+        set after [datasetPublicationV2DictDefault $record $name {}]
+        set unresolved [datasetPublicationV2DictDefault $pending $name {}]
+        foreach key [lsort -unique [concat [dict keys $before] [dict keys $after] [dict keys $unresolved]]] {
+            # The list distinguishes an absent value from a present empty value.
+            set original {}
+            if {[dict exists $before $key]} {set original [list [dict get $before $key]]}
+            if {[dict exists $unresolved $key]} {set original [dict get $unresolved $key]}
+            set saved {}
+            if {[dict exists $after $key]} {set saved [list [dict get $after $key]]}
+            if {$original eq $saved} continue
+            set local {}
+            if {[info exists state($key)]} {set local [list $state($key)]}
+            if {$local eq $saved} continue
+            if {$local ne $original} {
+                dict set conflicts $name $key $original
+            } elseif {[llength $saved]} {
+                set state($key) [lindex $saved 0]
+            } else {
+                unset -nocomplain state($key)
+            }
+        }
+    }
+    return $conflicts
+}
+
+proc ::GX::_plotVariantSessionIdentity {} {
+    variable currentSession
+    if {$currentSession eq "" || ![file isdirectory $currentSession]} {return {}}
+    file stat $currentSession info
+    return [list [file normalize $currentSession] $info(dev) $info(ino)]
+}
+
+proc ::GX::_plotVariantManifestStamp {path} {
+    if {[catch {file lstat $path info} message options]} {
+        if {[lrange [dict get $options -errorcode] 0 1] eq {POSIX ENOENT}} {return {}}
+        return -options $options $message
+    }
+    if {$info(type) ne {file}} {
+        return -code error -errorcode {GX PLOT MANIFEST_INVALID} {The canonical Session Manifest must be a regular file.}
+    }
+    return [list $info(dev) $info(ino) $info(size) $info(mtime) $info(ctime)]
+}
+
+proc ::GX::_plotVariantClearSession {} {
+    foreach index [array names ::GX::plotVariant *,title] {
+        _plotVariantForget {*}[lrange [split $index ,] 0 2]
+    }
+    array unset ::GX::plotVariantCounter *
+    _plotVariantRememberSnapshot {}
+}
+
+proc ::GX::_plotVariantReadManifestSnapshot {identity path stamp} {
+    variable plotVariantManifestSnapshot
+    if {$stamp eq {}} {return [dict create identity $identity stamp {} manifest_present 0 variants {} counters {}]}
+    try {
+        set ini [parseIni $path 1]
+    } trap {GX INI MALFORMED} {message options} {
+        return -code error -errorcode {GX PLOT MANIFEST_INVALID} "Malformed Session Manifest: $message"
+    }
+    if {[_plotVariantManifestStamp $path] ne $stamp || [_plotVariantSessionIdentity] ne $identity} {
+        return -code error -errorcode {GX PLOT MANIFEST_CHANGED} {The Session Manifest changed while reading Graphs. Retry the Graph operation.}
+    }
+    set format [datasetPublicationV2DictDefault $ini pipeline.format ""]
+    if {$format eq "2"} {
+        set projection [_plotVariantManifestPresentation $ini [_plotVariantManifestFieldState $ini]]
+    } elseif {$format eq "1" || (![dict exists $ini pipeline.format] && [dict exists $ini pipeline.version])} {
+        set projection {variants {} counters {}}
+    } else {
+        return -code error -errorcode {GX PLOT MANIFEST_INVALID} {The Session Manifest format is missing or unsupported.}
+    }
+    if {[datasetPublicationV2DictDefault $plotVariantManifestSnapshot identity {}] eq $identity
+        && [dict exists $plotVariantManifestSnapshot graph_workflow_complete]
+        && ![dict exists $projection graph_workflow_complete]} {
+        return -code error -errorcode {GX PLOT MANIFEST_INVALID} {The Session Manifest is missing the previously saved Graph Workflow records. Retry after restoring the complete Manifest.}
+    }
+    return [dict merge $projection [dict create identity $identity stamp $stamp manifest_present 1]]
+}
+
+proc ::GX::_plotVariantWrittenManifestSnapshot {path} {
+    set identity [_plotVariantSessionIdentity]
+    if {$identity eq {} || [file normalize $path] ne [file join [lindex $identity 0] metadata manifest.ini]} {return {}}
+    return [_plotVariantReadManifestSnapshot $identity $path [_plotVariantManifestStamp $path]]
+}
+
+proc ::GX::_plotVariantRememberSnapshot {snapshot {pin {}}} {
+    variable plotVariantManifestSnapshot
+    variable plotVariantManifestPin
+    if {$plotVariantManifestPin ne {}} {close $plotVariantManifestPin}
+    set plotVariantManifestSnapshot $snapshot
+    set plotVariantManifestPin $pin
+}
+
+proc ::GX::_plotVariantPinManifest {path stamp} {
+    if {$stamp eq {} || $::tcl_platform(platform) ne {unix}} {return {}}
+    # Keep the observed inode alive through the next lookup. Otherwise, a
+    # same-size atomic replacement may reuse it within Tcl's timestamp tick.
+    return [open $path rb]
+}
+
+proc ::GX::_plotVariantRememberWrittenManifest {snapshot} {
+    if {$snapshot eq {}} {return}
+    set path [file join [lindex [dict get $snapshot identity] 0] metadata manifest.ini]
+    set stamp [dict get $snapshot stamp]
+    set pin {}
+    if {[catch {
+        set pin [_plotVariantPinManifest $path $stamp]
+        expr {[_plotVariantManifestStamp $path] eq $stamp}
+    } stable] || !$stable} {
+        if {$pin ne {}} {close $pin}
+        set pin {}
+        # The saved projection is still the local baseline. Retry the disk
+        # observation on the next lookup if another writer already replaced it.
+        dict set snapshot stamp {}
+    }
+    _plotVariantRememberSnapshot $snapshot $pin
+}
+
+proc ::GX::_plotVariantSyncManifest {} {
+    variable plotVariantManifestSnapshot
+    if {[info exists ::GX::modulePreviewLoadContext]} {return}
+    set identity [_plotVariantSessionIdentity]
+    if {$identity eq {}} {
+        if {$plotVariantManifestSnapshot ne {}} {_plotVariantClearSession}
+        return
+    }
+    set path [file join [lindex $identity 0] metadata manifest.ini]
+    set sameSession [expr {[datasetPublicationV2DictDefault $plotVariantManifestSnapshot identity {}] eq $identity}]
+    set stamp [_plotVariantManifestStamp $path]
+    if {$sameSession && $stamp eq {} && [dict get $plotVariantManifestSnapshot manifest_present]} {
+        return -code error -errorcode {GX PLOT MANIFEST_MISSING} {The current Session Manifest is temporarily unavailable. Retry the Graph operation.}
+    }
+    if {$sameSession && $stamp eq [dict get $plotVariantManifestSnapshot stamp]} {return}
+    # A Project transaction can still roll back its atomic Manifest replacement.
+    set journal [_projectJournal]
+    if {$::GX::projectTransactionDepth == 0 && [file exists $journal]} {
+        return -code error -errorcode {GX PLOT MANIFEST_BUSY} {The Session Manifest is being committed. Retry the Graph operation.}
+    }
+    set pin [_plotVariantPinManifest $path $stamp]
+    try {
+        set projection [_plotVariantReadManifestSnapshot $identity $path $stamp]
+        if {$::GX::projectTransactionDepth == 0 && [file exists $journal]} {
+            return -code error -errorcode {GX PLOT MANIFEST_BUSY} {The Session Manifest is being committed. Retry the Graph operation.}
+        }
+        dict set projection conflicts [_plotVariantApplyManifestSnapshot $projection $sameSession]
+        _plotVariantRememberSnapshot $projection $pin
+        set pin {}
+    } finally {
+        if {$pin ne {}} {close $pin}
+    }
+}
+
+proc ::GX::_plotVariantApplyManifestSnapshot {projection sameSession} {
+    variable plotVariantManifestSnapshot
+    variable plotVariant
+    variable plotVariantCounter
+    set previous [datasetPublicationV2DictDefault $plotVariantManifestSnapshot variants {}]
+    set latest [dict get $projection variants]
+    set pending [datasetPublicationV2DictDefault $plotVariantManifestSnapshot conflicts {}]
+    set conflicts {}
+    if {!$sameSession && $plotVariantManifestSnapshot ne {}} {
+        _plotVariantClearSession
+        set previous {}
+        set pending {}
+    }
+    # A save or lookup must not silently substitute a second author for a
+    # locally allocated Graph. Validate these conflicts before changing state.
+    dict for {variant record} $latest {
+        if {![dict exists $previous $variant] && [info exists plotVariant([join $variant ,],title)]} {
+            return -code error -errorcode {GX PLOT VARIANT_CONFLICT} "A local draft and a saved Graph use the same Variant ID: [join $variant /]"
+        }
+    }
+    dict for {variant record} $previous {
+        if {![dict exists $latest $variant]} {_plotVariantForget {*}$variant}
+    }
+    dict for {variant record} $latest {
+        set before [datasetPublicationV2DictDefault $previous $variant {}]
+        if {$before ne {} && ![info exists plotVariant([join $variant ,],title)]} continue
+        set unresolved [_plotVariantMergeManifestFields $record $before [datasetPublicationV2DictDefault $pending $variant {}]]
+        if {$unresolved ne {}} {dict set conflicts $variant $unresolved}
+    }
+    dict for {key counter} [dict get $projection counters] {
+        if {![info exists plotVariantCounter($key)] || $counter > $plotVariantCounter($key)} {
+            set plotVariantCounter($key) $counter
+        }
+    }
+    return $conflicts
+}
+
+proc ::GX::_plotVariantRequireManifestSave {{identity {}}} {
+    variable plotVariantManifestSnapshot
+    _plotVariantSyncManifest
+    if {[datasetPublicationV2DictDefault $plotVariantManifestSnapshot conflicts {}] eq {}} {return}
+    # An explicit local edit may have aligned conflicting values with the
+    # saved revision since the last lookup, without changing the disk stamp.
+    set conflicts [_plotVariantApplyManifestSnapshot $plotVariantManifestSnapshot 1]
+    dict set plotVariantManifestSnapshot conflicts $conflicts
+    set variants [dict keys $conflicts]
+    if {$identity ne {}} {
+        set variants [expr {[dict exists $conflicts $identity] ? [list $identity] : {}}]
+    }
+    if {$variants ne {}} {
+        set paths [lmap variant $variants {join $variant /}]
+        return -code error -errorcode {GX PLOT MANIFEST_CONFLICT} \
+            "The following Graph Variants were edited locally and in the saved Session: [join $paths {, }]. Reconcile their edits before saving."
+    }
+}
+
+proc ::GX::loadManifestV2_before_graph_workflow {path} {
+    foreach name {plotVariant plotVariantCounter plotVariantConfig plotVariantBinding plotVariantGraphics} {array unset ::GX::$name *}
+    ::GX::loadManifestV2_before_plot_variant $path
+    set ini [parseIni $path]
+    set projection [_plotVariantManifestFieldState $ini]
+    array set ::GX::plotVariantCounter [dict get $projection counters]
+    dict for {identity record} [dict get $projection variants] {
+        dict for {key value} [datasetPublicationV2DictDefault $record axisOverride {}] {
+            if {[info exists ::GX::axisOverride($key)] && $::GX::axisOverride($key) ne ""} {
+                dict unset record axisOverride $key
+            }
+        }
+        dict for {name fields} $record {array set ::GX::$name $fields}
+    }
+    set identity [_plotVariantSessionIdentity]
+    if {$identity ne {} && [file normalize $path] eq [file join [lindex $identity 0] metadata manifest.ini]} {
+        set canonical [_plotVariantManifestPresentation $ini $projection]
+        _plotVariantRememberSnapshot [dict merge $canonical [dict create identity $identity stamp {} manifest_present 1]]
+    }
 }
 proc ::GX::defaults_before_graph_workflow {} {
     ::GX::defaults_before_plot_variant
+    _plotVariantRememberSnapshot {}
     foreach a {plotVariant plotVariantCounter plotVariantConfig plotVariantBinding plotVariantGraphics} {
         upvar 0 ::GX::$a state
         array unset state *
@@ -418,6 +763,10 @@ proc ::GX::plotVariantResolvedBinding {moduleId graphId variantId role} {
     set binding [plotVariantBindingGet $moduleId $graphId $variantId $role]
     if {$binding eq ""} { return {} }
     set ds [dict get $binding dataset_id]
+    if {[::GX::PortableNamespace::bindingRequiresReview $::GX::currentSession $ds plot_variant \
+        [list $moduleId.$graphId.$variantId $role] [datasetPublicationV2DictDefault $binding source_generation {}]]} {
+        error "Plot variant '$variantId' role '$role' belongs to a prior Dataset revision. Review its source binding."
+    }
     set vid [dict get $binding variable_id]
     set v [datasetVariableById $ds $vid]
     if {![dict get $v enabled]} { error "$moduleId/$graphId/$variantId: $role is Use=no ($ds/$vid); enable the variable before rendering" }
@@ -480,6 +829,10 @@ proc ::GX::plotVariantDataFingerprint {moduleId graphId variantId series} {
         if {[file isfile $cache]} { lappend items [sha256File $cache] }
     }
     foreach s $series {
+        if {[graphSeriesHasZ [list $s]]} {
+            lappend items $s [graphSeriesPreparationIdentity [dict get $s dataset_id]]
+            continue
+        }
         foreach field {series_id dataset_id x_variable_id y_variable_id axis alignment_mode manual_offset_seconds path} {
             lappend items $field [dict get $s $field]
         }
@@ -489,6 +842,11 @@ proc ::GX::plotVariantDataFingerprint {moduleId graphId variantId series} {
         }
     }
     foreach role {z family color} {
+        # Match runtime admission: explicit Graph Series replace inherited
+        # family/color, and an XY PlotSpec never consumes module Z.
+        if {[graphSeriesHasZ $series]} continue
+        if {[llength [graphSeriesIds $moduleId $graphId $variantId]] &&
+            ($role in {family color} || ($moduleId eq "plot.dataset" && $graphId in {plot.dataset.xy plot.dataset.xy_region} && $role eq "z"))} continue
         if {[lsearch -exact [moduleBindingRoles $moduleId] $role] < 0} continue
         set b [plotVariantBindingGet $moduleId $graphId $variantId $role]
         if {$b ne ""} {
@@ -509,11 +867,37 @@ proc ::GX::plotVariantDataFingerprint {moduleId graphId variantId series} {
         file delete -force -- $scratch
     }
 }
+# Resolve the variant's stable identities once for the standard source template
+# and the bindings consumed by its renderer.
+proc ::GX::plotVariantRuntimeBindings {moduleId graphId variantId primary} {
+    set dataset [dict get $primary dataset_id]
+    set xyz [graphSeriesUsesZ $moduleId $graphId]
+    set explicitSeries [llength [graphSeriesIds $moduleId $graphId $variantId]]
+    set bindings {}
+    foreach role [moduleBindingRoles $moduleId] {
+        set binding {}
+        if {$role in {x y} || ($role eq "z" && $xyz && [graphSeriesHasZ [list $primary]])} {
+            set binding [dict create name [dict get $primary ${role}_name] variable_id [dict get $primary ${role}_variable_id]]
+        } elseif {!($explicitSeries && ($role in {y2 family color} ||
+                ($role eq "z" && $moduleId eq "plot.dataset" && $graphId in {plot.dataset.xy plot.dataset.xy_region})))} {
+            set binding [plotVariantResolvedBinding $moduleId $graphId $variantId $role]
+            if {$binding ne {} && [dict get $binding dataset_id] ne $dataset} {
+                error "$role must use the primary dataset for this graph"
+            }
+        }
+        dict set bindings $role $binding
+    }
+    return $bindings
+}
+
 proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId variantId} {
     variable axisOverride
     variable legendOverride
     variable plotRegion
     variable plotVariantConfig
+    variable moduleBinding
+    variable moduleBindingIdentity
+    variable moduleAnalysisSource
     set outDir [plotVariantOutputDir $moduleId $graphId $variantId]
     set dataModel [plotVariantDataModel $moduleId $graphId]
     file mkdir $outDir
@@ -523,6 +907,14 @@ proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId varia
         if {![llength $series]} { error "Variant has no series" }
         set runtimeSeries [expr {[llength [graphSeriesIds $moduleId $graphId $variantId]] ? [graphSeriesList $moduleId $graphId $variantId 1] : $series}]
         set primary [lindex $series 0]
+        if {[graphSeriesUsesZ $moduleId $graphId]} {
+            if {[graphSeriesHasZ $series]} {
+                foreach item $series {
+                    if {![graphSeriesHasZ [list $item]]} {error "Assign a Z variable to series '[dict get $item series_id]' or disable it"}
+                }
+            }
+        }
+        set bindings [plotVariantRuntimeBindings $moduleId $graphId $variantId $primary]
     }
     # Inherit framework/module graphics, then project only this variant's state.
     # writeStandardRuntimeConfig targets the module's base output directory.
@@ -539,26 +931,44 @@ proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId varia
         close $saved
     }
     set runtime [file join $outDir runtime.ini]
-    # A persistent series variant carries its own stable Dataset bindings. A
-    # reopened Session may have no module-level primary source selected, so
-    # supply the variant's primary Dataset only while serializing its runtime.
     set sourceRow 0
-    set savedSource ""
     if {$dataModel eq "series" && [moduleSupportsAnalysisSources $moduleId]} {
-        set sourceRow [analysisSourceFindRow $moduleId primary]
-        if {$sourceRow} {
-            set savedSource [analysisSourceRowDataset $moduleId $sourceRow]
-            if {$savedSource eq ""} {
-                set ::GX::moduleAnalysisSource($moduleId,$sourceRow,dataset_id) [dict get $primary dataset_id]
-            }
+        set row [analysisSourceFindRow $moduleId primary]
+        set dataset [dict get $primary dataset_id]
+        if {$row && [analysisSourceRowDataset $moduleId $row] ne $dataset} {
+            set sourceRow $row
+            set sourceKey "$moduleId,$row,dataset_id"
+            set savedSource [array get moduleAnalysisSource $sourceKey]
+            set savedBindings [array get moduleBinding "$moduleId,*"]
+            set savedIdentities [array get moduleBindingIdentity "$moduleId,*"]
         }
     }
     try {
+        if {$sourceRow} {
+            # All access, stream and metadata sections must describe the same
+            # Dataset as the variant, including its dimensionality and units.
+            set moduleAnalysisSource($sourceKey) $dataset
+            dict for {role binding} $bindings {
+                set key "$moduleId,$role"
+                if {$binding eq {}} {
+                    set moduleBinding($key) {}
+                    unset -nocomplain moduleBindingIdentity($key)
+                } else {
+                    set moduleBinding($key) "primary.[dict get $binding name]"
+                    set moduleBindingIdentity($key) "primary|$dataset|[dict get $binding variable_id]"
+                }
+            }
+        }
         set base [writeStandardRuntimeConfig $moduleId]
         file copy -force -- $base $runtime
     } finally {
-        if {$sourceRow && $savedSource eq ""} {
-            set ::GX::moduleAnalysisSource($moduleId,$sourceRow,dataset_id) $savedSource
+        if {$sourceRow} {
+            array unset moduleAnalysisSource $sourceKey
+            array set moduleAnalysisSource $savedSource
+            array unset moduleBinding "$moduleId,*"
+            array set moduleBinding $savedBindings
+            array unset moduleBindingIdentity "$moduleId,*"
+            array set moduleBindingIdentity $savedIdentities
         }
         if {$baseExisted} {
             set saved [open $basePath w]
@@ -619,22 +1029,11 @@ proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId varia
         }
     }
     puts $fd "\n\[bindings\]"
-    set explicitSeries [expr {[llength [graphSeriesIds $moduleId $graphId $variantId]] > 0}]
-    foreach role [moduleBindingRoles $moduleId] {
-        if {$role eq "x"} {
-            putKV $fd x "primary.[dict get $primary x_name]"
-        } elseif {$role eq "y"} {
-            putKV $fd y "primary.[dict get $primary y_name]"
-        } elseif {$explicitSeries && $role in {y2 family color}} {
+    dict for {role binding} $bindings {
+        if {$binding eq {}} {
             putKV $fd $role ""
         } else {
-            set b [plotVariantResolvedBinding $moduleId $graphId $variantId $role]
-            if {$b eq ""} {
-                putKV $fd $role ""
-            } else {
-                if {[dict get $b dataset_id] ne $ds} { error "$role must use the primary dataset for this graph" }
-                putKV $fd $role "primary.[dict get $b name]"
-            }
+            putKV $fd $role "primary.[dict get $binding name]"
         }
     }
     }
@@ -649,6 +1048,10 @@ proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId varia
             set suffix [string range $ak [expr {[string length $key]+1}] end]
             if {[string first , $suffix] < 0 && $suffix ni {enabled panels}} {
                 putKV $fd $suffix $axisOverride($ak)
+                if {[string match graphics_* $suffix]} {
+                    set field [string range $suffix 9 end];set map [moduleGraphicsEnvMap]
+                    if {[dict exists $map $field]} {putKV $fd graphics_env.[dict get $map $field] $axisOverride($ak)}
+                }
             }
         }
         set panels [expr {[info exists axisOverride($key,panels)] ? $axisOverride($key,panels) : {}}]
@@ -694,7 +1097,7 @@ proc ::GX::plotVariantWriteRuntime_before_graph_workflow {moduleId graphId varia
             foreach field {module_id graph_id variant_id series_id dataset_id path x_variable_id y_variable_id x_name y_name x_unit y_unit x_semantic_role y_semantic_role x_value_kind x_value_format x_decimal_separator y_value_kind y_value_format y_decimal_separator axis label enabled order time_reference time_origin x_time_reference x_time_origin y_time_reference y_time_origin alignment_mode manual_offset_seconds} {
                 putKV $fd $field [dict get $item $field]
             }
-            foreach field {family_variable_id secondary_variable_id ordering_variable_id style_color style_line_style} {
+            foreach field {family_variable_id secondary_variable_id ordering_variable_id style_color style_line_style z_variable_id z_name z_unit z_rank} {
                 putKV $fd $field [expr {[dict exists $item $field] ? [dict get $item $field] : ""}]
             }
             putKV $fd source_row_ordinals [datasetPublicationV2DictDefault $item source_row_ordinals {}]
@@ -738,6 +1141,12 @@ proc ::GX::plotVariantWriteGraphMap {moduleId graphId variantId} {
 proc ::GX::plotVariantCommand {moduleId graphId variantId operation} {
     variable cfg
     variable scriptDir
+    if {$operation eq "analysis"} {
+        set reference [dict create kind provider module_id $moduleId graph_id $graphId variant_id $variantId]
+        if {[graphRendererOwner $reference] eq "PLOT_DATASET_API_v4"} {
+            return [graphRendererQueueCommand $reference analysis]
+        }
+    }
     lassign [plotVariantWriteRuntime $moduleId $graphId $variantId] runtime fingerprint
     set dir [plotVariantOutputDir $moduleId $graphId $variantId]
     set dataModel [plotVariantDataModel $moduleId $graphId]
@@ -918,7 +1327,7 @@ proc ::GX::plotVariantManager {mid gid} {
     toplevel $w
     wm title $w "Plot variants - [moduleGraphField $mid $gid name $gid]"
     wm transient $w .
-    ttk::label $w.h -text "$mid / $gid\nBase is the legacy graph. Each variant has a stable ID, its own configuration and output directory." -justify left
+    ttk::label $w.h -text "$mid / $gid\nBase is the legacy graph. Each variant has a stable ID, its own configuration and output directory.\nNew and Duplicate create identities immediately. Closing the editor keeps the created variant; Delete removes it." -justify left -wraplength 760
     pack $w.h -anchor w -padx 8 -pady 6
     ttk::treeview $w.tree -columns {id title enabled} -show headings -height 9
     foreach {col label width} {id "Variant ID" 130 title Title 310 enabled Enabled 90} {
@@ -947,7 +1356,17 @@ proc ::GX::plotVariantManagerRefresh {w mid gid} {
 proc ::GX::plotVariantManagerAction {w mid gid action} {
     if {![winfo exists $w.tree]} {return}
     if {$action eq "new"} {
-        if {[catch {set vid [plotVariantCreate $mid $gid]} err]} { tk_messageBox -parent $w -icon error -message $err; return }
+        set vid {}
+        if {[catch {
+            if {$mid eq {plot.dataset}} {modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4}
+            set vid [plotVariantCreate $mid $gid]
+            if {$mid eq {plot.dataset}} {
+                ::GX::PlotDatasetAPIv4::markOwned [::GX::PlotDatasetAPIv4::openPlot $gid $vid]
+            }
+        } err]} {
+            if {$vid ne {}} {catch {plotVariantDelete $mid $gid $vid}}
+            tk_messageBox -parent $w -icon error -message $err;return
+        }
         plotVariantManagerRefresh $w $mid $gid
         $w.tree selection set $vid
         plotVariantEditor $w $mid $gid $vid
@@ -1093,6 +1512,17 @@ proc ::GX::plotVariantEditorSave {w parent mid gid vid render} {
     # The embedded Series Editor owns provider state that is staged in its
     # controls. Commit the selected series through the existing extension
     # lifecycle before saving or rendering the outer variant.
+    if {[catch {
+        if {$mid eq {plot.dataset} && $gid eq {plot.dataset.xyz}} {
+            foreach field {line_width marker_size contour_levels} {
+                plotVariantGraphicsValidateValue $field [string tolower [string trim $ui(variantConfig,$field)]]
+            }
+        }
+        foreach field [moduleGraphicsFields] {
+            if {$field eq "background"} continue
+            plotVariantGraphicsValidateValue $field [string trim $ui(variantGraphics,$field)]
+        }
+    } err]} {tk_messageBox -parent $w -icon error -message $err; return}
     set seriesEditor $w.nb.series.viewport.canvas.body
     if {$dataModel eq "series" && [info exists ::GX::seriesEditorExtensionInstance($seriesEditor)]} {
         set extensionInstance $::GX::seriesEditorExtensionInstance($seriesEditor)
@@ -1150,7 +1580,8 @@ proc ::GX::graphSeriesEditorBase {mid gid} {
 }
 proc ::GX::graphSeriesEditorBuild {f mid gid vid} {
     variable ui
-    set baseColumns {id enabled dataset x y axis label filters}
+    set hasZ [graphSeriesUsesZ $mid $gid]
+    set baseColumns [list id enabled dataset x y [expr {$hasZ ? "z" : "axis"}] label filters]
     set providerColumns {}
     catch {set providerColumns [seriesEditorExtensionTableColumns $mid $gid]}
     set columns $baseColumns
@@ -1174,11 +1605,15 @@ proc ::GX::graphSeriesEditorBuild {f mid gid vid} {
     grid columnconfigure $f 4 -weight 1
     grid columnconfigure $f 5 -weight 1
     set row 1
-    set fieldLayout {id 1 0 dataset_id 1 3 x_variable_id 2 0 y_variable_id 2 3 group_variable_id 3 0 category_variable_id 3 3 axis 4 0 label 4 3 filter_variable_id 8 0 ordering_variable_id 9 3}
-    foreach {field label values} [list id ID {} dataset_id Dataset [datasetRegistryIds] x_variable_id X {} y_variable_id Y {} group_variable_id {Primary family variable} {} category_variable_id {Secondary parameter variable} {} axis Axis {left right} label Label {} filter_variable_id {Filter variable} {} ordering_variable_id {Order by variable} {}] {
+    set coordinateField [expr {$hasZ ? "z_variable_id" : "axis"}]
+    set familyRow [expr {$hasZ ? 4 : 3}]
+    set coordinateRow [expr {$hasZ ? 3 : 4}]
+    set fieldLayout [list id 1 0 dataset_id 1 3 x_variable_id 2 0 y_variable_id 2 3 $coordinateField $coordinateRow 0 group_variable_id $familyRow 0 category_variable_id $familyRow 3 label $coordinateRow 3 filter_variable_id 8 0 ordering_variable_id 9 3]
+    set coordinateControl [expr {$hasZ ? {z_variable_id Z {}} : {axis Axis {left right}}}]
+    foreach {field label values} [list id ID {} dataset_id Dataset [datasetRegistryIds] x_variable_id X {} y_variable_id Y {} {*}$coordinateControl group_variable_id {Primary family variable} {} category_variable_id {Secondary parameter variable} {} label Label {} filter_variable_id {Filter variable} {} ordering_variable_id {Order by variable} {}] {
         set ui(seriesEditor,$f,$field) ""
         ttk::label $f.l$field -text $label
-        if {[llength $values] || $field in {dataset_id x_variable_id y_variable_id group_variable_id category_variable_id filter_variable_id ordering_variable_id}} {
+        if {[llength $values] || $field in {dataset_id x_variable_id y_variable_id z_variable_id group_variable_id category_variable_id filter_variable_id ordering_variable_id}} {
             ttk::combobox $f.e$field -textvariable ::GX::ui(seriesEditor,$f,$field) -values $values -width [expr {$field eq "dataset_id" ? 42 : 25}]
         } else {
             ttk::entry $f.e$field -textvariable ::GX::ui(seriesEditor,$f,$field) -width 25
@@ -1321,7 +1756,8 @@ proc ::GX::graphSeriesEditorRefresh {f mid gid vid} {
     foreach sid $seriesIds {
         set d $::GX::graphSeries([graphSeriesKey $mid $gid $sid $vid])
         set count [expr {[dict exists $d row_filters] ? [llength [dict get $d row_filters]] : 0}]
-        set values [list $sid [dict get $d enabled] [dict get $d dataset_id] [dict get $d x_variable_id] [dict get $d y_variable_id] [dict get $d axis] [dict get $d label] $count]
+        set lastAxis [expr {"z" in [$f.tree cget -columns] ? "z_variable_id" : "axis"}]
+        set values [list $sid [dict get $d enabled] [dict get $d dataset_id] [dict get $d x_variable_id] [dict get $d y_variable_id] [datasetPublicationV2DictDefault $d $lastAxis ""] [dict get $d label] $count]
         if {$batchReady} {
             set extra [expr {[dict exists $batchValues $sid] ? [dict get $batchValues $sid] : [dict create]}]
             set extraOk 1
@@ -1356,7 +1792,9 @@ proc ::GX::graphSeriesEditorDatasetChanged {f {refresh 0}} {
             lappend choices $item
         }
     }
-    foreach field {x_variable_id y_variable_id group_variable_id category_variable_id filter_variable_id ordering_variable_id} { $f.e$field configure -values $choices }
+    foreach field {x_variable_id y_variable_id z_variable_id group_variable_id category_variable_id filter_variable_id ordering_variable_id} {
+        if {[winfo exists $f.e$field]} {$f.e$field configure -values $choices}
+    }
     graphSeriesEditorValueChoices $f $refresh
 }
 proc ::GX::graphSeriesEditorDatasetChoices {f} {
@@ -1526,6 +1964,9 @@ proc ::GX::graphSeriesEditorExpandFamily {f mid gid vid} {
         if {$category ne "" && $behavior ne "Filter"} {append template " · {category}"}
         set ordering [graphSeriesEditorOrderingId $f $ds $xid]
         set options [dict create series_prefix $prefix label_template $template category_variable_id $category family_values $familyValues category_values $categoryValues category_behavior $behavior row_filters [graphSeriesEditorFilterChoice $f] ordering_variable_id $ordering]
+        if {[graphSeriesUsesZ $mid $gid]} {
+            dict set options z_variable_id [graphSeriesEditorCheckedVariableId $ds $ui(seriesEditor,$f,z_variable_id) Z 1]
+        }
         set created [graphSeriesExpandGroups $mid $gid $ds $xid $yid $group $options $vid]
         graphSeriesEditorEnsurePrimarySource $mid $ds
         graphSeriesEditorRefresh $f $mid $gid $vid
@@ -1560,6 +2001,9 @@ proc ::GX::graphSeriesEditorLoad {f mid gid vid} {
     set ui(seriesEditor,$f,id) $sid
     foreach field {dataset_id x_variable_id y_variable_id axis label enabled} {
         set ui(seriesEditor,$f,$field) [dict get $d $field]
+    }
+    if {[graphSeriesUsesZ $mid $gid]} {
+        set ui(seriesEditor,$f,z_variable_id) [datasetPublicationV2DictDefault $d z_variable_id ""]
     }
     set ui(seriesEditor,$f,row_filters) [expr {[dict exists $d row_filters] ? [dict get $d row_filters] : {}}]
     foreach {uiField dataField} {group_variable_id family_variable_id category_variable_id secondary_variable_id ordering_variable_id ordering_variable_id} {
@@ -1604,6 +2048,9 @@ proc ::GX::graphSeriesEditorSave {f mid gid vid} {
         }
         set ordering [graphSeriesEditorOrderingId $f $ds $xid]
         set fields [dict create dataset_id $ds x_variable_id $xid y_variable_id $yid family_variable_id [graphSeriesEditorCheckedVariableId $ds $ui(seriesEditor,$f,group_variable_id) {Primary family}] secondary_variable_id [graphSeriesEditorCheckedVariableId $ds $ui(seriesEditor,$f,category_variable_id) {Secondary parameter}] ordering_variable_id $ordering axis [string trim $ui(seriesEditor,$f,axis)] label [string trim $ui(seriesEditor,$f,label)] enabled $ui(seriesEditor,$f,enabled) row_filters $filters]
+        if {[graphSeriesUsesZ $mid $gid]} {
+            dict set fields z_variable_id [graphSeriesEditorCheckedVariableId $ds $ui(seriesEditor,$f,z_variable_id) Z 1]
+        }
         # Validate both layers before either is committed. Provider validation
         # receives the normalized proposed generic snapshot.
         set normalized [graphSeriesValidate $mid $gid $sid $fields $vid]
@@ -1638,7 +2085,13 @@ proc ::GX::graphSeriesEditorSave {f mid gid vid} {
 proc ::GX::graphSeriesEditorRemove {f mid gid vid} {
     set selected [$f.tree selection]
     if {[llength $selected] != 1} return
-    graphSeriesRemove $mid $gid [lindex $selected 0] $vid
+    if {[catch {
+        if {$mid eq {plot.dataset}} {
+            modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2
+            ::GX::PlotDatasetAPIv2::_legacySeriesAdmission [::GX::PlotDatasetAPIv1::openPlot $gid $vid] [lindex $selected 0] {} 1
+        }
+        graphSeriesRemove $mid $gid [lindex $selected 0] $vid
+    } message]} {tk_messageBox -parent [winfo toplevel $f] -icon error -message $message;return}
     graphSeriesEditorRefresh $f $mid $gid $vid
     seriesEditorExtensionLoad $f "" {}
     catch {refreshManifestPreview}

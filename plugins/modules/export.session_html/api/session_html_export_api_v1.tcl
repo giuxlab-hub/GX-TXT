@@ -1,4 +1,6 @@
 # GX-TXT Session HTML Export API v1
+# Script Bridge operation policy: session_html_export_api_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 namespace eval ::SessionHtmlExport {

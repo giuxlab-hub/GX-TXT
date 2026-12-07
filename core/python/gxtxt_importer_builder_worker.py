@@ -23,7 +23,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gxtxt_job_supervisor import request_process_group, tcl_result
 
 FRAMEWORK = Path(__file__).resolve().parents[2]
-PARSER = FRAMEWORK / 'plugins/modules/acq.generic_csv/runtime/canonicalize_csv.py'
+# Reviewed Builder recipes retain their exact version-three parser for replay.
+PARSER = FRAMEWORK / 'plugins/modules/acq.generic_csv/runtime/canonicalize_csv_v3.py'
 MAX_CONTROL = 1048576
 PREVIEW_BYTES = 65536
 PREVIEW_LINES = 30

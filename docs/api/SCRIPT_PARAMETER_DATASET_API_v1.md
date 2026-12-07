@@ -26,10 +26,56 @@ Host review operations are:
   preset before returning `parameters`, `dataset_id`, opaque `revision`, `sha256`
   and `variable_ids`. The caller applies values only after success.
 
-These are host-only invocation-review operations: scripts already consume the
-same typed data through Canonical Dataset APIs and receive loaded provenance at
-`gxtxt_context().parameter_dataset`. They do not acquire interactive Registry
-mutation or review state. Producers retain ordinary publication capabilities.
+The raw signatures are trusted host invocation-review contracts. Script Bridge
+also offers the closed current-Script projection below; it does not acquire
+interactive Registry mutation, caller-selected review state or another producer.
+Canonical Dataset APIs and `gxtxt_context().parameter_dataset` remain available
+with their original data/provenance contracts.
+
+The registered `SCRIPT_PARAMETER_DATASET_API_v1` version1 provider
+`script_execution` exposes:
+
+- `save({dataset_id, parameters, label?})` creates a new canonical preset for
+  only this owner-prepared registered Script snapshot. Parameter values are
+  inert scalar text, integer, finite number or Boolean values. Original Registry
+  normalization decides required/default/range/choice/color and integer storage
+  semantics. Label is optional UTF-8 text up to4096 bytes without NUL. Caller
+  manual invocation declarations are excluded; the original Registry schema is
+  used. Existing Dataset IDs refuse rather than replace.
+- `load({dataset_id})` invokes the original canonical preset validator for this
+  same Script. It returns typed `parameters`, `variable_ids`, `dataset_id`,
+  `sha256`, `script_sha256` and `script_revision`. Manual invocation declarations
+  present in a valid preset remain data used by the original normalizer; they do
+  not change this Job's parameters, grant callbacks or authorize execution.
+
+Both require prepared `registered_script` mode, exact frozen reference/source
+SHA/revision/language and the actual runtime Analysis module selected by the
+original Script owner. CORE service/package/custom/foreign-module contexts are
+excluded. No caller reference, Session, source/root pathname, language/module,
+reviewed metadata, schema, owner context, callback, namespace or publication
+override is accepted. Any active DatasetPrivate Module must already match the
+runtime identity; it is never cleared or switched to another producer.
+
+The wrapper derives and pins the current full Registry record/root context at
+call entry, as the existing static inventory adapter does. Existing runtime
+fields do not attest a historical launch-time Registry root. Load rechecks that
+held owner after reading. Save internally supplies all four original expected
+fields; the original owner takes the existing source-authoring lock, checks
+identity before preparation and immediately before finalize, aborts its writer
+on failure, and releases only its owned lock. Legacy host calls without expected
+fields keep their previous signatures and behavior. There is no new Registry or
+transaction coordinator, and no atomicity claim across separate Registry and
+Dataset owners. Save has no post-finalize wrapper Registry refusal that would
+misrepresent a committed publication as an uncommitted operation.
+
+Save returns committed `dataset_id`, `sha256`, `script_sha256` and
+`script_revision`, and records only that committed Dataset through existing Job
+publication tracking. Raw writer paths, provider process diagnostics and the
+raw Dataset revision (which contains an absolute Session path) are omitted from
+both public results. This is an explicit projection of the raw host contract;
+the original owner still uses the complete raw revision for its internal checks.
+Path/file/command declared parameter values are inert normalized text here;
+neither preset operation follows a supplied pathname or executes a command.
 
 The Dataset contains one row with a stable Variable ID `p_<parameter_name>` for
 every effective parameter. Integers use int64, finite real numbers float64,

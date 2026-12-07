@@ -1,0 +1,100 @@
+schema gxtxt.viewer_design.v1
+title {Circuit Assembly Workbench}
+module_id viewer.circuit_assembly_workbench
+provider_id circuit_assembly
+version 1.0.0
+geometry 1180x790
+requirements {VIEWER_GUI_HOST_API_v1 1 UI_FIELD_API_v1 1}
+origin {license GPL-3.0-only}
+handlers {
+    new_assembly {arguments {window action} effect presentation}
+    open_assembly {arguments {window action} effect presentation}
+    save_assembly {arguments {window action} effect presentation}
+    suggest_links {arguments {window action} effect presentation}
+    add_resource {arguments {window action} effect presentation}
+    open_resource {arguments {window action} effect presentation}
+    update_resource {arguments {window action} effect presentation}
+    add_instance {arguments {window action} effect presentation}
+    placement {arguments {window action} effect presentation}
+    associate {arguments {window action} effect presentation}
+    confirm {arguments {window action} effect presentation}
+    reject {arguments {window action} effect presentation}
+    reconsider {arguments {window action} effect presentation}
+    refresh_3d {arguments {window action} effect presentation}
+    inspect {arguments {window action} effect presentation}
+    enclosure {arguments {window action} effect presentation}
+    view_presets {arguments {window action} effect presentation}
+    fit_3d {arguments {window action} effect presentation}
+    reset_3d {arguments {window action} effect presentation}
+    solder_mask {arguments {window action} effect presentation}
+    show_all {arguments {window action} effect presentation}
+    add_route {arguments {window action} effect presentation}
+    edit_route {arguments {window action} effect presentation}
+    remove_route {arguments {window action} effect presentation}
+    cable_viewer {arguments {window action} effect presentation}
+    add_connection {arguments {window action} effect presentation}
+    route_3d {arguments {window action} effect presentation}
+    add_panel {arguments {window action} effect presentation}
+    add_opening {arguments {window action} effect presentation}
+    add_accessory {arguments {window action} effect presentation}
+    edit_mechanical {arguments {window action} effect presentation}
+    remove_mechanical {arguments {window action} effect presentation}
+    assembly_name {arguments {window action} effect presentation}
+}
+components {
+    {id new_assembly type action parent toolbar properties {label New action new_assembly} layout {row 0 column 0 sticky w padding 4 weight 0}}
+    {id open_assembly type action parent toolbar properties {label {Open…} action open_assembly} layout {row 0 column 1 sticky w padding 4 weight 0}}
+    {id save_assembly type action parent toolbar properties {label Save action save_assembly shortcut Ctrl+s} layout {row 0 column 2 sticky w padding 4 weight 0}}
+    {id assembly_name type action parent toolbar properties {label {Assembly name…} action assembly_name} layout {row 0 column 3 sticky w padding 4 weight 0}}
+    {id suggest_links type action parent toolbar properties {label {Find associations} action suggest_links} layout {row 0 column 4 sticky w padding 4 weight 0}}
+    {id inspect type action parent toolbar properties {label {Inspect ▾} action inspect} layout {row 0 column 5 sticky w padding 4 weight 0}}
+    {id assembly_title type label parent toolbar properties {} layout {row 0 column 6 sticky ew weight 1 padding 8}}
+    {id contents type tabs parent canvas properties {} layout {row 0 column 0 sticky nsew weight 1}}
+    {id assembly_3d type tab parent contents properties {title {Assembly 3D}} layout {}}
+    {id canvas_controls type panel parent assembly_3d properties {} layout {row 0 column 0 sticky ew weight 0}}
+    {id fit_3d type action parent canvas_controls properties {label Fit action fit_3d} layout {manager pack side left padx 3 pady 2}}
+    {id reset_3d type action parent canvas_controls properties {label Reset action reset_3d} layout {manager pack side left padx 3 pady 2}}
+    {id view_presets type action parent canvas_controls properties {label {View ▾} action view_presets} layout {manager pack side left padx 3 pady 2}}
+    {id solder_mask type action parent canvas_controls properties {label {Solder mask…} action solder_mask} layout {manager pack side left padx 3 pady 2}}
+    {id show_all type action parent canvas_controls properties {label {Show All} action show_all} layout {manager pack side left padx 3 pady 2}}
+    {id enclosure type action parent canvas_controls properties {label {Hide enclosure} action enclosure} layout {manager pack side left padx 3 pady 2}}
+    {id refresh_3d type action parent canvas_controls properties {label {Refresh 3D} action refresh_3d} layout {manager pack side left padx 3 pady 2}}
+    {id selected_object type label parent canvas_controls properties {text {No selection}} layout {manager pack side left padx 8}}
+    {id viewport type panel parent assembly_3d properties {} layout {row 1 column 0 sticky nsew weight 1}}
+    {id resources type tab parent contents properties {title Resources} layout {}}
+    {id resources_table type table parent resources properties {columns {Role Resource {Revision status} Contract} scrollbars both} layout {row 0 column 0 columnspan 3 sticky nsew weight 1}}
+    {id add_resource type action parent resources properties {label {Add resource…} action add_resource} layout {row 1 column 0 sticky w padding 4}}
+    {id open_resource type action parent resources properties {label {Open source} action open_resource} layout {row 1 column 1 sticky w padding 4}}
+    {id update_resource type action parent resources properties {label {Accept source revision} action update_resource} layout {row 1 column 2 sticky w padding 4}}
+    {id objects type tab parent contents properties {title Instances} layout {}}
+    {id objects_table type table parent objects properties {columns {Name Type Parent {Persistent ID}} scrollbars both} layout {row 0 column 0 columnspan 2 sticky nsew weight 1}}
+    {id add_instance type action parent objects properties {label {Add instance…} action add_instance} layout {row 1 column 0 sticky w padding 4}}
+    {id placement type action parent objects properties {label {Set placement…} action placement} layout {row 1 column 1 sticky w padding 4}}
+    {id associations type tab parent contents properties {title Associations} layout {}}
+    {id associations_table type table parent associations properties {columns {Relationship From To State Evidence} scrollbars both} layout {row 1 column 0 columnspan 4 sticky nsew weight 1}}
+    {id association_filter type panel parent associations properties {} layout {row 0 column 0 columnspan 4 sticky ew}}
+    {id associate type action parent associations properties {label {Add association…} action associate} layout {row 2 column 0 sticky w padding 4}}
+    {id confirm type action parent associations properties {label {Confirm selected} action confirm} layout {row 2 column 1 sticky w padding 4}}
+    {id reject type action parent associations properties {label {Reject selected} action reject} layout {row 2 column 2 sticky w padding 4}}
+    {id reconsider type action parent associations properties {label {Return to review} action reconsider} layout {row 2 column 3 sticky w padding 4}}
+    {id routes type tab parent contents properties {title {Cable Routing}} layout {}}
+    {id routes_table type table parent routes properties {columns {Cable {End A} {End B} Mode {Length (mm)} {Bend (mm)} {Slack (mm)} Status} scrollbars both} layout {row 0 column 0 columnspan 6 sticky nsew weight 1}}
+    {id add_route type action parent routes properties {label {Add route…} action add_route} layout {row 1 column 0 sticky w padding 4}}
+    {id edit_route type action parent routes properties {label {Edit route…} action edit_route} layout {row 1 column 1 sticky w padding 4}}
+    {id remove_route type action parent routes properties {label {Remove route} action remove_route} layout {row 1 column 2 sticky w padding 4}}
+    {id cable_viewer type action parent routes properties {label {Cable Viewer} action cable_viewer} layout {row 1 column 3 sticky w padding 4}}
+    {id add_connection type action parent routes properties {label {Add connection point…} action add_connection} layout {row 1 column 4 sticky w padding 4}}
+    {id route_3d type action parent routes properties {label {Edit in 3D} action route_3d} layout {row 1 column 5 sticky w padding 4}}
+    {id mechanical type tab parent contents properties {title Mechanical} layout {}}
+    {id mechanical_table type table parent mechanical properties {columns {Name Type Mount {Dimensions / Profile} Material} scrollbars both} layout {row 0 column 0 columnspan 5 sticky nsew weight 1}}
+    {id add_panel type action parent mechanical properties {label {Add panel…} action add_panel} layout {row 1 column 0 sticky w padding 4}}
+    {id add_opening type action parent mechanical properties {label {Add opening…} action add_opening} layout {row 1 column 1 sticky w padding 4}}
+    {id add_accessory type action parent mechanical properties {label {Add accessory…} action add_accessory} layout {row 1 column 2 sticky w padding 4}}
+    {id edit_mechanical type action parent mechanical properties {label {Edit…} action edit_mechanical} layout {row 1 column 3 sticky w padding 4}}
+    {id remove_mechanical type action parent mechanical properties {label Remove action remove_mechanical} layout {row 1 column 4 sticky w padding 4}}
+    {id interference_summary type label parent mechanical properties {text {Checking clearance…}} layout {row 2 column 0 columnspan 5 sticky w padding 5}}
+    {id interferences_table type table parent mechanical properties {columns {First Second Check {Clearance (mm)}} scrollbars both} layout {row 3 column 0 columnspan 5 sticky nsew weight 1}}
+    {id diagnostics type tab parent contents properties {title Diagnostics} layout {}}
+    {id diagnostics_table type table parent diagnostics properties {columns {Source Message} scrollbars both} layout {row 0 column 0 sticky nsew weight 1}}
+    {id footer_text type label parent footer properties {} layout {row 0 column 0 sticky ew weight 1 padding 6}}
+}

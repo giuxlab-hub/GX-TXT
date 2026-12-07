@@ -1,0 +1,793 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native_workspace_api_v1.tcl",
+  "source_sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+  "operations": [
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceResourceOwnerGeneration",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::resource_owner_generation",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceResourceOwnerGeneration",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "resource_owner_generation",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 231,
+            "source_text": "        else if(op==\"resource_owner_generation\"){args(n,4,4,\"resource_owner_generation store id\");Tcl_SetObjResult(i,text(store.resource_owner_generation(string(a[3]))));}",
+            "source_text_sha256": "b2d377ab920296315b04e27c370f51427cb6abdf0cebd3d02aa692b6635286b0",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 231,
+              "source_text": "        else if(op==\"resource_owner_generation\"){args(n,4,4,\"resource_owner_generation store id\");Tcl_SetObjResult(i,text(store.resource_owner_generation(string(a[3]))));}",
+              "source_text_sha256": "b2d377ab920296315b04e27c370f51427cb6abdf0cebd3d02aa692b6635286b0"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+            "line": 220,
+            "definition_sha256": "bd15d9b722df69404c696acdb2eae0dd1b9e0b3f7ff9b1805b3a5ae8fd5d87f4",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+              "line": 210,
+              "definition_sha256": "642021238d982fb138328c85891785dea62866c50b9f64e69a38fb406f7f0be5",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceResourceOwnerGeneration",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "resource_owner_generation",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 231,
+              "source_text": "        else if(op==\"resource_owner_generation\"){args(n,4,4,\"resource_owner_generation store id\");Tcl_SetObjResult(i,text(store.resource_owner_generation(string(a[3]))));}",
+              "source_text_sha256": "b2d377ab920296315b04e27c370f51427cb6abdf0cebd3d02aa692b6635286b0"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+              "line": 220,
+              "definition_sha256": "bd15d9b722df69404c696acdb2eae0dd1b9e0b3f7ff9b1805b3a5ae8fd5d87f4",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+                "line": 210,
+                "definition_sha256": "642021238d982fb138328c85891785dea62866c50b9f64e69a38fb406f7f0be5",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "resource_owner_generation",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 220,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+        "body_sha256": "4c7dd36ce7b5bdacfe860e3ed65e0063f148c362528fbc421c2b71ed2dd67700",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 210,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceResourceOwnerGeneration",
+          "body_sha256": "1b6a7c663b6a49a4cf64661fc525707731bdf7fc766148a3fe6e5965dc03d021"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceRetiredOwnerGeneration",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::retired_owner_generation",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceRetiredOwnerGeneration",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "retired_owner_generation",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 242,
+            "source_text": "        else if(op==\"retired_owner_generation\"){args(n,4,4,\"retired_owner_generation store id\");Tcl_SetObjResult(i,text(store.retired_owner_generation(string(a[3]))));}",
+            "source_text_sha256": "46f621384bd94e226cea49c0d6fb1c8d6f8fda3ba4cd30ab24bc262bdb3a77ba",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 242,
+              "source_text": "        else if(op==\"retired_owner_generation\"){args(n,4,4,\"retired_owner_generation store id\");Tcl_SetObjResult(i,text(store.retired_owner_generation(string(a[3]))));}",
+              "source_text_sha256": "46f621384bd94e226cea49c0d6fb1c8d6f8fda3ba4cd30ab24bc262bdb3a77ba"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+            "line": 221,
+            "definition_sha256": "c73471bd1dc05e013dc6c58611b1d42caad6c4ac6348653a36c57bd2a207b71a",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+              "line": 211,
+              "definition_sha256": "564e4d181d401b93a5707d9d4202b05eeab3605c1b303d604cdc5293135a2e92",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceRetiredOwnerGeneration",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "retired_owner_generation",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 242,
+              "source_text": "        else if(op==\"retired_owner_generation\"){args(n,4,4,\"retired_owner_generation store id\");Tcl_SetObjResult(i,text(store.retired_owner_generation(string(a[3]))));}",
+              "source_text_sha256": "46f621384bd94e226cea49c0d6fb1c8d6f8fda3ba4cd30ab24bc262bdb3a77ba"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+              "line": 221,
+              "definition_sha256": "c73471bd1dc05e013dc6c58611b1d42caad6c4ac6348653a36c57bd2a207b71a",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+                "line": 211,
+                "definition_sha256": "564e4d181d401b93a5707d9d4202b05eeab3605c1b303d604cdc5293135a2e92",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "retired_owner_generation",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 221,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+        "body_sha256": "06760bc72baa37c663646b8d2cf13f0f16998fe117bd9a3cd485588bc16a8c20",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 211,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceRetiredOwnerGeneration",
+          "body_sha256": "69550093fa630eb358245b1f6c83d9e3f413ef7e851145d16011620c49256b5b"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceLineage",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceLineage",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::lineage",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceLineage",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "lineage",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 218,
+            "source_text": "        else if(op==\"lineage\"){args(n,4,4,\"lineage store id\");Tcl_SetObjResult(i,encode(i,store.lineage(string(a[3]))));}",
+            "source_text_sha256": "0afe2542c9589aede0d813f7224f9cec8338b678b7786bb7c27a90bb27bc3732",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 218,
+              "source_text": "        else if(op==\"lineage\"){args(n,4,4,\"lineage store id\");Tcl_SetObjResult(i,encode(i,store.lineage(string(a[3]))));}",
+              "source_text_sha256": "0afe2542c9589aede0d813f7224f9cec8338b678b7786bb7c27a90bb27bc3732"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceLineage",
+            "line": 219,
+            "definition_sha256": "bad43641c6b7f6d801fe7e01917a36f4a700ef338376b1d2d640fd8310003980",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceLineage",
+              "line": 209,
+              "definition_sha256": "620da0aa7bec2b181e360348b3c47cce935ad0ab59e7dac02c6029f925b3c633",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceLineage",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "lineage",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 218,
+              "source_text": "        else if(op==\"lineage\"){args(n,4,4,\"lineage store id\");Tcl_SetObjResult(i,encode(i,store.lineage(string(a[3]))));}",
+              "source_text_sha256": "0afe2542c9589aede0d813f7224f9cec8338b678b7786bb7c27a90bb27bc3732"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceLineage",
+              "line": 219,
+              "definition_sha256": "bad43641c6b7f6d801fe7e01917a36f4a700ef338376b1d2d640fd8310003980",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceLineage",
+                "line": 209,
+                "definition_sha256": "620da0aa7bec2b181e360348b3c47cce935ad0ab59e7dac02c6029f925b3c633",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "lineage",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 219,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceLineage",
+        "body_sha256": "5f3c5a19c1bb32577632395e472660a422e8d4639e27f4e0f11b0dc075536aef",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 209,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceLineage",
+          "body_sha256": "fc3c62c224aacd25c750f851e8b30a4e525df999a4c037185522bcfc72f75b38"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceRetainedReferences",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::retained_references",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceRetainedReferences",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "retained_references",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 243,
+            "source_text": "        else if(op==\"retained_references\"){args(n,3,5,\"retained_references store ?exclude_workspace? ?only_workspace?\");Tcl_SetObjResult(i,encode(i,store.retained_references(n>=4?string(a[3]):std::string{},n==5?string(a[4]):std::string{})));}",
+            "source_text_sha256": "493b9ecd88329249ebe5cd2b1c3b2fdf60a5916004ab135bda5a5398e3342ec6",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 243,
+              "source_text": "        else if(op==\"retained_references\"){args(n,3,5,\"retained_references store ?exclude_workspace? ?only_workspace?\");Tcl_SetObjResult(i,encode(i,store.retained_references(n>=4?string(a[3]):std::string{},n==5?string(a[4]):std::string{})));}",
+              "source_text_sha256": "493b9ecd88329249ebe5cd2b1c3b2fdf60a5916004ab135bda5a5398e3342ec6"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+            "line": 222,
+            "definition_sha256": "cf50740800e2f47d42b34e4fae9ce558a2030583ec44a4643d6ee9a3a6dc693a",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+              "line": 212,
+              "definition_sha256": "74c76452341b7b19d44e65e1695f9efcc6d7ae6f8ec9772000052bf912e091e5",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceRetainedReferences",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "retained_references",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 243,
+              "source_text": "        else if(op==\"retained_references\"){args(n,3,5,\"retained_references store ?exclude_workspace? ?only_workspace?\");Tcl_SetObjResult(i,encode(i,store.retained_references(n>=4?string(a[3]):std::string{},n==5?string(a[4]):std::string{})));}",
+              "source_text_sha256": "493b9ecd88329249ebe5cd2b1c3b2fdf60a5916004ab135bda5a5398e3342ec6"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+              "line": 222,
+              "definition_sha256": "cf50740800e2f47d42b34e4fae9ce558a2030583ec44a4643d6ee9a3a6dc693a",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+                "line": 212,
+                "definition_sha256": "74c76452341b7b19d44e65e1695f9efcc6d7ae6f8ec9772000052bf912e091e5",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "retained_references",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 222,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+        "body_sha256": "8acd1e4e5280b83b806fdc7ce885ae0794c119e57933a5ba2b43004964706b3e",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 212,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceRetainedReferences",
+          "body_sha256": "3e4a4148e84c2a3575181ba2310daf47769dd058a2429b43c0abc44fc2f8bc55"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceSetProperties",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::save_properties",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceSetProperties",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "save_properties",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 229,
+            "source_text": "        else if(op==\"save_properties\"){args(n,7,7,\"save_properties store id generation revision typed_properties\");Tcl_SetObjResult(i,receipt(i,store.save_properties({string(a[3]),string(a[4]),integer(i,a[5])},decode(i,a[6]))));}",
+            "source_text_sha256": "e41058fecae0616ac151be2f84189824e2d98c0d8ee6d355409498cefaf1ef15",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 229,
+              "source_text": "        else if(op==\"save_properties\"){args(n,7,7,\"save_properties store id generation revision typed_properties\");Tcl_SetObjResult(i,receipt(i,store.save_properties({string(a[3]),string(a[4]),integer(i,a[5])},decode(i,a[6]))));}",
+              "source_text_sha256": "e41058fecae0616ac151be2f84189824e2d98c0d8ee6d355409498cefaf1ef15"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+            "line": 118,
+            "definition_sha256": "ec48ae3af1b28d706e4c41595ac764c52e5ff961972c8fd0273b3a7c9e4d40eb",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+              "line": 108,
+              "definition_sha256": "5cc20ebe8af591d2bbb83f6dd0c1485a6818080bac9bbef8b17e693970315fff",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceSetProperties",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "save_properties",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 229,
+              "source_text": "        else if(op==\"save_properties\"){args(n,7,7,\"save_properties store id generation revision typed_properties\");Tcl_SetObjResult(i,receipt(i,store.save_properties({string(a[3]),string(a[4]),integer(i,a[5])},decode(i,a[6]))));}",
+              "source_text_sha256": "e41058fecae0616ac151be2f84189824e2d98c0d8ee6d355409498cefaf1ef15"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+              "line": 118,
+              "definition_sha256": "ec48ae3af1b28d706e4c41595ac764c52e5ff961972c8fd0273b3a7c9e4d40eb",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+                "line": 108,
+                "definition_sha256": "5cc20ebe8af591d2bbb83f6dd0c1485a6818080bac9bbef8b17e693970315fff",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "save_properties",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "CURRENT_SESSION_NATIVE_OWNER_ROUTE_WITH_EXPLICIT_TYPED_VALUES",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 118,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+        "body_sha256": "fc35ec917980dbbf9904777c297cd6fd687123058e7072d43ac077b61e178a27",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 108,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceSetProperties",
+          "body_sha256": "29cf8eb24b5d5bc1c852bd213118605567521d5b798555f044130a179c73dcde"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeWorkspaceCapsuleInspectResource",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "cpp_owner_symbol": "gx::workspace::v1::Store::capsule_inspect",
+      "native_transport": {
+        "path": "core/workspace/workspace_tcl.cpp",
+        "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+        "source_version": "CURRENT_SOURCE",
+        "locator_scope": "static_original_dispatch_chain",
+        "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+        "current_function_coverage": false,
+        "route_proof": {
+          "api_id": "NATIVE_WORKSPACE_API_v1",
+          "operation": "nativeWorkspaceCapsuleInspectResource",
+          "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+          "native_operation": "capsule_inspect",
+          "native_branch": {
+            "path": "core/workspace/workspace_tcl.cpp",
+            "sha256": "82bf47537ce17913ecec94ab4f818f9fb3bc4cc7ec28c2fb54d0a2bd44ac98cb",
+            "line": 149,
+            "source_text": "        if(op==\"capsule_inspect\"){args(n,3,3,\"capsule_inspect path\");Tcl_SetObjResult(i,encode(i,Store::capsule_inspect(string(a[2]))));return TCL_OK;}",
+            "source_text_sha256": "b3b33148f460df60a4d80ba2b3cda64517d6dc4f25ac9d14cfede48ea8056b1f",
+            "previous_citation": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 149,
+              "source_text": "        if(op==\"capsule_inspect\"){args(n,3,3,\"capsule_inspect path\");Tcl_SetObjResult(i,encode(i,Store::capsule_inspect(string(a[2]))));return TCL_OK;}",
+              "source_text_sha256": "b3b33148f460df60a4d80ba2b3cda64517d6dc4f25ac9d14cfede48ea8056b1f"
+            }
+          },
+          "tcl_owner": {
+            "path": "core/tcl/native_workspace_api_v1.tcl",
+            "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+            "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+            "line": 227,
+            "definition_sha256": "43c160566fbf171141c14d5ba93ae69ce0b8bbdd1b28480df113d795084d52dd",
+            "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+            "source_version": "CURRENT_SOURCE",
+            "previous_citation": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+              "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+              "line": 217,
+              "definition_sha256": "4dfe7f5f1646d810bfa5c11396309a58303d6e75c894a6432ac16c561b954c0c",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+            },
+            "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+          }
+        },
+        "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required.",
+        "previous_citation": {
+          "path": "core/workspace/workspace_tcl.cpp",
+          "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+          "source_version": "CURRENT_SOURCE",
+          "locator_scope": "static_original_dispatch_chain",
+          "current_route_status": "CURRENT_STATIC_DISPATCH_LINKAGE_VERIFIED",
+          "current_function_coverage": false,
+          "route_proof": {
+            "api_id": "NATIVE_WORKSPACE_API_v1",
+            "operation": "nativeWorkspaceCapsuleInspectResource",
+            "qualification": "Static original registration/dispatch linkage only; no runtime acceptance or new authority.",
+            "native_operation": "capsule_inspect",
+            "native_branch": {
+              "path": "core/workspace/workspace_tcl.cpp",
+              "sha256": "37d9522a1e131bfd40382759db5dfee90f218b4419772cbc2c8853ae27e057fa",
+              "line": 149,
+              "source_text": "        if(op==\"capsule_inspect\"){args(n,3,3,\"capsule_inspect path\");Tcl_SetObjResult(i,encode(i,Store::capsule_inspect(string(a[2]))));return TCL_OK;}",
+              "source_text_sha256": "b3b33148f460df60a4d80ba2b3cda64517d6dc4f25ac9d14cfede48ea8056b1f"
+            },
+            "tcl_owner": {
+              "path": "core/tcl/native_workspace_api_v1.tcl",
+              "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+              "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+              "line": 227,
+              "definition_sha256": "43c160566fbf171141c14d5ba93ae69ce0b8bbdd1b28480df113d795084d52dd",
+              "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf",
+              "source_version": "CURRENT_SOURCE",
+              "previous_citation": {
+                "path": "core/tcl/native_workspace_api_v1.tcl",
+                "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+                "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+                "line": 217,
+                "definition_sha256": "4dfe7f5f1646d810bfa5c11396309a58303d6e75c894a6432ac16c561b954c0c",
+                "definition_sha256_convention": "tcl_procedure_definition_utf8_without_terminal_lf"
+              },
+              "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+            }
+          },
+          "coverage_qualification": "Static dispatcher/registration linkage only. Actual public functional evidence remains independently required."
+        }
+      },
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_WORKSPACE_API_v1",
+        "api_version": 1,
+        "provider_id": "native_workspace",
+        "operation": "capsule_inspect_resource",
+        "binding_source": {
+          "path": "core/script_bindings/native_workspace.py",
+          "sha256": "ce164c76c45ad8da44bb9179ce76e132f08fbf1871fe98719fc8ef3e14998a1d",
+          "source_version": "CURRENT_SOURCE"
+        }
+      },
+      "raw_contract_equivalence": "MANAGED_RESOURCE_PROJECTION_NOT_RAW_FILESYSTEM_AUTHORITY",
+      "runtime_qualification": "Focused author tests: both actual Python and Octave clients plus original Store controls. Final same-candidate independent qualification remains required.",
+      "body_hash_convention": "FULL_PROC_DECLARATION_PLUS_LF_LEGACY",
+      "source": {
+        "path": "core/tcl/native_workspace_api_v1.tcl",
+        "line": 227,
+        "sha256": "946d7188dbc4fb0721c8282f39b84c63310635bf403a13ad34e693d8522c16b3",
+        "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+        "body_sha256": "49a39524a6068e6a83cbc7d96095bc62bd60f37c2a7c83bd93b4b92bf92c59e6",
+        "hash_convention": "tcl_proc_braced_body_token_utf8",
+        "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/native_workspace_api_v1.tcl",
+          "line": 217,
+          "sha256": "dba6fab97e284fadf8b374ee099526762c0dad531912bd8cb4aabf90385a4442",
+          "owner_symbol": "::GX::nativeWorkspaceCapsuleInspectResource",
+          "body_sha256": "60a88504129d19071727ee7e5761ef202670e64312c69b66b39d400fb3b0bf4f"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "independent_acceptance": false
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/native_workspace_api_v1.script_bridge_policy.json",
+  "retained_baseline_sha256": "0b0a35df08147f128d646cf582a965a3331b9fcad3e65e45d2ca3a414f43d5a3",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

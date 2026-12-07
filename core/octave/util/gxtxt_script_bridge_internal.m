@@ -59,6 +59,11 @@ function [result,paths] = gxtxt_script_bridge_internal(action, varargin)
     case 'request'
       require_active();
       result=send_request(varargin{1});
+    case 'request_transport'
+      require_active();
+      if(numel(varargin)!=1),error('GXTXT:ScriptBridge:InvalidArguments','request_transport requires one CORE request armor');endif
+      [request,payload]=transport_packet(varargin{1});
+      result=send_request(request,payload,true);
     case 'register_callback'
       require_active();
       if(!isa(varargin{1},'function_handle'))
@@ -118,12 +123,43 @@ function close_transport()
   GXTXT_SCRIPT_CALLBACKS=[];
 endfunction
 
-function result=send_request(request)
+function [request,payload]=transport_packet(armor)
+  if(!isstruct(armor)||numel(armor)!=1||!isequal(fieldnames(armor),{'viewer_request_base64'}))
+    error('GXTXT:ScriptBridge:InvalidArguments','Expected the fixed CORE request armor');
+  endif
+  % The existing canonical String codec validates Base64 and exact UTF8 bytes.
+  payload=gxtxt_string_wire_v1('unpack',struct('kind','string','data_encoding','utf8-base64','data',armor.viewer_request_base64));
+  bytes=uint8(payload);text=native2unicode(bytes,'UTF-8');roundtrip=unicode2native(text,'UTF-8');
+  if(!isequal(bytes(:),uint8(roundtrip(:)))||any(bytes==0|bytes==10|bytes==13))
+    error('GXTXT:ScriptBridge:Transport','Invalid UTF8 or framing in CORE request packet');
+  endif
+  outer=strtrim(payload);
+  if(isempty(outer)||outer(1)!='{'||outer(end)!='}')
+    error('GXTXT:ScriptBridge:InvalidArguments','CORE request packet must be one JSON object');
+  endif
+  try request=jsondecode(payload,'makeValidName',false);
+  catch,error('GXTXT:ScriptBridge:InvalidArguments','Invalid CORE request packet JSON');end_try_catch
+  if(!isstruct(request)||numel(request)!=1||!isfield(request,'action')||!ischar(request.action))
+    error('GXTXT:ScriptBridge:InvalidArguments','Invalid CORE request packet metadata');
+  endif
+  switch(request.action)
+    case 'list',fields={'action'};
+    case 'describe',fields={'action';'api_id'};
+    case 'require',fields={'action';'requirements'};
+    case 'call',fields={'action';'api_id';'operation';'args'};
+    otherwise,error('GXTXT:ScriptBridge:InvalidArguments','Unsupported CORE request packet action');
+  endswitch
+  if(!isequal(sort(fieldnames(request)),sort(fields)))
+    error('GXTXT:ScriptBridge:InvalidArguments','Invalid CORE request packet field set');
+  endif
+endfunction
+
+function result=send_request(request,payload='',raw_response=false)
   global GXTXT_SCRIPT_BRIDGE_STATE;
   if(!isstruct(request)||!isfield(request,'action'))
     error('GXTXT:ScriptBridge:InvalidArguments','invalid bridge request');
   endif
-  payload=jsonencode(request);
+  if(nargin<2),payload=jsonencode(request);endif
   fclear(GXTXT_SCRIPT_BRIDGE_STATE.out);
   fputs(GXTXT_SCRIPT_BRIDGE_STATE.in,[payload sprintf('\n')]);
   fflush(GXTXT_SCRIPT_BRIDGE_STATE.in);
@@ -157,22 +193,38 @@ function result=send_request(request)
     endif
     error(envelope.identifier,'%s',envelope.message);
   endif
-  result=unpack_value(envelope.value,0);
+  if(raw_response),result=response;else,result=unpack_value(envelope.value,0);endif
 endfunction
 
 function response=read_response_frame()
   global GXTXT_SCRIPT_BRIDGE_STATE;
+  % A completed fgets can leave EOF set after a nonblocking EAGAIN. Each
+  % callback event is followed by another frame in the same request; clear the
+  % prior frame's stream state before testing a fresh read for genuine EOF.
+  fclear(GXTXT_SCRIPT_BRIDGE_STATE.out);
   % popen2 returns a nonblocking read stream. fgets may return a partial line
   % at EAGAIN, including a full 64 KiB pipe fragment. Only LF completes a frame.
   started=time();parts={};bytes=0;limit=64*1024*1024;
   while(true)
-    piece=fgets(GXTXT_SCRIPT_BRIDGE_STATE.out);
+    % Octave can mark this nonblocking stream EOF at EAGAIN as well.
+    errno(0);piece=fgets(GXTXT_SCRIPT_BRIDGE_STATE.out);read_errno=errno();
     if(ischar(piece)&&!isempty(piece))
       bytes+=numel(piece);
       if(bytes>limit),error('GXTXT:ScriptBridge:Transport','CORE control response exceeds 64 MiB');endif
       parts{end+1}=piece;
       if(piece(end)==sprintf('\n'))
         response=[parts{:}];response=response(1:end-1);return;
+      endif
+    endif
+    if(feof(GXTXT_SCRIPT_BRIDGE_STATE.out)&&read_errno==0)
+      error('GXTXT:ScriptBridge:Transport','CORE bridge server closed its response channel before a complete response frame');
+    endif
+    if(!ischar(piece)||isempty(piece))
+      % An inherited pipe writer can hide EOF after our server has exited.
+      % Probe only on an empty read so queued response fragments are drained.
+      [child,status,message]=waitpid(GXTXT_SCRIPT_BRIDGE_STATE.pid,WNOHANG());
+      if(child!=0)
+        error('GXTXT:ScriptBridge:Transport','CORE bridge server exited before a complete response frame');
       endif
     endif
     if(time()-started>3600),error('GXTXT:ScriptBridge:Transport','CORE bridge server timed out before a complete response frame');endif
@@ -247,7 +299,7 @@ function [packed,paths]=pack_value(value,depth)
   if(isstruct(value)&&numel(value)==1&&isfield(value,'gxtxt_callback_id')&&numel(fieldnames(value))==1)
     packed=struct('kind','callback','id',value.gxtxt_callback_id);
   elseif(ischar(value))
-    packed=struct('kind','string','value',value);
+    packed=gxtxt_string_wire_v1('pack',value);
   elseif(islogical(value)&&isscalar(value))
     packed=struct('kind','logical','value',logical(value));
   elseif(isinteger(value)&&isscalar(value))
@@ -268,6 +320,11 @@ function [packed,paths]=pack_value(value,depth)
     endif
   elseif(iscell(value))
     packed=struct('kind','cell','items',{{}});
+    dims=size(value);
+    % Optional metadata must not introduce a new limit on legacy cell values.
+    if(numel(dims)<=16&&numel(value)<=1000000&&(!isempty(value)||(all(dims<=1000000)&&prod(dims(dims!=0))<=1000000)))
+      packed.shape=cell_dimensions(dims,numel(value));
+    endif
     for k=1:numel(value)
       [item,item_paths]=pack_value(value{k},depth+1);
       packed.items{end+1}=item;paths=[paths item_paths];
@@ -304,7 +361,7 @@ function value=unpack_value(wire,depth,arrays)
       % Octave has no distinct JSON-null scalar. Keep result_json authoritative;
       % ordinary [] arguments retain their existing numeric-array encoding.
       value=[];
-    case 'string',value=wire.value;
+    case 'string',value=gxtxt_string_wire_v1('unpack',wire);
     case 'logical',value=logical(wire.value);
     case 'numeric_scalar',value=str2double(wire.value);
     case 'integer_scalar',value=unpack_integer(wire.value);
@@ -338,7 +395,8 @@ function value=unpack_value(wire,depth,arrays)
         arrays(wire.array_id)=value;
       endif
     case 'cell'
-      items=wire.items;value=cell(1,numel(items));
+      items=wire.items;dims=[1,numel(items)];if(isfield(wire,'shape')),dims=cell_dimensions(wire.shape,numel(items));endif
+      value=cell(dims);
       for k=1:numel(items)
         if(iscell(items)),item=items{k};else item=items(k);endif
         value{k}=unpack_value(item,depth+1,arrays);
@@ -354,6 +412,13 @@ function value=unpack_value(wire,depth,arrays)
       endfor
     otherwise,error('GXTXT:ScriptBridge:Transport','unknown bridge value kind %s',wire.kind);
   endswitch
+endfunction
+function dims=cell_dimensions(shape,count)
+  limit=1000000; % New optional shape metadata only; unshaped legacy cells unchanged.
+  if(!isnumeric(shape)||!isreal(shape)||numel(shape)<2||numel(shape)>16),error('GXTXT:ScriptBridge:Transport','cell shape requires2..16 integer dimensions');endif
+  dims=double(shape(:).');
+  if(any(!isfinite(dims))||any(dims<0)||any(dims!=fix(dims))||prod(dims)!=count||count>limit),error('GXTXT:ScriptBridge:Transport','cell shape/item count mismatch or limit');endif
+  if(count==0&&(any(dims>limit)||prod(dims(dims!=0))>limit)),error('GXTXT:ScriptBridge:Transport','empty cell shape exceeds dimension/index limit');endif
 endfunction
 
 % Keep ordinary bridge integers as doubles for existing consumers, and retain

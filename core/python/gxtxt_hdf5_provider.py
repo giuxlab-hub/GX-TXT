@@ -243,6 +243,36 @@ class Worker:
         if resource: self.raw_stats['provider_read_seconds'] += time.perf_counter()-before
         respond(data)
 
+    def numeric_profile(self, locator, dtype, total, row_budget, value_budget, expected_id=None):
+        if not (0 <= total and 1 <= row_budget <= 100000 and 1 <= value_budget <= 1024):
+            raise ValueError("Invalid numeric profile bounds")
+        if dtype not in {"bool", "int8", "uint8", "int16", "uint16", "int32", "uint32",
+                         "int64", "uint64", "float32", "float64"}:
+            raise ValueError("Unsupported numeric profile dtype")
+        if locator not in self.file or not isinstance(self.file[locator], self.h5py.Dataset):
+            raise ValueError("Unknown provider variable")
+        variable = self.file[locator]
+        if expected_id is not None and attr(variable, "gxtxt_variable_id") != expected_id:
+            raise ValueError("Numeric profile locator differs from the declared Variable ID")
+        if variable.shape != (total,) or variable.dtype.name != dtype:
+            raise ValueError("Numeric profile shape or dtype differs from the declared Variable")
+        count = min(total, row_budget)
+        values = variable[:count]
+        if values.dtype.kind == "f":
+            values = values[self.np.isfinite(values)]
+            # Signed zeros are distinct text values in the canonical HDF5
+            # read protocol. Group finite floats by their exact bits.
+            keys = values.view(f"u{values.dtype.itemsize}")
+        else:
+            keys = values
+        _, first = self.np.unique(keys, return_index=True)
+        first.sort()
+        retained = [scalar_text(values[index]) for index in first[:value_budget]]
+        self.payload_elements_read += count
+        self.text_values_serialized += len(retained)
+        self.max_request_elements = max(self.max_request_elements, count)
+        self.emit("OK", "NUMERIC_PROFILE", count, int(first.size > value_budget), b64("\x1f".join(retained)))
+
     def read(self, locator: str, start: int, count: int) -> None:
         if locator not in self.file or not isinstance(self.file[locator], self.h5py.Dataset):
             raise ValueError("Unknown provider variable")
@@ -311,25 +341,47 @@ class Worker:
 
 
 def main() -> int:
+    # This serial I/O helper slices and casts arrays. It never uses BLAS.
+    # Avoid creating an idle BLAS team in each HDF5 worker process.
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
     parser = argparse.ArgumentParser(add_help=False)
-    parser.add_argument("--file", required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--file")
+    mode.add_argument("--profile-series", action="store_true")
     parser.add_argument('--session', default='')
     args = parser.parse_args()
-    try:
-        worker = Worker(args.file, args.session)
-    except Exception as exc:
-        print(f"ERROR\t{b64(exc)}", flush=True)
-        return 2
-    worker.emit("OK", "READY", os.getpid())
+    worker = None
+    if args.file is not None:
+        try:
+            worker = Worker(args.file, args.session)
+        except Exception as exc:
+            print(f"ERROR\t{b64(exc)}", flush=True)
+            return 2
+    print(f"OK\tREADY\t{os.getpid()}", flush=True)
     try:
         for raw in sys.stdin:
             parts = raw.rstrip("\n").split("\t")
             command = parts[0].upper()
             try:
+                if args.profile_series:
+                    if command == "OPEN" and worker is None and len(parts) == 3:
+                        worker = Worker(unb64(parts[1]), unb64(parts[2]))
+                        worker.emit("OK", "OPENED")
+                        continue
+                    if command == "QUIT" and worker is None:
+                        print("OK\tQUIT", flush=True)
+                        break
+                    if command in {"RREAD", "RHYPER", "RELEASE"}:
+                        raise ValueError("The profile reader handles inline values only")
+                if worker is None:
+                    raise ValueError("No current HDF5 carrier")
                 if command == "META":
                     worker.metadata()
                 elif command == "READ":
                     worker.read(unb64(parts[1]), int(parts[2]), int(parts[3]))
+                elif command == "NUMERIC_PROFILE" and len(parts) in (6, 7):
+                    expected_id = unb64(parts[6]) if len(parts) == 7 else None
+                    worker.numeric_profile(unb64(parts[1]), parts[2], int(parts[3]), int(parts[4]), int(parts[5]), expected_id)
                 elif command == "BREAD":
                     worker.binary_read(unb64(parts[1]), int(parts[2]), int(parts[3]))
                 elif command == 'RREAD':
@@ -357,14 +409,19 @@ def main() -> int:
                     del worker.resource_files[name]
                     worker.emit('OK','RELEASED')
                 elif command == "CLOSE":
-                    worker.emit("OK", "CLOSED")
-                    break
+                    if not args.profile_series:
+                        worker.emit("OK", "CLOSED")
+                        break
+                    worker.close()
+                    worker = None
+                    print("OK\tCLOSED", flush=True)
                 else:
                     raise ValueError("Unknown provider command")
             except Exception as exc:
-                worker.emit("ERROR", b64(exc))
+                print(f"ERROR\t{b64(exc)}", flush=True)
     finally:
-        worker.close()
+        if worker is not None:
+            worker.close()
     return 0
 
 

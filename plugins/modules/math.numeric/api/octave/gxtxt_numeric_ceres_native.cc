@@ -548,6 +548,20 @@ DEFUN_DLD(gxtxt_numeric_ceres_native,args,nargout,
   Interrupt interrupt;options.callbacks.push_back(&interrupt);
   ceres::Solver::Summary summary;
   if(fitting) ceres::Solve(options,&problem,&summary);
+  // GXCF-009: Ceres 2.2 summary.final_cost can include a rejected trial.
+  // Evaluate the original Problem at its returned user parameter state, with
+  // the original robust loss and (for ODR) every returned latent coordinate.
+  double returned_cost=octave_NaN;
+  if(fitting) {
+    ceres::Problem::EvaluateOptions evaluation;
+    evaluation.apply_loss_function=true;evaluation.num_threads=options.num_threads;
+    const bool evaluated=problem.Evaluate(evaluation,&returned_cost,nullptr,nullptr,nullptr);
+    if(!evaluated||!std::isfinite(returned_cost)||returned_cost<0) {
+      if(summary.termination_type==ceres::CONVERGENCE||summary.termination_type==ceres::USER_SUCCESS)
+        error("GXTXT:Numeric:Ceres: converged returned state has no finite objective");
+      returned_cost=octave_NaN;
+    }
+  }
   Matrix predicted(n,m),jacobian(total,p);ColumnVector parameters(p);
   Matrix odr_adjusted_x(odr?n:0,1),odr_corrections(odr?n:0,2),odr_normalized(odr?n:0,2);
   for(int k=0;k<p;++k) parameters(k)=model.physical_parameter(k,q.data());
@@ -594,7 +608,12 @@ DEFUN_DLD(gxtxt_numeric_ceres_native,args,nargout,
   result.assign("termination",fitting?ceres::TerminationTypeToString(summary.termination_type):"EVALUATED");
   result.assign("solver_message",summary.message);result.assign("iterations",static_cast<double>(summary.iterations.size()));
   result.assign("function_evaluations",summary.num_residual_evaluations);result.assign("jacobian_evaluations",summary.num_jacobian_evaluations);
-  result.assign("solver_seconds",summary.total_time_in_seconds);result.assign("solver_objective",fitting?2*summary.final_cost:octave_NaN);
+  result.assign("solver_seconds",summary.total_time_in_seconds);result.assign("solver_objective",fitting?2*returned_cost:octave_NaN);
+  if(fitting) {
+    result.assign("solver_objective_convention","returned_state_twice_robust_cost");
+    result.assign("backend_summary_objective",2*summary.final_cost);
+    result.assign("backend_summary_objective_convention","minimum_recorded_iteration_cost_including_rejected_trials");
+  }
   result.assign("solver","ceres");result.assign("backend_version",CERES_VERSION_STRING);
   result.assign("derivative_method","automatic_differentiation");result.assign("parameter_scales",scales);
   result.assign("free_parameter_count",p-static_cast<int>(fixed.size()));result.assign("threads_used",options.num_threads);

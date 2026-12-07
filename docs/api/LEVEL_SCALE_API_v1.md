@@ -98,6 +98,13 @@ must publish linear canonical magnitude for dBFS display; CORE does not
 infer full-scale or quantity kind. Producer-computed runtime references
 needed for dBc remain future work.
 
+For Plot Dataset XYZ graphs, the original dialog retains its existing rows
+and disables the Y1/Y2 fields because these renderers transform Z only.
+Changed drafts for those unavailable axes are refused before saving; unchanged
+historical Y1/Y2 metadata is preserved. The public get/set contract is unchanged.
+Quantity and basis choices include the original blank state, allowing a linear
+scale to be restored without retaining an unintended amplitude/power basis.
+
 ## Script Bridge operations (GX-TXT dev-037)
 
 `set` accepts the public Level Scale field dictionary and validates it in CORE. `get` returns the framework-owned presentation dictionary, including the default linear state when no override exists. The state persists in the Session Manifest; use the exact graph or Variant state key and axis `y`, `y2`, or `z`. The Bridge performs no level conversion itself. Both Octave/MATLAB and Python call these names through `gxtxt_api_call(API_ID, operation, arguments)`. Arguments are positional and are passed to the named public Tcl procedure.

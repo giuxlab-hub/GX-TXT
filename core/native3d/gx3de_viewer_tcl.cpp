@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Application bridge: Viewer Provider dictionaries -> public GX3DE C ABI.
 #include <tcl.h>
-#include <png.h>
 #include "native_3d_engine_api_v1.h"
 #include "native_3d_scientific_figure_api_v1.h"
 #include "native_3d_field_api_v1.h"
 #include "native_3d_animation_api_v1.h"
 #include <algorithm>
+#include <climits>
 #include <array>
 #include <cctype>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <charconv>
+#include <clocale>
 #include <chrono>
 #include <cstdlib>
 #include <cstdio>
@@ -23,12 +25,15 @@
 #include <unistd.h>
 #endif
 #include <fstream>
+#include <numeric>
+#include <string_view>
 #include <filesystem>
 #include <limits>
 #include <memory>
 #include <map>
 #include <stdexcept>
 #include <string>
+#include <unordered_map>
 #include <utility>
 #include <vector>
 
@@ -112,8 +117,83 @@ struct SketchResource {
 void restoreSketchResources(Tcl_Interp*,State&);
 struct FrameSource {State* state=nullptr;Tcl_Interp* interp=nullptr;Tcl_Obj* layer=nullptr;
                     std::string layerId;};
+struct DisplayMesh {
+    struct Cell {uint32_t type;size_t first,count;};
+    std::vector<gx3de_vec3> points;
+    std::vector<Cell> cells;
+    std::vector<uint64_t> indices;
+    std::vector<double> logicalIds, colors, mask;
+};
+struct DisplayObject {
+    gx3de_object* original=nullptr;
+    gx3de_object_style style{};
+    uint32_t visible=0;
+    double opacity=1;
+    int64_t colorArray=-1;
+    std::string applied;
+    std::unique_ptr<DisplayMesh> mesh;
+};
+struct ScientificInputLimits {
+    uint64_t encoded_bytes=1024ull<<20,decoded_bytes=2048ull<<20;
+    uint64_t points=32000000,cells=32000000,references=128000000,arrays=512,components=64;
+};
+
+ScientificInputLimits scientificInputLimits(Tcl_Interp* ip,Tcl_Obj* settings) {
+    ScientificInputLimits limits;
+    if(!settings)return limits;
+    auto read=[&](const char* key,uint64_t fallback){
+        const auto value=field(ip,settings,key);
+        return value.empty()?fallback:integer(value,key);
+    };
+    constexpr uint64_t mib=1ull<<20;
+    const auto encoded=read("scientific_source_mib",limits.encoded_bytes/mib);
+    const auto decoded=read("scientific_decode_mib",limits.decoded_bytes/mib);
+    if(std::max(encoded,decoded)>UINT64_MAX/mib)
+        throw std::runtime_error("Scientific source budget cannot be represented");
+    return {encoded*mib,decoded*mib,read("scientific_source_points",limits.points),
+        read("scientific_source_cells",limits.cells),read("scientific_source_references",limits.references),
+        read("scientific_source_arrays",limits.arrays),read("scientific_source_components",limits.components)};
+}
+
+void applyInputLimits(gx3de_engine* engine,const ScientificInputLimits& limits) {
+    check(gx3de_engine_scientific_source_budgets_set(engine,limits.encoded_bytes,limits.decoded_bytes,
+        limits.points,limits.cells,limits.references,limits.arrays,limits.components),
+        "apply scientific input budgets");
+}
+
+struct ModelResourceLimits {
+    uint64_t source_bytes=1024ull<<20,mesh_memory_bytes=4096ull<<20,step_nodes=250000;
+    uint64_t tessellation_triangles=16000000,tessellation_bytes=2048ull<<20;
+};
+
+ModelResourceLimits modelResourceLimits(Tcl_Interp* ip,Tcl_Obj* settings) {
+    ModelResourceLimits limits;
+    if(!settings)return limits;
+    auto read=[&](const char* key,uint64_t fallback,uint64_t multiplier=1){
+        const auto value=field(ip,settings,key);
+        if(value.empty())return fallback;
+        const auto requested=integer(value,key);
+        if(requested>UINT64_MAX/multiplier)
+            throw std::runtime_error(std::string(key)+" cannot be represented");
+        // The native model request uses zero for its legacy default. An
+        // unlimited policy takes the maximum size_t representable size.
+        return requested?requested*multiplier:uint64_t(std::numeric_limits<size_t>::max());
+    };
+    constexpr uint64_t mib=1ull<<20;
+    return {read("model_source_mib",limits.source_bytes,mib),
+        read("mesh_import_mib",limits.mesh_memory_bytes,mib),
+        read("step_assembly_nodes",limits.step_nodes),
+        read("model_tessellation_triangles",limits.tessellation_triangles),
+        read("model_tessellation_mib",limits.tessellation_bytes,mib)};
+}
+
 struct State {
+    ScientificInputLimits scientificInput;
+    ModelResourceLimits modelResources;
     bool fastPresentationPng=false;
+    uint64_t nativePresentationWindow=0;
+    bool opticalZoom=false;
+    double initialFov=45;
     bool projectionEnabled=false;
     uint64_t projectionRevision=0;
     std::map<std::string,std::unique_ptr<State>> cadScopes;
@@ -142,6 +222,9 @@ struct State {
     std::string gizmoLayer;
     gx3de_object* selectionObject=nullptr;
     std::vector<std::pair<gx3de_object*,std::string>> objects;
+    std::map<gx3de_object*,gx3de_bounds> navigationBounds;
+    std::map<size_t,DisplayObject> displayedObjects;
+    std::map<std::string,gx3de_texture*> planarTextures;
     // Derived display resources only. Exact Native2D / Document / History data
     // never enter this table. Camera changes leave these actors untouched.
     std::map<std::string,std::unique_ptr<SketchResource>> sketchResources;
@@ -157,7 +240,7 @@ struct State {
         for(auto& source:frameSources)if(source->layer)Tcl_DecrRefCount(source->layer);
         frameSources.clear();timelineLayers.clear();
         captureFigureSaved=false;captureOriginalFigure={};
-        objects.clear();
+        objects.clear();navigationBounds.clear();displayedObjects.clear();planarTextures.clear();
         selectionObject=nullptr;
         for(auto& item:sketchResources)item.second->objects.clear();
         annotationAnchors.clear();
@@ -175,7 +258,8 @@ struct State {
     }
     void clear(){clearRender();sketchResources.clear();clearCad();}
     ~State(){clear();}
-    void add(Tcl_Interp *ip,gx3de_object *object,const std::string &id,Tcl_Obj *layer,bool visible,double opacity) {
+    void add(Tcl_Interp *ip,gx3de_object *object,const std::string &id,Tcl_Obj *layer,bool visible,double opacity,
+             bool preserveOccurrencePlacement=false) {
         check(gx3de_object_set_visible(object,visible?1u:0u),"set visibility");
         check(gx3de_object_set_opacity(object,opacity),"set opacity");
         gx3de_object_style style{};style.struct_size=sizeof style;
@@ -194,83 +278,79 @@ struct State {
         std::string transform=field(ip,layer,"local_transform");
         if(!transform.empty()) {
             auto values=split(transform,';');if(values.size()!=16)throw std::runtime_error("Local transform needs 16 values");
-            gx3de_mat4 matrix{};for(size_t i=0;i<16;++i)matrix.m[i]=number(values[i],"local transform");
+            gx3de_mat4 matrix{};
+            for(size_t i=0;i<16;++i)matrix.m[i]=number(values[i],"local transform");
+            if(preserveOccurrencePlacement) {
+                // A STEP assembly layer moves every occurrence in the same frame.
+                gx3de_mat4 occurrence{},composed{};
+                check(gx3de_object_get_transform(object,&occurrence),"read STEP occurrence transform");
+                for(size_t column=0;column<4;++column)
+                    for(size_t row=0;row<4;++row)
+                        for(size_t k=0;k<4;++k)
+                            composed.m[column*4+row]+=matrix.m[k*4+row]*occurrence.m[column*4+k];
+                matrix=composed;
+            }
             check(gx3de_object_set_transform(object,&matrix),"set persisted object transform");
         }
         if(auto descriptor=get(ip,layer,"texture")) {
             if(!str(descriptor).empty() && uint64_t(std::count_if(objects.begin(),objects.end(),[&](const auto& entry){return entry.second==id;}))==integer(field(ip,descriptor,"occurrence_index"),"texture source occurrence")) {
-                gx3de_texture *texture=nullptr;
-                check(gx3de_texture_load_file(engine,field(ip,descriptor,"source_path").c_str(),&texture),"load owned RGBA texture");
-                try {
-                    gx3de_texture_info info{};info.struct_size=sizeof info;check(gx3de_texture_info_get(texture,&info),"inspect RGBA texture");
-                    if(info.channels!=4)throw std::runtime_error("Managed texture must retain actual RGBA channels");
-                    gx3de_planar_texture_spec spec{};spec.struct_size=sizeof spec;
-                    spec.source_triangle=integer(field(ip,descriptor,"source_triangle"),"source triangle");
-                    spec.local_anchor=vec(field(ip,descriptor,"local_anchor"),"object-local texture anchor");
-                    spec.anchor_u=number(field(ip,descriptor,"anchor_u"),"texture U anchor");spec.anchor_v=number(field(ip,descriptor,"anchor_v"),"texture V anchor");
-                    spec.width=number(field(ip,descriptor,"width"),"physical texture width");spec.height=number(field(ip,descriptor,"height"),"physical texture height");
-                    spec.rotation_radians=number(field(ip,descriptor,"rotation_radians"),"texture rotation");
-                    spec.flip_u=yes(field(ip,descriptor,"flip_u"));spec.flip_v=yes(field(ip,descriptor,"flip_v"));
-                    gx3de_planar_texture *assignment=nullptr;
-                    check(gx3de_object_planar_texture_add(object,texture,&spec,&assignment),"assign existing native planar texture");
-                } catch(...) {gx3de_texture_destroy(texture);throw;}
-                check(gx3de_texture_destroy(texture),"release texture loader handle");
+                const auto path=field(ip,descriptor,"source_path");
+                auto found=planarTextures.find(path);
+                if(found==planarTextures.end()){
+                    gx3de_texture *loaded=nullptr;
+                    check(gx3de_texture_load_file(engine,path.c_str(),&loaded),"load owned RGBA texture");
+                    try{
+                        gx3de_texture_info info{};
+                        info.struct_size=sizeof(info);
+                        check(gx3de_texture_info_get(loaded,&info),"inspect RGBA texture");
+                        if(info.channels!=4)throw std::runtime_error("Managed texture must retain actual RGBA channels");
+                        found=planarTextures.emplace(path,loaded).first;
+                    }catch(...){gx3de_texture_destroy(loaded);throw;}
+                }
+                auto* texture=found->second;
+                gx3de_planar_texture_spec spec{};spec.struct_size=sizeof spec;
+                spec.source_triangle=integer(field(ip,descriptor,"source_triangle"),"source triangle");
+                spec.local_anchor=vec(field(ip,descriptor,"local_anchor"),"object-local texture anchor");
+                spec.anchor_u=number(field(ip,descriptor,"anchor_u"),"texture U anchor");spec.anchor_v=number(field(ip,descriptor,"anchor_v"),"texture V anchor");
+                spec.width=number(field(ip,descriptor,"width"),"physical texture width");spec.height=number(field(ip,descriptor,"height"),"physical texture height");
+                spec.rotation_radians=number(field(ip,descriptor,"rotation_radians"),"texture rotation");
+                spec.flip_u=yes(field(ip,descriptor,"flip_u"));spec.flip_v=yes(field(ip,descriptor,"flip_v"));
+                gx3de_planar_texture *assignment=nullptr;
+                check(gx3de_object_planar_texture_add(object,texture,&spec,&assignment),"assign existing native planar texture");
             }
         }
         objects.emplace_back(object,id);
     }
 };
-// Lossless GUI transport over the existing public RGBA readback. Scientific
-// export remains gx3de_target_write_png / supersampled export. The renderer,
-// sampling, color transfer and alpha bytes are unchanged; only compression work
-// for the repeatedly replaced intermediate GUI frame is reduced.
-bool encodePresentationPng(FILE* file,uint32_t width,uint32_t height,const uint8_t* rgba) {
-    auto* png=png_create_write_struct(PNG_LIBPNG_VER_STRING,nullptr,nullptr,nullptr);
-    if(!png)return false;
-    auto* info=png_create_info_struct(png);
-    if(!info){png_destroy_write_struct(&png,nullptr);return false;}
-    if(setjmp(png_jmpbuf(png))){png_destroy_write_struct(&png,&info);return false;}
-    png_init_io(png,file);
-    png_set_IHDR(png,info,width,height,8,PNG_COLOR_TYPE_RGBA,PNG_INTERLACE_NONE,PNG_COMPRESSION_TYPE_DEFAULT,PNG_FILTER_TYPE_DEFAULT);
-    png_set_compression_level(png,1);png_set_filter(png,PNG_FILTER_TYPE_BASE,PNG_FILTER_NONE);
-    // Match Native3D's untagged PNG contract: no implicit gAMA/sRGB conversion.
-    png_write_info(png,info);
-    for(uint32_t y=0;y<height;++y)png_write_row(png,const_cast<png_bytep>(rgba+uint64_t(y)*width*4));
-    png_write_end(png,info);png_destroy_write_struct(&png,&info);return true;
-}
 gx3de_result presentationPng(State& state,const char* filename) {
-    if(!state.fastPresentationPng)return gx3de_target_write_png(state.target,filename);
-    try {
-        gx3de_target_geometry geometry{};geometry.struct_size=sizeof geometry;
-        auto code=gx3de_target_geometry_get(state.target,&geometry);if(code!=GX3DE_OK)return code;
-        uint64_t required=0;code=gx3de_target_read_rgba(state.target,nullptr,0,&required);if(code!=GX3DE_OK)return code;
-        if(required>268435456 || required!=uint64_t(geometry.physical_width)*geometry.physical_height*4)return GX3DE_RANGE;
-        std::vector<uint8_t> pixels(required);
-        code=gx3de_target_read_rgba(state.target,pixels.data(),pixels.size(),&required);if(code!=GX3DE_OK)return code;
-        const auto output=std::filesystem::u8path(filename);
-        auto temp=output;temp+=".gx3de-frame-"+std::to_string(std::chrono::steady_clock::now().time_since_epoch().count())+".tmp";
-#ifdef _WIN32
-        FILE* file=_wfopen(temp.c_str(),L"wb");
-#else
-        FILE* file=std::fopen(temp.c_str(),"wb");
-#endif
-        if(!file)return GX3DE_NOT_FOUND;
-        bool ok=encodePresentationPng(file,geometry.physical_width,geometry.physical_height,pixels.data());
-        if(std::fclose(file)!=0)ok=false;
-        std::error_code ec;
-        if(ok){std::filesystem::rename(temp,output,ec);ok=!ec;}
-        if(!ok){std::filesystem::remove(temp,ec);return GX3DE_DEGENERATE;}
-        return GX3DE_OK;
-    }catch(const std::bad_alloc&){return GX3DE_OUT_OF_MEMORY;}catch(const std::exception&){return GX3DE_DEGENERATE;}
+    if(state.nativePresentationWindow)return GX3DE_OK;
+    return state.fastPresentationPng?
+        gx3de_target_write_presentation_png(state.target,filename):
+        gx3de_target_write_png(state.target,filename);
 }
 int frameTransport(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj* const args[]) {
-    if(argc<2||argc>3){Tcl_WrongNumArgs(ip,1,args,"png|fast_png ?write_current_frame_path?");return TCL_ERROR;}
+    if(argc<2||argc>3){Tcl_WrongNumArgs(ip,1,args,"png|fast_png ?write_current_frame_path? | native_x11 window_id");return TCL_ERROR;}
     auto& state=*static_cast<State*>(data);
     const std::string mode=str(args[1]);
-    if(mode!="png"&&mode!="fast_png"){Tcl_SetObjResult(ip,Tcl_NewStringObj("Frame transport must be png or fast_png",-1));return TCL_ERROR;}
-    state.fastPresentationPng=mode=="fast_png";
     try {
-        if(argc==3)check(presentationPng(state,str(args[2]).c_str()),"write current presentation frame");
+        uint64_t window=0;
+        if(mode=="native_x11") {
+#if defined(__linux__)
+            Tcl_WideInt xid=0;
+            if(argc!=3||Tcl_GetWideIntFromObj(ip,args[2],&xid)!=TCL_OK||xid<=0||xid>UINT32_MAX)
+                throw std::runtime_error("Native presentation requires a valid X11 window ID");
+            window=static_cast<uint64_t>(xid);
+#else
+            throw std::runtime_error("Direct X11 presentation is only available on Linux");
+#endif
+        } else if(mode!="png"&&mode!="fast_png") {
+            throw std::runtime_error("Unsupported frame transport");
+        }
+        if(state.target&&state.nativePresentationWindow!=window)
+            throw std::runtime_error("Choose direct presentation before creating the render target");
+        state.nativePresentationWindow=window;
+        state.fastPresentationPng=mode=="fast_png";
+        if(argc==3&&!window)check(presentationPng(state,str(args[2]).c_str()),"write current presentation frame");
         Tcl_Obj* result=Tcl_NewDictObj();put(ip,result,"frame_transport",Tcl_NewStringObj(mode.c_str(),-1));put(ip,result,"lossless",Tcl_NewBooleanObj(1));
         Tcl_SetObjResult(ip,result);return TCL_OK;
     }catch(const std::exception& e){Tcl_SetObjResult(ip,Tcl_NewStringObj(e.what(),-1));return TCL_ERROR;}
@@ -322,9 +402,26 @@ size_t column(Tcl_Interp *ip,Tcl_Obj *layer,const char *key,const std::vector<st
     if(it==header.end()) throw std::runtime_error(std::string("Dataset column missing: ")+value);
     return static_cast<size_t>(it-header.begin());
 }
+double csvNumber(std::string_view text,const char* name,bool decimalPoint) {
+    if(decimalPoint&&!text.empty()){
+        double value=0;
+        const auto end=text.data()+text.size();
+        const auto parsed=std::from_chars(text.data(),end,value,std::chars_format::general);
+        if(parsed.ec==std::errc{}&&parsed.ptr==end&&std::isfinite(value)&&
+           (value==0||std::abs(value)>=std::numeric_limits<double>::min()))return value;
+    }
+    return number(std::string(text),name);
+}
+
 gx3de_object *datasetObject(Tcl_Interp *ip,gx3de_scene *scene,Tcl_Obj *layer,
-                            gx3de_animation *timeline=nullptr) {
+                            const ScientificInputLimits& limits,gx3de_animation *timeline=nullptr) {
     std::string path=field(ip,layer,"dataset_path");
+    if(limits.encoded_bytes){
+        std::error_code error;
+        const auto bytes=std::filesystem::file_size(path,error);
+        if(!error&&bytes>limits.encoded_bytes)
+            throw std::runtime_error("Dataset CSV exceeds the configured source-byte budget");
+    }
     std::ifstream in(path);if(!in) throw std::runtime_error("Cannot open Dataset CSV: "+path);
     std::string line;if(!std::getline(in,line)) throw std::runtime_error("Dataset CSV is empty");
     char delimiter=csvDelimiter(line);auto header=csvRecord(line,delimiter);
@@ -339,26 +436,64 @@ gx3de_object *datasetObject(Tcl_Interp *ip,gx3de_scene *scene,Tcl_Obj *layer,
         for(auto &part:parts){auto idx=integer(part,"vector column");if(idx>=header.size())throw std::runtime_error("Vector column outside CSV header");vectors.push_back(static_cast<size_t>(idx));}
     }
     std::vector<gx3de_vec3> points;std::vector<double> scalar,vector,radius,opacityValues;
-    size_t bytes=0;size_t row=1;
+    const bool trajectory=field(ip,layer,"kind")=="trajectory";
+    const auto summarize=[](uint64_t current,uint64_t limit){return limit?std::min(current,limit):current;};
+    auto rows=summarize(std::numeric_limits<uint64_t>::max(),limits.points);
+    if(!trajectory)rows=summarize(rows,limits.cells);
+    rows=summarize(rows,limits.references);
+    const size_t fieldComponents=(is!=SIZE_MAX)+(ir!=SIZE_MAX)+(io!=SIZE_MAX)+vectors.size();
+    constexpr size_t baseBytes=sizeof(gx3de_vec3)+sizeof(uint64_t);
+    if(limits.decoded_bytes)rows=std::min(rows,limits.decoded_bytes/(baseBytes+sizeof(double)*fieldComponents));
+    const bool decimalPoint=std::string_view(std::localeconv()->decimal_point)==".";
+    uint64_t bytes=0;
+    auto account=[&]{
+        if(!limits.encoded_bytes)return;
+        const uint64_t remaining=limits.encoded_bytes-bytes;
+        const bool newline=!in.eof();
+        if(line.size()>remaining||uint64_t(line.size())+newline>remaining)
+            throw std::runtime_error("Dataset CSV exceeds the configured source-byte budget");
+        bytes+=uint64_t(line.size())+newline;
+    };
+    account();
+    size_t row=1;
+    std::vector<std::string_view> values;
+    values.reserve(header.size());
+    std::vector<std::string> quoted;
     while(std::getline(in,line)) {
-        ++row;bytes+=line.size()+1;
+        ++row;
+        account();
         if(timeline&&(row%1024)==0){uint32_t cancelled=0;
             check(gx3de_animation_cancel_requested(timeline,&cancelled),"check timeline cancellation");
             if(cancelled)throw std::runtime_error("Timeline frame loading cancelled");}
-        if(bytes>256u*1024u*1024u || points.size()>=1000000u) throw std::runtime_error("Dataset display budget exceeded (256 MiB or 1,000,000 points)");
-        if(line.empty()) continue;
-        auto values=csvRecord(line,delimiter);
+        if(line.empty())continue;
+        if(points.size()>=rows)
+            throw std::runtime_error("Dataset CSV exceeds the configured point, cell, connectivity or decoded-data budget");
+        values.clear();
+        if(line.find('"')!=std::string::npos){
+            quoted=csvRecord(line,delimiter);
+            for(const auto& item:quoted)values.push_back(item);
+        }else{
+            const std::string_view record(line);
+            size_t start=0,end=0;
+            while((end=record.find(delimiter,start))!=std::string_view::npos){
+                values.push_back(record.substr(start,end-start));
+                start=end+1;
+            }
+            values.push_back(record.substr(start));
+        }
         if(values.size()!=header.size()) throw std::runtime_error("Dataset CSV column count differs on row "+std::to_string(row));
-        points.push_back({number(values[ix],"X"),number(values[iy],"Y"),number(values[iz],"Z")});
-        if(is!=SIZE_MAX) scalar.push_back(number(values[is],"scalar"));
-        if(ir!=SIZE_MAX) radius.push_back(number(values[ir],"radius"));
-        if(io!=SIZE_MAX) opacityValues.push_back(number(values[io],"point opacity"));
-        for(size_t columnId:vectors) vector.push_back(number(values[columnId],"vector"));
+        points.push_back({csvNumber(values[ix],"X",decimalPoint),csvNumber(values[iy],"Y",decimalPoint),
+                          csvNumber(values[iz],"Z",decimalPoint)});
+        if(is!=SIZE_MAX)scalar.push_back(csvNumber(values[is],"scalar",decimalPoint));
+        if(ir!=SIZE_MAX)radius.push_back(csvNumber(values[ir],"radius",decimalPoint));
+        if(io!=SIZE_MAX)opacityValues.push_back(csvNumber(values[io],"point opacity",decimalPoint));
+        for(size_t columnId:vectors)vector.push_back(csvNumber(values[columnId],"vector",decimalPoint));
     }
+    if(in.bad())throw std::runtime_error("Dataset CSV could not be read completely");
     if(points.empty()) throw std::runtime_error("Dataset has no 3D points");
     std::vector<gx3de_scientific_cell_input> cells;
-    std::vector<uint64_t> ids(points.size());for(size_t i=0;i<ids.size();++i)ids[i]=i;
-    bool trajectory=field(ip,layer,"kind")=="trajectory";
+    std::vector<uint64_t> ids(points.size());
+    std::iota(ids.begin(),ids.end(),uint64_t{0});
     if(trajectory) {
         gx3de_scientific_cell_input cell{};cell.struct_size=sizeof cell;cell.type=GX3DE_SCI_CELL_POLYLINE;cell.point_ids=ids.data();cell.point_count=ids.size();cells.push_back(cell);
     } else {
@@ -376,7 +511,7 @@ gx3de_object *datasetObject(Tcl_Interp *ip,gx3de_scene *scene,Tcl_Obj *layer,
     gx3de_object *object=nullptr;check(gx3de_scientific_create_polydata(scene,&spec,&object),"create Dataset 3D layer");
     gx3de_scientific_field_roles roles{};roles.struct_size=sizeof roles;roles.scalar_array=scalar.empty()?-1:0;roles.vector_array=vector.empty()?-1:(scalar.empty()?0:1);roles.radius_array=radiusIndex;roles.tube_radius=number(field(ip,layer,"tube_radius"),"tube radius");
     check(gx3de_scientific_field_roles_set(object,&roles),"set Dataset field roles");
-    if(opacityIndex>=0)check(gx3de_scientific_opacity_array_set(object,opacityIndex),"set Dataset point opacity");
+    if(opacityIndex>=0)check(gx3de_scientific_opacity_array_set(object,opacityIndex),"set Dataset point opacity (every value must be finite and in [0,1])");
     applyPresentation(ip,object,layer,!vector.empty());
     return object;
 }
@@ -413,6 +548,8 @@ void importArtifact(Tcl_Interp *ip,State &state,const std::string &id,Tcl_Obj *l
     std::string path=field(ip,layer,"absolute_path"),format=field(ip,layer,"format");
     if(format=="obj"||format=="stl") {
         gx3de_mesh_import_spec spec{};spec.struct_size=sizeof spec;spec.format=format=="obj"?GX3DE_IMPORT_OBJ:GX3DE_IMPORT_STL;spec.path_utf8=path.c_str();
+        spec.max_source_bytes=state.modelResources.source_bytes;
+        spec.max_memory_bytes=state.modelResources.mesh_memory_bytes;
         gx3de_object *object=nullptr;
         gx3de_result imported=preview?gx3de_object_import_mesh_preview(state.scene,&spec,&object):
             gx3de_object_import_mesh(state.scene,&spec,&object);
@@ -461,25 +598,26 @@ void importArtifact(Tcl_Interp *ip,State &state,const std::string &id,Tcl_Obj *l
     }
     if(format=="step"||format=="stp") {
         gx3de_step_import_spec spec{};spec.struct_size=sizeof spec;spec.path_utf8=path.c_str();gx3de_step_document *document=nullptr;
+        spec.max_source_bytes=state.modelResources.source_bytes;
+        spec.max_nodes=state.modelResources.step_nodes;
         check(gx3de_step_open(state.engine,&spec,&document),"open STEP/XDE");
         try {
             gx3de_step_summary summary{};summary.struct_size=sizeof summary;check(gx3de_step_summary_get(document,&summary),"STEP summary");
-            if(!field(ip,layer,"local_transform").empty()) {
-                uint64_t occurrences=0;
-                for(uint64_t i=0;i<summary.nodes;++i) {
-                    gx3de_step_node node{};node.struct_size=sizeof node;check(gx3de_step_node_get(document,i,&node),"STEP node");
-                    if(node.kind==GX3DE_STEP_PART_OCCURRENCE)++occurrences;
-                }
-                if(occurrences>1)throw std::runtime_error("A layer transform cannot represent multiple STEP occurrences; use a single-occurrence layer");
+            std::vector<uint64_t> occurrences;
+            for(uint64_t i=0;i<summary.nodes;++i) {
+                gx3de_step_node node{};node.struct_size=sizeof node;
+                check(gx3de_step_node_get(document,i,&node),"STEP node");
+                if(node.kind==GX3DE_STEP_PART_OCCURRENCE)occurrences.push_back(i);
             }
             gx3de_step_mesh_spec mesh{};mesh.struct_size=sizeof mesh;
             mesh.linear_deflection=preview?0.7:0.15;mesh.angular_deflection=preview?1.2:0.5;
-            mesh.weld_tolerance=1e-8;mesh.max_triangles=preview?100000:1000000;
-            mesh.max_output_bytes=preview?32u*1024u*1024u:128u*1024u*1024u;
-            for(uint64_t i=0;i<summary.nodes;++i) {
-                gx3de_step_node node{};node.struct_size=sizeof node;check(gx3de_step_node_get(document,i,&node),"STEP node");
-                if(node.kind!=GX3DE_STEP_PART_OCCURRENCE) continue;
-                gx3de_object *object=nullptr;check(gx3de_step_instance_mesh_create(state.scene,document,i,&mesh,&object),"STEP occurrence mesh");state.add(ip,object,id,layer,visible,opacity);
+            mesh.weld_tolerance=1e-8;
+            mesh.max_triangles=state.modelResources.tessellation_triangles;
+            mesh.max_output_bytes=state.modelResources.tessellation_bytes;
+            for(uint64_t i:occurrences) {
+                gx3de_object *object=nullptr;
+                check(gx3de_step_instance_mesh_create(state.scene,document,i,&mesh,&object),"STEP occurrence mesh");
+                state.add(ip,object,id,layer,visible,opacity,occurrences.size()>1);
             }
             check(gx3de_step_close(document),"close STEP/XDE");
         } catch(...) {gx3de_step_close(document);throw;}
@@ -518,7 +656,7 @@ gx3de_result loadTimelineFrame(gx3de_scene* scene,uint64_t frame,double time,voi
         if(cancelled)return GX3DE_UNSUPPORTED;
         Tcl_Obj* layer=source->layer;
         if(field(source->interp,layer,"source_mode")=="dataset"){
-            gx3de_object* object=datasetObject(source->interp,state.scene,layer,state.timeline);
+            gx3de_object* object=datasetObject(source->interp,state.scene,layer,state.scientificInput,state.timeline);
             state.add(source->interp,object,source->layerId,layer,true,
                       number(field(source->interp,layer,"opacity"),"timeline opacity"));
         }else importArtifact(source->interp,state,source->layerId,layer,true,
@@ -534,6 +672,7 @@ gx3de_result loadTimelineFrame(gx3de_scene* scene,uint64_t frame,double time,voi
     }
 }
 void refreshTimelineObjects(State& state){
+    state.navigationBounds.clear();
     for(const auto& named:state.timelineLayers)
         state.objects.erase(std::remove_if(state.objects.begin(),state.objects.end(),
             [&](const auto& item){return item.second==named.first;}),state.objects.end());
@@ -604,8 +743,14 @@ void sceneTimeline(Tcl_Interp* ip,State& state,Tcl_Obj* scene,Tcl_Obj* view){
                 state.frameSources.push_back(std::move(source));
             }
         }
-        check(gx3de_animation_set_resident_limit(state.timeline,64),"set timeline resident budget");
-        check(gx3de_animation_set_memory_limit(state.timeline,256ull*1024*1024),"set timeline memory budget");
+        auto* policy=get(ip,scene,"graphics_policy");
+        const auto frame_text=policy?field(ip,policy,"timeline_cache_entries"):std::string{};
+        const auto memory_text=policy?field(ip,policy,"timeline_cache_mib"):std::string{};
+        const uint64_t frames=frame_text.empty()?512:integer(frame_text,"timeline cache frames");
+        const uint64_t memory_mib=memory_text.empty()?2048:integer(memory_text,"timeline cache MiB");
+        if(memory_mib>UINT64_MAX/1048576)throw std::runtime_error("Timeline cache memory cannot be represented");
+        check(gx3de_animation_set_resident_limit(state.timeline,frames),"set timeline resident budget");
+        check(gx3de_animation_set_memory_limit(state.timeline,memory_mib*1048576),"set timeline memory budget");
         std::string loop=field(ip,selected,"loop");
         check(gx3de_animation_mode_set(state.timeline,GX3DE_ANIM_NEAREST,
             loop=="loop"?GX3DE_ANIM_LOOP:(loop=="ping_pong"?GX3DE_ANIM_PING_PONG:GX3DE_ANIM_ONCE),
@@ -636,9 +781,17 @@ void sceneTimeline(Tcl_Interp* ip,State& state,Tcl_Obj* scene,Tcl_Obj* view){
             spec.origin=vec(field(ip,definition,"origin"),"slice origin");
             spec.u_step=vec(field(ip,definition,"u_step"),"slice U step");
             spec.v_step=vec(field(ip,definition,"v_step"),"slice V step");
-            spec.u_count=static_cast<uint32_t>(integer(field(ip,definition,"u_count"),"slice U count"));
-            spec.v_count=static_cast<uint32_t>(integer(field(ip,definition,"v_count"),"slice V count"));
-            spec.max_memory_bytes=integer(field(ip,definition,"max_memory_bytes"),"slice memory");
+            const auto u_count=integer(field(ip,definition,"u_count"),"slice U count");
+            const auto v_count=integer(field(ip,definition,"v_count"),"slice V count");
+            if(u_count>UINT32_MAX||v_count>UINT32_MAX)
+                throw std::runtime_error("Slice sample counts cannot be represented");
+            spec.u_count=static_cast<uint32_t>(u_count);
+            spec.v_count=static_cast<uint32_t>(v_count);
+            const auto memory=field(ip,definition,"max_memory_bytes");
+            const auto first=memory.find_first_not_of(" \t\n\r");
+            if(first!=std::string::npos&&memory[first]=='-')
+                throw std::runtime_error("Slice memory budget must be positive");
+            spec.max_memory_bytes=integer(memory,"slice memory");
             if(!timelineId.empty()){
                 auto* source=timelineLayer(state,field(ip,definition,"source_track"));
                 gx3de_animation_layer* derived=nullptr;
@@ -696,14 +849,15 @@ void sceneAnnotations(Tcl_Interp *ip,State &state,Tcl_Obj *view) {
     int count=0;Tcl_Obj **items=nullptr;
     if(Tcl_ListObjGetElements(ip,definitions,&count,&items)!=TCL_OK)throw std::runtime_error("Invalid scene marker list");
     state.annotationAnchors.reserve(static_cast<size_t>(count));
+    std::unordered_map<std::string_view,std::vector<gx3de_object*>> occurrences;
+    if(count)for(const auto& [object,layer]:state.objects)occurrences[layer].push_back(object);
     for(int i=0;i<count;++i) {
         auto *entry=items[i];std::string id=field(ip,entry,"id"),layer=field(ip,entry,"layer_id");
-        uint64_t occurrence=integer(field(ip,entry,"occurrence_index"),"marker occurrence");
-        gx3de_object *object=nullptr;
-        for(const auto &candidate:state.objects)if(candidate.second==layer) {
-            if(occurrence==0) {object=candidate.first;break;}--occurrence;
-        }
-        if(!object)throw std::runtime_error("Marker source occurrence is missing: "+id);
+        const auto occurrence=integer(field(ip,entry,"occurrence_index"),"marker occurrence");
+        const auto found=occurrences.find(layer);
+        if(found==occurrences.end()||occurrence>=found->second.size()||!found->second[occurrence])
+            throw std::runtime_error("Marker source occurrence is missing: "+id);
+        auto* object=found->second[occurrence];
         gx3de_anchor *anchor=nullptr;
         check(gx3de_anchor_object_point(object,vec(field(ip,entry,"local_point"),"marker local point"),&anchor),"create marker anchor");
         gx3de_marker_style style{};style.struct_size=sizeof style;
@@ -718,10 +872,15 @@ void sceneAnnotations(Tcl_Interp *ip,State &state,Tcl_Obj *view) {
     }
     definitions=get(ip,view,"measurement_definitions");
     if(Tcl_ListObjGetElements(ip,definitions,&count,&items)!=TCL_OK)throw std::runtime_error("Invalid scene measurement list");
+    std::unordered_map<std::string_view,gx3de_anchor*> anchors;
+    if(count){
+        anchors.reserve(state.annotationAnchors.size());
+        for(const auto& [id,anchor]:state.annotationAnchors)anchors.try_emplace(id,anchor);
+    }
     auto lookup=[&](const std::string &id)->gx3de_anchor* {
-        auto it=std::find_if(state.annotationAnchors.begin(),state.annotationAnchors.end(),[&](const auto &a){return a.first==id;});
-        if(it==state.annotationAnchors.end())throw std::runtime_error("Measurement marker missing: "+id);
-        return it->second;
+        auto found=anchors.find(id);
+        if(found==anchors.end())throw std::runtime_error("Measurement marker missing: "+id);
+        return found->second;
     };
     for(int i=0;i<count;++i) {
         auto *entry=items[i];std::string kind=field(ip,entry,"kind");
@@ -769,8 +928,9 @@ void sceneCurves(Tcl_Interp *ip,State &state,Tcl_Obj *view) {
         } else if(kind=="projection") {
             gx3de_brep_mesh_spec tessellation{};tessellation.struct_size=sizeof tessellation;
             tessellation.linear_deflection=0.15;tessellation.angular_deflection=0.5;
-            tessellation.weld_tolerance=1e-8;tessellation.max_triangles=1000000;
-            tessellation.max_output_bytes=128u*1024u*1024u;
+            tessellation.weld_tolerance=1e-8;
+            tessellation.max_triangles=state.modelResources.tessellation_triangles;
+            tessellation.max_output_bytes=state.modelResources.tessellation_bytes;
             uint64_t vertices=0,triangles=0;
             gx3de_scientific_info scientific{};scientific.struct_size=sizeof scientific;
             const bool mesh=gx3de_object_counts(source,&vertices,&triangles)==GX3DE_OK;
@@ -866,26 +1026,104 @@ gx3de_object *cellFieldObject(Tcl_Interp *ip,gx3de_scene *scene,Tcl_Obj *layer) 
     gx3de_object *object=nullptr;check(gx3de_scientific_create_polydata(scene,&spec,&object),"create exact planar cell field");
     applyScientificRoles(ip,object,layer);return object;
 }
-gx3de_object* memoryLines(Tcl_Interp* ip,gx3de_scene* scene,Tcl_Obj* layer) {
-    int count=0;Tcl_Obj** rows=nullptr;
-    if(!get(ip,layer,"vertices")||Tcl_ListObjGetElements(ip,get(ip,layer,"vertices"),&count,&rows)!=TCL_OK||count<1||count>65536)
-        throw std::runtime_error("Sketch display requires 1..65536 native-projected XYZ vertices");
-    std::vector<gx3de_vec3> points;points.reserve(count);
-    for(int i=0;i<count;++i){int n=0;Tcl_Obj** xyz=nullptr;if(Tcl_ListObjGetElements(ip,rows[i],&n,&xyz)!=TCL_OK||n!=3)throw std::runtime_error("Sketch display vertex requires XYZ");points.push_back({number(str(xyz[0]),"X"),number(str(xyz[1]),"Y"),number(str(xyz[2]),"Z")});}
-    int paths=0;Tcl_Obj** lines=nullptr;
-    if(get(ip,layer,"polylines")&&(Tcl_ListObjGetElements(ip,get(ip,layer,"polylines"),&paths,&lines)!=TCL_OK||paths>65536))throw std::runtime_error("Too many Sketch display paths");
-    std::vector<std::vector<uint64_t>> indices;indices.reserve(paths?paths:count);
-    for(int i=0;i<paths;++i){int n=0;Tcl_Obj** ids=nullptr;if(Tcl_ListObjGetElements(ip,lines[i],&n,&ids)!=TCL_OK||n<2||n>65536)throw std::runtime_error("Sketch display path needs 2..65536 indices");std::vector<uint64_t> row;row.reserve(n);for(int j=0;j<n;++j){auto index=integer(str(ids[j]),"Sketch display index");if(index>=points.size())throw std::runtime_error("Sketch display index outside vertices");row.push_back(index);}indices.push_back(std::move(row));}
-    int vertices=0;Tcl_Obj** vertexIds=nullptr;
-    if(get(ip,layer,"points")) {
-        if(Tcl_ListObjGetElements(ip,get(ip,layer,"points"),&vertices,&vertexIds)!=TCL_OK||vertices>65536)throw std::runtime_error("Too many Sketch display point cells");
-        for(int i=0;i<vertices;++i){auto index=integer(str(vertexIds[i]),"Sketch point index");if(index>=points.size())throw std::runtime_error("Sketch point outside vertices");indices.push_back({index});}
+uint64_t memoryGeometryWorkspace(const ModelResourceLimits& limits) {
+    const auto addressable=uint64_t(std::numeric_limits<std::ptrdiff_t>::max());
+    return limits.mesh_memory_bytes?std::min(addressable,limits.mesh_memory_bytes):addressable;
+}
+void chargeGeometryWorkspace(uint64_t& remaining,uint64_t count,size_t itemSize) {
+    if(count>remaining/itemSize)throw std::runtime_error("Display geometry exceeds the configured model memory budget");
+    remaining-=count*itemSize;
+}
+gx3de_vec3 readDisplayXYZ(Tcl_Interp* ip,Tcl_Obj* vertex) {
+    int count=0;
+    Tcl_Obj** xyz=nullptr;
+    if(Tcl_ListObjGetElements(ip,vertex,&count,&xyz)!=TCL_OK||count!=3)
+        throw std::runtime_error("Display vertex requires XYZ");
+    const auto* typedDouble=Tcl_GetObjType("double");
+    auto read=[&](Tcl_Obj* value,const char* axis){
+        if(value->typePtr!=typedDouble)return number(str(value),axis);
+        double component=0;
+        if(Tcl_GetDoubleFromObj(ip,value,&component)!=TCL_OK||!std::isfinite(component))
+            throw std::runtime_error(std::string("Invalid ")+axis);
+        return component;
+    };
+    return {read(xyz[0],"X"),read(xyz[1],"Y"),read(xyz[2],"Z")};
+}
+
+gx3de_object* memoryLines(Tcl_Interp* ip,gx3de_scene* scene,Tcl_Obj* layer,uint64_t remaining,
+                          uint64_t* used=nullptr,uint64_t* vertices=nullptr) {
+    const auto budget=remaining;
+    auto* vertexList=get(ip,layer,"vertices");
+    int count=0,pathCount=0,pointCount=0;
+    Tcl_Obj **rows=nullptr,**paths=nullptr,**pointIds=nullptr;
+    if(!vertexList||Tcl_ListObjGetElements(ip,vertexList,&count,&rows)!=TCL_OK||count<1)
+        throw std::runtime_error("Sketch display requires native-projected XYZ vertices");
+    if(auto* source=get(ip,layer,"polylines")){
+        if(Tcl_ListObjGetElements(ip,source,&pathCount,&paths)!=TCL_OK)
+            throw std::runtime_error("Invalid Sketch display paths");
     }
-    if(indices.empty()){for(uint64_t i=0;i<points.size();++i)indices.push_back({i});}
-    std::vector<gx3de_scientific_cell_input> cells;cells.reserve(indices.size());
-    for(const auto& row:indices){gx3de_scientific_cell_input cell{};cell.struct_size=sizeof cell;cell.type=row.size()==1?GX3DE_SCI_CELL_VERTEX:GX3DE_SCI_CELL_POLYLINE;cell.point_ids=row.data();cell.point_count=row.size();cells.push_back(cell);}
-    gx3de_scientific_polydata_spec spec{};spec.struct_size=sizeof spec;spec.points=points.data();spec.point_count=points.size();spec.cells=cells.data();spec.cell_count=cells.size();
-    gx3de_object* object=nullptr;check(gx3de_scientific_create_polydata(scene,&spec,&object),"create native Sketch display");return object;
+    if(auto* source=get(ip,layer,"points")){
+        if(Tcl_ListObjGetElements(ip,source,&pointCount,&pointIds)!=TCL_OK)
+            throw std::runtime_error("Invalid Sketch display point cells");
+    }
+    const bool implicitPoints=pathCount==0&&pointCount==0;
+    const uint64_t pointCells=implicitPoints?count:pointCount;
+    const uint64_t cellCount=uint64_t(pathCount)+pointCells;
+    chargeGeometryWorkspace(remaining,count,2*sizeof(gx3de_vec3));
+    chargeGeometryWorkspace(remaining,cellCount,sizeof(gx3de_scientific_cell_input)+sizeof(uint64_t));
+    chargeGeometryWorkspace(remaining,pointCells,2*sizeof(uint64_t));
+    uint64_t references=pointCells;
+    for(int i=0;i<pathCount;++i){
+        int length=0;
+        if(Tcl_ListObjLength(ip,paths[i],&length)!=TCL_OK||length<2)
+            throw std::runtime_error("Sketch display path requires at least two indices");
+        chargeGeometryWorkspace(remaining,length,2*sizeof(uint64_t));
+        references+=length;
+    }
+    std::vector<gx3de_vec3> points;
+    std::vector<uint64_t> indices;
+    std::vector<gx3de_scientific_cell_input> cells;
+    points.reserve(count);
+    indices.reserve(references);
+    cells.reserve(cellCount);
+    for(int i=0;i<count;++i)points.push_back(readDisplayXYZ(ip,rows[i]));
+    auto appendCell=[&](uint32_t type,size_t offset){
+        gx3de_scientific_cell_input cell{};
+        cell.struct_size=sizeof cell;
+        cell.type=type;
+        cell.point_ids=indices.data()+offset;
+        cell.point_count=indices.size()-offset;
+        cells.push_back(cell);
+    };
+    auto appendIndex=[&](Tcl_Obj* value){
+        const auto index=integer(str(value),"Sketch display index");
+        if(index>=points.size())throw std::runtime_error("Sketch display index outside vertices");
+        indices.push_back(index);
+    };
+    for(int i=0;i<pathCount;++i){
+        int length=0;
+        Tcl_Obj** ids=nullptr;
+        if(Tcl_ListObjGetElements(ip,paths[i],&length,&ids)!=TCL_OK)
+            throw std::runtime_error("Invalid Sketch display path");
+        const size_t offset=indices.size();
+        for(int j=0;j<length;++j)appendIndex(ids[j]);
+        appendCell(GX3DE_SCI_CELL_POLYLINE,offset);
+    }
+    for(size_t i=0;i<pointCells;++i){
+        const size_t offset=indices.size();
+        if(implicitPoints)indices.push_back(i);
+        else appendIndex(pointIds[i]);
+        appendCell(GX3DE_SCI_CELL_VERTEX,offset);
+    }
+    gx3de_scientific_polydata_spec spec{};
+    spec.struct_size=sizeof spec;
+    spec.points=points.data();spec.point_count=points.size();
+    spec.cells=cells.data();spec.cell_count=cells.size();
+    gx3de_object* object=nullptr;
+    check(gx3de_scientific_create_polydata(scene,&spec,&object),"create native Sketch display");
+    if(used)*used=budget-remaining;
+    if(vertices)*vertices=count;
+    return object;
 }
 #include "gx3de_sketch_resources_exp01.inc"
 void fillScene(Tcl_Interp *ip,State &state,Tcl_Obj *scene,bool preview) {
@@ -900,15 +1138,16 @@ void fillScene(Tcl_Interp *ip,State &state,Tcl_Obj *scene,bool preview) {
         if(std::find(animatedFrames.begin(),animatedFrames.end(),layer.id)!=animatedFrames.end())continue;
         bool visible=yes(field(ip,layer.value,"visible"));double opacity=number(field(ip,layer.value,"opacity"),"opacity");
         try {
-            if(field(ip,layer.value,"source_mode")=="dataset") {gx3de_object *object=datasetObject(ip,state.scene,layer.value);state.add(ip,object,layer.id,layer.value,visible,opacity);}
+            if(field(ip,layer.value,"source_mode")=="dataset") {gx3de_object *object=datasetObject(ip,state.scene,layer.value,state.scientificInput);state.add(ip,object,layer.id,layer.value,visible,opacity);}
             else if(field(ip,layer.value,"source_mode")=="cell_field") {
                 gx3de_object *object=cellFieldObject(ip,state.scene,layer.value);
                 state.add(ip,object,layer.id,layer.value,visible,opacity);
             } else if(field(ip,layer.value,"source_mode")=="memory_geometry") {
+                auto remaining=memoryGeometryWorkspace(state.modelResources);
                 if(get(ip,layer.value,"polylines")||get(ip,layer.value,"points")) {
                     // Authoritative definitions stay in Native2D. This bounded
                     // native projection is presentation, never replacement CAD.
-                    auto* object=memoryLines(ip,state.scene,layer.value);
+                    auto* object=memoryLines(ip,state.scene,layer.value,remaining);
                     state.add(ip,object,layer.id,layer.value,visible,opacity);continue;
                 }
                 // Display-only geometry enters the same public native mesh ABI.
@@ -916,14 +1155,15 @@ void fillScene(Tcl_Interp *ip,State &state,Tcl_Obj *scene,bool preview) {
                 Tcl_Obj *vertices=get(ip,layer.value,"vertices"),*triangles=get(ip,layer.value,"triangles");
                 int nv=0,nt=0;Tcl_Obj **vv=nullptr,**tt=nullptr;
                 if(!vertices||!triangles||Tcl_ListObjGetElements(ip,vertices,&nv,&vv)!=TCL_OK||
-                   Tcl_ListObjGetElements(ip,triangles,&nt,&tt)!=TCL_OK||nv<3||nv>10000||nt<1||nt>20000)
-                    throw std::runtime_error("RAM geometry requires 3..10000 vertices and 1..20000 triangles");
-                std::vector<gx3de_vec3> points;std::vector<uint32_t> indices;
-                for(int i=0;i<nv;++i) {
-                    int n=0;Tcl_Obj **xyz=nullptr;
-                    if(Tcl_ListObjGetElements(ip,vv[i],&n,&xyz)!=TCL_OK||n!=3)throw std::runtime_error("RAM vertex requires XYZ");
-                    points.push_back({number(str(xyz[0]),"X"),number(str(xyz[1]),"Y"),number(str(xyz[2]),"Z")});
-                }
+                   Tcl_ListObjGetElements(ip,triangles,&nt,&tt)!=TCL_OK||nv<3||nt<1)
+                    throw std::runtime_error("RAM geometry requires at least three vertices and one triangle");
+                chargeGeometryWorkspace(remaining,nv,2*sizeof(gx3de_vec3));
+                chargeGeometryWorkspace(remaining,nt,6*sizeof(uint32_t));
+                std::vector<gx3de_vec3> points;
+                std::vector<uint32_t> indices;
+                points.reserve(nv);
+                indices.reserve(size_t(nt)*3);
+                for(int i=0;i<nv;++i)points.push_back(readDisplayXYZ(ip,vv[i]));
                 for(int i=0;i<nt;++i) {
                     int n=0;Tcl_Obj **ids=nullptr;
                     if(Tcl_ListObjGetElements(ip,tt[i],&n,&ids)!=TCL_OK||n!=3)throw std::runtime_error("RAM triangle requires three indices");
@@ -965,6 +1205,8 @@ void fillScene(Tcl_Interp *ip,State &state,Tcl_Obj *scene,bool preview) {
     if(!field(ip,view,"near_clip").empty()&&number(field(ip,view,"near_clip"),"near clip")>0)camera.near_clip=number(field(ip,view,"near_clip"),"near clip");
     if(!field(ip,view,"far_clip").empty()&&number(field(ip,view,"far_clip"),"far clip")>0)camera.far_clip=number(field(ip,view,"far_clip"),"far clip");
     check(gx3de_view_set_camera(state.view,&camera),"set camera");
+    state.opticalZoom=yes(field(ip,view,"optical_zoom"));
+    state.initialFov=camera.vertical_fov_degrees;
     if(yes(field(ip,view,"initial_fit_scene")))
         check(gx3de_view_camera_preset(state.view,GX3DE_CAMERA_FIT_SCENE,nullptr),"fit prepared scientific scene");
     if(!field(ip,view,"orthographic_height").empty()&&number(field(ip,view,"orthographic_height"),"orthographic height")>0)check(gx3de_view_orthographic_height_set(state.view,number(field(ip,view,"orthographic_height"),"orthographic height")),"physical orthographic height");
@@ -986,6 +1228,9 @@ void fillScene(Tcl_Interp *ip,State &state,Tcl_Obj *scene,bool preview) {
     background.gradient=yes(field(ip,view,"background_gradient"));
     background.top=rgb(field(ip,view,"background_rgb"),"background RGB");
     background.bottom=rgb(field(ip,view,"background_bottom_rgb"),"background bottom RGB");
+    // The GUI primary colour owns a flat backdrop. Keep its stored secondary
+    // colour for later gradients; native flat rendering uses the bottom slot.
+    if(!background.gradient)background.bottom=background.top;
     check(gx3de_view_background_set(state.view,&background),"set view background");
     gx3de_view_lighting lighting{};lighting.struct_size=sizeof lighting;
     lighting.enabled=yes(field(ip,view,"lighting"));
@@ -1054,8 +1299,29 @@ uint32_t graphicsLod(const std::string& value) {
     if(value=="Full")return GX3DE_LOD_FULL;
     throw std::runtime_error("Invalid graphics LOD: "+value);
 }
-void applyGraphicsPolicy(Tcl_Interp* ip,gx3de_engine* engine,Tcl_Obj* settings) {
+void applyGraphicsPolicy(Tcl_Interp* ip,gx3de_engine* engine,Tcl_Obj* settings,
+                         State* active=nullptr) {
+    const auto input_limits=scientificInputLimits(ip,settings);
+    const auto model_limits=modelResourceLimits(ip,settings);
+    if(active){
+        active->scientificInput=input_limits;
+        active->modelResources=model_limits;
+    }
     if(!settings)return;
+    applyInputLimits(engine,input_limits);
+    const auto resource_limit=[&](const char* key,uint64_t fallback){
+        const auto value=field(ip,settings,key);
+        return value.empty()?fallback:integer(value,key);
+    };
+    check(gx3de_engine_pass_resources_set(engine,resource_limit("shadow_map_side",0),
+        resource_limit("maximum_peels",64)),"apply shadow and translucency resources");
+    check(gx3de_engine_glyph_batch_instances_set(engine,resource_limit("glyph_batch_instances",0)),
+        "apply glyph instance group capacity");
+    check(gx3de_engine_overlay_resources_set(engine,resource_limit("overlay_markers",32768),
+        resource_limit("overlay_measurements",32768),resource_limit("overlay_gizmos",1024),
+        resource_limit("overlay_segments",4000000)),"apply overlay resource budgets");
+    check(gx3de_engine_brep_display_budgets_set(engine,model_limits.tessellation_triangles,
+        model_limits.tessellation_bytes),"apply B-Rep display mesh budgets");
     gx3de_graphics_policy policy{};policy.struct_size=sizeof policy;
     check(gx3de_engine_graphics_policy_get(engine,&policy),"read graphics policy");
     const auto execution=field(ip,settings,"execution");
@@ -1086,7 +1352,57 @@ void applyGraphicsPolicy(Tcl_Interp* ip,gx3de_engine* engine,Tcl_Obj* settings) 
     policy.gpu_budget_bytes=integer(field(ip,settings,"gpu_budget_bytes"),"GPU resource budget");
     policy.worker_rss_budget_bytes=integer(field(ip,settings,"worker_rss_budget_mib"),"worker RSS budget")*1048576;
     policy.worker_address_space_budget_bytes=integer(field(ip,settings,"worker_address_space_budget_mib"),"worker address-space budget")*1048576;
+    const auto lod_entries=field(ip,settings,"lod_cache_entries");
+    const auto lod_mib=field(ip,settings,"lod_cache_mib");
+    const auto cache_entries=lod_entries.empty()?4096:integer(lod_entries,"LOD cache entries");
+    const auto cache_mib=lod_mib.empty()?4096:integer(lod_mib,"LOD cache budget");
+    const auto mesh_payload=field(ip,settings,"mesh_cache_payload_mib");
+    const auto scientific_payload=field(ip,settings,"scientific_cache_payload_mib");
+    const auto mesh_mib=mesh_payload.empty()?0:integer(mesh_payload,"mesh disk cache payload limit");
+    const auto scientific_mib=scientific_payload.empty()?0:integer(scientific_payload,"scientific disk cache payload limit");
+    if(std::max({cache_mib,mesh_mib,scientific_mib})>UINT64_MAX/1048576)
+        throw std::runtime_error("Invalid cache budget");
     check(gx3de_engine_graphics_policy_set(engine,&policy),"apply graphics policy");
+    check(gx3de_engine_display_lod_cache_set(engine,cache_entries,cache_mib*1048576),"apply display LOD cache limits");
+    const auto frame_text=field(ip,settings,"framebuffer_mib");
+    if(!frame_text.empty()){
+        const auto frame_mib=integer(frame_text,"RGBA frame budget");
+        if(frame_mib>UINT64_MAX/1048576)throw std::runtime_error("RGBA frame budget cannot be represented");
+        check(gx3de_engine_framebuffer_budget_set(engine,frame_mib*1048576),"apply RGBA frame budget");
+    }
+    const auto texture_source_text=field(ip,settings,"texture_source_mib");
+    const auto texture_decode_text=field(ip,settings,"texture_decode_mib");
+    if(!texture_source_text.empty()||!texture_decode_text.empty()){
+        const auto encoded=texture_source_text.empty()?512:integer(texture_source_text,"encoded texture budget");
+        const auto decoded=texture_decode_text.empty()?1024:integer(texture_decode_text,"decoded texture budget");
+        if(encoded>UINT64_MAX/1048576||decoded>UINT64_MAX/1048576)throw std::runtime_error("Texture budget cannot be represented");
+        check(gx3de_engine_texture_budgets_set(engine,encoded*1048576,decoded*1048576),"apply texture budgets");
+    }
+    struct ScientificLimit {const char* key;uint64_t fallback;};
+    constexpr ScientificLimit scientific_limits[]{
+        {"scientific_input_elements",8000000},
+        {"scientific_surface_elements",16000000},
+        {"scientific_volume_points",10000000},
+        {"scientific_tube_lines",300000},
+        {"scientific_tube_points",600000},
+        {"scientific_sphere_glyphs",500000},
+        {"scientific_vector_glyphs",200000},
+    };
+    uint64_t limits[7]{};
+    bool has_scientific_limits=false;
+    for(size_t i=0;i<7;++i){
+        const auto& field_spec=scientific_limits[i];
+        const auto value=field(ip,settings,field_spec.key);
+        if(!value.empty())has_scientific_limits=true;
+        limits[i]=value.empty()?field_spec.fallback:integer(value,field_spec.key);
+    }
+    if(has_scientific_limits)
+        check(gx3de_engine_scientific_display_budgets_set(engine,limits[0],limits[1],limits[2],
+            limits[3],limits[4],limits[5],limits[6]),"apply scientific display budgets");
+    const auto workers_text=field(ip,settings,"lod_preparation_workers");
+    if(!workers_text.empty())check(gx3de_engine_lod_preparation_workers_set(
+        engine,integer(workers_text,"geometry preparation workers")),"apply geometry preparation workers");
+    check(gx3de_engine_disk_cache_payload_limits_set(engine,mesh_mib*1048576,scientific_mib*1048576),"apply disk cache payload limits");
 }
 void putRendererInfo(Tcl_Interp* ip,Tcl_Obj* result,gx3de_target* target) {
     gx3de_renderer_device_info device{};device.struct_size=sizeof device;
@@ -1123,9 +1439,9 @@ int render(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
     auto &state=*static_cast<State*>(data);state.clearRender();
     try {
         std::string path=str(args[2]);uint64_t width=integer(str(args[3]),"width"),height=integer(str(args[4]),"height");
-        if(width<16||height<16||width>4096||height>4096)throw std::runtime_error("Viewport must be 16..4096 pixels per side");
+        if(width<16||height<16||width>INT_MAX||height>INT_MAX)throw std::runtime_error("Viewport dimensions cannot be represented");
         check(gx3de_engine_create(&state.engine),"create engine");
-        applyGraphicsPolicy(ip,state.engine,get(ip,args[1],"graphics_policy"));
+        applyGraphicsPolicy(ip,state.engine,get(ip,args[1],"graphics_policy"),&state);
         check(gx3de_scene_create(state.engine,&state.scene),"create scene");
         std::string cacheNamespace=field(ip,args[1],"session_namespace");
         if(!cacheNamespace.empty())check(gx3de_engine_set_cache_namespace(state.engine,cacheNamespace.c_str()),"set Session cache namespace");
@@ -1141,7 +1457,11 @@ int render(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
         // Preview presentation only; use the proven Native cube and hit regions.
         if(str(args[5])=="preview") {cube.size_pixels=80;cube.margin_pixels=40;}
         check(gx3de_view_navcube_set(state.view,&cube),"show Navigation Cube");
-        check(gx3de_target_create_headless(state.engine,static_cast<uint32_t>(width),static_cast<uint32_t>(height),&state.target),"create pixel target");
+        if(state.nativePresentationWindow)
+            check(gx3de_target_create_native(state.engine,GX3DE_NATIVE_WINDOW_X11,state.nativePresentationWindow,
+                static_cast<uint32_t>(width),static_cast<uint32_t>(height),&state.target),"create embedded X11 target");
+        else
+            check(gx3de_target_create_headless(state.engine,static_cast<uint32_t>(width),static_cast<uint32_t>(height),&state.target),"create pixel target");
         check(gx3de_viewport_create(state.target,state.view,0,0,static_cast<uint32_t>(width),static_cast<uint32_t>(height),&state.viewport),"create viewport");
         std::string stage=str(args[5]);if(stage!="preview"&&stage!="full"&&stage!="compact")throw std::runtime_error("Invalid render stage");
         fillScene(ip,state,args[1],stage=="preview");
@@ -1209,6 +1529,26 @@ int capabilities(ClientData,Tcl_Interp*ip,int argc,Tcl_Obj*const args[]){
     if(argc!=1){Tcl_WrongNumArgs(ip,1,args,"");return TCL_ERROR;}
     Tcl_SetObjResult(ip,Tcl_NewStringObj("managed_planar_texture exact_planar_cell_field pick_frame cad_sketch_memory_polylines cad_projection_snapshot_v1 batched_camera_navigation fast_png_frames",-1));return TCL_OK;
 }
+// Use the same scientific object constructor as rendering without changing the
+// visible scene. The temporary engine owns the scene and any partially built object.
+int validateDatasetLayer(ClientData,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
+    if(argc!=2){Tcl_WrongNumArgs(ip,1,args,"prepared Dataset layer");return TCL_ERROR;}
+    gx3de_engine *engine=nullptr;
+    try {
+        check(gx3de_engine_create(&engine),"create Dataset validation engine");
+        gx3de_scene *scene=nullptr;
+        check(gx3de_scene_create(engine,&scene),"create Dataset validation scene");
+        const auto limits=scientificInputLimits(ip,get(ip,args[1],"graphics_policy"));
+        applyInputLimits(engine,limits);
+        datasetObject(ip,scene,args[1],limits);
+        gx3de_engine_destroy(engine);
+        return TCL_OK;
+    } catch(const std::exception &problem) {
+        if(engine)gx3de_engine_destroy(engine);
+        error(ip,problem);
+        return TCL_ERROR;
+    }
+}
 int graphicsProbe(ClientData,Tcl_Interp* ip,int argc,Tcl_Obj* const args[]) {
     if(argc!=2){Tcl_WrongNumArgs(ip,1,args,"graphics policy");return TCL_ERROR;}
     gx3de_engine* engine=nullptr;gx3de_scene* scene=nullptr;gx3de_view* view=nullptr;
@@ -1254,6 +1594,8 @@ int presentationUpdate(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj* const ar
  }catch(const std::exception& e){for(auto& previous:saved){gx3de_object_style_set(previous.object,&previous.style);gx3de_object_set_visible(previous.object,previous.visible);gx3de_object_set_opacity(previous.object,previous.opacity);}error(ip,e);return TCL_ERROR;}
 }
 
+#include "gx3de_display_objects.inc"
+
 int focusLogical(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj* const args[]) {
  if(argc!=3){Tcl_WrongNumArgs(ip,1,args,"reference PNG");return TCL_ERROR;}
  auto& state=*static_cast<State*>(data);
@@ -1280,22 +1622,23 @@ int textureAnchor(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[])
     }catch(const std::exception &e){if(assignment)gx3de_planar_texture_destroy(assignment);if(texture)gx3de_texture_destroy(texture);error(ip,e);return TCL_ERROR;}
 }
 int pick(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
-    if(argc!=3&&argc!=4){Tcl_WrongNumArgs(ip,1,args,"x y ?png?");return TCL_ERROR;}
+    if(argc<3||argc>5){Tcl_WrongNumArgs(ip,1,args,"x y ?png ?marker??");return TCL_ERROR;}
     auto &state=*static_cast<State*>(data);
     try {
+        const bool marker=argc<5||yes(str(args[4]));
         if(!state.viewport)throw std::runtime_error("Render a scene before picking");
         uint64_t x=integer(str(args[1]),"x"),y=integer(str(args[2]),"y");
         gx3de_pick_hit hit{};hit.struct_size=sizeof hit;
         gx3de_result result=gx3de_viewport_pick(state.viewport,static_cast<uint32_t>(x),static_cast<uint32_t>(y),&hit);
         Tcl_Obj *reply=Tcl_NewDictObj();
         auto present=[&]() {
-            if(argc==4) {
-                checkRender(state.target,gx3de_target_render(state.target),"render picked selection");
+            if(argc>=4&&!str(args[3]).empty()) {
+                if(marker)checkRender(state.target,gx3de_target_render(state.target),"render picked selection");
                 check(presentationPng(state,str(args[3]).c_str()),"write picked selection PNG");
             }
         };
         if(result==GX3DE_NOT_FOUND) {
-            if(argc==4){check(gx3de_view_set_selection(state.view,nullptr),"clear missed selection");state.selectionObject=nullptr;}
+            if(argc>=4){check(gx3de_view_set_selection(state.view,nullptr),"clear missed selection");state.selectionObject=nullptr;}
             present();put(ip,reply,"hit",Tcl_NewIntObj(0));Tcl_SetObjResult(ip,reply);return TCL_OK;
         }
         check(result,"pick viewport");
@@ -1312,14 +1655,67 @@ int pick(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
         uint64_t logical=0;
         if(hit.cell_index!=UINT64_MAX&&gx3de_scientific_logical_id(hit.object,GX3DE_SCI_ASSOC_CELL,hit.cell_index,&logical)==GX3DE_OK)put(ip,reply,"logical_cell_id",Tcl_NewWideIntObj(logical));
         if(hit.point_index!=UINT64_MAX&&gx3de_scientific_logical_id(hit.object,GX3DE_SCI_ASSOC_POINT,hit.point_index,&logical)==GX3DE_OK)put(ip,reply,"logical_point_id",Tcl_NewWideIntObj(logical));
-        gx3de_anchor *anchor=nullptr;check(gx3de_pick_make_anchor(state.viewport,&hit,&anchor),"create selection anchor");
-        check(gx3de_view_set_selection(state.view,anchor),"set view selection");
-        state.selectionObject=hit.object;
-        // The scene owns anchors. The view holds this pointer until the next
-        // render resets the scene; destroying it here would clear selection.
+        if(marker) {
+            gx3de_anchor *anchor=nullptr;
+            check(gx3de_pick_make_anchor(state.viewport,&hit,&anchor),"create selection anchor");
+            check(gx3de_view_set_selection(state.view,anchor),"set view selection");
+            state.selectionObject=hit.object;
+        }
         present();
         Tcl_SetObjResult(ip,reply);return TCL_OK;
     } catch(const std::exception &e) {error(ip,e);return TCL_ERROR;}
+}
+void adaptNavigationDepthRange(State& state) {
+    gx3de_camera camera{};camera.struct_size=sizeof camera;
+    check(gx3de_view_get_camera(state.view,&camera),"query camera for clipping");
+    const gx3de_vec3 direction{camera.target.x-camera.position.x,
+                               camera.target.y-camera.position.y,
+                               camera.target.z-camera.position.z};
+    const double length=std::hypot(direction.x,direction.y,direction.z);
+    if(!std::isfinite(length)||length<=0)return;
+    const gx3de_vec3 forward{direction.x/length,direction.y/length,direction.z/length};
+    double first=std::numeric_limits<double>::infinity(),last=-first,span=0;
+    for(const auto& entry:state.objects) {
+        uint32_t visible=0;
+        if(gx3de_object_get_visible(entry.first,&visible)!=GX3DE_OK||!visible)continue;
+        gx3de_bounds bounds{};
+        // World bounds can scan every vertex. Retain them across camera
+        // frames and discard them after changes to scene geometry or transforms.
+        const auto cached=state.navigationBounds.find(entry.first);
+        if(cached!=state.navigationBounds.end())bounds=cached->second;
+        else {
+            if(gx3de_object_bounds(entry.first,1,&bounds)!=GX3DE_OK)continue;
+            if(state.sketchResources.empty())state.navigationBounds.emplace(entry.first,bounds);
+        }
+        const gx3de_vec3 size{bounds.max.x-bounds.min.x,bounds.max.y-bounds.min.y,bounds.max.z-bounds.min.z};
+        const double center=(bounds.min.x-camera.position.x+size.x/2)*forward.x+
+                            (bounds.min.y-camera.position.y+size.y/2)*forward.y+
+                            (bounds.min.z-camera.position.z+size.z/2)*forward.z;
+        const double extent=(size.x*std::abs(forward.x)+size.y*std::abs(forward.y)+size.z*std::abs(forward.z))/2;
+        if(center+extent<=0)continue;
+        first=std::min(first,center-extent);
+        last=std::max(last,center+extent);
+        span=std::max(span,std::hypot(size.x,size.y,size.z));
+    }
+    if(!std::isfinite(first)||!std::isfinite(last))return;
+    const double padding=std::max({span*0.05,last*1e-6,1e-12});
+    const double nearClip=std::max({first-padding,last*1e-7,1e-12});
+    const double farClip=last+padding;
+    if(!std::isfinite(farClip)||farClip<=nearClip)return;
+    camera.near_clip=nearClip;
+    camera.far_clip=farClip;
+    // Applying a camera resets the cube's active face. Keep the current
+    // interaction state when changing only depth.
+    gx3de_navcube_state cube{};cube.struct_size=sizeof cube;
+    check(gx3de_view_navcube_get(state.view,&cube),"query cube before clipping adjustment");
+    check(gx3de_view_set_camera(state.view,&camera),"adjust interactive camera clipping");
+    check(gx3de_view_navcube_set(state.view,&cube),"retain cube state after clipping adjustment");
+}
+void cameraDepthFields(Tcl_Interp* ip,Tcl_Obj* result,const gx3de_camera& camera) {
+    put(ip,result,"projection",Tcl_NewStringObj(camera.orthographic?"orthographic":"perspective",-1));
+    put(ip,result,"vertical_fov_degrees",Tcl_NewDoubleObj(camera.vertical_fov_degrees));
+    put(ip,result,"near_clip",Tcl_NewDoubleObj(camera.near_clip));
+    put(ip,result,"far_clip",Tcl_NewDoubleObj(camera.far_clip));
 }
 int preset(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
     if(argc!=6){Tcl_WrongNumArgs(ip,1,args,"preset layer_id png width height");return TCL_ERROR;}
@@ -1332,7 +1728,9 @@ int preset(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
             {"right",GX3DE_CAMERA_RIGHT},{"top",GX3DE_CAMERA_TOP},{"bottom",GX3DE_CAMERA_BOTTOM},
             {"isometric",GX3DE_CAMERA_ISOMETRIC},{"fit_scene",GX3DE_CAMERA_FIT_SCENE},
             {"fit_object",GX3DE_CAMERA_FIT_OBJECT},{"fit_selection",GX3DE_CAMERA_FIT_SELECTION}};
-        uint32_t selected=0;for(auto &p:presets)if(name==p.first)selected=p.second;
+        const bool home=name=="home";
+        uint32_t selected=home?GX3DE_CAMERA_FIT_SCENE:0;
+        for(auto &p:presets)if(name==p.first)selected=p.second;
         if(!selected)throw std::runtime_error("Unknown camera preset: "+name);
         gx3de_object *object=nullptr;
         if(selected==GX3DE_CAMERA_FIT_OBJECT) {
@@ -1341,13 +1739,24 @@ int preset(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
             if(it==state.objects.end())throw std::runtime_error("Fit object layer is missing: "+layerId);
             object=it->first;
         }
-        check(gx3de_view_camera_preset(state.view,selected,object),"camera preset");
+        if(state.opticalZoom&&selected==GX3DE_CAMERA_FIT_SCENE) {
+            gx3de_camera camera{};camera.struct_size=sizeof camera;
+            check(gx3de_view_get_camera(state.view,&camera),"read camera before resetting field of view");
+            camera.vertical_fov_degrees=state.initialFov;
+            check(gx3de_view_set_camera(state.view,&camera),"reset fitted field of view");
+        }
+        if(home)check(gx3de_view_camera_preset(state.view,GX3DE_CAMERA_ISOMETRIC,nullptr),"reset camera orientation");
+        const auto fitted=gx3de_view_camera_preset(state.view,selected,object);
+        const bool allHidden=fitted==GX3DE_NOT_FOUND&&selected==GX3DE_CAMERA_FIT_SCENE&&!state.displayedObjects.empty();
+        if(!allHidden)check(fitted,"camera preset");
+        if(home||selected<=GX3DE_CAMERA_ISOMETRIC)adaptNavigationDepthRange(state);
         checkRender(state.target,gx3de_target_render(state.target),"render camera preset");
         std::string path=str(args[3]);check(presentationPng(state,path.c_str()),"write preset PNG");
         gx3de_camera camera{};camera.struct_size=sizeof camera;check(gx3de_view_get_camera(state.view,&camera),"query preset camera");
         Tcl_Obj *result=Tcl_NewDictObj();
         put(ip,result,"camera_position",vecObj(camera.position));put(ip,result,"camera_target",vecObj(camera.target));put(ip,result,"camera_up",vecObj(camera.up));
-        put(ip,result,"projection",Tcl_NewStringObj(camera.orthographic?"orthographic":"perspective",-1));
+        cameraDepthFields(ip,result,camera);
+        if(camera.orthographic){double height=0;check(gx3de_view_orthographic_height_get(state.view,&height),"query preset orthographic height");put(ip,result,"orthographic_height",Tcl_NewDoubleObj(height));}
         Tcl_SetObjResult(ip,result);return TCL_OK;
     } catch(const std::exception &e) {error(ip,e);return TCL_ERROR;}
 }
@@ -1397,6 +1806,7 @@ int navcubeClick(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) 
             static_cast<uint32_t>(integer(str(args[1]),"x")),
             static_cast<uint32_t>(integer(str(args[2]),"y")),&region),"select Navigation Cube region");
         if(!region)throw std::runtime_error("Navigation Cube click missed");
+        adaptNavigationDepthRange(state);
         checkRender(state.target,gx3de_target_render(state.target),"render Navigation Cube orientation");
         check(presentationPng(state,str(args[3]).c_str()),"write Navigation Cube PNG");
         gx3de_camera camera{};camera.struct_size=sizeof camera;
@@ -1406,6 +1816,7 @@ int navcubeClick(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) 
         put(ip,result,"camera_position",vecObj(camera.position));
         put(ip,result,"camera_target",vecObj(camera.target));
         put(ip,result,"camera_up",vecObj(camera.up));
+        cameraDepthFields(ip,result,camera);
         Tcl_SetObjResult(ip,result);return TCL_OK;
     }catch(const std::exception &e){error(ip,e);return TCL_ERROR;}
 }
@@ -1416,9 +1827,17 @@ void applyNavigation(State& state,const NavigationStep& step) {
     else if(step.mode=="pan")check(gx3de_view_camera_pan(state.viewport,step.x,step.y),"pan camera");
     else {
         gx3de_camera current{};current.struct_size=sizeof current;
-        if(state.projectionEnabled)check(gx3de_view_get_camera(state.view,&current),"query opt-in projection zoom mode");
-        if(state.projectionEnabled&&current.orthographic)check(gx3de_view_camera_zoom(state.view,std::exp(0.12*step.x)),"zoom orthographic CAD projection");
-        else check(gx3de_view_camera_dolly(state.view,std::exp(0.12*step.x)),"dolly camera");
+        check(gx3de_view_get_camera(state.view,&current),"query camera zoom mode");
+        const double factor=std::exp(0.12*step.x);
+        if(current.orthographic)check(gx3de_view_camera_zoom(state.view,factor),"zoom orthographic camera");
+        else if(state.opticalZoom) {
+            // Magnify around the view center without moving the eye through
+            // circuit boards, enclosures or components along the view ray.
+            constexpr double halfAngle=3.14159265358979323846/360;
+            current.vertical_fov_degrees=std::clamp(
+                std::atan(std::tan(current.vertical_fov_degrees*halfAngle)/factor)/halfAngle,0.5,85.);
+            check(gx3de_view_set_camera(state.view,&current),"zoom perspective lens");
+        } else check(gx3de_view_camera_dolly(state.view,factor),"dolly camera");
     }
 }
 NavigationStep navigationStep(Tcl_Interp* ip,Tcl_Obj* mode,Tcl_Obj* x,Tcl_Obj* y) {
@@ -1447,7 +1866,10 @@ int navigationDispatch(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const ar
         gx3de_camera original{};original.struct_size=sizeof original;
         check(gx3de_view_get_camera(state.view,&original),"capture camera before navigation");
         double originalHeight=0;check(gx3de_view_orthographic_height_get(state.view,&originalHeight),"capture orthographic height before navigation");
-        try {for(const auto& step:steps)applyNavigation(state,step);}
+        try {
+            for(const auto& step:steps)applyNavigation(state,step);
+            adaptNavigationDepthRange(state);
+        }
         catch(...) {gx3de_view_set_camera(state.view,&original);gx3de_view_orthographic_height_set(state.view,originalHeight);throw;}
         timing.split(0);
         checkRender(state.target,gx3de_target_render(state.target),"render navigated camera");timing.split(1);
@@ -1457,6 +1879,8 @@ int navigationDispatch(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const ar
         Tcl_Obj *result=Tcl_NewDictObj();timing.append(ip,result);
         put(ip,result,"navigation_operations",Tcl_NewWideIntObj(steps.size()));
         put(ip,result,"camera_position",vecObj(camera.position));put(ip,result,"camera_target",vecObj(camera.target));put(ip,result,"camera_up",vecObj(camera.up));
+        cameraDepthFields(ip,result,camera);
+        if(camera.orthographic){double height=0;check(gx3de_view_orthographic_height_get(state.view,&height),"query navigated orthographic height");put(ip,result,"orthographic_height",Tcl_NewDoubleObj(height));}
         Tcl_SetObjResult(ip,result);return TCL_OK;
     } catch(const std::exception &e) {error(ip,e);return TCL_ERROR;}
 }
@@ -1543,6 +1967,7 @@ int gizmoUpdate(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
         uint32_t y=static_cast<uint32_t>(integer(str(args[2]),"y"));
         gx3de_gizmo_result moved{};moved.struct_size=sizeof moved;
         check(gx3de_gizmo_update_screen(state.gizmo,state.viewport,x,y,&moved),"update manipulator drag");
+        state.navigationBounds.clear();
         checkRender(state.target,gx3de_target_render(state.target),"render manipulator drag");
         check(presentationPng(state,str(args[3]).c_str()),"write manipulator drag PNG");
         Tcl_Obj *reply=Tcl_NewDictObj();put(ip,reply,"handle",Tcl_NewIntObj(static_cast<int>(moved.active_handle)));
@@ -1560,6 +1985,7 @@ int gizmoEnd(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
         if(!state.gizmo||!state.gizmoObject)throw std::runtime_error("Select a manipulator first");
         bool accept=yes(str(args[1]));
         check(gx3de_gizmo_end(state.gizmo,accept?1u:0u),"finish manipulator drag");
+        state.navigationBounds.clear();
         check(gx3de_target_interaction_set(state.target,0),"restore normal LOD");
         gx3de_mat4 matrix{};check(gx3de_object_get_transform(state.gizmoObject,&matrix),"read manipulated transform");
         Tcl_Obj *reply=Tcl_NewDictObj();put(ip,reply,"layer_id",Tcl_NewStringObj(state.gizmoLayer.c_str(),-1));
@@ -1573,8 +1999,8 @@ int exportPng(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
     try {
         if(!state.view)throw std::runtime_error("Render a scene before exporting an image");
         uint64_t width=integer(str(args[2]),"export width"),height=integer(str(args[3]),"export height");
-        if(width<16||height<16||width>4096||height>4096)throw std::runtime_error("Export size must be 16..4096 pixels per side");
-        if(argc==5)applyGraphicsPolicy(ip,state.engine,args[4]);
+        if(width<16||height<16||width>INT_MAX||height>INT_MAX)throw std::runtime_error("Export dimensions cannot be represented");
+        if(argc==5)applyGraphicsPolicy(ip,state.engine,args[4],&state);
         gx3de_graphics_policy policy{};policy.struct_size=sizeof policy;
         check(gx3de_engine_graphics_policy_get(state.engine,&policy),"read export graphics policy");
         check(gx3de_view_write_png_supersampled(state.view,static_cast<uint32_t>(width),static_cast<uint32_t>(height),policy.export_supersampling,str(args[1]).c_str()),"export explicit-resolution PNG");
@@ -1811,6 +2237,20 @@ int exportVector(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj*const args[]) {
         Tcl_SetObjResult(ip,args[1]);return TCL_OK;
     }catch(const std::exception&e){error(ip,e);return TCL_ERROR;}
 }
+int exportReceipt(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj*const args[]) {
+    if(argc!=1){Tcl_WrongNumArgs(ip,1,args,"");return TCL_ERROR;}
+    auto& state=*static_cast<State*>(data);
+    try {
+        if(!state.target)throw std::runtime_error("Render and export a native target before reading its receipt");
+        uint64_t required=0;
+        check(gx3de_target_export_receipt(state.target,nullptr,0,&required),"read native export receipt size");
+        if(required<2||required>65536)throw std::runtime_error("Native export receipt exceeds its bounded control profile");
+        std::vector<char> bytes(static_cast<size_t>(required));
+        check(gx3de_target_export_receipt(state.target,bytes.data(),bytes.size(),&required),"read native export receipt");
+        if(required!=bytes.size()||bytes.back()!=0)throw std::runtime_error("Native export receipt changed during read");
+        Tcl_SetObjResult(ip,Tcl_NewStringObj(bytes.data(),static_cast<int>(required-1)));return TCL_OK;
+    }catch(const std::exception& e){error(ip,e);return TCL_ERROR;}
+}
 int close(ClientData data,Tcl_Interp *ip,int argc,Tcl_Obj *const args[]) {
     if(argc!=1){Tcl_WrongNumArgs(ip,1,args,"");return TCL_ERROR;}
     static_cast<State*>(data)->clear();return TCL_OK;
@@ -1926,7 +2366,7 @@ void projectionFrameRelease(ClientData data){delete static_cast<ProjectionFrameC
 int projectionFrameDispatch(ClientData data,Tcl_Interp* ip,int argc,Tcl_Obj* const args[]){
     const auto& command=*static_cast<ProjectionFrameCommand*>(data);
     const int code=command.command(command.state,ip,argc,args);
-    if(code!=TCL_OK||!command.state->projectionEnabled||(command.optionalPng&&argc!=4))return code;
+    if(code!=TCL_OK||!command.state->projectionEnabled||(command.optionalPng&&argc<4))return code;
     auto* original=Tcl_GetObjResult(ip);Tcl_IncrRefCount(original);
     auto* reply=Tcl_DuplicateObj(original);Tcl_IncrRefCount(reply);int count=0;
     if(Tcl_DictObjSize(ip,reply,&count)==TCL_OK){
@@ -1946,6 +2386,7 @@ extern "C" int Gx3deviewer_Init(Tcl_Interp *ip) {
     auto *state=new State();
     Tcl_SetAssocData(ip,"GX3DEViewer",release,state);
     projectionFrameRegister(ip,"::GX3DEViewer::presentation",presentationUpdate,state);
+    projectionFrameRegister(ip,"::GX3DEViewer::display_objects",displayObjects,state);
     Tcl_CreateNamespace(ip,"::GX3DEViewer",nullptr,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::capabilities",capabilities,state,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::frame_transport",frameTransport,state,nullptr);
@@ -1954,6 +2395,7 @@ extern "C" int Gx3deviewer_Init(Tcl_Interp *ip) {
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::texture_anchor",textureAnchor,state,nullptr);
     projectionFrameRegister(ip,"::GX3DEViewer::render",render,state);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::cad",cadDispatch,state,nullptr);
+    Tcl_CreateObjCommand(ip,"::GX3DEViewer::validate_dataset_layer",validateDatasetLayer,state,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::graphics_probe",graphicsProbe,state,nullptr);
     projectionFrameRegister(ip,"::GX3DEViewer::pick",pick,state,true);
     projectionFrameRegister(ip,"::GX3DEViewer::focus_logical",focusLogical,state);
@@ -1972,6 +2414,7 @@ extern "C" int Gx3deviewer_Init(Tcl_Interp *ip) {
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::gizmo_end",gizmoEnd,state,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::export_png",exportPng,state,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::export_vector",exportVector,state,nullptr);
+    Tcl_CreateObjCommand(ip,"::GX3DEViewer::export_receipt",exportReceipt,state,nullptr);
     projectionFrameRegister(ip,"::GX3DEViewer::timeline",timelineControl,state);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::timeline_capture",timelineCapture,state,nullptr);
     Tcl_CreateObjCommand(ip,"::GX3DEViewer::plane_begin",planeBegin,state,nullptr);

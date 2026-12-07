@@ -1,3 +1,4 @@
+// Script Bridge source contract scope: viewer_workspace_v1.script_bridge_policy.json (exact C++ signatures; documentation only, no added authority).
 // SPDX-License-Identifier: GPL-3.0-or-later
 #pragma once
 #include "workspace_v1.hpp"

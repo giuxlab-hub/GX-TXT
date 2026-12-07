@@ -167,11 +167,82 @@ The bounded RC provider accepts the documented 1 kΩ/1 µF netlist with a fixed 
 
 Remote IDs have the opaque form `remote/node_id/session_id/job_id`. Existing Status, Reconnect, Cancel, Log, Outputs, ReadOutput, ReadRecords, ImportResults and FreezeResource route through this reference. Generic Script Job describe/inspect/log/cancel/wait also accept it. ImportResults publishes on the authoritative node. FreezeResource captures an immutable output in an explicitly selected local Document. Source generation checks and read limits remain in force. A disconnected endpoint reports `GX REMOTE UNAVAILABLE`; it never fabricates FAILED or silently reexecutes locally. Reconnection uses the same original Supervisor identity. An uncertain admission journal entry refuses duplicate execution and requires operator reconciliation.
 
+In Configuration → Execution, use **Load profiles**, select a profile, and
+save the node. The selected ID becomes the default for that node. **Node
+default** uses the first profile in the installation's grant. Script Bridge
+`profiles(node_id)` lists IDs and display names. `resolve_profile(node_id,
+name_or_id)` returns the matching ID, name and node. Pass the selected profile
+as `options.profile` on `prepare` with `options.node_id`, or let Auto find an
+available provider with that profile. An explicit profile request requires a
+remote destination.
+
+On remote preparations, `dataset_sources` names Datasets in the originating
+Session. GX-TXT checks their captured revisions again on Submit. To give
+the node access to the data, bind an authorized managed Resource as an
+input. The node only needs its own granted Session for staging and job
+retention.
+
+Python and Octave use `gxtxt_api_call` with `SCIENTIFIC_EXECUTION_API_v1`.
+C++ viewers use `Host::script_bridge("call", request)` with that API ID,
+operation `profiles` or `resolve_profile`, and the same argument array.
+Native task preparations accept `profile` in their execution options. A
+script's selection applies to its Job and does not change the user's saved
+default.
+
+For a registered Python or Octave script or project, use Script Runner to
+choose a Compute Node and one of its assigned profiles. The host API
+`scriptJobSubmit reference parameters options` accepts `node_id` and
+`profile`. The job runs the registered revision and uses the project's
+declared entrypoint and helper files. The process receives
+`GXTXT_PARAMETERS_FILE`, `GXTXT_PROJECT_DIR`, `GXTXT_SCRATCH_DIR` and
+`GXTXT_OUTPUT_DIR`. Write files under the output directory to retrieve them
+through the existing job output APIs. Script jobs use isolated filesystem
+and network namespaces and have no access to the host's Script Bridge.
+Trusted remote providers continue to use their declared resource and
+Dataset contracts.
+
 ## Debian compute-agent operation
 
 Run the installed `core/python/gxtxt_compute_node.py --config CONFIG.json` with the configured Python runtime. The administrator-owned JSON contains `node_id`, `bind`, `port`, `state_root`, `server_cert`, `server_key`, `ca_file`, `sessions` mapping logical IDs to node-local Session directories, and `clients` mapping certificate common names to objects with a `sessions` grant list. Use a dedicated account and private state/configuration. TLS verifies the server CA and hostname and requires a client certificate trusted by the node CA. Certificate identity must also have an explicit grant; knowing a Session ID is insufficient.
 
-The request protocol allows only enumerated CORE operations and logical identities. It accepts no source programs, executable names, shell commands or arbitrary file paths. Framed control data is at most 2 MiB and a message at most 32 MiB; scientific arrays and resources use independently SHA-verified raw binary blocks. Input resources are at most 8 MiB, upload blocks at most 1 MiB, with at most 16 active stages and ten-minute abandoned-stage expiry. The agent owns only transport grants, receipts and preparation references. Existing Supervisor policy owns admission, concurrency, process trees, logs and durable Jobs; existing Publication owns scientific adoption.
+The optional `provider_modules` JSON array selects installed modules by ID.
+Each selected module declares `provider_api` in its `[compute_node]` manifest
+section and exposes the corresponding public activation entrypoint. The
+entrypoint registers its own providers through `scientificExecutionRegister`.
+The node activates these modules when it opens an authorized Session, then
+reports their providers and installed tool availability through capabilities.
+Configurations that omit the array continue to load the built-in providers.
+Restart the node after changing the list or replacing a provider module.
+
+The `installations` object keys grants by the existing GX-TXT installation
+UUID. Each grant declares the TLS `client` common name, its pinned
+`certificate_sha256` in lowercase hexadecimal, an ordered `profiles`
+list and the additional `providers` by exact provider ID. Each TLS
+certificate identifies one installation. Registered Python and Octave
+scripts are permitted for every grant when the runtime and sandbox are
+available. The node checks installation, TLS identity and Session grants
+on each request. Set up installation grants before upgrading a node
+that previously accepted certificates without this mapping.
+
+The optional `profiles` object maps IDs to a `name`, `scratch` and `results`.
+The node resolves the ID and captures the storage paths before submitting the
+Job. Clients receive the IDs and names. Scratch is managed by the Supervisor
+and released under its normal Job lifecycle. Successful Jobs atomically
+publish their declared outputs in `results/<job-id>`. The original Session
+remains the authority for remote reads, logs and Dataset publication. Status
+reports `compute_profile_id` and, after result publication, the
+`compute_result_delivery` outcome.
+
+The request protocol accepts enumerated CORE operations and logical
+identities. The script preparation operation accepts verified script or
+project sources and runs them under Bubblewrap using the installed Python
+or Octave executable. Framed control data is at most 2 MiB and a message
+at most 32 MiB. Scientific arrays and resources use independently
+SHA-verified raw binary blocks. Input resources are at most 8 MiB, upload
+blocks at most 1 MiB, with at most 16 active stages and ten-minute
+abandoned-stage expiry. Existing Supervisor policy owns admission,
+concurrency, process trees, logs and durable Jobs. Existing Publication
+owns scientific adoption.
 
 Keep the compute agent and its managed workers on the same immutable installed
 framework tree. Restart the agent after replacing that tree. A retained interpreter

@@ -1,6 +1,7 @@
 #include "gx2d.h"
 #include "../../plugins/modules/math.numeric/api/c/gxtxt_numeric_reductions_v1.h"
 #include <float.h>
+#include <limits.h>
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,7 +17,7 @@ typedef struct {
     size_t count;
     size_t capacity;
     gx2d_id *members;
-    size_t member_count;
+    size_t member_count, selected_group_count;
     gx2d_direction_marker direction_marker;
     gx2d_part_state *part_states;size_t part_state_count;uint64_t next_part_id;
     gx2d_sketch_definition *sketch;
@@ -53,11 +54,11 @@ typedef struct {gx2d_id id;gx2d_fragment value;} fragment;
 typedef struct {gx2d_id id;gx2d_selection_member *members;size_t count;} selection_set;
 struct gx2d_scene {
     selection_set *selection_sets;size_t selection_set_count;
-    attribute *attributes;size_t attribute_count;
+    attribute *attributes;size_t attribute_count,attribute_capacity;
     fragment *fragments;size_t fragment_count;
     gx2d_id next_id;
-    object *objects; size_t object_count;
-    layer *layers; size_t layer_count;
+    object *objects; size_t object_count,object_capacity;
+    layer *layers; size_t layer_count,layer_capacity;
     block *blocks; size_t block_count;
     rule *rules; size_t rule_count;
     gx2d_point **drag_points;
@@ -71,6 +72,7 @@ struct gx2d_scene {
     gx2d_view drag_view;
     gx2d_aspect_mode aspect_mode;
     gx2d_grid grid;
+    gx2d_grid_limits grid_limits;
     gx2d_color background;
     gx2d_polar_frame polar;
     gx2d_coordinate_mode coordinate_mode;
@@ -107,9 +109,20 @@ static int segment_in_rect(gx2d_rect r,gx2d_point a,gx2d_point b){
     return 1;
 }
 static object *obj(gx2d_scene *s, gx2d_id id) {
-    size_t i; if (!s || !id) return NULL;
-    for(i=0;i<s->object_count;++i) if(s->objects[i].id==id) return &s->objects[i];
-    return NULL;
+    if(!s||!id)return NULL;
+    /* Objects are appended in ID order and removal preserves that order.
+     * Address dense IDs directly. Other scene entities and removals can leave
+     * gaps, so use a lower bound when the direct slot does not match. */
+    if(id<=s->object_count&&s->objects[(size_t)id-1].id==id)
+        return &s->objects[(size_t)id-1];
+    size_t first=0, last=s->object_count;
+    while(first<last){
+        const size_t middle=first+(last-first)/2;
+        if(s->objects[middle].id<id)first=middle+1;
+        else last=middle;
+    }
+    if(first==s->object_count||s->objects[first].id!=id)return NULL;
+    return &s->objects[first];
 }
 static const object *cobj(const gx2d_scene *s, gx2d_id id) { return obj((gx2d_scene *)s,id); }
 /* Extended point/segment references cannot silently follow a different ordinal
@@ -119,10 +132,16 @@ static int extended_constraint_references(const gx2d_scene *s,gx2d_id id) {
     size_t i;for(i=0;i<s->rule_count;++i){const rule *r=&s->rules[i];if(r->spec.kind>GX2D_PERPENDICULAR&&(r->spec.a==id||r->spec.b==id||r->axis==id))return 1;}return 0;
 }
 static layer *lyr(gx2d_scene *s, gx2d_id id) {
-    size_t i;
-    if(!s||!id) return NULL;
-    for(i=0;i<s->layer_count;++i) if(s->layers[i].id==id) return &s->layers[i];
-    return NULL;
+    if(!s||!s->layer_count||id<s->layers[0].id)return NULL;
+    const gx2d_id slot=id-s->layers[0].id;
+    if(slot<s->layer_count&&s->layers[slot].id==id)return &s->layers[slot];
+    size_t first=0,last=s->layer_count;
+    while(first<last){
+        const size_t middle=first+(last-first)/2;
+        if(s->layers[middle].id<id)first=middle+1;
+        else last=middle;
+    }
+    return first<s->layer_count&&s->layers[first].id==id?&s->layers[first]:NULL;
 }
 static int can_select(const gx2d_scene *s, const object *o) {
     const layer *l = o->style.layer ? lyr((gx2d_scene *)s,o->style.layer) : NULL;
@@ -151,9 +170,21 @@ static gx2d_direction_marker default_direction_marker(void) {
     return value;
 }
 static gx2d_id fresh(gx2d_scene *s) { return s->next_id++; }
+static void set_object_selected(gx2d_scene *s,object *o,int selected) {
+    if(o->kind==GX2D_GROUP&&!!o->style.selected!=!!selected){
+        for(size_t i=0;i<o->member_count;++i){
+            object *member=obj(s,o->members[i]);
+            if(!member)continue;
+            if(selected)++member->selected_group_count;
+            else if(member->selected_group_count)--member->selected_group_count;
+        }
+    }
+    o->style.selected=selected;
+}
 static void clear_manual(gx2d_scene *s) {
     size_t i; for(i=0;i<s->object_count;++i) {
         s->objects[i].style.selected=0;
+        s->objects[i].selected_group_count=0;
         if(s->objects[i].manual) memset(s->objects[i].manual,0,s->objects[i].count);
     }
 }
@@ -175,12 +206,30 @@ static int point_selected_at(const gx2d_scene *s, const object *o, size_t j) {
     if(o->manual[j]==2)selected=0;
     return selected;
 }
+static void free_object_storage(object *entry) {
+    free(entry->points);
+    free(entry->manual);
+    free(entry->breaks);
+    free(entry->members);
+    free(entry->part_states);
+    sketch_free(entry->sketch);
+}
 static gx2d_status append_object(gx2d_scene *s, object value, gx2d_id *out) {
-    object *v;
-    if(s->next_id==UINT64_MAX || s->object_count==SIZE_MAX/sizeof(*v)) return GX2D_RANGE;
-    v=(object *)realloc(s->objects,(s->object_count+1)*sizeof(*v));
-    if(!v) return GX2D_NOMEM;
-    s->objects=v; value.id=fresh(s); s->objects[s->object_count++]=value; *out=value.id;
+    const size_t maximum=PTRDIFF_MAX/sizeof(*s->objects);
+    if(s->next_id==UINT64_MAX||s->object_count==maximum)return GX2D_RANGE;
+    if(s->object_count==s->object_capacity){
+        size_t capacity=s->object_capacity;
+        if(!capacity)capacity=16;
+        else capacity=capacity<=maximum/2?2*capacity:maximum;
+        object *grown=(object *)realloc(s->objects,capacity*sizeof(*grown));
+        if(!grown)return GX2D_NOMEM;
+        s->objects=grown;
+        s->object_capacity=capacity;
+    }
+    value.id=fresh(s);
+    value.selected_group_count=0;
+    s->objects[s->object_count++]=value;
+    *out=value.id;
     return GX2D_OK;
 }
 static gx2d_point nearest_segment(gx2d_point p, gx2d_point a, gx2d_point b) {
@@ -215,12 +264,13 @@ gx2d_scene *gx2d_create(void) { gx2d_scene *s=(gx2d_scene *)calloc(1,sizeof(*s))
         s->aspect_mode=GX2D_ASPECT_XY_EQUAL;gx2d_view_set(s,&s->requested_view);
         s->background=(gx2d_color){1,1,1,1};s->gizmo=default_gizmo();
         s->grid=(gx2d_grid){0,0,0,1,1,1,{0,0},1,1,0,5,{.38,.46,.55,.5},{.55,.62,.7,.3},{.24,.3,.38,.8},1,.6,1.5,0,2,0};
+        s->grid_limits=(gx2d_grid_limits){1024,24,64,64};
         s->polar=(gx2d_polar_frame){{0,0},0,0,1,0,10,0,2*acos(-1.),1,acos(-1.)/12,5,3};}
     return s; }
 void gx2d_destroy(gx2d_scene *s) {
     size_t i;
     if(!s)return;
-    for(i=0;i<s->object_count;++i){free(s->objects[i].points);free(s->objects[i].manual);free(s->objects[i].breaks);free(s->objects[i].members);free(s->objects[i].part_states);sketch_free(s->objects[i].sketch);}
+    for(i=0;i<s->object_count;++i)free_object_storage(s->objects+i);
     if(s->drag_points){for(i=0;i<s->object_count;++i)free(s->drag_points[i]);free(s->drag_points);}
     if(s->drag_masks){for(i=0;i<s->object_count;++i)free(s->drag_masks[i]);free(s->drag_masks);}
     for(i=0;i<s->attribute_count;++i){free(s->attributes[i].key);free(s->attributes[i].value);}
@@ -234,14 +284,22 @@ const char *gx2d_status_text(gx2d_status v) {
 }
 
 gx2d_status gx2d_add_layer(gx2d_scene *s,const gx2d_layer_style *style,gx2d_id *out) {
-    layer *v;
     if(!s||!out||!valid_layer_style(style))return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
-    if(s->next_id==UINT64_MAX||s->layer_count==SIZE_MAX/sizeof(*v))return GX2D_RANGE;
-    v=(layer *)realloc(s->layers,(s->layer_count+1)*sizeof(*v));
-    if(!v)return GX2D_NOMEM;
-    s->layers=v;v[s->layer_count].id=fresh(s);v[s->layer_count].style=*style;
-    *out=v[s->layer_count++].id;
+    const size_t maximum=PTRDIFF_MAX/sizeof(layer);
+    if(s->next_id==UINT64_MAX||s->layer_count==maximum)return GX2D_RANGE;
+    if(s->layer_count==s->layer_capacity){
+        size_t capacity=s->layer_capacity;
+        if(!capacity)capacity=16;
+        else capacity=capacity<=maximum/2?2*capacity:maximum;
+        layer *grown=(layer *)realloc(s->layers,capacity*sizeof(*grown));
+        if(!grown)return GX2D_NOMEM;
+        s->layers=grown;
+        s->layer_capacity=capacity;
+    }
+    layer *entry=s->layers+s->layer_count++;
+    entry->id=fresh(s);entry->style=*style;
+    *out=entry->id;
     return GX2D_OK;
 }
 gx2d_status gx2d_get_layer(const gx2d_scene *s,gx2d_id id,gx2d_layer_style *out) {
@@ -299,13 +357,33 @@ gx2d_status gx2d_add_geometry(gx2d_scene *s,gx2d_kind kind,const gx2d_point *p,s
 }
 static int group_contains(const object *g,gx2d_id id){size_t j;for(j=0;j<g->member_count;++j)if(g->members[j]==id)return 1;
     return 0;}
+static int group_member_id_compare(const void *left,const void *right){
+    const gx2d_id a=*(const gx2d_id *)left,b=*(const gx2d_id *)right;
+    return a<b?-1:a>b?1:0;
+}
 gx2d_status gx2d_add_group(gx2d_scene *s,const gx2d_id *ids,size_t n,gx2d_id *out) {
-    object o;size_t i,j;gx2d_status st;
-    if(!s||!out||!ids||!n||n>SIZE_MAX/sizeof(*ids))return GX2D_INVALID;
+    object o;size_t i;gx2d_status st;
+    int ordered=1;
+    if(!s||!out||!ids||!n||n>PTRDIFF_MAX/sizeof(*ids))return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
-    for(i=0;i<n;++i){const object *m=cobj(s,ids[i]);
-    if(!m||m->kind==GX2D_GROUP)return GX2D_INVALID;
-        for(j=0;j<i;++j)if(ids[j]==ids[i])return GX2D_INVALID;}
+    for(i=0;i<n;++i){
+        const object *m=cobj(s,ids[i]);
+        if(!m||m->kind==GX2D_GROUP)return GX2D_INVALID;
+        if(i){
+            if(ids[i]==ids[i-1])return GX2D_INVALID;
+            if(ids[i]<ids[i-1])ordered=0;
+        }
+    }
+    if(!ordered){
+        // Validate an independent sorted copy and retain the authored order.
+        gx2d_id *sorted=(gx2d_id *)malloc(n*sizeof(*ids));
+        if(!sorted)return GX2D_NOMEM;
+        memcpy(sorted,ids,n*sizeof(*ids));
+        qsort(sorted,n,sizeof(*sorted),group_member_id_compare);
+        for(i=1;i<n&&sorted[i]!=sorted[i-1];++i){}
+        free(sorted);
+        if(i<n)return GX2D_INVALID;
+    }
     memset(&o,0,sizeof(o));o.members=(gx2d_id *)malloc(n*sizeof(*ids));
     if(!o.members)return GX2D_NOMEM;
     memcpy(o.members,ids,n*sizeof(*ids));o.member_count=n;o.kind=GX2D_GROUP;o.style=default_style();
@@ -326,10 +404,12 @@ gx2d_status gx2d_delete_object(gx2d_scene *s,gx2d_id id) {
     size_t i,j,k;
     if(!s||!id)return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
-    for(i=0;i<s->object_count;++i)if(s->objects[i].id==id)break;
-    if(i==s->object_count)return GX2D_NOT_FOUND;
+    object *found=obj(s,id);
+    if(!found)return GX2D_NOT_FOUND;
+    i=(size_t)(found-s->objects);
+    if(found->kind==GX2D_GROUP)set_object_selected(s,found,0);
     identity_remove_all(s,id);
-    free(s->objects[i].points);free(s->objects[i].manual);free(s->objects[i].breaks);free(s->objects[i].members);free(s->objects[i].part_states);sketch_free(s->objects[i].sketch);
+    free_object_storage(found);
     memmove(&s->objects[i],&s->objects[i+1],(s->object_count-i-1)*sizeof(object));--s->object_count;
     for(j=0;j<s->object_count;){
         if(s->objects[j].kind==GX2D_GROUP){object *g=&s->objects[j];
@@ -338,6 +418,77 @@ gx2d_status gx2d_delete_object(gx2d_scene *s,gx2d_id id) {
         ++j;
     }
     for(j=0;j<s->rule_count;)if(s->rules[j].spec.a==id||s->rules[j].spec.b==id||s->rules[j].axis==id){memmove(&s->rules[j],&s->rules[j+1],(s->rule_count-j-1)*sizeof(rule));--s->rule_count;}else ++j;
+    return GX2D_OK;
+}
+static int object_marked(const gx2d_scene *s,const unsigned char *marked,gx2d_id id) {
+    const object *entry=cobj(s,id);
+    return entry&&marked[entry-s->objects];
+}
+gx2d_status gx2d_delete_objects(gx2d_scene *s,const gx2d_id *ids,size_t count,int ignore_missing) {
+    if(!s||(!ids&&count)||count>PTRDIFF_MAX/sizeof(*ids))return GX2D_INVALID;
+    if(s->dragging)return GX2D_BUSY;
+    if(!count)return GX2D_OK;
+    unsigned char *marked=calloc(s->object_count?s->object_count:1,1);
+    if(!marked)return GX2D_NOMEM;
+    int any=0;
+    for(size_t i=0;i<count;++i){
+        const object *entry=cobj(s,ids[i]);
+        if(!entry){
+            if(ignore_missing)continue;
+            free(marked);
+            return GX2D_NOT_FOUND;
+        }
+        marked[entry-s->objects]=1;
+        any=1;
+    }
+    if(!any){free(marked);return GX2D_OK;}
+    // Group membership is flat. Unselect deleted groups while their leaves
+    // are still present, then compact the surviving memberships.
+    for(size_t i=0;i<s->object_count;++i){
+        object *group=s->objects+i;
+        if(group->kind!=GX2D_GROUP)continue;
+        if(marked[i]){
+            set_object_selected(s,group,0);
+            continue;
+        }
+        size_t retained=0;
+        for(size_t j=0;j<group->member_count;++j){
+            const gx2d_id member=group->members[j];
+            if(!object_marked(s,marked,member))group->members[retained++]=member;
+        }
+        group->member_count=retained;
+        if(!retained)marked[i]=1;
+    }
+
+    // Attributes and objects are in ascending owner/ID order. Walk them
+    // together before compacting objects so all indexes still match marks.
+    size_t cursor=0,retained=0;
+    for(size_t i=0;i<s->attribute_count;++i){
+        const attribute item=s->attributes[i];
+        while(cursor<s->object_count&&s->objects[cursor].id<item.owner)++cursor;
+        if(cursor<s->object_count&&s->objects[cursor].id==item.owner&&marked[cursor]){
+            free(item.key);
+            free(item.value);
+        }else s->attributes[retained++]=item;
+    }
+    s->attribute_count=retained;
+    retained=0;
+    for(size_t i=0;i<s->rule_count;++i){
+        const rule *entry=s->rules+i;
+        if(!object_marked(s,marked,entry->spec.a)&&!object_marked(s,marked,entry->spec.b)&&
+           !object_marked(s,marked,entry->axis))s->rules[retained++]=*entry;
+    }
+    s->rule_count=retained;
+    retained=0;
+    for(size_t i=0;i<s->object_count;++i){
+        if(marked[i])free_object_storage(s->objects+i);
+        else {
+            if(retained!=i)s->objects[retained]=s->objects[i];
+            ++retained;
+        }
+    }
+    s->object_count=retained;
+    free(marked);
     return GX2D_OK;
 }
 gx2d_status gx2d_object_ids(const gx2d_scene *s,gx2d_id *out,size_t capacity,size_t *count){
@@ -366,6 +517,7 @@ gx2d_status gx2d_set_style(gx2d_scene *s,gx2d_id id,const gx2d_style *style){obj
     o=obj(s,id);
     if(!o)return GX2D_NOT_FOUND;
     if(style->layer&&!lyr(s,style->layer))return GX2D_NOT_FOUND;
+    set_object_selected(s,o,style->selected);
     o->style=*style;
     return GX2D_OK;
 }
@@ -403,13 +555,9 @@ gx2d_status gx2d_direction(const gx2d_scene *s,gx2d_id id,size_t segment,gx2d_po
     return GX2D_OK;
 }
 
-static int member_selected(const gx2d_scene *s,const object *o){
-    size_t i;for(i=0;i<s->object_count;++i)if(s->objects[i].kind==GX2D_GROUP&&s->objects[i].style.selected&&group_contains(&s->objects[i],o->id))return 1;
-    return 0;
-}
 static int selected_at(const gx2d_scene *s,const object *o,size_t j){
     if(o->manual[j]==2)return 0;
-    return member_selected(s,o)||point_selected_at(s,o,j);
+    return o->selected_group_count!=0||point_selected_at(s,o,j);
 }
 gx2d_status gx2d_clear_selection(gx2d_scene *s){if(!s)return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
@@ -451,7 +599,7 @@ gx2d_status gx2d_select_object(gx2d_scene *s,gx2d_id id,gx2d_select_mode mode){o
     if(!o)return GX2D_NOT_FOUND;
     if(!can_select(s,o))return GX2D_LOCKED;
     if(mode==GX2D_SELECT_REPLACE){clear_manual(s);s->block_count=0;}
-    o->style.selected=mode!=GX2D_SELECT_SUBTRACT;
+    set_object_selected(s,o,mode!=GX2D_SELECT_SUBTRACT);
     if(mode==GX2D_SELECT_SUBTRACT&&o->manual)memset(o->manual,0,o->count);
     return GX2D_OK;
 }
@@ -1123,38 +1271,78 @@ static int monotonic_x(const object *o){size_t i;int direction=0;
         if(dx==0)return 0;if(!direction)direction=dx>0?1:-1;
         if((dx>0?1:-1)!=direction)return 0;}return direction;
 }
+static int before_sample(double x,double sample,int direction) {
+    return direction>0?x<sample:x>sample;
+}
+
+static size_t comparison_segment(const object *curve,size_t hint,double x,int direction) {
+    const gx2d_point *points=curve->points;
+    const size_t last=curve->count-1;
+    size_t left=hint,right=last;
+    if(before_sample(x,points[hint].x,direction)){
+        right=hint;
+        if(hint>0&&!before_sample(x,points[hint-1].x,direction))return hint-1;
+        left=0;
+    }else{
+        if(hint+1==last||before_sample(x,points[hint+1].x,direction))return hint;
+        if(hint+2==last||before_sample(x,points[hint+2].x,direction))return hint+1;
+        left=hint+2;
+    }
+    while(right-left>1){
+        const size_t middle=left+(right-left)/2;
+        if(before_sample(x,points[middle].x,direction))right=middle;
+        else left=middle;
+    }
+    return left;
+}
+
 typedef gx2d_status (*residual_consumer)(void *,size_t,const gx2d_residual *);
 static gx2d_status compare_kernel(const gx2d_scene *s,gx2d_id reference,gx2d_id derived,
     gx2d_compare_method method,residual_consumer emit,void *context,gx2d_residual_summary *summary){
     const object *a=cobj(s,reference),*b=cobj(s,derived);size_t i,j=0,n=0;
     gx_numeric_residual_accumulator_v1 statistics;gx_numeric_residual_result_v1 facts;
     double total_a=0,total_b=0,progress=0,b_progress=0;
+    double low_x=0,high_x=0,segment_length=0;
+    int direction=0;
     gx_numeric_residual_init_v1(&statistics);
     if((!summary&&!emit)||method<GX2D_COMPARE_X||method>GX2D_COMPARE_PATH)return GX2D_INVALID;
     if(!a||!b)return GX2D_NOT_FOUND;if(a->kind!=GX2D_CURVE||b->kind!=GX2D_CURVE)return GX2D_INVALID;
     for(i=0;i+1<a->count;++i)if(a->breaks[i])return GX2D_INVALID;
     for(i=0;i+1<b->count;++i)if(b->breaks[i])return GX2D_INVALID;
-    if(method==GX2D_COMPARE_X&&(!monotonic_x(a)||!monotonic_x(b)))return GX2D_INVALID;
-    if(method==GX2D_COMPARE_PATH){if(gx2d_path_length(s,reference,&total_a)!=GX2D_OK||gx2d_path_length(s,derived,&total_b)!=GX2D_OK)return GX2D_RANGE;
-        if(total_a<=0||total_b<=0)return GX2D_INVALID;}
+    if(method==GX2D_COMPARE_X){
+        const int reference_direction=monotonic_x(a);
+        direction=monotonic_x(b);
+        if(!reference_direction||!direction)return GX2D_INVALID;
+        if(reference_direction!=direction)j=b->count-2;
+        low_x=fmin(b->points[0].x,b->points[b->count-1].x);
+        high_x=fmax(b->points[0].x,b->points[b->count-1].x);
+    }else{
+        if(gx2d_path_length(s,reference,&total_a)!=GX2D_OK||
+           gx2d_path_length(s,derived,&total_b)!=GX2D_OK)return GX2D_RANGE;
+        if(total_a<=0||total_b<=0)return GX2D_INVALID;
+        segment_length=dist(b->points[0],b->points[1]);
+    }
     for(i=0;i<a->count;++i){gx2d_point ref=a->points[i],fit={0,0};double position,residual,absolute;
-        if(method==GX2D_COMPARE_X){double lo=fmin(b->points[0].x,b->points[b->count-1].x),hi=fmax(b->points[0].x,b->points[b->count-1].x);
-            if(ref.x<lo||ref.x>hi)continue;
-            {size_t left=0,right=b->count-1;int ascending=b->points[right].x>b->points[0].x;
-             while(right-left>1){size_t middle=left+(right-left)/2;if(ascending?ref.x<b->points[middle].x:ref.x>b->points[middle].x)right=middle;else left=middle;}j=left;}
+        if(method==GX2D_COMPARE_X){
+            if(ref.x<low_x||ref.x>high_x)continue;
+            j=comparison_segment(b,j,ref.x,direction);
             {double t=(ref.x-b->points[j].x)/(b->points[j+1].x-b->points[j].x);
                 fit=(gx2d_point){ref.x,b->points[j].y+t*(b->points[j+1].y-b->points[j].y)};}
             residual=ref.y-fit.y;absolute=fabs(residual);position=ref.x;
-        }else{gx2d_point tangent;double len,target,t;
+        }else{gx2d_point tangent;double target,t;
             if(i)progress+=dist(a->points[i-1],ref);
             target=total_b*progress/total_a;
-            while(j+2<b->count&&target>b_progress+dist(b->points[j],b->points[j+1])){b_progress+=dist(b->points[j],b->points[j+1]);++j;}
-            len=dist(b->points[j],b->points[j+1]);t=len>0?(target-b_progress)/len:0;
+            while(j+2<b->count&&target>b_progress+segment_length){
+                b_progress+=segment_length;
+                ++j;
+                segment_length=dist(b->points[j],b->points[j+1]);
+            }
+            t=segment_length>0?(target-b_progress)/segment_length:0;
             if(t<0)t=0;if(t>1)t=1;
             fit=(gx2d_point){b->points[j].x+t*(b->points[j+1].x-b->points[j].x),b->points[j].y+t*(b->points[j+1].y-b->points[j].y)};
-            tangent=(gx2d_point){b->points[j+1].x-b->points[j].x,b->points[j+1].y-b->points[j].y};len=hypot(tangent.x,tangent.y);
+            tangent=(gx2d_point){b->points[j+1].x-b->points[j].x,b->points[j+1].y-b->points[j].y};
             absolute=dist(ref,fit);
-            residual=len>0&&((ref.y-fit.y)*tangent.x-(ref.x-fit.x)*tangent.y)<0?-absolute:absolute;
+            residual=segment_length>0&&((ref.y-fit.y)*tangent.x-(ref.x-fit.x)*tangent.y)<0?-absolute:absolute;
             position=progress;
         }
         if(!isfinite(position)||!isfinite(residual)||!isfinite(absolute))return GX2D_RANGE;
@@ -1182,7 +1370,7 @@ gx2d_status gx2d_compare_curves_display(const gx2d_scene *s,gx2d_id reference,gx
     gx2d_compare_method method,size_t budget,gx2d_residual *out,uint64_t *indices,size_t cap,size_t *returned,gx2d_residual_summary *summary){
     gx2d_display_accumulator *accumulator=NULL;gx2d_point *sampled=NULL;gx2d_status code;gx2d_rect bounds;
     size_t count,finite;residual_sample_buffer buffer;
-    if(!out||!indices||!returned||!summary||budget<6||budget>65536||cap<budget)return GX2D_INVALID;
+    if(!out||!indices||!returned||!summary||budget<6||budget>SIZE_MAX/sizeof(gx2d_point)||cap<budget)return GX2D_INVALID;
     code=compare_kernel(s,reference,derived,method,NULL,NULL,summary);if(code!=GX2D_OK)return code;
     accumulator=gx2d_display_begin(summary->count,budget,0);sampled=calloc(budget,sizeof(*sampled));
     if(!accumulator||!sampled){code=GX2D_NOMEM;goto finished;}
@@ -1462,12 +1650,23 @@ static int clip_grid_segment(gx2d_rect r,gx2d_point *a,gx2d_point *b) {
         if(p[i]<0){if(t>hi)return 0;if(t>lo)lo=t;}else{if(t<lo)return 0;if(t<hi)hi=t;}}
     *b=(gx2d_point){a->x+hi*dx,a->y+hi*dy};*a=(gx2d_point){a->x+lo*dx,a->y+lo*dy};return finite2(*a)&&finite2(*b);
 }
+gx2d_status gx2d_grid_limits_get(const gx2d_scene *s,gx2d_grid_limits *out) {
+    if(!s||!out)return GX2D_INVALID;
+    *out=s->grid_limits;
+    return GX2D_OK;
+}
+gx2d_status gx2d_grid_limits_set(gx2d_scene *s,const gx2d_grid_limits *limits) {
+    if(!s||!limits||!limits->polar_ring_segments)return GX2D_INVALID;
+    if(limits->polar_ring_segments>=PTRDIFF_MAX/sizeof(gx2d_point))return GX2D_RANGE;
+    s->grid_limits=*limits;
+    return GX2D_OK;
+}
 gx2d_status gx2d_grid_render(const gx2d_scene *s,gx2d_grid_segment *out,size_t capacity,size_t *count) {
     const gx2d_grid *g;gx2d_rect local;gx2d_point corners[4];size_t i,axis,n=0,limit;int found=0;
-    if(!s||!count||capacity>65536)return GX2D_INVALID;*count=0;g=&s->grid;
+    if(!s||!count)return GX2D_INVALID;*count=0;g=&s->grid;
     if(s->coordinate_mode==GX2D_POLAR)return gx2d_polar_grid_render(s,out,capacity,count);
     if(!g->enabled||!g->visible)return GX2D_OK;
-    limit=2048;
+    limit=s->grid_limits.cartesian_lines_per_axis;
     corners[0]=(gx2d_point){s->view.world.x0,s->view.world.y0};corners[1]=(gx2d_point){s->view.world.x1,s->view.world.y0};
     corners[2]=(gx2d_point){s->view.world.x1,s->view.world.y1};corners[3]=(gx2d_point){s->view.world.x0,s->view.world.y1};
     for(i=0;i<4;++i){gx2d_point p=grid_local(g,corners[i]);if(!finite2(p))return GX2D_RANGE;include_point(&local,p,&found);}
@@ -1484,11 +1683,12 @@ gx2d_status gx2d_grid_render(const gx2d_scene *s,gx2d_grid_segment *out,size_t c
          * derivative form also avoids cancellation at large grid origins. */
         pixels=spacing/(axis?hypot(co*world_per_pixel_y,si*world_per_pixel_x):
                                   hypot(si*world_per_pixel_y,co*world_per_pixel_x));
-        required=fmax(1,fmax(8/pixels,(last-first)/(limit/2-1)));
+        required=fmax(1,8/pixels);
+        if(limit>1)required=fmax(required,(last-first)/(double)(limit-1));
         if(required>1){stride=(double)g->major_interval*ceil(required/g->major_interval);
             first=ceil(first/stride)*stride;}
         if(!isfinite(stride)||stride<=0)return GX2D_RANGE;
-        for(index=first;index<=last&&attempts++<limit/2;){
+        for(index=first;index<=last&&(!limit||attempts++<limit);){
             gx2d_point a,b;int classification=index==0?2:(fmod(fabs(index),(double)g->major_interval)<.5?1:0);
             int visible=classification==2?g->axes_visible:classification==1?g->major_visible:g->minor_visible;
             if(visible){
@@ -1497,6 +1697,7 @@ gx2d_status gx2d_grid_render(const gx2d_scene *s,gx2d_grid_segment *out,size_t c
                 if(clip_grid_segment(s->view.world,&a,&b)){
                     gx2d_grid_segment value;gx2d_status ca,cb;
                     ca=gx2d_world_to_device(s,a,&value.a);cb=gx2d_world_to_device(s,b,&value.b);if(ca!=GX2D_OK||cb!=GX2D_OK)return GX2D_RANGE;
+                    if(n==PTRDIFF_MAX/sizeof(value))return GX2D_RANGE;
                     value.classification=classification;if(out&&n<capacity)out[n]=value;++n;
                 }
             }
@@ -1599,9 +1800,12 @@ gx2d_status gx2d_polar_snap(const gx2d_scene *s,gx2d_point world,unsigned axes,g
     p.y=s->polar.degrees?angle*180/acos(-1.):angle;
     return gx2d_polar_to_cartesian(s,p,out);
 }
-static gx2d_point polar_world(const gx2d_polar_frame *p,double radius,double angle) {
+static gx2d_point polar_direction(const gx2d_polar_frame *p,double angle) {
     double theta=p->theta_zero+(p->clockwise?-angle:angle);
-    return (gx2d_point){p->origin.x+radius*cos(theta),p->origin.y+radius*sin(theta)};
+    return (gx2d_point){cos(theta),sin(theta)};
+}
+static gx2d_point polar_at_radius(const gx2d_polar_frame *p,double radius,gx2d_point direction) {
+    return (gx2d_point){p->origin.x+radius*direction.x,p->origin.y+radius*direction.y};
 }
 static gx2d_status polar_segment(const gx2d_scene *s,gx2d_point a,gx2d_point b,int type,gx2d_grid_segment *out,size_t capacity,size_t *n) {
     gx2d_grid_segment line;gx2d_status code;
@@ -1609,35 +1813,62 @@ static gx2d_status polar_segment(const gx2d_scene *s,gx2d_point a,gx2d_point b,i
     if(!clip_grid_segment(s->view.world,&a,&b))return GX2D_OK;
     code=gx2d_world_to_device(s,a,&line.a);if(code!=GX2D_OK)return code;
     code=gx2d_world_to_device(s,b,&line.b);if(code!=GX2D_OK)return code;
+    if(*n==PTRDIFF_MAX/sizeof(line))return GX2D_RANGE;
     line.classification=type;if(out&&*n<capacity)out[*n]=line;++*n;return GX2D_OK;
 }
 gx2d_status gx2d_polar_grid_render(const gx2d_scene *s,gx2d_grid_segment *out,size_t capacity,size_t *count) {
     const gx2d_polar_frame *p;const gx2d_grid *g;double last,stride,k;size_t n=0,attempts=0,j;gx2d_status code;
-    if(!s||!count||capacity>65536)return GX2D_INVALID;*count=0;p=&s->polar;g=&s->grid;
+    gx2d_point local_directions[65],*ring_directions=NULL;
+    size_t rings,radials,segments;
+    if(!s||!count)return GX2D_INVALID;*count=0;p=&s->polar;g=&s->grid;
     if(!g->enabled||!g->visible)return GX2D_OK;
+    rings=s->grid_limits.polar_rings;
+    radials=s->grid_limits.polar_radials;
+    segments=s->grid_limits.polar_ring_segments;
     last=floor((p->radius_max-p->radius_min)/p->radial_spacing);if(!isfinite(last))return GX2D_RANGE;
-    stride=last>23?ceil(last/(23*p->radial_major_interval))*p->radial_major_interval:1;
-    for(k=0;k<=last&&attempts++<24;){
+    stride=rings>1&&last>(double)(rings-1)?
+        ceil(last/((double)(rings-1)*p->radial_major_interval))*p->radial_major_interval:1;
+    for(k=0;k<=last&&(!rings||attempts++<rings);){
         double radius=p->radius_min+k*p->radial_spacing;
         int type=fmod(k,(double)p->radial_major_interval)<.5?1:0;
         int visible=type?g->major_visible:g->minor_visible;
-        if(radius>0&&visible)for(j=0;j<64;++j){
-            double a=p->angle_min+p->angle_span*j/64,b=p->angle_min+p->angle_span*(j+1)/64;
-            code=polar_segment(s,polar_world(p,radius,a),polar_world(p,radius,b),type,out,capacity,&n);
-            if(code!=GX2D_OK)return code;
+        if(radius>0&&visible){
+            if(!ring_directions){
+                ring_directions=segments<=64?local_directions:malloc((segments+1)*sizeof(*ring_directions));
+                if(!ring_directions)return GX2D_NOMEM;
+                for(j=0;j<=segments;++j)
+                    ring_directions[j]=polar_direction(p,p->angle_min+p->angle_span*j/segments);
+            }
+            gx2d_point previous=polar_at_radius(p,radius,ring_directions[0]);
+            for(j=1;j<=segments;++j){
+                gx2d_point point=polar_at_radius(p,radius,ring_directions[j]);
+                code=polar_segment(s,previous,point,type,out,capacity,&n);
+                if(code!=GX2D_OK){
+                    if(ring_directions!=local_directions)free(ring_directions);
+                    return code;
+                }
+                previous=point;
+            }
         }
         if(k+stride==k)break;k+=stride;
     }
+    if(ring_directions!=local_directions)free(ring_directions);
     last=ceil(p->angle_span/p->angular_spacing);if(!isfinite(last))return GX2D_RANGE;
-    stride=last>63?ceil(last/(63*p->angular_major_interval))*p->angular_major_interval:1;
+    stride=radials>1&&last>(double)(radials-1)?
+        ceil(last/((double)(radials-1)*p->angular_major_interval))*p->angular_major_interval:1;
     attempts=0;
-    for(k=0;k<=last&&attempts++<64;){
+    for(k=0;k<=last&&(!radials||attempts++<radials);){
         double angle=p->angle_min+k*p->angular_spacing;
         int type=k==0?2:(fmod(k,(double)p->angular_major_interval)<.5?1:0);
         int visible=type==2?g->axes_visible:type==1?g->major_visible:g->minor_visible;
         if(angle>p->angle_min+p->angle_span+1e-12)break;
         if(k>0&&angle>=p->angle_min+p->angle_span-1e-12&&p->angle_span==2*acos(-1.))break;
-        if(visible){code=polar_segment(s,polar_world(p,p->radius_min,angle),polar_world(p,p->radius_max,angle),type,out,capacity,&n);if(code!=GX2D_OK)return code;}
+        if(visible){
+            gx2d_point direction=polar_direction(p,angle);
+            code=polar_segment(s,polar_at_radius(p,p->radius_min,direction),
+                polar_at_radius(p,p->radius_max,direction),type,out,capacity,&n);
+            if(code!=GX2D_OK)return code;
+        }
         if(k+stride==k)break;k+=stride;
     }
     *count=n;return out&&capacity<n?GX2D_RANGE:GX2D_OK;
@@ -1647,24 +1878,40 @@ typedef struct {gx2d_point point;uint64_t row;size_t logical,run;int present;} d
 typedef struct {display_value xmin,xmax,ymin,ymax;} display_bucket;
 struct gx2d_display_accumulator {
     size_t total,budget,position,finite_count,bucket_count;
+    size_t current_bucket,next_bucket;
     uint64_t row_base;
     display_bucket *buckets;
-    display_value *exact,first,last;
+    display_value *exact,*prepared,first,last;
+    size_t prepared_count;
     gx2d_rect bounds;
     int have_bounds,previous_finite;
     size_t run;
 };
 gx2d_display_accumulator *gx2d_display_begin(size_t total,size_t budget,uint64_t base) {
     gx2d_display_accumulator *a;
-    if(!total||budget<6||budget>65536||base>UINT64_MAX-total)return NULL;
+    if(!total||budget<6||budget>SIZE_MAX/sizeof(display_value)||base>UINT64_MAX-total)return NULL;
     a=(gx2d_display_accumulator *)calloc(1,sizeof(*a));if(!a)return NULL;
     a->total=total;a->budget=budget;a->row_base=base;
     if(total<=budget){a->exact=(display_value *)calloc(total,sizeof(*a->exact));if(!a->exact){free(a);return NULL;}}
-    else{a->bucket_count=(budget-2)/4;a->buckets=(display_bucket *)calloc(a->bucket_count,sizeof(*a->buckets));if(!a->buckets){free(a);return NULL;}}
+    else{
+        a->bucket_count=(budget-2)/4;
+        a->buckets=(display_bucket *)calloc(a->bucket_count,sizeof(*a->buckets));
+        if(!a->buckets){free(a);return NULL;}
+        // Integer boundaries match the long-double floor when its precision
+        // distinguishes adjacent source rows. Retain the original calculation
+        // at extreme sizes and keep boundary products representable.
+        size_t exact_product_limit=SIZE_MAX;
+#if LDBL_MANT_DIG <= 65
+        if(LDBL_MANT_DIG-2<(int)(sizeof(size_t)*CHAR_BIT))
+            exact_product_limit=(size_t)(UINT64_C(1)<<(LDBL_MANT_DIG-2));
+#endif
+        if(total<=exact_product_limit/a->bucket_count)
+            a->next_bucket=1+(total-1)/a->bucket_count;
+    }
     return a;
 }
 void gx2d_display_destroy(gx2d_display_accumulator *a) {
-    if(a){free(a->exact);free(a->buckets);free(a);}
+    if(a){free(a->prepared);free(a->exact);free(a->buckets);free(a);}
 }
 gx2d_status gx2d_display_push_rows(gx2d_display_accumulator *a,size_t start,const gx2d_point *points,const uint64_t *rows,size_t count) {
     size_t i;
@@ -1680,8 +1927,18 @@ gx2d_status gx2d_display_push_rows(gx2d_display_accumulator *a,size_t start,cons
         if(a->exact)a->exact[a->finite_count]=v;
         else{
             display_bucket *b;
-            index=(size_t)(((long double)(start+i)*a->bucket_count)/a->total);
-            if(index>=a->bucket_count)index=a->bucket_count-1;b=&a->buckets[index];
+            if(a->next_bucket){
+                if(v.logical>=a->next_bucket){
+                    // Skip empty bins in one operation after gaps in the data.
+                    a->current_bucket=v.logical*a->bucket_count/a->total;
+                    a->next_bucket=1+(((a->current_bucket+1)*a->total)-1)/a->bucket_count;
+                }
+                index=a->current_bucket;
+            }else{
+                index=(size_t)(((long double)v.logical*a->bucket_count)/a->total);
+                if(index>=a->bucket_count)index=a->bucket_count-1;
+            }
+            b=&a->buckets[index];
             if(!b->xmin.present||p.x<b->xmin.point.x)b->xmin=v;
             if(!b->xmax.present||p.x>b->xmax.point.x)b->xmax=v;
             if(!b->ymin.present||p.y<b->ymin.point.y)b->ymin=v;
@@ -1697,45 +1954,104 @@ gx2d_status gx2d_display_push(gx2d_display_accumulator *a,size_t start,const gx2
 gx2d_status gx2d_display_mark_break(gx2d_display_accumulator *a) {
     if(!a)return GX2D_INVALID;if(a->previous_finite)++a->run;a->previous_finite=0;return GX2D_OK;
 }
-static int display_row_compare(const void *left,const void *right) {
-    size_t a=((const display_value *)left)->logical,b=((const display_value *)right)->logical;
-    return a<b?-1:a>b?1:0;
-}
-static gx2d_status display_values(const gx2d_display_accumulator *a,display_value **out,size_t *count) {
-    display_value *values;size_t n=0,i,k;
-    if(!a||!out||!count)return GX2D_INVALID;
+static gx2d_status display_values(const gx2d_display_accumulator *a,
+    const display_value **out,size_t *count,display_value **owned) {
+    display_value *values;
+    size_t n=0,i,k;
+    if(!a||!out||!count||!owned)return GX2D_INVALID;
     if(a->position!=a->total)return GX2D_BUSY;
-    *count=0;if(!a->have_bounds)return GX2D_NOT_FOUND;
-    values=(display_value *)calloc(a->budget,sizeof(*values));if(!values)return GX2D_NOMEM;
-    if(a->exact){n=a->finite_count;memcpy(values,a->exact,n*sizeof(*values));}
-    else{
-        values[n++]=a->first;
-        for(i=0;i<a->bucket_count;++i){
-            display_value bucket[4]={a->buckets[i].xmin,a->buckets[i].xmax,a->buckets[i].ymin,a->buckets[i].ymax};
-            for(k=0;k<4;++k)if(bucket[k].present)values[n++]=bucket[k];
+    *count=0;
+    *owned=NULL;
+    if(!a->have_bounds)return GX2D_NOT_FOUND;
+    if(a->exact){
+        *out=a->exact;
+        *count=a->finite_count;
+        return GX2D_OK;
+    }
+    if(a->prepared){
+        *out=a->prepared;
+        *count=a->prepared_count;
+        return GX2D_OK;
+    }
+    values=(display_value *)malloc(a->budget*sizeof(*values));
+    if(!values)return GX2D_NOMEM;
+    values[n++]=a->first;
+    // Bucket assignment is monotone in the source row. Order at most four
+    // extrema per bucket and write directly to the final, unique sequence.
+    for(i=0;i<a->bucket_count;++i){
+        const display_bucket *bucket=&a->buckets[i];
+        const display_value *entries[]={&bucket->xmin,&bucket->xmax,&bucket->ymin,&bucket->ymax};
+        size_t used=0;
+        for(k=0;k<4;++k){
+            const display_value *value=entries[k];
+            if(!value->present)continue;
+            size_t place=used++;
+            while(place&&entries[place-1]->logical>value->logical){
+                entries[place]=entries[place-1];
+                --place;
+            }
+            entries[place]=value;
         }
-        values[n++]=a->last;qsort(values,n,sizeof(*values),display_row_compare);
+        for(k=0;k<used;++k)
+            if(entries[k]->logical!=values[n-1].logical)values[n++]=*entries[k];
     }
-    k=0;for(i=0;i<n;++i){
-        if(k&&values[i].logical==values[k-1].logical)continue;
-        values[k++]=values[i];
-    }
-    *out=values;*count=k;return GX2D_OK;
+    if(a->last.logical!=values[n-1].logical)values[n++]=a->last;
+    *owned=values;
+    *out=values;
+    *count=n;
+    return GX2D_OK;
 }
-gx2d_status gx2d_display_result(const gx2d_display_accumulator *a,gx2d_point *points,uint64_t *rows,size_t capacity,size_t *count,size_t *finite,gx2d_rect *bounds) {
-    display_value *values;size_t n,i;gx2d_status code;
-    if(!a||!count||!finite||!bounds||(!points&&rows)||capacity>65536)return GX2D_INVALID;
-    code=display_values(a,&values,&n);if(code!=GX2D_OK)return code;
-    *count=n;*finite=a->finite_count;*bounds=a->bounds;
-    for(i=0;points&&i<n&&i<capacity;++i){points[i]=values[i].point;if(rows)rows[i]=values[i].row;}
-    free(values);return points&&capacity<n?GX2D_RANGE:GX2D_OK;
+gx2d_status gx2d_display_prepare(gx2d_display_accumulator *a) {
+    const display_value *values;
+    display_value *owned;
+    size_t count;
+    const gx2d_status status=display_values(a,&values,&count,&owned);
+    if(status==GX2D_OK&&owned){
+        a->prepared=owned;
+        a->prepared_count=count;
+    }
+    return status;
+}
+static gx2d_status display_read(const gx2d_display_accumulator *a,gx2d_point *points,uint64_t *rows,
+    size_t capacity,size_t *count,size_t *cuts,size_t cut_capacity,size_t *cut_count,const gx2d_scene *device_scene) {
+    const display_value *values;
+    display_value *owned;
+    size_t n,i,breaks=0;
+    const gx2d_status status=display_values(a,&values,&n,&owned);
+    if(status!=GX2D_OK)return status;
+    if(count)*count=n;
+    for(i=0;points&&i<n&&i<capacity;++i){
+        points[i]=values[i].point;
+        if(rows)rows[i]=values[i].row;
+    }
+    if(device_scene&&points&&capacity>=n){
+        for(i=0;i<n;++i){
+            gx2d_point point;
+            const gx2d_status transformed=gx2d_world_to_device(device_scene,points[i],&point);
+            if(transformed!=GX2D_OK){free(owned);return transformed;}
+            points[i]=point;
+        }
+    }
+    if(cut_count&&(!points||capacity>=n)){
+        for(i=0;i+1<n;++i)if(values[i].run!=values[i+1].run){
+            if(cuts&&breaks<cut_capacity)cuts[breaks]=i;
+            ++breaks;
+        }
+        *cut_count=breaks;
+    }
+    free(owned);
+    return (points&&capacity<n)||(cuts&&breaks>cut_capacity)?GX2D_RANGE:GX2D_OK;
+}
+gx2d_status gx2d_display_result(const gx2d_display_accumulator *a,gx2d_point *points,uint64_t *rows,size_t capacity,
+    size_t *count,size_t *finite,gx2d_rect *bounds) {
+    if(!a||!count||!finite||!bounds||(!points&&rows))return GX2D_INVALID;
+    const gx2d_status result=display_read(a,points,rows,capacity,count,NULL,0,NULL,NULL);
+    if(result==GX2D_OK||result==GX2D_RANGE){*finite=a->finite_count;*bounds=a->bounds;}
+    return result;
 }
 gx2d_status gx2d_display_breaks(const gx2d_display_accumulator *a,size_t *indices,size_t capacity,size_t *count) {
-    display_value *values;size_t n,i,k=0;gx2d_status code;
-    if(!a||!count||capacity>65536)return GX2D_INVALID;
-    code=display_values(a,&values,&n);if(code!=GX2D_OK)return code;
-    for(i=0;i+1<n;++i)if(values[i].run!=values[i+1].run){if(indices&&k<capacity)indices[k]=i;++k;}
-    free(values);*count=k;return indices&&capacity<k?GX2D_RANGE:GX2D_OK;
+    if(!a||!count)return GX2D_INVALID;
+    return display_read(a,NULL,NULL,0,NULL,indices,capacity,count,NULL);
 }
 gx2d_status gx2d_get_points_range(const gx2d_scene *s,gx2d_id id,size_t start,size_t n,gx2d_point *out,size_t capacity,size_t *returned) {
     const object *o=cobj(s,id);
@@ -1746,26 +2062,25 @@ gx2d_status gx2d_get_points_range(const gx2d_scene *s,gx2d_id id,size_t start,si
     if(out&&n)memcpy(out,o->points+start,n*sizeof(*out));return GX2D_OK;
 }
 static gx2d_status object_sample(const gx2d_scene *s,gx2d_id id,size_t budget,gx2d_point *out,uint64_t *indices,size_t capacity,size_t *count,size_t *cuts,size_t cut_capacity,size_t *ncuts,int device) {
-    const object *o=cobj(s,id);gx2d_display_accumulator *a;gx2d_status code=GX2D_OK;size_t start=0,end,i,finite,n=0;gx2d_rect bounds;
-    if(!o)return GX2D_NOT_FOUND;if(!count||!ncuts||o->kind==GX2D_GROUP||!o->count||budget<6||budget>65536)return GX2D_INVALID;
+    const object *o=cobj(s,id);gx2d_display_accumulator *a;gx2d_status code=GX2D_OK;size_t start=0,end,n=0;
+    if(!o)return GX2D_NOT_FOUND;if(!count||!ncuts||o->kind==GX2D_GROUP||!o->count||budget<6||budget>SIZE_MAX/sizeof(display_value))return GX2D_INVALID;
     if(device&&o->sketch&&o->sketch->family==GX2D_SKETCH_CONSTRUCTION_LINE){
         gx2d_point clipped[2];code=sketch_construction_clip(s,o->sketch,clipped);*ncuts=0;*count=code==GX2D_NOT_FOUND?0:2;
         if(code==GX2D_NOT_FOUND)return GX2D_OK;if(code!=GX2D_OK)return code;if(!out)return GX2D_OK;if(capacity<2)return GX2D_RANGE;
-        for(i=0;i<2;++i){code=gx2d_world_to_device(s,clipped[i],&out[i]);if(code!=GX2D_OK)return code;if(indices)indices[i]=i;}return GX2D_OK;
+        for(size_t i=0;i<2;++i){code=gx2d_world_to_device(s,clipped[i],&out[i]);if(code!=GX2D_OK)return code;if(indices)indices[i]=i;}return GX2D_OK;
     }
     if(device&&o->sketch&&o->sketch->family!=GX2D_SKETCH_CONSTRUCTION_LINE) {
         code=sketch_render_device(s,o,budget,out,indices,capacity,count,cuts,cut_capacity,ncuts);
         if(code!=GX2D_NOT_FOUND)return code;
     }
+    if((!out&&indices))return GX2D_INVALID;
     a=gx2d_display_begin(o->count,budget,0);if(!a)return GX2D_NOMEM;
     while(start<o->count){
         end=start;while(end+1<o->count&&end-start+1<65536&&!o->breaks[end])++end;
         code=gx2d_display_push(a,start,o->points+start,end-start+1);if(code!=GX2D_OK)break;
         start=end+1;if(start<o->count&&o->breaks[end])gx2d_display_mark_break(a);
     }
-    if(code==GX2D_OK)code=gx2d_display_result(a,out,indices,capacity,&n,&finite,&bounds);
-    if(code==GX2D_OK&&out&&device)for(i=0;i<n;++i){gx2d_point p;code=gx2d_world_to_device(s,out[i],&p);if(code!=GX2D_OK)break;out[i]=p;}
-    if(code==GX2D_OK)code=gx2d_display_breaks(a,cuts,cut_capacity,ncuts);
+    if(code==GX2D_OK)code=display_read(a,out,indices,capacity,&n,cuts,cut_capacity,ncuts,device?s:NULL);
     *count=n;gx2d_display_destroy(a);return code;
 }
 gx2d_status gx2d_object_display(const gx2d_scene *s,gx2d_id id,size_t budget,gx2d_point *out,uint64_t *indices,size_t capacity,size_t *count,size_t *cuts,size_t cut_capacity,size_t *ncuts) {
@@ -1776,11 +2091,11 @@ gx2d_status gx2d_object_sample(const gx2d_scene *s,gx2d_id id,size_t budget,gx2d
 }
 gx2d_status gx2d_curve_display(const gx2d_scene *s,gx2d_id id,size_t budget,gx2d_point *out,uint64_t *indices,size_t capacity,size_t *count,size_t *cuts,size_t cut_capacity,size_t *ncuts){
     const object *o=cobj(s,id);gx2d_display_accumulator *a;gx2d_status code=GX2D_OK;
-    gx2d_point buffer[16];uint64_t mapping[16];gx2d_rect bounds;
-    size_t per,segment,k,total=1,position=0,n,finite;
+    gx2d_point buffer[16];uint64_t mapping[16];
+    size_t per,segment,k,total=1,position=0,n;
     if(!o)return GX2D_NOT_FOUND;
     if(o->sketch||o->kind!=GX2D_CURVE||!o->direction_marker.interpolation)return gx2d_object_display(s,id,budget,out,indices,capacity,count,cuts,cut_capacity,ncuts);
-    if(!count||!ncuts||budget<6||budget>65536)return GX2D_INVALID;
+    if(!count||!ncuts||(!out&&indices)||budget<6||budget>SIZE_MAX/sizeof(display_value))return GX2D_INVALID;
     per=o->count>65536?2:o->count>4096?8:16;
     for(segment=0;segment+1<o->count;++segment){n=o->breaks[segment]?1:per;if(total>SIZE_MAX-n)return GX2D_RANGE;total+=n;}
     a=gx2d_display_begin(total,budget,0);if(!a)return GX2D_NOMEM;
@@ -1791,9 +2106,7 @@ gx2d_status gx2d_curve_display(const gx2d_scene *s,gx2d_id id,size_t budget,gx2d
         if(code==GX2D_OK&&o->breaks[segment])code=gx2d_display_mark_break(a);
     }
     if(code==GX2D_OK){buffer[0]=o->points[o->count-1];mapping[0]=o->count-1;code=gx2d_display_push_rows(a,position,buffer,mapping,1);}
-    if(code==GX2D_OK)code=gx2d_display_result(a,out,indices,capacity,count,&finite,&bounds);
-    if(code==GX2D_OK&&out)for(k=0;k<*count;++k){gx2d_point p;code=gx2d_world_to_device(s,out[k],&p);if(code!=GX2D_OK)break;out[k]=p;}
-    if(code==GX2D_OK)code=gx2d_display_breaks(a,cuts,cut_capacity,ncuts);
+    if(code==GX2D_OK)code=display_read(a,out,indices,capacity,count,cuts,cut_capacity,ncuts,s);
     gx2d_display_destroy(a);return code;
 }
 gx2d_status gx2d_numeric_pack(const gx2d_point *points,const uint64_t *source_rows,uint64_t base,size_t count,unsigned char *xy,size_t xy_capacity,unsigned char *rows,size_t rows_capacity,size_t *finite_count) {

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:mathematics:piecewise-study-window:v1",
+  "type": [
+    "object",
+    "null"
+  ],
+  "properties": {
+    "lower": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "bits"
+      ],
+      "properties": {
+        "kind": {
+          "const": "binary64"
+        },
+        "bits": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      }
+    },
+    "upper": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "bits"
+      ],
+      "properties": {
+        "kind": {
+          "const": "binary64"
+        },
+        "bits": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      }
+    },
+    "lower_closed": {
+      "type": "boolean"
+    },
+    "upper_closed": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "lower",
+    "upper",
+    "lower_closed",
+    "upper_closed"
+  ]
+}

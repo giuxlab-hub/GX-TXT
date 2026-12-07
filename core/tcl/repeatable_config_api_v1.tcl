@@ -162,6 +162,22 @@ proc ::GX::repeatableConfigDefaultForColumn {moduleId key column} {
 
 proc ::GX::repeatableConfigAddRow {moduleId key {rowId ""}} {
     variable repeatableRows
+    if {$rowId eq "" || ![info exists repeatableRows($moduleId,$key)] ||
+        [lsearch -exact $repeatableRows($moduleId,$key) $rowId] < 0} {
+        set maximumError [repeatableConfigMaximumRowsError $moduleId $key 1]
+        if {$maximumError ne ""} { error $maximumError }
+    }
+    set rowId [repeatableConfigMaterializeRow $moduleId $key $rowId]
+    if {![info exists ::GX::repeatableRefreshing($moduleId,$key)] || !$::GX::repeatableRefreshing($moduleId,$key)} {
+        catch {repeatableConfigRefreshWidget $moduleId $key}
+    }
+    catch {refreshManifestPreview}
+    return $rowId
+}
+
+# Defaults and persisted drafts can be materialized before validation so users can repair them.
+proc ::GX::repeatableConfigMaterializeRow {moduleId key rowId} {
+    variable repeatableRows
     variable repeatableValue
     variable repeatableNext
     if {$rowId eq ""} { set rowId [repeatableConfigNextRowId $moduleId $key] }
@@ -175,10 +191,6 @@ proc ::GX::repeatableConfigAddRow {moduleId key {rowId ""}} {
             set repeatableValue($moduleId,$key,$rowId,$c) [repeatableConfigDefaultForColumn $moduleId $key $c]
         }
     }
-    if {![info exists ::GX::repeatableRefreshing($moduleId,$key)] || !$::GX::repeatableRefreshing($moduleId,$key)} {
-        catch {repeatableConfigRefreshWidget $moduleId $key}
-    }
-    catch {refreshManifestPreview}
     return $rowId
 }
 
@@ -203,7 +215,7 @@ proc ::GX::repeatableConfigEnsure {moduleId key} {
     if {![info exists repeatableRows($moduleId,$key)]} { set repeatableRows($moduleId,$key) {} }
     set min [repeatableConfigField $moduleId $key min_rows 0]
     if {![string is integer -strict $min] || $min < 0} { set min 0 }
-    while {[llength $repeatableRows($moduleId,$key)] < $min} { repeatableConfigAddRow $moduleId $key }
+    while {[llength $repeatableRows($moduleId,$key)] < $min} { repeatableConfigMaterializeRow $moduleId $key "" }
     return $repeatableRows($moduleId,$key)
 }
 
@@ -299,6 +311,20 @@ proc ::GX::repeatableConfigValueChanged {moduleId key rowId column} {
     catch {refreshManifestPreview}
 }
 
+proc ::GX::repeatableConfigMaximumRowsError {moduleId key {additional 0}} {
+    variable repeatableRows
+    set max [repeatableConfigField $moduleId $key max_rows ""]
+    if {![string is integer -strict $max]} { return "" }
+    set count 0
+    if {[info exists repeatableRows($moduleId,$key)]} {
+        set count [llength $repeatableRows($moduleId,$key)]
+    }
+    if {$count + $additional > $max} {
+        return "$moduleId: table '$key' allows at most $max row(s)."
+    }
+    return ""
+}
+
 proc ::GX::repeatableConfigValidate {moduleId key} {
     variable repeatableValue
     repeatableConfigEnsure $moduleId $key
@@ -306,10 +332,11 @@ proc ::GX::repeatableConfigValidate {moduleId key} {
     set min [repeatableConfigField $moduleId $key min_rows 0]
     if {![string is integer -strict $min] || $min < 0} { set min 0 }
     if {[llength $rows] < $min} { error "$moduleId: table '$key' requires at least $min row(s)." }
-    set max [repeatableConfigField $moduleId $key max_rows ""]
-    if {$max ne "" && [string is integer -strict $max] && [llength $rows] > $max} { error "$moduleId: table '$key' allows at most $max row(s)." }
+    set maximumError [repeatableConfigMaximumRowsError $moduleId $key]
+    if {$maximumError ne ""} { error $maximumError }
     foreach rowId $rows {
         foreach c [repeatableConfigColumns $moduleId $key] {
+            if {[moduleConfigPresentation $moduleId] eq {contextual_v1} && ![moduleConfigRuleMatches $moduleId [repeatableColumnField $moduleId $key $c active_when {}]]} continue
             set typ [string tolower [repeatableColumnField $moduleId $key $c type string]]
             set req [expr {[repeatableColumnField $moduleId $key $c required 0] ? 1 : 0}]
             set v [expr {[info exists repeatableValue($moduleId,$key,$rowId,$c)] ? [string trim $repeatableValue($moduleId,$key,$rowId,$c)] : ""}]
@@ -488,6 +515,30 @@ proc ::GX::repeatableModelWidgetRefresh {w moduleId key column} {
     $w configure -values [repeatableModelValues $moduleId $key $column]
 }
 
+# Presentation-only pickers on existing string cells. The row-local source
+# role is resolved when the dropdown opens, without reading payload values.
+proc ::GX::repeatableContextPickerRefresh {widget moduleId key rowId column} {
+    set mode [repeatableColumnField $moduleId $key $column ui_picker {}]
+    set values {}
+    if {$mode eq {source}} {
+        set values [moduleConfigSourceRoles $moduleId]
+    } elseif {$mode eq {variable}} {
+        set role [repeatableColumnField $moduleId $key $column ui_source_role primary]
+        set sourceColumn [repeatableColumnField $moduleId $key $column ui_source_column {}]
+        set sourceIndex [repeatableColumnField $moduleId $key $column ui_source_index {}]
+        if {$sourceColumn ne {}} {
+            set role $::GX::repeatableValue($moduleId,$key,$rowId,$sourceColumn)
+        } elseif {$sourceIndex ne {}} {
+            set role [lindex [moduleConfigSourceRoles $moduleId] [expr {$sourceIndex-1}]]
+        }
+        if {![catch {moduleConfigSourceSchema $moduleId $role} snapshot]} {
+            set values [lmap v [dict get $snapshot variables] {dict get $v variable_id}]
+        }
+    }
+    if {![repeatableColumnField $moduleId $key $column required 0]} {set values [linsert $values 0 {}]}
+    if {[winfo exists $widget]} {$widget configure -values $values}
+}
+
 proc ::GX::repeatableConfigBuildCell {parent moduleId key rowId column guiRow guiCol} {
     variable repeatableValue
     variable modelOrder
@@ -516,9 +567,18 @@ proc ::GX::repeatableConfigBuildCell {parent moduleId key rowId column guiRow gu
             bind $wp <<ComboboxSelected>> [list ::GX::repeatableConfigValueChanged $moduleId $key $rowId $column]
         }
         default {
-            ttk::entry $wp -textvariable ::GX::repeatableValue($moduleId,$key,$rowId,$column) -width 24
+            if {[moduleConfigPresentation $moduleId] eq {contextual_v1} && [repeatableColumnField $moduleId $key $column ui_picker {}] in {source variable}} {
+                ttk::combobox $wp -textvariable ::GX::repeatableValue($moduleId,$key,$rowId,$column) -state normal -width 18 -postcommand [list ::GX::repeatableContextPickerRefresh $wp $moduleId $key $rowId $column]
+                bind $wp <<ComboboxSelected>> [list ::GX::repeatableConfigValueChanged $moduleId $key $rowId $column]
+            } else {
+                ttk::entry $wp -textvariable ::GX::repeatableValue($moduleId,$key,$rowId,$column) -width 24
+            }
             bind $wp <FocusOut> [list ::GX::repeatableConfigValueChanged $moduleId $key $rowId $column]
         }
+    }
+    if {[moduleConfigField $moduleId $key ui_compact 0]} {
+        set n [llength [repeatableConfigColumns $moduleId $key]]
+        catch {$wp configure -width [expr {$n>=6?12:$n>=4?16:22}]}
     }
     grid $wp -row $guiRow -column $guiCol -sticky ew -padx 2 -pady 2
     grid columnconfigure $parent $guiCol -weight 1
@@ -530,6 +590,86 @@ proc ::GX::repeatableModelParametersOpen {moduleId key rowId column} {
     modelResourceParameterDialog $moduleId "$key.$rowId" $mid
 }
 
+proc ::GX::repeatableConfigLimitAddButton {moduleId key} {
+    variable repeatableWidget
+    if {![info exists repeatableWidget($moduleId,$key)]} return
+    set add $repeatableWidget($moduleId,$key).add
+    if {[winfo exists $add] && [repeatableConfigMaximumRowsError $moduleId $key 1] ne ""} {
+        $add state disabled
+    }
+}
+
+# The helper row must not size individual data columns. Wrap its text to
+# the actual frame width rather than spanning only the trailing columns.
+proc ::GX::repeatableConfigHintResize {frame width} {
+    if {![winfo exists $frame.hint]} return
+    set wrap [expr {max(80,$width-16)}]
+    if {[$frame.hint cget -wraplength] != $wrap} {$frame.hint configure -wraplength $wrap}
+}
+
+proc ::GX::repeatableContextLayout {f moduleId key cols width} {
+    if {![winfo exists $f.hint]} return
+    set n [llength $cols]
+    if {$n==0} return
+    set unit [expr {max(110,16*[font measure TkDefaultFont 0]+20)}]
+    set compact [expr {$width>1 && $width < $n*$unit+95}]
+    set mode [expr {$compact?{stacked}:{table}}]
+    if {[winfo exists $f.layout] && [$f.layout cget -text] eq $mode} return
+    if {![winfo exists $f.layout]} {ttk::label $f.layout -text {}}
+    $f.layout configure -text $mode
+    for {set j 0} {$j<max(5,$n+1)} {incr j} {grid columnconfigure $f $j -weight 0 -minsize 0}
+    set rr 0;set j 0
+    foreach c $cols {
+        if {$compact} {grid remove $f.h$j} else {grid $f.h$j -row 0 -column $j -sticky w -padx 3 -pady {2 4};grid columnconfigure $f $j -weight 1}
+        incr j
+    }
+    if {$compact} {
+        grid remove $f.hact
+        grid columnconfigure $f 0 -weight 0 -minsize 145
+        grid columnconfigure $f 1 -weight 1
+    } else {grid $f.hact -row 0 -column $n}
+    set rr 1;set ordinal 0
+    foreach rowId [repeatableConfigRows $moduleId $key] {
+        incr ordinal
+        set head $f.card$ordinal
+        if {![winfo exists $head]} {ttk::label $head -text "Row $ordinal" -font TkHeadingFont}
+        if {$compact} {
+            grid $head -row $rr -column 0 -sticky w -padx 4 -pady {9 4}
+            grid $f.rm$ordinal -row $rr -column 1 -sticky e -padx 4 -pady {9 4}
+            incr rr
+        } else {grid remove $head}
+        set j 0
+        foreach c $cols {
+            set cell [format {%s.%s_%s} $f $rowId $c]
+            set label [format {%s.card%d_%d} $f $ordinal $j]
+            if {![winfo exists $label]} {
+                ttk::label $label -text [repeatableColumnField $moduleId $key $c label $c] -justify left -wraplength 160
+            }
+            if {$compact} {
+                grid $label -row $rr -column 0 -sticky w -padx 4 -pady 3
+                grid $cell -row $rr -column 1 -sticky ew -padx 4 -pady 3
+                incr rr
+            } else {
+                grid remove $label
+                grid $cell -row $rr -column $j -sticky ew -padx 2 -pady 2
+            }
+            incr j
+        }
+        if {!$compact} {
+            grid $f.rm$ordinal -row $rr -column $n -sticky e -padx 4 -pady 2
+            incr rr
+        }
+    }
+    set span [expr {$compact?2:$n+1}]
+    grid $f.add -row $rr -column 0 -columnspan $span -sticky w -padx 4 -pady {6 3}
+    grid $f.hint -row [expr {$rr+1}] -column 0 -columnspan $span -sticky ew -padx 4 -pady {2 5}
+    repeatableConfigHintResize $f $width
+}
+proc ::GX::repeatableContextResize {f moduleId key cols width} {
+    if {![winfo exists $f]} return
+    repeatableConfigHintResize $f $width
+    repeatableContextLayout $f $moduleId $key $cols $width
+}
 proc ::GX::repeatableConfigRefreshWidget {moduleId key} {
     variable repeatableWidget
     variable repeatableRows
@@ -542,9 +682,13 @@ proc ::GX::repeatableConfigRefreshWidget {moduleId key} {
     foreach c [winfo children $f] { destroy $c }
     repeatableConfigEnsure $moduleId $key
     set cols [repeatableConfigColumns $moduleId $key]
+    if {[moduleConfigPresentation $moduleId] eq {contextual_v1}} {
+        set cols [lmap c $cols {if {![moduleConfigRuleMatches $moduleId [repeatableColumnField $moduleId $key $c active_when {}]]} continue;set c}]
+    }
     set cidx 0
     foreach c $cols {
         ttk::label $f.h$cidx -text [repeatableColumnField $moduleId $key $c label $c]
+        if {[moduleConfigField $moduleId $key ui_compact 0]} {$f.h$cidx configure -wraplength [expr {[llength $cols]>=6?110:155}] -justify left}
         grid $f.h$cidx -row 0 -column $cidx -sticky w -padx 2 -pady {2 4}
         incr cidx
     }
@@ -559,9 +703,26 @@ proc ::GX::repeatableConfigRefreshWidget {moduleId key} {
         incr rr
     }
     ttk::button $f.add -text "+ Add" -command [list ::GX::repeatableConfigAddRow $moduleId $key]
-    grid $f.add -row $rr -column 0 -sticky w -padx 2 -pady {5 2}
-    ttk::label $f.hint -text "Framework-owned repeatable configuration. Rows are persisted in the session manifest and resolved into runtime.ini." -foreground #555555
-    grid $f.hint -row $rr -column 1 -columnspan [expr {max(1,[llength $cols])}] -sticky w -padx 4 -pady {5 2}
+    repeatableConfigLimitAddButton $moduleId $key
+    grid $f.add -row $rr -column 0 -columnspan [expr {[llength $cols]+1}] -sticky w -padx 2 -pady {5 2}
+    set hint [moduleConfigField $moduleId $key ui_hint "Framework-owned repeatable configuration. Rows are persisted in the session manifest and resolved into runtime.ini."]
+    if {[repeatableConfigMaximumRowsError $moduleId $key] ne ""} {
+        set hint "Remove excess rows before running. Maximum: [repeatableConfigField $moduleId $key max_rows] row(s)."
+    }
+    ttk::label $f.hint -text $hint -foreground #555555 -wraplength 360 -justify left
+    grid $f.hint -row [expr {$rr+1}] -column 0 -columnspan [expr {[llength $cols]+1}] -sticky ew -padx 4 -pady {2 5}
+    if {[moduleConfigPresentation $moduleId] eq {contextual_v1} && [moduleConfigField $moduleId $key ui_compact 0]} {
+        $f.hint configure -width 1
+        bind $f <Configure> [list ::GX::repeatableContextResize $f $moduleId $key $cols %w]
+        repeatableContextResize $f $moduleId $key $cols [winfo width $f]
+        set min [repeatableConfigField $moduleId $key min_rows 0]
+        if {[string is integer -strict $min] && [llength $repeatableRows($moduleId,$key)]<=$min} {
+            for {set i 1} {$i<=$min} {incr i} {if {[winfo exists $f.rm$i]} {$f.rm$i state disabled}}
+        }
+    } else {
+        bind $f <Configure> [list ::GX::repeatableConfigHintResize $f %w]
+        if {[winfo width $f]>1} {repeatableConfigHintResize $f [winfo width $f]}
+    }
     set repeatableRefreshing($moduleId,$key) 0
 }
 
@@ -723,7 +884,7 @@ proc ::GX::loadManifestV2_v0933_before_plot3d {path} {
             set sk "repeatable_config.$id.$key.rows"
             set rows [expr {[dict exists $d $sk] ? [splitList [dict get $d $sk]] : {}}]
             foreach rowId $rows {
-                repeatableConfigAddRow $id $key $rowId
+                repeatableConfigMaterializeRow $id $key $rowId
                 foreach c [repeatableConfigColumns $id $key] {
                     set dk "repeatable_config.$id.$key.$rowId.$c"
                     if {[dict exists $d $dk]} { set repeatableValue($id,$key,$rowId,$c) [dict get $d $dk] }
@@ -748,8 +909,10 @@ proc ::GX::loadManifestV2_v0933_before_plot3d {path} {
                     if {$mid ne ""} { modelResourceLoadParameterSection $d $id $owner $mid $sec }
                 }
             }
+            catch {repeatableConfigRefreshWidget $id $key}
         }
     }
+    catch {refreshManifestPreview}
 }
 
 # -----------------------------------------------------------------------------
@@ -771,6 +934,7 @@ proc ::GX::writeStandardRuntimeConfig_v0933_before_unit_selector {id} {
     set resourceIds {}
 
     foreach key $tableKeys {
+        if {![moduleConfigFieldActive $id $key]} continue
         repeatableConfigValidate $id $key
         set rows [repeatableConfigRows $id $key]
         puts $fd "\n\[repeatable_config.$key\]"; putKV $fd api_version 1; putKV $fd rows [join $rows ";"]; putKV $fd columns [join [repeatableConfigColumns $id $key] ";"]

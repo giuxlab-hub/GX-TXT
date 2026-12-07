@@ -1,3 +1,4 @@
+# Script Bridge metadata profile: viewer.script_bridge_policy.json (existing fixed guarded owner route; no GUI lifetime grant).
 # SPDX-License-Identifier: GPL-3.0-or-later
 ::GX::workbenchExtensionRequireApi VIEWER_DEVELOPMENT_API_v1
 namespace eval ::GX::Restricted_preview_uml_document {variable root [file dirname [file dirname [info script]]]}

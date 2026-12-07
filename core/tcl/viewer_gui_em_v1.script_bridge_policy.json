@@ -1,0 +1,77 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_em_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignEMCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Dispatches the live electromagnetic form using its current document/stamp/job and GUI controls; runtime action can open the configuration window. These host form and desktop lifetimes are separate from scientific provider data calls.",
+      "owner_symbol": "::GX::viewerGuiDesignEMCommand",
+      "owner_signature": "window form action",
+      "source": {
+        "path": "core/tcl/viewer_gui_em_v1.tcl",
+        "line": 405,
+        "end_line": 581,
+        "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+        "body_sha256": "78209ea247ceefee590513cd6a95e53aba893f01e0c19b50c27b259f56a07120"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 405,
+          "end_line": 581,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "body_sha256": "78209ea247ceefee590513cd6a95e53aba893f01e0c19b50c27b259f56a07120",
+          "symbol": "::GX::viewerGuiDesignEMCommand"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 141,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "set r [dict get $::GX::ViewerGui::instances $window em_forms $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 290,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "dict set ::GX::ViewerGui::instances $window em_forms $form [dict create document_id {} stamp {} job_id {}]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 466,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "dict set ::GX::ViewerGui::instances $window em_forms $form job_id $job",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 492,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "dict set ::GX::ViewerGui::instances $window em_forms $form job_id $selected",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_em_v1.tcl",
+          "line": 523,
+          "sha256": "5fb78586dde94e0821343c8b93c2a4717759925f11219ffa770bc85e3c35d5a8",
+          "source_text": "dict set ::GX::ViewerGui::instances $window em_forms $form stamp [_viewerGuiEMStamp [dict get $r document_id]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

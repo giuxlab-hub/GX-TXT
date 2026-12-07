@@ -1,0 +1,208 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchQuickOpenList",
+      "owner_symbol": "::GX::nativeCadSketchQuickOpenList",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+        "line": 170,
+        "end_line": 192,
+        "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+        "body_sha256": "c410d9ebaa48c929623919372a70bbbae8ceffa2d11601c8f2eeeb3d4b3f2f16",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "c410d9ebaa48c929623919372a70bbbae8ceffa2d11601c8f2eeeb3d4b3f2f16",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Validates a bounded explicit current-Session Document list through the existing source-identity owner, checks disposable preview descriptor integrity/unit/source identity and uses the original canonical rebuild fallback when requested. This is cache/data access without a widget; the typed projection retains actual source metadata, frame/bounds/counters/hash facts and never treats preview geometry as an editing source.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "sketch_quick_open_list",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 51,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'sketch_quick_open_list'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 51,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'sketch_quick_open_list'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+            "line": 170,
+            "end_line": 192,
+            "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+            "body_sha256": "c410d9ebaa48c929623919372a70bbbae8ceffa2d11601c8f2eeeb3d4b3f2f16",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchQuickOpenPresentation",
+      "owner_symbol": "::GX::nativeCadSketchQuickOpenPresentation",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+        "line": 193,
+        "end_line": 205,
+        "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+        "body_sha256": "715813892eeab4bebf530a203f6c09fbeb2730dc3e8a1c9c3988f8a425cb0540",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "715813892eeab4bebf530a203f6c09fbeb2730dc3e8a1c9c3988f8a425cb0540",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns the existing canonical-source-checked derived memory-layer presentation, rebuilding damaged/missing private cache data through the exact owner fallback. The adapter strips its internal Session token and gives vertices/indices/booleans explicit types; original native LOD/frame/unit conversion remains authoritative. Both clients test exact path endpoints on a translated working plane, mm-to-cm conversion and deliberate private cache corruption recovery. No renderer/widget or editable scientific model is created.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "sketch_quick_open_presentation",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 53,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'sketch_quick_open_presentation'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 53,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'sketch_quick_open_presentation'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+            "line": 193,
+            "end_line": 205,
+            "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+            "body_sha256": "715813892eeab4bebf530a203f6c09fbeb2730dc3e8a1c9c3988f8a425cb0540",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchQuickOpenPublish",
+      "owner_symbol": "::GX::nativeCadSketchQuickOpenPublish",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+        "line": 122,
+        "end_line": 169,
+        "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+        "body_sha256": "36b6cc9aa46c4c62cafe252d1ddf7db84d1102cdaf5b359ece267216e3cf9555",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "36b6cc9aa46c4c62cafe252d1ddf7db84d1102cdaf5b359ece267216e3cf9555",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Prepares a derived preview only from the current canonical saved exact Sketch Document. The adapter never accepts the optional caller payload; the source validates the saved definition/unit, delegates sampling/frame conversion to the same compiled Native2D/Native3D owners, revalidates source identity and publishes only bounded private disposable cache assets/index (32MiB asset,512assets/128MiB cache). Actual both-client geometry/frame/unit/cache tests use real kernels, not replacement scientific code.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "sketch_quick_open_publish",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 52,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'sketch_quick_open_publish'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 52,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'sketch_quick_open_publish'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+            "line": 122,
+            "end_line": 169,
+            "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+            "body_sha256": "36b6cc9aa46c4c62cafe252d1ddf7db84d1102cdaf5b359ece267216e3cf9555",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE2D_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "nativeCadSketchQuickOpenStatus",
+      "owner_symbol": "::GX::nativeCadSketchQuickOpenStatus",
+      "source": {
+        "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+        "line": 206,
+        "end_line": 208,
+        "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+        "body_sha256": "ed75671a17bc651732263eb7b636fbb054030aef6d01786f26594ca48cb86f61",
+        "definition_kind": "proc"
+      },
+      "body_sha256": "ed75671a17bc651732263eb7b636fbb054030aef6d01786f26594ca48cb86f61",
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns copied owner cache counters/limits and the existing closed Document-cache status projection. Internal Session tokens and raw last_error/fallback filesystem diagnostics are not public receiver capabilities; the adapter reports error_present and typed counters while retaining the same source owner. No cache policy/root path or arbitrary filesystem action is accepted.",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "sketch_quick_open_status",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 54,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "'sketch_quick_open_status'",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 54,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "'sketch_quick_open_status'"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native_cad_sketch_quick_open_exp01.tcl",
+            "line": 206,
+            "end_line": 208,
+            "sha256": "43f2352fe9983752924531c181108e84a6f440d02c3925ef66a80fd4c20adec8",
+            "body_sha256": "ed75671a17bc651732263eb7b636fbb054030aef6d01786f26594ca48cb86f61",
+            "definition_kind": "proc"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_VALID_NEGATIVE_CALLS",
+        "receipt": "api_policy/native/probes_native2d_remaining_after03/RESULT.json"
+      },
+      "independent_acceptance": false
+    }
+  ]
+}

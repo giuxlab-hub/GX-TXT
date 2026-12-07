@@ -1,0 +1,99 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.curve_workbench/api/curve_workbench_coordinate_declaration_v1.tcl",
+  "purpose": "Operation-specific source constraints; existing scientific owners and shared runtime admission remain authoritative.",
+  "operations": [
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "createCoordinateCurve",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Uses the live Workbench window coordinate configuration, native scene and history snapshot to create an explicit physical-XY curve in that GUI document. Its window/scene ownership is additional to inert point data and remains host-local.",
+      "owner_symbol": "::GX::CurveWorkbench::createCoordinateCurve",
+      "owner_signature": "w name points units rationale",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_coordinate_declaration_v1.tcl",
+        "line": 79,
+        "end_line": 108,
+        "sha256": "9c02767267fc31e191e2a88ddfd7012e1ba30e336da5728cfce8d30fc8cdff02",
+        "body_sha256": "a44bd496225f25a6df00fd95a4ac425d4abb8083f6f04a86c0cc769ff1cde6d1"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_coordinate_declaration_v1.tcl",
+          "line": 6,
+          "end_line": 14,
+          "sha256": "9c02767267fc31e191e2a88ddfd7012e1ba30e336da5728cfce8d30fc8cdff02",
+          "body_sha256": "452ca490b29f8a37ba0e36b651d8b5ca86930b980173058b509b9d5a18f19b28",
+          "symbol": "::GX::CurveWorkbench::_coordinateDeclaration"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 123,
+          "end_line": 139,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "3a6f699a13efbba94374f5fc23f05dc31c1b8dde5df495aa9c046fd2c57365c9",
+          "symbol": "::GX::CurveWorkbench::_newRecord"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 164,
+          "end_line": 177,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "c9077043d851f2c60216b62163a8871ab443cc92ceef5175429e502807fc2bd3",
+          "symbol": "::GX::CurveWorkbench::_snapshotIds"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    },
+    {
+      "api_id": "CURVE_WORKBENCH_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.curve_workbench",
+      "operation": "declareCoordinates",
+      "provider_version": "2.21.20",
+      "decision": "HOST_ONLY",
+      "reason": "Applies an explicit coordinate declaration to selected logical curves in the live Workbench st/scene and verifies its existing populated frame. The exact operation mutates host-owned viewport/History state rather than a standalone coordinate dictionary.",
+      "owner_symbol": "::GX::CurveWorkbench::declareCoordinates",
+      "owner_signature": "w ids units rationale",
+      "source": {
+        "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_coordinate_declaration_v1.tcl",
+        "line": 19,
+        "end_line": 78,
+        "sha256": "9c02767267fc31e191e2a88ddfd7012e1ba30e336da5728cfce8d30fc8cdff02",
+        "body_sha256": "a48f2dddc4eeef511d4763016c40f724eb35d634fea4d4df97c209ab2f49d551"
+      },
+      "source_references": [
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_coordinate_declaration_v1.tcl",
+          "line": 6,
+          "end_line": 14,
+          "sha256": "9c02767267fc31e191e2a88ddfd7012e1ba30e336da5728cfce8d30fc8cdff02",
+          "body_sha256": "452ca490b29f8a37ba0e36b651d8b5ca86930b980173058b509b9d5a18f19b28",
+          "symbol": "::GX::CurveWorkbench::_coordinateDeclaration"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 70,
+          "end_line": 70,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "89878f5d8c06b047e3298d63f764f8362debed4869aabaf9b084c4d6aff0369a",
+          "symbol": "::GX::CurveWorkbench::_record"
+        },
+        {
+          "path": "plugins/modules/viewer.curve_workbench/api/curve_workbench_api_v1.tcl",
+          "line": 164,
+          "end_line": 177,
+          "sha256": "9636b2979c12b3c42c714bc8e8fbeea734465a155f9e537d43c59c3a2ce8aa3d",
+          "body_sha256": "c9077043d851f2c60216b62163a8871ab443cc92ceef5175429e502807fc2bd3",
+          "symbol": "::GX::CurveWorkbench::_snapshotIds"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "NOT_RUN; source documentation only; independent final review required"
+    }
+  ]
+}

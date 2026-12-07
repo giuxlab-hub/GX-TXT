@@ -1,0 +1,424 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_scientific_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificDiscover",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the declared live scientific form/diagram bindings and updates its destination and sweep choices. It is a GUI form-discovery operation with widget mutation, not the underlying provider/node metadata list.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificDiscover",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 201,
+        "end_line": 210,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "07d9d53ac05eb31a164d47b3a84f315623a9c7b62ab609b69f3bed687c69286c"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 201,
+          "end_line": 210,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "07d9d53ac05eb31a164d47b3a84f315623a9c7b62ab609b69f3bed687c69286c",
+          "symbol": "::GX::viewerGuiDesignScientificDiscover"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 207,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "dict for {id binding} [dict get $::GX::ViewerGui::instances $window bindings] {if {[dict get $binding kind] eq {diagram}} {_viewerGuiScientificSweepDiscover $window $form $id;break}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificPrepare",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Captures the live diagram binding and parameter/destination controls into a Viewer-owned scientific preparation. Its source/form/Session guard and stored preparation are host state beyond a portable scientific request.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificPrepare",
+      "owner_signature": "window diagram form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 211,
+        "end_line": 244,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "0421b2bcad5ed1611532f8fec3ef041150b770cb51dc4631cac823eb1f5505d4"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 211,
+          "end_line": 244,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "0421b2bcad5ed1611532f8fec3ef041150b770cb51dc4631cac823eb1f5505d4",
+          "symbol": "::GX::viewerGuiDesignScientificPrepare"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 214,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window bindings $diagram] || [dict get $::GX::ViewerGui::instances $window bindings $diagram kind] ne {diagram}} {error {Bind the canonical diagram before preparing a scientific Job}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 229,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "if {[dict exists $::GX::ViewerGui::instances $window scientific_preparations $form]} {",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 230,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "set old [dict get $::GX::ViewerGui::instances $window scientific_preparations $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 232,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "dict unset ::GX::ViewerGui::instances $window scientific_preparations $form",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificSubmit",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Requires the exact preparation captured in the live form and rechecks current parameters/destination before submission and GUI status updates. An ordinary worker request cannot manufacture the stored Viewer preparation or own its callbacks.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificSubmit",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 245,
+        "end_line": 267,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "ebcf2eb954975b0f7984857ee8c97d4556abcf5fede17df85ee4ee852154eb62"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 245,
+          "end_line": 267,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "ebcf2eb954975b0f7984857ee8c97d4556abcf5fede17df85ee4ee852154eb62",
+          "symbol": "::GX::viewerGuiDesignScientificSubmit"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 248,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "if {![dict exists $::GX::ViewerGui::instances $window scientific_preparations $form]} {error {Prepare this exact circuit and form before submission}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 249,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "set prepared [dict get $::GX::ViewerGui::instances $window scientific_preparations $form]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 232,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "dict unset ::GX::ViewerGui::instances $window scientific_preparations $form",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificStatus",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the scientific Job recorded by the live form, updates its host domain state and status widgets, and returns the provider status. The complete GUI operation is different from a portable Job-status query.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificStatus",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 268,
+        "end_line": 278,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "b9fa7a84bbd0ffaee2e060a46d500a3fc7fca91d0b2913feffb1afd1007aaaa6"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 268,
+          "end_line": 278,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "b9fa7a84bbd0ffaee2e060a46d500a3fc7fca91d0b2913feffb1afd1007aaaa6",
+          "symbol": "::GX::viewerGuiDesignScientificStatus"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 1190,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificCancel",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Cancels the Job or sweep captured by the live form and then refreshes that form status/error presentation. Its form-domain state and GUI callback lifetime are required beyond the underlying typed Job cancellation.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificCancel",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 291,
+        "end_line": 298,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "327f9bfb78257b9c5e8e598f88f0f7ef550caab7af190fd4d2fe55df37ffb64a"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 291,
+          "end_line": 298,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "327f9bfb78257b9c5e8e598f88f0f7ef550caab7af190fd4d2fe55df37ffb64a",
+          "symbol": "::GX::viewerGuiDesignScientificCancel"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 2232,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "return [datasetPublicationV2DictDefault [dict get $::GX::ViewerGui::instances $window] domain_state {}]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificReconnect",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the original Job retained by the live form, updates its status display and schedules the host poll callback. The window/form event-loop lifetime is not part of an ordinary worker reconnect value.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificReconnect",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 299,
+        "end_line": 308,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "9ce85ed5fece405e59ea6b589af78781d8af55a7ba3ee281698b57437dff66d8"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 299,
+          "end_line": 308,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "9ce85ed5fece405e59ea6b589af78781d8af55a7ba3ee281698b57437dff66d8",
+          "symbol": "::GX::viewerGuiDesignScientificReconnect"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 1190,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificLog",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Fetches the Job log for the form-owned Job and writes it into the live scientific status/log widget. A portable log page call does not carry that host form/widget authority.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificLog",
+      "owner_signature": "window form",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 309,
+        "end_line": 317,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "6ef7ec60c39e3cd43f212c70384d89482993b37e355ff14afefbb458904c71f5"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 309,
+          "end_line": 317,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "6ef7ec60c39e3cd43f212c70384d89482993b37e355ff14afefbb458904c71f5",
+          "symbol": "::GX::viewerGuiDesignScientificLog"
+        },
+        {
+          "path": "core/tcl/viewer_gui_design_v1.tcl",
+          "line": 1190,
+          "sha256": "fa968fdc4aba6f7d6afe8161b94d66385d84a3f745122b42773954f4ea6c55da",
+          "source_text": "set widget [dict get $::GX::ViewerGui::instances $window widgets $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_commit": "f525061a15c3433dfd34886f8318cfacf1fd85f8"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificImport",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Imports the output of the form-owned Job into a canonical Dataset using an owner/source guard and a trusted completion callback that updates the live selector. The host callback, selector and Viewer owner mapping must remain guarded in the GUI process.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificImport",
+      "owner_signature": "window form datasetComponent",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 318,
+        "end_line": 332,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "8f8329d221cbbd4b07b53b3c0cdd80639696a12124f05d26a33c24fc086b94ff"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 318,
+          "end_line": 332,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "8f8329d221cbbd4b07b53b3c0cdd80639696a12124f05d26a33c24fc086b94ff",
+          "symbol": "::GX::viewerGuiDesignScientificImport"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 329,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "set ticket [scientificExecutionImportTable [dict get $job job_id] $token [dict get $::GX::ViewerGui::instances $window module] $definition [list ::GX::_viewerGuiScientificImported $window $form $datasetComponent [dict get $job job_id]] [dict get $job source_guard]]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignScientificProbe",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Combines current diagram/Plot form bindings and control values to project a scientific endpoint probe into the live Viewer presentation. Its hit context and component/window state are GUI-owned, separate from canonical scientific source queries.",
+      "owner_symbol": "::GX::viewerGuiDesignScientificProbe",
+      "owner_signature": "window form endpoint {hitContext {}}",
+      "source": {
+        "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+        "line": 54,
+        "end_line": 123,
+        "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+        "body_sha256": "3a236667664e0892c8ee42b61177af61d2ee68affc80c7f4f20ae9e1ad7d47de"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 54,
+          "end_line": 123,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "body_sha256": "3a236667664e0892c8ee42b61177af61d2ee68affc80c7f4f20ae9e1ad7d47de",
+          "symbol": "::GX::viewerGuiDesignScientificProbe"
+        },
+        {
+          "path": "core/tcl/viewer_gui_scientific_v1.tcl",
+          "line": 66,
+          "sha256": "ed41acf98f3776a2f3fe890073fe7dc707f18077fde5643a27c574d82195a984",
+          "source_text": "set binding [dict get $::GX::ViewerGui::instances $window bindings $diagram]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

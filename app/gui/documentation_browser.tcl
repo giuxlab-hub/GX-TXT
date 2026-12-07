@@ -1,5 +1,6 @@
 # GX-TXT Help / Documentation Browser.
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Exact Script Bridge operation decisions: see documentation_browser.script_bridge_policy.json.
 namespace eval ::GX { variable documentationBrowserUi }
 source [file join [file dirname [info script]] documentation_module_window.tcl]
 
@@ -8,6 +9,7 @@ proc ::GX::documentationBrowserPopulate {} {
     set tree .top.nb.help.left.tree
     if {![winfo exists $tree]} return
     documentationBrowserRefresh
+    if {[llength [info commands ::GX::documentationBrowserMainGuidePopulate]]} {documentationBrowserMainGuidePopulate}
     $tree delete [$tree children {}]
     set query [expr {[info exists documentationBrowserUi(search)] ? $documentationBrowserUi(search) : ""}]
     foreach entry [documentationBrowserList $query] {
@@ -32,9 +34,14 @@ proc ::GX::documentationBrowserShow {id} {
     set documentationBrowserUi(status) "[dict get $entry title] | [dict get $entry owner] [dict get $entry version]"
     if {[string tolower [file extension [dict get $entry path]]] in {.html .htm}} {
         set module [dict get $entry owner]
+        if {[dict exists $entry guide_package] && ($module eq {framework} || [moduleField $module descriptor {}] eq {})} {
+            documentationBrowserMainGuideShow $id
+            if {[$tree exists $id]} {$tree selection set $id;$tree see $id}
+            return
+        }
         if {[moduleField $module descriptor {}] ne {}} {
             set host [documentationBrowserOpenModuleWindow $module]
-            if {[dict get $entry type] eq {tutorial}} {
+            if {[dict get $entry type] in {tutorial html_guide}} {
                 set at [lsearch -exact $::GX::DocumentationManual::state($host,tutorial_ids) $id]
                 if {$at>=0} {$host.tabs.tutorial.choice current $at;$host.tabs select $host.tabs.tutorial;documentationBrowserTutorialSelected $host}
             } elseif {$::GX::DocumentationManual::state($host,path) ne [dict get $entry path]} {documentationBrowserManualShow $host [dict get $entry path]}
@@ -47,6 +54,7 @@ The owning module is not installed.}}
         if {[$tree exists $id]} {$tree selection set $id;$tree see $id}
         return
     }
+    .top.nb.help.right.tabs select .top.nb.help.right.tabs.reference
     if {[catch {set source [documentationBrowserRead $id]} reason]} {
         set source "# Documentation unavailable\n\n$reason"
     }
@@ -70,10 +78,24 @@ The owning module is not installed.}}
     set ::GX::DocumentationManual::state($w,asset_root) $assetRoot
     set imageCallback [expr {$assetRoot ne {} ? [list ::GX::documentationBrowserManualImage $w] : {}}]
     foreach tag [$w tag names] {if {[string match gx_manual_image_* $tag]} {$w tag delete $tag}}
-    set context [markdownNavigationContext documentation $id [dict create \
-        open_command ::GX::_documentationBrowserMainMarkdownOpen \
-        status_command [list set ::GX::documentationBrowserUi(status)]]]
-    markupRenderStringToWidget $w $source $imageCallback $context
+    set extension [string tolower [file extension [dict get $entry path]]]
+    set context {}
+    if {$extension in {.md .markdown}} {
+        set context [markdownNavigationContext documentation $id [dict create \
+            open_command ::GX::_documentationBrowserMainMarkdownOpen \
+            status_command [list set ::GX::documentationBrowserUi(status)]]]
+    }
+    if {[dict get $entry type] eq {about} || $extension in {.md .markdown}} {
+        $w configure -font TkDefaultFont
+        markupRenderStringToWidget $w $source $imageCallback $context
+    } else {
+        # Indexed plain text has no Markdown link base. Retire any previous
+        # navigation context and show its original content without interpreting it.
+        documentationBrowserResolve $id
+        _markupNavigationRetire $w
+        $w configure -state normal -font TkFixedFont
+        $w delete 1.0 end;$w insert end $source;$w configure -state disabled
+    }
     $w see 1.0
     if {[$tree exists $id]} { $tree selection set $id; $tree see $id }
 }
@@ -155,11 +177,19 @@ proc ::GX::buildHelpPage {} {
     pack $f.left.sy -side right -fill y
     pack $f.left.tree -fill both -expand 1
     bind $f.left.tree <<TreeviewSelect>> ::GX::documentationBrowserSelected
+    ttk::notebook $f.right.tabs
+    ttk::frame $f.right.tabs.reference
+    ttk::frame $f.right.tabs.html
+    $f.right.tabs add $f.right.tabs.reference -text {Markdown / References}
+    $f.right.tabs add $f.right.tabs.html -text {HTML Guide}
+    pack $f.right.tabs -fill both -expand 1
+    documentationBrowserMainGuideBuild $f.right.tabs.html
+    bind $f.right.tabs <<NotebookTabChanged>> ::GX::documentationBrowserMainGuideSelected
     text $f.right.text -wrap word -state disabled
     ttk::scrollbar $f.right.sy -orient vertical -command [list $f.right.text yview]
     $f.right.text configure -yscrollcommand [list $f.right.sy set]
-    pack $f.right.sy -side right -fill y
-    pack $f.right.text -fill both -expand 1
+    pack $f.right.sy -in $f.right.tabs.reference -side right -fill y
+    pack $f.right.text -in $f.right.tabs.reference -fill both -expand 1
     bind $f.right.text <Configure> [list ::GX::documentationBrowserManualImagesFit $f.right.text]
     bind $f.right.text <Destroy> [list ::GX::documentationBrowserManualDestroyed $f.right.text %W]
     ttk::label $f.status -textvariable ::GX::documentationBrowserUi(status) -anchor w
@@ -178,3 +208,5 @@ proc ::GX::augmentStandardGui {} {
         }
     }
 }
+
+source [file join [file dirname [info script]] documentation_guides.tcl]

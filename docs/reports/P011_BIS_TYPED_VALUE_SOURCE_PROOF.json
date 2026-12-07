@@ -1,0 +1,15 @@
+{
+  "schema": "gxtxt.p011bis.typed_value_core_source_proof.v1",
+  "base_commit": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+  "original_store_cpp_exact": true,
+  "original_header_and_tcl_adapter_exact_after_only_new_api_removal": true,
+  "original_capsule_code_exact_after_new_envelope_removal_and_default_limit_restoration": true,
+  "original_capsule_default_limits_unchanged": true,
+  "old_public_cpp_and_tcl_init_symbols_preserved": 116,
+  "new_cpp_symbols": [
+    "_ZN2gx9workspace2v118typed_value_decodeERKNSt7__cxx1112basic_stringIcSt11char_traitsIcESaIcEEE",
+    "_ZN2gx9workspace2v118typed_value_encodeB5cxx11ERKNS1_5ValueE"
+  ],
+  "scope": "Original CORE data persistence typed byte adapter; no rendering or numerical engine modifications",
+  "author_tests": "typed-value-author01:16checks+5corruptionrefusals; genuine oldProjectfullreporttyped/nativeDigest/Resource/statistical roundtrip andGXWSP001exportinspect; independent acceptance pending"
+}

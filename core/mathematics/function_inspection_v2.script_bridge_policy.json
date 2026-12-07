@@ -1,0 +1,80 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/mathematics/function_inspection_v2.py",
+  "source_sha256": "fcc858552e21df04ad80bb0f57c704a282eaf000767763ca99e3dc5d303dfa3f",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_inspection_v2__state",
+      "owner_symbol": "_state",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The managed owner provides the registered scientific or presentation operation.",
+      "source": {
+        "path": "core/mathematics/function_inspection_v2.py",
+        "sha256": "fcc858552e21df04ad80bb0f57c704a282eaf000767763ca99e3dc5d303dfa3f",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "_state",
+        "line": 23,
+        "end_line": 34,
+        "body_sha256": "3e9a5acb80698a58d59c46dfc3d5d20d69bec47fe714015416eda0e38d666848",
+        "definition_sha256": "e95103ccb9d53b8a97b477c32fcba219e33e28a70a7c3c1ec23bd20785446d3c",
+        "function_sha256": "e95103ccb9d53b8a97b477c32fcba219e33e28a70a7c3c1ec23bd20785446d3c",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private implementation. Public operations have separate registrations."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_inspection_v2_exact_text",
+      "owner_symbol": "exact_text",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The managed owner provides the registered scientific or presentation operation.",
+      "source": {
+        "path": "core/mathematics/function_inspection_v2.py",
+        "sha256": "fcc858552e21df04ad80bb0f57c704a282eaf000767763ca99e3dc5d303dfa3f",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "exact_text",
+        "line": 16,
+        "end_line": 20,
+        "body_sha256": "528a303d45363b792be99059f6521b90dbd912de0927e68348daebadcc275be7",
+        "definition_sha256": "58132606d2b728d79a8ac1c5fe68e52ae8631d489fba9a07b91a81c263cc6371",
+        "function_sha256": "58132606d2b728d79a8ac1c5fe68e52ae8631d489fba9a07b91a81c263cc6371",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private implementation. Public operations have separate registrations."
+    },
+    {
+      "api_id": "DATASET_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_function_inspection_v2_inspection",
+      "owner_symbol": "inspection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "reason": "The managed owner provides the registered scientific or presentation operation.",
+      "source": {
+        "path": "core/mathematics/function_inspection_v2.py",
+        "sha256": "fcc858552e21df04ad80bb0f57c704a282eaf000767763ca99e3dc5d303dfa3f",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "inspection",
+        "line": 37,
+        "end_line": 157,
+        "body_sha256": "34f5942250125cf9c45ac2474fad2cdc4c77937c0227a55ab28279a7cabf1b9b",
+        "definition_sha256": "a5c2031f516f9842c659647d22d62d059b4512358d89db5cf0d9b4e2d96fa27b",
+        "function_sha256": "a5c2031f516f9842c659647d22d62d059b4512358d89db5cf0d9b4e2d96fa27b",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "functional_qualification": "Private implementation. Public operations have separate registrations."
+    }
+  ]
+}

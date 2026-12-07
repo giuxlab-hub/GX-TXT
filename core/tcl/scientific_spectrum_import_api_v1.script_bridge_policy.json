@@ -1,0 +1,264 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "apiInfo",
+      "source_surface_id": "2125504b26b0977174385e017f52161c643f3e879a169c6b381d02d80071b07b",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::SpectrumImportAPIv1::apiInfo",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+        "line": 6,
+        "sha256": "126c5d164068462cfcd359ac1963c0748af4a839d10cb393756185ed6d49fc46"
+      },
+      "body_sha256": "86b6a10644496f0b1cbf7ebed4f1d302d9086f42aaa88cab0af72b342790fb12",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "reason": "This exact original zero-argument owner returns its five inert declared fields. The API-aware fixed adapter takes no caller arguments, preserves all current keys/order/text and ordered formats, and converts only declared api_version integer metadata. Names of formats, native value owner and host-validation operation are literal data. No parser, callback, source path, Session selector, Library mutation or general method dispatch is accepted. Original CORE API/version/provider authority is unchanged.",
+      "raw_contract_scope": "Complete current original zero-argument result; strict field-set guard refuses a changed owner schema for review. No grant or blanket exclusion for other Import methods, arbitrary future owner schemas or mutable host namespaces.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "api_info",
+        "arguments": [],
+        "source": {
+          "path": "core/script_bindings/scientific_spectrum_import.py",
+          "line": 42,
+          "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+        }
+      },
+      "full_field_contract": {
+        "api_name": "text",
+        "api_version": "int",
+        "formats": "ordered text array",
+        "native_value_owner": "text",
+        "host_validation_operation": "text"
+      },
+      "runtime_qualification": "Author actual public Python/Octave baseline absence and repaired complete original-owner value/type/order equality plus strict noarg/unknown API/operation/raw method negatives. Private positively armed original exec/socket traces deny control at1, reset0, measured original-owner reads/public metadata calls remain0. Original owner/parser/server/client sources and owner body unchanged. No parser/tool availability or independent semantic/Cap/C-W06 approval.",
+      "runtime_evidence": {
+        "baseline": {
+          "path": "safe/import_info1/baseline01/RESULT.json",
+          "sha256": "ef368eb272e54c43e1412255d17652752cf15a40af2381b25db1232822f69b0c",
+          "checks": {
+            "python": 3,
+            "octave": 3
+          }
+        },
+        "repaired": {
+          "path": "safe/import_info1/repaired01/RESULT.json",
+          "sha256": "310c13aa75de8fe803de72a0a88eaa66bbf9e1aaf0302f65fd17ca6bbf82273c",
+          "checks": {
+            "python": 24,
+            "octave": 20
+          }
+        }
+      },
+      "source_reference_handling": "Adjacent documentation-only table linked by scoped API documentation. Original Import Tcl/Python bytes unchanged; no comment-source hash refresh or held Acquisition pin equivalence claim."
+    },
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parse",
+      "source_surface_id": "23d8fbdfc8b570081f5af625652be615f8d98fec465431fc1b8cb9eec8d67331",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "registration_scope": "BOUNDED_MANAGED_RESOURCE_PROFILE_ONLY; NOT_FULL_RAW_PATH_ALIAS",
+      "owner_symbol": "::GX::SpectrumImportAPIv1::parse",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+        "line": 17,
+        "sha256": "126c5d164068462cfcd359ac1963c0748af4a839d10cb393756185ed6d49fc46"
+      },
+      "body_sha256": "8b31e17e74155642264b46d8a57aea8f533176012f90a1d29572a7c5d3bb9368",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "raw_profile": "proc ::GX::SpectrumImportAPIv1::parse {format path options}",
+      "reason": "The full raw owner accepts a trusted filesystem source path and unbounded original text options; source_identity otherwise defaults to that physical path. The safe facet binds an actual original Document Resource receipt in the current Session/incarnation, uses original Info/OpenReader/Next/EOF validation plus a new owned temporary byte snapshot, independently checks exact byte SHA/size and source/Session/snapshot before and after the SAME original parser/value owner, and drains only its own reader/allocation. No parser, scientific value/unit rule, SourceGrant, provider, Registry or Library authority is copied or created. This is a narrower read/validation profile, not a blanket path/GUI exclusion or full raw alias.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "parse_resource",
+        "source": {
+          "path": "core/script_bindings/scientific_spectrum_import.py",
+          "line": 186,
+          "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+        }
+      },
+      "managed_contract": {
+        "source": "Actual Resource api_id/document_id/sha256/integer size_bytes/scalar-text metadata and optional original owner_generation. Only the original receipt fields are accepted. Original retained and generation-unchecked legacy read scopes remain explicit; no sameModule or invented SourceGrant.",
+        "options": "Original scalar text fields and metadata/provenance scalar text maps, including unused inert command/path-like text; no scientific option whitelist. Explicit caller source_identity text including empty. Caller annotations may override original provenance/header fields and remain DECLARED; verified source byte identity is separately returned.",
+        "bounds": "NEW managed source<=1048576 bytes before owner, compact UTF-8 JSON options<=49152 bytes, returned sample_count<=1000000 AFTER owner. Not original raw limits, CPU timeout or parser preallocation guarantees. Input/options boundaries are actual runtime-proven; no fabricated >1M owner-result trigger is claimed.",
+        "result": "Envelope {spectrum, validated_source}, COMPLETE original21 fields including binary64 X/Y, original count/order/hash/units and exact text maps. Fixed owned snapshot basename is the actual default source_filename, not an original host filename.",
+        "validation_identity": "No Dataset/Library publication or mutation.",
+        "errors": "Original owner scientific refusal remains refusal; exact original exception message/Tcl errorInfo/errorCode retained in existing private execution bridge.log. Public fixed category/message omits program/staging paths. No exact raw error-text equivalence, new durable log or persistence guarantee."
+      },
+      "full_raw_differences": "Raw arbitrary-path/default identity, unbounded options/input and original error-text domain are not registered. Resource extra fields, nontext maps and executable callback objects refuse; inert strings remain data. Native Acquisition SourceGrant/32MiB/paged context and legacy/managed Library mutation remain separate authorities, not aliases.",
+      "runtime_evidence": {
+        "combined": "safe/import_resource4/COMBINED_PUBLIC_RESULT.json",
+        "combined_sha256": "b80fdfb61bf34cadb4b69b78b86708511d5c99cb44fdfae6f0f6b11eb492922d",
+        "actual_current_owner_equality": "Same-call original Tcl execution traces capture full unmodified result; Python367 and Octave555 checks at identical binding SHA, exact binary64 owner bytes rather than tolerant JSON-decimal comparison.",
+        "scope": "Real original Document/Resource writers, cross-Module reads, retained/legacy scopes, malformed science/budgets/arity/forged receipt/foreign generation/currentSession and actual drift/cleanup negatives. Privately armed fixed parser/hash exec boundary, measured denied0. Original sources/bodies and source bytes unchanged/restored."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parseCsv",
+      "source_surface_id": "3e6f28210ef359efcc70cf53a3b0665976c69e3f34ebfc3c596b3b4b4aadad93",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "registration_scope": "BOUNDED_MANAGED_RESOURCE_PROFILE_ONLY; NOT_FULL_RAW_PATH_ALIAS",
+      "owner_symbol": "::GX::SpectrumImportAPIv1::parseCsv",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+        "line": 38,
+        "sha256": "126c5d164068462cfcd359ac1963c0748af4a839d10cb393756185ed6d49fc46"
+      },
+      "body_sha256": "3cd9fa946e5d6053b36cc9286785675b38392f56d16bcba580f47493957c5b6f",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "raw_profile": "proc ::GX::SpectrumImportAPIv1::parseCsv {path options}",
+      "reason": "The full raw owner accepts a trusted filesystem source path and unbounded original text options; source_identity otherwise defaults to that physical path. The safe facet binds an actual original Document Resource receipt in the current Session/incarnation, uses original Info/OpenReader/Next/EOF validation plus a new owned temporary byte snapshot, independently checks exact byte SHA/size and source/Session/snapshot before and after the SAME original parser/value owner, and drains only its own reader/allocation. No parser, scientific value/unit rule, SourceGrant, provider, Registry or Library authority is copied or created. This is a narrower read/validation profile, not a blanket path/GUI exclusion or full raw alias.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "parse_csv_resource",
+        "source": {
+          "path": "core/script_bindings/scientific_spectrum_import.py",
+          "line": 186,
+          "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+        }
+      },
+      "managed_contract": {
+        "source": "Actual Resource api_id/document_id/sha256/integer size_bytes/scalar-text metadata and optional original owner_generation. Only the original receipt fields are accepted. Original retained and generation-unchecked legacy read scopes remain explicit; no sameModule or invented SourceGrant.",
+        "options": "Original scalar text fields and metadata/provenance scalar text maps, including unused inert command/path-like text; no scientific option whitelist. Explicit caller source_identity text including empty. Caller annotations may override original provenance/header fields and remain DECLARED; verified source byte identity is separately returned.",
+        "bounds": "NEW managed source<=1048576 bytes before owner, compact UTF-8 JSON options<=49152 bytes, returned sample_count<=1000000 AFTER owner. Not original raw limits, CPU timeout or parser preallocation guarantees. Input/options boundaries are actual runtime-proven; no fabricated >1M owner-result trigger is claimed.",
+        "result": "Envelope {spectrum, validated_source}, COMPLETE original21 fields including binary64 X/Y, original count/order/hash/units and exact text maps. Fixed owned snapshot basename is the actual default source_filename, not an original host filename.",
+        "validation_identity": "No Dataset/Library publication or mutation.",
+        "errors": "Original owner scientific refusal remains refusal; exact original exception message/Tcl errorInfo/errorCode retained in existing private execution bridge.log. Public fixed category/message omits program/staging paths. No exact raw error-text equivalence, new durable log or persistence guarantee."
+      },
+      "full_raw_differences": "Raw arbitrary-path/default identity, unbounded options/input and original error-text domain are not registered. Resource extra fields, nontext maps and executable callback objects refuse; inert strings remain data. Native Acquisition SourceGrant/32MiB/paged context and legacy/managed Library mutation remain separate authorities, not aliases.",
+      "runtime_evidence": {
+        "combined": "safe/import_resource4/COMBINED_PUBLIC_RESULT.json",
+        "combined_sha256": "b80fdfb61bf34cadb4b69b78b86708511d5c99cb44fdfae6f0f6b11eb492922d",
+        "actual_current_owner_equality": "Same-call original Tcl execution traces capture full unmodified result; Python367 and Octave555 checks at identical binding SHA, exact binary64 owner bytes rather than tolerant JSON-decimal comparison.",
+        "scope": "Real original Document/Resource writers, cross-Module reads, retained/legacy scopes, malformed science/budgets/arity/forged receipt/foreign generation/currentSession and actual drift/cleanup negatives. Privately armed fixed parser/hash exec boundary, measured denied0. Original sources/bodies and source bytes unchanged/restored."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "parseJcamp",
+      "source_surface_id": "99e2f0d12d37c2183d42ccdb5bc1cac8bcbe2528386cced6adfaaf7cbb92874a",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "registration_scope": "BOUNDED_MANAGED_RESOURCE_PROFILE_ONLY; NOT_FULL_RAW_PATH_ALIAS",
+      "owner_symbol": "::GX::SpectrumImportAPIv1::parseJcamp",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+        "line": 39,
+        "sha256": "126c5d164068462cfcd359ac1963c0748af4a839d10cb393756185ed6d49fc46"
+      },
+      "body_sha256": "fd7702d31556ae7bcff503836e4d6ff6c3702601fc41e9c678f7e56f1365f72f",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "raw_profile": "proc ::GX::SpectrumImportAPIv1::parseJcamp {path options}",
+      "reason": "The full raw owner accepts a trusted filesystem source path and unbounded original text options; source_identity otherwise defaults to that physical path. The safe facet binds an actual original Document Resource receipt in the current Session/incarnation, uses original Info/OpenReader/Next/EOF validation plus a new owned temporary byte snapshot, independently checks exact byte SHA/size and source/Session/snapshot before and after the SAME original parser/value owner, and drains only its own reader/allocation. No parser, scientific value/unit rule, SourceGrant, provider, Registry or Library authority is copied or created. This is a narrower read/validation profile, not a blanket path/GUI exclusion or full raw alias.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "parse_jcamp_resource",
+        "source": {
+          "path": "core/script_bindings/scientific_spectrum_import.py",
+          "line": 186,
+          "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+        }
+      },
+      "managed_contract": {
+        "source": "Actual Resource api_id/document_id/sha256/integer size_bytes/scalar-text metadata and optional original owner_generation. Only the original receipt fields are accepted. Original retained and generation-unchecked legacy read scopes remain explicit; no sameModule or invented SourceGrant.",
+        "options": "Original scalar text fields and metadata/provenance scalar text maps, including unused inert command/path-like text; no scientific option whitelist. Explicit caller source_identity text including empty. Caller annotations may override original provenance/header fields and remain DECLARED; verified source byte identity is separately returned.",
+        "bounds": "NEW managed source<=1048576 bytes before owner, compact UTF-8 JSON options<=49152 bytes, returned sample_count<=1000000 AFTER owner. Not original raw limits, CPU timeout or parser preallocation guarantees. Input/options boundaries are actual runtime-proven; no fabricated >1M owner-result trigger is claimed.",
+        "result": "Envelope {spectrum, validated_source}, COMPLETE original21 fields including binary64 X/Y, original count/order/hash/units and exact text maps. Fixed owned snapshot basename is the actual default source_filename, not an original host filename.",
+        "validation_identity": "No Dataset/Library publication or mutation.",
+        "errors": "Original owner scientific refusal remains refusal; exact original exception message/Tcl errorInfo/errorCode retained in existing private execution bridge.log. Public fixed category/message omits program/staging paths. No exact raw error-text equivalence, new durable log or persistence guarantee."
+      },
+      "full_raw_differences": "Raw arbitrary-path/default identity, unbounded options/input and original error-text domain are not registered. Resource extra fields, nontext maps and executable callback objects refuse; inert strings remain data. Native Acquisition SourceGrant/32MiB/paged context and legacy/managed Library mutation remain separate authorities, not aliases.",
+      "runtime_evidence": {
+        "combined": "safe/import_resource4/COMBINED_PUBLIC_RESULT.json",
+        "combined_sha256": "b80fdfb61bf34cadb4b69b78b86708511d5c99cb44fdfae6f0f6b11eb492922d",
+        "actual_current_owner_equality": "Same-call original Tcl execution traces capture full unmodified result; Python367 and Octave555 checks at identical binding SHA, exact binary64 owner bytes rather than tolerant JSON-decimal comparison.",
+        "scope": "Real original Document/Resource writers, cross-Module reads, retained/legacy scopes, malformed science/budgets/arity/forged receipt/foreign generation/currentSession and actual drift/cleanup negatives. Privately armed fixed parser/hash exec boundary, measured denied0. Original sources/bodies and source bytes unchanged/restored."
+      }
+    },
+    {
+      "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "validateSource",
+      "source_surface_id": "40b12901c2046690564cbfdacbbd1ad69289c7d3d70c1cd04edde87c8c664793",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "registration_scope": "BOUNDED_MANAGED_RESOURCE_PROFILE_ONLY; NOT_FULL_RAW_PATH_ALIAS",
+      "owner_symbol": "::GX::SpectrumImportAPIv1::validateSource",
+      "source": {
+        "path": "core/tcl/scientific_spectrum_import_api_v1.tcl",
+        "line": 43,
+        "sha256": "126c5d164068462cfcd359ac1963c0748af4a839d10cb393756185ed6d49fc46"
+      },
+      "body_sha256": "f723465f3125b2cadd704083471287b734bf750ae767b6c5972115f76229034b",
+      "body_hash_scope": "TCL_PARSED_PROC_BODY",
+      "raw_profile": "proc ::GX::SpectrumImportAPIv1::validateSource {format path options expectedHash expectedCount}",
+      "reason": "The full raw owner accepts a trusted filesystem source path and unbounded original text options; source_identity otherwise defaults to that physical path. The safe facet binds an actual original Document Resource receipt in the current Session/incarnation, uses original Info/OpenReader/Next/EOF validation plus a new owned temporary byte snapshot, independently checks exact byte SHA/size and source/Session/snapshot before and after the SAME original parser/value owner, and drains only its own reader/allocation. No parser, scientific value/unit rule, SourceGrant, provider, Registry or Library authority is copied or created. This is a narrower read/validation profile, not a blanket path/GUI exclusion or full raw alias.",
+      "guarded_public_alternative": {
+        "api_id": "SCIENTIFIC_SPECTRUM_IMPORT_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "CORE",
+        "operation": "validate_resource",
+        "source": {
+          "path": "core/script_bindings/scientific_spectrum_import.py",
+          "line": 186,
+          "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+        }
+      },
+      "managed_contract": {
+        "source": "Actual Resource api_id/document_id/sha256/integer size_bytes/scalar-text metadata and optional original owner_generation. Only the original receipt fields are accepted. Original retained and generation-unchecked legacy read scopes remain explicit; no sameModule or invented SourceGrant.",
+        "options": "Original scalar text fields and metadata/provenance scalar text maps, including unused inert command/path-like text; no scientific option whitelist. Explicit caller source_identity text including empty. Caller annotations may override original provenance/header fields and remain DECLARED; verified source byte identity is separately returned.",
+        "bounds": "NEW managed source<=1048576 bytes before owner, compact UTF-8 JSON options<=49152 bytes, returned sample_count<=1000000 AFTER owner. Not original raw limits, CPU timeout or parser preallocation guarantees. Input/options boundaries are actual runtime-proven; no fabricated >1M owner-result trigger is claimed.",
+        "result": "Envelope {validation, validated_source}, original6 typed validation fields",
+        "validation_identity": "validate_resource derives expected SHA from the admitted Resource and accepts caller integer expected_count; original validateSource before/after SHA/count rules remain unchanged.",
+        "errors": "Original owner scientific refusal remains refusal; exact original exception message/Tcl errorInfo/errorCode retained in existing private execution bridge.log. Public fixed category/message omits program/staging paths. No exact raw error-text equivalence, new durable log or persistence guarantee."
+      },
+      "full_raw_differences": "Raw arbitrary-path/default identity, unbounded options/input and original error-text domain are not registered. Resource extra fields, nontext maps and executable callback objects refuse; inert strings remain data. Native Acquisition SourceGrant/32MiB/paged context and legacy/managed Library mutation remain separate authorities, not aliases.",
+      "runtime_evidence": {
+        "combined": "safe/import_resource4/COMBINED_PUBLIC_RESULT.json",
+        "combined_sha256": "b80fdfb61bf34cadb4b69b78b86708511d5c99cb44fdfae6f0f6b11eb492922d",
+        "actual_current_owner_equality": "Same-call original Tcl execution traces capture full unmodified result; Python367 and Octave555 checks at identical binding SHA, exact binary64 owner bytes rather than tolerant JSON-decimal comparison.",
+        "scope": "Real original Document/Resource writers, cross-Module reads, retained/legacy scopes, malformed science/budgets/arity/forged receipt/foreign generation/currentSession and actual drift/cleanup negatives. Privately armed fixed parser/hash exec boundary, measured denied0. Original sources/bodies and source bytes unchanged/restored."
+      }
+    }
+  ],
+  "binding_citation_continuity": {
+    "historical_Info1_binding": {
+      "path": "core/script_bindings/scientific_spectrum_import.py",
+      "line": 24,
+      "sha256": "047ee1cd88a19a6bed2033c73693b1ecf24dc71131aa03ee32ac7c69bb6281e0"
+    },
+    "current_Info1_binding": {
+      "path": "core/script_bindings/scientific_spectrum_import.py",
+      "line": 42,
+      "sha256": "d09b083d0e1517ee7da0af0514fe81b254daface097b0f25d7fbaed98fceb3c4"
+    },
+    "whole_old_AST_proof": "safe/import_resource4/INFO1_WHOLE_OLD_AST_CONTINUITY.json",
+    "whole_old_AST_proof_sha256": "bb7f829c9b5e7d3a8f36d84a4a72f4b4af16909267f631be151625c0a7f70734",
+    "historical_runtime_evidence_unchanged": true
+  }
+}

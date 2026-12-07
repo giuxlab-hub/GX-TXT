@@ -1,12 +1,18 @@
+# Script Bridge operation policy: configuration_modules_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive CONFIGURATION_API_v1 operations. Values retain their existing owners:
 # user defaults in configurationValues/configuration.ini; Session in moduleCfg.
 namespace eval ::GX::Configuration {variable inherited {};variable syncing 0;variable listeners {};variable serial 0}
 
 proc ::GX::configurationModuleFields {module} {
+    variable configurationSchema
+    variable configurationFieldsByModule
     set result {}
-    dict for {id descriptor} [configurationFields] {
-        if {[datasetPublicationV2DictDefault $descriptor module_id {}] eq $module} {dict set result $id $descriptor}
+    if {![dict exists $configurationFieldsByModule $module]} {return $result}
+    # Use the registration order and fetch the current descriptor. Catalog
+    # updates to an existing field keep its original owner and index entry.
+    foreach id [dict get $configurationFieldsByModule $module] {
+        dict set result $id [dict get $configurationSchema $id]
     }
     return $result
 }
@@ -132,7 +138,12 @@ proc ::GX::configurationSessionLoad {path} {
 proc ::GX::configurationModuleShouldPersist {module key} {
     set id [moduleConfigField $module $key configuration_id "module.$module.$key"]
     dict for {field descriptor} [configurationModuleFields $module] {
-        if {[dict get $descriptor module_key] eq $key} {set id $field;break}
+        if {[dict get $descriptor module_key] eq $key} {
+            # User-only values belong in Configuration and have no Session override.
+            if {"session" ni [dict get $descriptor scopes]} {return 0}
+            set id $field
+            break
+        }
     }
     return [expr {![datasetPublicationV2DictDefault $::GX::Configuration::inherited $id 0]}]
 }
@@ -149,9 +160,16 @@ proc ::GX::_configurationModuleBind {id} {
     set callback [list ::GX::_configurationModuleTrace $id]
     if {[lsearch -exact [trace info variable ::GX::moduleCfg($module,$key)] [list write $callback]]<0} {trace add variable ::GX::moduleCfg($module,$key) write $callback}
 }
-proc ::GX::configurationCommit {changes {persist 1}} {
+proc ::GX::configurationCommit {changes {persist 1} {options {}}} {
     # Each change: id, scope, value, expected (captured authoritative value),
     # session_token, optional clear. Validate the complete transaction first.
+    set explicitSession 0
+    if {$options ne {}} {
+        if {[dict keys $options] ne {session_token}} {error {Unknown explicit configuration commit option}}
+        if {$::GX::currentSession eq {} || [dict get $options session_token] ne [_configurationSessionToken]} {error {Session changed; reload this editor}}
+        foreach change $changes {if {[dict get $change scope] ne {session}} {error {Explicit Session save cannot include User defaults}}}
+        set explicitSession 1
+    }
     set normalized {}
     foreach change $changes {
         set id [dict get $change id];set scope [dict get $change scope]
@@ -172,7 +190,7 @@ proc ::GX::configurationCommit {changes {persist 1}} {
     set prior $::GX::configurationValues;set oldSaved $::GX::configurationSaved
     set priorModule [array get ::GX::moduleCfg];set priorInherited $::GX::Configuration::inherited
     set priorRows [array get ::GX::repeatableRows];set priorCells [array get ::GX::repeatableValue]
-    set userChanges 0;set sessionChanges 0;set ::GX::Configuration::syncing 1
+    set userChanges 0;set sessionChanges $explicitSession;set ::GX::Configuration::syncing 1
     try {
         foreach change $normalized {
             set id [dict get $change id];set scope [dict get $change scope];set value [dict get $change value]

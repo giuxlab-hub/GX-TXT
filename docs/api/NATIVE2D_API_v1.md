@@ -1,5 +1,8 @@
 # NATIVE2D_API_v1
 
+The additive [multilayer Canvas contract](NATIVE2D_MULTILAYER_CANVAS_v1.md)
+documents the DEV112-P003 native controller, trusted host and typed C++ binding.
+
 SPDX-License-Identifier: GPL-3.0-or-later
 
 Native2D C remains the scientific geometry, constraint, coordinate and snapping
@@ -47,3 +50,39 @@ Canvas; the default factory creates one ordinary Native3D component. Shared
 CAD tools, retained transparent presentation and native camera receipts operate
 on that same Canvas. The P020 mirror is no longer an update path. The existing
 `world_scene` method remains an explicit bounded compatibility snapshot only.
+
+
+The Script Bridge `api_info` operation takes no arguments and returns the complete
+original discovery dictionary. Nested metadata remains dictionaries, command and
+field names remain ordered text arrays, versions/limits are integers, and flags
+are logical values. Listed commands and source-relative documentation names are
+data; reading metadata executes none of those actions and grants no GUI, process,
+publication, callback or native receiver authority. The CAD metadata getter keeps
+the original installed native adapter activation/capability checks and errors.
+
+
+## Completed Canvas raster provenance (DEV112-P006)
+
+The trusted host command `native2DCanvasRasterProvenance reference` reports the
+original producer of an already owned Canvas raster Resource. The reference must
+carry its original producing Job, output token and positive output generation.
+Only completed `core.native2d.raster` operations `canvas_filter` and
+`canvas_flatten` are accepted.
+
+The result is a dictionary containing `operation`, the original captured
+`manifest`, the fixed completed `output` descriptor without `bytes_base64`, and
+`source_bindings`. The bindings contain the original image-child Resource aliases
+and captured canonical Dataset revision tokens. The original owner checks verify
+output identity, SHA-256, size, availability and completion; the exact UTF-8
+composition; captured child input bytes and Resource identities; and current
+Session, Resource, Job and canonical Source state. After those observations it
+repeats the original Session, Source, output-Resource and producing-Job guards.
+Foreign, changed, incomplete or unrelated producers are refused.
+
+This is a host-only Native2D discovery entry. It adds no Script Bridge operation,
+Python/Octave callable, typed C++ SDK method, arbitrary Job reader, output-freeze
+authority, scientific processing, adoption or publication. An application
+backend uses its own declared public API and the original Resource ownership
+checks; a restricted frontend does not receive raw native handles or interpreter
+access. Reading `api_info` lists the command as inert metadata and grants none
+of those capabilities.

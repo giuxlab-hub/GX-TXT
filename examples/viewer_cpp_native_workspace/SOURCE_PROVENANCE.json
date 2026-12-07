@@ -1,0 +1,211 @@
+{
+  "GUI_SDK_sha256": "3242cdc335e5415a0bad098e38609e63b833fac041542a28b9b5ef8a2e57a49b",
+  "activation": false,
+  "author_evidence": {
+    "GUI06_receipt_sha256": "e5d644fe91e7ccd21dc0df18ba4850ce07763ee655ee576117d79a1f117acc88",
+    "attribution": "Historical local author evidence in retained technical handoff. No author receipts, Sessions, private profiles or logs are rewritten or represented as independent qualification.",
+    "handoff_sha256": "492230b52eb632c94eb1ece789ed4fd6710c08d6d38f89a832c106e20d0a5a85",
+    "native_predecessor_sha256": "e9cc06c7261e80fc4bd30243e8600b6601e96e3ae8605e999320db0f0f845d1b",
+    "normal_build_receipt_sha256": "31ed9212f2789b5c7113fa7c3aa06926a9e6fed1fa707a18db63308c84568a8b"
+  },
+  "classification": "SOURCE_COMPLETE_NORMAL_AUTHOR_INPUT_FINAL_W01_PENDING",
+  "independent_W01_or_Cgate_or_release_PASS": false,
+  "module_id": "viewer.p006_oo_native_example",
+  "native_SDK_sha256": "793ebcb1c0ce44f9543b3c09956563abafa28d84f53a44a8d0303d7daadaa456",
+  "native_artifacts": {
+    "analyze": {
+      "abi": {
+        "buffer_descriptor_version": 2,
+        "cpp_standard": 17,
+        "machine": "x86_64",
+        "platform": "linux",
+        "pointer_bits": 64,
+        "protocol": 1
+      },
+      "artifact_sha256": "335b58f970c47b0b051986dcab75f54ad2207c04d1d93e310be034035edb9b81",
+      "bytes": 70240,
+      "descriptor_sha256": "73ec62fea7d2f3f8e379bea73b8f06a8dc4ef2eca719f2118cc84476b65d20da",
+      "package_mode": 493,
+      "runtime_dependencies": {
+        "ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0",
+        "libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+      },
+      "source_sha256": "f2bf09baad9bc1da22d43247d12812823f7bfb1cef58a7e5ba1b7c203f8d148b"
+    },
+    "long": {
+      "abi": {
+        "buffer_descriptor_version": 2,
+        "cpp_standard": 17,
+        "machine": "x86_64",
+        "platform": "linux",
+        "pointer_bits": 64,
+        "protocol": 1
+      },
+      "artifact_sha256": "4ee8484446ea0d1453b64229c34db8a6a487ef719283cd933ef6de4ac0eb96e3",
+      "bytes": 70416,
+      "descriptor_sha256": "816dca0df2680234c598ec1d006425ac4d6477ea057b4c33fff53c6f06cc9b7e",
+      "package_mode": 493,
+      "runtime_dependencies": {
+        "ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0",
+        "libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+      },
+      "source_sha256": "f2bf09baad9bc1da22d43247d12812823f7bfb1cef58a7e5ba1b7c203f8d148b"
+    },
+    "typed": {
+      "abi": {
+        "buffer_descriptor_version": 2,
+        "cpp_standard": 17,
+        "machine": "x86_64",
+        "platform": "linux",
+        "pointer_bits": 64,
+        "protocol": 1
+      },
+      "artifact_sha256": "40a66deb6320dbc55c7196b743674f62b1b5fe37bef7dfa53ceaa50945ee3145",
+      "bytes": 96064,
+      "descriptor_sha256": "1343d154087f3c74373af1a45b469bc43fe802d867b5500aae4793f1b753ba2c",
+      "package_mode": 493,
+      "runtime_dependencies": {
+        "ld-linux-x86-64.so.2": "438c546d8e8cc48496bf3a95f753051afd9db66a629a74e31a9ded71586b56e0",
+        "libc.so.6": "fa430b8f298f817a266046af84a77533185ad6fc4406c7d3787b5a0a0c207826",
+        "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+        "libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+        "libstdc++.so.6": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00"
+      },
+      "source_sha256": "f2bf09baad9bc1da22d43247d12812823f7bfb1cef58a7e5ba1b7c203f8d148b"
+    }
+  },
+  "native_byte_scope": "Three job ELF bytes unchanged from published predecessor. GUI.so is new; source/project/version identities are distinct and do not authorize adopting predecessor Jobs.",
+  "package": {
+    "bytes": 211261,
+    "file": "packages/viewer.p006_oo_native_example_1.0.1.zip",
+    "gui_binary_sha256": "913e144ee79cdb757dae417b6c3d2b326379365a1d5b9b77200e0a5788b7122b",
+    "members": 34,
+    "sha256": "5a6abbdc2a9999ca82d56a52d1738806506bb7d0a4aabc066301715bf5644f4a"
+  },
+  "qualification_limits": [
+    "Bounded author evidence only; no independent or final W01/J gate promotion",
+    "J05 two concurrent Views/instances and E09 active-View disposal are NOT runtime-proven here",
+    "No strict GUI latency/performance or remote execution claim",
+    "Final whole-source class/typed runtime scope is limited as explicitly stated; independent frozen-source review remains necessary",
+    "Original ef3 GUI05 receipt is retained but qualified by replay-gap048fc; only current strict finalGUI proves allthree final panelstates",
+    "Class/header165/133 proof is qualifiedsameversion e9cc predecessor, notwholefinalSO classruntime.",
+    "Three finalGUI06 outcomes exercise long only; INTERRUPTED orderedframe regression is synthetic, notrealinterruption proof.",
+    "Sourcepin manifest is descriptive provenance, not a sourceallowlist, Job authority or finalrelease acceptance."
+  ],
+  "release_deposit": false,
+  "runtime_replay_by_preparer": false,
+  "schema": "gxtxt.example_source_closure.v1",
+  "source_archive": {
+    "bytes": 10319,
+    "file": "SOURCE_PROJECT_1.0.1_5a6abbdc2a9999ca.zip",
+    "members": 11,
+    "sha256": "728740334eeee6f0e8e1b8eb53226a467fd87e19062a36f548ed8179323baa2c"
+  },
+  "source_members": {
+    "MANUAL.md": {
+      "bytes": 3958,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "cb5335ab6e236f866e85d90bc4576452bd780c919cac09f5b39fc227721b381d"
+    },
+    "design.gxtxt-viewer": {
+      "bytes": 4735,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 436,
+      "sha256": "4abb53dadf1256d6d0ba279518b516513a0444e047a634291c7ca6eecf982a6f"
+    },
+    "handlers.cpp": {
+      "bytes": 1439,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "6c2c118ea1fcb264995019b57c7bb50f43d46910273159b2cabef465f33cff02"
+    },
+    "include/controller.hpp": {
+      "bytes": 1137,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "6a77328aaa3e648e8837f4300759995ea1349b09dfcd39b9a4fc9c20b4a80f3a"
+    },
+    "jobs/analyze.cpp": {
+      "bytes": 607,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "49603fc3063342fc54aa2193ae303883e785d10fe3e29d4f86940c138a26f06a"
+    },
+    "jobs/long.cpp": {
+      "bytes": 660,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "7867e6fb5540be8daf94b79c13b46d20e13e412aae65de2e6e98cae1c11bd0f7"
+    },
+    "jobs/typed.cpp": {
+      "bytes": 1020,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "7c02dfd337756b399d0000f109b152e57254f1ffb5059f8ea7f2b2e3d42908b2"
+    },
+    "jobs/workload.cpp": {
+      "bytes": 562,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "aadc03460c34b4dd759f80da53ea38cd3b32c7a2348922605a88fbd6c934c147"
+    },
+    "jobs/workload.hpp": {
+      "bytes": 295,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "93b5a81cdde8c12bedd40a7c9110a5f93b5cc9fe68091832d270ccb811394767"
+    },
+    "project.json": {
+      "bytes": 2433,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "3d8259458139bb241f15cb75847b5f35fa688308d4248a96fc626c4dda6ac62b"
+    },
+    "src/controller.cpp": {
+      "bytes": 9183,
+      "git_checkout_mode": "100644",
+      "packaged_source_mode": 420,
+      "plain_archive_mode": 420,
+      "sha256": "5646e0a246ba95aca00fdf65176a0e55241d85c3f2c22df0f0a72fc4d3ffda83"
+    }
+  },
+  "source_mode_scope": "Plain source design is0664; packaged source is0644. Workingcopy preserves source0664. Git records regular100644 and cannot preserve groupwrite oncheckout; byteidentity is exact and this metadata distinguishes modes.",
+  "typed_fixture_preconditions": {
+    "expected_values": "i16 extrema, u16 maximum, exact u64 beyond2^53/maximum, i64 minimum, f32 NaN/Inf atpositions2/3. Bundled unchanged worker doesnot separatelyguard allshortarray accesses.",
+    "minimum_elements_for_all_recorded_value_predicates": {
+      "f32": 4,
+      "i16": 2,
+      "i64": 1,
+      "u16": 1,
+      "u64": 3
+    },
+    "minimum_elements_for_unchecked_access_only": {
+      "f32": 4,
+      "i16": 1,
+      "i64": 1,
+      "u16": 1,
+      "u64": 2
+    },
+    "qualification": "Both minimum maps are source-derived applicability observations, not new runtime bounds checks, authorization or a negative/refusal test.",
+    "runtime_scope": "Finalwhole5a6 typedGUI/rawbyte behavior not proven by pinnedhandoff; old1.0.0 typed evidence staysseparate.",
+    "scope": "Inherited fixededgevalue fixture, not arbitraryarrayinput safety"
+  },
+  "version": "1.0.1"
+}

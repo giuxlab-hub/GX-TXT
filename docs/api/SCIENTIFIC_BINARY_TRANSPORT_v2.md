@@ -52,6 +52,13 @@ when independent mutable working arrays are required. Octave uses its normal
 copy-on-write value behavior. These local arrays never modify the source Dataset.
 References are bounded and valid only within their own response.
 
+A zero-dimensional NumPy ndarray retains logical shape `[]` at the Python
+Bridge boundary. A typed binary payload stores its single element in a v2
+buffer of shape `[1, 1]`. The reader validates that exact storage shape and
+the element type and count before restoring logical rank zero. An explicit
+1 × 1 ndarray retains its two dimensions. Each scientific operation continues
+to enforce its input rank and dtype.
+
 Publication shape arguments accept a dimension vector or a scalar for a rank-1
 variable, with nonnegative integer validation. Complex buffer support does not
 itself advertise complex Dataset schema/publication support; consult the

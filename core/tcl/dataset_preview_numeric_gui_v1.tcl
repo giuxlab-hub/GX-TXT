@@ -1,3 +1,4 @@
+# Script Bridge operation policy: dataset_preview_numeric_gui_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Additive Preview GUI facilities. Actual canonical identity is supplied by the
 # current Preview host; authored modules never choose a Dataset path or ID here.

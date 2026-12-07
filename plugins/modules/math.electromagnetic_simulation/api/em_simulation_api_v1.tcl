@@ -1,3 +1,4 @@
+# Script Bridge operation policy: em_simulation_api_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # Native domain adapter; all Job, resource, Dataset and Workspace state remains
 # with the existing public CORE authorities. GPL-3.0-or-later.
 namespace eval ::GX::ElectromagneticSimulation {

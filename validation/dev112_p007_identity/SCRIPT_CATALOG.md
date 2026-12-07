@@ -1,0 +1,3 @@
+# P007 scientific identity digest check
+
+`python3 -I -B validation/dev112_p007_identity/check.py FRAMEWORK NEW_OUTPUT` creates a fresh private Tcl environment and disposable identity Session/cache. Compares the existing encoded-text SHA helper with independent hashlib across empty/ASCII/Unicode/NUL/non-BMP/large values, the original fallback, existing native file_digest and optional-native-error fallback (including Registry byte/file hashes). Measures 20 repeated 360014-byte identities and verifies temporary files removed. No publication, data or scientific algorithms changed; no owner Session/configuration or installation touched. Scope: P006-compatible digest semantics and P007 process-overhead optimization.

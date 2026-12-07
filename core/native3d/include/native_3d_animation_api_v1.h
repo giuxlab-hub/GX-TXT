@@ -1,3 +1,6 @@
+/* Script Bridge raw-native ABI policy: native_3d_animation_api_v1.script_bridge_policy.json
+ * Operation-specific process-local ownership reasons and exact source citations.
+ * This source documentation does not register or deny logical typed operations. */
 /* Native 3D Animation API v1: deterministic scientific frames. */
 #ifndef NATIVE_3D_ANIMATION_API_V1_H
 #define NATIVE_3D_ANIMATION_API_V1_H

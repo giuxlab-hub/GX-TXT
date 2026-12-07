@@ -1,0 +1,56 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/python/gxtxt_core_algebra_publication_service.py",
+  "source_sha256": "bf6540eab7b1772c7557b4f44da7263153fd23faff138668204a3a5e3dc1088f",
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_algebra_publication_checked_selection",
+      "owner_symbol": "checked_selection",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "source": {
+        "path": "core/python/gxtxt_core_algebra_publication_service.py",
+        "sha256": "bf6540eab7b1772c7557b4f44da7263153fd23faff138668204a3a5e3dc1088f",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "checked_selection",
+        "line": 15,
+        "end_line": 36,
+        "body_sha256": "adc4c9cb1e58e8730d4eae5b528df2a6b64df2f828a3419f6a3864e92265de33",
+        "definition_sha256": "918afbf237a6d3c88974075d2b83255c2ddc1536b9fa420b216028062d0947f8",
+        "function_sha256": "918afbf237a6d3c88974075d2b83255c2ddc1536b9fa420b216028062d0947f8",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "reason": "Resolve the selected original Algebra Job before explicit canonical Dataset publication.",
+      "functional_qualification": "Private lifecycle beneath the existing public Function publication contract."
+    },
+    {
+      "api_id": "MATHEMATICAL_MODEL_PROVIDER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "_algebra_publication_main",
+      "owner_symbol": "main",
+      "decision": "HOST_ONLY_RAW_OWNER_LIFECYCLE",
+      "source": {
+        "path": "core/python/gxtxt_core_algebra_publication_service.py",
+        "sha256": "bf6540eab7b1772c7557b4f44da7263153fd23faff138668204a3a5e3dc1088f",
+        "source_version": "CURRENT_SOURCE",
+        "owner_symbol": "main",
+        "line": 39,
+        "end_line": 56,
+        "body_sha256": "f8dc6ca879f46304f6c28032bbf635ddd467e46e0f87a538e75fcd5d1f5eed37",
+        "definition_sha256": "4701a77e753ef3939dff9858fcbc4933380533312dfe747cbf5083dd805c6668",
+        "function_sha256": "4701a77e753ef3939dff9858fcbc4933380533312dfe747cbf5083dd805c6668",
+        "hash_convention": "python_ast_function_source_utf8",
+        "body_sha256_convention": "python_ast_body_lines_utf8",
+        "definition_sha256_convention": "python_ast_function_source_utf8"
+      },
+      "reason": "Resolve the selected original Algebra Job before explicit canonical Dataset publication.",
+      "functional_qualification": "Private lifecycle beneath the existing public Function publication contract."
+    }
+  ]
+}

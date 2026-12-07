@@ -1,0 +1,12 @@
+{
+  "schema": "gxtxt.installed.accepted-polynomial-function.v1",
+  "version": "1.0.0",
+  "provider_id": "function.accepted_polynomial_v1",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.accepted-polynomial.v1",
+  "rule_source_sha256": "d217d92a7602c985123f9f7fef563ff82ac600dafb1ab373bd34228426e89cf9",
+  "backend_manifest": {
+    "path": "plugins/models/function.accepted_polynomial_v1/backend.json",
+    "sha256": "bb2bde6d5020f3fc29c0d8fa19d910b0dd8418eb25cf794895f14a9cc2a84be7"
+  }
+}

@@ -95,9 +95,30 @@ proc ::GXScientificVideoWorker::rendererCall {args} {
     set request $args
     if {[string first \n $request]>=0 || [string first \r $request]>=0 || [string length [encoding convertto utf-8 $request]]>2097152} {error {Scientific scene cannot be represented by the existing bounded renderer protocol}}
     puts $renderer $request;flush $renderer
-    if {[gets $renderer response]<0 || [string length [encoding convertto utf-8 $response]]>65536 || [llength $response]!=2 || [lindex $response 0] ne {ok}} {error {Native scientific renderer failed its frame request}}
+    if {[gets $renderer response]<0} {error {Native scientific renderer closed its response channel}}
+    if {[string length [encoding convertto utf-8 $response]]>65536 || [catch {llength $response} count] || $count!=2} {
+        error {Invalid native scientific renderer response}
+    }
     if {[file size $rendererLog]>65536} {error {Native scientific renderer diagnostic exceeded64KiB}}
-    return [lindex $response 1]
+    lassign $response status detail
+    switch -- $status {
+        ok {return $detail}
+        error {
+            # Only known capture diagnostics are suitable for the public Job status.
+            if {[lindex $args 0] eq {timeline_capture}} {
+                switch -- $detail {
+                    {Caption-only capture requires nondegenerate actual 3D bounds} {
+                        error {Without a scientific figure, an MP4 caption requires visible geometry with nonzero extent on each of X, Y and Z.}
+                    }
+                    {Capture has no visible source bounds} -
+                    {Capture source bounds are not finite} -
+                    {Capture caption exceeds native legend capacity} {error $detail}
+                }
+            }
+            error {Native scientific renderer could not complete the request}
+        }
+        default {error {Invalid native scientific renderer response}}
+    }
 }
 proc ::GXScientificVideoWorker::rendererClose {} {
     variable renderer
@@ -205,7 +226,11 @@ proc ::GXScientificVideoWorker::export {} {
     for {set index $first} {$index<=$last} {incr index} {
         set ordinal [expr {$index-$first}]
         set png [file join $root [format frame-%06d.png $ordinal]]
-        set frame [rendererCall timeline_capture $index $label $png]
+        try {
+            set frame [rendererCall timeline_capture $index $label $png]
+        } on error {message options} {
+            return -options $options "Source frame $index: $message"
+        }
         if {[dict get $frame current_frame]!=$index || [dict get $frame time_unit] ne $unit || [expr {double([dict get $frame current_time])!=double([lindex $times $index])}]} {error {Native frame/time identity differs from the original selected sample}}
         if {[dict get $frame width]!=$width || [dict get $frame height]!=$height || ![::GX::Engine3D::pngComplete $png]} {error {Native scientific video frame is incomplete or has incorrect dimensions}}
         set camera {}

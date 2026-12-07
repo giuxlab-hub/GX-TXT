@@ -1,0 +1,77 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_development_gui_test_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gui_test_attach",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Designates the current host Session as a marked private GUI fixture, records the exact installed source snapshot, writes connection.tcldict and schedules host polling. A worker cannot nominate that trusted Session designation or own the resulting native input lifetime.",
+      "owner_symbol": "::GX::viewerDevelopmentGuiTestAttach",
+      "owner_signature": "project",
+      "source": {
+        "path": "core/tcl/viewer_development_gui_test_v1.tcl",
+        "line": 14,
+        "end_line": 40,
+        "sha256": "93e74f6161a4d5fbf78938a0c5162f7741ae0812d7b1aac8934c14cb5efd61c2",
+        "body_sha256": "974359bdc198e1534ef1855f1d416b35e40011ce07eb491a2551b5f3d3e259e1"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_gui_test_v1.tcl",
+          "line": 14,
+          "end_line": 40,
+          "sha256": "93e74f6161a4d5fbf78938a0c5162f7741ae0812d7b1aac8934c14cb5efd61c2",
+          "body_sha256": "974359bdc198e1534ef1855f1d416b35e40011ce07eb491a2551b5f3d3e259e1",
+          "symbol": "::GX::viewerDevelopmentGuiTestAttach"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_DEVELOPMENT_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "gui_test_detach",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Consumes the host guiTests project record, releases an actually pressed native mouse button, destroys its test window and removes the connection file. The GUI/native-input cleanup must run in the process that owns those handles.",
+      "owner_symbol": "::GX::viewerDevelopmentGuiTestDetach",
+      "owner_signature": "project",
+      "source": {
+        "path": "core/tcl/viewer_development_gui_test_v1.tcl",
+        "line": 41,
+        "end_line": 52,
+        "sha256": "93e74f6161a4d5fbf78938a0c5162f7741ae0812d7b1aac8934c14cb5efd61c2",
+        "body_sha256": "6b822b9685cf90c93667b9691aa7aeccfe20c5cf283f9a6d98cb073fc6e0bf4b"
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_development_gui_test_v1.tcl",
+          "line": 41,
+          "end_line": 52,
+          "sha256": "93e74f6161a4d5fbf78938a0c5162f7741ae0812d7b1aac8934c14cb5efd61c2",
+          "body_sha256": "6b822b9685cf90c93667b9691aa7aeccfe20c5cf283f9a6d98cb073fc6e0bf4b",
+          "symbol": "::GX::viewerDevelopmentGuiTestDetach"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    }
+  ]
+}

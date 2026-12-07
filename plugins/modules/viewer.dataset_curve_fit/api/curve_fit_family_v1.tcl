@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_family_v1.script_bridge_policy.json
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Independent family members reuse existing filtered source and batch fit owners.
 proc ::GX::DatasetCurveFit::_familyMembersChecked {dataset variable members} {

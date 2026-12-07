@@ -1,3 +1,4 @@
+# Script Bridge operation policy: scientific_recipe_history.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Host-neutral History operations over Scientific Recipe's existing patches.
 # Scientific hosts supply validation/restoration; Document owns durable commits.
@@ -69,7 +70,7 @@ proc ::GX::scientificHistoryViewerAttach {window owner callbacks {record {}}} {
     if {$record eq {}} {set record [scientificHistoryCreate $owner $snapshot]}
     scientificHistoryValidate $owner $record
     set document [datasetPublicationV2DictDefault $callbacks document_id {}]
-    lassign [_historyOpen $window $owner $record $document $callbacks] handle path
+    lassign [_historyOpen $window $owner $record $document $callbacks] handle path adoption
     dict set ::GX::ScientificHistory::viewers $window [dict create owner $owner callbacks $callbacks handle $handle path $path document_id $document session [_interactiveDocumentRequireSession] record [historyNative summary $handle] dirty [expr {[historyNative record $handle] ne $record || ([dict exists $callbacks auxiliary] && [historyNative auxiliary $handle] ne [dict get $callbacks auxiliary])}] browsing 0 browse_cursor [dict get [historyNative status $handle] cursor] restoring 0 token [interactiveDocumentSessionToken]]
     if {[dict exists $callbacks describe]} {
         set imported [historyNative record $handle];set index 0;set rows {}
@@ -82,7 +83,16 @@ proc ::GX::scientificHistoryViewerAttach {window owner callbacks {record {}}} {
     dict set ::GX::ScientificHistory::viewers $window accepted_revision [dict get [historyNative status $handle] revision]
     if {$document ne {}} {dict set ::GX::ScientificHistory::viewers $window document_generation [dict get [interactiveDocumentMetadata $document] generation]}
     if {[catch {
-        if {[historyNative state $handle] ne $snapshot} {_historyRestore $window [historyNative state $handle] recovery} elseif {[dict exists $callbacks restore_aux] && [dict exists $callbacks auxiliary] && [historyNative auxiliary $handle] ne [dict get $callbacks auxiliary]} {_historyRestoreAuxiliary $window [historyNative auxiliary $handle]}
+        set initialProjection 0
+        if {[dict exists $callbacks initial_projection]} {
+            set compatible [uplevel #0 [list {*}[dict get $callbacks initial_projection] [historyNative state $handle]]]
+            set initialProjection [expr {$compatible && $document ne {} && ![dict get $adoption selected_journal] && [historyNative record $handle] eq $record}]
+        }
+        if {$document eq {} && [dict get $adoption selected_journal] && [dict exists $callbacks recover_draft]} {
+            set recovered [historyNative record $handle]
+            scientificHistoryValidate $owner $recovered
+            uplevel #0 [list {*}[dict get $callbacks recover_draft] $recovered]
+        } elseif {[historyNative state $handle] ne $snapshot && !$initialProjection} {_historyRestore $window [historyNative state $handle] recovery} elseif {[dict exists $callbacks restore_aux] && [dict exists $callbacks auxiliary] && [historyNative auxiliary $handle] ne [dict get $callbacks auxiliary]} {_historyRestoreAuxiliary $window [historyNative auxiliary $handle]}
     } message options]} {
         catch {_scientificHistoryDestroyed $window $window}
         return -options $options $message
@@ -258,25 +268,36 @@ proc ::GX::scientificHistoryViewerClear {window workspace} {
         set destination [workspaceSaveFile export_dir -parent [_historyDialogParent $window] -title "Save protected $backupKind backup" -defaultextension .zip -filetypes {{{Protected ZIP} {.zip}}}]
         if {$destination eq {}} return
         set adapter [_scientificHistoryClearRevalidate $window $review]
-        if {$draft} {
-            if {$context eq {} || ![dict exists $context callbacks save]} {error {This draft has no registered Workspace backup owner; Save it before requesting a protected backup}}
-            _workspaceHostCheck $context
-            if {[_workspaceHostCurrent $context] ne {}} {error {Workspace binding changed during Clear review}}
-            # Only explicit backup consent materializes a draft. BindDocument
-            # changes its journal handle, so never use the pre-Save adapter.
-            _historyWorkspaceSave $context
-            set workspace [_workspaceHostCurrent $context]
-            set adapter [_scientificHistoryGuard $window]
-            if {$workspace eq {} || [dict get $adapter document_id] ne $workspace} {error {Workspace backup owner did not bind the saved draft}}
-        } else {scientificHistoryViewerFlush $window}
-        set review [_scientificHistoryClearReview $window $workspace]
-        if {$registered} {
-            set package [sessionWorkspaceExport $workspace]
-            filePublicationPublishBundle [list [dict create id history_backup destination $destination writer [list ::GX::_scientificHistoryBackupWriter $package]]]
+        if {[dict exists $adapter callbacks protected_backup]} {
+            set resultVar ::GX::HistoryService::backup_[incr ::GX::HistoryService::serial]
+            try {
+                set writer [list ::GX::_scientificHistoryLiveBackupWriter $window $review $resultVar]
+                set published [filePublicationPublishBundle [list [dict create id history_backup destination $destination writer $writer]]]
+                lassign [set $resultVar] review expected
+                if {[dict get $published files history_backup sha256] ne $expected} {error {Published bytes differ from the verified protected backup}}
+                _nativeWorkspacePortableRun confirm [file normalize $destination] $expected
+            } finally {unset -nocomplain $resultVar}
         } else {
-            scientificHistoryFlushAll
+            if {$draft} {
+                if {$context eq {} || ![dict exists $context callbacks save]} {error {This draft has no registered Workspace backup owner; Save it before requesting a protected backup}}
+                _workspaceHostCheck $context
+                if {[_workspaceHostCurrent $context] ne {}} {error {Workspace binding changed during Clear review}}
+                # Only explicit backup consent materializes a draft. BindDocument
+                # changes its journal handle, so never use the pre-Save adapter.
+                _historyWorkspaceSave $context
+                set workspace [_workspaceHostCurrent $context]
+                set adapter [_scientificHistoryGuard $window]
+                if {$workspace eq {} || [dict get $adapter document_id] ne $workspace} {error {Workspace backup owner did not bind the saved draft}}
+            } else {scientificHistoryViewerFlush $window}
             set review [_scientificHistoryClearReview $window $workspace]
-            sessionPortableExport [_interactiveDocumentRequireSession] $destination
+            if {$registered} {
+                set package [sessionWorkspaceExport $workspace]
+                filePublicationPublishBundle [list [dict create id history_backup destination $destination expected_sha256 [dict get $package sha256] writer [list ::GX::_scientificHistoryBackupWriter $package]]]
+            } else {
+                scientificHistoryFlushAll
+                set review [_scientificHistoryClearReview $window $workspace]
+                sessionPortableExport [_interactiveDocumentRequireSession] $destination
+            }
         }
     }
     set adapter [_scientificHistoryClearRevalidate $window $review]
@@ -290,6 +311,22 @@ proc ::GX::scientificHistoryViewerClear {window workspace} {
     # No on an unsaved draft retains its existing native journal and unsaved
     # identity. Ordinary explicit Save remains the sole materialize/bind path.
     scientificHistoryViewerFlush $window 30000 [expr {!$draft || $decision eq {yes}}]
+    if {$decision eq {yes} && [dict exists $adapter callbacks protected_backup]} {
+        set context [dict get $::GX::SessionWorkspace::adapters [dict get $review parent]]
+        if {[_workspaceHostCurrent $context] ne [dict get $review document]} {error {Workspace changed after publishing its protected backup}}
+        _historyWorkspaceSave $context
+    }
+}
+proc ::GX::_scientificHistoryLiveBackupWriter {window review resultVar channel context} {
+    # Publication has opened a private destination file before the owner saves.
+    set adapter [_scientificHistoryClearRevalidate $window $review]
+    set package [uplevel #0 [dict get $adapter callbacks protected_backup]]
+    set adapter [_scientificHistoryGuard $window]
+    set workspace [dict get $adapter document_id]
+    if {$workspace eq {} || [dict get $package document_id] ne $workspace} {error {Protected backup belongs to a different Workspace}}
+    set nextReview [_scientificHistoryClearReview $window $workspace]
+    _scientificHistoryBackupWriter $package $channel $context
+    set $resultVar [list $nextReview [dict get $package sha256]]
 }
 proc ::GX::_scientificHistoryBackupWriter {resource channel context} {
     set reader [interactiveDocumentResourceOpenReader $resource]
@@ -401,6 +438,16 @@ proc ::GX::_scientificHistoryStripSize {window} {
     set frame [dict get $::GX::ScientificHistory::viewers $window strip]
     if {![winfo exists $frame]} return
     set height [expr {max(32,[font metrics TkDefaultFont -linespace]+12,[winfo reqheight $frame.choice],[winfo reqheight $frame.details])}]
+    # Hosts may opt into a bounded two-line description at larger font scales.
+    # The timeline stays compact and long text remains available through Details.
+    set adapter [dict get $::GX::ScientificHistory::viewers $window]
+    set lines [datasetPublicationV2DictDefault [dict get $adapter callbacks] strip_description_lines 1]
+    if {$lines==2 && $::GX::ScientificHistory::strip($window,mode) eq {Description}} {
+        set label [dict get $adapter status]
+        set width [expr {max(80,[winfo width $frame]-[winfo reqwidth $frame.choice]-[winfo reqwidth $frame.details]-16)}]
+        if {[$label cget -wraplength]!=$width} {$label configure -wraplength $width}
+        set height [expr {max($height,min([winfo reqheight $label]+8,2*[font metrics TkDefaultFont -linespace]+12))}]
+    }
     if {[$frame cget -height]!=$height} {$frame configure -height $height}
     $frame.timeline configure -height $height
     scientificHistoryViewerRefresh $window

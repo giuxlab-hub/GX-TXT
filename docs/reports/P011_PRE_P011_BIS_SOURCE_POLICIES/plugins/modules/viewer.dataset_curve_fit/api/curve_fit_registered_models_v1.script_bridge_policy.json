@@ -1,0 +1,149 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_registered_models_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "registeredPreviewInfo",
+      "source_surface_id": "583a394a5db817df058f7c44b9d02d164630b0cd516b84107233860bed4b243c",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::registeredPreviewInfo",
+      "reason": "Original owner reads current interactive Document and validates schema, module, generation, source curve ID, original numeric-state digest, executable source digest and statistical metadata. It returns accepted and complete preview without exposing a callback or granting Job authority; unchanged inert Tcl result accompanies convenience fields.",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_registered_models_v1.tcl",
+        "line": 231,
+        "sha256": "44c3d849eb13c462e66fad51a87a69471a0e33eeb56ef35b1287721e09bc00ff"
+      },
+      "original_definition_sha256": "cc19d08adad255b2f49c9b64fcec516f0a72582bc2a7df306d2ddde32a22cfa7",
+      "raw_signature": "reference",
+      "body_sha256": "9df6bfe110d3456223dfdd0bab302257e78de721ad8fc8c2ccfa123cefff44e1",
+      "request_contract": {
+        "raw_signature": "reference",
+        "typed_arguments": [
+          {
+            "name": "reference",
+            "kind": "complete original preview reference dictionary",
+            "required": true
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original admitted retained preview including all result fields",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner reads current interactive Document and validates schema, module, generation, source curve ID, original numeric-state digest, executable source digest and statistical metadata. It returns accepted and complete preview without exposing a callback or granting Job authority; unchanged inert Tcl result accompanies convenience fields.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "registeredPreviewInfo",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "line": 115,
+          "sha256": "489756c494b541dfe34dd84da0bd285e1677bc7eefe3dffd5825507f18a0ce89"
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false
+    },
+    {
+      "api_id": "DATASET_CURVE_FIT_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.dataset_curve_fit",
+      "operation": "registeredRecipe",
+      "source_surface_id": "b8562dc8e832f596ffae160f692dca41612f6d4a3fb1129c3cf23285d4c6482d",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::DatasetCurveFit::registeredRecipe",
+      "reason": "Original owner validates loaded source and actual Script Registry callable declaration, captures complete source provenance, original row mask and registered-model default options, then scientificRecipeEncode+recipeValidate. This creates inert recipe data and neither executes caller source nor grants a callable or Job.",
+      "source": {
+        "path": "plugins/modules/viewer.dataset_curve_fit/api/curve_fit_registered_models_v1.tcl",
+        "line": 111,
+        "sha256": "44c3d849eb13c462e66fad51a87a69471a0e33eeb56ef35b1287721e09bc00ff"
+      },
+      "original_definition_sha256": "fe8d23cb2dba7e366f00f8e4b55a9f78058a57dce62ccb61b98bc8a1b7fc9eaf",
+      "raw_signature": "key reference callableId scope domain {options {}}",
+      "body_sha256": "308298e279cfaaa34b1de8269c012ed6f3b37a13765d002455776c0f3381f552",
+      "request_contract": {
+        "raw_signature": "key reference callableId scope domain {options {}}",
+        "typed_arguments": [
+          {
+            "name": "lease",
+            "kind": "opaque text lease owned by this Host and Session",
+            "required": true
+          },
+          {
+            "name": "reference",
+            "kind": "actual Script Registry reference string",
+            "required": true
+          },
+          {
+            "name": "callable_id",
+            "kind": "actual registered callable ID string",
+            "required": true
+          },
+          {
+            "name": "scope",
+            "kind": "original source point scope all or selected",
+            "required": true
+          },
+          {
+            "name": "domain",
+            "kind": "source string or original min/max/count range, with optional parameter prefix",
+            "required": true
+          },
+          {
+            "name": "options",
+            "kind": "complete original owner-validated option dictionary",
+            "required": false,
+            "default": {}
+          }
+        ],
+        "key_admission": "Raw key replaced by opaque Host/Session execution lease where the original signature has key; no other argument omission or default change"
+      },
+      "result_contract": {
+        "summary": "Original inert registered recipe encoding",
+        "source_value": "Complete original inert Tcl value also returned as source_tcl_utf8 for complex dictionary results",
+        "schema_owner": "Existing fitter_sample_descriptor/nativeResultEncode owning Workspace scientific schemas; original Numeric composition descriptor types; existing Statistics conversion for comparison/suggestions; non-schema residual convenience fields explicitly qualified"
+      },
+      "context_contract": "Original modulePublicApiActivate and current Session authority; execution-local native lease lifetime; actual Dataset/Document/ScriptRegistry/Resource validation remains in original owner. No fabricated private Module context or remote/local restriction.",
+      "effects_and_lifetime": "Original owner validates loaded source and actual Script Registry callable declaration, captures complete source provenance, original row mask and registered-model default options, then scientificRecipeEncode+recipeValidate. This creates inert recipe data and neither executes caller source nor grants a callable or Job.",
+      "raw_contract_equivalence": "Distinct typed lease/value facet. Original Tcl signatures and owners are preserved; no tuple-only alias, raw-key grant or complete unknown-schema conversion is claimed.",
+      "guarded_public_alternative": {
+        "api_id": "DATASET_CURVE_FIT_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer.dataset_curve_fit",
+        "operation": "registeredRecipe",
+        "binding_source": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/script_bridge_binding.py",
+          "line": 115,
+          "sha256": "489756c494b541dfe34dd84da0bd285e1677bc7eefe3dffd5825507f18a0ce89"
+        },
+        "transport_helper": {
+          "path": "plugins/modules/viewer.dataset_curve_fit/api/scientific43_bridge.py",
+          "line": 220,
+          "sha256": "0de051a0e4a654d5753a5c98b47c7ac7efe3de9cb8825de75f428951d65fc07b"
+        }
+      },
+      "transport_profile": "Actual ordinary Python and Octave author source-owner profiles; generic C++ full-contract transport is separately owned and not certified here.",
+      "independent_approval": false
+    }
+  ],
+  "additional_lifetime_facets": [
+    "new",
+    "close",
+    "workspaceSources",
+    "activateSource"
+  ],
+  "scope": "Author source-specific Fitter16 implementation; original functions unchanged; independent C/W06/final acceptance not claimed."
+}

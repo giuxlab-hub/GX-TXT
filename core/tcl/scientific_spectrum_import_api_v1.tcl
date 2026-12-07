@@ -1,3 +1,4 @@
+# Script Bridge source operation policy: scientific_spectrum_import_api_v1.script_bridge_policy.json; fixed original owner profiles, no caller path or generic dispatch grant.
 # GX-TXT Scientific Spectrum Import API v1 (CORE).
 # SPDX-License-Identifier: GPL-3.0-or-later
 namespace eval ::GX::SpectrumImportAPIv1 { variable apiVersion 1 }

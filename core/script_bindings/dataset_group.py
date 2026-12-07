@@ -16,6 +16,9 @@ REGISTRATION = {
                    "arguments": [{"name": "definition", "kind": "Group declaration", "required": True},
                                  {"name": "review", "kind": "producer review", "required": True}],
                    "argument_convention": "definition, review", "result_contract": "canonical Dataset Group descriptor"},
+        "for_dataset": {"name": "for_dataset", "summary": "Find the existing Group ID for one Dataset in the current Session",
+                        "arguments": [{"name": "dataset_id", "kind": "Dataset ID string", "required": True}],
+                        "argument_convention": "Dataset ID", "result_contract": "Original Group ID string, or empty string when no membership exists"},
         "get": {"name": "get", "summary": "Inspect an existing Group and actual member integrity",
                 "arguments": [{"name": "group_id", "kind": "Group ID", "required": True}],
                 "argument_convention": "Group ID", "result_contract": "Group descriptor and integrity issues"},
@@ -90,6 +93,8 @@ def invoke(host, operation, args):
         if not isinstance(revisions, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in revisions.items()):
             raise BridgeError('GXTXT:ScriptBridge:InvalidArguments', 'Group review revisions must remain opaque strings')
         return group_result(host, host.call('::GX::datasetGroupProducerCreateV1', capability(host), host.session, *args))
+    if operation == 'for_dataset' and len(args) == 1 and isinstance(args[0], str):
+        return str(host.tcl.call('format', '%s', host.call('::GX::datasetGroupForDataset', host.session, args[0])))
     if operation == 'get' and len(args) == 1 and isinstance(args[0], str):
         return group_result(host, host.call('::GX::datasetGroupGet', host.session, args[0]))
     if operation == 'list' and not args:

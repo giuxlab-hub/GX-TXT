@@ -1,0 +1,186 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/scientific_multiview_host_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "SCIENTIFIC_MULTIVIEW_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "create",
+      "reason": "The exact constructor requires Tk and a real parent widget, creates frames/paned window/status label, binds Destroy and Document lifecycle callbacks, and records actual widget roots, Session token and authoritative Document generation/revision in the existing host registry. Its returned host identifies this GUI coordinator, not a serialized scientific model. Canonical Documents, owned native geometry and headless capabilities retain their separate original APIs.",
+      "owner_symbol": "::GX::scientificMultiviewHostCreate",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "source": {
+        "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+        "line": 19,
+        "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+        "previous_citation": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 19,
+          "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7"
+        }
+      },
+      "body_sha256": "464e974c88f3fb58720c15ea7241efa36f3d72902b5feb36d5ca732bc87a39d3",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_alias": {
+        "kind": "DECLARED_DESKTOP_FACET_SHORTHAND_NOT_NEW_COMMAND_ID",
+        "declaration": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 7,
+          "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+          "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}",
+          "previous_citation": {
+            "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+            "line": 7,
+            "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7",
+            "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}"
+          }
+        },
+        "documented_actual_command": {
+          "path": "docs/api/SCIENTIFIC_MULTIVIEW_HOST_API_v1.md",
+          "line": 17,
+          "sha256": "c1f95f5cd4e243e65b0af726e5ec06d273b168b9a8cd38fb6e8d70113fb594ae",
+          "source_text": "| `scientificMultiviewHostCreate parent document ?options?` | Returns an opaque host; binds Session, document generation/revision. Options: `layout horizontal|vertical`, trusted `selection_command`, trusted `refresh_command`. |"
+        },
+        "full_portable_alias_proved": false
+      },
+      "source_runtime_scope": "Exact original current procedure/call-branch source review only. No GUI runtime campaign, independent approval or whole-census completeness claim."
+    },
+    {
+      "api_id": "SCIENTIFIC_MULTIVIEW_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "attach",
+      "reason": "The exact attachment resolves a current host and its original Document/Session authority, then creates a real frame/Canvas/buttons, binds input/configure callbacks and attaches an independent native viewport or renderer worker with channels/images/staged Resources. Same-Document scene/Resource checks do not replace that live widget/controller lifetime. Scripts retain their existing scene/Resource/render-data interfaces; transporting a slot/scene token is not ownership of this desktop viewport.",
+      "owner_symbol": "::GX::scientificMultiviewHostAttach",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "source": {
+        "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+        "line": 50,
+        "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+        "previous_citation": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 50,
+          "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7"
+        }
+      },
+      "body_sha256": "a0f3902826c281f3d588540890f9d4dac45e1b0fa5b7bfb205ac3e63d2e3a479",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_alias": {
+        "kind": "DECLARED_DESKTOP_FACET_SHORTHAND_NOT_NEW_COMMAND_ID",
+        "declaration": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 7,
+          "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+          "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}",
+          "previous_citation": {
+            "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+            "line": 7,
+            "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7",
+            "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}"
+          }
+        },
+        "documented_actual_command": {
+          "path": "docs/api/SCIENTIFIC_MULTIVIEW_HOST_API_v1.md",
+          "line": 18,
+          "sha256": "c1f95f5cd4e243e65b0af726e5ec06d273b168b9a8cd38fb6e8d70113fb594ae",
+          "source_text": "| `scientificMultiviewHostAttach host slot native2d options` | `scene_token`, optional `owned 0|1`, `title`, `axis_presentation`. Independent scene instance required, bound to the host document. Reuses CORE Native presentation and raster overlay. |"
+        },
+        "full_portable_alias_proved": false
+      },
+      "source_runtime_scope": "Exact original current procedure/call-branch source review only. No GUI runtime campaign, independent approval or whole-census completeness claim."
+    },
+    {
+      "api_id": "SCIENTIFIC_MULTIVIEW_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "selection",
+      "reason": "This declared selection facet updates the existing Tk-created multiview host registry and its explicit object/layer correspondence; it schedules attached view redraw, updates the real status widget and may call the trusted selection_command prefix. _multiviewRequire itself checks Session/Document, not Tk, and an unchanged selection returns an inert echo early: neither fact is hidden or used as a blanket Session exemption. The full non-echo desktop coordination/callback contract cannot be acquired by serializing a host string; ordinary canonical data/native scene selection remains separately owned.",
+      "owner_symbol": "::GX::scientificMultiviewHostSetSelection",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "source": {
+        "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+        "line": 185,
+        "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+        "previous_citation": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 185,
+          "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7"
+        }
+      },
+      "body_sha256": "4ccbd437d9f480c0087630642cc00d6a19eb7be01653b657b256c7667e31f005",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_alias": {
+        "kind": "DECLARED_DESKTOP_FACET_SHORTHAND_NOT_NEW_COMMAND_ID",
+        "declaration": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 7,
+          "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+          "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}",
+          "previous_citation": {
+            "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+            "line": 7,
+            "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7",
+            "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}"
+          }
+        },
+        "documented_actual_command": {
+          "path": "docs/api/SCIENTIFIC_MULTIVIEW_HOST_API_v1.md",
+          "line": 21,
+          "sha256": "c1f95f5cd4e243e65b0af726e5ec06d273b168b9a8cd38fb6e8d70113fb594ae",
+          "source_text": "| `scientificMultiviewHostSetSelection host logicalIds ?origin?` | Reversible selection, no scientific writes. Returns logical IDs, unmapped IDs, origin, revision, epoch; synchronous echoes are suppressed. |"
+        },
+        "full_portable_alias_proved": false
+      },
+      "source_runtime_scope": "Exact original current procedure/call-branch source review only. No GUI runtime campaign, independent approval or whole-census completeness claim."
+    },
+    {
+      "api_id": "SCIENTIFIC_MULTIVIEW_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "destroy",
+      "reason": "The full operation consumes the existing live host registry entry, retires Document lifecycle subscription/timers, stops its actual recorded renderer channels, releases images/owned native viewports/scenes/staged resources and destroys its Tk root. Unknown hosts return an idempotent zero; that no-op branch is not an alias for owning a desktop host. No new process-control or generic file-deletion endpoint is exposed; the exclusion is precisely the GUI coordinator lifetime and its retained cleanup authority.",
+      "owner_symbol": "::GX::scientificMultiviewHostDestroy",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "source": {
+        "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+        "line": 438,
+        "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+        "previous_citation": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 438,
+          "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7"
+        }
+      },
+      "body_sha256": "c03a39177539ff567f3516a1b7569974778aa69830164706597db8076e2ead24",
+      "guarded_public_alternative": null,
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending.",
+      "source_alias": {
+        "kind": "DECLARED_DESKTOP_FACET_SHORTHAND_NOT_NEW_COMMAND_ID",
+        "declaration": {
+          "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+          "line": 7,
+          "sha256": "aa57b93239fc33e47d5ffe1917df7f2711db84de9d846d8858870f670043f540",
+          "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}",
+          "previous_citation": {
+            "path": "core/tcl/scientific_multiview_host_api_v1.tcl",
+            "line": 7,
+            "sha256": "98bc527671bebde9e9ce34c3595fd7ab83db432315a58d27162bb78d2f5c1cb7",
+            "source_text": "    return {api_id SCIENTIFIC_MULTIVIEW_HOST_API_v1 api_version 1 headless_operations capabilities desktop_operations {create attach bind_identity selection model_changed configure info destroy} backends {native2d native3d} selection_mapping explicit_logical_to_object_layer_or_element native3d_picking logical_point_or_cell native3d_focus cell_center_or_point identity_scope document_generation implicit_reconstruction 0 implicit_dataset_publication 0}"
+          }
+        },
+        "documented_actual_command": {
+          "path": "docs/api/SCIENTIFIC_MULTIVIEW_HOST_API_v1.md",
+          "line": 25,
+          "sha256": "c1f95f5cd4e243e65b0af726e5ec06d273b168b9a8cd38fb6e8d70113fb594ae",
+          "source_text": "| `scientificMultiviewHostDestroy host` | Idempotent cleanup; cancels timers, removes subscriptions, stops workers, releases owned scenes/images/staged resources/widgets. |"
+        },
+        "full_portable_alias_proved": false
+      },
+      "source_runtime_scope": "Exact original current procedure/call-branch source review only. No GUI runtime campaign, independent approval or whole-census completeness claim."
+    }
+  ]
+}

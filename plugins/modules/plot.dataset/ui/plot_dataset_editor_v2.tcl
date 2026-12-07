@@ -205,7 +205,9 @@ proc ::GX::PlotDatasetAPIv2::_presentationBuildDetails {styleFrame uncFrame arra
         box_whisker_iqr "Box whisker IQR" {} \
         box_show_outliers "Show box outliers" {0 1}] {
         ttk::label $styleFrame.l$field -text $label
-        if {[llength $choices]} {
+        if {$field eq {color}} {
+            _presentationColorCreate $styleFrame.e$field $arrayName $key
+        } elseif {[llength $choices]} {
             ttk::combobox $styleFrame.e$field -textvariable ${arrayName}($key,$field) -values $choices -width 18
         } else {
             ttk::entry $styleFrame.e$field -textvariable ${arrayName}($key,$field) -width 20
@@ -249,6 +251,47 @@ proc ::GX::PlotDatasetAPIv2::_presentationBuildDetails {styleFrame uncFrame arra
         if {[winfo exists $widget]} {bind $widget <<ComboboxSelected>> [list ::GX::PlotDatasetAPIv2::_presentationSetDetailsState $styleFrame $uncFrame $arrayName $key]}
     }
     _presentationSetDetailsState $styleFrame $uncFrame $arrayName $key
+}
+proc ::GX::PlotDatasetAPIv2::_presentationColorReflect {widget args} {
+    variable colorEditor
+    if {![winfo exists $widget] || ![info exists colorEditor($widget,variable)]} return
+    upvar #0 $colorEditor($widget,variable) original
+    set value [string trim $original]
+    set colorEditor($widget,value) [expr {[regexp {^#[0-9A-Fa-f]{6}$} $value] ? $value : {}}]
+    set colorEditor($widget,mode) "Current setting: [expr {$value eq {} ? {unset / inherited} : $value}]"
+    ::GX::uiFieldRefreshColor $widget
+}
+proc ::GX::PlotDatasetAPIv2::_presentationColorChosen {widget rgb} {
+    variable colorEditor
+    upvar #0 $colorEditor($widget,variable) original
+    if {$rgb eq {} && $original in {auto inherit {}}} return
+    if {![string equal -nocase $rgb $original]} {set original $rgb}
+}
+proc ::GX::PlotDatasetAPIv2::_presentationColorSpecial {widget value} {
+    variable colorEditor
+    upvar #0 $colorEditor($widget,variable) original
+    set original $value
+}
+proc ::GX::PlotDatasetAPIv2::_presentationColorDestroyed {widget actual} {
+    variable colorEditor
+    if {$widget ne $actual || ![info exists colorEditor($widget,variable)]} return
+    catch {trace remove variable $colorEditor($widget,variable) write [list ::GX::PlotDatasetAPIv2::_presentationColorReflect $widget]}
+    array unset colorEditor "$widget,*"
+}
+proc ::GX::PlotDatasetAPIv2::_presentationColorCreate {widget arrayName key} {
+    variable colorEditor
+    set colorEditor($widget,variable) ${arrayName}($key,color)
+    set colorEditor($widget,value) {}
+    set colorEditor($widget,mode) {}
+    ::GX::uiFieldCreate $widget {type color label {Series color} compact 1 allow_inherit 1 required 0} ::GX::PlotDatasetAPIv2::colorEditor($widget,value) [list ::GX::PlotDatasetAPIv2::_presentationColorChosen $widget]
+    $widget.inherit configure -command [list ::GX::PlotDatasetAPIv2::_presentationColorSpecial $widget {}]
+    ttk::button $widget.automatic -text Automatic -command [list ::GX::PlotDatasetAPIv2::_presentationColorSpecial $widget auto]
+    ttk::label $widget.mode -textvariable ::GX::PlotDatasetAPIv2::colorEditor($widget,mode) -wraplength 300
+    grid $widget.automatic -row 4 -column 0 -sticky w -pady 3
+    grid $widget.mode -row 5 -column 0 -columnspan 4 -sticky ew
+    trace add variable $colorEditor($widget,variable) write [list ::GX::PlotDatasetAPIv2::_presentationColorReflect $widget]
+    bind $widget <Destroy> +[list ::GX::PlotDatasetAPIv2::_presentationColorDestroyed $widget %W]
+    _presentationColorReflect $widget
 }
 
 # -----------------------------------------------------------------------------
@@ -964,7 +1007,9 @@ proc ::GX::PlotDatasetAPIv2::_editorRemove {f ref} {
         dict set p series $ss; lappend panels $p
     }
     if {$total==0} {tk_messageBox -parent [winfo toplevel $f] -icon error -message "PlotSpec requires at least one series"; return}
-    dict set spec panels $panels; applySpec $ref $spec; _editorRefresh $f $ref
+    dict set spec panels $panels
+    if {[catch {applySpec $ref $spec} message]} {tk_messageBox -parent [winfo toplevel $f] -icon error -message $message;return}
+    _editorRefresh $f $ref
 }
 
 proc ::GX::PlotDatasetAPIv2::_editorMove {f ref delta} {

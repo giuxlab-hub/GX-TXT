@@ -1,0 +1,338 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/viewer_gui_document_v1.tcl",
+  "purpose": "Operation-scoped source evidence for trusted GUI/development interfaces; does not define or modify runtime admission.",
+  "operations": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDocumentBind",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Reads the selected Dataset identity from the declared live Viewer selector and mounts it into the document component after Session/kind checks. The selector and editor/reader lease are owned by that GUI instance.",
+      "owner_symbol": "::GX::viewerGuiDesignDocumentBind",
+      "owner_signature": "window component selector",
+      "source": {
+        "path": "core/tcl/viewer_gui_document_v1.tcl",
+        "line": 311,
+        "end_line": 320,
+        "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+        "body_sha256": "a39de4960d288cf32d923a4ce8b2e8954db8b0b0f6a5ba9d97669ba6a99fc395",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 299,
+          "end_line": 308,
+          "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+          "body_sha256": "a39de4960d288cf32d923a4ce8b2e8954db8b0b0f6a5ba9d97669ba6a99fc395"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 311,
+          "end_line": 320,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "body_sha256": "c75e696e07e499f8587849aef32ec17ae0f258ee355d86192d8d6e42d9c79067",
+          "symbol": "::GX::viewerGuiDesignDocumentBind",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 299,
+            "end_line": 308,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "body_sha256": "a39de4960d288cf32d923a4ce8b2e8954db8b0b0f6a5ba9d97669ba6a99fc395",
+            "symbol": "::GX::viewerGuiDesignDocumentBind"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 318,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "source_text": "    set id $::GX::ViewerGui::values($window,$selector)",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 306,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "source_text": "set id $::GX::ViewerGui::values($window,$selector)",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDocumentInspect",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the live PDF reader owner from ViewerGui::instances and calls datasetMediaViewerInspect. The raw reader/window lifetime is a GUI resource, not a canonical PDF Dataset descriptor.",
+      "owner_symbol": "::GX::viewerGuiDesignDocumentInspect",
+      "owner_signature": "window component",
+      "source": {
+        "path": "core/tcl/viewer_gui_document_v1.tcl",
+        "line": 283,
+        "end_line": 291,
+        "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+        "body_sha256": "fdb2e3542e864aa91f29fb76ca7e5b90dc2814ea457cc4d9d8e26903815ed176",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 271,
+          "end_line": 279,
+          "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+          "body_sha256": "fdb2e3542e864aa91f29fb76ca7e5b90dc2814ea457cc4d9d8e26903815ed176"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 283,
+          "end_line": 291,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "body_sha256": "7d188340f0c4f34422fd008bfff9e2c5748b2a3150b3111b4f63abe353ee8650",
+          "symbol": "::GX::viewerGuiDesignDocumentInspect",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 271,
+            "end_line": 279,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "body_sha256": "fdb2e3542e864aa91f29fb76ca7e5b90dc2814ea457cc4d9d8e26903815ed176",
+            "symbol": "::GX::viewerGuiDesignDocumentInspect"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 287,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "source_text": "    if {![dict exists $::GX::ViewerGui::instances $window document_readers $component]} {return [dict create content_kind pdf state unbound read_only 1]}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 275,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "source_text": "if {![dict exists $::GX::ViewerGui::instances $window document_readers $component]} {return [dict create content_kind pdf state unbound read_only 1]}",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 279,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "source_text": "    set owner [dict get $::GX::ViewerGui::instances $window document_readers $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 267,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "source_text": "set owner [dict get $::GX::ViewerGui::instances $window document_readers $component]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDesignDocumentCommand",
+      "provider_version": "0.9.8.10-dev-112",
+      "decision": "HOST_ONLY",
+      "reason": "Resolves the live Markdown/UML Document Editor handle in ViewerGui::instances after Session/kind checks and dispatches its editing/clipboard/render command. Editor widgets and GUI command lifetime belong to that host.",
+      "owner_symbol": "::GX::viewerGuiDesignDocumentCommand",
+      "owner_signature": "window component operation",
+      "source": {
+        "path": "core/tcl/viewer_gui_document_v1.tcl",
+        "line": 207,
+        "end_line": 263,
+        "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+        "body_sha256": "ad5edfacbbd115b9317ef9ec5a2d18667764e799ec7b1634e31052ba2c98da03",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 195,
+          "end_line": 251,
+          "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+          "body_sha256": "ad5edfacbbd115b9317ef9ec5a2d18667764e799ec7b1634e31052ba2c98da03"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_references": [
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 207,
+          "end_line": 263,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "body_sha256": "abf2d207147ad03398e052261fd2f1771bc90d6d2b8beb52eb42ca35d70182a3",
+          "symbol": "::GX::viewerGuiDesignDocumentCommand",
+          "hash_convention": "tcl_proc_braced_body_token_utf8",
+          "body_sha256_convention": "tcl_proc_braced_body_token_utf8",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 195,
+            "end_line": 251,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "body_sha256": "ad5edfacbbd115b9317ef9ec5a2d18667764e799ec7b1634e31052ba2c98da03",
+            "symbol": "::GX::viewerGuiDesignDocumentCommand"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 178,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "source_text": "        set handle [dict get $::GX::ViewerGui::instances $window document_editors $component]",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 166,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "source_text": "set handle [dict get $::GX::ViewerGui::instances $window document_editors $component]",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 221,
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "source_text": "        if {![viewerGuiDesignGuard $window] || ![dict exists $::GX::ViewerGui::instances $window document_editors $component] || [dict get $::GX::ViewerGui::instances $window document_editors $component] ne $handle || [dict get [documentEditorCommand $handle inspect] source_sha256] ne $expected} {error {UML source or Session changed while choosing the export destination}}",
+          "constraint_kind": "VIEWER_INSTANCE_STATE",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "line": 209,
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "source_text": "if {![viewerGuiDesignGuard $window] || ![dict exists $::GX::ViewerGui::instances $window document_editors $component] || [dict get $::GX::ViewerGui::instances $window document_editors $component] ne $handle || [dict get [documentEditorCommand $handle inspect] source_sha256] ne $expected} {error {UML source or Session changed while choosing the export destination}}",
+            "constraint_kind": "VIEWER_INSTANCE_STATE"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "alternative_scope": "No exact portable equivalent of this host interface is asserted. Underlying scientific/data operations retain their existing typed provider contracts.",
+      "language_status": {
+        "Python": "HOST_INTERFACE_NOT_REGISTERED",
+        "Octave": "HOST_INTERFACE_NOT_REGISTERED",
+        "Cpp": "HOST_GUI_OR_AUTHORING_CONTEXT_ONLY"
+      }
+    },
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "viewerGuiDocumentCompatible",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "documentation_only": true,
+      "source": {
+        "path": "core/tcl/viewer_gui_document_v1.tcl",
+        "line": 292,
+        "end_line": 310,
+        "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "line": 280,
+          "end_line": 298,
+          "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "source_evidence": [
+        {
+          "path": "core/tcl/viewer_gui_document_v1.tcl",
+          "sha256": "62f46f3592556625d07a5f2b31f1a3dd6b172eb8d9efda8480304827ea1945e3",
+          "expected_postimage_match": true,
+          "line": 292,
+          "end_line": 310,
+          "symbol": "::GX::viewerGuiDocumentCompatible",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/viewer_gui_document_v1.tcl",
+            "sha256": "1e6860972eb81fbaa48bd6115c7f77904824da2ab28e1123f5d779a19cfffa12",
+            "expected_postimage_match": true,
+            "line": 280,
+            "end_line": 298,
+            "symbol": "::GX::viewerGuiDocumentCompatible"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "expected_postimage_match": true,
+          "line": 8,
+          "end_line": 20,
+          "symbol": null
+        },
+        {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286",
+          "expected_postimage_match": true,
+          "line": 108,
+          "end_line": 160,
+          "symbol": null
+        }
+      ],
+      "raw_contract_scope": "viewerGuiDocumentCompatible {id kind}; no currentSession returns0; otherwise original Dataset/document contract, format/kind, PDF target or table Variable rank checks; original unknown-kind/error semantics retained.",
+      "reason": "Existing viewer_gui_model document_compatible calls this exact original owner with dataset_id/content_kind text and returns bool. Raw CORE operation and registered viewer_gui_host projection have distinct identities. No new binding is missing merely because api_info was a wrong policy candidate.",
+      "guarded_public_alternative": {
+        "api_id": "VIEWER_GUI_HOST_API_v1",
+        "api_version": 1,
+        "provider_id": "viewer_gui_host",
+        "operation": "document_compatible",
+        "scope": "Existing required two-string arguments and Boolean result; original current Session and Dataset read semantics, not an invented empty cfg.",
+        "binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "sha256": "8680c8e75d5f14b65281e2ff9d2c282a2d6f65537e76d7dc4a191a9c63a1ac41",
+          "line": 17,
+          "match": "'document_compatible'"
+        },
+        "full_raw_equivalence": false,
+        "previous_binding_source": {
+          "path": "core/script_bindings/viewer_gui_model.py",
+          "sha256": "0c566d47c39b46f57b84b0fc1db5bf3547e45b5e0278ab941c8f76051f5a1286"
+        }
+      },
+      "source_only_qualification": "NOT_RUN_SOURCE_CLASSIFICATION_ONLY; no functional/full raw alias/integration/eligibility acceptance. Existing1755 plus9 proposed source operations unchanged. Original Bridge independently reviews; MAIN alone integrates/catalogs/packages.",
+      "independent_input_finding": "SYMBOL31-EXACT-24",
+      "owner_symbol": "::GX::viewerGuiDocumentCompatible",
+      "owner_declaration": "proc ::GX::viewerGuiDocumentCompatible {id kind} {",
+      "typed_projection_scope": "Existing required two-string arguments and Boolean result; original current Session and Dataset read semantics, not an invented empty cfg."
+    }
+  ]
+}

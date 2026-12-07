@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_laboratory_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Bounded GUI diagnostics over Viewer GUI Host objects and command hooks.
 # No scientific registry, renderer, execution supervisor or widget toolkit.
 namespace eval ::GX::ViewerGui {variable recordings {};variable laboratories {};variable monitors {};variable labSerial 0}

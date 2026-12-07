@@ -1,0 +1,704 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/script_job_presentation_v1.tcl",
+  "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+  "documentation_only": true,
+  "source_preimage_sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+  "proposed_comment_source_sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+  "operations": [
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "view_list",
+      "owner_symbol": "::GX::scriptJobViewList",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Reads global Runner presentation preferences/hidden IDs from user Configuration and combines caller-selected all/absolute Session view scope with global Job-journal records, paths and watched lifecycle state. This is host Runner view metadata, not scientific canonical Workspace state or worker-owned child listing.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 87,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "4be4565a743ae3bbd069d16b0c3d27207f25a7a8872c2c65c0d135717ce93ee1",
+      "function_sha256": "41a9375b300b6e8744f020447d2a664cba1c6d364486a35465427b287533e3d0",
+      "signature": "proc ::GX::scriptJobViewList {view {offset 0}} {return [scriptJobPresentationCall view_list [scriptJobViewRequest $view $offset]]}",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0750",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 86,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 86,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "history_candidates",
+      "owner_symbol": "::GX::scriptJobHistoryCandidates",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Combines global user hidden-ID preferences with caller-selected Runner Session/state view to enumerate terminal Journal IDs across the requested host scope. It is a host presentation candidate list, not caller-owned scientific history or same-Session child admission.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 108,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "26e5b9661045abf8b7288b095053e087309a7c8192c19532232581863c47c816",
+      "function_sha256": "bb0351bab0564c5458be2a51f9313a2b7ee491ce4f1162e0e2d45c0e3eb7a8ec",
+      "signature": "proc ::GX::scriptJobHistoryCandidates {view} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0737",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 107,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 107,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "history_hide",
+      "owner_symbol": "::GX::scriptJobHistoryHide",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Validates arbitrary terminal global Job IDs and persists their visibility in user Configuration scripts.job_presentation. It does not delete or rewrite the durable Job journal, but does change the user Runner visibility of unrelated Sessions/Jobs.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 88,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "991f76be252f17ad46195ca9ffe8c4e2f98796ee5617f1f6e9d749303185ae82",
+      "function_sha256": "6617acacb9e5f265cac26a13384bd8b806691da2d6a088a727dcf13701b6fdba",
+      "signature": "proc ::GX::scriptJobHistoryHide {ids} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0738",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 87,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 87,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "history_restore",
+      "owner_symbol": "::GX::scriptJobHistoryRestore",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Restores arbitrary IDs from the host user Configuration hidden-ID filter and saves that global presentation preference. It is neither Job state recovery nor scientific Workspace history restoration.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 98,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "0fb509c795a2a2208f9d8264a399514bb31f0746e0db9a388f7fcffc38003aab",
+      "function_sha256": "ddec88259c39234e186a02cbdcf044baca94e53b508c1370c37d331d6b1491a0",
+      "signature": "proc ::GX::scriptJobHistoryRestore {ids} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0739",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 97,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 97,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_save",
+      "owner_symbol": "::GX::scriptJobWorkspaceSave",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Saves named Runner UI view layouts/filter/sort/geometry/selected Job and absolute/all Session scope in user Configuration. The word workspace denotes host presentation layout; this operation does not save a canonical scientific Workspace through NATIVE_WORKSPACE_API_v1.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 112,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "75caa219f63b427ed761854b651fd7b642ce66d189d0efe8b8e29f8cb253dfbb",
+      "function_sha256": "3a0694a950616e4ac384778043771472a21c7fa2ffeb97ad477ac51f9893942f",
+      "signature": "proc ::GX::scriptJobWorkspaceSave {id name view} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0756",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 111,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 111,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_open",
+      "owner_symbol": "::GX::scriptJobWorkspaceOpen",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Opens a named Runner presentation layout by updating current_id/last_view in user Configuration and returning its host view state, including selected Job and absolute/all Session scope. This is global user preference mutation, not opening scientific Workspace state.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 134,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "f0061ba70f463d6780ac55b74b56d026be8f73b78ee875dee59967ff317bcdc0",
+      "function_sha256": "abb81e3acfaf932faf177f094a5980e0a906dadb003fb83a4b66327c25f3fecd",
+      "signature": "proc ::GX::scriptJobWorkspaceOpen {id} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0754",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 133,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 133,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_rename",
+      "owner_symbol": "::GX::scriptJobWorkspaceRename",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Renames a saved Runner presentation layout in the global user Configuration after actual named-layout lookup. It does not mutate a Session scientific Workspace identity or native generation/revision receipt.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 120,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "cba1b2adf041cf8a86bd51d40b7675ecccd81c9f7a3cdb52e25e8db77a9c8ed3",
+      "function_sha256": "ed1746b494b95d846eaacbe7bc544089b8ded162235e85ead9d95d825ad63d98",
+      "signature": "proc ::GX::scriptJobWorkspaceRename {id name} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0755",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 119,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 119,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "workspace_delete",
+      "owner_symbol": "::GX::scriptJobWorkspaceDelete",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Deletes a named Runner UI layout from global user Configuration and clears current layout selection if necessary. It does not delete a scientific native Workspace, Job journal or Dataset and must not be aliased to canonical scientific Delete.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 127,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "3233f6d0f9e40f6c2092a26c7c159845810a0607f86c61b3a9649a83fa5bbb0e",
+      "function_sha256": "ad6dee763d08dd8d2510c4bfcce431e08d992c153d160aa7ee18a8c5b9623bb9",
+      "signature": "proc ::GX::scriptJobWorkspaceDelete {id} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0753",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 126,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 126,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    },
+    {
+      "api_id": "SCRIPT_JOB_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "view_remember",
+      "owner_symbol": "::GX::scriptJobViewRemember",
+      "decision": "HOST_ONLY_JUSTIFIED",
+      "reason": "Persists current Runner layout selection and validated last_view (including filter/geometry/scroll positions and absolute/all Session scope) into user Configuration. This is user host presentation state, not worker-local scientific or transient cache state.",
+      "guarded_public_alternative": null,
+      "registered_alternatives": [],
+      "raw_contract_equivalence": false,
+      "source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 142,
+        "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4"
+      },
+      "body_sha256": "6d7ee02b8b91a6a6348ed7453f3bb9ac24d505bc696f700625f19b9be95668c3",
+      "function_sha256": "67295bd7d22ff54c6e43e06532fe6002561fff651d997f8b730090ac72ed43b9",
+      "signature": "proc ::GX::scriptJobViewRemember {view {id {}}} {",
+      "source_evidence": [
+        {
+          "path": "core/tcl/script_job_presentation_v1.tcl",
+          "line": 70,
+          "sha256": "5987ad4ea04dc3fb3e6d76a900ec43cc791722476a31686250ea20efffa19cb4",
+          "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+          "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+          "previous_citation": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          },
+          "source_preimage": {
+            "path": "core/tcl/script_job_presentation_v1.tcl",
+            "line": 69,
+            "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+            "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+            "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+            "previous_citation": {
+              "path": "core/tcl/script_job_presentation_v1.tcl",
+              "line": 69,
+              "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+              "source_text": "    if {[catch {configurationSave {scripts.job_presentation} 0} failure options]} {",
+              "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+              "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+            },
+            "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+            "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+          }
+        }
+      ],
+      "source_context_commit": "adf5b652458d99a6c5ae52ec0542852351819d26",
+      "qualification": "Unapplied author source proposal against immutable MAINadf5. Retained runtime receipts are author evidence only with exact source/body continuity and explicit changed-helper qualifications; no independent approval.",
+      "task_id": "MAIN-EXPOSURE-0751",
+      "previous_source_context_commit": "4e07d64e39a7dc2d5ed72b3c543b012ec725f78d",
+      "previous_source": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 141,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      },
+      "source_successor_review": {
+        "path": "SEMANTIC_REVIEW.json",
+        "primary_body_unchanged": true,
+        "all_changed_transitive_helpers_runtime_validated": false
+      },
+      "source_preimage": {
+        "path": "core/tcl/script_job_presentation_v1.tcl",
+        "line": 141,
+        "sha256": "9ff944be1929b06af51621cc76fc3c0caa0be4e24515ee30a259486e6d6a350e",
+        "pinned_git_commit": "3324a4b6e8e6959d05b777f306772bfc0afb3b7b",
+        "reference_purpose": "HISTORICAL_CITATION_PREIMAGE_NOT_CURRENT_SOURCE"
+      }
+    }
+  ],
+  "qualification": "UNAPPLIED author proposal. Current preimage and proposed comment hashes distinct; primary bodies unchanged. Historical runtime qualifications explicit; independent review/final merged source freeze pending."
+}

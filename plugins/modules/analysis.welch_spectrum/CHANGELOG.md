@@ -1,5 +1,7 @@
 ## 1.2.0 — dev097 candidate
 
+- Welch spectrum Plot variants now render at their saved width and height. Each dimension inherits independently, and rerendering preserves the shared Plot Dataset graph and the scientific spectrum.
+
 - Final aggregation uses public Numeric and versioned CORE interpretation.
 - Captured statistics accompany publication, reports and cache-only rendering.
 - Zero PSD has undefined finite dB and peak states; unavailable graphs preserve

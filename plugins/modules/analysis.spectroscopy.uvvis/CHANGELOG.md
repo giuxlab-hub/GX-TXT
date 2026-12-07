@@ -1,3 +1,7 @@
+## DEV112 P012
+
+- Newly published calibration Graphs and panels mention held-out validation when the corresponding series is present.
+
 ## 1.2.0 — dev097
 
 - Public CORE calibration interpretation with preserved source concentrations and physical units.

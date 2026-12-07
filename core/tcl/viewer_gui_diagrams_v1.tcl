@@ -1,4 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_diagrams_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Native2D semantic document bindings share the existing Viewer state/history.
 proc ::GX::viewerGuiDesignDiagramToolBindings {design} {
     set definitions {};set result {}

@@ -171,9 +171,33 @@ endfunction
 function model=lti_model(a,b,c,opts)
   if(!isstruct(a)||!isfield(a,'kind')),error('GXTXT:Signal:InvalidModel','LTI model requires kind');endif
   model=a;model.domain=opt(a,'domain','continuous');model.sample_period=opt(a,'sample_period',[]);
-  if(strcmp(model.domain,'discrete')&&(isempty(model.sample_period)||model.sample_period<=0)),error('GXTXT:Signal:InvalidModel','discrete model needs positive sample period');endif
+  if(!ischar(model.domain)||rows(model.domain)!=1||!any(strcmp(model.domain,{'continuous','discrete'})))
+    error('GXTXT:Signal:InvalidModel','LTI domain must be continuous or discrete');
+  endif
+  if(strcmp(model.domain,'discrete'))
+    Ts=model.sample_period;
+    if(!isnumeric(Ts)||!isscalar(Ts)||!isreal(Ts)||!isfinite(Ts)||Ts<=0)
+      error('GXTXT:Signal:InvalidModel','discrete model needs a finite positive scalar sample period');
+    endif
+    model.sample_period=double(Ts);
+  endif
+  switch(model.kind)
+    case 'tf',coefficients={'numerator','denominator'};
+    case 'zpk',coefficients={'zeros','poles','gain'};
+    case 'ss',coefficients={'A','B','C','D'};
+    otherwise,error('GXTXT:Signal:InvalidModel','unknown LTI model kind');
+  endswitch
+  % Octave integer operands otherwise round intermediate products and divisions.
+  for k=1:numel(coefficients)
+    field=coefficients{k};
+    if(!isfield(model,field)||!isnumeric(model.(field)))
+      error('GXTXT:Signal:InvalidModel','model coefficient %s must be numeric',field);
+    endif
+    model.(field)=double(model.(field));
+  endfor
 endfunction
-function sys=as_lti(model)
+function sys=as_continuous_lti(model)
+  if(!strcmp(model.domain,'continuous')),error('GXTXT:Signal:InvalidModel','continuous model required');endif
   pkg('load','control');switch(model.kind)
     case 'tf'
       if(!isreal(model.numerator)||!isreal(model.denominator)),error('GXTXT:Signal:UnsupportedComplexTime','complex TF time conversion is unavailable in the current control backend');endif
@@ -186,7 +210,6 @@ function sys=as_lti(model)
       sys=ss(model.A,model.B,model.C,model.D);
     otherwise,error('GXTXT:Signal:InvalidModel','unknown LTI model kind');
   endswitch
-  if(strcmp(model.domain,'discrete')),sys.Ts=model.sample_period;endif
 endfunction
 function [num,den]=model_tf_coefficients(model)
   switch(model.kind)
@@ -209,8 +232,11 @@ function [num,den]=model_tf_coefficients(model)
   num=num/den(1);den=den/den(1);
 endfunction
 function [A,B,C,D]=tf_companion(num,den)
-  n=numel(den)-1;if(n<1),A=zeros(0);B=zeros(0,1);C=zeros(1,0);D=num(end);return;endif
+  n=numel(den)-1;
+  first=find(num!=0,1);
+  if(isempty(first)),num=0;else num=num(first:end);endif
   if(numel(num)>n+1),error('GXTXT:Signal:ImproperModel','state-space conversion requires a proper transfer function');endif
+  if(n==0),A=zeros(0);B=zeros(0,1);C=zeros(1,0);D=num(end);return;endif
   num=[zeros(1,n+1-numel(num)),num];D=num(1);A=zeros(n);A(1,:)=-den(2:end);
   if(n>1),A(2:end,1:end-1)=eye(n-1);endif
   B=zeros(n,1);B(1)=1;C=num(2:end)-D*den(2:end);
@@ -237,7 +263,7 @@ function out=lti_mimo(action,model,opts)
     case 'ss'
       out=split(A,'A');out.B_real=real(B);out.B_imaginary=imag(B);out.C_real=real(C);out.C_imaginary=imag(C);out.D_real=real(D);out.D_imaginary=imag(D);
     case {'zoh','foh','tustin','prewarp','matched'}
-      sys=as_lti(model);Ts=opt(opts,'sample_period',[]);if(isempty(Ts)||Ts<=0),error('GXTXT:Signal:InvalidSampleRate','positive sample period required');endif
+      sys=as_continuous_lti(model);Ts=opt(opts,'sample_period',[]);if(isempty(Ts)||Ts<=0),error('GXTXT:Signal:InvalidSampleRate','positive sample period required');endif
       if(strcmp(action,'prewarp')),hz=opt(opts,'prewarp_hz',[]);if(isempty(hz)||hz<=0),error('GXTXT:Signal:InvalidFrequency','prewarp_hz required');endif;sys=c2d(sys,Ts,'prewarp',2*pi*hz);
       else sys=c2d(sys,Ts,action);endif
       out=split(sys.A,'A');out.B_real=real(sys.B);out.B_imaginary=imag(sys.B);out.C_real=real(sys.C);out.C_imaginary=imag(sys.C);out.D_real=real(sys.D);out.D_imaginary=imag(sys.D);out.sample_period=Ts;
@@ -270,7 +296,7 @@ function out=lti_action(action,model,b,c,opts)
     endswitch
     return;
   endif
-  sys=as_lti(model);
+  sys=as_continuous_lti(model);
   switch(action)
     case {'zoh','foh','tustin','prewarp','matched'}
       if(!strcmp(model.domain,'continuous')),error('GXTXT:Signal:InvalidModel','continuous model required');endif
@@ -285,8 +311,10 @@ function out=lti_action(action,model,b,c,opts)
 endfunction
 function out=response_action(action,model,axis,input,opts)
   model=lti_model(model,[],[],opts);
-  if(complex_model(model)&&any(strcmp(action,{'impulse','step','input'})))
-    out=complex_time_response(action,model,axis,input,opts);return;
+  if(strcmp(action,'impulse') || (any(strcmp(action,{'step','input'})) && (strcmp(model.domain,'discrete')||complex_model(model))))
+    % The state response distinguishes a discrete unit sample from the
+    % continuous impulse's regular waveform and separate Dirac coefficient.
+    out=state_time_response(action,model,axis,input,opts);return;
   endif
   if(strcmp(model.kind,'ss'))
     [n,m,p]=ss_dimensions(model);
@@ -303,10 +331,9 @@ function out=response_action(action,model,axis,input,opts)
         out=split(value);if(strcmp(action,'frequency')),out.frequency_hz=points;endif
         return;
       endif
-      sys=as_lti(model);valid(axis,'time');
+      sys=as_continuous_lti(model);valid(axis,'time');
       if(strcmp(action,'input')),valid(input,'input');out=split(lsim(sys,input,axis(:),opt(opts,'initial_state',[])));
       elseif(strcmp(action,'step')),out=split(step(sys,axis(:)));
-      elseif(strcmp(action,'impulse')),out=split(impulse(sys,axis(:)));
       else error('GXTXT:Signal:UnknownOperation','unknown MIMO response action');endif
       out.time=axis(:);return;
     endif
@@ -323,10 +350,10 @@ function out=response_action(action,model,axis,input,opts)
       denominator=polyval(den,s);if(any(abs(denominator(:))<=eps*max(1,norm(den)))),error('GXTXT:Signal:PoleEvaluation','frequency response is singular at an evaluation point');endif
       h=polyval(num,s)./denominator;out=split(h);out.magnitude=abs(h);out.phase_rad=unwrap(angle(h));out.frequency_hz=axis(:);
       if(numel(axis)>1),out.group_delay_seconds=-gradient(out.phase_rad,2*pi*axis(:));endif
-    case {'impulse','step','input'}
-      sys=as_lti(model);
+    case {'step','input'}
+      sys=as_continuous_lti(model);
       valid(axis,'time');if(any(diff(axis(:))<=0)),error('GXTXT:Signal:InvalidGrid','time must increase');endif
-      if(strcmp(action,'impulse')),y=impulse(sys,axis(:));elseif(strcmp(action,'step')),y=step(sys,axis(:));else
+      if(strcmp(action,'step')),y=step(sys,axis(:));else
         valid(input,'input');if(numel(input)!=numel(axis)),error('GXTXT:Signal:DimensionMismatch','input and time lengths differ');endif
         y=lsim(sys,input(:),axis(:),opt(opts,'initial_state',[]));
       endif
@@ -562,38 +589,65 @@ function out=complex_discretize(action,model,opts)
   endswitch
   out=split(Ad,'A');out.B_real=real(Bd);out.B_imaginary=imag(Bd);out.C_real=real(Cd);out.C_imaginary=imag(Cd);out.D_real=real(Dd);out.D_imaginary=imag(Dd);out.sample_period=Ts;
 endfunction
-function out=complex_time_response(action,model,time,input,opts)
-  valid(time,'time');time=time(:);if(!isreal(time)||numel(time)<2||any(diff(time)<=0)),error('GXTXT:Signal:InvalidGrid','time must be strictly increasing');endif
+function out=state_time_response(action,model,time,input,opts)
+  valid(time,'time');
+  if(!isvector(time)||!isreal(time)||numel(time)<2||any(diff(time(:))<=0))
+    error('GXTXT:Signal:InvalidGrid','time must be a strictly increasing real vector with at least two samples');
+  endif
+  time=double(time(:));
   [A,B,C,D]=model_ss_matrices(model);n=rows(A);m=columns(B);p=rows(C);nt=numel(time);
   state_model=struct('A',A,'B',B,'C',C,'D',D,'domain',model.domain);
-  x0=opt(opts,'initial_state',zeros(n,1));if(numel(x0)!=n),error('GXTXT:Signal:DimensionMismatch','initial state size differs from A');endif;x0=x0(:);
+  x0=opt(opts,'initial_state',zeros(n,1));
+  if(!isnumeric(x0)||numel(x0)!=n||any(!isfinite(x0(:))))
+    error('GXTXT:Signal:DimensionMismatch','initial state must contain one finite value per state');
+  endif
+  x0=double(x0(:));
   if(strcmp(model.domain,'discrete'))
     Ts=model.sample_period;if(max(abs(diff(time)-Ts))>1e-8*Ts),error('GXTXT:Signal:InvalidGrid','discrete response times must match sample period');endif
   endif
   if(strcmp(action,'impulse'))
     y=zeros(nt,p,m);
-    for k=1:nt
-      if(strcmp(model.domain,'continuous'))
-        state=expm(A*(time(k)-time(1)))*B;y(k,:,:)=C*state;
+    if(strcmp(model.domain,'discrete'))
+      y(1,:,:)=D;
+      state=B;
+      for k=2:nt
+        y(k,:,:)=C*state;
+        state=A*state;
+      endfor
+    else
+      % Reuse exact adjacent intervals. Decimal clocks often have several
+      % distinct binary64 widths even when the nominal spacing is uniform.
+      [widths,~,interval]=unique(diff(time));
+      if(numel(widths)<=32 && numel(widths)<nt-1)
+        transitions=cell(numel(widths),1);
+        for j=1:numel(widths),transitions{j}=expm(A*widths(j));endfor
+        state=B;y(1,:,:)=C*state;
+        for k=2:nt
+          state=transitions{interval(k-1)}*state;y(k,:,:)=C*state;
+        endfor
       else
-        if(k==1),y(k,:,:)=D;else y(k,:,:)=C*(A^(k-2))*B;endif
+        for k=1:nt
+          state=expm(A*(time(k)-time(1)))*B;y(k,:,:)=C*state;
+        endfor
       endif
-    endfor
+    endif
     out=split(y);out.direct_feedthrough_real=real(D);out.direct_feedthrough_imaginary=imag(D);out.time=time;return;
   endif
   if(strcmp(action,'step'))
     y=zeros(nt,p,m);for j=1:m
-      U=zeros(nt,m);U(:,j)=1;y(:,:,j)=complex_input_response(state_model,time,U,x0);
+      U=zeros(nt,m);U(:,j)=1;y(:,:,j)=state_input_response(state_model,time,U,x0);
     endfor
   elseif(strcmp(action,'input'))
-    valid(input,'input');if(isscalar(input)&&m==1),input=repmat(input,nt,1);endif
-    if(rows(input)!=nt||columns(input)!=m),error('GXTXT:Signal:DimensionMismatch','input must have time-by-input shape');endif
-    y=complex_input_response(state_model,time,input,x0);
+    valid(input,'input');input=double(input);
+    if(m==1 && isvector(input) && numel(input)==nt),input=input(:);endif
+    if(isscalar(input)&&m==1&&complex_model(model)),input=repmat(input,nt,1);endif
+    if(!ismatrix(input)||rows(input)!=nt||columns(input)!=m),error('GXTXT:Signal:DimensionMismatch','input must have time-by-input shape');endif
+    y=state_input_response(state_model,time,input,x0);
   else error('GXTXT:Signal:UnknownOperation','unknown time response action');endif
   if(p==1&&m==1),y=y(:);endif
   out=split(y);out.time=time;
 endfunction
-function y=complex_input_response(model,time,U,x0)
+function y=state_input_response(model,time,U,x0)
   A=model.A;B=model.B;C=model.C;D=model.D;n=rows(A);nt=numel(time);p=rows(C);y=zeros(nt,p);x=x0;
   if(strcmp(model.domain,'continuous'))
     rhs=@(t,state) A*state+B*interp1(time,U,t,'linear','extrap').';

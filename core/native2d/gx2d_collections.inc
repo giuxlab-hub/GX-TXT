@@ -22,14 +22,30 @@ static int selection_ref_compare(const void *left,const void *right){const gx2d_
     if(a->kind!=b->kind)return a->kind<b->kind?-1:1;if(a->id!=b->id)return a->id<b->id?-1:1;if((a->kind==GX2D_SELECTION_OBJECT||a->kind==GX2D_SELECTION_FRAGMENT)||a->index==b->index)return 0;return a->index<b->index?-1:1;
 }
 static gx2d_status selection_set_prepare(const gx2d_scene *s,const gx2d_selection_ref *refs,size_t count,gx2d_selection_member **out){gx2d_selection_member *all;gx2d_selection_ref *sorted;size_t i;gx2d_status code;
-    if(!s||!refs||!count||count>65536)return GX2D_INVALID;sorted=(gx2d_selection_ref *)malloc(count*sizeof(*sorted));if(!sorted)return GX2D_NOMEM;memcpy(sorted,refs,count*sizeof(*sorted));qsort(sorted,count,sizeof(*sorted),selection_ref_compare);
-    for(i=1;i<count;++i)if(!selection_ref_compare(sorted+i-1,sorted+i)){free(sorted);return GX2D_INVALID;}free(sorted);
+    if(!s||!refs||!count)return GX2D_INVALID;
+    if(count>PTRDIFF_MAX/sizeof(*all))return GX2D_RANGE;
+    for(i=1;i<count;++i){
+        const int cmp=selection_ref_compare(refs+i-1,refs+i);
+        if(cmp==0)return GX2D_INVALID;
+        if(cmp>0)break;
+    }
+    if(i<count){
+        sorted=malloc(count*sizeof(*sorted));
+        if(!sorted)return GX2D_NOMEM;
+        memcpy(sorted,refs,count*sizeof(*sorted));
+        qsort(sorted,count,sizeof(*sorted),selection_ref_compare);
+        for(i=1;i<count;++i)if(!selection_ref_compare(sorted+i-1,sorted+i)){
+            free(sorted);
+            return GX2D_INVALID;
+        }
+        free(sorted);
+    }
     all=(gx2d_selection_member *)malloc(count*sizeof(*all));if(!all)return GX2D_NOMEM;
     for(i=0;i<count;++i){code=selection_reference(s,refs[i],all+i);if(code!=GX2D_OK||!all[i].valid){free(all);return code!=GX2D_OK?code:GX2D_CONSTRAINT;}}
     *out=all;return GX2D_OK;
 }
 gx2d_status gx2d_selection_set_create(gx2d_scene *s,const gx2d_selection_ref *refs,size_t count,gx2d_id *out){gx2d_selection_member *all;selection_set *sets;gx2d_status code;if(!s||!out)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;
-    if(s->selection_set_count>=4096||s->next_id==UINT64_MAX)return GX2D_RANGE;code=selection_set_prepare(s,refs,count,&all);if(code!=GX2D_OK)return code;
+    if(s->selection_set_count>=PTRDIFF_MAX/sizeof(*sets)||s->next_id==UINT64_MAX)return GX2D_RANGE;code=selection_set_prepare(s,refs,count,&all);if(code!=GX2D_OK)return code;
     sets=(selection_set *)realloc(s->selection_sets,(s->selection_set_count+1)*sizeof(*sets));if(!sets){free(all);return GX2D_NOMEM;}s->selection_sets=sets;
     sets[s->selection_set_count]=(selection_set){fresh(s),all,count};*out=sets[s->selection_set_count++].id;return GX2D_OK;
 }
@@ -53,14 +69,14 @@ gx2d_status gx2d_selection_set_activate(gx2d_scene *s,gx2d_id id,gx2d_select_mod
         if(ref.kind==GX2D_SELECTION_FRAGMENT){gx2d_fragment f;double first,last;gx2d_fragment_get(s,ref.id,&f);o=obj(s,f.spec.parent);first=fmin(f.spec.first,f.spec.last);last=fmax(f.spec.first,f.spec.last);
             if(f.spec.parameter){first*=o->count-1;last*=o->count-1;}
             for(j=0;j<o->count;++j)if((double)j>=first&&(double)j<=last)o->manual[j]=mode==GX2D_SELECT_SUBTRACT?2:1;
-        }else {o=obj(s,ref.id);if(ref.kind==GX2D_SELECTION_POINT)o->manual[ref.index]=mode==GX2D_SELECT_SUBTRACT?2:1;else if(ref.kind==GX2D_SELECTION_OBJECT){o->style.selected=mode!=GX2D_SELECT_SUBTRACT;if(mode==GX2D_SELECT_SUBTRACT&&o->manual)memset(o->manual,2,o->count);}}
+        }else {o=obj(s,ref.id);if(ref.kind==GX2D_SELECTION_POINT)o->manual[ref.index]=mode==GX2D_SELECT_SUBTRACT?2:1;else if(ref.kind==GX2D_SELECTION_OBJECT){set_object_selected(s,o,mode!=GX2D_SELECT_SUBTRACT);if(mode==GX2D_SELECT_SUBTRACT&&o->manual)memset(o->manual,2,o->count);}}
     }
     code=GX2D_OK;
 done:free(all);return code;
 }
 
 gx2d_status gx2d_selection_set_add_member(gx2d_scene *s,gx2d_id id,gx2d_selection_ref ref){selection_set *set;gx2d_selection_member member,*all;gx2d_status code;size_t i;
-    if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;set=selection_set_find(s,id);if(!set)return GX2D_NOT_FOUND;if(set->count>=65536)return GX2D_RANGE;
+    if(!s)return GX2D_INVALID;if(s->dragging)return GX2D_BUSY;set=selection_set_find(s,id);if(!set)return GX2D_NOT_FOUND;if(set->count>=PTRDIFF_MAX/sizeof(*all))return GX2D_RANGE;
     for(i=0;i<set->count;++i)if(!selection_ref_compare(&set->members[i].reference,&ref))return GX2D_INVALID;
     code=selection_reference(s,ref,&member);if(code!=GX2D_OK||!member.valid)return code!=GX2D_OK?code:GX2D_CONSTRAINT;
     all=(gx2d_selection_member *)realloc(set->members,(set->count+1)*sizeof(*all));if(!all)return GX2D_NOMEM;set->members=all;all[set->count++]=member;return GX2D_OK;
@@ -81,17 +97,95 @@ static const object *selection_owner(const gx2d_scene *s,gx2d_selection_ref ref)
     }
     return cobj(s,ref.id);
 }
+typedef struct {
+    gx2d_selection_ref ref;
+    size_t input_index;
+    int has_object,has_detail;
+} selection_merge_item;
+
+static int selection_merge_compare(const void *left,const void *right) {
+    const selection_merge_item *a=left,*b=right;
+    if(a->ref.id!=b->ref.id)return a->ref.id<b->ref.id?-1:1;
+    return selection_ref_compare(&a->ref,&b->ref);
+}
+
+static gx2d_status selection_set_merge(gx2d_selection_ref *merged,size_t *count,
+    const gx2d_selection_ref *incoming,size_t n,gx2d_select_mode mode) {
+    if(!n)return GX2D_OK;
+    if(n>PTRDIFF_MAX/sizeof(selection_merge_item))return GX2D_RANGE;
+    enum {small_merge=16};
+    selection_merge_item local_order[small_merge];
+    unsigned char local_append[small_merge];
+    selection_merge_item *order=local_order;
+    unsigned char *append=mode==GX2D_SELECT_ADD?local_append:NULL;
+    if(n>small_merge){
+        order=malloc(n*sizeof(*order));
+        if(append)append=malloc(n);
+        if(!order||(mode==GX2D_SELECT_ADD&&!append)){
+            free(order);free(append);return GX2D_NOMEM;
+        }
+    }
+    for(size_t i=0;i<n;++i)order[i]=(selection_merge_item){incoming[i],i,0,0};
+    qsort(order,n,sizeof(*order),selection_merge_compare);
+    if(append){
+        for(size_t first=0;first<n;){
+            size_t end=first,last_object=0,last_detail=0;
+            while(end<n&&order[first].ref.id==order[end].ref.id){
+                const size_t ordinal=order[end].input_index+1;
+                size_t *last=order[end].ref.kind==GX2D_SELECTION_OBJECT?&last_object:&last_detail;
+                if(ordinal>*last)*last=ordinal;
+                ++end;
+            }
+            order[first].has_object=last_object!=0;
+            order[first].has_detail=last_detail!=0;
+            // Keep authored order. Only entries after the last opposing
+            // whole/detail pick for this owner survive the refinement.
+            for(size_t j=first;j<end;++j){
+                const size_t opposite=order[j].ref.kind==GX2D_SELECTION_OBJECT?last_detail:last_object;
+                append[order[j].input_index]=order[j].input_index+1>opposite;
+            }
+            first=end;
+        }
+    }
+    size_t keep=0;
+    for(size_t i=0;i<*count;++i){
+        const gx2d_selection_ref ref=merged[i];
+        if(append){
+            size_t first=0,last=n;
+            while(first<last){
+                const size_t center=first+(last-first)/2;
+                if(order[center].ref.id<ref.id)first=center+1;else last=center;
+            }
+            if(first<n&&order[first].ref.id==ref.id&&
+               (ref.kind==GX2D_SELECTION_OBJECT?order[first].has_detail:order[first].has_object))continue;
+        }
+        const selection_merge_item key={ref,0,0,0};
+        const selection_merge_item *same=bsearch(&key,order,n,sizeof(*order),selection_merge_compare);
+        if(same){
+            if(!append)continue;
+            append[same->input_index]=0;
+        }
+        merged[keep++]=ref;
+    }
+    if(append)for(size_t i=0;i<n;++i)if(append[i])merged[keep++]=incoming[i];
+    *count=keep;
+    if(n>small_merge){free(order);free(append);}
+    return GX2D_OK;
+}
+
 static gx2d_status selection_set_apply(gx2d_scene *s,gx2d_id *id,
         const gx2d_selection_ref *refs,size_t n,gx2d_select_mode mode,int restoring) {
     selection_set *set;gx2d_selection_ref *merged;gx2d_selection_member *prepared=NULL;
     gx2d_status code;size_t count=0,i,j,capacity;
-    if(!s||!id||(n&&!refs)||n>65536||mode<GX2D_SELECT_REPLACE||mode>GX2D_SELECT_SUBTRACT)return GX2D_INVALID;
+    if(!s||!id||(n&&!refs)||mode<GX2D_SELECT_REPLACE||mode>GX2D_SELECT_SUBTRACT)return GX2D_INVALID;
     if(s->dragging)return GX2D_BUSY;
     set=*id?selection_set_find(s,*id):NULL;
     if(*id&&!set)return GX2D_NOT_FOUND;
     if(n){code=selection_set_prepare(s,refs,n,&prepared);if(code!=GX2D_OK)return code;free(prepared);}
     for(i=0;i<n;++i){const object *o=selection_owner(s,refs[i]);if(o&&o->sketch&&refs[i].kind==GX2D_SELECTION_POINT)return GX2D_INVALID;if(!o||(!restoring&&!can_select(s,o)&&refs[i].kind!=GX2D_SELECTION_OBJECT))return GX2D_LOCKED;}
-    capacity=n+(set&&mode!=GX2D_SELECT_REPLACE?set->count:0);
+    const size_t retained=set&&mode!=GX2D_SELECT_REPLACE?set->count:0;
+    if(n>PTRDIFF_MAX/sizeof(*merged)-retained)return GX2D_RANGE;
+    capacity=n+retained;
     merged=malloc((capacity?capacity:1)*sizeof(*merged));if(!merged)return GX2D_NOMEM;
     if(set&&mode!=GX2D_SELECT_REPLACE)for(i=0;i<set->count;++i){
         gx2d_selection_member current;const object *o=selection_owner(s,set->members[i].reference);
@@ -100,22 +194,13 @@ static gx2d_status selection_set_apply(gx2d_scene *s,gx2d_id *id,
            (current.reference.kind==GX2D_SELECTION_OBJECT||current.topology_epoch==set->members[i].topology_epoch))
             merged[count++]=set->members[i].reference;
     }
-    for(i=0;i<n;++i){
-        /* An additive detail pick refines a previously selected whole object.
-         * Whole-object and detail references must not become duplicate inputs
-         * to dimension/constraint consumers of the semantic set. */
-        if(mode==GX2D_SELECT_ADD)for(j=0;j<count;){
-            if(merged[j].id==refs[i].id&&
-               ((merged[j].kind==GX2D_SELECTION_OBJECT&&refs[i].kind!=GX2D_SELECTION_OBJECT)||
-                (refs[i].kind==GX2D_SELECTION_OBJECT&&merged[j].kind!=GX2D_SELECTION_OBJECT))){
-                memmove(merged+j,merged+j+1,(count-j-1)*sizeof(*merged));--count;
-            }else ++j;
-        }
-        for(j=0;j<count;++j)if(!selection_ref_compare(merged+j,refs+i))break;
-        if(mode==GX2D_SELECT_SUBTRACT){if(j<count){memmove(merged+j,merged+j+1,(count-j-1)*sizeof(*merged));--count;}}
-        else if(j==count)merged[count++]=refs[i];
+    if(mode==GX2D_SELECT_REPLACE){
+        if(n)memcpy(merged,refs,n*sizeof(*merged));
+        count=n;
+    }else{
+        code=selection_set_merge(merged,&count,refs,n,mode);
+        if(code!=GX2D_OK){free(merged);return code;}
     }
-    if(count>65536){free(merged);return GX2D_RANGE;}
     /* Preflight the final projection before replacing the previous selection. */
     for(i=0;i<count;++i){const object *o=selection_owner(s,merged[i]);if(!o||(!restoring&&!can_select(s,o)&&merged[i].kind!=GX2D_SELECTION_OBJECT)){free(merged);return GX2D_LOCKED;}}
     if(count){code=*id?gx2d_selection_set_update(s,*id,merged,count):gx2d_selection_set_create(s,merged,count,id);
@@ -130,7 +215,7 @@ static gx2d_status selection_set_apply(gx2d_scene *s,gx2d_id *id,
                     if(f.spec.parameter){first*=o->count-1;last*=o->count-1;}
                     for(j=0;j<o->count;++j)if((double)j>=first&&(double)j<=last)o->manual[j]=1;
                 } else if(merged[i].kind==GX2D_SELECTION_POINT)o->manual[merged[i].index]=1;
-                else if(merged[i].kind==GX2D_SELECTION_OBJECT)o->style.selected=1;
+                else if(merged[i].kind==GX2D_SELECTION_OBJECT)set_object_selected(s,o,1);
             }
         }
     }else {code=*id?gx2d_selection_set_delete(s,*id):GX2D_OK;if(code==GX2D_OK){*id=0;clear_manual(s);s->block_count=0;}}
@@ -145,10 +230,22 @@ gx2d_status gx2d_selection_set_apply(gx2d_scene *s,gx2d_id *id,const gx2d_select
     return selection_set_apply(s,id,refs,n,mode,0);
 }
 static gx2d_status selection_scope(const gx2d_scene *s,const gx2d_id *ids,size_t n) {
-    size_t i,j;if(!s||(n&&!ids)||n>65536)return GX2D_INVALID;
-    for(i=0;i<n;++i){const object *o=cobj(s,ids[i]);if(!o)return GX2D_NOT_FOUND;if(o->kind==GX2D_GROUP)return GX2D_INVALID;
-        for(j=0;j<i;++j)if(ids[i]==ids[j])return GX2D_INVALID;}
-    return GX2D_OK;
+    if(!s||(n&&!ids))return GX2D_INVALID;
+    size_t i=1;
+    for(;i<n&&ids[i-1]<ids[i];++i){}
+    const int ordered=i>=n;
+    unsigned char *seen=ordered||!s->object_count?NULL:calloc(s->object_count,1);
+    if(!ordered&&s->object_count&&!seen)return GX2D_NOMEM;
+    gx2d_status code=GX2D_OK;
+    for(i=0;i<n;++i){
+        const object *o=cobj(s,ids[i]);
+        if(!o){code=GX2D_NOT_FOUND;break;}
+        const size_t slot=(size_t)(o-s->objects);
+        if(o->kind==GX2D_GROUP||(seen&&seen[slot])){code=GX2D_INVALID;break;}
+        if(seen)seen[slot]=1;
+    }
+    free(seen);
+    return code;
 }
 gx2d_status gx2d_selection_pick(const gx2d_scene *s,const gx2d_id *ids,size_t n,
         gx2d_point device,double tolerance,gx2d_selection_ref *out) {
@@ -183,26 +280,68 @@ static int selection_polygon_contains(const gx2d_point *vertices,size_t n,gx2d_p
     }
     return inside;
 }
-gx2d_status gx2d_selection_polygon(const gx2d_scene *s,const gx2d_id *ids,size_t n,
-        const gx2d_point *vertices,size_t nv,gx2d_selection_ref *out,size_t cap,size_t *count) {
-    gx2d_status code;gx2d_selection_ref *refs;size_t i,j,total=0;long double area=0;
-    if(!count||nv<3||nv>4096||!valid_points(vertices,nv))return GX2D_INVALID;
-    code=selection_scope(s,ids,n);if(code!=GX2D_OK)return code;
-    for(i=0;i<nv;++i){j=(i+1)%nv;area+=(long double)vertices[i].x*vertices[j].y-(long double)vertices[j].x*vertices[i].y;}
+static gx2d_status selection_polygon_scope(const gx2d_scene *s,const gx2d_id *ids,size_t n,
+        const gx2d_point *vertices,size_t nv,gx2d_selection_ref *out,size_t cap,size_t *count,int objects) {
+    if(!count||nv<3||!valid_points(vertices,nv))return GX2D_INVALID;
+    gx2d_status code=selection_scope(s,ids,n);
+    if(code!=GX2D_OK)return code;
+    long double area=0;
+    gx2d_rect bounds={0};
+    int have_bounds=0;
+    for(size_t i=0;i<nv;++i){
+        const size_t next=(i+1)%nv;
+        area+=(long double)vertices[i].x*vertices[next].y-(long double)vertices[next].x*vertices[i].y;
+        include_point(&bounds,vertices[i],&have_bounds);
+    }
     if(area==0)return GX2D_INVALID;
-    refs=malloc(65536*sizeof(*refs));if(!refs)return GX2D_NOMEM;
-    for(i=0;i<n;++i){const object *o=cobj(s,ids[i]);if(!can_select(s,o))continue;
-        size_t controls=o->sketch?control_count(o):o->count;
-        for(j=0;j<controls;++j){gx2d_point point;
-            if(o->sketch){code=control_point(o,j,&point,NULL);if(code!=GX2D_OK){free(refs);return code;}}else point=o->points[j];
-            if(selection_polygon_contains(vertices,nv,point)){
-                if(total==65536){free(refs);return GX2D_RANGE;}
-                refs[total++]=(gx2d_selection_ref){o->sketch?GX2D_SELECTION_CONTROL:GX2D_SELECTION_POINT,ids[i],o->sketch?GX2D_CONTROL_INDEX+j:j};
+    bounds.x0-=1e-12;bounds.x1+=1e-12;
+    bounds.y0-=1e-12;bounds.y1+=1e-12;
+    gx2d_selection_ref local[128],*refs=local;
+    size_t total=0,capacity=sizeof(local)/sizeof(*local);
+    const size_t maximum=PTRDIFF_MAX/sizeof(*refs);
+    cap=cap>maximum?maximum:cap;
+    for(size_t i=0;i<n;++i){
+        const object *o=cobj(s,ids[i]);
+        if(!can_select(s,o))continue;
+        const size_t controls=o->sketch?control_count(o):o->count;
+        for(size_t j=0;j<controls;++j){
+            gx2d_point point;
+            if(o->sketch){
+                code=control_point(o,j,&point,NULL);
+                if(code!=GX2D_OK)goto done;
+            }else point=o->points[j];
+            if(point.x<bounds.x0||point.x>bounds.x1||point.y<bounds.y0||point.y>bounds.y1||
+               !selection_polygon_contains(vertices,nv,point))continue;
+            if(total==maximum||(out&&total==cap)){code=GX2D_RANGE;goto done;}
+            if(out){
+                if(total==capacity){
+                    const size_t room=cap-capacity;
+                    const size_t expanded=capacity+(capacity<room?capacity:room);
+                    const int from_local=refs==local;
+                    gx2d_selection_ref *grown=from_local?malloc(expanded*sizeof(*refs)):
+                        realloc(refs,expanded*sizeof(*refs));
+                    if(!grown){code=GX2D_NOMEM;goto done;}
+                    if(from_local)memcpy(grown,local,capacity*sizeof(*refs));
+                    refs=grown;
+                    capacity=expanded;
+                }
+                refs[total]=objects?(gx2d_selection_ref){GX2D_SELECTION_OBJECT,ids[i],0}:
+                    (gx2d_selection_ref){o->sketch?GX2D_SELECTION_CONTROL:GX2D_SELECTION_POINT,ids[i],
+                                        o->sketch?GX2D_CONTROL_INDEX+j:j};
             }
+            ++total;
+            if(objects)break;
         }
     }
-    if(out&&cap<total){free(refs);return GX2D_RANGE;}
-    if(out&&total)memcpy(out,refs,total*sizeof(*out));*count=total;free(refs);return GX2D_OK;
+    if(out&&total)memcpy(out,refs,total*sizeof(*out));
+    *count=total;
+done:
+    if(refs!=local)free(refs);
+    return code;
+}
+gx2d_status gx2d_selection_polygon(const gx2d_scene *s,const gx2d_id *ids,size_t n,
+        const gx2d_point *vertices,size_t nv,gx2d_selection_ref *out,size_t cap,size_t *count) {
+    return selection_polygon_scope(s,ids,n,vertices,nv,out,cap,count,0);
 }
 
 static int selection_owner_id_compare(const void *a,const void *b){
@@ -276,12 +415,5 @@ gx2d_status gx2d_selection_pick_target(const gx2d_scene *s,const gx2d_id *ids,si
 gx2d_status gx2d_selection_polygon_target(const gx2d_scene *s,const gx2d_id *ids,size_t n,const gx2d_point *vertices,size_t nv,gx2d_selection_target target,gx2d_selection_ref *out,size_t cap,size_t *count) {
     if(target==GX2D_PICK_DETAIL)return gx2d_selection_polygon(s,ids,n,vertices,nv,out,cap,count);
     if(target!=GX2D_PICK_OBJECT||!count)return GX2D_INVALID;
-    gx2d_selection_ref *refs=malloc(65536*sizeof(*refs));if(!refs)return GX2D_NOMEM;size_t total=0,objects=0;
-    gx2d_status code=gx2d_selection_polygon(s,ids,n,vertices,nv,refs,65536,&total);
-    /* Native region order groups controls by owner. Promotion is explicit here
-     * and never changes the meaning of two separately clicked controls. */
-    for(size_t i=0;code==GX2D_OK&&i<total;i++)if(!objects||refs[i].id!=refs[objects-1].id)refs[objects++]=(gx2d_selection_ref){GX2D_SELECTION_OBJECT,refs[i].id,0};
-    if(code==GX2D_OK&&out&&cap<objects)code=GX2D_RANGE;
-    if(code==GX2D_OK){if(out&&objects)memcpy(out,refs,objects*sizeof(*out));*count=objects;}
-    free(refs);return code;
+    return selection_polygon_scope(s,ids,n,vertices,nv,out,cap,count,1);
 }

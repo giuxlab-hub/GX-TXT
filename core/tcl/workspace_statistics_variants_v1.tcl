@@ -20,7 +20,7 @@ proc ::GX::WorkspaceStatistics::optionalSolverEncode {receipt} {
     loss text loss_scale real strategy text function_tolerance real gradient_tolerance real parameter_tolerance real max_iterations real
     backend text backend_version text requested_solver text max_function_evaluations real
 }
-::GX::_workspaceStatisticsRecord statistical_column_meaning {label text value_kind text unit text definition text quantity text role text status text reason text axis text axes text}
+::GX::_workspaceStatisticsRecord statistical_column_meaning {label text value_kind text unit text definition text quantity text role text status text reason text axis text axes text availability_field text}
 ::GX::_workspaceStatisticsRecord statistical_profile {
     status text reason text parameter_id text unit text source_operation text source_model_id text coefficient_space text response_unit text weight_semantics text noise_model text
     objective text threshold_distribution text threshold_method text interval_policy text execution_policy text model_source_sha256 text model_binding_sha256 text

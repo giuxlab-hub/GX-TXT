@@ -1,0 +1,21 @@
+{
+  "source": {
+    "workspace_json_v1.hpp": "a3af4e266de0e20aec31ed598da043dd2ecfb91f616429f05e93e823cfa405fc",
+    "workspace_capsule_v1.inc": "c88ed2a9335cd95da7d9c29e30c0b2d076a568e23f63d9eb178cd08aab6f579e",
+    "workspace_v1.hpp": "3d0d530d6796884ca795917079097e774ccbe0ce0e5cb525f31a5ced472821e9",
+    "workspace_tcl.cpp": "01dbfd2522b4305566e3660fabdf5efec045a5b5c3d3363377becf0ff628794c",
+    "workspace_v1.cpp": "8ca73db89f1b508ee52ab157e0ae4b1d5fe2f3ecb150fa7c4b507435ca8a9773",
+    "workspace_transition_v1.inc": "e2854a001a0a5042546dd69c120607fad137acde8ab2e4627b629f42fd61df0c",
+    "viewer_workspace_v1.hpp": "9eb829d9dc632f2d2a58c9dede52e28038b2fe2e3042254e3427a604ce6e8033",
+    "Makefile": "45f9d026623c094266a1a2b9173e8498d1f36363f92abe36c8134c21d6d9786f"
+  },
+  "previous_sha256": "d28ec7a0d4b5899801c8ee3f4afd29f6da9e54f7b69fb9e15b08f74775473e14",
+  "sha256": "5815862facb8fde4e77d4c538b9d4e59c9e53bd4dec254d1ca2a67f3c8ab09b1",
+  "automatic_promotion": false,
+  "independent_acceptance": false,
+  "scope": "Additive host-only typed Value codec reusing original capsule Value implementation, no original Store/render/numerical behavior change claimed; independent acceptance pending",
+  "source_base_commit": "1aec7e91ec3e4106cd7a411646afdc07b90596f2",
+  "source_proof": "docs/reports/P011_BIS_TYPED_VALUE_SOURCE_PROOF.json",
+  "author_regression": "MAIN/P011-bis/author/typed-value-author01/RESULT.json",
+  "promoted_to_main_scratch_checkout_only": true
+}

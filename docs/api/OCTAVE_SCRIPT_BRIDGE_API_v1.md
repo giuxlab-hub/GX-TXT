@@ -1,5 +1,11 @@
 # Octave Script Bridge API v1
 
+String data uses the shared [String wire facet](SCRIPT_BRIDGE_STRING_WIRE_v1.md).
+Actual NUL selects canonical UTF-8 Base64 inside the existing typed String
+node, before Octave JSON serialization/parsing can truncate it. Public calls
+still return character text. Ordinary plain strings retain their representation;
+matching CORE clients/server deploy together, with no new operation or grant.
+
 `gxtxt_parameter_declare(name, type, 'option', literalValue, ...)` is a
 runtime-safe public declaration. Registry saving statically discovers native
 literal arguments from every admitted Project source. Read the effective value
@@ -30,6 +36,7 @@ apis = gxtxt_api_list();
 yes = gxtxt_api_has(api_id);
 descriptor = gxtxt_api_describe(api_id);
 yes = gxtxt_api_has_operation(api_id, operation);
+snapshot = gxtxt_api_registration(api_id, operation);
 yes = gxtxt_api_require(requirements);
 result = gxtxt_api_call(api_id, operation, args);
 context = gxtxt_context();
@@ -47,10 +54,41 @@ APIs. An unregistered API makes `gxtxt_api_has` return false and a call fail.
 Each operation descriptor now includes structured `arguments` with name,
 kind and required status, plus `result_contract`, summary, API version,
 provider identity, capabilities and `script_available`. Provider manuals own
-operation-specific options, enumerations and unit behavior. The current
-machine-readable coverage/status inventory is
-[`SCRIPT_BRIDGE_COVERAGE_v1.json`](SCRIPT_BRIDGE_COVERAGE_v1.json).
+operation-specific options, enumerations and unit behavior. The release inventory lists each installed Python and Octave registration with its
+ordered arguments, result contract, provider and source digest. The linked
+source policies give the scope and reason for restrictions on host operations.
+Execution also requires the permissions, Session state and scientific inputs
+specified by the provider. [Registered operations and source policies](SCRIPT_BRIDGE_REGISTERED_COVERAGE_v2.json).
 The execution-scoped callable contract is [Script Callback API v1](SCRIPT_CALLBACK_API_v1.md).
+
+`gxtxt_api_registration(api_id, operation)` has the same name and arguments in
+Python and Octave. It inspects one actual executable entry in this execution's
+original Script Bridge registration table. The host loads the entry by compiling
+bytes held by the original bounded native source-capture owner and retains that
+source identity privately. A snapshot rechecks that identity; replaced, linked,
+nonregular or otherwise unavailable entry files refuse. A separate metadata-only
+discovery call without an execution capture owner retains its original import
+behavior and does not produce this authority observation.
+
+`gxtxt_bridge_info().registered_operation_snapshots` reports whether the native
+capture capability is available. If it is absent, ordinary original Bridge
+registration/invocation remains available through its original loader, while
+`gxtxt_api_registration` refuses `GXTXT:ScriptBridge:RegistrationSource` rather
+than certifying an unobserved entry. New mathematical source admission must not
+substitute that compatibility profile for the required capture capability.
+
+The result contains API/version/provider identity, actual operation contract,
+observed provider-enabled state and installed-relative entry path/SHA-256.
+Physical filesystem identity stays private to the host. The source digest covers
+the registered entry adapter, **not** its transitive numerical/backend closure.
+The snapshot performs no operation, grants no argument/context/resource rights
+and certifies no mathematics. Its `execution_authorized`, `operation_invoked`
+and `mathematical_admission` fields are false. Invocation still uses ordinary
+`gxtxt_api_call` and the original provider's checks; further provider/rule/source
+and implementation-dependency admission remains mandatory for mathematical
+Datasets. API catalogue reference rows are not substituted for this actual
+registration observation. Existing API descriptors and operation names remain
+unchanged; final P012 machine-coverage reconciliation is a separate gate.
 
 ```octave
 if (!gxtxt_api_has('NUMERIC_API_v1'))
@@ -172,7 +210,7 @@ does not enumerate installed provider APIs.
 
 ## GX-TXT dev-037 operation coverage and nested values
 
-The authoritative `SCRIPT_BRIDGE_COVERAGE_v1.json` records public operations individually as `script_callable`, `intentionally_host_only`, `intentionally_not_script_safe`, or `not_yet_bridged`. Non-callable operations include reasons. `validation/dev037_bridge/coverage_consistency.py` compares the registered Bridge operations with that inventory, the seven public Tcl provider surfaces completed in dev-037, and 15 other current public API manuals. Provider-owned bindings expose one operation name and positional argument schema to both Octave/MATLAB and Python through the same typed transport. The dev-037 Plot Dataset v3 and changed CORE bindings use recursive Tcl dictionary/list normalization before typed encoding, including render/rerender artifacts and Temporal Set members. Other provider bindings retain their own documented result conversion. Public lifecycle and ownership rules remain in the corresponding API manuals.
+The historical [coverage inventory](SCRIPT_BRIDGE_COVERAGE_v1.json) records public operations for its recorded framework revision individually as `script_callable`, `intentionally_host_only`, `intentionally_not_script_safe`, or `not_yet_bridged`. Non-callable operations include reasons. `validation/dev037_bridge/coverage_consistency.py` compares the registered Bridge operations with that inventory, the seven public Tcl provider surfaces completed in dev-037, and 15 other current public API manuals. Provider-owned bindings expose one operation name and positional argument schema to both Octave/MATLAB and Python through the same typed transport. The dev-037 Plot Dataset v3 and changed CORE bindings use recursive Tcl dictionary/list normalization before typed encoding, including render/rerender artifacts and Temporal Set members. Other provider bindings retain their own documented result conversion. Public lifecycle and ownership rules remain in the corresponding API manuals.
 
 ## Combined stabilization additions (dev-051)
 

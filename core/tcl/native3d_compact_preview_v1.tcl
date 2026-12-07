@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native3d_compact_preview_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Shared extension of the existing read-only Dataset host, worker and RAM frame.
 # Two embedded owners at most; one retained source per owner. No Documents.
@@ -12,6 +13,7 @@ proc ::GX::native3DPreviewAcquire {parent id key check prepare {options {}}} {
         set w [dict get $hosts $parent]
         if {[info exists state($w,id)] && $state($w,sourceKey) eq $key && ![catch {datasetViewerCheck $w}]} {
             set state($w,active) 1
+            if {[dict exists $options controls_visible]} {native3DPreviewSetControls $w [dict get $options controls_visible]}
             native3DPreviewShow $w
             incr state($w,warmReturns)
             return $w
@@ -26,6 +28,8 @@ proc ::GX::native3DPreviewAcquire {parent id key check prepare {options {}}} {
     set state($w,sourceScientificIdentity) [datasetViewerScientificIdentity $id]
     dict set hosts $parent $w
     set state($w,embeddedCanvas) $canvas;set state($w,hostParent) $parent
+    set state($w,controlsVisible) [datasetPublicationV2DictDefault $options controls_visible 1]
+    if {[dict exists $options prepared_scene]} {set state($w,preparedScene) [dict get $options prepared_scene]}
     set state($w,started) [clock milliseconds]
     native3DPreviewControls $w
     native3DPreviewShow $w
@@ -67,10 +71,18 @@ proc ::GX::native3DPreviewControls {w} {
     bind $c <Button-4> [list ::GX::meshDatasetNavigate $w zoom 1 0]
     bind $c <Button-5> [list ::GX::meshDatasetNavigate $w zoom -1 0]
     bind $c <Double-1> [list ::GX::native3DPreviewEnlarge $w]
-    place $c.tools -relx 1 -x -8 -y $state($w,toolsY) -anchor ne
+    native3DPreviewSetControls $w $state($w,controlsVisible)
     bind $c <Map> [list ::GX::native3DPreviewMap $w]
     bind $c <Configure> [list ::GX::native3DPreviewResize $w]
     bind $c <Destroy> [list ::GX::native3DPreviewDestroyed $w %W]
+}
+proc ::GX::native3DPreviewSetControls {w visible} {
+    variable ::GX::DatasetViewer::state
+    datasetViewerCheck $w
+    if {![string is boolean -strict $visible]} {error {Camera control visibility must be boolean}}
+    set state($w,controlsVisible) [expr {!!$visible}]
+    set c $state($w,compactCanvas)
+    if {$state($w,controlsVisible)} {place $c.tools -relx 1 -x -8 -y $state($w,toolsY) -anchor ne} else {place forget $c.tools}
 }
 proc ::GX::native3DPreviewShow {w} {
     variable ::GX::DatasetViewer::state
@@ -142,13 +154,7 @@ proc ::GX::native3DPreviewExit {w} {
     if {[info exists state($w,largeWindow)]} {native3DPreviewLargeClose $w;return}
     set state($w,active) 0
     place forget $state($w,compactCanvas)
-    if {[info exists state($w,hostParent)] && $state($w,hostParent) eq {.top.nb.preview.live.panes.plot} &&
-        [winfo exists .top.nb.preview.live.panes] && ![winfo exists .top.nb.preview.live.panes.plot.retainedXY]} {
-        # XYZ does not require a valid 2D curve mapping. In that case there is
-        # no previous XY controller to expose when the 3D overlay is closed.
-        .top.nb.preview.live.panes select .top.nb.preview.live.panes.source
-        .top.nb.preview.live.panes tab .top.nb.preview.live.panes.plot -state disabled
-    }
+    native3DPreviewXYZRestoreTab $w
     # An in-flight preparation is cancelled; completed frames/scenes are retained.
     if {![info exists state($w,initialCamera)]} {datasetViewerClose $w}
     native3DPreviewPlotIcon
@@ -157,6 +163,7 @@ proc ::GX::native3DPreviewExit {w} {
 proc ::GX::native3DPreviewClosed {w} {
     variable ::GX::Native3DPreview::hosts
     variable ::GX::DatasetViewer::state
+    native3DPreviewXYZRestoreTab $w
     if {[info exists state($w,largeWindow)]} {set large $state($w,largeWindow);unset state($w,largeWindow);catch {destroy $large}}
     if {[info exists state($w,exportDialog)]} {catch {destroy $state($w,exportDialog)}}
     set c $state($w,compactCanvas)
@@ -178,12 +185,32 @@ proc ::GX::native3DPreviewFailure {w message} {
     native3DPreviewDiagnostic $parent $message
 }
 proc ::GX::native3DPreviewDiagnostic {parent message} {
+    if {$parent eq {.top.nb.preview.live.panes.plot} && [winfo exists $parent]} {
+        variable ::GX::Native3DPreview::xyzDiagnostic
+        set notebook [winfo parent $parent]
+        set selected [$notebook select]
+        if {$selected ne {}} {set parent $selected}
+        native3DPreviewXYZClearDiagnostic
+        set xyzDiagnostic [list $parent.native3dError $message]
+    }
     if {[winfo exists $parent]} {
         catch {destroy $parent.native3dError}
         ttk::label $parent.native3dError -text "Interactive preview unavailable: $message" -wraplength 650
         place $parent.native3dError -x 8 -y 8
+        # Follow the existing preview parent when the main window is resized.
+        set tag GXNative3DPreviewDiagnostic
+        if {$tag ni [bindtags $parent]} {bindtags $parent [linsert [bindtags $parent] end $tag]}
+        bind $tag <Configure> {::GX::native3DPreviewDiagnosticWrap %W}
+        native3DPreviewDiagnosticWrap $parent
     }
     setStatus "Native3D preview: $message" 100
+}
+proc ::GX::native3DPreviewDiagnosticWrap {parent} {
+    if {![winfo exists $parent.native3dError]} return
+    set width [winfo width $parent]
+    if {$width > 16} {
+        $parent.native3dError configure -wraplength [expr {min(650,$width-16)}]
+    }
 }
 proc ::GX::native3DPreviewDestroyed {w widget} {
     variable ::GX::DatasetViewer::state
@@ -203,12 +230,18 @@ proc ::GX::native3DPreviewPrepared {w} {
     if {[catch {
         datasetViewerCheck $w
         ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
-        set descriptor [::GX::PlotDatasetAPIv4::consultationScene [dict get $state($w,sourceInfo) plot_ref] $state($w,plotV4SourceKey) $state($w,temp)]
+        if {[info exists state($w,preparedScene)]} {
+            set descriptor [uplevel #0 [list {*}$state($w,preparedScene) $state($w,temp)]]
+        } else {
+            set descriptor [::GX::PlotDatasetAPIv4::consultationScene [dict get $state($w,sourceInfo) plot_ref] $state($w,plotV4SourceKey) $state($w,temp)]
+        }
         set state($w,plotV4Receipt) [dict create renderer_owner [dict get $descriptor renderer_owner] source_key [dict get $descriptor source_key] source_info [dict get $descriptor source_info]]
         set state($w,compactLayers) [dict get $descriptor layers]
         set state($w,view) [dict merge [viewerSceneDefaults] [dict get $descriptor view]]
         set state($w,caption) [dict get $descriptor caption]
-        if {[info exists state($w,sourceInfo)]} {
+        if {[info exists state($w,sourceInfo)] && [datasetPublicationV2DictDefault $state($w,sourceInfo) draft 0]} {
+            append state($w,caption) "\nDataset: $state($w,id) · Unpublished Plot draft"
+        } elseif {[info exists state($w,sourceInfo)] && [dict exists $state($w,sourceInfo) plot_ref]} {
             set ref [dict get $state($w,sourceInfo) plot_ref]
             set variant [dict get $ref variant_id];if {$variant eq {}} {set variant base}
             append state($w,caption) "\nDataset: $state($w,id) · Graph: [dict get $ref module_id] / [dict get $ref graph_id] · Variant: $variant"
@@ -231,7 +264,7 @@ proc ::GX::native3DPreviewPlotPrepare {ref w} {
     set state($w,plotV4SourceReceipt) $resolved
     set command [::GX::PlotDatasetAPIv4::consultationExportCommand $ref $state($w,temp)]
     set state($w,prepareLog) {}
-    if {[auto_execok prlimit] ne {}} {set command [concat [list [auto_execok prlimit] --as=[expr {[configurationGet viewers.native3d.worker_address_space_budget_mib]*1024*1024}] --] $command]}
+    # Original trusted Plot preparation inherits the process's OS allowance.
     if {[auto_execok setsid] ne {}} {set command [concat [list [auto_execok setsid]] $command];set state($w,prepareGroup) 1}
     set state($w,preparePipe) [open [concat [list |] $command [list 2>@1]] r]
     fconfigure $state($w,preparePipe) -blocking 0 -buffering line
@@ -275,13 +308,51 @@ proc ::GX::native3DPreviewXYZParent {id} {
         [dict exists $::GX::PreviewLive::active id] && [dict exists $::GX::PreviewLive::active token] &&
         [dict get $::GX::PreviewLive::active id] eq $id &&
         [dict get $::GX::PreviewLive::active token] eq [interactiveDocumentSessionToken]} {
-        # A missing Y mapping may disable the initial 2D tab; independent XYZ
-        # admission has its own explicit three-variable scientific contract.
-        .top.nb.preview.live.panes tab $plot -state normal
-        .top.nb.preview.live.panes select $plot
         set parent $plot
     }
     return $parent
+}
+proc ::GX::native3DPreviewXYZClearDiagnostic {} {
+    variable ::GX::Native3DPreview::xyzDiagnostic
+    if {![info exists xyzDiagnostic]} return
+    lassign $xyzDiagnostic label message
+    unset xyzDiagnostic
+    if {[winfo exists $label] && [$label cget -text] eq "Interactive preview unavailable: $message"} {
+        destroy $label
+    }
+    if {[info exists ::GX::ui(status)] && $::GX::ui(status) eq "Native3D preview: $message"} {
+        setStatus {}
+    }
+}
+proc ::GX::native3DPreviewXYZSelectTab {w plot} {
+    variable ::GX::DatasetViewer::state
+    set notebook [winfo parent $plot]
+    if {![info exists state($w,xyzTab)]} {
+        set previous [$notebook select]
+        set original absent
+        if {$plot in [$notebook tabs]} {set original [$notebook tab $plot -state]}
+        set state($w,xyzTab) [list $plot $original $previous]
+    }
+    $notebook add $plot -text Plot -state normal
+    $notebook select $plot
+}
+proc ::GX::native3DPreviewXYZRestoreTab {w} {
+    variable ::GX::DatasetViewer::state
+    if {![info exists state($w,xyzTab)]} return
+    lassign $state($w,xyzTab) plot original previous
+    unset state($w,xyzTab)
+    if {![winfo exists $plot]} return
+    set notebook [winfo parent $plot]
+    if {$plot ni [$notebook tabs]} return
+    if {[$notebook select] eq $plot && $previous ne $plot &&
+        $previous in [$notebook tabs] && [$notebook tab $previous -state] eq {normal}} {
+        $notebook select $previous
+    }
+    switch -- $original {
+        absent   {$notebook forget $plot}
+        hidden   {$notebook hide $plot}
+        disabled {$notebook tab $plot -state disabled}
+    }
 }
 proc ::GX::native3DPreviewXYZActivate {} {
     set parent .top.nb.preview.txt
@@ -298,7 +369,14 @@ proc ::GX::native3DPreviewXYZActivate {} {
         # Source changes still invalidate through the common stamp/watch.
         set ::GX::ui(previewSignature) [datasetPreviewCacheSignature]
         set key [native3DPreviewXYZKey $id $axes]
-        native3DPreviewAcquire $parent $id $key [list ::GX::native3DPreviewXYZKey $id $axes] [list ::GX::native3DPreviewXYZPrepare $id $axes] [dict create tools_y 50]
+        set w [native3DPreviewAcquire $parent $id $key [list ::GX::native3DPreviewXYZKey $id $axes] [list ::GX::native3DPreviewXYZPrepare $id $axes] [dict create tools_y 50]]
+        # Synchronous preparation can close the host and report a scientific refusal.
+        variable ::GX::Native3DPreview::hosts
+        if {[dict exists $hosts $parent] && [dict get $hosts $parent] eq $w &&
+            $parent eq {.top.nb.preview.live.panes.plot}} {
+            native3DPreviewXYZSelectTab $w $parent
+            native3DPreviewXYZClearDiagnostic
+        }
         if {[llength [info commands ::GX::datasetPreviewLiveRefreshStatus]]} {datasetPreviewLiveRefreshStatus}
     } message]} {native3DPreviewDiagnostic $parent $message}
 }
@@ -359,7 +437,25 @@ proc ::GX::native3DPreviewPlotIcon {} {
         set ref [graphResourceRefForPath [currentGraphPath]]
         ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v4
         ::GX::PlotDatasetAPIv4::consultationSource $ref
-    } message]} {set ::GX::ui(native3DEligibility) $message;return}
+    } message options]} {
+        set ::GX::ui(native3DEligibility) $message
+        if {[dict get $options -errorcode] eq {GX PLOT LEGACY_LOG_STEP}} {
+            set expected "Interactive preview unavailable: $message"
+            if {![winfo exists $parent.native3dError] || [$parent.native3dError cget -text] ne $expected} {
+                native3DPreviewDiagnostic $parent $message
+            }
+            native3DPreviewDiagnosticWrap $parent
+            set ::GX::ui(native3DLogStepDiagnostic) 1
+        } elseif {[info exists ::GX::ui(native3DLogStepDiagnostic)]} {
+            catch {destroy $parent.native3dError}
+            unset ::GX::ui(native3DLogStepDiagnostic)
+        }
+        return
+    }
+    if {[info exists ::GX::ui(native3DLogStepDiagnostic)]} {
+        catch {destroy $parent.native3dError}
+        unset ::GX::ui(native3DLogStepDiagnostic)
+    }
     set ::GX::ui(native3DEligibility) supported
     place $parent.interactive -relx 1 -x -8 -y 8 -anchor ne
     raise $parent.interactive
@@ -490,6 +586,14 @@ proc ::GX::native3DPreviewExportReady {w status result} {
         set dimensions [list [image width $photo] [image height $photo]];image delete $photo
         if {$dimensions ne [dict get $request dimensions]} {error {Native3D image dimensions do not match the completed export.}}
         set metadata [dict create image.width [lindex $dimensions 0] image.height [lindex $dimensions 1] rendering.engine Native3D rendering.settings [dict get $request graphics_policy] rendering.requested_settings [dict get $request requested_graphics_policy] rendering.camera [dict get $request camera] rendering.scientific_figure [dict get $request scientific_figure] rendering.plot_presentation [dict get $request presentation] source.plot_reference [dict get $request source plot_ref] source.plot_fingerprint [dict get $request source fingerprint] source.dataset_sha256 [dict get $request source_sha256] source.bindings [dict get $request source bindings]]
+        # Reuse captured Numeric metadata's lossless portable UTF-8 convention.
+        # The original one-field-per-line metadata guard remains authoritative.
+        dict for {key value} $metadata {
+            if {[regexp {[\r\n]} $value]} {
+                dict set metadata $key [datasetB64Encode $value]
+                dict set metadata ${key}.encoding base64-utf8
+            }
+        }
         set before [sha256File $path]
         set receipt [datasetFilePublicationPublish $::GX::currentSession core.native3d [dict create dataset_id [dict get $request dataset_id] contract image.raster format png source_file $path storage_kind binary media_type image/png producer_version $::GX::version source_dataset_ids [dict get $request source_dataset_ids] source {Native3D scientific graph screenshot} provenance "Current Native3D camera and calibrated presentation of [dict get $request source plot_ref]" structured_metadata $metadata]]
         if {[dict get $receipt sha256] ne $before} {error {Published image SHA-256 verification failed.}}

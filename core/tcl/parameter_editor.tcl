@@ -46,7 +46,12 @@ proc ::GX::parameterEditorAction {frame action} {
         $frame.tree delete [$frame.tree children {}]
         dict for {name receipt} $values {$frame.tree insert {} end -id $name -text $name -values [list [dict get $receipt formula] [format %.12g [dict get $receipt value]] [lsort -unique [dict get $receipt dependencies]] [datasetPublicationV2DictDefault $receipt unit {}]]}
         set ui($frame,status) [expr {$action eq "refresh"?{}:"Parameter state saved."}]
-    } message]} {set ui($frame,status) $message}
+    } message]} {
+        if {$action eq {delete} && [info exists defs] && [dict exists $defs $name] && $message eq "Unknown parameter '$name'"} {
+            set message "Cannot delete '$name': a formula still references it. Parameter state is unchanged."
+        }
+        set ui($frame,status) $message
+    }
 }
 proc ::GX::parameterEditorOpen {token {parent .}} {
     set w $parent.parameters;if {[winfo exists $w]} {raise $w;return $w}

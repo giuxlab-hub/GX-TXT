@@ -50,24 +50,34 @@
   "architecture_review": "Language admission is not approval of alternate canonical Dataset/Job/Workspace/Plot ownership; review author data flows separately.",
   "author_ast_kinds": [
     "BinaryOperator",
+    "CXXBindTemporaryExpr",
+    "CXXConstructExpr",
+    "CXXDefaultArgExpr",
     "CXXMemberCallExpr",
+    "CXXOperatorCallExpr",
+    "CXXTemporaryObjectExpr",
     "CompoundAssignOperator",
     "CompoundStmt",
+    "ConditionalOperator",
     "DeclRefExpr",
+    "DeclStmt",
+    "ExprWithCleanups",
     "FunctionDecl",
     "IfStmt",
     "ImplicitCastExpr",
     "IntegerLiteral",
+    "MaterializeTemporaryExpr",
     "MemberExpr",
     "ParmVarDecl",
     "ReturnStmt",
-    "StringLiteral"
+    "StringLiteral",
+    "VarDecl"
   ],
   "canonical_lifecycle_scope": "declared canonical Viewer state through existing guarded Workspace/History owners",
   "code_generation_invoked": false,
   "compiler_sha256": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
   "compiler_version": "19.1.7",
-  "design_sha256": "5ce2c7d8dc97a614fb7a3388b3404bf5ac55ac4ddbf8a0c6817cd5c8a79ead39",
+  "design_sha256": "76a8e6ef9f334810bfba3262905b1a997257c0e97af267f6e8efdcd305665161",
   "diagnostics": [],
   "functions": [
     "on_event"
@@ -93,22 +103,33 @@
     "runtime": "Debian system libc/libstdc++/libm/pthread; extra libraries and compiler options require purpose-specific review",
     "standard": "C++17 including C facilities"
   },
-  "policy_sha256": "b0b8115c624297c86e5eb390d46e5380f2c1494b225c5b8d24a1202dd2f49ca2",
+  "policy_sha256": "e46cf5cb722c77176024be0d1266e78bb23819f780c34d276745cefc6c201d9a",
   "profile": "cpp_view_v1",
+  "project_digest_sha256": "f81a5108eaf51194c1865f08749eb514deff5bf48f07356524e5c27fb24b6f71",
   "project_profile": "document_view_v1",
-  "project_sha256": "e87c44bc29084b21097f63edee8927b5940a3bba7600dda05a7ab47a523c4cbc",
+  "project_sha256": "ac65c890142ae72a704a285feb120c5def1431d7d5b4d70f7cb1b095f0429607",
   "schema": "gxtxt.cpp_validation.v1",
   "sdk_calls": [
-    "document_bind",
-    "raster_bind",
+    "data",
+    "documents_command",
     "text"
   ],
-  "sdk_sha256": "759849a88f9d615625f0273df021c2bb3f8e6f2c029028a1597a2bd96ac2b1f0",
-  "source_sha256": "d9fa5f7aa40538ceb856e4ad88e0cadbde7095c3f0b3aeba1649b83bd99d84ff",
+  "sdk_sha256": "c6b78e86e74e10c5af46140fd974b66f1ce610e952d6dd99873362acffb2f984",
+  "source_manifest": [
+    {
+      "bytes": 2882,
+      "path": "handlers.cpp",
+      "role": "entrypoint",
+      "sha256": "506a395e0c16f347bea25f5b2585dee64b252f823badeaa53a41e9d1a402cdc2"
+    }
+  ],
+  "source_sha256": "506a395e0c16f347bea25f5b2585dee64b252f823badeaa53a41e9d1a402cdc2",
+  "source_tree_sha256": "522336fab1ef0a106e029f44f6b37cd1151dccf64e98983ecf05aed24ef7f50d",
   "stages": [
     "clang_raw_lexer",
     "clang_resolved_ast"
   ],
   "status": "PASS",
-  "workspace_callback_contract_sha256": "bff9d61c25ace04a465b0d62a159d4a205a1f32c1ba0577560a8e86f7c078595"
+  "workspace_callback_contract_sha256": "4f38d3f871c6ea0ed7ad12a07ba3a4fea437ddb20d2862b9958b9270cfcf9881",
+  "workspace_hooks": []
 }

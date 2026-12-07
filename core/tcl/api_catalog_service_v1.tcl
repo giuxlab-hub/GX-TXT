@@ -1,6 +1,8 @@
+# Script Bridge operation policy: api_catalog_service_v1.script_bridge_policy.json (exact operation scope; no runtime registration).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Derived installed reference only. Public owners retain execution/admission.
 namespace eval ::GX::ApiCatalog {
+    variable snapshots {};variable snapshotResource {};variable lastNative {};variable closeReceipt {}
     variable handle {};variable request {};variable waiters {};variable serial 0
     variable retries 0
     variable target {};variable freshness unavailable;variable error {};variable pending {}
@@ -24,14 +26,11 @@ proc ::GX::_apiCatalogRequire {} {
     set manifest [_apiCatalogJsonRead [file join $packaged source_manifest.json]]
     if {[dict get $manifest schema] ne {gxtxt.api_catalog.sources.v2} || [apiCatalogNative file_digest [file join $packaged catalog.sqlite]] ne [dict get $manifest database_sha256]} {error {Packaged API catalog is missing, corrupt or incompatible; previous user cache preserved}}
     set ::GX::ApiCatalog::manifest $manifest;set ::GX::ApiCatalog::shippedManifest $manifest
-    set snapshot [file join $directory snapshot.[pid].[clock clicks].sqlite]
-    file copy [file join $packaged catalog.sqlite] $snapshot
-    _apiCatalogSnapshotWritable $snapshot
-    set ::GX::ApiCatalog::snapshot $snapshot
-    set handle [apiCatalogNative open $snapshot gxtxt.api_catalog.distribution.v2]
-    if {[dict get [apiCatalogNative status $handle] fingerprint] ne [dict get $manifest fingerprint]} {apiCatalogNative close $handle;set handle {};error {Packaged API catalog source identity differs}}
+    set id [_apiCatalogSnapshotNew [file join $packaged catalog.sqlite] $manifest]
+    set ::GX::ApiCatalog::snapshotResource $id
+    set ::GX::ApiCatalog::snapshot [dict get $::GX::ApiCatalog::snapshots $id path]
+    set handle [dict get $::GX::ApiCatalog::snapshots $id handle]
     set ::GX::ApiCatalog::freshness packaged
-    if {!$::GX::ApiCatalog::exitHook} {trace add execution ::exit enter ::GX::_apiCatalogExit;set ::GX::ApiCatalog::exitHook 1}
     return $handle
 }
 proc ::GX::_apiCatalogSnapshotWritable {path} {
@@ -39,35 +38,186 @@ proc ::GX::_apiCatalogSnapshotWritable {path} {
     # the read-only installation are never changed.
     if {$::tcl_platform(platform) eq {unix}} {file attributes $path -permissions 0600} else {file attributes $path -readonly 0}
 }
-proc ::GX::_apiCatalogAdopt {database manifest} {
-    set snapshot [file join $::GX::ApiCatalog::directory snapshot.[pid].[clock clicks].sqlite]
-    set next {}
+# Future process snapshots are Resource-owned logical CACHE. The separate XDG
+# pending/retained stage owner is unchanged; worker cancel is not a drain proof.
+proc ::GX::_apiCatalogSnapshotFile {path maximum {uid {}}} {
+    file lstat $path s
+    if {$s(type) ne {file} || $s(nlink)!=1 || ($uid ne {} && $s(uid)!=$uid) || $s(size)>$maximum} {error {Catalog snapshot is not an ordinary bounded owned file}}
+    set identity [list $s(dev) $s(ino) $s(mode) $s(uid) $s(nlink) $s(size) $s(mtime) $s(ctime)]
+    set digest [apiCatalogNative file_digest $path]
+    file lstat $path after
+    set post [list $after(dev) $after(ino) $after(mode) $after(uid) $after(nlink) $after(size) $after(mtime) $after(ctime)]
+    if {$post ne $identity} {error {Catalog snapshot changed during content inspection}}
+    return [dict create physical $identity sha256 $digest size $s(size) observation_seconds [clock seconds]]
+}
+proc ::GX::_apiCatalogSnapshotNew {database manifest} {
+    if {$::GX::ApiCatalog::closed} {return -code error -errorcode {GX API_CATALOG CLOSED} {API catalog service is closed until interpreter restart}}
+    variable ::GX::ApiCatalog::snapshots
+    # Bounded in-memory ownership history; never drop unresolved allocations.
+    if {[dict size $snapshots]>=16} {
+        dict for {id row} $snapshots {if {[dict get $row state] eq {removed}} {dict unset snapshots $id;break}}
+        if {[dict size $snapshots]>=16} {error {Catalog snapshot cleanup remains pending}}
+    }
+    set source [_apiCatalogSnapshotFile $database 1073741824]
+    if {[dict get $source sha256] ne [dict get $manifest database_sha256]} {error {Catalog snapshot source checksum differs}}
+    set command [_resourceManagementFreezeCommand [resourceManagementCommand]]
+    set reservation [expr {[dict get $source size]+65536}]
+    set allocation [resourceManagementAllocate api_catalog_snapshot [dict create kind directory category temporary lifetime interpreter expected_bytes $reservation descendant_lease 0 session [file normalize [configurationPath]]]]
+    set id [dict get $allocation id];set path [file join [dict get $allocation path] snapshot.sqlite]
+    set scope [_resourceManagementCaptureScope $command $allocation]
+    dict set snapshots $id [dict create resource $allocation scope $scope path $path handle {} state creating file {} bytes_written 0 copy_bound [dict get $source size] expected_bytes $reservation logical_category cache creation_error {} cleanup_error {} cleanup_attempts {} release_receipt {} cleanup_receipt {}]
+    if {!$::GX::ApiCatalog::exitHook && [llength [info commands ::exit]]} {trace add execution ::exit enter ::GX::_apiCatalogExit;set ::GX::ApiCatalog::exitHook 1}
     try {
-        file copy $database $snapshot
-        _apiCatalogSnapshotWritable $snapshot
-        set next [apiCatalogNative open $snapshot gxtxt.api_catalog.distribution.v2]
+        _resourceManagementScopeGuard $scope $id live
+        set input [open $database rb]
+        try {
+            set output [open $path {WRONLY CREAT EXCL}]
+            try {
+                fconfigure $output -translation binary -encoding binary
+                _apiCatalogSnapshotWritable $path
+                set left [dict get $source size]
+                while {$left>0} {
+                    set block [read $input [expr {min(65536,$left)}]]
+                    if {$block eq {}} {error {Catalog snapshot source ended during bounded copy}}
+                    puts -nonewline $output $block
+                    set left [expr {$left-[string length $block]}]
+                    dict set snapshots $id bytes_written [expr {[dict get $source size]-$left}]
+                }
+                if {[read $input 1] ne {}} {error {Catalog snapshot source exceeded its copy bound}}
+            } finally {close $output}
+        } finally {close $input}
+        set file [_apiCatalogSnapshotFile $path [dict get $source size] [dict get $scope uid]]
+        dict set snapshots $id file $file
+        set post [_apiCatalogSnapshotFile $database 1073741824]
+        if {[dict get $file size]!=[dict get $source size] || [dict get $file sha256] ne [dict get $source sha256] || [dict get $post physical] ne [dict get $source physical] || [dict get $post sha256] ne [dict get $source sha256]} {error {Catalog snapshot copy/source identity differs}}
+        set next [apiCatalogNative open_readonly $path gxtxt.api_catalog.distribution.v2]
+        dict set snapshots $id handle $next
         set status [apiCatalogNative validate $next]
-        if {[dict get $status fingerprint] ne [dict get $manifest fingerprint] || [dict get $status count]<1 || [dict get $status count]!=[dict get $manifest counts records]} {error {Staged API catalog identity/count differs}}
+        if {[dict get $status fingerprint] ne [dict get $manifest fingerprint] || [dict get $status count]<1 || [dict get $status count]!=[dict get $manifest counts records]} {error {Catalog snapshot identity/count differs}}
+        dict set snapshots $id state open
+        set ::GX::ApiCatalog::lastNative $status
+        return $id
     } on error {message options} {
-        if {$next ne {}} {catch {apiCatalogNative close $next}}
-        foreach suffix {{} -wal -shm} {catch {file delete -- $snapshot$suffix}}
+        dict set snapshots $id creation_error [string range $message 0 2047]
+        if {[catch {_apiCatalogSnapshotDispose $id} cleanup]} {append message "; snapshot cleanup remains pending: " [string range $cleanup 0 1023]}
         return -options $options $message
     }
-    set prior $::GX::ApiCatalog::handle;set oldPath $::GX::ApiCatalog::snapshot
-    set ::GX::ApiCatalog::handle $next;set ::GX::ApiCatalog::snapshot $snapshot;set ::GX::ApiCatalog::manifest $manifest
-    if {$prior ne {}} {catch {apiCatalogNative close $prior}}
-    if {$oldPath ne {}} {foreach suffix {{} -wal -shm} {catch {file delete -- $oldPath$suffix}}}
+}
+proc ::GX::_apiCatalogSnapshotDispose {id} {
+    variable ::GX::ApiCatalog::snapshots
+    set row [dict get $snapshots $id]
+    if {[dict get $row state] eq {removed}} {return $row}
+    set phase scope_guard
+    try {
+        set scope [dict get $row scope]
+        set phase [expr {[dict get $row release_receipt] eq {}?{live}:{cleanup}}]
+        _resourceManagementScopeGuard $scope $id $phase
+        set handle [dict get $row handle]
+        if {$handle ne {}} {
+            # Native statements do not escape a synchronous command. This is
+            # known service-handle closure, not independent worker retirement.
+            set phase native_close
+            apiCatalogNative close $handle
+            dict set snapshots $id handle {};dict set row handle {}
+            if {$::GX::ApiCatalog::handle eq $handle} {set ::GX::ApiCatalog::handle {}}
+        }
+        set phase file_identity
+        set path [dict get $row path];set envelope [dict get $scope envelope]
+        if {[file exists $envelope]} {
+            if {[dict get $row file] ne {}} {
+                set current [_apiCatalogSnapshotFile $path [dict get $row copy_bound] [dict get $scope uid]]
+                if {[dict get $current physical] ne [dict get $row file physical] || [dict get $current sha256] ne [dict get $row file sha256]} {error {Catalog snapshot file identity/content changed}}
+            } elseif {[file exists $path]} {
+                # An interrupted bounded copy is still this exact allocation.
+                dict set snapshots $id file [_apiCatalogSnapshotFile $path [dict get $row copy_bound] [dict get $scope uid]]
+            }
+        } elseif {[dict get $row release_receipt] eq {}} {error {Catalog snapshot envelope disappeared before Release}}
+        set command [dict get $scope command]
+        if {[dict get $row release_receipt] eq {}} {
+            set phase release
+            set released [exec -- {*}$command release resource_id $id state verified_orphan retention_seconds 0]
+            dict set snapshots $id release_receipt $released;dict set row release_receipt $released
+            if {[dict get $released id] ne $id || ![dict get $released released] || [dict get $released removed]} {error {Catalog snapshot Release acknowledgement differs}}
+        }
+        _resourceManagementScopeGuard $scope $id cleanup
+        set phase cleanup
+        set cleaned [exec -- {*}$command cleanup $id]
+        dict set snapshots $id cleanup_receipt $cleaned
+        if {[llength $cleaned]!=1 || [dict get [lindex $cleaned 0] id] ne $id || [dict get [lindex $cleaned 0] path] ne $envelope || [dict get [lindex $cleaned 0] result] ni {removed already_removed}} {error {Catalog snapshot Cleanup remains refused}}
+        set phase cleanup_postcondition
+        _resourceManagementScopeGuard $scope $id removed
+        if {![catch {file lstat $envelope s} absent context] || ![dict exists $context -errorcode] || [lrange [dict get $context -errorcode] 0 1] ne {POSIX ENOENT}} {error {Catalog snapshot envelope absence is unproven}}
+        dict set snapshots $id state removed;dict set snapshots $id cleanup_error {}
+        set history [dict get $snapshots $id cleanup_attempts]
+        lappend history [dict create phase complete code 0 receipt [lindex $cleaned 0]]
+        dict set snapshots $id cleanup_attempts [lrange $history end-3 end]
+        if {$::GX::ApiCatalog::snapshotResource eq $id} {set ::GX::ApiCatalog::snapshotResource {};set ::GX::ApiCatalog::snapshot {}}
+        return [dict get $snapshots $id]
+    } on error {message options} {
+        dict set snapshots $id state cleanup_pending
+        dict set snapshots $id cleanup_error [string range $message 0 2047]
+        set history [dict get $snapshots $id cleanup_attempts]
+        lappend history [dict create phase $phase code 1 error [string range $message 0 2047] errorcode [dict get $options -errorcode]]
+        dict set snapshots $id cleanup_attempts [lrange $history end-3 end]
+        return -options $options $message
+    }
+}
+proc ::GX::_apiCatalogAdopt {database manifest} {
+    set id [_apiCatalogSnapshotNew $database $manifest]
+    set prior $::GX::ApiCatalog::snapshotResource
+    set ::GX::ApiCatalog::snapshotResource $id
+    set ::GX::ApiCatalog::handle [dict get $::GX::ApiCatalog::snapshots $id handle]
+    set ::GX::ApiCatalog::snapshot [dict get $::GX::ApiCatalog::snapshots $id path]
+    set ::GX::ApiCatalog::manifest $manifest
+    if {$prior ne {}} {_apiCatalogSnapshotDispose $prior}
 }
 proc ::GX::_apiCatalogExit {args} {apiCatalogClose}
 proc ::GX::apiCatalogClose {} {
-    if {$::GX::ApiCatalog::closed} return
     set ::GX::ApiCatalog::closed 1
     if {$::GX::ApiCatalog::pending ne {}} {after cancel $::GX::ApiCatalog::pending;set ::GX::ApiCatalog::pending {}}
-    if {$::GX::ApiCatalog::request ne {}} {set request $::GX::ApiCatalog::request;set ::GX::ApiCatalog::request {};catch {scriptJobRequestCancel $request}}
+    set errors {}
+    set worker [datasetPublicationV2DictDefault $::GX::ApiCatalog::closeReceipt stage_worker [dict create request {} cancellation not_requested retirement UNKNOWN]]
+    if {$::GX::ApiCatalog::request ne {}} {
+        dict set worker request $::GX::ApiCatalog::request
+        if {[catch {set acknowledgement [scriptJobRequestCancel $::GX::ApiCatalog::request]} message]} {dict set worker cancellation_error [string range $message 0 2047];lappend errors $message} else {dict set worker cancellation requested;dict set worker acknowledgement [string range $acknowledgement 0 2047];set ::GX::ApiCatalog::request {}}
+    }
     set ::GX::ApiCatalog::progress closed;set ::GX::ApiCatalog::freshness closed
-    _apiCatalogNotify {ok 0 error {API catalog service is closed until interpreter restart} code {GX API_CATALOG CLOSED}}
-    if {$::GX::ApiCatalog::handle ne {}} {catch {apiCatalogNative close $::GX::ApiCatalog::handle};set ::GX::ApiCatalog::handle {}}
-    if {$::GX::ApiCatalog::snapshot ne {}} {foreach suffix {{} -wal -shm} {catch {file delete -- $::GX::ApiCatalog::snapshot$suffix}};set ::GX::ApiCatalog::snapshot {}}
+    if {[catch {_apiCatalogNotify {ok 0 error {API catalog service is closed until interpreter restart} code {GX API_CATALOG CLOSED}}} message]} {lappend errors $message}
+    dict for {id row} $::GX::ApiCatalog::snapshots {
+        if {[dict get $row state] ne {removed} && [catch {_apiCatalogSnapshotDispose $id} message]} {lappend errors $message}
+    }
+    set remaining 0
+    dict for {id row} $::GX::ApiCatalog::snapshots {if {[dict get $row state] ne {removed}} {incr remaining}}
+    set complete [expr {$remaining==0 && $::GX::ApiCatalog::handle eq {} && $::GX::ApiCatalog::snapshot eq {}}]
+    set ::GX::ApiCatalog::closeReceipt [dict create snapshot_cleanup_complete $complete pending_snapshots $remaining stage_worker $worker errors [lrange $errors 0 15]]
+    if {!$complete || [llength $errors]} {return -code error -errorcode {GX API_CATALOG CLEANUP_PENDING} {Catalog snapshot cleanup remains incomplete; inspect apiCatalogDiagnostics and retry Close}}
+    return $::GX::ApiCatalog::closeReceipt
+}
+proc ::GX::_apiCatalogSnapshotDiagnostics {{verify 0}} {
+    set rows {}
+    dict for {id row} $::GX::ApiCatalog::snapshots {
+        set result [dict remove $row scope]
+        dict set result scope [dict remove [dict get $row scope] command allocation_command]
+        dict set result current_file_verification not_attempted
+        if {!$::GX::ApiCatalog::closed && $verify && [dict get $row state] eq {open}} {
+            if {[catch {set info [_apiCatalogSnapshotFile [dict get $row path] [dict get $row copy_bound] [dict get $row scope uid]]} message]} {dict set result current_file_error [string range $message 0 2047]} else {dict set result current_file $info;dict set result current_file_verification observed}
+        }
+        if {[string length [encoding convertto utf-8 $result]]>16384} {
+            set result [dict create state [dict get $row state] path [dict get $row path] detail_omitted_by_bound 1 cleanup_error [dict get $row cleanup_error]]
+        }
+        if {[string length [encoding convertto utf-8 [list $rows $id $result]]]<=49152} {dict set rows $id $result}
+    }
+    return [dict create logical_category cache rows $rows total_rows [dict size $::GX::ApiCatalog::snapshots] omitted_rows [expr {[dict size $::GX::ApiCatalog::snapshots]-[dict size $rows]}] close_receipt $::GX::ApiCatalog::closeReceipt global_worker_drain_proven 0]
+}
+proc ::GX::_apiCatalogTerminalDiagnostics {verify} {
+    # Read-only terminal metadata; never Require/native-open/Resource-construct.
+    set root [file normalize $::GX::scriptDir];set packaged [file join $root core api_catalog]
+    set native [dict merge {fingerprint {} generation 0 count 0} $::GX::ApiCatalog::lastNative]
+    set status [dict merge $native [dict create freshness closed progress closed snapshot_loaded 0 request_active [expr {$::GX::ApiCatalog::request ne {}}] error [datasetPublicationV2DictDefault $::GX::ApiCatalog::closeReceipt errors {}]]]
+    set seed [dict create database [_apiCatalogInspectionFile [file join $packaged catalog.sqlite]] manifest [_apiCatalogInspectionFile [file join $packaged source_manifest.json] 0 4194304] loaded_expected_database_sha256 [datasetPublicationV2DictDefault $::GX::ApiCatalog::shippedManifest database_sha256 {}] loaded_manifest_fingerprint [datasetPublicationV2DictDefault $::GX::ApiCatalog::shippedManifest fingerprint {}]]
+    set loaded [dict create cache_directory $::GX::ApiCatalog::directory snapshot [_apiCatalogInspectionFile $::GX::ApiCatalog::snapshot] fingerprint [dict get $native fingerprint] generation [dict get $native generation] immutable_definition 1]
+    set counts [dict merge {total 0 providers {} family 0 host 0 script_bridge 0 cpp_sdk 0} $::GX::ApiCatalog::counts]
+    return [dict create schema gxtxt.api_catalog.diagnostics.v1 status $status framework_root $root framework_identity {} packaged $seed loaded $loaded active_stage [dict create path $::GX::ApiCatalog::staging request_active [dict get $status request_active] progress closed] pending_stage [dict create adoption next_process] counts $counts source_verification [dict create attempted 0 requested $verify state closed_not_checked fingerprint {} error {}] snapshot_lifecycle [_apiCatalogSnapshotDiagnostics]]
 }
 proc ::GX::_apiCatalogSourceFiles {directory depth} {
     if {$depth>8} {error {API catalog source inventory exceeds depth bound}}
@@ -312,12 +462,23 @@ proc ::GX::_apiCatalogReply {ticket response} {
 proc ::GX::_apiCatalogNotify {response} {
     set callbacks $::GX::ApiCatalog::waiters;set ::GX::ApiCatalog::waiters {}
     dict for {ticket callback} $callbacks {catch {{*}$callback $response}}
-    if {[llength [info commands ::GX::apiBrowserCatalogStatusChanged]]} {apiBrowserCatalogStatusChanged}
+    if {!$::GX::ApiCatalog::closed && [llength [info commands ::GX::apiBrowserCatalogStatusChanged]]} {apiBrowserCatalogStatusChanged}
 }
 proc ::GX::_apiCatalogStart {} {
     set ::GX::ApiCatalog::pending {}
     if {$::GX::ApiCatalog::closed} {_apiCatalogNotify {ok 0 error {API catalog service is closed until interpreter restart} code {GX API_CATALOG CLOSED}};return}
     if {$::GX::ApiCatalog::request ne {}} return
+    # The automatic startup callback has no active catalog consumer. Its
+    # synchronous validation can otherwise delay completed acquisition jobs
+    # in the event queue. A requested refresh or Browser open still takes
+    # the ordinary path, even if it joins this already scheduled startup.
+    if {[dict values $::GX::ApiCatalog::waiters] eq {::GX::_apiCatalogStartupResult} &&
+        (([info exists ::GX::acquisitionHandlerAsyncActive] && $::GX::acquisitionHandlerAsyncActive) ||
+         ([info commands ::GX::acquisitionHandlerAuthorityBusy] ne {} &&
+          [acquisitionHandlerAuthorityBusy $::GX::currentSession]))} {
+        set ::GX::ApiCatalog::pending [after 50 ::GX::_apiCatalogStart]
+        return
+    }
     set ::GX::ApiCatalog::progress validating_identity
     if {[catch {
         set fingerprint [_apiCatalogFingerprint];set status [apiCatalogNative validate [_apiCatalogRequire]]
@@ -407,6 +568,7 @@ proc ::GX::_apiCatalogInspectionFile {path {verify 0} {maximum 1073741824}} {
 }
 proc ::GX::apiCatalogDiagnostics {{verify_sources 0}} {
     if {![string is boolean -strict $verify_sources]} {error {verify_sources must be a boolean}}
+    if {$::GX::ApiCatalog::closed} {return [_apiCatalogTerminalDiagnostics $verify_sources]}
     set status [apiCatalogStatus]
     set root [file normalize $::GX::scriptDir];set packaged [file join $root core api_catalog]
     set manifestFile [file join $packaged source_manifest.json]
@@ -441,7 +603,7 @@ proc ::GX::apiCatalogDiagnostics {{verify_sources 0}} {
             if {![dict get $seed database_matches_manifest]} {error {Packaged database checksum differs from the current packaged manifest.}}
         } message]} {dict set verification state failed;dict set verification error [string range $message 0 2047]}
     }
-    return [dict create schema gxtxt.api_catalog.diagnostics.v1 status $status framework_root $root framework_identity [dict get $status framework_identity] packaged $seed loaded $loaded active_stage [dict create path $::GX::ApiCatalog::staging request_active [dict get $status request_active] progress [dict get $status progress]] pending_stage $next counts $counts source_verification $verification]
+    return [dict create schema gxtxt.api_catalog.diagnostics.v1 status $status framework_root $root framework_identity [dict get $status framework_identity] packaged $seed loaded $loaded active_stage [dict create path $::GX::ApiCatalog::staging request_active [dict get $status request_active] progress [dict get $status progress]] pending_stage $next counts $counts source_verification $verification snapshot_lifecycle [_apiCatalogSnapshotDiagnostics $verify_sources]]
 }
 proc ::GX::_apiCatalogManualSource {record provider} {
     set meta [dict get $record payload catalog_meta]
@@ -580,7 +742,10 @@ proc ::GX::apiCatalogManualOpen {record_id {provider {}} {parent {}}} {
 }
 
 proc ::GX::apiCatalogStartup {} {
-    if {![info exists ::GX::moduleOrder] || $::GX::ApiCatalog::initialized} return
+    # These auxiliary owners service Tcl events while waiting for scientific
+    # data. Leave automatic catalog reconciliation to the parent process.
+    if {$::argv0 in {__managed_acquisition__ __gxtxt_preview_worker__ __gxtxt_scientific_read_worker__} ||
+        ![info exists ::GX::moduleOrder] || $::GX::ApiCatalog::initialized} return
     apiCatalogRefresh [list ::GX::_apiCatalogStartupResult]
 }
 proc ::GX::_apiCatalogStartupResult {response} {

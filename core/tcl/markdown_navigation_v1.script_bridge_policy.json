@@ -1,0 +1,144 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/markdown_navigation_v1.tcl",
+  "operations": [
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "markupNavigationFollow",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::markupNavigationFollow executes the source path ::GX::markupNavigationFollow -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::markupNavigationFollow",
+      "source": {
+        "path": "core/tcl/markdown_navigation_v1.tcl",
+        "line": 328,
+        "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 325,
+          "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "0e43f74da4ba8e9654e5c7a03bfef347fe43598172458430a33a860e1b963e1a",
+      "source_call_path": [
+        {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 328,
+          "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+          "symbol": "::GX::markupNavigationFollow",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/markdown_navigation_v1.tcl",
+            "line": 325,
+            "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d",
+            "symbol": "::GX::markupNavigationFollow",
+            "calls": "winfo"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "markupNavigationInspect",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::markupNavigationInspect executes the source path ::GX::markupNavigationInspect -> ::GX::_markupNavigationView -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::markupNavigationInspect",
+      "source": {
+        "path": "core/tcl/markdown_navigation_v1.tcl",
+        "line": 226,
+        "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 223,
+          "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "9bc39652f9e4fd5bba591d2a17b93bfa3cb43179b7386f2ab9513cecd35278a8",
+      "source_call_path": [
+        {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 226,
+          "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+          "symbol": "::GX::markupNavigationInspect",
+          "calls": "::GX::_markupNavigationView",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/markdown_navigation_v1.tcl",
+            "line": 223,
+            "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d",
+            "symbol": "::GX::markupNavigationInspect",
+            "calls": "::GX::_markupNavigationView"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        },
+        {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 222,
+          "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+          "symbol": "::GX::_markupNavigationView",
+          "calls": "winfo",
+          "source_version": "CURRENT_SOURCE",
+          "previous_citation": {
+            "path": "core/tcl/markdown_navigation_v1.tcl",
+            "line": 219,
+            "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d",
+            "symbol": "::GX::_markupNavigationView",
+            "calls": "winfo"
+          },
+          "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "DOCUMENT_SOURCE_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "markdownNavigationContext",
+      "reason": "The actual documentation and canonical Dataset branches resolve existing owners and verify source containment/UTF-8/SHA without a mandatory widget. The registered navigation_context adapter accepts only these two kinds, fixes owner options empty, and returns checked identity/source SHA plus an existing opaque Document revision or installed documentation owner/version. The physical root/relative filename, raw Session identity and trusted callback prefixes remain with the unchanged owner; the live session_file Treeview branch is outside this closed projection. The former blanket host exclusion is withdrawn; no full raw link-context equivalence or link-follow/window operation is claimed.",
+      "owner_symbol": "::GX::markdownNavigationContext",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "source": {
+        "path": "core/tcl/markdown_navigation_v1.tcl",
+        "line": 74,
+        "sha256": "5e795a9482ff42d6e46d7a2ba4b03fe7e50980b699baf2dcc9dabcfa7c13b53d",
+        "source_version": "CURRENT_SOURCE",
+        "previous_citation": {
+          "path": "core/tcl/markdown_navigation_v1.tcl",
+          "line": 74,
+          "sha256": "2c8405661093f6cedd9cd44d838d142e8be8a9732b6de652a71b949b52bd220d"
+        },
+        "coverage_qualification": "Current working source attribution only. Earlier runtime evidence retains its original scope; new GUI/lifecycle acceptance remains pending."
+      },
+      "body_sha256": "66af5562d55893e6ae4fa0d7d4ca00bafed1fb324a7a842f51262ce82d6b4d6e",
+      "guarded_public_alternative": {
+        "api_id": "DOCUMENT_SOURCE_API_v1",
+        "api_version": 1,
+        "provider_kind": "core",
+        "provider_id": "document_source",
+        "operation": "navigation_context",
+        "source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 452,
+          "sha256": "be5ae5f780bd64c222191917e371218ff100be93c6da0cc45b25d38d4479e44a"
+        },
+        "runtime_receipt": "evidence/markdown_context_after04/RESULT.json"
+      },
+      "qualification": "Author source documentation; independent per-operation semantic/runtime review remains pending."
+    }
+  ]
+}

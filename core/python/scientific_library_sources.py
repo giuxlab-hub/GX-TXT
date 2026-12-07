@@ -13,7 +13,11 @@ import hashlib
 import importlib.util
 import ipaddress
 import json
+import os
+from pathlib import Path
+import re
 import socket
+import stat
 import time
 import urllib.error
 import urllib.parse
@@ -22,6 +26,39 @@ from scientific_library_graph import declarations
 
 _ACCESS=contextvars.ContextVar('library_source_credential_access',default=None)
 _LAST={}
+INVENTORY_CONNECTOR = 'source.giux_inventory'
+
+
+def uses_inventory_token(record):
+    return (record.get('mode') == 'remote'
+            and record.get('provider_id') == 'library.electronics.components'
+            and record.get('library_type') == 'electronics.components'
+            and record.get('provider_config', {}).get('connector') == INVENTORY_CONNECTOR)
+
+
+def inventory_token():
+    config = os.environ.get('GXTXT_LIBRARY_CREDENTIAL_HOME')
+    if not config:
+        config = Path(os.environ.get('XDG_CONFIG_HOME') or Path.home() / '.config') / 'gxtxt_pipeline'
+    path = Path(config).expanduser() / 'giux-inventory' / 'token'
+    try:
+        # Open the actual file once, without following symbolic links or waiting
+        # on a pipe substituted for the token. Never return the value as status.
+        fd = os.open(path, os.O_RDONLY | getattr(os, 'O_NOFOLLOW', 0) | getattr(os, 'O_NONBLOCK', 0))
+        with os.fdopen(fd, 'rb') as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode):
+                return ''
+            if os.name == 'posix' and (info.st_uid != os.getuid() or info.st_mode & 0o077):
+                return ''
+            token = stream.read(129).strip()
+    except OSError:
+        return ''
+    return token.decode('ascii') if re.fullmatch(rb'[A-Fa-f0-9]{64}', token) else ''
+
+
+class InventoryAuthenticationError(ValueError):
+    pass
 
 def connectors():
     out={}
@@ -32,7 +69,8 @@ def connectors():
             record_types=fields.get('record_types','').split(';') if fields.get('record_types') else [],
             authentication=fields.get('authentication','none'),
             persistent_import_available=fields.get('persistence','persistent')=='persistent',
-            operations=['search','read_entry'],network_on_discovery=False)
+            operations=['search','read_entry'] + (['catalog'] if fields.get('catalog')=='1' else []),
+            network_on_discovery=False)
     return out
 
 def resolve(identity):
@@ -60,6 +98,10 @@ def status(record,framework):
     identity=record.get('provider_config',{}).get('connector','')
     declaration=connectors().get(identity)
     if declaration is None:return dict(availability='unavailable',reason='Source connector is missing or disabled',authentication_required=False,authentication_status='not_required',read_only=True)
+    if uses_inventory_token(record):
+        return dict(availability='available', read_only=True, authentication_required=True,
+                    authentication_status='unlocked' if inventory_token() else 'unconfigured',
+                    reason='Local warehouse token configuration; the server checks its validity on use')
     required=declaration['authentication']!='none'
     return dict(availability='available',read_only=True,authentication_required=required,
         authentication_status=('unlocked' if _ACCESS.get() else 'locked') if required else 'not_required',
@@ -69,38 +111,70 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,req,fp,code,msg,headers,newurl):
         raise ValueError('Source redirected; endpoint requires adapter review')
 
-def request(url, *, allowed_hosts, data=None, headers=None, maximum=8*1024*1024, interval=.25):
-    """Bounded HTTPS. Exceptions never retain URL, response body or credentials."""
+def _check_endpoint(url, allowed_hosts):
     parsed=urllib.parse.urlsplit(url)
     if parsed.scheme!='https' or parsed.username or parsed.password or parsed.fragment or parsed.port not in (None,443) or parsed.hostname not in allowed_hosts:
         raise ValueError('Source URL is outside declared HTTPS endpoints')
+    for item in socket.getaddrinfo(parsed.hostname,443,type=socket.SOCK_STREAM):
+        if not ipaddress.ip_address(item[4][0]).is_global:raise ValueError('Source resolved to a non-public address')
+
+
+class _PublicRedirect(urllib.request.HTTPRedirectHandler):
+    max_redirections=4
+    max_repeats=1
+
+    def __init__(self, hosts, path_allowed):
+        self.hosts=hosts
+        self.path_allowed=path_allowed
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        _check_endpoint(newurl, self.hosts)
+        if not self.path_allowed(urllib.parse.urlsplit(newurl)):
+            raise ValueError('Public source redirected outside its catalog or asset paths')
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+
+def request(url, *, allowed_hosts, data=None, headers=None, maximum=8*1024*1024, interval=.25, public_redirect=None, return_url=False):
+    """Bounded HTTPS. Exceptions never retain URL, response body or credentials."""
     try:
-        for item in socket.getaddrinfo(parsed.hostname,443,type=socket.SOCK_STREAM):
-            if not ipaddress.ip_address(item[4][0]).is_global:raise ValueError('Source resolved to a non-public address')
+        _check_endpoint(url, allowed_hosts)
+        parsed=urllib.parse.urlsplit(url)
         remaining=interval-(time.monotonic()-_LAST.get(parsed.hostname,0))
         if remaining>0:time.sleep(remaining)
         _LAST[parsed.hostname]=time.monotonic()
         req=urllib.request.Request(url,data=data,headers=dict({'User-Agent':'GX-TXT/DEV111-P028 ScientificLibrary','Accept':'application/json'},**(headers or {})))
-        with urllib.request.build_opener(_NoRedirect).open(req,timeout=8) as response:
+        handler=_PublicRedirect(allowed_hosts, public_redirect) if public_redirect else _NoRedirect()
+        with urllib.request.build_opener(handler).open(req,timeout=8) as response:
             raw=response.read(maximum+1)
             if len(raw)>maximum:raise ValueError('Source response exceeds declared byte limit')
-            return raw
+            if public_redirect and response.headers.get('Content-Length','').isdigit() and len(raw)!=int(response.headers['Content-Length']):
+                raise ValueError('Source response was incomplete')
+            return (raw,response.geturl()) if return_url else raw
     except urllib.error.HTTPError as error:
         raise ValueError('Source HTTP '+str(error.code)+'; request not persisted (rate/auth/source availability)') from None
     except (urllib.error.URLError,TimeoutError,OSError):
         raise ValueError('Source transport unavailable or timed out; request not persisted') from None
 
 def search_entries(record,parameters,framework):
-    connector=resolve(record['provider_config']['connector'])
-    if parameters.get('continuation'):raise ValueError('Exact source lookup has no continuation')
+    identity=record['provider_config']['connector']
+    connector=resolve(identity)
     query=parameters.get('query','')
-    if not isinstance(query,str) or not 1<=len(query)<=500:raise ValueError('Enter a bounded exact identity or supported source query')
-    entries=connector.search(query,parameters.get('limit',50))
+    try:
+        if isinstance(query,dict) and 'catalog' in query and 'catalog' in connectors()[identity]['operations']:
+            return connector.catalog_page(query, parameters.get('limit',50), parameters.get('continuation',''))
+        if parameters.get('continuation'):raise ValueError('Exact source lookup has no continuation')
+        if not isinstance(query,str) or not 1<=len(query)<=500:raise ValueError('Enter a bounded exact identity or supported source query')
+        entries=connector.search(query,parameters.get('limit',50))
+    except InventoryAuthenticationError as error:
+        return dict(error=dict(code='authentication_failed', message=str(error)))
     return dict(records=entries[:parameters.get('limit',50)],total=len(entries))
 
 def read_entry(record,parameters,framework):
     connector=resolve(record['provider_config']['connector'])
-    bundle=connector.read(parameters['entry_id'],parameters.get('options',{}))
+    try:
+        bundle=connector.read(parameters['entry_id'],parameters.get('options',{}))
+    except InventoryAuthenticationError as error:
+        return dict(error=dict(code='authentication_failed', message=str(error)))
     version=connectors()[connector.CONNECTOR_ID]['version']
     bundle['connector_version']=version
     for row in bundle.get('entries',[]):
@@ -110,6 +184,8 @@ def read_entry(record,parameters,framework):
 
 def entry_info(record,parameters,framework):
     result=read_entry(record,parameters,framework)
+    if 'error' in result:
+        return result
     return dict(entry_id=result['entry_id'],metadata=result['payload'],provenance=result['provenance'],content_contract='')
 
 def materialize_assets(bundle, options, allowed_hosts):

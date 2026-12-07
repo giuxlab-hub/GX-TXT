@@ -41,25 +41,40 @@ proc ::GX::datasetRenameReference {section key value oldId newId} {
     return $value
 }
 
-proc ::GX::datasetRenameIniText {path oldId newId oldMeta newMeta oldNote newNote} {
+proc ::GX::datasetRenameIniText {path oldId newId oldMeta newMeta oldNote newNote {changedRecords {}} {fileChanged {}}} {
+    if {$changedRecords ne {}} {upvar 1 $changedRecords changed}
     set fd [open $path r]
     fconfigure $fd -encoding utf-8 -translation lf
     try { set source [read $fd] } finally { close $fd }
+    if {$fileChanged ne {}} {upvar 1 $fileChanged modified;set modified 0}
     set section ""
     set lines {}
-    foreach line [split $source "\n"] {
+    foreach originalLine [split $source "\n"] {
+        set line $originalLine
+        set eol {}
+        if {[string index $line end] eq "\r"} {
+            set line [string range $line 0 end-1]
+            set eol "\r"
+        }
         if {[regexp {^\[([^]]+)\]$} $line -> name]} {
             set section $name
             if {$name eq "dataset.$oldId"} { set line "\[dataset.$newId\]" }
         } elseif {[regexp {^([^=]+)=(.*)$} $line -> key encoded]} {
+            set originalKey $key
             set key [string trim $key]
-            set value [iniUnescape $encoded]
+            set original [iniUnescape $encoded]
+            set value $original
             if {$section eq "dataset.$oldId" && $key eq "id"} { set value $newId }
             if {$section eq "dataset.$oldId" && $key eq "structured_metadata_file" && $value eq $oldMeta} { set value $newMeta }
             if {$section eq "dataset.$oldId" && $key eq "user_notes_file" && $value eq $oldNote} { set value $newNote }
             set value [datasetRenameReference $section $key $value $oldId $newId]
-            set line "$key=[iniEscape $value]"
+            if {$changedRecords ne {} && $value ne $original && [string match dataset.* $section]} {
+                dict set changed [string range $section 8 end] 1
+            }
+            if {$value ne $original} {set line "$originalKey=[iniEscape $value]"}
         }
+        append line $eol
+        if {$fileChanged ne {} && $line ne $originalLine} {set modified 1}
         lappend lines $line
     }
     return [join $lines "\n"]
@@ -84,6 +99,7 @@ proc ::GX::datasetRename {session oldId newId} {
     loadDatasetRegistry $session
     if {[datasetField $oldId id ""] eq ""} { error "Dataset '$oldId' is not registered in this Session." }
     if {$oldId eq $newId} { return $newId }
+    _datasetLockAssertWritable $oldId
     if {[datasetField $newId id ""] ne ""} { error "Dataset '$newId' already exists." }
 
     set oldMeta [datasetField $oldId structured_metadata_file ""]
@@ -118,15 +134,22 @@ proc ::GX::datasetRename {session oldId newId} {
         if {[lsearch -exact $inputs $path] < 0} { lappend inputs $path }
     }
     set changes [dict create]
+    set changedRegistryRecords [dict create]
     foreach path $inputs {
         if {![file isfile $path]} continue
         set target [expr {$path eq $metaSource ? $metaTarget : $path}]
-        dict set changes $target [datasetRenameIniText $path $oldId $newId $oldMeta $newMeta $oldNote $newNote]
+        set collect [expr {$path eq $registry ? "changedRegistryRecords" : ""}]
+        set contents [datasetRenameIniText $path $oldId $newId $oldMeta $newMeta $oldNote $newNote $collect modified]
+        if {$modified || $target ne $path} {dict set changes $target [list $path $contents]}
     }
     set backups [dict create]
+    foreach id [dict keys $changedRegistryRecords] {_datasetLockAssertWritable $id}
     set created {}
     set stamp ".dataset-rename.[pid].[clock clicks]"
-    set touched [lsort -unique [concat $inputs [dict keys $changes] [list $noteSource $noteTarget]]]
+    set touched [dict keys $changes]
+    foreach change [dict values $changes] {lappend touched [lindex $change 0]}
+    if {$noteSource ne $noteTarget && [file isfile $noteSource]} {lappend touched $noteSource $noteTarget}
+    set touched [lsort -unique $touched]
     # The Group descriptor participates in this same authority transaction.
     # Enlist all renamed resources before mutation so a later group failure or
     # process interruption restores the exact old Dataset and reference files.
@@ -138,10 +161,13 @@ proc ::GX::datasetRename {session oldId newId} {
             file copy -- $path $backup
             dict set backups $path $backup
         }
-        dict for {path contents} $changes {
+        dict for {path change} $changes {
+            lassign $change source contents
             file mkdir [file dirname $path]
             set temporary "$path$stamp.tmp"
-            set fd [open $temporary w]
+            set permissions {}
+            if {$::tcl_platform(platform) eq {unix}} {set permissions [file attributes $source -permissions]}
+            set fd [_datasetRegistryOpenTemporary $temporary $permissions]
             fconfigure $fd -encoding utf-8 -translation lf
             try { puts -nonewline $fd $contents } finally { close $fd }
             file rename -force -- $temporary $path
@@ -192,6 +218,9 @@ proc ::GX::datasetRename {session oldId newId} {
         }
     }
     if {[llength [info commands ::GX::_datasetGroupDatasetRenamed]]} {_datasetGroupDatasetRenamed $session $oldId $newId}
+    if {[llength [info commands ::GX::CatalogEvents::touchRecords]]} {
+        ::GX::CatalogEvents::touchRecords [dict keys $changedRegistryRecords]
+    }
     return $newId
 }
 

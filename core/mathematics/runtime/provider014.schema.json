@@ -1,0 +1,473 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "symbol_id": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+    },
+    "declaration_role": {
+      "enum": [
+        "fixed",
+        "fitted",
+        "derived",
+        "fixed_index_bound",
+        "mixed_components"
+      ]
+    },
+    "value": {
+      "$ref": "#/$defs/parameter_value"
+    },
+    "constraint_node_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+      },
+      "minItems": 0,
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "origin": {
+      "$ref": "urn:gxtxt:p012:domains:v1#/$defs/origin"
+    },
+    "derivation_source": {
+      "$ref": "urn:gxtxt:p012:source-reference:v1"
+    }
+  },
+  "required": [
+    "symbol_id",
+    "declaration_role",
+    "value",
+    "constraint_node_ids",
+    "origin"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "declaration_role": {
+            "const": "fixed_index_bound"
+          }
+        },
+        "required": [
+          "declaration_role"
+        ]
+      },
+      "then": {
+        "properties": {
+          "value": {
+            "properties": {
+              "kind": {
+                "const": "scalar"
+              },
+              "value": {
+                "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+              }
+            },
+            "required": [
+              "kind",
+              "value"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "declaration_role": {
+            "const": "derived"
+          }
+        },
+        "required": [
+          "declaration_role"
+        ]
+      },
+      "then": {
+        "required": [
+          "derivation_source"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "parameter_value": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/scalar_parameter"
+        },
+        {
+          "$ref": "#/$defs/dense_parameter"
+        },
+        {
+          "$ref": "#/$defs/sparse_parameter"
+        }
+      ]
+    },
+    "scalar_parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "scalar"
+        },
+        "value": {
+          "$ref": "urn:gxtxt:p012:scalar-value:v1"
+        },
+        "component": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/component_binding"
+            },
+            {
+              "properties": {
+                "indices": {
+                  "maxItems": 0
+                },
+                "unit_ref": {
+                  "properties": {
+                    "logical_flat_index": {
+                      "const": 0
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "value",
+        "component"
+      ]
+    },
+    "dense_parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "indexed_dense"
+        },
+        "axes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/index_axis"
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "shape": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65536
+          },
+          "minItems": 1,
+          "maxItems": 4
+        },
+        "logical_order": {
+          "const": "row_major"
+        },
+        "element_number_kind": {
+          "enum": [
+            "real",
+            "complex",
+            "integer"
+          ]
+        },
+        "storage": {
+          "$ref": "#/$defs/storage"
+        },
+        "components_row_major": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/component_binding"
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "missing_index_policy": {
+          "const": "unavailable"
+        }
+      },
+      "required": [
+        "kind",
+        "axes",
+        "shape",
+        "logical_order",
+        "element_number_kind",
+        "storage",
+        "components_row_major",
+        "missing_index_policy"
+      ]
+    },
+    "sparse_parameter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "indexed_sparse"
+        },
+        "index_symbol_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+          },
+          "minItems": 1,
+          "maxItems": 4,
+          "uniqueItems": true
+        },
+        "entries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "$ref": "urn:gxtxt:p012:scalar-value:v1"
+              },
+              "component": {
+                "$ref": "#/$defs/component_binding"
+              }
+            },
+            "required": [
+              "value",
+              "component"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 65536
+        },
+        "missing_index_policy": {
+          "const": "unavailable"
+        },
+        "ordering": {
+          "const": "declared_exact_index_order"
+        }
+      },
+      "required": [
+        "kind",
+        "index_symbol_ids",
+        "entries",
+        "missing_index_policy",
+        "ordering"
+      ]
+    },
+    "component_binding": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "component_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "indices": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+          },
+          "minItems": 0,
+          "maxItems": 4
+        },
+        "unit_ref": {
+          "$ref": "#/$defs/unit_reference"
+        },
+        "fit_role": {
+          "enum": [
+            "fixed",
+            "fitted",
+            "derived"
+          ]
+        },
+        "covariance_binding": {
+          "$ref": "#/$defs/covariance_binding"
+        }
+      },
+      "required": [
+        "component_id",
+        "indices",
+        "unit_ref",
+        "fit_role",
+        "covariance_binding"
+      ]
+    },
+    "covariance_binding": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "not_established"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "not_applicable"
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "matrix_component"
+            },
+            "source": {
+              "$ref": "urn:gxtxt:p012:source-reference:v1"
+            },
+            "accepted_state_sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "covariance_parameter_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+            },
+            "matrix_index_zero_based": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 127
+            }
+          },
+          "required": [
+            "kind",
+            "source",
+            "accepted_state_sha256",
+            "covariance_parameter_id",
+            "matrix_index_zero_based"
+          ]
+        }
+      ]
+    },
+    "index_axis": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "index_symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "origin": {
+          "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+        },
+        "step": {
+          "allOf": [
+            {
+              "$ref": "urn:gxtxt:p012:scalar-value:v1#/$defs/integer"
+            },
+            {
+              "properties": {
+                "decimal": {
+                  "pattern": "^-?[1-9][0-9]*$"
+                }
+              }
+            }
+          ]
+        },
+        "length": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        }
+      },
+      "required": [
+        "index_symbol_id",
+        "origin",
+        "step",
+        "length"
+      ]
+    },
+    "storage": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "inline_exact_values"
+            },
+            "values_row_major": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:gxtxt:p012:scalar-value:v1"
+              },
+              "minItems": 1,
+              "maxItems": 65536
+            }
+          },
+          "required": [
+            "kind",
+            "values_row_major"
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "original_numeric_block"
+            },
+            "block": {
+              "$ref": "urn:gxtxt:p012:retained-state-metadata:v1#/$defs/numeric_block"
+            }
+          },
+          "required": [
+            "kind",
+            "block"
+          ]
+        }
+      ]
+    },
+    "unit_reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "symbol_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$"
+        },
+        "logical_flat_index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        }
+      },
+      "required": [
+        "symbol_id",
+        "logical_flat_index"
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:gxtxt:p012:proposal:parameter-value:v1",
+  "title": "SCI P012 proposed parameter-value closed contract",
+  "$comment": "DESIGN ONLY, NOT INSTALLED OR ADMITTED. Local registered source/schema/operator/type validation and mathematical/unit/capture/resource checks remain mandatory. No Dataset installs a schema or grants execution."
+}

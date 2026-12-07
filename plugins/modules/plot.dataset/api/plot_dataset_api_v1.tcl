@@ -1,4 +1,6 @@
 # GX-TXT plot.dataset protected CORE rendering service API v1
+# Script Bridge operation policy: plot_dataset_api_v1.script_bridge_policy.json
+# Exact operation policies below are source evidence; runtime admission remains with the shared registry.
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Public, versioned API hosted by the protected CORE plot.dataset package.
@@ -182,6 +184,9 @@ proc ::GX::PlotDatasetAPIv1::setConfig {plotRef key value} {
     set graphId [dict get $ref graph_id]
     set variantId [dict get $ref variant_id]
     if {[lsearch -exact [::GX::moduleGraphConfigKeys $moduleId $graphId] $key] < 0} {_error "unknown plot configuration key '$key'"}
+    if {$graphId eq {plot.dataset.xyz} && $key in {line_width marker_size contour_levels}} {
+        ::GX::plotVariantGraphicsValidateValue $key [string tolower [string trim $value]]
+    }
     if {$variantId eq ""} {return [_baseConfigSet $graphId $key $value]}
     if {[catch {::GX::plotVariantConfigSet $moduleId $graphId $variantId $key $value} err]} {_error $err}
     return $value
@@ -211,7 +216,7 @@ proc ::GX::PlotDatasetAPIv1::_requireSeriesGraph {ref} {
 
 proc ::GX::PlotDatasetAPIv1::_seriesCoreFields {resolved} {
     set out [dict create]
-    foreach k {dataset_id x_variable_id y_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters} {
+    foreach k {dataset_id x_variable_id y_variable_id z_variable_id family_variable_id secondary_variable_id ordering_variable_id axis label enabled order alignment_mode manual_offset_seconds row_filters} {
         if {[dict exists $resolved $k]} {dict set out $k [dict get $resolved $k]}
     }
     return $out
@@ -237,6 +242,8 @@ proc ::GX::PlotDatasetAPIv1::setSeries {plotRef seriesId fields} {
     foreach k {dataset_id x_variable_id y_variable_id axis} {
         if {![dict exists $fields $k]} {_error "new series requires '$k'"}
     }
+    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2
+    ::GX::PlotDatasetAPIv2::_legacySeriesAdmission $ref $seriesId $fields
     if {[catch {set result [::GX::graphSeriesSet $moduleId $graphId $seriesId $fields $variantId]} err]} {_error $err}
     return $result
 }
@@ -265,6 +272,8 @@ proc ::GX::PlotDatasetAPIv1::removeSeries {plotRef seriesId} {
     set graphId [dict get $ref graph_id]
     set variantId [dict get $ref variant_id]
     if {[lsearch -exact [::GX::graphSeriesIds $moduleId $graphId $variantId] $seriesId] < 0} {_error "unknown graph series '$seriesId'"}
+    ::GX::modulePublicApiActivate plot.dataset PLOT_DATASET_API_v2
+    ::GX::PlotDatasetAPIv2::_legacySeriesAdmission $ref $seriesId {} 1
     ::GX::graphSeriesRemove $moduleId $graphId $seriesId $variantId
     return 1
 }

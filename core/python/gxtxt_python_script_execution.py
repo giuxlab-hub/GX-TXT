@@ -8,6 +8,7 @@ import configparser
 from datetime import datetime, timezone
 import hashlib
 import importlib.metadata
+import json
 import os
 from pathlib import Path
 import runpy
@@ -158,6 +159,17 @@ def main(runtime_path):
         fields["Message"] = "Researcher Python script completed successfully."
         return 0
     except BaseException as exc:
+        if (isinstance(exc, gxtxt.GXTXTBridgeError) and exc.identifier == "GXTXT:DatasetPreview:SourceSuperseded"
+                and config.get("job_origin", "classification", fallback="") == "core_service"
+                and config.get("job_origin", "service_id", fallback="") == "dataset-preview"
+                and settings.get("source_mode") == "core_service"
+                and settings.get("registered_script") == "core-service:dataset-preview"
+                and fields.get("Script SHA-256") == hashlib.sha256(Path(__file__).with_name("gxtxt_core_preview_service.py").read_bytes()).hexdigest()):
+            binding = [runtime["run_id"], config["script_parameter.dataset_id"]["value"], config["script_parameter.expected_key"]["value"]]
+            fields["Superseded Preview binding"] = json.dumps(binding, ensure_ascii=True, separators=(",", ":"))
+            fields["Status"] = "CANCELLED"
+            fields["Message"] = str(exc)
+            return 75
         fields["Message"] = f"{type(exc).__name__}: {exc}"
         fields["Traceback"] = traceback.format_exc()
         traceback.print_exc()

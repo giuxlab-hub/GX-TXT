@@ -1,0 +1,260 @@
+{
+  "capabilities": [
+    {
+      "api_id": "VIEWER_GUI_HOST_API_v1",
+      "version": 1,
+      "operations": [
+        "text_set",
+        "value_set",
+        "value_get",
+        "text_runs",
+        "table_set"
+      ]
+    },
+    {
+      "api_id": "PLOT_DATASET_API_v4",
+      "version": 4,
+      "operations": [
+        "widgetCreate"
+      ]
+    },
+    {
+      "api_id": "NATIVE_WORKSPACE_API_v1",
+      "version": 1,
+      "operations": [
+        "get",
+        "query",
+        "save",
+        "save_as",
+        "open",
+        "set_property",
+        "status"
+      ]
+    },
+    {
+      "api_id": "SCIENTIFIC_RECIPE_API_v1",
+      "version": 1,
+      "operations": [
+        "scientificHistoryViewerRecord",
+        "scientificHistoryViewerNavigate"
+      ]
+    }
+  ],
+  "design": "design.gxtxt-viewer",
+  "language": "cpp",
+  "module_id": "viewer.script_bridge_observatory",
+  "profile": "scientific_view_v1",
+  "provenance": {
+    "authoring": "Existing public Development and Builder model; graphical Builder qualification pending",
+    "implementation": "Five substantive C++ translation units plus project-owned Python and Octave",
+    "scientific_owners": "Numeric/Canonical Dataset/Publication/Plot v4/Job Supervisor",
+    "language": "English"
+  },
+  "schema": "gxtxt.viewer_development_project.v1",
+  "source": "handlers.cpp",
+  "tests": {
+    "events": [
+      {
+        "kind": 0,
+        "component": 0,
+        "value": 0
+      }
+    ],
+    "expected_counter": 1,
+    "expected_values": {
+      "0": 0.0
+    }
+  },
+  "version": "1.0.0",
+  "source_files": [
+    "handlers.cpp",
+    "include/components.hpp",
+    "include/observatory.hpp",
+    "src/dataset_binding.cpp",
+    "src/bridge_jobs.cpp",
+    "src/numeric_results.cpp",
+    "src/plot_publication.cpp",
+    "scripts/analysis_python.py",
+    "scripts/analysis_octave.m"
+  ],
+  "script_entries": {
+    "analysis_python": {
+      "language": "Python",
+      "entrypoint": "scripts/analysis_python.py",
+      "required_apis": "CANONICAL_DATASET_API_v2@2;CURVE_SOURCE_API_v1@1;NUMERIC_API_v1@1:math.numeric;DATASET_PUBLICATION_API_v2@2;PLOT_DATASET_API_v4@4:plot.dataset",
+      "parameters": {
+        "dataset_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original canonical Dataset ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 12,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "x_variable_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original stable X Variable ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 13,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "y_variable_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original stable Y Variable ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 14,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "expected_sha256": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Admitted original payload SHA256",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 15,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "expected_schema_identity": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Admitted scientific schema identity",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 16,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "max_rows": {
+          "type": "integer",
+          "required": false,
+          "default": 65536,
+          "description": "Whole-source row admission limit",
+          "min": 1,
+          "max": 65536,
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 17,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "output_dataset_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Derived canonical histogram Dataset ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 18,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        },
+        "smoke_only": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Compute the other-language statistics without publication",
+          "origin": "source",
+          "source_file": "scripts/analysis_python.py",
+          "source_line": 19,
+          "source_file_sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+        }
+      }
+    },
+    "analysis_octave": {
+      "language": "Octave",
+      "entrypoint": "scripts/analysis_octave.m",
+      "required_apis": "CANONICAL_DATASET_API_v2@2;CURVE_SOURCE_API_v1@1;NUMERIC_API_v1@1:math.numeric;DATASET_PUBLICATION_API_v2@2;PLOT_DATASET_API_v4@4:plot.dataset",
+      "parameters": {
+        "dataset_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original canonical Dataset ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 22,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "x_variable_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original stable X Variable ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 23,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "y_variable_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Original stable Y Variable ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 24,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "expected_sha256": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Admitted original payload SHA256",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 25,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "expected_schema_identity": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Admitted scientific schema identity",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 26,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "max_rows": {
+          "type": "integer",
+          "required": false,
+          "default": 65536,
+          "description": "Whole-source row admission limit",
+          "min": 1,
+          "max": 65536,
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 27,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "output_dataset_id": {
+          "type": "string",
+          "required": true,
+          "default": "",
+          "description": "Derived canonical histogram Dataset ID",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 28,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        },
+        "smoke_only": {
+          "type": "boolean",
+          "required": false,
+          "default": false,
+          "description": "Compute other-language statistics without publication",
+          "origin": "source",
+          "source_file": "scripts/analysis_octave.m",
+          "source_line": 29,
+          "source_file_sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+        }
+      }
+    }
+  }
+}

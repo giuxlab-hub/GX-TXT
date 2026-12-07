@@ -1,0 +1,74 @@
+{
+  "schema": "gxtxt.example_source_closure.v1",
+  "module_id": "viewer.script_bridge_observatory",
+  "package": {
+    "file": "packages/viewer.script_bridge_observatory_1.0.0.zip",
+    "sha256": "b1f65760b9f73f5bbf83ed928c3f48b01ba1c17f7c88fecf673eae267f9bdb53",
+    "members": 28,
+    "native_sha256": "cad612235975a60857b80283ae36924fdc81b1d6d24ad2c4df7bb3372b360dbd"
+  },
+  "source_tree_sha256": "3bdde755ce208551ceb54296df93afc710f1f8ae4ab3d03285ad8d8da99144fa",
+  "translation_units": [
+    "handlers.cpp",
+    "src/dataset_binding.cpp",
+    "src/bridge_jobs.cpp",
+    "src/numeric_results.cpp",
+    "src/plot_publication.cpp"
+  ],
+  "source_members": {
+    "MANUAL.md": {
+      "bytes": 4006,
+      "sha256": "9ef2b3094bb13df7213de37a3280cf8cace09671e5160974e995a4a154044d84"
+    },
+    "SOURCE_MANIFEST.json": {
+      "bytes": 1794,
+      "sha256": "c03c830f4a34ca4597b2509dc78b1bed09c4048e90000216bd2a398d9e8d0358"
+    },
+    "design.gxtxt-viewer": {
+      "bytes": 12132,
+      "sha256": "ff0c547144c442c7c12d659e94a3000a4e6d08bb6ada8580cddb8f737da5baee"
+    },
+    "handlers.cpp": {
+      "bytes": 7656,
+      "sha256": "e24e712a257746e1a503bdb5369ee225d545c629999c9a6b48a25bd6f52a5a63"
+    },
+    "include/components.hpp": {
+      "bytes": 1395,
+      "sha256": "bba4da5b674a147c437a4cab7d306a83b6b7ad3c8a653c54f906eb42be6cfcdb"
+    },
+    "include/observatory.hpp": {
+      "bytes": 2572,
+      "sha256": "7de83310f876bfa8a99147e60317d99dc59f62f5dc69b77d1bbcb20fc218b614"
+    },
+    "project.json": {
+      "bytes": 8941,
+      "sha256": "23a6f2a4a5a48f913a4026a80eb07448935ac0730196c84748663f7f2bfaf825"
+    },
+    "scripts/analysis_octave.m": {
+      "bytes": 8633,
+      "sha256": "73d9938b1451b94d7897270f0d89309648a8cfcf31a03045bdd745fed8195c65"
+    },
+    "scripts/analysis_python.py": {
+      "bytes": 8202,
+      "sha256": "281b1667202c9f7dfebee0fcdc1cc42e405385178e86739bc6550d3621b6f948"
+    },
+    "src/bridge_jobs.cpp": {
+      "bytes": 9060,
+      "sha256": "30cbc3b77dde2fe6ff9e947d1cd1e850b5c00032741f03de75718abe3e788e99"
+    },
+    "src/dataset_binding.cpp": {
+      "bytes": 5070,
+      "sha256": "5e0d3deb54cfb9dfeea5700869d86603f3b03a5e1aff6e69f6f1d6dbe5e882b8"
+    },
+    "src/numeric_results.cpp": {
+      "bytes": 2714,
+      "sha256": "e33bb7d017faac67d04b4bb4525dccdeba7c8c04908b91b71f23922a1bfdf12f"
+    },
+    "src/plot_publication.cpp": {
+      "bytes": 2600,
+      "sha256": "ac264694a45c787f748baf639cc6cdb29547bef91f241d3b0f3cdeec90a55aeb"
+    }
+  },
+  "editable_source_matches_package": true,
+  "runtime_acceptance": "Separate installed author evidence; final independent release acceptance remains external"
+}

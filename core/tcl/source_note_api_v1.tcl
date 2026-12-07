@@ -1,3 +1,4 @@
+# Script Bridge typed owner routes: source_note_api_v1.script_bridge_policy.json (exact source mapping, no added authority).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Source notes are associations on existing canonical document Datasets.
 # Their local drafts belong to the existing Registry/Project attachment owner.
@@ -192,6 +193,12 @@ proc ::GX::_sourceNoteAssociatedReference {association} {
 }
 proc ::GX::sourceNoteSource {datasetId} {
     set metadata [datasetPrivateMetadataRead [_interactiveDocumentRequireSession] $datasetId]
+    return [_sourceNoteSourceFromMetadata $datasetId $metadata]
+}
+# Same original source-owner read and result decisions. CORE's qualified host
+# preparation supplies metadata read by the original canonical Metadata owner;
+# no owner callback, capability or replacement source identity is accepted.
+proc ::GX::_sourceNoteSourceFromMetadata {datasetId metadata} {
     if {![dict exists $metadata _gxtxt.framework.source_note_v1]} {return [dict create state unassociated diagnostic {This document has no associated source.} source {}]}
     set association [dict get $metadata _gxtxt.framework.source_note_v1]
     if {[catch {_sourceNoteAssociationValidate $association} reason]} {return [dict create state invalid diagnostic "Invalid source association: $reason" source {}]}
@@ -219,6 +226,11 @@ proc ::GX::sourceNoteAssociation {datasetId} {
     set association [dict get $metadata _gxtxt.framework.source_note_v1]
     if {[catch {_sourceNoteAssociationValidate $association} reason]} {return [dict create state unassociated source_state invalid diagnostic $reason]}
     set source [sourceNoteSource $datasetId]
+    return [_sourceNoteAssociationAssemble $association $source]
+}
+# Pure original descriptive assembly, shared with the qualified GUI reader.
+# Public association keeps both of its original metadata reads above.
+proc ::GX::_sourceNoteAssociationAssemble {association source} {
     set result [dict create state associated source_state [dict get $source state] diagnostic [dict get $source diagnostic] \
         source_filename [dict get $association relative] language [dict get $association language] owner [dict get $association owner] \
         source_sha256 [dict get $association source_sha256] source_ref [_sourceNoteAssociatedReference $association]]

@@ -1,3 +1,4 @@
+# Script Bridge source-specific Fitter facets: curve_fit_model_comparison_v1.script_bridge_policy.json
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Fitter consumes captured Numeric scores and public CORE comparison policy.
 proc ::GX::DatasetCurveFit::_validateModelSelection {result} {

@@ -322,3 +322,36 @@ absolute coordinates as differentials. Explicit Unit Registry conversion remains
 available when a physical transformation is intended. The plan changes no input
 value, Dataset, unit definition or calibration. Consumers must independently
 validate scalar arithmetic domain and representability.
+
+## Rational unit powers
+
+`unitRegistryRationalPowerPlan unit numerator denominator` (both Script Bridge
+languages: `rational_power_plan`) is additive. Numerator is an exact integer in
+-16..16 and denominator an exact positive integer in 1..16. Existing arithmetic,
+conversion and differential plans keep their signatures and behavior.
+
+The plan reuses the registered differential/intrinsic unit basis. For example,
+`cm^2, 1, 2` yields base output unit `m`, exact dimension `m:1`, argument-to-base
+scale `0.0001` and result scale `0.01`. For a numerical quantity coordinate `x`
+in the supplied source unit, a supported real value operation computes
+`x^(numerator/denominator) * result_scale` in that output unit. Equivalently it
+first applies `argument_to_base_scale`, then raises to the rational power.
+Do not apply both scale corrections. No value is evaluated by the plan.
+
+Only positive homogeneous scales and integral output base-dimension exponents
+are supported. Absolute affine, opaque/nonlinear units, nonrepresentable scales,
+and fractional dimensions outside the original unit grammar refuse. For
+example `sqrt(m^2)` is supported while `sqrt(m)` needs a different dimension
+representation. The original conversion owner still defines every base,
+prefix, dimension and scale; no mathematical consumer maintains another table.
+
+The versioned result labels exact integral dimension arithmetic separately from
+binary64 scale arithmetic. It does not prove value-domain validity, branch
+choice, numerical finiteness/error, physical input bounds, or mathematical
+function admission. Negative real inputs, complex powers, zero/negative powers
+and requested precision remain with the actual value-operation owner.
+
+Generated base-coordinate unit expressions must themselves pass the original
+bounded Unit Registry basis owner before a plan can succeed. A short compound
+input whose expanded base exponents exceed the original unit-expression bound
+is refused without truncation, an alternative spelling or a partial plan.

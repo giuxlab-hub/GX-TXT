@@ -127,4 +127,36 @@ does not modify the source model.
 
 `::GX::Native3D::setWorkingPlane origin normal uAxis ?visible?` sends a real `vtkImplicitPlaneWidget2` plane to the native host; the host displays U/V/N axes and emits a `plane` event when the user drags it. `workingPlane` returns the most recently requested plane. The inputs are three numeric XYZ triples and visibility is `0` or `1`.
 
-`subscribeInteraction callback` and `unsubscribeInteraction callback` manage Tcl callbacks. A callback receives one event dictionary. `plane` carries `origin`, `normal`, `u_axis` and `visible`; `pick` carries world `position`, surface `normal`, `cell_id`, `point_id` and source identity. `latestPick` returns the last pick. Surface picks come from actual VTK mouse interaction and the Section/Profile Viewer uses these values to define three-point and surface-tangent planes. Callback errors are reported through Native 3D progress.
+`subscribeInteraction callback` and `unsubscribeInteraction callback` manage Tcl callbacks. A callback receives one event dictionary. `plane` carries `origin`, `normal`, `u_axis` and `visible`; `pick` carries world `position`, surface `normal`, `cell_id`, `point_id` and source identity. `latestPick` returns the last pick. Surface picks come from actual VTK mouse interaction and the Section/Profile Viewer uses these values to define three-point and surface-tangent planes. Live notifications include `dataset_binding` when the actor is tied to a registered Dataset in the active host. It identifies the Session token, Dataset ID, scientific revision, payload SHA-256 and any bound table coordinates. A plane has a Dataset binding only when its scene has an unambiguous source. A pick also identifies the actor kind. Display helpers carry no scientific binding. The retained getters retain their existing field sets. A Workspace with a recorded camera restores its full pose, projection, field of view and scale. Startup camera events are ignored until the native host acknowledges the restored view. Historical empty cameras keep the automatic initial view. Callback and camera-persistence errors appear in Native 3D progress.
+
+
+## Script retained-value readers
+
+The existing `NATIVE_3D_VIEWER_API_v1` Script Bridge registration exposes
+`workingPlane()` and `latestPick()` with no arguments. They call the literal
+original getters in the **current worker interpreter**. They neither attach to
+the desktop viewer nor capture its native window, events, Document or Dataset.
+The ordinary fresh worker defaults are empty dictionaries.
+
+The complete nonempty plane value has `origin`, `normal`, `u_axis` (ordered
+original text triples) and `visible` (original `0`/`1` text). No numeric
+normalization or new plane algorithm is applied. Original idle
+`setWorkingPlane` supplies nonempty owner-issued test state in an explicitly
+recorded private same-Host fixture; it is not exposed as a script setter.
+The original active native host has its separate validation, normalization and
+plane-event echo behavior, unchanged by these readers.
+
+A pick on a visible CSV point or trajectory returns the geometric position and an empty normal. The renderer resolves the visible actor first so a foreground surface retains ownership of occluded positions.
+
+The complete original pick value has `event`, `position`, `normal`, `cell_id`,
+`point_id`, and `source`. Vector items and scalar/identifier text are preserved;
+the raw owner parses native coordinates and signed decimal IDs as before.
+Only a real original VTK successful mouse pick populates it. The initial worker-facing qualification recorded the default empty value. P012 subsequently verified nonempty mouse picks in the native GUI, including actor identity, hit coordinates and surface normals where applicable.
+
+These values have no source epoch, timestamp or Session/Document identity.
+The original getters do not clear values or check freshness on close, source
+change or Session transitions. Retained interpreter state is not current
+canonical geometry authority. Existing `source_identity`, CORE Engine3D state,
+Native3D `scene_prepare` and Workbench context fields are distinct contracts.
+Full desktop interaction and full generic C++transport-domain equivalence are
+not established by these bounded worker-value readers.

@@ -1,3 +1,4 @@
+# Exact Script Bridge operation decisions: curve_source_display_cache.script_bridge_policy.json; original Resource/native owner authority is unchanged.
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Curve Source owns prepared display semantics; Document owns immutable buffers.
 proc ::GX::curveSourceDisplayCacheStore {document token recordId} {

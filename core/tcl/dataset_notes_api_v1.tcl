@@ -1,3 +1,4 @@
+# Script Bridge operation policy: dataset_notes_api_v1.script_bridge_policy.json (exact host GUI contracts).
 # GX-TXT Dataset Notes / Lightweight Markup Editor API v1
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
@@ -28,14 +29,17 @@ namespace eval ::GX {
 # -----------------------------------------------------------------------------
 # UTF-8 note documents and session paths
 # -----------------------------------------------------------------------------
-proc ::GX::noteWriteUtf8 {path text} {
+proc ::GX::noteWriteUtf8 {path text {permissions {}}} {
     file mkdir [file dirname $path]
-    set tmp "${path}.tmp.[pid]"
-    set fd [open $tmp w]
-    fconfigure $fd -encoding utf-8 -translation lf
-    puts -nonewline $fd $text
-    close $fd
-    file rename -force $tmp $path
+    set tmp "${path}.tmp.[pid].[clock clicks]"
+    set fd [_datasetRegistryOpenTemporary $tmp $permissions]
+    try {
+        try {
+            fconfigure $fd -encoding utf-8 -translation lf
+            puts -nonewline $fd $text
+        } finally {close $fd}
+        file rename -force -- $tmp $path
+    } finally {file delete -force -- $tmp}
     return $path
 }
 
@@ -126,16 +130,20 @@ proc ::GX::datasetUserNotesSave {datasetId markup} {
     if {$currentSession eq "" || ![file isdirectory $currentSession]} { error "No current session." }
     loadDatasetRegistry $currentSession
     if {[datasetField $datasetId id ""] eq ""} { error "Unknown canonical dataset ID: $datasetId" }
+    _datasetLockAssertWritable $datasetId
     ensureSessionNoteDirectories $currentSession
     set rel [datasetNoteRelativePath $datasetId]
     set path [file join $currentSession $rel]
-    noteWriteUtf8 $path $markup
+    datasetAuthorityEnlist $path
+    set permissions {}
+    if {$::tcl_platform(platform) eq {unix} && [file isfile $path]} {set permissions [file attributes $path -permissions]}
+    noteWriteUtf8 $path $markup $permissions
     set datasetRegistry($datasetId,user_notes_file) $rel
     set datasetRegistry($datasetId,user_notes_format) "gx-markup-v1"
     set datasetRegistry($datasetId,user_notes_updated_at) [clock format [clock seconds] -format "%Y-%m-%dT%H:%M:%S%z"]
     # Compatibility mirror for the already-released v0.9.2 metadata reader.
     set datasetRegistry($datasetId,user_notes_markup) $markup
-    saveDatasetRegistry $currentSession
+    _datasetRegistrySaveOne $currentSession $datasetId {user_notes_file user_notes_format user_notes_updated_at user_notes_markup}
     catch {sessionFileExplorerPopulate}
     catch {refreshResults}
     return $path
@@ -150,6 +158,7 @@ proc ::GX::datasetNotesMigrateRegistryToFiles {{session ""}} {
     loadDatasetRegistry $session
     set changed 0
     foreach id [datasetRegistryIds] {
+        if {[datasetField $id dataset_user_lock {}] ne {}} continue
         set rel [datasetField $id user_notes_file ""]
         if {$rel eq ""} { set rel [datasetNoteRelativePath $id] }
         set path [file join $session $rel]
@@ -194,6 +203,7 @@ proc ::GX::experimentDocumentsLoad {{session ""}} {
     if {$session eq ""} { set session $currentSession }
     if {$session eq "" || ![file isdirectory $session]} { return }
     ensureSessionNoteDirectories $session
+    set loaded {}
     foreach {key filename} [experimentNoteSpecs] {
         set p [experimentNotePath $key $session]
         if {[file isfile $p]} {
@@ -205,7 +215,53 @@ proc ::GX::experimentDocumentsLoad {{session ""}} {
             set cfg($key) ""
             noteWriteUtf8 $p ""
         }
+        dict set loaded $key $cfg($key)
     }
+    set ::GX::experimentNotebookBase [list [file normalize $session] $loaded]
+}
+
+proc ::GX::_experimentConfigurationNotePaths {session} {
+    set dirs [list [file join $session notes] [file join $session notes experiment]]
+    set paths {}
+    foreach {key filename} [experimentNoteSpecs] {lappend paths [experimentNotePath $key $session]}
+    foreach path [concat $dirs $paths] {
+        if {[catch {file lstat $path entry} message options]} {
+            if {[lrange [dict get $options -errorcode] 0 1] eq {POSIX ENOENT}} continue
+            return -options $options $message
+        }
+        set expected [expr {$path in $dirs ? "directory" : "file"}]
+        if {$entry(type) ne $expected} {error "Unexpected Experiment notebook path type: $path"}
+    }
+    return $paths
+}
+
+proc ::GX::_experimentPersistConfigurationNotes {session} {
+    variable cfg
+    set previous {}
+    if {[info exists ::GX::experimentNotebookBase] && [lindex $::GX::experimentNotebookBase 0] eq $session} {
+        set previous [lindex $::GX::experimentNotebookBase 1]
+    }
+    set saved {}
+    foreach {key filename} [experimentNoteSpecs] {
+        set path [experimentNotePath $key $session]
+        set present [file isfile $path]
+        set disk [noteReadUtf8 $path]
+        set draft [expr {[info exists cfg($key)] ? $cfg($key) : ""}]
+        if {[dict exists $previous $key] && $disk ne [dict get $previous $key] && $disk ne $draft} {
+            if {$draft ne [dict get $previous $key]} {
+                error "Experiment notebook page '$filename' changed in another window. Review the saved page before retrying."
+            }
+            set draft $disk
+        }
+        if {!$present || $disk ne $draft} {
+            set permissions {}
+            if {$present && $::tcl_platform(platform) eq "unix"} {set permissions [file attributes $path -permissions]}
+            noteWriteUtf8 $path $draft $permissions
+        }
+        set cfg($key) $draft
+        dict set saved $key $draft
+    }
+    return $saved
 }
 
 proc ::GX::experimentDocumentSave {key markup {session ""}} {
@@ -216,12 +272,27 @@ proc ::GX::experimentDocumentSave {key markup {session ""}} {
     # that save into the Session which happens to be open when the timer runs.
     if {$session eq ""} {set cfg($key) $markup;return ""}
     if {![file isdirectory $session]} {error "Experiment document Session is unavailable: $session"}
-    ensureSessionNoteDirectories $session
     set p [experimentNotePath $key $session]
-    noteWriteUtf8 $p $markup
+    # Autosave keeps its independent lifecycle and shares the Session write
+    # lease with configuration Save so a rollback cannot undo a peer edit.
+    set lease {}
+    if {[llength [info commands ::GX::_projectDatasetLeaseOpen]] && !$::GX::projectTransactionDepth && ![_sessionCreationPending $session]} {
+        set lease [_projectDatasetLeaseOpen [list $session]]
+    }
+    try {
+        ensureSessionNoteDirectories $session
+        noteWriteUtf8 $p $markup
+    } finally {
+        if {$lease ne {}} {_projectDatasetLeaseClose $lease}
+    }
     # The editor may clear its dirty state only after persistence succeeds.
     if {$currentSession ne "" && [file normalize $session] eq [file normalize $currentSession]} {
         set cfg($key) $markup
+        if {[info exists ::GX::experimentNotebookBase] && [lindex $::GX::experimentNotebookBase 0] eq [file normalize $session]} {
+            lassign $::GX::experimentNotebookBase root pages
+            dict set pages $key $markup
+            set ::GX::experimentNotebookBase [list $root $pages]
+        }
     }
     catch {sessionFileExplorerPopulate}
     return $p
@@ -401,7 +472,7 @@ proc ::GX::markupCodeBlock {w} {
 }
 
 proc ::GX::markupChooseColor {w} {
-    set c [tk_chooseColor -title "Text color"]
+    set c [tk_chooseColor -parent [winfo toplevel $w] -title "Text color"]
     if {$c eq ""} return
     set before [format {[color=%s]} $c]
     markupWrapSelection $w $before {[/color]}
@@ -541,7 +612,7 @@ proc ::GX::buildMarkupEditorWidget {parent initial {changeCommand {}} {options {
     ttk::button $parent.tb.block -text "Code block" -command [list ::GX::markupCodeBlock $source]
     ttk::button $parent.tb.color -text "Color..." -command [list ::GX::markupChooseColor $source]
     ttk::button $parent.tb.preview -text "Refresh preview" -command [list ::GX::markupPreviewRefreshFor $source]
-    pack $parent.tb.undo $parent.tb.redo $parent.tb.wrap $parent.tb.h1 $parent.tb.h2 $parent.tb.h3 $parent.tb.i $parent.tb.b $parent.tb.code $parent.tb.block $parent.tb.color $parent.tb.preview -side left -padx 2 -pady 4
+    bind $parent.tb <Configure> [list ::GX::uiFieldControlsLayout $parent.tb %w]
     if {$toolbar} {grid $parent.tb -row 0 -column 0 -sticky ew -padx 4 -pady {2 0}}
     grid $parent.pw -row 1 -column 0 -sticky nsew -padx 4 -pady 4
 
@@ -611,6 +682,7 @@ proc ::GX::openMarkupEditor {title initial saveCommand} {
     ttk::button $w.bottom.close -text "Close" -command [list destroy $w]
     pack $w.bottom.close $w.bottom.save -side right -padx 4
     pack $w.bottom.hint -side left -fill x -expand 1 -padx 4
+    bind $w.bottom.hint <Configure> [list $w.bottom.hint configure -wraplength %w]
     grid $w.bottom -row 1 -column 0 -sticky ew -padx 6 -pady {0 6}
     focus $datasetNotesEditor
     return $w
@@ -789,7 +861,7 @@ proc ::GX::makeSession {} {
 }
 
 proc ::GX::saveCurrentSessionConfig_before_project_api_v1 {} {
-    catch {experimentDocumentsSaveAll}
+    if {![llength [info commands ::GX::_projectWriteConfiguration]]} {catch {experimentDocumentsSaveAll}}
     set r [::GX::saveCurrentSessionConfig_v092_before_note_files]
     catch {sessionFileExplorerPopulate}
     return $r
@@ -914,15 +986,18 @@ proc ::GX::sessionFileExplorerOpenSelected {} {
     variable currentSession
     set run [sessionFileExplorerRunSelected]
     if {$run ne {} && [string match "d:*" [$ui(sessionFileTree) selection]]} {
+        _sessionFileExplorerClearPreview
         set ui(sessionFileInfo) "Execution $run — analysis/scripts/$run. Open job details for immutable identity and complete log."
         return
     }
     set path [sessionSelectedPath]
     if {$path eq ""} {
-        if {[info exists ui(sessionFileText)] && [winfo exists $ui(sessionFileText)]} {_markupNavigationRetire $ui(sessionFileText)}
+        _sessionFileExplorerClearPreview
         return [::GX::sessionFileExplorerOpenSelected_v092_before_rendered_markdown]
     }
     set rel [sessionFileExplorerRelative $path]
+    set ui(sessionFilePreviewIdentity) [list [interactiveDocumentSessionToken] $path]
+    _sessionFileExplorerCopyState
     if {[string tolower [file extension $path]] ni {.md .markdown}} {
         if {[info exists ui(sessionFileText)] && [winfo exists $ui(sessionFileText)]} {_markupNavigationRetire $ui(sessionFileText)}
         set r [::GX::sessionFileExplorerOpenSelected_v092_before_rendered_markdown]

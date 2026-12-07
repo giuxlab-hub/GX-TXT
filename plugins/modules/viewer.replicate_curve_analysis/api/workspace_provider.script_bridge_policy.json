@@ -1,0 +1,28 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "documentation_only": true,
+  "owner_source": "plugins/modules/viewer.replicate_curve_analysis/api/workspace_provider.tcl",
+  "operations": [
+    {
+      "api_id": "REPLICATE_VIEWER_API_v1",
+      "api_version": 1,
+      "provider_id": "viewer.replicate_curve_analysis",
+      "operation": "validate",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::ReplicateWorkspace::validate",
+      "owner_signature": "payload",
+      "source": {
+        "path": "plugins/modules/viewer.replicate_curve_analysis/api/workspace_provider.tcl",
+        "sha256": "c6893de6fbd33a7840f73904cdb4dc33fd441301dc4fd6340e950b79918ea1e1"
+      },
+      "raw_contract_scope": "Original whole supplied values, weak predicates/context checks, defaults and complete native result; original owner callback registration/activation where required. No stronger validator or new owner.",
+      "typed_projection_scope": "Whole opaque TclValue or existing normal public typed arguments; returns the original weak Workspace format predicate or its original error. No live Document or callback is fabricated.",
+      "guarded_public_alternative": {
+        "binding_source": "plugins/modules/viewer.replicate_curve_analysis/api/script_bridge_binding.py",
+        "full_raw_equivalence": false,
+        "equivalence_scope": "Whole Tcl values within shared transport resources; no recovered high-level type claim."
+      },
+      "documentation_ref": "docs/api/P006_SUPPLIED_VALUE_BINDINGS.md"
+    }
+  ]
+}

@@ -13,6 +13,31 @@ cannot fit vertically, the painter reports insufficient viewport space rather
 than silently clipping its text. This policy is separate from the cell-field
 scalar-range legend and does not alter scalar values or physical axis units.
 
+Native Plot tick text uses the original Cairo ink metrics. Fitting Left tick
+centers retain their previous positions; wide formatted labels move outward
+and automatic margins reserve their complete tick and caption band. Tick values,
+scientific coordinates, source row identities and the Right-axis placement policy
+are unchanged. An insufficient explicit margin reports a layout error.
+
+The existing CORE `Align Y labels` option aligns automatic stacked Left captions
+in one measured device column. Inheritance uses the existing global stacked-label
+setting; explicit per-panel/global manual Y-label positions keep their precedence.
+This is an ephemeral presentation projection, not another settings store. Ordinary
+X captions reserve their measured descent at the declared physical font size;
+already-fitting defaults and the separate shaped-caption band retain their layout.
+
+Stacked XY panels plan their existing measured axis and legend bands before
+painting, then share the same horizontal scientific rectangle. The per-panel
+receipts, point hits and shared-X interval metadata therefore use one device
+mapping. Graph-wide manual margins remain authoritative; per-panel manual
+Y-caption positions retain their meaning relative to that shared rectangle.
+
+An explicit transparent Plot chart background leaves the original Cairo export
+surface unpainted in PNG, SVG and PDF. Opaque chart colors and unrelated native
+exports keep their existing background behavior. The same painter retains real
+source-over alpha for scientific strokes and fills; transparency does not flatten
+those primitives against a substitute background.
+
 `gx2d_curve_endpoint_frame` and `gx2d_curve_point_frame` return exact endpoint
 coordinates and incident derivatives, including reversed traversal and native
 Catmull–Rom interpolation. Derivatives use the incident source segment's local

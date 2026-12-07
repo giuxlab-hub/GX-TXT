@@ -1,3 +1,4 @@
+// Exact Script Bridge raw-facade policy: gxtxt_acquisition_sdk_v1.script_bridge_policy.json; shared generic frontend admission is unchanged.
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Additive Acquisition target SDK. Existing Viewer SDK/ABI is unchanged.
 #pragma once

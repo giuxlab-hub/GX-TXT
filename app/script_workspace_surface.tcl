@@ -252,6 +252,27 @@ proc ::GX::scriptWorkspaceRunDialog {{reference {}} {previous {}}} {
     scriptRunPresetControls $body.parameters [expr {$parameterRow+1}]
     scriptRunManualControls $body.parameters
     set row [scriptRunBindingsBuild $body 1]
+    set scriptRunUi(node_id) local
+    set scriptRunUi(profile) {}
+    set destinations {local}
+    foreach node [scientificExecutionNodeList] {
+        if {[dict get $node enabled]} {lappend destinations [dict get $node node_id]}
+    }
+    if {[llength $destinations] > 1} {
+        ttk::labelframe $body.execution -text {Execution location} -padding 8
+        ttk::label $body.execution.nodeLabel -text {Compute node}
+        ttk::combobox $body.execution.node -state readonly -values $destinations -textvariable ::GX::scriptRunUi(node_id)
+        ttk::label $body.execution.profileLabel -text {Compute profile}
+        ttk::combobox $body.execution.profile -state disabled -textvariable ::GX::scriptRunUi(profile)
+        grid $body.execution.nodeLabel -row 0 -column 0 -sticky w -padx 4
+        grid $body.execution.node -row 0 -column 1 -sticky ew
+        grid $body.execution.profileLabel -row 1 -column 0 -sticky w -padx 4
+        grid $body.execution.profile -row 1 -column 1 -sticky ew
+        grid columnconfigure $body.execution 1 -weight 1
+        grid $body.execution -row $row -column 0 -sticky ew -pady 5
+        bind $body.execution.node <<ComboboxSelected>> ::GX::scriptRunLoadProfiles
+        incr row
+    }
     if {$previous ne {}} {
         set review "NEW Job after explicit review. Historical [dict get $previous id] stays unchanged.\nOriginal $reference revision [scriptJobField $previous script_revision] SHA [scriptJobField $previous source_sha256]\nAvailable $reference revision [dict get $m revision] SHA [dict get $m sha256]"
         dict for {name spec} [scriptJobField $previous parameter_schema {}] {
@@ -464,6 +485,30 @@ proc ::GX::scriptRunIdentityCheck {} {
         if {[dict get $current $key] ne [dict get $scriptRunUi(metadata) $key]} {error {Registered Script changed during review; reopen Script Runner}}
     }
 }
+proc ::GX::scriptRunLoadProfiles {} {
+    variable scriptRunUi
+    set select $scriptRunUi(body).execution.profile
+    set scriptRunUi(profile) {}
+    $select configure -state disabled -values {}
+    set node $scriptRunUi(node_id)
+    if {$node eq {local}} return
+    set descriptor [dict get [scientificExecutionNodes] $node]
+    scientificExecutionRemoteCallAsync $node [dict get $descriptor session_id] compute.profiles {} \
+        [list ::GX::scriptRunProfilesLoaded $scriptRunUi(epoch) $node]
+}
+proc ::GX::scriptRunProfilesLoaded {epoch node response} {
+    variable scriptRunUi
+    if {![winfo exists .gxtxtScriptRun] || $epoch ne $scriptRunUi(epoch) || $node ne $scriptRunUi(node_id)} return
+    if {![dict get $response ok]} {set scriptRunUi(status) [dict get $response error];return}
+    set labels {}
+    foreach item [dict get $response result] {dict set labels "[dict get $item name] ([dict get $item id])" [dict get $item id]}
+    set scriptRunUi(remote_profiles) $labels
+    set select $scriptRunUi(body).execution.profile
+    $select configure -state readonly -values [dict keys $labels]
+    set saved [datasetPublicationV2DictDefault [dict get [scientificExecutionNodes] $node] profile_id {}]
+    set position [lsearch -exact [dict values $labels] $saved]
+    if {[dict size $labels]} {$select current [expr {max(0,$position)}]}
+}
 proc ::GX::scriptRunParameters {} {
     variable scriptRunUi
     set supplied {}
@@ -540,6 +585,11 @@ proc ::GX::scriptWorkspaceRunCommit {} {
         if {$scriptRunUi(rerun) && !$scriptRunUi(reviewed)} {error {Explicit review is required before creating a new Job}}
         set supplied [scriptRunParameters]
         set options [scriptRunReviewOptions]
+        if {$scriptRunUi(node_id) ne {local}} {
+            if {$scriptRunUi(profile) eq {}} {error {Select an authorized compute profile}}
+            dict set options node_id $scriptRunUi(node_id)
+            dict set options profile [dict get $scriptRunUi(remote_profiles) $scriptRunUi(profile)]
+        }
         if {[info exists scriptRunUi(importOverride)] && $scriptRunUi(importOverride)} {dict set options import_policy continue}
         set scriptRunUi(submitting) 1
         scriptRunBusy 1

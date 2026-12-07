@@ -71,6 +71,16 @@ display labels do not change ID-based relationships. The existing provenance
 `transform.effective.effective_options.coordinate_reference_policy` records this
 preserve/remap/omit policy. Other transform materialization policies are unchanged.
 
+**Signed-zero representation in ordinary projection (project_variables).**
+An IEEE 754 negative zero (-0.0) may be materialized as positive zero (+0.0)
+in the derived Dataset. Both compare numerically equal and have the same ordinary
+graphical representation. Numerical equality does not imply bitwise preservation.
+The sign of zero can matter in subsequent sign-sensitive computations, such as
+reciprocal or atan2. Where it matters, use the unchanged source or a transform
+with an explicit preservation guarantee. This documented behavior concerns
+ordinary projection only; it does not change the policies of other operations.
+See documentation case 269, accepted behavior; no corrective code patch.
+
 Per-source `assume_units` maps undeclared numeric Variable IDs to explicitly
 chosen input units. It cannot override a known unit or hide variable-specific
 calibration. Combine it with `convert_units` to normalize otherwise undeclared
@@ -91,7 +101,7 @@ both per-source preprocessing choices.
 
 | Operation | Options and semantics |
 | --- | --- |
-| project_variables | Ordered source or `options.variable_ids`; `rename` and `display_labels` dictionaries; preserve complete selected values and schema semantics. |
+| project_variables | Optional row_index as documented below; ordered source or `options.variable_ids`; `rename` and `display_labels` dictionaries; preserve complete selected numerical values and schema semantics; ordinary projection may normalize signed zero as documented above. |
 | subset_rows | Source start/count, explicit rows keep/exclude, Selection bounds or safe predicates. Filters use `filter_variable_id`, `predicate` and value/lower/upper/values; numeric inequalities, exact text matching, contains, finite/nonfinite and in-set are supported. |
 | combine_selection | Shared Graph Selection/Extract operation. Compatible schemas use complete-row concat plus member/Dataset/SHA/source-row lineage; heterogeneous schemas use a long curve bundle. Compatibility conflicts and effective operation are recorded. |
 | concat_rows | Ordered sources; ordered IDs, dtype, units, semantic roles, value kinds and dimensions must agree. Contracts must agree unless output explicitly requests `table.generic`. Conversion requires an explicit source `convert_units` map. |
@@ -124,6 +134,10 @@ The persisted `transform.manifest` is the validated request and
 `transform.effective` records output schema/mapping, exact source IDs and SHA-256,
 conversions, member information, actual contract/provider/output ID, ordering and
 bounded-read diagnostics. Producer/version and timestamp are also persisted.
+
+### Inherited statistical column bindings
+
+A structural transform does not recompute the statistical interpretation of its sources. Inherited `gxtxt.statistical_result.column_binding.v1` receipts are kept in `transform.statistical_binding_lineage` as source-only provenance (source Dataset ID, payload SHA-256, metadata key, record name, original binding and applicability). Subsequent transforms retain this lineage. Only a single canonical-source `project_variables` or `rename_reorder` with unchanged row order/span, no value transformation, and a complete unique mapping of all bound columns with compatible shapes, types and units may rebind the active result. The original source seal is verified; the publication authority validates and seals the output binding. Otherwise the historical receipt is not exposed as an active output binding. Other inherited metadata policies are unchanged; explicitly supplied new statistical metadata is still subject to normal publication validation. This is a conservative policy, not uncertainty propagation for numerical or multi-source transforms.
 
 ### Persistent coordinate settings (dev097)
 
@@ -350,3 +364,359 @@ Both Script languages use `gxtxt_api_call('DATASET_TRANSFORM_API_v1','execute',.
 and public `provenance`. Returned settings/counts have numeric types and lineage
 has structured bindings. Subsequent consumers must carry smoothing ancestry into
 CORE statistical interpretation before presenting independent-error inference.
+
+### Optional isolated row index (MP022)
+
+For a complete single canonical table, use `project_variables` with
+`options.row_index = {variable_id: "row_number", base: 0}` (or base 1).
+The source may contain only dataset_id and optional member_id. No projection,
+filter, sort, conversion, native lineage or other transform options are combined;
+metadata and metadata_overrides remain permitted. The new ID must be valid and
+not collide with an output Variable. The CORE appends one auxiliary uint64
+dimensionless column (unit 1), derived from the exact original row ordinal plus
+the requested base. Enabled rank-one Variables, their relative order and existing
+IDs are preserved; the source is unchanged. The manifest and effective recipe
+retain the explicit ID and base. An index is relative to the immediate source
+revision, not a universal sample identity. Existing include_lineage recipes
+retain their original six-column, zero-based semantics. No independent statistical
+result or active statistical binding is asserted by adding the index.
+
+### Optional Lag / Lead column (MP023)
+
+Use project_variables with options.lag_lead, as an exclusive complete-table
+operation (one canonical Dataset, optional source member_id, metadata options
+only). The dictionary must contain source_variable_id, nonzero signed integer
+offset (abs <= 2147483647), scope (global or by_group), group_variable_id
+(empty for global), boundary_policy=masked, output_variable_id,
+valid_variable_id, source_row_variable_id. All three output IDs are distinct
+and new. Positive offset k takes the value k positions before the target row;
+negative offset takes the value |k| positions after it. The order is original
+canonical row order, not a coordinate sort or time delay. Grouped mode uses
+exact nonmissing string, boolean or integer group keys and the original
+subsequence within each key, including interleaved members. It never wraps or
+crosses groups. Floating group keys are not supported. Source data/schema and
+relative order are preserved within enabled rank-one Variables. One binding per
+recipe; successive recipes can add multiple shifts.
+
+Three appended auxiliary Variables: shifted value retains its source dtype,
+unit and value representation but is not a new coordinate; boolean validity
+indicates whether a shifted source row exists, NOT whether its value is
+finite; signed int64 source ordinal (unit 1) refers to the immediate source,
+zero-based, with -1 at the boundary. Boundary values: NaN for float,
+empty for string, zero for integer/boolean; these placeholders are invalid
+where validity=false and must never be treated as measurements. An existing
+NaN or empty string at a matched row is unchanged (validity=true). No
+interpolation, implicit imputation, unit conversion, sorting or wrap. The
+manifest/effective recipe records policy, grouping, offset and count of matches.
+Statistical bindings are not recomputed; inherited smoothing/baseline ancestry
+is propagated to shifted values, and shifted log lineage is not inverse-eligible.
+
+### Optional Missing Values operation (MP024)
+
+The existing safe row predicate authority handles nonfinite and exact
+equality; MP024 adds is_nan_or_missing and is_infinite predicates. The
+complete-table adapter uses options.missing_values with eight fields:
+action, policy, source_variable_id, mask_variable_id, replacement,
+output_variable_id, flag_variable_id, source_row_variable_id. One canonical
+source (dataset_id and optional member_id), no other transform options apart
+from metadata/metadata_overrides. All generated IDs must be new and distinct.
+
+Actions: drop_missing and keep_missing use subset_rows, table.generic
+output, retain original row order and append the original zero-based uint64
+row ordinal (unit 1). Empty results are rejected under the existing
+nonempty transform contract. flag and fill_constant use project_variables,
+keep every row, append a bool matching the selected policy and original
+ordinal. fill_constant also appends a typed auxiliary copy with substitution
+ONLY at matching rows; originals remain unchanged. Preserve source dtype,
+unit and value representation; no coordinate identity is assigned to the
+new value. Replacement is explicit, finite decimal for floats (float32
+rounded to representable value; overflow rejected), exact in-range decimal
+integer, 0/1 for bool, nonempty string for text. No automatic replacement,
+no default zero. No unit conversion. No replacement is accepted for other
+actions. Unused IDs must be empty.
+
+Policies: nonfinite (NaN/blank/+Inf/-Inf), nan_or_missing (NaN/blank only),
+infinite (+Inf/-Inf only), all for float32/64; empty_text (exact empty
+string, not whitespace); mask_false (a separate explicit complete bool
+Variable equals false). Canonical numeric blanks and NaN are not
+distinguished. Integer/boolean types have no native NaN; an explicit mask
+can identify invalid placeholders, never infer missingness from zero.
+mask_false does not additionally test the value's finiteness. Counts,
+source digest, original ordinal and declared/effective replacement are
+in provenance. Derived substitutions are not new observations or inverse
+log ratios; inherited smoothing/baseline history is retained. The module
+must not bypass the CORE to filter or replace rows.
+
+### Optional Duplicate Rows operation (MP025)
+
+Use subset_rows with output contract table.generic and options.duplicate_rows,
+a dictionary with six fields: key_mode (all_columns or selected_keys),
+key_variable_ids (empty for all_columns; otherwise ordered unique nonempty
+Variable IDs), retention (first, last or error), missing_policy (reject,
+equal or distinct), count_variable_id and source_row_variable_id. Exactly
+one complete canonical Dataset; no filters, slices, joins or other
+transform options except metadata/metadata_overrides.
+
+Keys are exact typed tuples of enabled rank-one columns. all_columns uses
+all enabled tabular variables, including existing auxiliary/lineage
+columns. selected_keys may identify equal keys despite different payloads.
+Integers, including uint64, remain exact; strings use exact Unicode
+contents (no trimming, normalization or case folding). Float equality is
+numeric in the stored representation, +0 and -0 equal, +Inf and -Inf
+separate. NaN/numeric blank and empty string are missing keys:
+reject aborts on any such key, equal matches the missing marker component
+by component, distinct makes each row with any missing key unique.
+Whitespace-only strings are not empty. No tolerance, unit conversion,
+digest key, or implicit mask/sentinel interpretation. Native integer and
+boolean columns cannot encode NaN; an unrepresentable source value cannot
+be repaired by deduplication.
+
+first/last keep the complete corresponding original tuple, in ascending
+retained original row ordinal (last is not order of first appearance).
+error rejects any repeated key, otherwise keeps all rows. Two new auxiliary
+uint64 Variables (unit 1) record class size including the retained row and
+the retained immediate source row ordinal (base zero). Names must be new
+and distinct. No averaging, aggregation of measurements, or inferred
+statistical independence; source revision and recipe are recorded. The
+CORE uses a disk-backed lossless BLOB tuple index, not a join with a second
+Dataset. Effective options record keys, groups, repeated groups, removed
+rows and order/missing semantics. Source values are unchanged.
+
+### Optional Group Rows operation (MP026)
+
+Use project_variables with output contract table.generic and options.group_rows:
+key_variable_ids (ordered unique nonempty list of enabled rank-one Variable
+IDs), missing_policy (reject, equal, distinct), order (original or grouped),
+group_variable_id, count_variable_id and source_row_variable_id. Exactly one
+complete canonical Dataset, no other transformation options except
+metadata/metadata_overrides. All three output Variable IDs are new and distinct.
+
+Shares the exact typed tuple comparator with Duplicate Rows. Integers remain
+exact; strings compare literally, signed zeros compare equal, infinities compare
+by sign. NaN/numeric blank and empty text follow the explicit missing policy:
+reject fails on missing keys; equal matches each missing component; distinct
+makes every row with any missing key its own group. All source rows and enabled
+rank-one columns are retained, including the original value and sign of zero.
+No tolerance, key hash, sorting by key value, aggregation or inferred statistical
+independence. Groups are assigned contiguous zero-based IDs by first appearance
+in the immediate source. original preserves source order; grouped forms
+contiguous partitions in ascending group ID, stable within each group. Both
+orders give identical membership and counts. Three auxiliary uint64 columns
+(unit 1) record group ID, group size including the current row, and original
+source row ordinal (base zero). IDs are scoped to this source revision and recipe;
+they are not global identifiers. Group sizes are repeated on member rows, not
+a table of statistical aggregates. Metadata records the recipe, source revision,
+group counts and ordering. The CORE uses disk-backed SQLite tuple/membership
+relations without digest-based equality.
+
+### Optional Grouped Aggregation operation (MP027)
+
+Use project_variables, output table.generic, metadata_policy=explicit,
+one complete canonical source and options.grouped_aggregation with
+key_variable_ids, value_variable_id, missing_policy (reject/equal/distinct),
+nonfinite_policy (omit/error) and nonempty prefix. No other transform
+options. Keys are nonempty, ordered, distinct IDs; value differs from keys.
+The exact partition owner of Group Rows assigns group IDs by first occurrence.
+All key dtypes supported there are supported here. The result contains one
+row per group, with the original first-occurrence key tuple and the following
+prefixed columns: group_id, n_total, n_valid, n_excluded, sum, mean,
+sum_defined, mean_defined, first_source_row. Count and ordinal columns are
+uint64 unit 1; defined flags bool; sum/mean float64 in the value unit.
+Keys are auxiliary representatives, not sampled coordinates. Generated IDs
+must not collide with any source Variable. Source is unchanged.
+
+One numerical value Variable per recipe, real float32/64 or signed/unsigned
+integers up to 32 bits; wider integers require explicit conversion. The
+value must have an explicit linear unit admitted by Unit Registry arithmetic
+addition (1 for dimensionless). Absolute affine, nonlinear, unknown units,
+per-Variable calibration formulas and absolute-time representations require
+explicit normalization first. Binary64 arithmetic is Numeric-owned, not
+an exact-integer summation guarantee. For finite observations use Numeric
+reduce_summary and Statistical Result Semantics math.numeric.summary.
+The all-omitted group uses Numeric statistics with empty_policy=undefined;
+sum and mean are NaN with false flags, never invented zero observations.
+Nonfinite error aborts the recipe. A nonfinite estimate from arithmetic
+overflow is undefined, with the corresponding flag false. The structural
+row counts and Numeric/semantics finite counts must agree. No confidence
+interval, sampling error or independence claim. No source statistical binding
+is promoted to a new aggregate result. Source fingerprint, recipe, total
+counts, policies, and authority are recorded. The first-source ordinal is a
+representative, not the sole contributing observation. Use the same Group
+Rows recipe to recover membership. Bounded initial scope: at most 1,000,000
+source rows and 256 groups, one group vector at a time; no large-scale
+performance guarantee.
+
+### Optional Pivot Long to Wide (MP028)
+
+Use project_variables, output table.generic, metadata_policy=explicit,
+one complete canonical Dataset and options.pivot_long_wide containing
+row_key_ids, column_key_ids (nonempty ordered lists), value_variable_id,
+absent_policy (error or masked), prefix. All input role IDs distinct.
+Both key tuples use the exact typed Group Rows comparator, rejecting
+NaN/numeric blank and empty text keys; signed zeros compare equal,
+infinities by sign. Rows and column categories follow first appearance.
+Duplicates of a row/column tuple are always rejected, even if the value
+is identical. Aggregate or select first through an explicit separate recipe.
+
+Retain only row keys (auxiliary representatives), then one typed value,
+bool exists flag, and int64 source ordinal (unit 1, -1 absent) for each
+column category, with IDs prefix000, prefix000_exists,
+prefix000_source_row, prefix001, etc. IDs may not collide with any source
+Variable. No conversion/aggregation or inferred coordinate association.
+Value dtype, unit and representation metadata are retained. For masked
+absence the placeholder is NaN (float), empty text (string), or zero
+(integer/bool); exists=false is mandatory for absent cells. An existing
+NaN/empty/zero is not absent. Error policy rejects incomplete grids.
+Missing integer values in existing rows cannot be represented and reject.
+The effective recipe records pivot_column_map (column index, exact
+representative key values encoded as text in the corresponding recorded
+dtypes, generated IDs and first source ordinal), pivot_input_variables,
+key/order policies and counts. Each present cell retains its immediate
+source ordinal. This is not a universal inverse: unselected columns and
+differences among numerically equivalent key representatives are not
+retained. A subsequent unpivot may restore selected roles and original
+row order using the recipe/masks within that compatible scope.
+
+Bounded initial scope: 1,000,000 input rows, 128 column categories and
+2,000,000 logical value cells, each with a flag and ordinal. No large-scale
+performance guarantee. No active statistical results are inherited, and
+existing log-ratio lineage is not certified invertible after a pivot.
+
+### Optional Pivot Wide to Long (MP029)
+
+Use project_variables, output table.generic, metadata_policy=explicit,
+one complete canonical source and options.pivot_wide_long containing
+mode, row_key_ids, wide_value_ids, category_variable_id, value_variable_id
+and lineage_prefix. No other transform options.
+
+explicit_columns: nonempty ordered distinct row key and wide value ID
+lists; output category and value IDs new and distinct. All selected value
+columns must have identical dtype, unit and physical representation fields
+(including calibration formulas and time reference). Incompatible columns
+reject; normalize explicitly first. No numerical conversion is performed.
+Output keys, category (original wide Variable ID), typed value, and
+lineage_prefix+"wide_row" (zero-based uint64, unit 1) and
+lineage_prefix+"wide_variable_id" (string). Original wide row order, then
+explicit value ID order. All cells retained; NaN/Inf/empty text not
+automatically interpreted as absence. Existing missing typed integer/bool
+values reject. No claim that keys uniquely identify an original wide row.
+
+restore_pivot: explicit binding fields must be empty. Only a direct CORE
+Pivot Long Wide Dataset with its matching canonical receipt is admitted.
+The CORE supplies the private envelope from its current source snapshot,
+not from caller metadata. Validate original descriptors, wide schema,
+category mapping, mask and ordinal consistency, counts and unique contiguous
+original ordinals. Restore row keys, column category keys and value under
+original IDs and dtypes/units, ordered by original Long row ordinal. Omit
+only masked absent cells. Existing NaN/Inf/zero/empty text remains.
+Also emit wide_row, wide_variable_id and original_row (uint64, unit 1)
+under the explicit lineage prefix. Original long source fingerprint is
+recorded in effective provenance; the immediate source is the wide Dataset.
+Keys use first representative from the pivot, not discarded equivalent
+representations. Unselected Long columns cannot be reconstructed. Output
+variables are auxiliary, without claiming original sampled coordinate
+relationships or new independent observations. No active statistical
+binding inherited. No claim of log-ratio inverse eligibility.
+
+Both modes: 1..1000000 wide rows, at most 128 value columns/categories,
+at most 2000000 logical cells. Existing source revision checks and atomic
+publication apply. No new installation integrity requirements or hash-based
+key comparisons. Round-trip is for selected IDs/typed values/units/order,
+not byte identity of the complete original Dataset or all metadata.
+
+### Split by Intervals (MP030)
+
+New operation split_intervals, one complete canonical source, output
+table.generic, metadata_policy=explicit. Only options.split_intervals:
+mode (coordinate or temporal_set), axis_variable_id, intervals (ordered
+list of {start,end} records), boundary_policy (half_open or last_closed),
+overlap_policy (reject or allow), nonfinite_policy (error or omit),
+prefix (Dataset ID prefix), row_variable_id, temporal_set_id.
+Coordinate mode uses an enabled real numeric axis in stored units, no
+implicit calibration or unit conversion. Decimal bounds are explicit,
+integer bounds must be exact decimal integers (within +/-2^64);
+floating bounds use finite binary64. Each start < end. Half-open [start,end)
+by default; last_closed includes the final declared upper endpoint only
+if it is the greatest end. Overlap rejects geometrically overlapping
+intervals unless allow. Omit explicitly excludes nonfinite axis rows;
+other source values remain untouched. Unassigned rows are counted, not
+published. Rows may be unsorted; preserve source order per output.
+
+Temporal_set mode resolves an existing segment_set or window_set on the
+same source through Temporal Set API, including its parent Selection,
+duration/sample generator and partial-window policy. No coordinate
+overrides: axis empty, intervals empty, boundary half_open and nonfinite
+error. Resolved zero-based row ranges are captured once during planning,
+not live-linked to subsequent changes to the set; Dataset source revision
+remains pinned. Overlap checks resolved row ranges; allow copies an
+observation into all applicable parts without inferring independence.
+Output IDs prefix001, prefix002, ... in declared/resolved part order;
+optional member_outputs must equal that generated mapping. No single
+dataset_id. All requested parts must be nonempty; any failure rejects
+the entire bundle. Uses the same atomic catalog transaction and rollback
+as split_family, not a sequence of module publications. Each output
+retains complete enabled rank-one tuples and an auxiliary uint64 ordinal
+in the immediate source (unit 1). Canonical effective options record
+part bounds/ranges/IDs/counts, unassigned/overlap/nonfinite rows, total
+assignments, and captured Temporal Set resolution where applicable.
+No active source statistical binding promoted. No crash-atomicity claim
+beyond existing catalog authority. Bounded: 1..128 parts, 1..1000000
+source rows, 20000000 row/part tests. Multi-output responsive execution
+remains unsupported; use the atomic execute operation.
+
+### Optional Transpose Matrix/Table (MP031)
+
+Use project_variables with output table.generic, metadata_policy=explicit,
+one complete canonical source and the exclusive options.transpose_table
+dictionary: value_variable_ids (nonempty ordered distinct list),
+row_label_id (optional string Variable distinct from values), id_policy
+(ordinal or label_ids), prefix (nonempty for ordinal, empty for label_ids),
+output_row_id. The latter and output_row_id+"_label" are string auxiliary
+columns containing original value Variable IDs and display labels. Output
+value columns represent original rows, in original row order, with
+prefix000, prefix001, ... or the exact distinct valid row label IDs.
+Ordinal mode retains the source text labels as display labels and in
+provenance; empty labels use the generated ID for display. In label_ids
+mode labels must be unique, nonempty valid Variable IDs without trimming.
+All generated IDs must be distinct within the output.
+
+Actual numerical transpose uses NUMERIC_API_v1 foundation tensor
+transpose. Finite real homogeneous numerical columns only, identical
+dtype/unit and representation; a declared unit (1 for dimensionless);
+normalize calibrated or absolute-time representations first. Binary64
+provider transport is exact for all finite float32/64 values, and
+integer inputs are admitted only when each can be represented exactly as
+binary64. Reject nonfinite or missing data, text in the value matrix,
+mixed dtype/unit, and inexact integers. Original dtype and unit are
+published; no implicit promotion, unit conversion or interpolation.
+No axis or covariance interpretation. A source Variable is now a row:
+ordinary column-to-column mapping would be misleading; instead record
+transpose_row_map and transpose_column_map, matrix dimensions, source
+revision and provider authority. Selected matrix only; unselected fields
+not reconstructed. Transpose a second time with explicitly chosen
+columns and source IDs as label_ids to recover the selected matrix
+and original value IDs. With valid original row-label IDs the original
+row labels also return; ordinal names do not reconstruct arbitrary
+labels or full metadata automatically. No active statistical result
+or log inverse certificate promoted.
+
+Initial bounded table scope: 1..256 source rows (one output value column
+per row) and 1..1024 input value columns. This is a finite numeric table
+representation, not an arbitrary rank-n tensor editor or a large matrix
+benchmark.
+
+### Bounded result preview for standard Analysis (MP034)
+
+The shared Octave transport gxtxt_dataset_transform_execute accepts an
+optional third argument: the host-owned private preview result path.
+With that argument the same manifest is passed to the CORE transport in
+preview mode, which plans the complete result, opens the appropriate
+logical views (one per shown split part), reads bounded samples and closes
+streams/views/plans in finally blocks. No writer or Dataset publication
+is opened. The returned packet is the generic native form display contract
+documented in MODULE_API_v1.md. Exact typed cell strings are preserved in
+the sample (long text shortened explicitly), avoiding JSON floating-point
+conversion of integers. The sample is not a reduced approximation of the
+computation. Publication remains the ordinary execute path. Preview does
+not reserve destination IDs or retain an execution token; Run revalidates
+the current recipe, source and destination.

@@ -1,0 +1,765 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native3d_gui_host_v2.tcl",
+  "source_sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+  "operations": [
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "bind",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportBind",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 97,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportBind",
+        "body_sha256": "99fd4b8f929e7eddf12cff72d1256c93e2a5f951ac292dd9dfacb7c929f4a56c",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 97,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportBind",
+          "body_sha256": "99fd4b8f929e7eddf12cff72d1256c93e2a5f951ac292dd9dfacb7c929f4a56c"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "camera",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCamera",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 214,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCamera",
+        "body_sha256": "32e17011dcdb4fab8651f7afc69ed7c977988f43bf6954f47d2b3cd3f964c5b0",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 214,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCamera",
+          "body_sha256": "32e17011dcdb4fab8651f7afc69ed7c977988f43bf6954f47d2b3cd3f964c5b0"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "command",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCommand",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 225,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCommand",
+        "body_sha256": "966138ceda74fbb10bdbe6a1c0da4ac85e1ddfdafd6ead893b5263aaa545f2d7",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 225,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCommand",
+          "body_sha256": "966138ceda74fbb10bdbe6a1c0da4ac85e1ddfdafd6ead893b5263aaa545f2d7"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "configure",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportConfigure",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 63,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportConfigure",
+        "body_sha256": "74e76f28baba850c145144ccf7ac59a7c1dba0e9af7d009a0a436a8e4d666d17",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 63,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportConfigure",
+          "body_sha256": "74e76f28baba850c145144ccf7ac59a7c1dba0e9af7d009a0a436a8e4d666d17"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "create",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCreate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 11,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCreate",
+        "body_sha256": "7daba89aa579c03ab93dd220be3d22685a90d79aa4a31fd5ad07af92fa5d4bbf",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 11,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCreate",
+          "body_sha256": "7daba89aa579c03ab93dd220be3d22685a90d79aa4a31fd5ad07af92fa5d4bbf"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "inspect",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportInspect",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 571,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportInspect",
+        "body_sha256": "d568cccf2f3be5cf376f11e8e61ca9034a6ed5ab7521cacbe6ea0f5de14ad9ae",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 575,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportInspect",
+          "body_sha256": "d568cccf2f3be5cf376f11e8e61ca9034a6ed5ab7521cacbe6ea0f5de14ad9ae"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "navigate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportNavigate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 207,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportNavigate",
+        "body_sha256": "3162976d6c738399ecf0e21b6e2d21a5eea1ba9af540176a75dfcf2fdb6ea3f3",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 207,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportNavigate",
+          "body_sha256": "3162976d6c738399ecf0e21b6e2d21a5eea1ba9af540176a75dfcf2fdb6ea3f3"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "pick",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportPick",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 233,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportPick",
+        "body_sha256": "2625f4df1a547cf58eae68243466c4e4717fd45699750d002c0441c368f9eff3",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 233,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportPick",
+          "body_sha256": "2625f4df1a547cf58eae68243466c4e4717fd45699750d002c0441c368f9eff3"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "release",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportRelease",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 576,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportRelease",
+        "body_sha256": "585963a8196b9754f1784e97ae9733e081b8b6ac77ed8f8f026f60bac47513c4",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 580,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportRelease",
+          "body_sha256": "585963a8196b9754f1784e97ae9733e081b8b6ac77ed8f8f026f60bac47513c4"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "subscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportSubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 556,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportSubscribe",
+        "body_sha256": "d8c424748e7c186f7648ec85557f00f199c11e9f58dd65cf75dd7aa3c64c0554",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 560,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportSubscribe",
+          "body_sha256": "d8c424748e7c186f7648ec85557f00f199c11e9f58dd65cf75dd7aa3c64c0554"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unbind",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUnbind",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 140,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUnbind",
+        "body_sha256": "09eda2562eeff19344709531684c02a351d9b3eba0a42f9f4e9e1dc9dc3836e5",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 140,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUnbind",
+          "body_sha256": "09eda2562eeff19344709531684c02a351d9b3eba0a42f9f4e9e1dc9dc3836e5"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "unsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUnsubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 563,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUnsubscribe",
+        "body_sha256": "5770528586b4bdd630cda7c4e3adefb42c29ca0372d185723840d8442369c799",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 567,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUnsubscribe",
+          "body_sha256": "5770528586b4bdd630cda7c4e3adefb42c29ca0372d185723840d8442369c799"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": "0.9.8.10-dev-112",
+      "operation": "update",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUpdate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 184,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUpdate",
+        "body_sha256": "592767f730c1a036ef14ac58b30524a3e977db6ed2e6298d3f7f9f78d2312eeb",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 184,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUpdate",
+          "body_sha256": "592767f730c1a036ef14ac58b30524a3e977db6ed2e6298d3f7f9f78d2312eeb"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCreate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCreate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 11,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCreate",
+        "body_sha256": "7daba89aa579c03ab93dd220be3d22685a90d79aa4a31fd5ad07af92fa5d4bbf",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 11,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCreate",
+          "body_sha256": "7daba89aa579c03ab93dd220be3d22685a90d79aa4a31fd5ad07af92fa5d4bbf"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportConfigure",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportConfigure",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 63,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportConfigure",
+        "body_sha256": "74e76f28baba850c145144ccf7ac59a7c1dba0e9af7d009a0a436a8e4d666d17",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 63,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportConfigure",
+          "body_sha256": "74e76f28baba850c145144ccf7ac59a7c1dba0e9af7d009a0a436a8e4d666d17"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportBind",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportBind",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 97,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportBind",
+        "body_sha256": "99fd4b8f929e7eddf12cff72d1256c93e2a5f951ac292dd9dfacb7c929f4a56c",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 97,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportBind",
+          "body_sha256": "99fd4b8f929e7eddf12cff72d1256c93e2a5f951ac292dd9dfacb7c929f4a56c"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUnbind",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUnbind",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 140,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUnbind",
+        "body_sha256": "09eda2562eeff19344709531684c02a351d9b3eba0a42f9f4e9e1dc9dc3836e5",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 140,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUnbind",
+          "body_sha256": "09eda2562eeff19344709531684c02a351d9b3eba0a42f9f4e9e1dc9dc3836e5"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUpdate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUpdate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 184,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUpdate",
+        "body_sha256": "592767f730c1a036ef14ac58b30524a3e977db6ed2e6298d3f7f9f78d2312eeb",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 184,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUpdate",
+          "body_sha256": "592767f730c1a036ef14ac58b30524a3e977db6ed2e6298d3f7f9f78d2312eeb"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportNavigate",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportNavigate",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 207,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportNavigate",
+        "body_sha256": "3162976d6c738399ecf0e21b6e2d21a5eea1ba9af540176a75dfcf2fdb6ea3f3",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 207,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportNavigate",
+          "body_sha256": "3162976d6c738399ecf0e21b6e2d21a5eea1ba9af540176a75dfcf2fdb6ea3f3"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCamera",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCamera",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 214,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCamera",
+        "body_sha256": "32e17011dcdb4fab8651f7afc69ed7c977988f43bf6954f47d2b3cd3f964c5b0",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 214,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCamera",
+          "body_sha256": "32e17011dcdb4fab8651f7afc69ed7c977988f43bf6954f47d2b3cd3f964c5b0"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportCommand",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportCommand",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 225,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportCommand",
+        "body_sha256": "966138ceda74fbb10bdbe6a1c0da4ac85e1ddfdafd6ead893b5263aaa545f2d7",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 225,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportCommand",
+          "body_sha256": "966138ceda74fbb10bdbe6a1c0da4ac85e1ddfdafd6ead893b5263aaa545f2d7"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportPick",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportPick",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 233,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportPick",
+        "body_sha256": "2625f4df1a547cf58eae68243466c4e4717fd45699750d002c0441c368f9eff3",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 233,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportPick",
+          "body_sha256": "2625f4df1a547cf58eae68243466c4e4717fd45699750d002c0441c368f9eff3"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportSubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportSubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 556,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportSubscribe",
+        "body_sha256": "d8c424748e7c186f7648ec85557f00f199c11e9f58dd65cf75dd7aa3c64c0554",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 560,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportSubscribe",
+          "body_sha256": "d8c424748e7c186f7648ec85557f00f199c11e9f58dd65cf75dd7aa3c64c0554"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportUnsubscribe",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportUnsubscribe",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 563,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportUnsubscribe",
+        "body_sha256": "5770528586b4bdd630cda7c4e3adefb42c29ca0372d185723840d8442369c799",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 567,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportUnsubscribe",
+          "body_sha256": "5770528586b4bdd630cda7c4e3adefb42c29ca0372d185723840d8442369c799"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportInspect",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportInspect",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 571,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportInspect",
+        "body_sha256": "d568cccf2f3be5cf376f11e8e61ca9034a6ed5ab7521cacbe6ea0f5de14ad9ae",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 575,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportInspect",
+          "body_sha256": "d568cccf2f3be5cf376f11e8e61ca9034a6ed5ab7521cacbe6ea0f5de14ad9ae"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native3DViewportRelease",
+      "decision": "HOST_ONLY",
+      "reason": "Current source documentation retains the exact original operation decision. The current versioned public contract and actual registration define arguments, delegation and runtime restrictions. Detailed historical rationale remains in the exact retained baseline policy; this row grants no new authority.",
+      "owner_symbol": "::GX::native3DViewportRelease",
+      "guarded_public_alternative": null,
+      "source_review": "Exact previously reviewed production procedure and full owning file bytes matched sealed audited input before comment-only policy reference.",
+      "runtime_qualification": "Independent recheck required; no runtime or C/W06 PASS asserted.",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 576,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DViewportRelease",
+        "body_sha256": "585963a8196b9754f1784e97ae9733e081b8b6ac77ed8f8f026f60bac47513c4",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 580,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DViewportRelease",
+          "body_sha256": "585963a8196b9754f1784e97ae9733e081b8b6ac77ed8f8f026f60bac47513c4"
+        }
+      },
+      "independent_acceptance": false
+    },
+    {
+      "api_id": "NATIVE_3D_GUI_HOST_API_v2",
+      "api_version": 2,
+      "provider_id": "CORE",
+      "operation": "native3DOpenHistoricalPlotDocument",
+      "owner_symbol": "::GX::native3DOpenHistoricalPlotDocument",
+      "decision": "HOST_ONLY",
+      "source": {
+        "path": "core/tcl/native3d_gui_host_v2.tcl",
+        "line": 622,
+        "sha256": "32e7ccb127bd02e8b16b1bf7cd84a5eb20e18082102ace40a3e32545e3e02dcd",
+        "owner_symbol": "::GX::native3DOpenHistoricalPlotDocument",
+        "body_sha256": "32ca39ae74d223c50a46c3ca0f25d9a9ab4ff98f268c5a06e926f53deb8e86fc",
+        "previous_citation": {
+          "path": "core/tcl/native3d_gui_host_v2.tcl",
+          "line": 626,
+          "sha256": "1c9109ebc0b4713ceddfc75df5df3fa6750e818c51c6b4c0e4931dd2d0e130c3",
+          "owner_symbol": "::GX::native3DOpenHistoricalPlotDocument",
+          "body_sha256": "32ca39ae74d223c50a46c3ca0f25d9a9ab4ff98f268c5a06e926f53deb8e86fc"
+        }
+      },
+      "independent_acceptance": false,
+      "reason": "Trusted live GUI parent and current Session genuine historical v3 Document only. Read-only original Workspace/provider/artifact validation and isolated existing Native3D component; no migration, registry mutation, saved camera or Script grant."
+    }
+  ],
+  "documentation_only": true,
+  "purpose": "Current P011-bis source documentation; exact registered runtime owners retain admission.",
+  "retained_baseline": "docs/reports/P011_PRE_P011_BIS_SOURCE_POLICIES/core/tcl/native3d_gui_host_v2.script_bridge_policy.json",
+  "retained_baseline_sha256": "7ac13d1a10b72812d60553b178b702a62c69fa28f3fd481f79bd409a3e8f4db4",
+  "runtime_qualification": "No runtime PASS. See exact independent P011 candidate evidence.",
+  "temporal_note": "Retrospective integrity only; the owner withdrew the preimplementation inventory rule."
+}

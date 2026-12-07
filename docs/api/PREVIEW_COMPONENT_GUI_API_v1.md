@@ -253,12 +253,17 @@ Layouts with other canvas arrangements retain their existing allocation.
 
 ## Cache Bridge 022 (additive host operations)
 
-`datasetPreviewGuiCachedCurvesRequest host callback` asynchronously delivers the
+`datasetPreviewGuiCachedCurvesRequest host callback ?selection?` asynchronously delivers the
 existing CORE retained native model. A ready receipt contains `dataset_id`,
 `key`, `cache_hit`, `model`, `total_rows` and `displayed_points`. A cold request
 subscribes to the existing Preview preparation owner; it does not read and group
 canonical curves in the module. The ordinary scientific cache key, settings,
 provider/package identity, options and source validation remain authoritative.
+An explicit `selection` contains `source_window` with the usual Preview source
+request fields. With `dataset_id` and `group_id`, a mounted Preview can request a
+different Dataset from the same current Group. CORE checks both bindings before
+preparation and delivery. A companion can then render the prepared model in its
+own pane while the main Dataset selection and Standard settings stay in place.
 
 `datasetPreviewGuiCachedPageRequest host options callback` accepts exactly
 `start`, `count` and `variable_ids`. Start is zero-based, count is 1..1000 and

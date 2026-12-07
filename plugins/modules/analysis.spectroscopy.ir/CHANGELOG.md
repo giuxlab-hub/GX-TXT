@@ -1,3 +1,7 @@
+# DEV112 P012
+
+The Analysis panel now passes the selected coordinate and signal as stable Variable IDs. Auto resolves unambiguous roles from the selected Dataset. Saved bindings and the targeted Viewer workflow use the same scientific identities.
+
 # 1.2.0 — DEV111-P035 candidate
 
 Expose canonical ranked-reference outputs through the additive generic CORE

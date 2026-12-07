@@ -1,3 +1,4 @@
+# Script Bridge operation policy: native2d_cad_presentation_v1.script_bridge_policy.json (exact host GUI contracts).
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Three presentations of one Host.Advanced action surface. ViewerCommands owns
 # command binding/menu/button state; the shared stock library owns every icon.

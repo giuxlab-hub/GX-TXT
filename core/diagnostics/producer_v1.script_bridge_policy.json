@@ -1,0 +1,134 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/diagnostics/producer_v1.py",
+  "owner_reference_line": 1,
+  "documentation_only": true,
+  "operations": [
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "Producer.__init__",
+      "decision": "HOST_ONLY",
+      "reason": "Producer.__init__ requires the host-supplied matching installed CORE library and per-generation descriptor, then stores a process-local ctypes.CDLL and native producer handle. Its fixed library check is not a worker grant to acquire the collector capability or export this Python/native object through Script Bridge; the existing managed stderr owner supplies the descriptor.",
+      "owner_symbol": "Producer.__init__",
+      "source": {
+        "path": "core/diagnostics/producer_v1.py",
+        "line": 20,
+        "end_line": 40,
+        "sha256": "0b237727d12ee5872b95f262ef93c78cdf9070df1e50e3c19360dc78e4a4d1a1",
+        "body_sha256": "3400602d7e6069879e0673c7ca6cb748b546a585f21bcb229f70aade7d2cc00d",
+        "definition": "def __init__(self, installed_library, descriptor):"
+      },
+      "body_sha256": "3400602d7e6069879e0673c7ca6cb748b546a585f21bcb229f70aade7d2cc00d",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/diagnostics/gxtxt_diagnostics_producer_v1.h",
+          "line": 5,
+          "sha256": "f65c9c685d24555ecf529fdd1a9f92e1e1dd67547c133b23be8ede867e288dd3",
+          "match": "Descriptor is a per-generation capability supplied only by the CORE host"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 14,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "descriptor = os.environ.get('GXTXT_STDERR_DIAGNOSTICS_DESCRIPTOR'"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 5,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "The existing source\ndrain is authoritative"
+        }
+      ],
+      "existing_managed_behavior": "Write normal stderr through the current managed process drain; optional collector duplication stays with that drain owner. This is not a new Script Bridge or Job-event operation."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "Producer.emit",
+      "decision": "HOST_ONLY",
+      "reason": "Producer.emit operates on the same owner-serialized Python/native producer handle and host-captured origin context, marshals bounded ctypes buffers and calls the native emitter. The origin fields can identify the actual captured child/job and must come from that capture owner; this direct host adapter is not a generic script diagnostic/Job-event API and never changes the authoritative stderr drain.",
+      "owner_symbol": "Producer.emit",
+      "source": {
+        "path": "core/diagnostics/producer_v1.py",
+        "line": 42,
+        "end_line": 72,
+        "sha256": "0b237727d12ee5872b95f262ef93c78cdf9070df1e50e3c19360dc78e4a4d1a1",
+        "body_sha256": "90fffba0c0c1db44edf1d9f2e5f9ec24acf3187ed5b6d386ddf2d0c888b6369d",
+        "definition": "def emit(self, payload, **origin):"
+      },
+      "body_sha256": "90fffba0c0c1db44edf1d9f2e5f9ec24acf3187ed5b6d386ddf2d0c888b6369d",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/diagnostics/gxtxt_diagnostics_producer_v1.h",
+          "line": 5,
+          "sha256": "f65c9c685d24555ecf529fdd1a9f92e1e1dd67547c133b23be8ede867e288dd3",
+          "match": "Descriptor is a per-generation capability supplied only by the CORE host"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 14,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "descriptor = os.environ.get('GXTXT_STDERR_DIAGNOSTICS_DESCRIPTOR'"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 5,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "The existing source\ndrain is authoritative"
+        }
+      ],
+      "existing_managed_behavior": "Write normal stderr through the current managed process drain; optional collector duplication stays with that drain owner. This is not a new Script Bridge or Job-event operation."
+    },
+    {
+      "api_id": "STDERR_DIAGNOSTICS_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "Producer.close",
+      "decision": "HOST_ONLY",
+      "reason": "Producer.close retires this host-owned native producer via gxdiag_producer_close_v1 and clears the local ctypes pointer to prevent reuse. A serialized script value has neither the Python receiver nor ownership of that allocation/collector-generation lifetime; optional producer shutdown remains with the managed stderr owner.",
+      "owner_symbol": "Producer.close",
+      "source": {
+        "path": "core/diagnostics/producer_v1.py",
+        "line": 74,
+        "end_line": 77,
+        "sha256": "0b237727d12ee5872b95f262ef93c78cdf9070df1e50e3c19360dc78e4a4d1a1",
+        "body_sha256": "9a5c8063111c5cc7a07131c46ebe86a5f26b751d132b80696dbfdc0a27c64bd1",
+        "definition": "def close(self):"
+      },
+      "body_sha256": "9a5c8063111c5cc7a07131c46ebe86a5f26b751d132b80696dbfdc0a27c64bd1",
+      "guarded_public_alternative": null,
+      "exclusion_scope": "EXACT_RAW_NATIVE_OR_HOST_MANAGED_OBJECT_OPERATION_ONLY",
+      "independent_acceptance": false,
+      "authority_evidence": [
+        {
+          "path": "core/diagnostics/gxtxt_diagnostics_producer_v1.h",
+          "line": 5,
+          "sha256": "f65c9c685d24555ecf529fdd1a9f92e1e1dd67547c133b23be8ede867e288dd3",
+          "match": "Descriptor is a per-generation capability supplied only by the CORE host"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 14,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "descriptor = os.environ.get('GXTXT_STDERR_DIAGNOSTICS_DESCRIPTOR'"
+        },
+        {
+          "path": "core/python/gxtxt_stderr_diagnostics.py",
+          "line": 5,
+          "sha256": "94eff7691e1cd7c98b718fbda5f4feaa44f97a2a65b74fff0425d8fbb448850d",
+          "match": "The existing source\ndrain is authoritative"
+        }
+      ],
+      "existing_managed_behavior": "Write normal stderr through the current managed process drain; optional collector duplication stays with that drain owner. This is not a new Script Bridge or Job-event operation."
+    }
+  ]
+}

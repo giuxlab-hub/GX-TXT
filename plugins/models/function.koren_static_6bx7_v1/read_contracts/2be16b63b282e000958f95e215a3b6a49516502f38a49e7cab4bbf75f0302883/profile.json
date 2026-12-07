@@ -1,0 +1,14 @@
+{
+  "schema": "gxtxt.installed.koren-static-function.v1",
+  "profile_id": "gxtxt.koren-static-6bx7.source.v1",
+  "version": "1.0.0",
+  "provider_id": "function.koren_static_6bx7_v1",
+  "operation_id": "construct_function",
+  "definition_kind": "retained_numeric_model",
+  "semantic_rule_id": "gxtxt.rule.koren-static-6bx7.v1",
+  "rule_source_sha256": "d549726da62263c5300ba1cb98da79aa304dfa58db91fbe85ef08b685eeac3a5",
+  "backend_manifest": {
+    "path": "plugins/models/function.koren_static_6bx7_v1/backend.json",
+    "sha256": "c4aeedae4e6ff9d653eed3557a32515852811accdb3295fb69efc1964a4aa890"
+  }
+}

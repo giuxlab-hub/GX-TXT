@@ -20,14 +20,15 @@ proc ::GX::plotDialogFormPresent {window footer} {
     wm geometry $window ${width}x${height};wm minsize $window 500 300
 }
 proc ::GX::plotFontUnitChanged {} {
-    variable cfg
-    variable ui
-    variable legendOverride
+    if {[plotFontUnitConvert ::GX::cfg ::GX::ui ::GX::legendOverride]} {refreshManifestPreview}
+}
+proc ::GX::plotFontUnitConvert {settings state legends} {
+    upvar #0 $settings cfg $state ui
     set newUnit [string tolower [string trim $cfg(plot_font_unit)]]
-    if {$newUnit ni {px pt}} { return }
+    if {$newUnit ni {px pt}} { return 0 }
     set oldUnit [expr {[info exists ui(plotFontUnitLast)] ? $ui(plotFontUnitLast) : $newUnit}]
     if {$oldUnit ni {px pt}} { set oldUnit $newUnit }
-    if {$oldUnit eq $newUnit} { set ui(plotFontUnitLast) $newUnit; return }
+    if {$oldUnit eq $newUnit} { set ui(plotFontUnitLast) $newUnit; return 0 }
     set dpi $cfg(analysis_png_dpi)
     if {![string is double -strict $dpi] || $dpi <= 0} { set dpi 200.0 }
 
@@ -53,6 +54,13 @@ proc ::GX::plotFontUnitChanged {} {
         }
     }
 
+    plotLegendInheritedUnitConvert $oldUnit $newUnit $dpi $legends
+    set ui(plotFontUnitLast) $newUnit
+    return 1
+}
+
+proc ::GX::plotLegendInheritedUnitConvert {oldUnit newUnit dpi legends} {
+    upvar #0 $legends legendOverride
     # Plot-specific legend overrides are converted only when they inherit the
     # effective global/module legend unit. An explicit per-plot px/pt override is independent.
     foreach name [array names legendOverride "*,font_size"] {
@@ -73,15 +81,15 @@ proc ::GX::plotFontUnitChanged {} {
         if {$newParent eq "px"} { set nv [expr {$pt * $dpi / 72.0}] } else { set nv $pt }
         set legendOverride($name) [format %.6g $nv]
     }
-    set ui(plotFontUnitLast) $newUnit
-    refreshManifestPreview
 }
 
 proc ::GX::legendFontUnitChanged {} {
-    variable cfg
-    variable ui
+    if {[legendFontUnitConvert ::GX::cfg ::GX::ui]} {refreshManifestPreview}
+}
+proc ::GX::legendFontUnitConvert {settings state} {
+    upvar #0 $settings cfg $state ui
     set newRaw [string tolower [string trim $cfg(plot_legend_font_unit)]]
-    if {$newRaw ni {inherit px pt}} { return }
+    if {$newRaw ni {inherit px pt}} { return 0 }
     set oldRaw [expr {[info exists ui(plotLegendFontUnitLast)] ? $ui(plotLegendFontUnitLast) : $newRaw}]
     if {$oldRaw ni {inherit px pt}} { set oldRaw $newRaw }
     set base [string tolower [string trim $cfg(plot_font_unit)]]
@@ -99,11 +107,15 @@ proc ::GX::legendFontUnitChanged {} {
         }
     }
     set ui(plotLegendFontUnitLast) $newRaw
-    refreshManifestPreview
+    return 1
 }
 
 proc ::GX::globalGridEnabledChanged {} {
-    variable cfg
+    globalGridEnabledUpdate ::GX::cfg
+    refreshManifestPreview
+}
+proc ::GX::globalGridEnabledUpdate {settings} {
+    upvar #0 $settings cfg
     if {![info exists cfg(plot_grid)]} { set cfg(plot_grid) 1 }
     if {![info exists cfg(plot_grid_mode)] || $cfg(plot_grid_mode) eq ""} { set cfg(plot_grid_mode) "both" }
     if {$cfg(plot_grid)} {
@@ -111,22 +123,79 @@ proc ::GX::globalGridEnabledChanged {} {
     } else {
         set cfg(plot_grid_mode) "none"
     }
-    refreshManifestPreview
 }
 
 proc ::GX::globalGridModeChanged {} {
-    variable cfg
+    globalGridModeUpdate ::GX::cfg
+    refreshManifestPreview
+}
+proc ::GX::globalGridModeUpdate {settings} {
+    upvar #0 $settings cfg
     if {![info exists cfg(plot_grid_mode)] || $cfg(plot_grid_mode) eq ""} { set cfg(plot_grid_mode) "both" }
     set cfg(plot_grid) [expr {$cfg(plot_grid_mode) eq "none" ? 0 : 1}]
-    refreshManifestPreview
+}
+
+# Dialog-local copies are discarded on every destruction path. Only Apply
+# copies edited fields to the existing configuration and legend owners.
+proc ::GX::globalGraphicsDraftFields {} {
+    return {plot_width_px plot_height_px analysis_png_dpi plot_font_unit plot_font_size plot_axis_label_font_size plot_title_font_size plot_line_width plot_grid plot_grid_mode plot_grid_color plot_legend_font_size plot_legend_font_unit plot_background plot_3d_azimuth plot_3d_elevation plot_3d_projection plot_3d_aspect_mode plot_3d_aspect_ratio plot_colormap plot_colorbar_visible plot_colorbar_label plot_color_unit plot_color_min plot_color_max}
+}
+proc ::GX::globalGraphicsDraftClear {widget} {
+    if {$widget ne ".globalgfx"} return
+    foreach name {globalGraphicsDraft globalGraphicsDraftState globalGraphicsDraftLegends} {
+        variable $name
+        array unset $name
+    }
+}
+proc ::GX::globalGraphicsDraftColor {key title} {
+    variable globalGraphicsDraft
+    set initial [string trim $globalGraphicsDraft($key)]
+    if {![regexp {^#[0-9A-Fa-f]{6}$} $initial]} {set initial "#808080"}
+    set color [tk_chooseColor -parent .globalgfx -initialcolor $initial -title $title]
+    if {$color ne "" && [winfo exists .globalgfx]} {set globalGraphicsDraft($key) [string toupper $color]}
+}
+proc ::GX::globalGraphicsDraftFontChanged {} {
+    variable globalGraphicsDraft
+    variable globalGraphicsDraftState
+    set oldUnit $globalGraphicsDraftState(plotFontUnitLast)
+    set newUnit $globalGraphicsDraft(plot_font_unit)
+    set dpi $globalGraphicsDraft(analysis_png_dpi)
+    if {![string is double -strict $dpi] || $dpi <= 0} {set dpi 200.0}
+    if {$oldUnit ne $newUnit && $newUnit in {px pt}} {
+        lappend globalGraphicsDraftState(legendConversions) [list $oldUnit $newUnit $dpi]
+    }
+    plotFontUnitConvert ::GX::globalGraphicsDraft ::GX::globalGraphicsDraftState ::GX::globalGraphicsDraftLegends
+}
+proc ::GX::globalGraphicsDraftCommit {} {
+    variable cfg
+    variable ui
+    variable globalGraphicsDraft
+    variable globalGraphicsDraftState
+    # Apply the same ordered conversions to the current per-plot owner only
+    # after validation. This also preserves independently edited legend values.
+    foreach conversion $globalGraphicsDraftState(legendConversions) {
+        plotLegendInheritedUnitConvert {*}$conversion ::GX::legendOverride
+    }
+    foreach key [globalGraphicsDraftFields] {
+        if {[info exists globalGraphicsDraft($key)]} {set cfg($key) $globalGraphicsDraft($key)}
+    }
+    set ui(plotFontUnitLast) $cfg(plot_font_unit)
+    set ui(plotLegendFontUnitLast) $cfg(plot_legend_font_unit)
 }
 
 proc ::GX::globalGraphicsApply_v0933_before_3d_validation {{rerender 0}} {
-    variable cfg
-    if {[catch {validatePlotSettings} err]} {
-        tk_messageBox -icon error -title "Global graphics" -message $err
+    variable globalGraphicsDraft
+    if {[catch {
+        if {[info exists globalGraphicsDraft(plot_width_px)]} {
+            validatePlotSettingsArray ::GX::globalGraphicsDraft
+        } else {
+            validatePlotSettings
+        }
+    } err]} {
+        tk_messageBox -parent [expr {[winfo exists .globalgfx]?{.globalgfx}:{.}}] -icon error -title "Global graphics" -message $err
         return
     }
+    if {[info exists globalGraphicsDraft(plot_width_px)]} {globalGraphicsDraftCommit}
     refreshManifestPreview
     catch {writeLegendOverrideFile}
     catch {destroy .globalgfx}
@@ -144,16 +213,26 @@ proc ::GX::globalGraphicsApply {{rerender 0}} {
 }
 
 proc ::GX::globalGraphicsDialog_v0933_before_3d {} {
+    variable globalGraphicsDraft
+    variable globalGraphicsDraftState
+    variable globalGraphicsDraftLegends
     variable cfg
-    variable ui
-    # Keep the legacy master flag and explicit mode coherent in the editor.
-    if {![info exists cfg(plot_grid)]} { set cfg(plot_grid) 1 }
-    if {![info exists cfg(plot_grid_mode)] || $cfg(plot_grid_mode) eq ""} { set cfg(plot_grid_mode) "both" }
-    if {!$cfg(plot_grid)} { set cfg(plot_grid_mode) "none" }
-    if {$cfg(plot_grid_mode) eq "none"} { set cfg(plot_grid) 0 }
+    variable legendOverride
     set w .globalgfx
     catch {destroy $w}
+    array set globalGraphicsDraft [array get cfg]
+    array set globalGraphicsDraftLegends [array get legendOverride]
+    upvar #0 ::GX::globalGraphicsDraft edit
+    upvar #0 ::GX::globalGraphicsDraftState state
+    set state(legendConversions) {}
+    # Keep the legacy master flag and explicit mode coherent in the editor.
+    if {![info exists edit(plot_grid)]} { set edit(plot_grid) 1 }
+    if {![info exists edit(plot_grid_mode)] || $edit(plot_grid_mode) eq ""} { set edit(plot_grid_mode) "both" }
+    if {!$edit(plot_grid)} { set edit(plot_grid_mode) "none" }
+    if {$edit(plot_grid_mode) eq "none"} { set edit(plot_grid) 0 }
     toplevel $w
+    bind $w <Destroy> [list ::GX::globalGraphicsDraftClear %W]
+    bind $w <Escape> [list destroy $w]
     wm title $w "Global graphics"
     wm transient $w .
     set body [scrollableDialogBody $w]
@@ -173,27 +252,27 @@ proc ::GX::globalGraphicsDialog_v0933_before_3d {} {
         "Line width" plot_line_width 12
     } {
         ttk::label $body.l$r -text $label
-        ttk::entry $body.e$r -textvariable ::GX::cfg($key) -width $width
+        ttk::entry $body.e$r -textvariable ::GX::globalGraphicsDraft($key) -width $width
         grid $body.l$r -row $r -column 0 -sticky e -padx 6 -pady 3
         grid $body.e$r -row $r -column 1 -sticky w -padx 6 -pady 3
         incr r
     }
 
     ttk::label $body.ful -text "Font unit"
-    ttk::combobox $body.fu -textvariable ::GX::cfg(plot_font_unit) -values {px pt} -state readonly -width 10
-    set ui(plotFontUnitLast) $cfg(plot_font_unit)
-    bind $body.fu <<ComboboxSelected>> {::GX::plotFontUnitChanged}
+    ttk::combobox $body.fu -textvariable ::GX::globalGraphicsDraft(plot_font_unit) -values {px pt} -state readonly -width 10
+    set state(plotFontUnitLast) $edit(plot_font_unit)
+    bind $body.fu <<ComboboxSelected>> {::GX::globalGraphicsDraftFontChanged}
     grid $body.ful -row $r -column 0 -sticky e -padx 6 -pady 3
     grid $body.fu -row $r -column 1 -sticky w -padx 6 -pady 3
     incr r
 
     ttk::label $body.gridlabel -text "Global grid"
     ttk::frame $body.grid
-    ttk::checkbutton $body.grid.enabled -text "Enabled" -variable ::GX::cfg(plot_grid) -command ::GX::globalGridEnabledChanged
-    ttk::combobox $body.grid.mode -textvariable ::GX::cfg(plot_grid_mode) -values {both vertical horizontal none} -state readonly -width 12
-    bind $body.grid.mode <<ComboboxSelected>> {::GX::globalGridModeChanged}
-    ttk::entry $body.grid.color -textvariable ::GX::cfg(plot_grid_color) -width 12
-    ttk::button $body.grid.pick -text "Color..." -command [list ::GX::chooseConfigColor plot_grid_color "Grid color"]
+    ttk::checkbutton $body.grid.enabled -text "Enabled" -variable ::GX::globalGraphicsDraft(plot_grid) -command [list ::GX::globalGridEnabledUpdate ::GX::globalGraphicsDraft]
+    ttk::combobox $body.grid.mode -textvariable ::GX::globalGraphicsDraft(plot_grid_mode) -values {both vertical horizontal none} -state readonly -width 12
+    bind $body.grid.mode <<ComboboxSelected>> {::GX::globalGridModeUpdate ::GX::globalGraphicsDraft}
+    ttk::entry $body.grid.color -textvariable ::GX::globalGraphicsDraft(plot_grid_color) -width 12
+    ttk::button $body.grid.pick -text "Color..." -command [list ::GX::globalGraphicsDraftColor plot_grid_color "Grid color"]
     pack $body.grid.enabled $body.grid.mode $body.grid.color $body.grid.pick -side left -padx {0 5}
     grid $body.gridlabel -row $r -column 0 -sticky e -padx 6 -pady 3
     grid $body.grid -row $r -column 1 -columnspan 2 -sticky w -padx 6 -pady 3
@@ -201,18 +280,18 @@ proc ::GX::globalGraphicsDialog_v0933_before_3d {} {
 
     ttk::label $body.lfslabel -text "Default legend font"
     ttk::frame $body.lfs
-    ttk::entry $body.lfs.size -textvariable ::GX::cfg(plot_legend_font_size) -width 10
-    ttk::combobox $body.lfs.unit -textvariable ::GX::cfg(plot_legend_font_unit) -values {inherit px pt} -state readonly -width 8
-    set ui(plotLegendFontUnitLast) $cfg(plot_legend_font_unit)
-    bind $body.lfs.unit <<ComboboxSelected>> {::GX::legendFontUnitChanged}
+    ttk::entry $body.lfs.size -textvariable ::GX::globalGraphicsDraft(plot_legend_font_size) -width 10
+    ttk::combobox $body.lfs.unit -textvariable ::GX::globalGraphicsDraft(plot_legend_font_unit) -values {inherit px pt} -state readonly -width 8
+    set state(plotLegendFontUnitLast) $edit(plot_legend_font_unit)
+    bind $body.lfs.unit <<ComboboxSelected>> {::GX::legendFontUnitConvert ::GX::globalGraphicsDraft ::GX::globalGraphicsDraftState}
     pack $body.lfs.size $body.lfs.unit -side left -padx {0 5}
     grid $body.lfslabel -row $r -column 0 -sticky e -padx 6 -pady 3
     grid $body.lfs -row $r -column 1 -sticky w -padx 6 -pady 3
     incr r
 
     ttk::label $body.bglabel -text "Background"
-    ttk::entry $body.bg -textvariable ::GX::cfg(plot_background) -width 14
-    ttk::button $body.bgb -text "Choose..." -command [list ::GX::chooseConfigColor plot_background "Plot background"]
+    ttk::entry $body.bg -textvariable ::GX::globalGraphicsDraft(plot_background) -width 14
+    ttk::button $body.bgb -text "Choose..." -command [list ::GX::globalGraphicsDraftColor plot_background "Plot background"]
     grid $body.bglabel -row $r -column 0 -sticky e -padx 6 -pady 3
     grid $body.bg -row $r -column 1 -sticky w -padx 6 -pady 3
     grid $body.bgb -row $r -column 2 -sticky w -padx 3 -pady 3

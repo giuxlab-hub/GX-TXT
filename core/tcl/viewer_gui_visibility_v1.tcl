@@ -1,12 +1,22 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
+# Script Bridge operation policy: viewer_gui_visibility_v1.script_bridge_policy.json
+# Exact exclusions below are source evidence, not a runtime capability registry.
 # Declared presentation bindings; the existing Viewer/Layout/Workspace owners
 # retain widgets, scientific handles, native frames and persisted visibility.
-proc ::GX::viewerGuiDesignVisibilityCommands {design} {
+proc ::GX::viewerGuiDesignVisibilityCommands {design {includeChecked 0}} {
     set result {}
     foreach component [dict get $design components] {
         set p [dict get $component properties];set bindings {}
         if {[dict get $component type] eq {action} && [dict exists $p component_visibility]} {dict set bindings [dict get $p action] [dict get $p component_visibility]}
         if {[dict exists $p visibility_commands]} {set bindings [dict merge $bindings [dict get $p visibility_commands]]}
+        if {$includeChecked && [dict exists $p checked_components]} {
+            dict for {command target} [dict get $p checked_components] {
+                if {[dict exists $bindings $command] && [dict get $bindings $command] ne $target} {
+                    error {One checked command cannot address different components}
+                }
+                dict set bindings $command $target
+            }
+        }
         dict for {command target} $bindings {
             if {[dict exists $result $command] && [dict get $result $command] ne $target} {error {One visibility command cannot address different components}}
             dict set result $command $target
@@ -30,14 +40,15 @@ proc ::GX::_viewerGuiVisibilityDesignValidate {design} {
                 dict set defaults $target $value
             }
         }
-        if {[dict exists $p visibility_commands]} {
+        foreach property {visibility_commands checked_components} {
+            if {![dict exists $p $property]} continue
             if {$type ni {menu context_menu command_toolbar}} {error {Checked visibility commands belong to a declared command surface}}
-            dict for {command target} [dict get $p visibility_commands] {
+            dict for {command target} [dict get $p $property] {
                 if {$command ni [dict get $p actions] || ![dict exists $ids $target] || [dict get $ids $target type] in {menu context_menu command_toolbar history workspace help}} {error {Checked command must name its own declared action and a content component}}
             }
         }
     }
-    dict for {command target} [viewerGuiDesignVisibilityCommands $design] {
+    dict for {command target} [viewerGuiDesignVisibilityCommands $design 1] {
         if {$command in {undo redo fit zoom_in zoom_out} || ![dict exists $design handlers $command] || [dict get $design handlers $command effect] ne {presentation}} {error {Visibility commands require a distinct declared presentation handler}}
     }
 }
@@ -48,7 +59,7 @@ proc ::GX::viewerGuiDesignComponentVisibleGet {window component} {
 }
 proc ::GX::viewerGuiDesignVisibilityChecked {window command} {
     if {![viewerGuiDesignGuard $window]} {return 0}
-    set targets [viewerGuiDesignVisibilityCommands [dict get $::GX::ViewerGui::instances $window design]]
+    set targets [viewerGuiDesignVisibilityCommands [dict get $::GX::ViewerGui::instances $window design] 1]
     if {![dict exists $targets $command]} {error {Unknown declared visibility command}}
     return [viewerGuiDesignComponentVisibleGet $window [dict get $targets $command]]
 }

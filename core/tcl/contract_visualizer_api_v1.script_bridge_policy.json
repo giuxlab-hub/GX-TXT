@@ -1,0 +1,406 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/contract_visualizer_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractRegistryDescribe",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractRegistryDescribe",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/describe_registry dispatches to ::GX::contractRegistryDescribe through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 26,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "eb582fa6e99ceedd171a4fbf9e426fc4e084ca99b3d3561fc3da2a90734f2535",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "describe_registry",
+        "arguments": [
+          {
+            "name": "contract_id",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "contract metadata with typed declaration and recommendation lists",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 210,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "describe_registry",
+          "arguments": [
+            {
+              "name": "contract_id",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "contract metadata with typed declaration and recommendation lists",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 210,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractVisualizerCandidates",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractVisualizerCandidates",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/candidates dispatches to ::GX::contractVisualizerCandidates through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 141,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "186630478e26316d9a4eec333c178ab7222ccd559e4ebdde42e228577f9d262c",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "candidates",
+        "arguments": [
+          {
+            "name": "contract_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "target",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "dataset_id",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "compatible provider records",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 212,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "candidates",
+          "arguments": [
+            {
+              "name": "contract_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "target",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "dataset_id",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "compatible provider records",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 212,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractVisualizerPreferenceGet",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractVisualizerPreferenceGet",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/preference_get dispatches to ::GX::contractVisualizerPreferenceGet through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 167,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "d6706235e138bad2ab61c406bde09d97e852ce7b17ba95ffa27328391f7320e1",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "preference_get",
+        "arguments": [
+          {
+            "name": "contract_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "target",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "qualified provider or auto",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 214,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "preference_get",
+          "arguments": [
+            {
+              "name": "contract_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "target",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "qualified provider or auto",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 214,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractVisualizerPreferenceSet",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractVisualizerPreferenceSet",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/preference_set dispatches to ::GX::contractVisualizerPreferenceSet through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 172,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "663de0d99cb4c53d6214a38ea97c026e184855aeb9859ac3fbf512703cac366a",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "preference_set",
+        "arguments": [
+          {
+            "name": "contract_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "target",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "provider",
+            "kind": "string",
+            "required": true
+          }
+        ],
+        "result_contract": "committed preference",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 215,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "preference_set",
+          "arguments": [
+            {
+              "name": "contract_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "target",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "provider",
+              "kind": "string",
+              "required": true
+            }
+          ],
+          "result_contract": "committed preference",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 215,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractVisualizerProviders",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractVisualizerProviders",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/providers dispatches to ::GX::contractVisualizerProviders through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 124,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "ec7e3a58f2d963bf9e1403155073efc98c1c1044ff9f1ff65a30007b28d5c0c6",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "providers",
+        "arguments": [],
+        "result_contract": "provider records",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 211,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "providers",
+          "arguments": [],
+          "result_contract": "provider records",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 211,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    },
+    {
+      "api_id": "CONTRACT_VISUALIZER_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "contractVisualizerResolve",
+      "decision": "REGISTERED_TYPED_ADAPTER",
+      "owner_symbol": "::GX::contractVisualizerResolve",
+      "reason": "The existing shared Script Bridge registration contract_visualizer/resolve dispatches to ::GX::contractVisualizerResolve through the fixed binding source cited below. Each alternative retains its exact declared argument and result projection. This is an owner-route mapping, not a claim that arbitrary host tokens, raw plan/path fields, callback prefixes or every raw optional argument are admitted. The full raw signature and each typed adapter remain distinct contracts; no host-only exemption or complete runtime equivalence is inferred from this mapping.",
+      "source": {
+        "path": "core/tcl/contract_visualizer_api_v1.tcl",
+        "line": 185,
+        "sha256": "119c08735d741635f69157a83c6cca67e1224b995acaf23ede3abe31a724e059"
+      },
+      "body_sha256": "d99a5c5114384f0204df83904b8b3e2980f1e656cf6048200defba70d794d313",
+      "guarded_public_alternative": {
+        "api_id": "CONTRACT_VISUALIZER_API_v1",
+        "api_version": 1,
+        "provider_id": "contract_visualizer",
+        "operation": "resolve",
+        "arguments": [
+          {
+            "name": "contract_id",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "target",
+            "kind": "string",
+            "required": true
+          },
+          {
+            "name": "dataset_id",
+            "kind": "string",
+            "required": false
+          }
+        ],
+        "result_contract": "resolution and diagnostics",
+        "binding_source": {
+          "path": "core/script_bindings/public_core_services.py",
+          "line": 213,
+          "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+        }
+      },
+      "registered_alternatives": [
+        {
+          "api_id": "CONTRACT_VISUALIZER_API_v1",
+          "api_version": 1,
+          "provider_id": "contract_visualizer",
+          "operation": "resolve",
+          "arguments": [
+            {
+              "name": "contract_id",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "target",
+              "kind": "string",
+              "required": true
+            },
+            {
+              "name": "dataset_id",
+              "kind": "string",
+              "required": false
+            }
+          ],
+          "result_contract": "resolution and diagnostics",
+          "binding_source": {
+            "path": "core/script_bindings/public_core_services.py",
+            "line": 213,
+            "sha256": "5a123f32d7d2177414545f8cc27a4ba076405f5254625dc125a9f4b21ded4379"
+          }
+        }
+      ],
+      "raw_contract_equivalence": "REQUIRES_OPERATION_SPECIFIC_ARGUMENT_RESULT_AND_RUNTIME_REVIEW",
+      "runtime_qualification": "Independent recheck required. Separate author runtime receipts cover only explicitly tested batches."
+    }
+  ]
+}

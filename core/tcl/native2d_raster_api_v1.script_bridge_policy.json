@@ -1,0 +1,460 @@
+{
+  "schema": "gxtxt.script_bridge.source_policy.v1",
+  "owner_source": "core/tcl/native2d_raster_api_v1.tcl",
+  "operations": [
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryViewportAttach",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DGeometryViewportAttach executes the source path ::GX::native2DGeometryViewportAttach -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DGeometryViewportAttach",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 380,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9"
+      },
+      "body_sha256": "0368ddcfc209c679cef6574d6790334ad0a6f31a88d09e24a7ea7e46fa30c5e5",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_raster_api_v1.tcl",
+          "line": 380,
+          "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+          "symbol": "::GX::native2DGeometryViewportAttach",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "provider_version": null,
+      "operation": "native2DGeometryViewportDraw",
+      "decision": "HOST_ONLY",
+      "reason": "::GX::native2DGeometryViewportDraw executes the source path ::GX::native2DGeometryViewportDraw -> winfo. The final winfo command accesses or mutates the actual host Tk widget/display and its event-loop lifetime. The exact public host procedure therefore requires the live GUI owner; serializing its widget/window/controller argument cannot convey that ownership to a separate Script Bridge process. This policy applies to this full GUI interface only; underlying canonical scientific/data operations retain their own shared provider contracts.",
+      "owner_symbol": "::GX::native2DGeometryViewportDraw",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 392,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9"
+      },
+      "body_sha256": "c391774ab89120a2d53a4e778e675c599c6ae23554be851300c2698ee92b7073",
+      "source_call_path": [
+        {
+          "path": "core/tcl/native2d_raster_api_v1.tcl",
+          "line": 392,
+          "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+          "symbol": "::GX::native2DGeometryViewportDraw",
+          "calls": "winfo"
+        }
+      ],
+      "guarded_public_alternative": null,
+      "runtime_qualification": "Author exact source path proof only; independent source and runtime review required."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_annotation_get",
+      "owner_symbol": "::GX::_native2DRasterAnnotations",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 186,
+        "end_line": 234,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+        "owner_symbol": "::GX::_native2DRasterAnnotations"
+      },
+      "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_annotation_get",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_annotation_get",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_annotation_get"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 186,
+            "end_line": 234,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+            "owner_symbol": "::GX::_native2DRasterAnnotations"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Returns copied portable annotations of the exact retained image/source resource; it validates source identity, collection revision/IDs/generations and bounded definitions without a widget or Viewer."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_annotation_project",
+      "owner_symbol": "::GX::_native2DRasterAnnotations",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 186,
+        "end_line": 234,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+        "owner_symbol": "::GX::_native2DRasterAnnotations"
+      },
+      "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_annotation_project",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_annotation_project",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_annotation_project"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 186,
+            "end_line": 234,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+            "owner_symbol": "::GX::_native2DRasterAnnotations"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Uses the same retained source-pixel annotation definitions and existing image_map geometry owner to return world-coordinate annotations. It performs no Tk layout and preserves the collection."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_annotation_remove",
+      "owner_symbol": "::GX::_native2DRasterAnnotations",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 186,
+        "end_line": 234,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+        "owner_symbol": "::GX::_native2DRasterAnnotations"
+      },
+      "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_annotation_remove",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_annotation_remove",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_annotation_remove"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 186,
+            "end_line": 234,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+            "owner_symbol": "::GX::_native2DRasterAnnotations"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Uses the image owner and native identity attribute store, enforces current source/revision and image/layer lock before removing one stable annotation. The script adapter admits only documented fields and execution-owned scene/object references."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_annotation_set",
+      "owner_symbol": "::GX::_native2DRasterAnnotations",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 186,
+        "end_line": 234,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+        "owner_symbol": "::GX::_native2DRasterAnnotations"
+      },
+      "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_annotation_set",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_annotation_set",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_annotation_set"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 186,
+            "end_line": 234,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "328c2e21dedb161bd22a1284b6be1656f77b2fcd363a3e6dacbe5e2e78b3a890",
+            "owner_symbol": "::GX::_native2DRasterAnnotations"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Validates bounded source-pixel point/text/style through the existing annotation owner, then commits only at the exact collection revision with image/layer lock guards. No new annotation store, UI callback or path is accepted."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_dataset_bind",
+      "owner_symbol": "::GX::native2DGeometryRasterDatasetBind",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 4,
+        "end_line": 47,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "61f4b35a2af6fd706aea98d75f8b5ae822f855cc19d0472440318205a5eb7ff2",
+        "owner_symbol": "::GX::native2DGeometryRasterDatasetBind"
+      },
+      "body_sha256": "61f4b35a2af6fd706aea98d75f8b5ae822f855cc19d0472440318205a5eb7ff2",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_dataset_bind",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_dataset_bind",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_dataset_bind"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 4,
+            "end_line": 47,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "61f4b35a2af6fd706aea98d75f8b5ae822f855cc19d0472440318205a5eb7ff2",
+            "owner_symbol": "::GX::native2DGeometryRasterDatasetBind"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Resolves a canonical current-Session image.raster Dataset through its existing publication/access owners, copies verified bytes into the current Document resource owner and attaches the retained image with explicit source identity/schema/hash checks. Scripts supply Dataset IDs, not source filesystem paths; the original Dataset is preserved."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_roi_geometry",
+      "owner_symbol": "::GX::_native2DRasterCall",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 235,
+        "end_line": 312,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+        "owner_symbol": "::GX::_native2DRasterCall"
+      },
+      "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_roi_geometry",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_roi_geometry",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_roi_geometry"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 235,
+            "end_line": 312,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+            "owner_symbol": "::GX::_native2DRasterCall"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Marshals an existing ROI ID or bounded source-pixel definition to the existing native ROI geometry owner. Returned canonical/device points and source/revision/validity facts require no widget and do not commit an ROI."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_roi_pick",
+      "owner_symbol": "::GX::_native2DRasterCall",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 235,
+        "end_line": 312,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+        "owner_symbol": "::GX::_native2DRasterCall"
+      },
+      "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_roi_pick",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_roi_pick",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_roi_pick"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 235,
+            "end_line": 312,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+            "owner_symbol": "::GX::_native2DRasterCall"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Uses finite device coordinates/pixel tolerance and the same retained image/ROI picker to return bounded hit/source/revision facts. Device coordinates belong to native view data, not a Tk widget; foreign source/scene and stale revisions refuse."
+    },
+    {
+      "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+      "api_version": 1,
+      "provider_id": "CORE",
+      "operation": "raster_roi_propose",
+      "owner_symbol": "::GX::_native2DRasterCall",
+      "source": {
+        "path": "core/tcl/native2d_raster_api_v1.tcl",
+        "line": 235,
+        "end_line": 312,
+        "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+        "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+        "owner_symbol": "::GX::_native2DRasterCall"
+      },
+      "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+      "guarded_public_alternative": {
+        "api_id": "NATIVE_2D_GEOMETRY_API_v1",
+        "api_version": 1,
+        "provider_id": "native2d_geometry",
+        "operation": "raster_roi_propose",
+        "evidence": [
+          {
+            "path": "core/script_bindings/native2d_geometry.py",
+            "line": 6,
+            "sha256": "dff46840176ef387439efc9e49f61c64e82a10804e0d49b2cede2abafed0cb39",
+            "match": "raster_roi_propose",
+            "historical_prior_source_anchor": {
+              "path": "core/script_bindings/native2d_geometry.py",
+              "line": 6,
+              "sha256": "e5add8245f9e3b80d473aa29e296858791797a8767237870c8948239cad2db19",
+              "match": "raster_roi_propose"
+            },
+            "current_source_contract_review": "All old nonmetadata code recovered after removing only two added api_info operations and geometry api_info converter. Metadata-only result conversion is reviewed separately; no whole-file semantic identity/ABI/full raw alias inferred."
+          },
+          {
+            "path": "core/tcl/native2d_raster_api_v1.tcl",
+            "line": 235,
+            "end_line": 312,
+            "sha256": "c0d5604abb53cd9ccbb12992f4b78d239413c982a337c0590e167a7dd39257e9",
+            "body_sha256": "9d8a43ddcd5f733256ca41b20d334a4b4727aa9a0ad6a064fea710c80ae29aa0",
+            "owner_symbol": "::GX::_native2DRasterCall"
+          }
+        ],
+        "runtime_verification": "AUTHOR_ACTUAL_PYTHON_OCTAVE_POSITIVE_NEGATIVE_PASS",
+        "receipt": "api_policy/native/probes_native2d_owner_after03/RESULT.json"
+      },
+      "independent_acceptance": false,
+      "decision": "SCRIPT_CALLABLE",
+      "reason": "Uses the existing native ROI edit/create owner for a transient source-pixel candidate with source identity, revision and lock checks. The returned geometry/validity does not alter the retained ROI collection; explicit existing roi_set remains the commit operation."
+    }
+  ]
+}

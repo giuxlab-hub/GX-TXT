@@ -3,6 +3,7 @@
 # Native2D supplies all world/device coordinates; ImageMagick only samples the
 # authorized original/processed raster. No Tk image upscale is authoritative.
 namespace eval ::GX::SII {variable lodJobs [dict create]}
+source [file join [file dirname [info script]] lod_plan_v1.tcl]
 proc ::GX::SII::lodReset {} {
     variable ui
     foreach which {original processed} {
@@ -28,19 +29,14 @@ proc ::GX::SII::lodPlan {which} {
     if {$cw<20 || $ch<20} {return {}}
     lassign [::GX::Native2D::core world $scene [list 0 0]] ax ay
     lassign [::GX::Native2D::core world $scene [list $cw $ch]] bx by
-    set x [expr {max(0,int(floor(min($ax,$bx))))}]
-    set y [expr {max(0,int(floor($ih-max($ay,$by))))}]
-    set right [expr {min($iw,int(ceil(max($ax,$bx))))}]
-    set bottom [expr {min($ih,int(ceil($ih-min($ay,$by))))}]
-    if {$right <= $x || $bottom <= $y} {return {}}
-    set sw [expr {$right-$x}];set sh [expr {$bottom-$y}]
+    set crop [lodCropPlan $iw $ih $cw $ch [list $ax $ay] [list $bx $by]]
+    if {$crop eq {}} {return {}}
+    lassign $crop x y sw sh
+    set right [expr {$x+$sw}];set bottom [expr {$y+$sh}]
     lassign [::GX::Native2D::core device $scene [list $x [expr {$ih-$y}]]] dx0 dy0
     lassign [::GX::Native2D::core device $scene [list $right [expr {$ih-$bottom}]]] dx1 dy1
-    set dw [expr {int(round(abs($dx1-$dx0)))}]
-    set dh [expr {int(round(abs($dy1-$dy0)))}]
-    if {$dw<10 || $dh<10 || $dw>4096 || $dh>4096 || wide($dw)*$dh>8500000} {return {}}
     # All fields are internal numeric/source identities, never untrusted argv.
-    return [list $source $x $y $sw $sh $dw $dh [expr {int(round($dx0))}] [expr {int(round($dy0))}]]
+    return [lodDevicePlan $source $crop [list $dx0 $dy0] [list $dx1 $dy1]]
 }
 proc ::GX::SII::lodRequest {which} {
     variable ui
@@ -76,9 +72,7 @@ proc ::GX::SII::lodStart {which} {
     if {[info exists ui(lodReady-$which)] && $ui(lodReady-$which) eq $plan} return
     lassign $plan source x y sw sh dw dh px py
     set output [guiTemp .png]
-    set argv [list [magickPath] {*}[limits] [frame0 $source] \
-        -crop "${sw}x${sh}+${x}+${y}" +repage \
-        -filter Lanczos -resize "${dw}x${dh}!" -depth 8 "PNG:$output"]
+    set argv [lodRenderArgv $plan $output]
     if {[catch {
         set channel [open |[list {*}$argv 2>@1] r]
         fconfigure $channel -blocking 0 -encoding utf-8

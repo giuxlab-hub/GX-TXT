@@ -14,7 +14,7 @@ proc ::GX::_viewerGuiClientRoleMapSpec {property} {
                 record_description field record_required_apis field
                 record_identity log operation_status status
                 source_files panel registered_source panel parameter_definitions panel
-            } optional {} managed {source_files registered_source parameter_definitions}]
+            } optional {sort_order choice} managed {source_files registered_source parameter_definitions}]
         }
         scientific_preview_components {
             return [dict create target preview required {values table metadata table source table} optional {

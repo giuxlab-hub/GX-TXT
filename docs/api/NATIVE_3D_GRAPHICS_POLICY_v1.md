@@ -29,8 +29,8 @@ an external renderer process.
 | `export_supersampling` | 1 | 1–4 |
 | `display_triangle_budget` | 1000000 | 1000–4000000 |
 | `gpu_budget_mib` | 512 | `auto` (no explicit cap), or 16–16384 |
-| `worker_rss_budget_mib` | 4096 | 128–65536 |
-| `worker_address_space_budget_mib` | 8192 | 512–65536 |
+| `worker_rss_budget_mib` (external-supervisor policy) | 4096 | 128–65536 |
+| `worker_address_space_budget_mib` (export/external policy) | 8192 | 512–65536 |
 
 Presets change only normal quality, interaction LOD/quality, MSAA,
 transparency and triangle budget. Execution, export supersampling and resource
@@ -79,9 +79,21 @@ Auto starts the isolated worker without software forcing and retries with
 Mesa llvmpipe after a qualifying renderer failure. Hardware requires a
 reported hardware renderer; Software forces Mesa. The Configuration check
 reports actual backend, execution, device/driver and GPU accounting class.
-The RSS limit is sampled on Linux; the address-space limit uses `prlimit` on
-supported Unix hosts. These process limits are returned by the C policy for
-framework supervision, not enforced on in-process C callers.
+Trusted interactive viewports, Multiview, compact and mesh Previews, and captured
+Plot draft preparation inherit the operating-system memory allowance. They do
+not add an address-space ceiling or terminate a renderer at the graphics
+preference's RSS threshold. Finite inherited limits, cgroups and actual allocation
+failures still apply. Existing failure, timeout, output, ownership and cleanup
+guards remain active; a failed worker does not establish a successful frame.
+
+The two numeric worker fields and their C policy layout remain compatible for
+external process supervisors. Scientific video export retains its existing
+address-space and output-file protections. Explicit user Jobs retain their
+original captured Job policy, also when a trusted renderer runs as their child.
+These graphics fields do not replace the Job owner's reservations or limits.
+Isolated external-input, native-extension and format-admission protections retain
+their original scope. No process limit is imposed on in-process C callers by
+the graphics-policy query itself.
 
 OpenGL GPU use is a conservative estimate, not exact VRAM. The resource query
 reports `GX3DE_RESOURCE_ESTIMATED` for the estimate and

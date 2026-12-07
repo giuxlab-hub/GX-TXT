@@ -1,10 +1,14 @@
 # 3D CAD Workbench
 
-Create, inspect and retain scientific geometry in the active GX-TXT Session. Keep source inputs, physical units and the saved geometry document together; save the interface Workspace separately when its layout is needed.
+3D CAD Workbench is in active development. Use it for hands-on 3D modeling and for creating, inspecting and retaining scientific geometry in the active GX-TXT Session.
+
+The Workbench will keep its established modeling interface. The current release uses the interface authored in GX-TXT’s GUI Builder, with restricted C++ handlers that call shared Native3D and Workbench3D services for geometry, documents and scientific validation. Future work will develop this dedicated interface independently of GUI Builder, giving maintainers more freedom to shape the modeling tools and interactions. Changes will meet the same quality and validation standards.
+
+Keep source inputs, physical units and the saved geometry document together. Save the interface Workspace separately when you need its layout.
 
 ## Open a scientific document
 
-Start GX-TXT with the intended Session. Open **3D CAD Workbench** under **3D & Geometry**. **Refresh** lists existing canonical geometry documents. Choose a document and use **Open document**, or use **New document** to start an empty scientific model. A different active editable document must be saved and closed first. The editor will not silently replace its current owner.
+Start GX-TXT with the intended Session. Open **3D CAD Workbench (active development)** under **3D & Geometry**. **Refresh** lists existing canonical geometry documents. Choose a document and use **Open document**, or use **New document** to start an empty scientific model. Save and close any other active editable document first.
 
 The working unit is shown with the document controls and applies to the Box X, Box Y, Box Z, cylinder radius and cylinder height fields. The five task pages use a horizontal tab row above the form. Drag the inspector divider when you need more room for dimensions or geometry. Choose an owner-issued object/profile ID and use **Select**, or pick actual geometry in the viewport. **Inspect** refreshes the current document, unit, selection and semantic History projection. The original scientific document, geometry resources, identifiers, History and Recovery remain authoritative.
 
@@ -111,7 +115,7 @@ Use **Save geometry** before **Close geometry**. Geometry Save checkpoints actua
 
 Reopen the Session, choose its original canonical document and open it through normal controls. On unclean exit, existing Recovery offers Recover, Open last saved state and inspection details; Cancel leaves the saved Session untouched. A corrupt journal is retained with an explicit diagnostic. Recovery is an aid to normal Session/Document save, not another scientific source. Closing a view releases its owned native resources and callbacks through the existing lifecycle.
 
-The earlier Viewer and old scientific Sessions remain preserved. The new presentation uses the same original Workbench3D document schema and registered Planar destination. If an older saved interface cannot restore its source association, open its original canonical geometry document through the normal document controls.
+The CAD interface uses the shared Workbench3D document schema and the registered destination for returning section and projection results. If an older saved interface cannot restore its source association, open its original canonical geometry document through the normal document controls.
 
 ## 3D → Curve Workbench → original 3D owner
 

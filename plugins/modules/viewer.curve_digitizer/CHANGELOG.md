@@ -1,3 +1,7 @@
+## 2.0.28 — P012
+
+Enumerate image Datasets through the paged Results API and reuse the inspected source record during startup. Selecting an image later still verifies its Dataset identity and resource. A new Session can list images before it has a Workspace archive. Image choices remain visible while CORE builds or refreshes the catalog. The next ready response applies the committed changes, including an empty list after the last image is removed.
+
 ## 2.0.26 — Curve list column headings (2026-10-31)
 
 - Restore every Curve Treeview heading when enabling or disabling the secondary Y axis; no scientific model, publication or CORE changes.

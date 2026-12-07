@@ -89,29 +89,57 @@ and revision before execution.
 Owner generation resolves against the authoritative Document registry without reading/hashing complete scientific payload for each receipt. Resource collection validates each distinct receipt identity once per complete bounded scan; a same-SHA receipt with changed size/generation is independently validated and rejected. Full SHA/corruption/symlink/lifetime validation is retained. Scientific arrays remain in owned resources rather than repeated GUI/history lists.
 
 
-## Read-only dependency discovery and portable remapping
+## Read-only dependency discovery and retired opaque remapping
 
 `interactiveDocumentResourceReferences value ?document?` returns the original
 full verified resource receipts nested in an inert value. An optional Document
-ID restricts results to that owner. It reuses the existing portable Workspace
-reference enumerator and the same bounded validation scanner as Collect,
+ID restricts results to that owner. It reuses the same existing bounded validation scanner as Collect,
 including nested metadata, Session/generation checks, SHA verification and
 optional-derivative policy. It writes, deletes and allocates nothing. Scientific
 interpretations and origins are preserved in the complete returned metadata.
 
-`interactiveDocumentResourceRemapReferences value references` validates the
-supplied current receipts and delegates rewriting to the existing portable
-Workspace remapper, keyed by scientific content SHA. Untouched text keeps its
-exact representation. A referenced resource absent from the supplied mapping
-rejects; no guessed owner or filesystem path is accepted. This is an explicit
-value transformation, not a resource or Dataset mutation.
+`interactiveDocumentResourceRemapReferences value references` retains its public
+signature and registration. The full raw opaque Tcl Workspace remap profile is
+`UNAVAILABLE_DEPRECATED_OWNER_CONTRACT` and deprecated in the owning host and
+all shared Script Bridge frontends. `api_info.operation_availability` and the
+`remap_references` descriptor report this full-raw scope explicitly. The
+registered entrypoint still validates supplied current receipts. Marker/escape-free inert text is returned exactly,
+without a parse/rebuild. Resource-bearing opaque Tcl Workspace snapshots use a
+retired format and explicitly refuse; no implicit Workspace conversion is
+restored. Adopt resources in an explicitly typed native graph through the
+existing `NATIVE_WORKSPACE_API_v1/resource_copy_tree` operation. That owner
+streams verified bytes, preserves per-occurrence scientific metadata and changes
+only the destination Document/generation. An unsupported legacy-format refusal
+is not a successful remap qualification. Empty text and marker/escape-free
+inert text retain their existing exact identity behavior. Operation discovery
+continues to report the registered entrypoint; discovery alone does not promise
+availability of its deprecated full-raw profile. Native `resource_copy_tree`
+accepts explicit typed nodes and is a separate contract, with no opaque-format
+equivalence.
 
-Python and Octave expose `references`, arguments `{payload_utf8, document_id}`,
-and `remap_references`, arguments `{payload_utf8, references}`. A consumer storing
-an opaque History snapshot in a managed blob can retain the full dependencies
-in its resource metadata. Existing Collect/export/import scanners preserve them;
-after import, restore can explicitly remap embedded owner references through
-that same existing authority. No separate dependency registry is introduced.
+The pinned public r2 and P001–P005 sources all retain an unconditional retired
+remap helper. This establishes unavailability by r2; pre-r2 behavior and the
+retirement date are unknown. The full public row remains in the API census and
+unavailable inventory; the classification grants no host-only exemption.
+
+Python and Octave share `INTERACTIVE_DOCUMENT_RESOURCE_API_v1` provider
+`interactive_document_resources`. The script operations are `open_writer`,
+`append`, `finalize`, `abort`, `info`, `read_chunk`, `read_ranges`, `open_reader`,
+`reader_info`, `next`, `close_reader`, `references`, `remap_references` and
+`api_info`. Binary input/output uses bounded typed `uint8` vectors, retaining NUL
+and every byte value; offsets and receipts are structured values. Append accepts
+at most 1 MiB, and the existing owner validates ranges, Session lifetime,
+Document generation and complete SHA. Reader/writer tokens belong to one Bridge
+execution and provider cleanup drains its remaining handles on normal stop.
+
+`references` accepts inert UTF-8 or an explicit receipt-containing struct plus
+an optional owner string; it returns the serialized list of original verified
+receipts. Distinct metadata interpretations are preserved; duplicate identical
+receipts are coalesced. `remap_references` retains its two-string convention.
+The owning source lists exact technical reasons for the five remaining
+host-only operations: global live-preview collection, trusted file import and
+three process-local Native2D scene/object adapters. Public metadata exposes each
+reason separately; this is not a blanket exclusion of bounded data operations.
 
 ## Compact scientific provenance during reference collection (dev108)
 

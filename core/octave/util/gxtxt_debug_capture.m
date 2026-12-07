@@ -37,9 +37,13 @@ function gxtxt_debug_capture(__gx_dbg_destination, __gx_dbg_token, __gx_dbg_sha,
         elseif (strcmp(__gx_dbg_class,'struct'))
           __gx_dbg_fields=fieldnames(__gx_dbg_value);__gx_dbg_item.value=__gx_dbg_fields(1:min(numel(__gx_dbg_fields),12));
         elseif (!isreal(__gx_dbg_value))
-          __gx_dbg_item.value=struct('real',real(__gx_dbg_value(1:min(numel(__gx_dbg_value),12))),'imaginary',imag(__gx_dbg_value(1:min(numel(__gx_dbg_value),12))));
+          __gx_dbg_preview = __gx_dbg_value(1:min(numel(__gx_dbg_value),12));
+          __gx_dbg_parts = struct();
+          __gx_dbg_parts.real = gxtxt_debug_numeric_value(real(__gx_dbg_preview));
+          __gx_dbg_parts.imaginary = gxtxt_debug_numeric_value(imag(__gx_dbg_preview));
+          __gx_dbg_item.value = __gx_dbg_parts;
         else
-          __gx_dbg_item.value=__gx_dbg_value(1:min(numel(__gx_dbg_value),12));
+          __gx_dbg_item.value = gxtxt_debug_numeric_value(__gx_dbg_value(1:min(numel(__gx_dbg_value),12)));
         endif
       endif
     catch
@@ -68,4 +72,31 @@ function gxtxt_debug_capture(__gx_dbg_destination, __gx_dbg_token, __gx_dbg_sha,
     fclose(__gx_dbg_fd);
   end_unwind_protect
   [__gx_dbg_ok,__gx_dbg_message]=movefile(__gx_dbg_temporary,__gx_dbg_destination,'f');if (!__gx_dbg_ok),error(__gx_dbg_message);endif
+endfunction
+
+function result = gxtxt_debug_numeric_value(values)
+  % JSON has no non-finite numbers. Encode only those numeric elements as
+  % Octave spellings while retaining the native class and shape on the record.
+  result = values;
+  if (!isfloat(values) || all(isfinite(values(:))))
+    return;
+  endif
+  % Octave 9.4 cannot JSON-encode a fractional single inside a mixed cell.
+  % Every binary32 value is exactly representable as a binary64 JSON number.
+  result = num2cell(full(double(values)));
+  for index = find(!isfinite(values(:))).'
+    value = values(index);
+    if (isna(value))
+      result{index} = 'NA';
+    elseif (isnan(value))
+      result{index} = 'NaN';
+    elseif (value < 0)
+      result{index} = '-Inf';
+    else
+      result{index} = 'Inf';
+    endif
+  endfor
+  if (isscalar(values))
+    result = result{1};
+  endif
 endfunction

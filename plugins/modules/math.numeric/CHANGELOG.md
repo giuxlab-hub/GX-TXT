@@ -1,3 +1,30 @@
+# 1.67.1 — DEV112-P012
+
+Expose `exprel` in the Numeric operation catalog, array evaluation, and
+unit-aware expressions. Reuse the native expression kernel and retain the
+compiled pointwise program across calls in a worker. The removable limit is
+one at zero. Real finite inputs and outputs are required.
+
+# 1.67.0 — DEV112-P012
+
+Use the analytical momentum and a signed sum of exact binary products for the declared real diagonal quadratic Legendre model. A representable Hamiltonian survives cancellation across coordinates and intermediate terms outside binary64 range. A final result outside range raises an explicit error.
+
+Evaluate the one-sided Laplace transforms of causal steps, exponentials and damped sinusoids with physical units, complex coordinates and the strict region of convergence.
+
+Fourier regression now compares sample spacing and cycle length in relative units. An irregular time grid expressed in seconds selects the same least-squares fit and period basis as the equivalent grid in nanoseconds.
+
+Run supervised polynomial evaluations in the qualified windowless Octave runtime when launched from the GUI.
+
+Evaluate bounded finite polynomial programs with source node identities, original linear Unit conversions, and the established ordered sum. Reject an invalid empty-range declaration before evaluating terms.
+
+# 1.66.0 — DEV112-P012
+
+Add the bounded indexed sum to the existing Numeric operation catalog. The operation preserves the caller’s explicit term order, requires a common linear unit and returns the rounding-error bound for each coordinate.
+
+# 1.65.0 — DEV112-P005
+
+Add public version1 statistics_summary and histogram_summary compositions with bounded selected facts, exact typed histogram counts and explicit nonfinite accounting. Existing Numeric operations own bins, masks, extrema and integer means. The C++17 Numeric binding supplies faithful float means and reuses the public residual C API for population standard deviation about the mean for both floating and integer summaries. The typed integer residual adapter corrects the demonstrated16M U16 ordinary squared-reduction precision failure without changing legacy array_reduce defaults. Add the missing Script Bridge histogram admission; retain family API1 and all existing operation defaults.
+
 # 1.64.0 — DEV111-P034
 
 Add bounded comparison_curves through the existing Tcl/Octave worker, with explicit display transforms, common-domain subtraction/ratio and preserved missing-sample gaps.

@@ -1,0 +1,4 @@
+#define annotation_transparent_width 8
+#define annotation_transparent_height 8
+static unsigned char annotation_transparent_bits[] = {
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
